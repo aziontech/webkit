@@ -3,7 +3,7 @@ name: azion-ui-site-pages
 description: Design, compose or audit an Azion web page (the marketing site, a product or Solution page, a campaign landing page) with @aziontech/ui page sections and SitePage, under the Web Design Guide (rule azion-ui-site-pages, SD-01 to SD-25). Runs the page task end to end — check the project is wired, classify the request, write a sourced brief, compose the page JSON from the sections' own site JSON, set the hero, pick bank assets by render, touch copy only when asked, verify the rendered page at four widths in both themes, and report findings by rule ID. Use when asked to create, lay out, rework or review a page, hero or band of an Azion web page. Product UI (console screens, sign-in, settings, create flows) uses azion-ui-product-screens instead.
 scope: general
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-03
 enforced_by:
   [azion-ui-site-pages, azion-ui-sections, azion-ui-page-layout, azion-ui-tokens, ui-verify, review]
 ---
@@ -57,7 +57,8 @@ Run the stages in order; ask the person at every fork the rule does not decide.
    `sections`) and seed its entry verbatim from its site JSON example (SD-01, SD-02). Write the page
    as `SitePage` JSON, `{ hero, sections }`. A band no section covers stops the run: list it as a
    section for Azion UI to add (SD-11).
-5. **Hero.** Pick the variant from the matrix, set `titleLength` from the headline (SD-07), keep
+5. **Hero.** Pick the variant from the matrix, set `titleLength` from the headline (SD-07: `short`
+   up to 45 characters, `long` 46 to 55, a longer one rewritten to its layout's budget), keep
    the eyebrow (SD-09), give the first column section `gap: 'none'` after a band hero (SD-05;
    `small` on the Blog), keep the marquee off band heroes (SD-06), and set one primary and one
    outlined action from the SD-04 list.
@@ -72,7 +73,8 @@ Run the stages in order; ask the person at every fork the rule does not decide.
    translate with `translate-content`.
 8. **Verify.** Run the repo's gates (lint, `azion-ui check`), then `/azion-ui-verify` at 390, 768,
    1280 and 1440 px in both themes, checking the hero, frame, pattern, copy and asset rules by DOM
-   (rule [Building a site page](../azion-ui-site-pages/SKILL.md), Verify). Line counts fail at desktop widths only.
+   (rule [Building a site page](../azion-ui-site-pages/SKILL.md), Verify). Line counts fail at desktop widths only: a hero
+   headline or subheadline on a third line at 1280 or 1440 px fails (SD-07, SD-24).
 9. **Report:** what changed and the files touched; each section, variant and asset used, with
    where it was read; findings by SD ID with width and theme; slots left out for lack of a source;
    missing sections and missing assets; copy and label findings for the person to decide.

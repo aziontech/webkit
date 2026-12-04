@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 478c2d6fe810d4d16d3e1c2e13dd856a5c0596029f00791ea1b35dece8e481d4
+checksum: 449c1aa36f08a4ba778acc15d2f182f10a118a2ebbaa4da941a4eb4b351b3a6e
 created: 2026-08-22
 last_updated: 2026-11-18
 ---
@@ -82,9 +82,9 @@ The previous / next pair that closes a documentation page. Each side is a link c
 
 ## Motion & Animations
 
-| Trigger              | Animation / Transition                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| -------------------- | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| hover on either side | `transition-[translate] duration-150 ease-out` on the chevron | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger              | Animation / Transition                                                                | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| -------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover on either side | `transition-[translate] duration-moderate-01 ease-productive-entrance` on the chevron | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

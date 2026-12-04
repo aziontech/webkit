@@ -47,9 +47,12 @@ export type {
   FlowDiagramAlign,
   FlowDiagramBindOption,
   FlowDiagramEdgeData,
+  FlowDiagramGroupData,
   FlowDiagramNodeData,
   FlowDiagramNodeField,
   FlowDiagramNodeMetric,
+  FlowDiagramNodePosition,
+  FlowDiagramNodeType,
   FlowDiagramOrientation,
   FlowDiagramProps,
   FlowDiagramSeverity

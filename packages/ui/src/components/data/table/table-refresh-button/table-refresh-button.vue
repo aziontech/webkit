@@ -13,7 +13,7 @@
   })
 
   export interface TableRefreshButtonProps {
-    /** Disables the control (in addition to the injected loading state). */
+    /** Disables the control. */
     disabled?: boolean
     /** Spins the glyph while a refresh runs and the current rows stay on screen; the control cannot fire again meanwhile. */
     loading?: boolean
@@ -35,7 +35,7 @@
     () => (attrs['data-testid'] as string | undefined) ?? 'table-refresh-button'
   )
 
-  const isDisabled = computed<boolean>(() => props.disabled || (ctx?.loading.value ?? false))
+  const isLoading = computed<boolean>(() => props.loading || (ctx?.loading.value ?? false))
   const onClick = (event: MouseEvent): void => ctx?.reload(event)
 </script>
 
@@ -49,9 +49,9 @@
       :ariaLabel="t('tableRefreshButton.label')"
       variant="outline"
       size="medium"
-      :disabled="isDisabled"
+      :disabled="disabled"
       :disabled-reason="(disabled && disabledReason) || undefined"
-      :loading="loading"
+      :loading="isLoading"
       @click="onClick"
     />
   </Tooltip>

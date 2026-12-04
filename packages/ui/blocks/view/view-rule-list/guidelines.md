@@ -26,9 +26,9 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 A medium `Input` with a search icon, named "Search rules", matching name, description and author. While it holds text, an info `Alert` says reordering is off and how to turn it back on; phases with matches open, and each trigger reads "n of total".
 
-### C. Phases — `Card`, `Accordion` (required)
+### C. Phases — `Card`, `Accordion`, `Skeleton` (required)
 
-A flush `Card` holding an `Accordion` with `type="multiple"`, `size="large"`, the arrow on the start side, one item per phase, all open by default. Each trigger is an `h2` reading "Request phase" with the rule count in muted tabular figures. A resource with a single phase keeps the same anatomy with one item.
+A flush `Card` holding an `Accordion` with `type="multiple"`, `size="large"`, the arrow on the start side, one item per phase, all open by default. Each trigger is an `h2` reading "Request phase" with the rule count in muted tabular figures. While the rules load, a small `Skeleton` stands in for the count. A resource with a single phase keeps the same anatomy with one item.
 
 ### D. Rules table — `DataTable`, `Tag`, `Field`, `Switch`, `TableCellTime` (required)
 

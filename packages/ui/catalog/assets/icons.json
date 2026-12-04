@@ -6015,6 +6015,317 @@
    ]
   },
   {
+   "name": "az-laptop",
+   "class": "az az-laptop",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "device",
+   "label": "A laptop or a work computer",
+   "keywords": [
+    "device"
+   ]
+  },
+  {
+   "name": "az-factory",
+   "class": "az az-factory",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "object",
+   "label": "A factory or industrial site",
+   "keywords": [
+    "object"
+   ]
+  },
+  {
+   "name": "az-hexagon",
+   "class": "az az-hexagon",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "object",
+   "label": "Another provider: any vendor that is not Azion, such as another CDN, cloud or security service",
+   "keywords": [
+    "object"
+   ]
+  },
+  {
+   "name": "az-shield-check",
+   "class": "az az-shield-check",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "status",
+   "label": "A protection that is on, such as a WAF from any vendor",
+   "keywords": [
+    "security",
+    "safe",
+    "done",
+    "success",
+    "confirm",
+    "ok"
+   ]
+  },
+  {
+   "name": "az-shield-exclamation-point",
+   "class": "az az-shield-exclamation-point",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "status",
+   "label": "A security alert or threat detection (SIEM)",
+   "keywords": [
+    "protection",
+    "safe"
+   ]
+  },
+  {
+   "name": "az-bug",
+   "class": "az az-bug",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "status",
+   "label": "A vulnerability or a defect",
+   "keywords": [
+    "status"
+   ]
+  },
+  {
+   "name": "az-waypoints",
+   "class": "az az-waypoints",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "layout",
+   "label": "An API gateway or a route between services",
+   "keywords": [
+    "layout"
+   ]
+  },
+  {
+   "name": "az-router",
+   "class": "az az-router",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "device",
+   "label": "A router or a network gateway",
+   "keywords": [
+    "device"
+   ]
+  },
+  {
+   "name": "az-globe-lock",
+   "class": "az az-globe-lock",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "object",
+   "label": "A private network, VPN or zero-trust access",
+   "keywords": [
+    "world",
+    "global",
+    "language",
+    "web",
+    "secure",
+    "password",
+    "locked"
+   ]
+  },
+  {
+   "name": "az-radio-tower",
+   "class": "az az-radio-tower",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "device",
+   "label": "A mobile network or telecom link",
+   "keywords": [
+    "device"
+   ]
+  },
+  {
+   "name": "az-container",
+   "class": "az az-container",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "object",
+   "label": "A container",
+   "keywords": [
+    "object"
+   ]
+  },
+  {
+   "name": "az-boxes",
+   "class": "az az-boxes",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "object",
+   "label": "Microservices",
+   "keywords": [
+    "object"
+   ]
+  },
+  {
+   "name": "az-server-settings",
+   "class": "az az-server-settings",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "device",
+   "label": "A background job or worker",
+   "keywords": [
+    "host",
+    "infrastructure",
+    "compute",
+    "gear",
+    "cog",
+    "preferences",
+    "configuration"
+   ]
+  },
+  {
+   "name": "az-cloud-settings",
+   "class": "az az-cloud-settings",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "object",
+   "label": "A managed cloud service",
+   "keywords": [
+    "hosting",
+    "storage",
+    "gear",
+    "cog",
+    "preferences",
+    "configuration"
+   ]
+  },
+  {
+   "name": "az-database-zap",
+   "class": "az az-database-zap",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "data",
+   "label": "A cache or an in-memory store",
+   "keywords": [
+    "data",
+    "storage",
+    "sql"
+   ]
+  },
+  {
+   "name": "az-waves",
+   "class": "az az-waves",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "data",
+   "label": "A data stream or a data lake",
+   "keywords": [
+    "data"
+   ]
+  },
+  {
+   "name": "az-hard-drive",
+   "class": "az az-hard-drive",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "device",
+   "label": "A disk or block storage",
+   "keywords": [
+    "device"
+   ]
+  },
+  {
+   "name": "az-archive",
+   "class": "az az-archive",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "file",
+   "label": "A backup or an archive",
+   "keywords": [
+    "file"
+   ]
+  },
+  {
+   "name": "az-brain",
+   "class": "az az-brain",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "object",
+   "label": "A vector database or AI memory",
+   "keywords": [
+    "object"
+   ]
+  },
+  {
+   "name": "az-fingerprint-pattern",
+   "class": "az az-fingerprint-pattern",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "person",
+   "label": "An identity provider or sign-in",
+   "keywords": [
+    "person"
+   ]
+  },
+  {
+   "name": "az-scroll-text",
+   "class": "az az-scroll-text",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "file",
+   "label": "Logs",
+   "keywords": [
+    "file"
+   ]
+  },
+  {
+   "name": "az-workflow",
+   "class": "az az-workflow",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "layout",
+   "label": "A pipeline: CI/CD, ETL or a workflow",
+   "keywords": [
+    "layout"
+   ]
+  },
+  {
+   "name": "az-contact",
+   "class": "az az-contact",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "person",
+   "label": "A CRM or a customer record",
+   "keywords": [
+    "person"
+   ]
+  },
+  {
+   "name": "az-tv",
+   "class": "az az-tv",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "device",
+   "label": "A TV or a streaming screen",
+   "keywords": [
+    "device"
+   ]
+  },
+  {
+   "name": "az-gamepad",
+   "class": "az az-gamepad",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "media",
+   "label": "Games",
+   "keywords": [
+    "media"
+   ]
+  },
+  {
+   "name": "az-music",
+   "class": "az az-music",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "media",
+   "label": "Music or audio streaming",
+   "keywords": [
+    "media"
+   ]
+  },
+  {
    "name": "az-docusaurus",
    "class": "az-color az-docusaurus",
    "set": "color",
@@ -6979,6 +7290,806 @@
    "label": "Browserless (headless browsers)",
    "keywords": [
     "online service"
+   ]
+  },
+  {
+   "name": "az-amazon-web-services",
+   "class": "az-color az-amazon-web-services",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon Web Services (cloud)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud",
+   "class": "az-color az-google-cloud",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud (cloud)",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-oracle",
+   "class": "az-color az-oracle",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Oracle (cloud and databases)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-digitalocean",
+   "class": "az-color az-digitalocean",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "DigitalOcean (cloud)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-kubernetes",
+   "class": "az-color az-kubernetes",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Kubernetes (containers)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-openshift",
+   "class": "az-color az-openshift",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Red Hat OpenShift (containers)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-docker",
+   "class": "az-color az-docker",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Docker (containers)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-redis",
+   "class": "az-color az-redis",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Redis (database and cache)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-mariadb",
+   "class": "az-color az-mariadb",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "MariaDB (database)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-clickhouse",
+   "class": "az-color az-clickhouse",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "ClickHouse (analytics database)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-snowflake",
+   "class": "az-color az-snowflake",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Snowflake (data warehouse)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-databricks",
+   "class": "az-color az-databricks",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Databricks (data platform)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-rabbitmq",
+   "class": "az-color az-rabbitmq",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "RabbitMQ (message queue)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-nginx",
+   "class": "az-color az-nginx",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "NGINX (web server and proxy)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-apache-http-server",
+   "class": "az-color az-apache-http-server",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Apache HTTP Server (web server)",
+   "keywords": [
+    "host",
+    "infrastructure",
+    "compute"
+   ]
+  },
+  {
+   "name": "az-istio",
+   "class": "az-color az-istio",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Istio (service mesh)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-kong",
+   "class": "az-color az-kong",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Kong (API gateway)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-haproxy",
+   "class": "az-color az-haproxy",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "HAProxy (load balancer)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-helm",
+   "class": "az-color az-helm",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Helm (Kubernetes packages)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-podman",
+   "class": "az-color az-podman",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Podman (containers)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-jenkins",
+   "class": "az-color az-jenkins",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Jenkins (CI/CD)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-hashicorp-vault",
+   "class": "az-color az-hashicorp-vault",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "HashiCorp Vault (secrets)",
+   "keywords": [
+    "security"
+   ]
+  },
+  {
+   "name": "az-consul",
+   "class": "az-color az-consul",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Consul (service discovery)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-cassandra",
+   "class": "az-color az-cassandra",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Apache Cassandra (database)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-couchbase",
+   "class": "az-color az-couchbase",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Couchbase (database)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-elastic",
+   "class": "az-color az-elastic",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Elastic (search and logs)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-minio",
+   "class": "az-color az-minio",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "MinIO (object storage)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-nats",
+   "class": "az-color az-nats",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "NATS (messaging)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-dbt",
+   "class": "az-color az-dbt",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "dbt (data transformation)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-tableau",
+   "class": "az-color az-tableau",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Tableau (analytics)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-looker",
+   "class": "az-color az-looker",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Looker (analytics)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-kibana",
+   "class": "az-color az-kibana",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Kibana (log analytics)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-prometheus",
+   "class": "az-color az-prometheus",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Prometheus (metrics)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-opentelemetry",
+   "class": "az-color az-opentelemetry",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "OpenTelemetry (telemetry)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-sentry",
+   "class": "az-color az-sentry",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Sentry (error tracking)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-fluentd",
+   "class": "az-color az-fluentd",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Fluentd (log collection)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-pagerduty",
+   "class": "az-color az-pagerduty",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "PagerDuty (incident alerts)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-jira",
+   "class": "az-color az-jira",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Jira (work tracking)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-confluence",
+   "class": "az-color az-confluence",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Confluence (team docs)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-java",
+   "class": "az-color az-java",
+   "set": "color",
+   "group": "external",
+   "category": "language",
+   "label": "Java (language)",
+   "keywords": [
+    "language"
+   ]
+  },
+  {
+   "name": "az-go",
+   "class": "az-color az-go",
+   "set": "color",
+   "group": "external",
+   "category": "language",
+   "label": "Go (language)",
+   "keywords": [
+    "language"
+   ]
+  },
+  {
+   "name": "az-dotnet",
+   "class": "az-color az-dotnet",
+   "set": "color",
+   "group": "external",
+   "category": "framework",
+   "label": ".NET (framework)",
+   "keywords": [
+    "framework"
+   ]
+  },
+  {
+   "name": "az-laravel",
+   "class": "az-color az-laravel",
+   "set": "color",
+   "group": "external",
+   "category": "framework",
+   "label": "Laravel (framework)",
+   "keywords": [
+    "framework"
+   ]
+  },
+  {
+   "name": "az-rails",
+   "class": "az-color az-rails",
+   "set": "color",
+   "group": "external",
+   "category": "framework",
+   "label": "Ruby on Rails (framework)",
+   "keywords": [
+    "framework"
+   ]
+  },
+  {
+   "name": "az-drupal",
+   "class": "az-color az-drupal",
+   "set": "color",
+   "group": "external",
+   "category": "cms",
+   "label": "Drupal (content management)",
+   "keywords": [
+    "cms"
+   ]
+  },
+  {
+   "name": "az-strapi",
+   "class": "az-color az-strapi",
+   "set": "color",
+   "group": "external",
+   "category": "cms",
+   "label": "Strapi (content management)",
+   "keywords": [
+    "cms"
+   ]
+  },
+  {
+   "name": "az-shopify",
+   "class": "az-color az-shopify",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "Shopify (e-commerce)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-vtex",
+   "class": "az-color az-vtex",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "VTEX (e-commerce)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-salesforce",
+   "class": "az-color az-salesforce",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "Salesforce (CRM)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-zendesk",
+   "class": "az-color az-zendesk",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "Zendesk (customer support)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-sap",
+   "class": "az-color az-sap",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "SAP (ERP)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-airflow",
+   "class": "az-color az-airflow",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Apache Airflow (data pipelines)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-linux",
+   "class": "az-color az-linux",
+   "set": "color",
+   "group": "external",
+   "category": "language",
+   "label": "Linux (operating system)",
+   "keywords": [
+    "language"
+   ]
+  },
+  {
+   "name": "az-php",
+   "class": "az-color az-php",
+   "set": "color",
+   "group": "external",
+   "category": "language",
+   "label": "PHP (language)",
+   "keywords": [
+    "language"
+   ]
+  },
+  {
+   "name": "az-contentful",
+   "class": "az-color az-contentful",
+   "set": "color",
+   "group": "external",
+   "category": "cms",
+   "label": "Contentful (content management)",
+   "keywords": [
+    "cms"
+   ]
+  },
+  {
+   "name": "az-magento",
+   "class": "az-color az-magento",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "Adobe Commerce (Magento) (e-commerce)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-argo",
+   "class": "az-color az-argo",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Argo (delivery on Kubernetes)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-envoy",
+   "class": "az-color az-envoy",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Envoy (service proxy)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-new-relic",
+   "class": "az-color az-new-relic",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "New Relic (monitoring)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-opensearch",
+   "class": "az-color az-opensearch",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "OpenSearch (search)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-sendgrid",
+   "class": "az-color az-sendgrid",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "SendGrid (email delivery)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-spring",
+   "class": "az-color az-spring",
+   "set": "color",
+   "group": "external",
+   "category": "framework",
+   "label": "Spring (framework)",
+   "keywords": [
+    "framework"
+   ]
+  },
+  {
+   "name": "az-twilio",
+   "class": "az-color az-twilio",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "Twilio (messages and calls)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-hubspot",
+   "class": "az-color az-hubspot",
+   "set": "color",
+   "group": "external",
+   "category": "online-service",
+   "label": "HubSpot (CRM and marketing)",
+   "keywords": [
+    "online service"
+   ]
+  },
+  {
+   "name": "az-neo4j",
+   "class": "az-color az-neo4j",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Neo4j (graph database)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-django",
+   "class": "az-color az-django",
+   "set": "color",
+   "group": "external",
+   "category": "framework",
+   "label": "Django (framework)",
+   "keywords": [
+    "framework"
+   ]
+  },
+  {
+   "name": "az-mqtt",
+   "class": "az-color az-mqtt",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "MQTT (device messaging protocol)",
+   "keywords": [
+    "developer tool"
+   ]
+  },
+  {
+   "name": "az-rancher",
+   "class": "az-color az-rancher",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Rancher (Kubernetes management)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-apache-spark",
+   "class": "az-color az-apache-spark",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Apache Spark (data processing)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-apache-pulsar",
+   "class": "az-color az-apache-pulsar",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Apache Pulsar (messaging)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-linkerd",
+   "class": "az-color az-linkerd",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Linkerd (service mesh)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-apache-flink",
+   "class": "az-color az-apache-flink",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Apache Flink (stream processing)",
+   "keywords": [
+    "observability"
    ]
   }
  ]

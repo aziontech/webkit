@@ -224,7 +224,7 @@ export default Object.assign(Root, { Part: RootPart })
 |---|---|---|---|
 | open (overlay / popover) | `animate-popup-scale-in` | semantic (150ms · cubic-bezier) | `motion-reduce:animate-none` (instant) |
 | close (overlay / popover) | `animate-popup-scale-out` | semantic (110ms · cubic-bezier) | `motion-reduce:animate-none` (instant) |
-| hover/focus state change | `transition-colors duration-150 ease-out` | inline (matches catalog) | `motion-reduce:transition-none` |
+| hover/focus state change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
 | loading indicator | component (`Spinner`) | semantic (`animate-spin-settle`) | `aria-hidden="true"` + `motion-reduce:animate-none` |
 
 <!-- Rules:

@@ -22,7 +22,7 @@
   const attrs = useAttrs()
   const ctx = inject(DialogInjectionKey)
   const contentEl = ref<HTMLElement | null>(null)
-  const { isPresent, motionState, onBackdropClick } = useModalOverlay(ctx, contentEl, {
+  const { isOpen, isPresent, motionState, onBackdropClick } = useModalOverlay(ctx, contentEl, {
     exitMs: DIALOG_EXIT_MS
   })
   const portalLocale = usePortalLocale()
@@ -43,19 +43,24 @@
     component: computed(() => (ctx?.closable ? AutoClose : null))
   })
 
+  const presenceState = computed(() => (isOpen.value ? 'open' : 'closed'))
+
   const BACKDROP_CLASS =
-    'fixed inset-0 z-1000 bg-(--bg-backdrop) opacity-0 ' +
-    'data-[state=open]:opacity-100 ' +
-    'transition-opacity motion-reduce:transition-none max-md:duration-slow-01 max-md:ease-productive-entrance max-md:data-[state=closed]:duration-slow-02 ' +
-    'max-md:data-[state=closed]:ease-productive-exit md:duration-moderate-01 md:ease-productive-entrance md:data-[state=closed]:ease-productive-exit'
+    'fixed inset-0 z-1000 bg-(--bg-backdrop) ' +
+    'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out data-[state=closed]:opacity-0 ' +
+    'motion-reduce:animate-none'
 
   const PANEL_SHELL_CLASS =
     'pointer-events-auto mx-auto w-full max-md:w-full ' +
     'data-[size=small]:md:max-w-(--container-sm) data-[size=medium]:md:max-w-(--container-xl) data-[size=large]:md:max-w-(--container-2xl) ' +
-    'transition-[translate,scale,opacity] motion-reduce:transition-none max-md:translate-x-0 max-md:duration-slow-02 max-md:ease-expressive-entrance ' +
+    'transition-[translate] motion-reduce:transition-none max-md:translate-x-0 max-md:duration-slow-02 max-md:ease-expressive-entrance ' +
     'max-md:data-[state=closed]:translate-y-full max-md:data-[state=closed]:duration-slow-01 max-md:data-[state=closed]:ease-expressive-exit max-md:data-[state=open]:translate-y-0 ' +
-    'md:origin-center md:translate-y-0 md:scale-90 md:opacity-0 md:duration-moderate-01 md:ease-productive-entrance md:data-[state=closed]:ease-productive-exit ' +
-    'md:data-[state=open]:scale-100 md:data-[state=open]:opacity-100'
+    'md:translate-y-0'
+
+  const PANEL_CLASS =
+    'max-md:rounded-b-(--shape-flat) max-md:rounded-t-(--shape-card) max-md:w-full max-md:h-fit max-h-[80dvh] max-sm:max-h-[90dvh] ' +
+    'md:group-data-[state=open]/portal:animate-popup-scale-in md:group-data-[state=closed]/portal:animate-popup-scale-out md:group-data-[state=closed]/portal:opacity-0 ' +
+    'motion-reduce:animate-none'
 </script>
 
 <template>
@@ -65,13 +70,14 @@
   >
     <div
       :data-testid="`${testId}__portal`"
-      class="contents"
+      class="group/portal contents"
+      :data-state="presenceState"
       :dir="portalLocale.dir"
       :lang="portalLocale.lang"
     >
       <div
         :class="BACKDROP_CLASS"
-        :data-state="motionState"
+        :data-state="presenceState"
         :data-testid="`${testId}__backdrop`"
         aria-hidden="true"
         @click="onBackdropPress"
@@ -101,7 +107,7 @@
           <Panel
             :size="ctx?.size ?? 'medium'"
             size-at-md
-            class="max-md:rounded-b-(--shape-flat) max-md:rounded-t-(--shape-card) max-md:w-full max-md:h-fit max-h-[80dvh] max-sm:max-h-[90dvh]"
+            :class="PANEL_CLASS"
             :data-testid="`${testId}__panel-shell`"
           >
             <slot />

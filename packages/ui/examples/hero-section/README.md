@@ -150,7 +150,7 @@ Example: [`site-arguments.vue`](./site-arguments.vue)
 Add this entry to the `hero` array of the page JSON. `_id` picks the block and `props` fill it:
 
 - `_id` is `hero-section`, `size` is `large`, and `variant` stays the default `title-band`.
-- `eyebrow`, `title`, `description` and the two actions work as in the title band. Set `titleLength` to `long` for a headline that would run to three lines.
+- `eyebrow`, `title`, `description` and the two actions work as in the title band. Leave `titleLength` at `short` for a headline of up to 45 characters and set `long` for 46 to 55; the headline holds two lines either way, and a longer one is rewritten (SD-07).
 - `items` are the arguments in reading order. Three fill a row, so use three or six. Each takes an `icon` class, a short `title` and a one-sentence `description`.
 
 Example:

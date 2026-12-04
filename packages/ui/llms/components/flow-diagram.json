@@ -18,11 +18,14 @@
   "@aziontech/ui/flow-diagram-item",
   "@aziontech/ui/flow-diagram-bind"
  ],
- "purpose": "The one in-product diagram (owner decision RV-Y1, 2026-11-18): it kept the old FlowDiagram parts and replaced TopologyDiagram in the 6.0 clean break. A naked root lays steps out and draws the connectors. **Data mode** (`nodes` + `edges`): edges set the columns and each node renders the richest card its data allows. **Composed mode**: hand-written parts in the default slot. `orientation=\"responsive\"` lays the steps in a row only when the whole row fits its container, and stacks them into a rail otherwise.",
+ "purpose": "The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot. `orientation=\"responsive\"` draws the graph when the whole row fits at 80% zoom or the box is at least 64rem wide, and a list (each node says what it connects to) otherwise.",
  "setup": null,
  "useWhen": [
   "A request path or pipeline: steps in order joined by connectors.",
-  "A deployment or service topology with status, metrics, details and bind controls."
+  "A deployment or service topology with status, metrics, details and bind controls.",
+  "A whole customer architecture: users, devices and attackers, Azion, then clouds, runtimes and data (pattern `azion-ui-architecture-maps`).",
+  "An attack path or a request path lit inside a larger architecture (`highlightedKeys`, `step`).",
+  "A screen where people add or remove resources on the diagram (`actions` and `group-actions` slots)."
  ],
  "avoidWhen": [
   "A marketing architecture drawing from the official library → use `diagram`.",
@@ -46,21 +49,35 @@
    "type": "FlowDiagramNodeData[]",
    "default": "[]",
    "required": "false",
-   "doc": "Nodes of a data-driven diagram; each renders as a full card. Leave empty to compose the parts by hand."
+   "doc": "Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand."
+  },
+  {
+   "name": "groups",
+   "type": "FlowDiagramGroupData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`."
   },
   {
    "name": "edges",
    "type": "FlowDiagramEdgeData[]",
    "default": "[]",
    "required": "false",
-   "doc": "Connectors between nodes by id; they also decide the columns. Empty joins each step to the next."
+   "doc": "Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next."
   },
   {
-   "name": "orientation",
-   "type": "'horizontal' | 'vertical' | 'responsive'",
-   "default": "'responsive'",
+   "name": "highlightedKeys",
+   "type": "string[]",
+   "default": "[]",
    "required": "false",
-   "doc": "Lays the steps out in a row, in a column, or in a row that stacks when its container is narrow."
+   "doc": "Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades."
+  },
+  {
+   "name": "showControls",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups."
   },
   {
    "name": "align",
@@ -91,6 +108,13 @@
    "doc": "Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state."
   },
   {
+   "name": "movable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`."
+  },
+  {
    "name": "showPorts",
    "type": "boolean",
    "default": "true",
@@ -107,9 +131,30 @@
   {
    "name": "openKeys",
    "type": "string[]",
-   "default": "() => []",
+   "default": "undefined",
    "required": "false",
    "doc": "Two-way value (`v-model:openKeys`)."
+  },
+  {
+   "name": "selectedKey",
+   "type": "string | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:selectedKey`)."
+  },
+  {
+   "name": "orientation",
+   "type": "FlowDiagramOrientation",
+   "default": "'responsive'",
+   "required": "false",
+   "doc": "Two-way value (`v-model:orientation`)."
+  },
+  {
+   "name": "positions",
+   "type": "Record<string, FlowDiagramNodePosition>",
+   "default": "—",
+   "required": "false",
+   "doc": "Two-way value (`v-model:positions`)."
   }
  ],
  "events": [
@@ -128,7 +173,12 @@
   {
    "name": "actions",
    "scope": "{ node: FlowDiagramNodeData }",
-   "notes": "Data mode: controls at the end of a node's title row."
+   "notes": "Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, and never take room from the title (AM-9)."
+  },
+  {
+   "name": "group-actions",
+   "scope": "{ group: FlowDiagramGroupData }",
+   "notes": "Data mode: controls in a group header, such as a button that adds a resource inside it."
   },
   {
    "name": "empty",
@@ -144,12 +194,12 @@
    "file": "examples/flow-diagram/default.vue"
   },
   {
-   "name": "Composed",
-   "file": "examples/flow-diagram/composed.vue"
+   "name": "Architecture",
+   "file": "examples/flow-diagram/architecture.vue"
   },
   {
-   "name": "Request path",
-   "file": "examples/flow-diagram/request-path.vue"
+   "name": "Edit the architecture",
+   "file": "examples/flow-diagram/edit-architecture.vue"
   }
  ],
  "docs": "components/flow-diagram.md"

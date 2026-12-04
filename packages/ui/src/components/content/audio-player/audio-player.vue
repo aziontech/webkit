@@ -418,7 +418,7 @@
         {{ t('audioPlayer.transcript') }}
         <i
           aria-hidden="true"
-          class="az az-chevron-down text-label-sm text-(--text-muted) transition-[rotate] duration-150 ease-out group-open/transcript:rotate-180 motion-reduce:transition-none"
+          class="az az-chevron-down text-label-sm text-(--text-muted) transition-[rotate] duration-moderate-01 ease-productive-entrance group-open/transcript:rotate-180 motion-reduce:transition-none"
         />
         <span
           aria-hidden="true"

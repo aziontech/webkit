@@ -416,10 +416,28 @@ export const CHAT_COMPONENTS = {
   },
   FlowDiagram: {
     folder: 'data/flow-diagram',
-    description: 'Draws the steps a request or a deploy goes through, joined by connectors.',
-    props: ['nodes', 'edges', 'orientation', 'align', 'uniform', 'error', 'showPorts', 'ariaLabel'],
+    description:
+      'Draws an architecture or the steps a request or a deploy goes through: nodes in groups, joined by connectors, with one path highlighted.',
+    props: [
+      'nodes',
+      'groups',
+      'edges',
+      'highlightedKeys',
+      'align',
+      'uniform',
+      'error',
+      'showPorts',
+      'ariaLabel'
+    ],
     drop: ['bindable', 'bindOptions', 'boundValue', 'removable'],
-    caps: { nodes: 24, edges: 48, 'nodes.metrics': 4, 'nodes.fields': 12 },
+    caps: {
+      nodes: 24,
+      groups: 12,
+      edges: 48,
+      highlightedKeys: 24,
+      'nodes.metrics': 4,
+      'nodes.fields': 12
+    },
     children: 'none'
   },
   GaugeChart: {

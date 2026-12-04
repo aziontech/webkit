@@ -273,7 +273,9 @@ describe('Hero keeps its dots behind the copy, never under a diagram', () => {
     const { container } = centerHero(() =>
       h('div', { 'data-opaque': '', class: 'w-80' }, [diagram()])
     )
-    await expect.poll(() => container.querySelector('[data-plain-ground]')).not.toBeNull()
+    await expect
+      .poll(() => container.querySelector('[data-slot="flow-diagram-node"]'))
+      .not.toBeNull()
     expect(
       texturesUnder(container, container.querySelector('[data-opaque]')!).length
     ).toBeGreaterThan(0)

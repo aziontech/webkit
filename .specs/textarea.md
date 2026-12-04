@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4722-6730
   node_id: 4722:6730
-checksum: a3b8a196adea6e7c0395af4685e9eb030db2133ce75776a43c50d4f74aaebccb
+checksum: da9a2f36ad878766aa40b963b4039819e0d21f686f887ed0cfa9663224edb246
 created: 2026-06-23
 last_updated: 2026-11-22
 ---
@@ -131,9 +131,9 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger                          | Animation / Transition                    | Token  | Reduced-motion fallback         |
-| -------------------------------- | ----------------------------------------- | ------ | ------------------------------- |
-| state change (border/background) | `transition-colors duration-150 ease-out` | inline | `motion-reduce:transition-none` |
+| Trigger                          | Animation / Transition                                            | Token  | Reduced-motion fallback         |
+| -------------------------------- | ----------------------------------------------------------------- | ------ | ------------------------------- |
+| state change (border/background) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 ## Tokens
 

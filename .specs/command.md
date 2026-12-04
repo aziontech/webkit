@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 15
 template: 2
-checksum: 191d1ce685c8f46b0293722606a7d06da3bfc1017c08230ed01799b267193b9a
+checksum: a77b6619ccb4a4281ee33e0fe6698b2bbb33b1e33113d8ea00d19493332452e1
 created: 2026-07-23
 last_updated: 2026-11-29
 ---
@@ -232,9 +232,9 @@ packages/ui/src/components/overlay/command/
 
 The palette panel's open/close scale animation is owned by the wrapped `Dialog` (its `DialogContent`), including its reduced-motion escape — Command Menu renders no panel animation of its own. The only motion this component's own markup introduces is the item hover/active color transition:
 
-| Trigger                    | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| -------------------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| item hover / active change | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                    | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| -------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| item hover / active change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

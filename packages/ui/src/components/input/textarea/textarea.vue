@@ -111,7 +111,7 @@
     'text-(--text-default) ' +
     'data-[monospace]:text-body-code-sm data-[monospace]:whitespace-pre data-[monospace]:overflow-x-auto ' +
     'pointer-coarse:text-body-md pointer-coarse:data-[monospace]:text-label-code-lg placeholder:text-(--text-muted) ' +
-    'transition-colors duration-150 ease-out motion-reduce:transition-none ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     '[&:not(:focus):not([data-disabled]):not([data-readonly])]:hover:border-(--border-strong) ' +
     'focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-(--ring-color) focus:ring-offset-2 focus:ring-offset-(--bg-canvas) ' +
     'data-[invalid]:border-(--danger-border) ' +

@@ -80,10 +80,13 @@ function checkBounds(value, schema, path, partial, issues) {
       issues.push({ path, message: `must be at most ${schema.maxLength} characters` })
     }
   }
-  if (typeof value === 'string' && typeof schema.pattern === 'string' && !partial) {
-    if (!new RegExp(schema.pattern).test(value)) {
-      issues.push({ path, message: `must match ${schema.pattern}` })
-    }
+  if (!partial) checkPattern(value, schema, path, issues)
+}
+
+function checkPattern(value, schema, path, issues) {
+  if (typeof value !== 'string' || typeof schema.pattern !== 'string') return
+  if (!new RegExp(schema.pattern).test(value)) {
+    issues.push({ path, message: `must match ${schema.pattern}` })
   }
 }
 

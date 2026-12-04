@@ -8,19 +8,94 @@
       "file": "default.vue"
     },
     {
-      "name": "Composed",
-      "summary": "The naked root with parts written by hand: plain labelled steps, a group of parallel steps, and one node built from Header, Title, Description and Footer items. The connectors are drawn the same way as in the data mode.",
-      "file": "composed.vue"
+      "name": "Architecture",
+      "summary": "A whole architecture: customers, devices and attackers on one side, Azion in the middle, clouds and their data on the other. `groups` frame the nodes, `type` picks each icon, and `show-controls` adds the Graph and List switch and the zoom buttons. Select a node to light everything it reaches and everything that reaches it.",
+      "file": "architecture.vue"
     },
     {
-      "name": "Request path",
-      "summary": "Three equal boxes (`uniform`) for an error page: You, Azion and the Application, with the failing hop as a danger edge labelled 502. When the row does not fit its container it stacks into a vertical rail, so a phone needs no second list and no box is ever cut off.",
-      "file": "request-path.vue"
+      "name": "Edit the architecture",
+      "summary": "The `actions` and `group-actions` slots put a + and a remove button on nodes and groups. Here + opens a menu that adds a database, cache, storage or queue below the store or inside the cloud; a new resource carries a `badge` and a dashed outline until it is deployed.",
+      "file": "edit-architecture.vue"
+    },
+    {
+      "name": "Arrange",
+      "summary": "Every example here sets `movable`, which lets people drag a node to a new place, or focus its move handle and use the arrow keys; the connectors follow. `v-model:positions` holds the places, so the page can keep them; this example also saves them in the browser's localStorage and draws them again on the next visit. Reset the layout from the controls.",
+      "file": "arrange.vue"
+    },
+    {
+      "name": "Highlight",
+      "summary": "The ways to point at something: `highlightedKeys` lights one path and fades the rest, `badge` tags a node, `severity` colours a node or a connector, `dashed` marks a change not made yet, and `step` numbers the connectors of a story.",
+      "file": "highlight.vue"
+    },
+    {
+      "name": "Attack path",
+      "summary": "`highlightedKeys` lights one attack path and fades the rest, next to the same path written as steps. The path runs around Azion, so it is drawn around it.",
+      "file": "attack-path.vue"
+    },
+    {
+      "name": "Multi cloud",
+      "summary": "`v-model:openKeys` starts some clouds closed, which keeps a large diagram short. A closed group shows how many resources it holds and its worst status.",
+      "file": "multi-cloud.vue"
     },
     {
       "name": "Topology",
       "summary": "A deployment topology from domains to storage, with the FlowDiagramBind companion in the `actions` slot: the policy can be changed or removed, the unbound error page offers Bind, and every pick waits for Apply.",
       "file": "topology.vue"
+    },
+    {
+      "name": "Request path",
+      "summary": "Three equal boxes (`uniform`) for an error page: You, Azion and the Application, with the failing hop as a danger edge labelled 502. When the row does not fit its container it stacks into a vertical rail, so a phone needs no second list and no box is ever cut off. It is the one example without `movable`: the boxes stay where the layout puts them, which suits a short explanation like this.",
+      "file": "request-path.vue"
+    },
+    {
+      "name": "Composed",
+      "summary": "The naked root with parts written by hand: plain labelled steps, a group of parallel steps, and one node built from Header, Title, Description and Footer items. The connectors are drawn the same way as in the data mode.",
+      "file": "composed.vue"
+    },
+    {
+      "name": "Origin behind Azion",
+      "summary": "One app in one cloud behind Azion DNS, WAF, cache and Connectors. Start here for a site or store that keeps its origin in a cloud.",
+      "file": "origin-behind-azion.vue"
+    },
+    {
+      "name": "Azion native",
+      "summary": "Everything runs on Azion: Functions with KV Store, SQL Database, Object Storage and AI Inference, and no other cloud. Start here for an app built on Azion alone.",
+      "file": "azion-native.vue"
+    },
+    {
+      "name": "Hybrid",
+      "summary": "A cloud and an on-premises data center reached over a VPN, both behind Azion. Start here when part of the system still runs in your own building.",
+      "file": "hybrid.vue"
+    },
+    {
+      "name": "Migration",
+      "summary": "A dashed current CDN beside Azion, both reaching the same origin while traffic moves over. Start here to show a move from another provider.",
+      "file": "migration.vue"
+    },
+    {
+      "name": "API platform",
+      "summary": "Apps, partners, AI agents and API clients reach an API gateway and services through Azion, inside nested cloud, region and network groups. Start here for an API business.",
+      "file": "api-platform.vue"
+    },
+    {
+      "name": "AI application",
+      "summary": "People and AI agents reach AI Gateway and AI Inference, which use a vector database and an LLM provider and send logs to a SIEM. Start here for a chat or agent product.",
+      "file": "ai-application.vue"
+    },
+    {
+      "name": "IoT and stores",
+      "summary": "Sensors, vans, payment terminals and machines send data through Azion to a stream, a data lake, a warehouse and reports. Start here for devices in the field.",
+      "file": "iot-and-stores.vue"
+    },
+    {
+      "name": "Observability",
+      "summary": "Data Stream and Real-Time Metrics feed monitoring, logs, SIEM and alerting tools. Start here to show where Azion data goes.",
+      "file": "observability.vue"
+    },
+    {
+      "name": "Node types",
+      "summary": "Every node `type` with its icon, grouped by job. Any icon class, such as a brand logo, replaces it through `icon`.",
+      "file": "node-types.vue"
     },
     {
       "name": "Error",

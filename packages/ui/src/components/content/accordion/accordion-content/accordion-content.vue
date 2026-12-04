@@ -46,63 +46,6 @@
     { flush: 'pre' }
   )
 
-  const cancels = new WeakMap<globalThis.HTMLElement, () => void>()
-
-  const prefersReducedMotion = () =>
-    typeof globalThis.matchMedia === 'function' &&
-    globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  const seconds = (list: string) => list.split(',').map((d) => parseFloat(d) || 0)
-
-  const transitionMs = (node: globalThis.HTMLElement) => {
-    const style = globalThis.getComputedStyle(node)
-    const durations = seconds(style.transitionDuration)
-    const delays = seconds(style.transitionDelay)
-    return Math.max(0, ...durations.map((d, i) => d + (delays[i % delays.length] ?? 0))) * 1000
-  }
-
-  const animateOpacity = (
-    node: globalThis.HTMLElement,
-    from: number,
-    to: number,
-    done: () => void
-  ) => {
-    cancels.get(node)?.()
-    const duration = prefersReducedMotion() || node.scrollHeight === 0 ? 0 : transitionMs(node)
-    if (duration <= 0) {
-      node.style.opacity = ''
-      done()
-      return
-    }
-    node.style.opacity = String(from)
-    void node.offsetHeight
-    node.style.opacity = String(to)
-    const onEnd = (event: globalThis.TransitionEvent) => {
-      if (event.target === node && event.propertyName === 'opacity') finish()
-    }
-    const timer = setTimeout(() => finish(), duration + 50)
-    const stop = () => {
-      clearTimeout(timer)
-      node.removeEventListener('transitionend', onEnd)
-      cancels.delete(node)
-    }
-    const finish = () => {
-      stop()
-      node.style.opacity = ''
-      done()
-    }
-    cancels.set(node, stop)
-    node.addEventListener('transitionend', onEnd)
-  }
-
-  const onEnter = (el: globalThis.Element, done: () => void) => {
-    animateOpacity(el as globalThis.HTMLElement, 0, 1, done)
-  }
-
-  const onLeave = (el: globalThis.Element, done: () => void) => {
-    animateOpacity(el as globalThis.HTMLElement, 1, 0, done)
-  }
-
   const BODY_CLASS =
     'data-[padded]:px-[var(--accordion-inset,var(--spacing-md))] data-[padded]:pt-(--spacing-xs) data-[padded]:pb-(--spacing-md) ' +
     'data-[padded]:data-[icon-position=leading]:data-[size=medium]:ps-[calc(var(--accordion-inset,var(--spacing-md))+var(--text-body-sm-font-size)+var(--spacing-xs))] ' +
@@ -111,9 +54,8 @@
 
 <template>
   <Transition
-    :css="false"
-    @enter="onEnter"
-    @leave="onLeave"
+    enter-active-class="animate-fade-in motion-reduce:animate-none"
+    leave-active-class="animate-fade-out motion-reduce:animate-none"
   >
     <div
       v-if="itemCtx.open.value"
@@ -127,7 +69,7 @@
       :data-state="itemCtx.open.value ? 'open' : 'closed'"
       :data-size="ctx.size.value"
       :class="attrs.class"
-      class="overflow-hidden transition-[opacity] duration-150 ease-out motion-reduce:transition-none text-body-sm text-(--text-muted)"
+      class="overflow-hidden text-body-sm text-(--text-muted)"
     >
       <div
         :data-padded="padded || null"

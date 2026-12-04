@@ -6,6 +6,7 @@
 @source '../../../../packages/ui/blocks';
 @source '../../../../packages/ui/examples';
 @source '../../../../packages/ui/catalog.json';
+@source inline('animate-{autoplay-progress,blink,blink-settle,brand-marquee,content-enter,fade-in,fade-out,flow-dash,flow-dash-settle,page-enter,ping-settle,popup-scale-in,popup-scale-out,progress-indeterminate,progress-indeterminate-short,pulse-settle,shimmer,slide-in-end,slide-in-start,slide-out-end,slide-out-start,spin,spin-settle,status-pulse,texture-wave-a,texture-wave-b}');
 
 [data-docs-route-sheet='full'] {
   --docs-route-sheet: 1;

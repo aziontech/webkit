@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4313-20621
   node_id: 4313:20500
-checksum: 2c7308ac38a67f332668d21c898e4b569456ff32a90ded9c947b4cf501c03da5
+checksum: 3c8f9dacb121869415f26c281ddf35fb1de777c158f402eb63d5bed8b674787b
 created: 2026-06-01
 last_updated: 2026-11-27
 ---
@@ -92,11 +92,11 @@ Visually emphasized action trigger built on a brand-accent gradient with a conti
 
 ## Motion & Animations
 
-| Trigger                                                                                    | Animation / Transition                                                                          | Token                                                                                                   | Reduced-motion fallback         |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| hover / focus state change (border, text)                                                  | `transition-colors duration-fast-02 ease-productive-entrance`                                   | semantic (110ms · productive-entrance)                                                                  | `motion-reduce:transition-none` |
-| hover surface fade (violet base + dark scrim both fade to 25% to reveal the rotating glow) | `transition-opacity duration-300 ease-out` on the base and scrim layers                         | built-in (300ms · ease-out) — matches the `.3s ease` from `azion-console-kit` `.special-button-content` | `motion-reduce:transition-none` |
-| ambient glow rim (decorative), on mount                                                    | `animate-spin-settle` on a blurred multicolor gradient layer behind the surface: one eased turn | catalog `spin-settle` (4.2s, one run, rests on the static glow)                                         | `motion-reduce:animate-none`    |
+| Trigger                                                                                    | Animation / Transition                                                                          | Token                                                           | Reduced-motion fallback         |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------- |
+| hover / focus state change (border, text)                                                  | `transition-colors duration-fast-02 ease-productive-entrance`                                   | semantic (110ms · productive-entrance)                          | `motion-reduce:transition-none` |
+| hover surface fade (violet base + dark scrim both fade to 25% to reveal the rotating glow) | `transition-opacity duration-moderate-02 ease-productive-entrance` on the base and scrim layers | semantic (moderate-02 · productive entrance)                    | `motion-reduce:transition-none` |
+| ambient glow rim (decorative), on mount                                                    | `animate-spin-settle` on a blurred multicolor gradient layer behind the surface: one eased turn | catalog `spin-settle` (4.2s, one run, rests on the static glow) | `motion-reduce:animate-none`    |
 
 ## Tokens
 

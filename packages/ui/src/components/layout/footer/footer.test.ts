@@ -299,6 +299,18 @@ describe('Footer', () => {
       expect(getByTestId('footer-link')).toBeTruthy()
     })
 
+    it('gives a link a hidden hit area inside its anchor', () => {
+      const { getByTestId } = render(Footer.Link, {
+        props: { href: '/docs' },
+        slots: { default: 'Docs' }
+      })
+      const link = getByTestId('footer-link')
+      const hit = link.querySelector('[data-slot="touch-target"]')
+      expect(hit).not.toBeNull()
+      expect(hit?.getAttribute('aria-hidden')).toBe('true')
+      expect(link.textContent?.trim()).toBe('Docs')
+    })
+
     it('a part rendered without a root keeps its own test id', () => {
       const { getByTestId } = render(Footer.Column, {
         props: { title: 'Products' },

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 3762f090484d71c82b6f8a2ba1c663913f82662930a23f4b14e106a7b1a292c2
+checksum: fe641a9251b1af4ddc675175390a869945209267ab0485eda96f3576a4707925
 created: 2026-11-11
 last_updated: 2026-11-22
 ---
@@ -79,7 +79,7 @@ A documentation section heading that is also the link to itself. The whole text 
 
 ## Motion & Animations
 
-The glyph fades in with `transition-opacity duration-150`; `motion-reduce:transition-none`.
+The glyph fades in with `transition-opacity duration-moderate-01`; `motion-reduce:transition-none`.
 
 ## Tokens
 

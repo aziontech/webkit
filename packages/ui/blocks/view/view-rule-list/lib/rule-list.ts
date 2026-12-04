@@ -182,3 +182,6 @@ export const pageDescription = (subject: string) =>
   subject === 'firewall'
     ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.'
     : 'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.'
+
+export const phaseCount = (shown: number, total: number, searching: boolean) =>
+  searching ? `${shown} of ${total}` : `${total} ${total === 1 ? 'rule' : 'rules'}`

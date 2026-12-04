@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 2fcdab9b7e23d24c48462a23c49f5474c187203d4703df8fe8dc120b488891f6
+checksum: 60501560b1f7329435707da64caa8b27ba9e4a20e1d4e3803ae4070b1dbf887c
 created: 2026-11-19
 last_updated: 2026-11-22
 ---
@@ -123,10 +123,11 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                          | Token     | Reduced-motion fallback         |
-| ------------------ | --------------------------------------------------------------- | --------- | ------------------------------- |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none` |
-| running spinner    | `Spinner` inside `StatusIndicator`                              | component | handled by `Spinner`            |
+| Trigger            | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
+| ------------------ | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
+| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance`                 | `fast-02`             | `motion-reduce:transition-none` |
+| body open / close  | Vue `<Transition>` on the `v-show` body: `animate-fade-in` / `animate-fade-out` | `fade-in`, `fade-out` | `motion-reduce:animate-none`    |
+| running spinner    | `Spinner` inside `StatusIndicator`                                              | component             | handled by `Spinner`            |
 
 ## Tokens
 

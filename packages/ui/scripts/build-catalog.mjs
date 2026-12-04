@@ -523,12 +523,18 @@ export async function build() {
     if (imports[subpath]) imports[subpath].examples = list
   }
 
+  const tokens = buildTokens()
+  const users = animationUsers(imports, blocks)
+  for (const [name, guide] of Object.entries(tokens.animationGuide)) {
+    guide.usedBy = users[name] ?? { components: [], blocks: [] }
+  }
+
   return {
     package: PKG_NAME,
     azionUiVersion: pkg.version,
     deniedPrefixes: [`${PKG_NAME}/src/`],
     tokenRules: TOKEN_RULES,
-    tokens: buildTokens(),
+    tokens,
     vocabulary: vocabularySnapshot(),
     surfaces: SURFACES,
     channels: CHANNELS,
@@ -596,6 +602,62 @@ function quoted(src, key, from = 0) {
     .slice(from)
     .match(new RegExp(`\\b${key}:\\s*(["'\`])((?:\\\\.|(?!\\1)[\\s\\S])*)\\1`))
   return m ? m[2].replace(/\\'/g, "'").replace(/\s+/g, ' ').trim() : null
+}
+
+function sourceFiles(dir, out = []) {
+  if (!existsSync(dir)) return out
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name)
+    if (e.isDirectory()) sourceFiles(p, out)
+    else if (/\.(vue|ts|js)$/.test(e.name) && !/\.test\.|\.d\.ts$/.test(e.name)) out.push(p)
+  }
+  return out
+}
+
+function animationNames(file) {
+  return new Set(
+    [...readFileSync(file, 'utf-8').matchAll(/\banimate-([a-z0-9-]+)/g)].map((m) => m[1])
+  )
+}
+
+export function animationUsers(imports, blocks) {
+  const owners = Object.entries(imports)
+    .filter(([, e]) => ['component', 'root', 'subcomponent', 'asset'].includes(e.kind))
+    .filter(([, e]) => e.target?.startsWith('./src/'))
+    .map(([sub, e]) => [sub, dirname(resolve(PKG_ROOT, e.target)) + '/'])
+    .sort((a, b) => b[1].length - a[1].length)
+  const display = (sub) => {
+    const entry = imports[sub]
+    const top = entry.parent || (entry.kind === 'root' ? entry.rootOf : null) || sub
+    return top
+      .split('/')
+      .pop()
+      .replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase())
+  }
+  const users = {}
+  const add = (name, kind, label) => {
+    const entry = (users[name] ||= { components: new Set(), blocks: new Set() })
+    entry[kind].add(label)
+  }
+  for (const file of sourceFiles(SRC)) {
+    const names = animationNames(file)
+    if (!names.size) continue
+    const owner = owners.find(([, dir]) => file.startsWith(dir))
+    if (!owner) continue
+    for (const name of names) add(name, 'components', display(owner[0]))
+  }
+  for (const [id, block] of Object.entries(blocks)) {
+    const dir = dirname(resolve(PKG_ROOT, block.source))
+    for (const file of sourceFiles(dir)) {
+      for (const name of animationNames(file)) add(name, 'blocks', id)
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(users).map(([name, { components, blocks: ids }]) => [
+      name,
+      { components: [...components].sort(), blocks: [...ids].sort() }
+    ])
+  )
 }
 
 function canvasOf(name) {

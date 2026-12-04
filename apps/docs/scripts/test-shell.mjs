@@ -51,6 +51,10 @@ await check(
     await open('/')
     await page.keyboard.press('Control+k')
     await page.keyboard.type('dialog')
+    await page
+      .getByRole('option', { name: /^Dialog\b/ })
+      .first()
+      .waitFor()
     await page.keyboard.press('Enter')
     await page.waitForURL('**/components/dialog')
     await page.waitForTimeout(500)

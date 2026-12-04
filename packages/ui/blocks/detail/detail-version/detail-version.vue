@@ -353,50 +353,57 @@
                   @select="openHistory"
                 />
 
-                <SettingsPanel
-                  v-if="activeTab === 'main-settings' && !creating"
-                  :form="form"
-                  :resource-name="resource.name"
-                  :version-name="viewed.name"
-                  :is-draft="isDraft"
-                />
-                <CreatingWire
-                  v-else-if="activeTab === 'main-settings'"
-                  :version-name="viewed.name"
-                />
-                <section
-                  v-else-if="$slots[activeTab]"
-                  :class="TAB_PANEL_CLASS"
+                <Transition
+                  mode="out-in"
+                  enter-active-class="animate-content-enter motion-reduce:animate-none"
                 >
-                  <slot
-                    :name="activeTab"
-                    :label="tabLabel"
+                  <SettingsPanel
+                    v-if="activeTab === 'main-settings' && !creating"
+                    :form="form"
+                    :resource-name="resource.name"
+                    :version-name="viewed.name"
+                    :is-draft="isDraft"
                   />
-                </section>
-                <section
-                  v-else
-                  :class="TAB_PANEL_CLASS"
-                >
-                  <div class="layout-column layout-boundary flex min-w-0 flex-col">
-                    <div class="layout-section-start">
-                      <EmptyState
-                        size="medium"
-                        icon="az az-external-link"
-                        :title="tabLabel"
-                        :description="`${tabLabel} opens on its own page.`"
-                      >
-                        <template #actions>
-                          <Button
-                            :label="`Open ${tabLabel}`"
-                            variant="outline"
-                            size="small"
-                            :href="`/resources/${resource.name}/${activeTab}`"
-                          />
-                        </template>
-                      </EmptyState>
+                  <CreatingWire
+                    v-else-if="activeTab === 'main-settings'"
+                    :version-name="viewed.name"
+                  />
+                  <section
+                    v-else-if="$slots[activeTab]"
+                    :key="activeTab"
+                    :class="TAB_PANEL_CLASS"
+                  >
+                    <slot
+                      :name="activeTab"
+                      :label="tabLabel"
+                    />
+                  </section>
+                  <section
+                    v-else
+                    :key="`external-${activeTab}`"
+                    :class="TAB_PANEL_CLASS"
+                  >
+                    <div class="layout-column layout-boundary flex min-w-0 flex-col">
+                      <div class="layout-section-start">
+                        <EmptyState
+                          size="medium"
+                          icon="az az-external-link"
+                          :title="tabLabel"
+                          :description="`${tabLabel} opens on its own page.`"
+                        >
+                          <template #actions>
+                            <Button
+                              :label="`Open ${tabLabel}`"
+                              variant="outline"
+                              size="small"
+                              :href="`/resources/${resource.name}/${activeTab}`"
+                            />
+                          </template>
+                        </EmptyState>
+                      </div>
                     </div>
-                  </div>
-                </section>
+                  </section>
+                </Transition>
 
                 <VersionBar
                   :viewed="viewed"

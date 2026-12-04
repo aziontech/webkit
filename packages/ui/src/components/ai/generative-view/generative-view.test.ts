@@ -393,8 +393,10 @@ describe('GenerativeView', () => {
       }
     })
     expect(notices(result.container)).toHaveLength(0)
-    expect(result.container.querySelector('video')?.getAttribute('poster')).toBe(
-      'https://cdn.example.com/still.png'
+    await waitFor(() =>
+      expect(result.container.querySelector('video')?.getAttribute('poster')).toBe(
+        'https://cdn.example.com/still.png'
+      )
     )
     expect(result.container.querySelector('audio')?.hasAttribute('autoplay')).toBe(false)
   })

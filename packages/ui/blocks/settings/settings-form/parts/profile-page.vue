@@ -137,129 +137,134 @@
               description="Manage your identity, company details, address, and sign-in preferences."
               size="small"
             />
-            <div
-              v-if="loading"
-              class="mt-(--layout-section-gap) flex min-w-0 flex-col gap-(--layout-section-gap)"
-              role="status"
-              aria-busy="true"
-              aria-label="Loading the profile"
+            <Transition
+              mode="out-in"
+              enter-active-class="animate-content-enter motion-reduce:animate-none"
             >
-              <Card
-                v-for="section in 3"
-                :key="section"
+              <div
+                v-if="loading"
+                class="mt-(--layout-section-gap) flex min-w-0 flex-col gap-(--layout-section-gap)"
+                role="status"
+                aria-busy="true"
+                aria-label="Loading the profile"
               >
-                <template #default>
-                  <div class="flex flex-col gap-(--spacing-md)">
-                    <Skeleton
-                      v-for="row in 3"
-                      :key="row"
-                      height="2.5rem"
+                <Card
+                  v-for="section in 3"
+                  :key="section"
+                >
+                  <template #default>
+                    <div class="flex flex-col gap-(--spacing-md)">
+                      <Skeleton
+                        v-for="row in 3"
+                        :key="row"
+                        height="2.5rem"
+                      />
+                    </div>
+                  </template>
+                </Card>
+              </div>
+              <div
+                v-else-if="error"
+                class="mt-(--layout-section-gap)"
+              >
+                <Alert severity="danger">
+                  {{ error }}
+                  <template #actions>
+                    <Button
+                      type="button"
+                      label="Retry"
+                      variant="secondary"
+                      size="small"
+                      @click="emit('retry', $event)"
                     />
-                  </div>
-                </template>
-              </Card>
-            </div>
-            <div
-              v-else-if="error"
-              class="mt-(--layout-section-gap)"
-            >
-              <Alert severity="danger">
-                {{ error }}
-                <template #actions>
-                  <Button
-                    type="button"
-                    label="Retry"
-                    variant="secondary"
-                    size="small"
-                    @click="emit('retry', $event)"
-                  />
-                </template>
-              </Alert>
-            </div>
-            <fieldset
-              v-else
-              class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
-              :disabled="saving"
-            >
-              <legend class="sr-only">Profile</legend>
-              <ProfileGeneralGroup
-                :form="form"
-                :errors="errors"
-                :saving="saving"
-              />
-              <ProfileCompanyGroup
-                :form="form"
-                :errors="errors"
-                :saving="saving"
-              />
-              <ProfileAddressGroup
-                :form="form"
-                :saving="saving"
-              />
-              <SettingsGroup
-                label="Login settings"
-                hint="How the users linked to this account sign in."
-                anchor="login-settings"
-              >
-                <Card :padded="false">
-                  <template #default>
-                    <Item.List>
-                      <SettingsRow
-                        title="Allow social login"
-                        description="Users linked to the account can log in with their social network credentials."
-                        variant="compact"
-                      >
-                        <Switch
-                          v-model="form.allowSocialLogin"
-                          aria-label="Allow social login"
-                          :disabled="saving"
-                        />
-                      </SettingsRow>
-                      <SettingsRow
-                        title="Multi-factor authentication"
-                        description="Require MFA for everyone in the account, see who has set it up and reset a lost device on the MFA management page."
-                        variant="compact"
-                      >
-                        <Button
-                          label="Manage MFA"
-                          variant="outline"
-                          size="medium"
-                          href="/account/security/mfa"
-                        />
-                      </SettingsRow>
-                    </Item.List>
                   </template>
-                </Card>
-              </SettingsGroup>
-              <ProfileSourceControlGroup />
-              <ProfileAppearanceGroup />
-              <SettingsGroup
-                label="Danger zone"
-                hint="Actions that cannot be undone."
-                anchor="danger-zone"
+                </Alert>
+              </div>
+              <fieldset
+                v-else
+                class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
+                :disabled="saving"
               >
-                <Card :padded="false">
-                  <template #default>
-                    <Item.List>
-                      <SettingsRow
-                        title="Delete personal account"
-                        description="Permanently deletes this personal account and all its data. It cannot be undone."
-                        variant="compact"
-                      >
-                        <Button
-                          type="button"
-                          label="Delete account"
-                          variant="danger"
-                          size="medium"
-                          icon="az az-trash"
-                          @click="openDelete"
-                        />
-                      </SettingsRow>
-                    </Item.List>
-                  </template>
-                </Card>
-              </SettingsGroup>
-            </fieldset>
+                <legend class="sr-only">Profile</legend>
+                <ProfileGeneralGroup
+                  :form="form"
+                  :errors="errors"
+                  :saving="saving"
+                />
+                <ProfileCompanyGroup
+                  :form="form"
+                  :errors="errors"
+                  :saving="saving"
+                />
+                <ProfileAddressGroup
+                  :form="form"
+                  :saving="saving"
+                />
+                <SettingsGroup
+                  label="Login settings"
+                  hint="How the users linked to this account sign in."
+                  anchor="login-settings"
+                >
+                  <Card :padded="false">
+                    <template #default>
+                      <Item.List>
+                        <SettingsRow
+                          title="Allow social login"
+                          description="Users linked to the account can log in with their social network credentials."
+                          variant="compact"
+                        >
+                          <Switch
+                            v-model="form.allowSocialLogin"
+                            aria-label="Allow social login"
+                            :disabled="saving"
+                          />
+                        </SettingsRow>
+                        <SettingsRow
+                          title="Multi-factor authentication"
+                          description="Require MFA for everyone in the account, see who has set it up and reset a lost device on the MFA management page."
+                          variant="compact"
+                        >
+                          <Button
+                            label="Manage MFA"
+                            variant="outline"
+                            size="medium"
+                            href="/account/security/mfa"
+                          />
+                        </SettingsRow>
+                      </Item.List>
+                    </template>
+                  </Card>
+                </SettingsGroup>
+                <ProfileSourceControlGroup />
+                <ProfileAppearanceGroup />
+                <SettingsGroup
+                  label="Danger zone"
+                  hint="Actions that cannot be undone."
+                  anchor="danger-zone"
+                >
+                  <Card :padded="false">
+                    <template #default>
+                      <Item.List>
+                        <SettingsRow
+                          title="Delete personal account"
+                          description="Permanently deletes this personal account and all its data. It cannot be undone."
+                          variant="compact"
+                        >
+                          <Button
+                            type="button"
+                            label="Delete account"
+                            variant="danger"
+                            size="medium"
+                            icon="az az-trash"
+                            @click="openDelete"
+                          />
+                        </SettingsRow>
+                      </Item.List>
+                    </template>
+                  </Card>
+                </SettingsGroup>
+              </fieldset>
+            </Transition>
           </div>
         </div>
         <Transition

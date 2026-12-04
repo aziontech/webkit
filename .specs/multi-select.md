@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: 38043a147b22f9f0eb59b42578b0ade75f99d13a0ce9a8316020140474669d0a
+checksum: 6603a1281a80dcc5cb4664a3475238551bb6b6e2e3570be1ff717209281a9898
 created: 2026-06-25
 last_updated: 2026-12-01
 ---
@@ -216,14 +216,14 @@ Chips, typed filter and a create row:
 
 ## Motion & Animations
 
-| Trigger                                       | Animation / Transition                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| --------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| dropdown open (on `MultiSelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)    | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
-| dropdown close (on `MultiSelectContent` only) | `animate-popup-scale-out`                                  | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
-| trigger state change (border/ring/bg)         | `transition-colors duration-150 ease-out`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| chevron turns on open                         | `transition-[rotate] duration-150 ease-out` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| checkbox indicator check/uncheck              | inherits from `Checkbox` Azion UI component                | inherits from `Checkbox`                               | inherits from `Checkbox`               |
-| loading row spinner                           | inherits from `ListState` (`Spinner`)                      | inherits from `ListState`                              | inherits from `ListState`              |
+| Trigger                                       | Animation / Transition                                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| --------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| dropdown open (on `MultiSelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)                            | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
+| dropdown close (on `MultiSelectContent` only) | `animate-popup-scale-out`                                                          | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
+| trigger state change (border/ring/bg)         | `transition-colors duration-moderate-01 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| chevron turns on open                         | `transition-[rotate] duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| checkbox indicator check/uncheck              | inherits from `Checkbox` Azion UI component                                        | inherits from `Checkbox`                               | inherits from `Checkbox`               |
+| loading row spinner                           | inherits from `ListState` (`Spinner`)                                              | inherits from `ListState`                              | inherits from `ListState`              |
 
 ## Tokens
 

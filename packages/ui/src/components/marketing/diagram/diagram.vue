@@ -147,7 +147,8 @@
           :key="path.key"
           :d="path.d"
           :data-active="path.active || null"
-          class="stroke-(--border-default) [stroke-width:var(--border-width-default)] data-[active]:stroke-(--accent)"
+          :stroke-dasharray="path.active ? '4 4' : undefined"
+          class="stroke-(--border-default) [stroke-width:var(--border-width-default)] data-[active]:stroke-(--accent) data-[active]:animate-flow-dash-settle motion-reduce:animate-none"
         />
       </svg>
 

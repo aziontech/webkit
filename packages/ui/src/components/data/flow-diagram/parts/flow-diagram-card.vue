@@ -1,59 +1,107 @@
 <script setup lang="ts">
-  import { computed, useId } from 'vue'
+  import { computed, onBeforeUnmount, useId } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { safeHref } from '../../../../utils/safe-href'
   import CopyButton from '../../../action/copy-button/copy-button.vue'
-  import FlowDiagramAnchor from '../flow-diagram-anchor/flow-diagram-anchor.vue'
+  import Tag from '../../../content/tag/tag.vue'
+  import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
+  import { useFlowDiagramMapContext } from '../composables/use-flow-diagram-map-context'
+  import { useFlowDiagramNodeMove } from '../composables/use-flow-diagram-node-move'
   import FlowDiagramDescription from '../flow-diagram-description/flow-diagram-description.vue'
   import FlowDiagramFooter from '../flow-diagram-footer/flow-diagram-footer.vue'
-  import FlowDiagramHeader from '../flow-diagram-header/flow-diagram-header.vue'
   import FlowDiagramItem from '../flow-diagram-item/flow-diagram-item.vue'
-  import FlowDiagramNode from '../flow-diagram-node/flow-diagram-node.vue'
-  import FlowDiagramTitle from '../flow-diagram-title/flow-diagram-title.vue'
-  import type { FlowDiagramNodeData, FlowDiagramSeverity } from '../types'
+  import { TYPE_ICONS } from '../lib/type-icons'
+  import type { FlowDiagramNodeData } from '../types'
 
-  defineOptions({
-    name: 'FlowDiagramCard'
-  })
+  defineOptions({ name: 'FlowDiagramCard' })
 
-  const props = withDefaults(
-    defineProps<{
-      /** The node to draw. */
-      node: FlowDiagramNodeData
-      /** Whether the details are shown. */
-      open: boolean
-      /** Base data-testid of the diagram. */
-      testId: string
-      /** Draws the steps as cards of the same width. */
-      card: boolean
-      /** Connectors that leave this node for a step that is not the next one in a stacked layout. */
-      routes?: { to: string; label: string; severity: FlowDiagramSeverity | null }[]
-      /** Renders the diagram's actions slot for a node in the title. */
-      renderActions?: (node: FlowDiagramNodeData) => unknown
-    }>(),
-    { routes: () => [], renderActions: undefined }
-  )
-
-  const emit = defineEmits<{
-    toggle: [event: globalThis.MouseEvent, id: string]
+  const props = defineProps<{
+    /** The node to draw. */
+    node: FlowDiagramNodeData
+    /** The node sits in an Azion group: its icon sits on an orange tile. */
+    azion: boolean
   }>()
 
-  const NodeActions = (): unknown => props.renderActions?.(props.node)
-
   const { t } = useTranslate({ flowDiagram: en.flowDiagram })
+  const map = useFlowDiagramMapContext()
   const uid = useId()
   const bodyId = `${uid}-details`
 
-  const unbound = computed<boolean>(() => Boolean(props.node.bindable) && !props.node.title)
-  const status = computed<string>(
+  const testId = computed(() => map.testId.value)
+  const selected = computed(() => map.selectedKey.value === props.node.id)
+  const open = computed(() => map.isOpen(props.node.id))
+  const faded = computed(() => map.isFaded(props.node.id))
+  const icon = computed(
+    () => props.node.icon || (props.node.type ? TYPE_ICONS[props.node.type] : '')
+  )
+  const unbound = computed(() => Boolean(props.node.bindable) && !props.node.title)
+  const status = computed(
     () => props.node.status || (unbound.value ? t('flowDiagram.notBound') : '')
   )
-  const collapsible = computed<boolean>(
+  const href = computed(() => (unbound.value ? null : safeHref(props.node.href ?? '')))
+  const collapsible = computed(
     () => Boolean(props.node.message) || Boolean(props.node.fields?.length)
   )
-  const kind = computed<string>(() => props.node.eyebrow ?? '')
+  const kind = computed(() => props.node.eyebrow ?? '')
+  const targets = computed(() => map.targetsOf(props.node.id))
+  const actionable = computed(() => Boolean(map.renderActions()))
+  const header = computed(() => Boolean(icon.value || props.node.eyebrow || status.value))
+
+  const movable = computed(() => map.movable.value)
+  const offset = computed(() => (movable.value ? map.offsetOf(props.node.id) : null))
+  const offsetStyle = computed(() =>
+    offset.value ? { translate: `${offset.value.x}px ${offset.value.y}px` } : undefined
+  )
+  const name = computed(() => props.node.title || kind.value || props.node.id)
+  const { moving, onPointerdown, onPointermove, onPointerup, onKeydown } = useFlowDiagramNodeMove(
+    () => props.node.id,
+    map
+  )
+
+  onBeforeUnmount(() => map.preview(null))
+
+  const NodeActions = (): unknown => map.renderActions()?.(props.node)
+
+  const WRAPPER_CLASS =
+    'relative z-1 flex w-full flex-col rounded-(--shape-card) border border-solid border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-xs) ' +
+    'transition-[border-color,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong) ' +
+    'data-[severity=danger]:border-(--danger-mark) data-[severity=warning]:border-(--warning-mark) data-[dashed]:border-dashed ' +
+    'data-[selected]:outline-2 data-[selected]:outline-offset-2 data-[selected]:outline-(--accent) ' +
+    'group/node data-[faded]:border-(--border-muted) data-[faded]:shadow-none data-[faded]:[&_i]:opacity-50 data-[disabled]:opacity-50 ' +
+    'group-data-[row]/flow-diagram:w-(--size-56) group-data-[uniform]/flow-diagram:h-full ' +
+    'hover:z-3 focus-within:z-3 data-[selected]:z-2 has-[[data-pending]]:z-3 data-[movable]:cursor-grab data-[moving]:z-4 data-[moving]:cursor-grabbing ' +
+    'data-[moving]:select-none data-[moving]:shadow-(--shadow-md)'
+
+  const ACTIONS_CLASS =
+    'absolute end-(--spacing-sm) top-0 z-1 flex -translate-y-3/4 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-solid ' +
+    'border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-2xs) shadow-(--shadow-sm) empty:hidden ' +
+    'pointer-events-none opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'group-hover/node:pointer-events-auto group-hover/node:opacity-100 group-focus-within/node:pointer-events-auto group-focus-within/node:opacity-100 ' +
+    'group-data-[selected]/node:pointer-events-auto group-data-[selected]/node:opacity-100 has-[[data-pending]]:pointer-events-auto has-[[data-pending]]:opacity-100 ' +
+    'pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:translate-y-0 pointer-coarse:justify-end pointer-coarse:rounded-none ' +
+    'pointer-coarse:border-0 pointer-coarse:border-t ' +
+    'pointer-coarse:border-(--border-muted) pointer-coarse:bg-transparent pointer-coarse:px-(--spacing-md) pointer-coarse:py-(--spacing-xs) ' +
+    'pointer-coarse:opacity-100 pointer-coarse:shadow-none'
+
+  const MOVE_CLASS =
+    'absolute start-1/2 top-0 z-1 flex h-(--size-4) w-(--size-8) -translate-1/2 cursor-grab touch-none items-center justify-center rounded-full border ' +
+    'border-solid border-(--border-default) bg-(--bg-surface-raised) text-(--text-muted) outline-none ' +
+    'opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none group-hover/node:opacity-100 ' +
+    'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'pointer-coarse:opacity-100 hover:text-(--text-default) rtl:translate-x-1/2'
+
+  const TITLE_CLASS =
+    'inline-flex min-h-6 min-w-0 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word ' +
+    'text-(--text-default) outline-none group-data-[faded]/node:text-(--text-muted) ' +
+    'focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+
+  const SELECT_CLASS = `${TITLE_CLASS} cursor-pointer hover:underline underline-offset-2`
+
+  const TARGETS_CLASS =
+    'border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) text-body-xs text-(--text-muted) ' +
+    'group-data-[row]/flow-diagram:sr-only'
 
   const NODE_TOGGLE_CLASS =
     'group/toggle flex w-full items-center gap-(--spacing-2xs) rounded-b-(--shape-card) border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) text-start ' +
@@ -67,49 +115,147 @@
     'group-data-[state=open]/toggle:rotate-180 ' +
     'motion-reduce:transition-none'
 
-  const ROUTE_DOT_CLASS =
-    'size-2 shrink-0 rounded-full bg-(--border-strong) ' +
-    'group-data-[severity=danger]/route:bg-(--danger-mark) group-data-[severity=warning]/route:bg-(--warning-mark) ' +
-    'group-data-[severity=success]/route:bg-(--success-mark) group-data-[severity=info]/route:bg-(--info-mark)'
-
   const FIELD_LINK_CLASS =
     'min-w-0 truncate rounded-(--shape-control) text-body-xs text-(--text-default) underline-offset-2 outline-none ' +
     'hover:underline focus-visible:ring-2 focus-visible:ring-(--ring-color)'
 </script>
 
 <template>
-  <FlowDiagramNode
-    :value="node.id"
-    :disabled="node.disabled"
-    :terminal="node.terminal"
-    :dashed="node.dashed || unbound"
-    :data-testid="`${testId}__node`"
+  <div
+    :data-map-id="node.id"
+    data-slot="flow-diagram-node"
+    :data-node-key="node.id"
+    :data-severity="node.severity"
+    :data-selected="selected || null"
+    :data-faded="faded || null"
+    :data-disabled="node.disabled || null"
+    :data-dashed="node.dashed || unbound || null"
     :data-state="collapsible ? (open ? 'open' : 'closed') : undefined"
-    :class="card ? 'w-full' : 'w-full min-w-(--size-48)'"
+    :data-movable="movable || null"
+    :data-moving="moving || null"
+    :aria-disabled="node.disabled || undefined"
+    :data-testid="`${testId}__node`"
+    :style="offsetStyle"
+    :class="WRAPPER_CLASS"
+    @pointerenter="map.preview(node.id)"
+    @pointerleave="map.preview(null)"
+    @pointerdown="onPointerdown"
+    @pointermove="onPointermove"
+    @pointerup="onPointerup"
+    @pointercancel="onPointerup"
   >
-    <FlowDiagramAnchor>
-      <FlowDiagramHeader
-        :icon="node.icon"
-        :eyebrow="node.eyebrow"
-        :status="status"
-        :severity="node.severity ?? 'neutral'"
+    <button
+      v-if="movable"
+      type="button"
+      data-slot="flow-diagram-move"
+      :aria-label="t('flowDiagram.move', { name })"
+      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+      :data-testid="`${testId}__move`"
+      :class="MOVE_CLASS"
+      @keydown="onKeydown"
+    >
+      <span
+        data-slot="touch-target"
+        aria-hidden="true"
+        class="absolute top-1/2 start-1/2 hidden size-11 -translate-1/2 pointer-coarse:block"
       />
-      <FlowDiagramTitle :href="unbound ? '' : node.href">
+      <i
+        class="az az-move text-body-xs leading-none"
+        aria-hidden="true"
+      />
+    </button>
+    <div data-slot="flow-diagram-anchor">
+      <div
+        v-if="header"
+        data-slot="flow-diagram-header"
+        class="flex min-h-8 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-md) pt-(--spacing-sm)"
+      >
+        <span
+          v-if="icon && azion"
+          data-slot="flow-diagram-azion-tile"
+          class="flex size-(--size-6) shrink-0 items-center justify-center rounded-(--shape-control) bg-(--primary) text-(--primary-foreground)"
+        >
+          <i
+            :class="icon"
+            class="text-label-sm leading-none"
+            aria-hidden="true"
+          />
+        </span>
+        <i
+          v-else-if="icon"
+          :class="icon"
+          :data-azion="icon === TYPE_ICONS.azion || null"
+          class="shrink-0 text-label-md leading-none text-(--text-muted) data-[azion]:text-(--primary)"
+          aria-hidden="true"
+        />
+        <span
+          v-if="node.eyebrow"
+          class="min-w-0 truncate text-label-sm text-(--text-muted)"
+          >{{ node.eyebrow }}</span
+        >
+        <StatusIndicator
+          v-if="status"
+          :severity="node.severity ?? 'neutral'"
+          :label="status"
+          :data-testid="`${testId}__status`"
+          class="ms-auto shrink-0"
+        />
+      </div>
+      <div
+        data-slot="flow-diagram-title"
+        class="flex min-h-11 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-md) pt-(--spacing-2xs) pb-(--spacing-sm) first:pt-(--spacing-sm)"
+      >
         <span
           v-if="unbound"
           aria-hidden="true"
           class="text-(--text-muted)"
           >—</span
         >
-        <template v-else>{{ node.title }}</template>
-        <template
-          v-if="renderActions"
-          #actions
+        <a
+          v-else-if="href"
+          :href="href"
+          :data-testid="`${testId}__link`"
+          :class="`${TITLE_CLASS} group/link inline-flex items-center gap-(--spacing-2xs)`"
         >
-          <NodeActions />
-        </template>
-      </FlowDiagramTitle>
-    </FlowDiagramAnchor>
+          <bdi class="min-w-0 underline-offset-2 group-hover/link:underline">{{ node.title }}</bdi>
+          <i
+            class="az az-external-link shrink-0 text-body-xs leading-none"
+            aria-hidden="true"
+          />
+        </a>
+        <button
+          v-else
+          type="button"
+          :aria-pressed="selected"
+          :data-testid="`${testId}__select`"
+          :class="SELECT_CLASS"
+          @click="map.select(node)"
+        >
+          <bdi>{{ node.title }}</bdi>
+        </button>
+        <bdi
+          v-if="node.count"
+          class="shrink-0 text-label-sm text-(--text-muted) tabular-nums"
+          >{{ t('flowDiagram.times', { count: node.count }) }}</bdi
+        >
+        <Tag
+          v-if="node.badge"
+          :label="node.badge"
+          variant="primary"
+          size="small"
+          :data-testid="`${testId}__badge`"
+          class="shrink-0"
+        />
+      </div>
+    </div>
+    <span
+      v-if="actionable"
+      data-slot="flow-diagram-title-actions"
+      :data-testid="`${testId}__actions`"
+      :class="ACTIONS_CLASS"
+    >
+      <NodeActions />
+    </span>
     <FlowDiagramDescription v-if="node.description">{{ node.description }}</FlowDiagramDescription>
     <FlowDiagramFooter v-if="node.metrics?.length">
       <FlowDiagramItem
@@ -119,30 +265,12 @@
         >{{ metric.value }}</FlowDiagramItem
       >
     </FlowDiagramFooter>
-    <ul
-      v-if="routes?.length"
-      :data-testid="`${testId}__node-routes`"
-      class="m-0 flex list-none flex-col gap-(--spacing-2xs) border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs)"
+    <span
+      v-if="targets"
+      :data-testid="`${testId}__targets`"
+      :class="TARGETS_CLASS"
+      >{{ targets }}</span
     >
-      <li
-        v-for="route in routes"
-        :key="route.to"
-        :data-severity="route.severity"
-        :data-testid="`${testId}__node-route`"
-        class="group/route flex min-w-0 items-center gap-(--spacing-2xs) text-body-xs text-(--text-muted)"
-      >
-        <span
-          aria-hidden="true"
-          :class="ROUTE_DOT_CLASS"
-        />
-        <span class="min-w-0 truncate">{{ t('flowDiagram.route', { to: route.to }) }}</span>
-        <bdi
-          v-if="route.label"
-          class="shrink-0 text-label-sm text-(--text-default) tabular-nums group-data-[severity=danger]/route:text-(--text-danger)"
-          >{{ route.label }}</bdi
-        >
-      </li>
-    </ul>
     <template v-if="collapsible">
       <button
         type="button"
@@ -151,7 +279,7 @@
         :data-state="open ? 'open' : 'closed'"
         :data-testid="`${testId}__node-toggle`"
         :class="NODE_TOGGLE_CLASS"
-        @click="(event: globalThis.MouseEvent) => emit('toggle', event, node.id)"
+        @click="map.toggle(node.id)"
       >
         <span class="sr-only">{{ node.title || kind }}</span>
         {{ t('flowDiagram.details') }}
@@ -212,5 +340,5 @@
         </div>
       </div>
     </template>
-  </FlowDiagramNode>
+  </div>
 </template>

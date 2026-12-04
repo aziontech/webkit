@@ -300,16 +300,21 @@
           "
         />
       </div>
-      <PromptInputMenuList
-        v-if="menuOpen && query"
-        :id="listId"
-        v-model:active-index="activeIndex"
-        :label="query.menu.label"
-        :trigger="query.menu.trigger"
-        :options="matches"
-        :test-id="testId"
-        @select="(_event: Event, option: PromptInputMenuOption) => choose(option)"
-      />
+      <Transition
+        enter-active-class="animate-popup-scale-in motion-reduce:animate-none"
+        leave-active-class="animate-popup-scale-out motion-reduce:animate-none"
+      >
+        <PromptInputMenuList
+          v-if="menuOpen && query"
+          :id="listId"
+          v-model:active-index="activeIndex"
+          :label="query.menu.label"
+          :trigger="query.menu.trigger"
+          :options="matches"
+          :test-id="testId"
+          @select="(_event: Event, option: PromptInputMenuOption) => choose(option)"
+        />
+      </Transition>
       <div
         class="flex flex-wrap items-center gap-(--spacing-2xs) group-data-[multiline]/prompt-input-box:items-end"
       >

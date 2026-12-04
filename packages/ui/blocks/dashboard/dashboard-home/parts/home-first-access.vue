@@ -34,9 +34,7 @@
 <template>
   <div class="layout-column layout-boundary relative flex min-h-full flex-1 flex-col">
     <div class="my-auto flex w-full flex-col gap-(--layout-section-gap) py-(--spacing-xl)">
-      <div
-        class="animate-content-enter motion-reduce:animate-none flex flex-col items-center gap-(--spacing-lg)"
-      >
+      <div class="flex flex-col items-center gap-(--spacing-lg)">
         <div class="flex flex-col items-center gap-(--spacing-xs)">
           <p class="text-center text-body-md text-(--text-muted)">{{ greeting }}, {{ name }}</p>
           <h1 class="text-balance text-center text-title-md text-(--text-default)">
@@ -53,9 +51,7 @@
         </div>
       </div>
 
-      <div
-        class="animate-content-enter motion-reduce:animate-none grid grid-cols-1 gap-(--spacing-lg) md:grid-cols-3 [--content-enter-delay:var(--transition-duration-fast-01)]"
-      >
+      <div class="grid grid-cols-1 gap-(--spacing-lg) md:grid-cols-3">
         <Card :padded="false">
           <template #default>
             <div class="flex h-full flex-col p-(--spacing-sm)">

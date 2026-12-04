@@ -253,12 +253,12 @@ one that is.
 
 ## Token groups
 
-797 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+792 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 | Group | Count | Tokens |
 | --- | --- | --- |
 | accent | 4 | `--accent` · `--accent-foreground` · `--accent-mask` · `--accent-selected` |
-| animate | 31 | `--animate-autoplay-progress` · `--animate-blink` · `--animate-blink-settle` · `--animate-bounce` · `--animate-brand-marquee` · `--animate-content-enter` · `--animate-fade-in` · `--animate-fade-out` · `--animate-flow-dash` · `--animate-flow-dash-settle` · `--animate-highlight-fade` · `--animate-page-enter` · `--animate-ping` · `--animate-ping-settle` · `--animate-popup-scale-in` · `--animate-popup-scale-out` · `--animate-progress-indeterminate` · `--animate-progress-indeterminate-short` · `--animate-pulse` · `--animate-pulse-settle` · `--animate-shimmer` · `--animate-slide-down` · `--animate-slide-in-end` · `--animate-slide-in-start` · `--animate-slide-out-end` · `--animate-slide-out-start` · `--animate-spin` · `--animate-spin-settle` · `--animate-status-pulse` · `--animate-texture-wave-a` · `--animate-texture-wave-b` |
+| animate | 26 | `--animate-autoplay-progress` · `--animate-blink` · `--animate-blink-settle` · `--animate-brand-marquee` · `--animate-content-enter` · `--animate-fade-in` · `--animate-fade-out` · `--animate-flow-dash` · `--animate-flow-dash-settle` · `--animate-page-enter` · `--animate-ping-settle` · `--animate-popup-scale-in` · `--animate-popup-scale-out` · `--animate-progress-indeterminate` · `--animate-progress-indeterminate-short` · `--animate-pulse-settle` · `--animate-shimmer` · `--animate-slide-in-end` · `--animate-slide-in-start` · `--animate-slide-out-end` · `--animate-slide-out-start` · `--animate-spin` · `--animate-spin-settle` · `--animate-status-pulse` · `--animate-texture-wave-a` · `--animate-texture-wave-b` |
 | aspect | 1 | `--aspect-video` |
 | bg | 13 | `--bg-active` · `--bg-backdrop` · `--bg-canvas` · `--bg-contrast` · `--bg-disabled` · `--bg-hover` · `--bg-mask` · `--bg-placeholder` · `--bg-placeholder-highlight` · `--bg-selected` · `--bg-surface` · `--bg-surface-overlay` · `--bg-surface-raised` |
 | blur | 7 | `--blur-2xl` · `--blur-3xl` · `--blur-lg` · `--blur-md` · `--blur-sm` · `--blur-xl` · `--blur-xs` |
@@ -1126,13 +1126,12 @@ always has a reduced-motion escape. This is the invariant behind the `/azion-ui-
 
 ## Do
 
-- Animate with the catalogued `animate-*` utilities (`animate-fade-in`, `animate-slide-down`,
+- Animate with the catalogued `animate-*` utilities (`animate-fade-in`, `animate-content-enter`,
   `animate-popup-scale-in/out`, …) — discover the catalog via the Azion UI MCP or
   `node_modules/@aziontech/theme`. For `animate-popup-scale-*`, set `--popup-origin` per instance.
 - Take timing only from tokens: `duration-fast-01/02`, `duration-moderate-01/02`,
   `duration-slow-01/02`; curves `ease-productive-entrance/exit`, `ease-expressive-entrance/exit`.
-- Animate **only compositor props** — `transform` and `opacity` (plus the catalogued
-  `animate-slide-down` for disclosure height). Interaction feedback is ≤ `duration-moderate-01`
+- Animate **only compositor props** — `transform` and `opacity`. Interaction feedback is ≤ `duration-moderate-01`
   (150ms): `ease-out` on entrance, `ease-in` on exit.
 - Pair **every** motion-bearing class with a `motion-reduce:*` escape on the same class string:
   `motion-reduce:transition-none` / `motion-reduce:transform-none` / `motion-reduce:animate-none`.
@@ -1144,17 +1143,44 @@ always has a reduced-motion escape. This is the invariant behind the `/azion-ui-
 - A hardcoded duration (`duration-[180ms]`, `transition: opacity 200ms`) or an inline
   `ease-[cubic-bezier(...)]` — the values live in the theme tokens.
 - Animating layout props (`width`, `height`, `top`, `left`, `margin`, `padding`) — they thrash
-  layout (exception: the catalogued `animate-slide-down`).
+  layout.
 - A component-local `@keyframes`, or any external animation library (`gsap`, `framer-motion`,
   `motion`, `@vueuse/motion`, `@formkit/auto-animate`, lottie, popmotion). Use the utilities above +
   Vue `<Transition>` / `<TransitionGroup>`.
 - A motion class with no `motion-reduce:*` fallback.
 
+## Which one to use
+
+Pick by what is happening on screen. Where a component owns the motion, render the component,
+never the class.
+
+| What is happening | Use | Owned by |
+| --- | --- | --- |
+| A wait of unknown length | `Spinner`, or the `loading` prop of Button, IconButton, StatusIndicator | Spinner (`animate-spin`) |
+| Content still loading | `Skeleton` | Skeleton (`animate-shimmer`) |
+| A bar whose end is unknown | `Progress` with `indeterminate` | Progress |
+| A status that lasts: live, streaming, listening, a reply on its way | `StatusIndicator` with `live`, or `animate-status-pulse` on the small mark | StatusIndicator, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas |
+| Text being typed or streamed | `animate-blink` on the caret | StreamingResponse |
+| A route change | `animate-page-enter` on the page's `<main>` | ConsoleLayout and the docs shell already do it |
+| Content settling in a page already on screen (loading done, tab or step switch, row added) | `animate-content-enter`, through a Transition without `appear` | — |
+| A backdrop, banner, in-page Alert or disclosure body appearing in place | `animate-fade-in` / `animate-fade-out` | — |
+| An anchored popup or a dialog panel | `animate-popup-scale-in` / `-out` with `--popup-origin` | Popover, Tooltip, DropdownMenu, Select, Combobox, DatePicker, Dialog |
+| A side panel | `animate-slide-in-end` / `-out-end` (or `-start`) | Drawer |
+| A rotating band waiting to advance | `animate-autoplay-progress` | QuoteTabs, MediaTabs, ArticleHighlightSection |
+| A logo or photo strip | `Marquee` | Marquee (`animate-brand-marquee`) |
+| Decoration: a glow, a caret, a pulse, attention rings, a connector | the `-settle` variant (`spin-settle`, `blink-settle`, `pulse-settle`, `ping-settle`, `flow-dash-settle`) | HighlightButton, Eyebrow, NetworkMap, TutorialPanel, FlowDiagram |
+| A connector that shows a live status | `animate-flow-dash` | — |
+| A texture | `Texture` | Texture (`animate-texture-wave-a/b`) |
+
+Decoration always stops by itself within 5 seconds (WCAG 2.2.2). Only a live status, a loading
+mark and a strip with a pause control may loop.
+
 ## The panel recipe (sidebar / drawer / any v-if region)
 
 A conditionally rendered region never animates by itself — wrap the `v-if` in a Vue `Transition`
-and hand the enter/leave phases to the catalogued utilities. For lateral panels the pair is
-`animate-slide-in-start` / `animate-slide-out-start` (end-anchored drawers use the `-end` pair; both flip in right-to-left pages):
+and hand the enter/leave phases to the catalogued utilities. Every entrance has its exit. For
+lateral panels the pair is `animate-slide-in-start` / `animate-slide-out-start` (end-anchored
+drawers use the `-end` pair; both flip in right-to-left pages):
 
 ```vue
 <Transition
@@ -1166,8 +1192,35 @@ and hand the enter/leave phases to the catalogued utilities. For lateral panels 
 ```
 
 Content or backdrops appearing in place use `animate-fade-in` / `animate-fade-out` in the same
-shape; vertical disclosure uses `animate-slide-down`. Ask the Azion UI MCP
-(`list_tokens` with category `animations`) for every utility, its timing, and when to use it.
+shape; a vertical disclosure is the `Accordion` component.
+
+## The swap recipe (loading done, tab or step switch)
+
+Content that replaces other content inside a page animates only when it swaps, never on first
+paint: on first paint the page's own `page-enter` is running, and the two together read as one
+element travelling on a diagonal. A Transition without `appear` does exactly that:
+
+```vue
+<Transition
+  mode="out-in"
+  enter-active-class="animate-content-enter motion-reduce:animate-none"
+>
+  <Skeleton v-if="loading" />
+  <ServiceList v-else :items="items" />
+</Transition>
+```
+
+Key the content on the tab or step (`:key="tab"`) for a tab or step switch. A marketing scene
+that plays when it scrolls into view uses the same utility behind a data attribute
+(`data-entered:animate-content-enter`).
+
+## When no utility fits
+
+These keep a token-timed `transition-*` (`duration-*` and `ease-*` tokens, a `motion-reduce:`
+escape): a bottom sheet on a phone (it slides up, which the catalog does not cover), toasts
+restacking, a menu re-positioning between items, a chevron rotating, a save bar rising, a
+colour or background change on hover. Ask the Azion UI MCP (`list_tokens` with category
+`animations`) for every utility, its timing, when to use it and which components use it.
 
 ## Enforcement
 
@@ -1181,16 +1234,20 @@ shape; vertical disclosure uses `animate-slide-down`. Ask the Azion UI MCP
   bare `transition: all`, wire it as the mechanical floor. Suggestion is not the ceiling: what a lint
   can block, block.
 
+- What CI checks on the library itself: `no-hardcoded-motion` in `lint:quality` (numeric
+  `duration-150`, arbitrary timing, unknown `animate-*` names, a missing `motion-reduce:`);
+  `no-unowned-element` (an owned animation such as `animate-spin` or `animate-shimmer` used outside
+  its component); `test/standards/motion-usage.test.mjs` (every name is catalogued and used, every
+  entrance has its exit, a loop is only used by a live or pausable part, `page-enter` only on a
+  `<main>`, `content-enter` never on first paint); the theme's `motion-catalog.test.mjs` (every
+  animation runs a keyframe that moves, nothing animates to `auto` or a layout property); and the
+  docs smoke test, which plays every sample on the Motion page and fails one that does not move.
+
 ### Known `no-hardcoded-motion` gaps (review still owns these)
 
-The lint is a heuristic over class and style strings; three shapes are known to slip past it and
+The lint is a heuristic over class and style strings; one shape is known to slip past it and
 stay a review concern:
 
-- **Tailwind arbitrary properties** bypass the timing check: in `[transition:opacity_200ms]` the
-  underscore defeats the word boundary, and `[animation-delay:2s]` sits outside the `animation:`
-  prefix — while `[transition:all]` is caught.
-- **Tailwind v4's dynamic numeric scale**: `duration-937` passes (only the bracketed
-  `duration-[937ms]` form is flagged).
 - **The `motion-reduce:` pairing check reads only the static `class` attribute** — when the escape
   lives in a coexisting bound `:class` fragment, the static-side motion class is flagged even
   though the element is correctly paired.
@@ -1199,37 +1256,32 @@ stay a review concern:
 
 | Class | Value | Use when |
 | --- | --- | --- |
-| `animate-autoplay-progress` | `autoplayProgress 2100ms linear forwards` | The hairline that fills while a rotating band (tabs, quotes, highlights) waits to advance. Set animation-duration ON THE ELEMENT to the rotation interval, key the element on the slide so it restarts, pause it with animation-play-state while the rotation holds, and anchor its transform origin at the inline start. |
-| `animate-blink` | `blink 1s step-end infinite` | Text caret / terminal cursor blink while text is being typed or streamed (stops when the typing does). |
-| `animate-blink-settle` | `blink 1s step-end 4` | Four caret blinks, then a solid caret (4s): a decorative cursor that must stop by itself within 5 seconds (WCAG 2.2.2). |
-| `animate-bounce` | `bounce 1s infinite` | Playful attention bounce (scroll-down hints); use sparingly. |
-| `animate-brand-marquee` | `brandMarquee 59s linear infinite` | A strip of logos looping forever (client trust strips, framework strips). Apply to a track holding its row exactly twice, the duplicate aria-hidden, and set animation-duration ON THE ELEMENT from the mark count so every strip on a site moves at one speed rather than one duration — a var in this shorthand would resolve at :root and never see it. Pause it on hover and focus-within so a linked mark can be reached. |
-| `animate-content-enter` | `contentEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1) var(--content-enter-delay, 0s) backwards` | Content settling INSIDE a page that is already on screen — a loading window resolving, a filtered list swapping, a step changing. Never on first paint of a page whose own entrance is already running (use it after that entrance, or after a wire). Stagger a follower with --content-enter-delay. |
-| `animate-fade-in` | `fadeIn 220ms ease-in-out` | Content or backdrop appearing in place (no directional origin). |
-| `animate-fade-out` | `fadeOut 220ms ease-in-out` | Content or backdrop leaving in place (pair of fade-in). |
-| `animate-flow-dash` | `flowDash 700ms linear infinite` | Flowing connection along an SVG connector stroke in a node-based / network diagram. Set a stroke-dasharray whose cycle divides 24 (e.g. 4 4) so the loop is seamless. |
-| `animate-flow-dash-settle` | `flowDash 700ms linear 6` | Marching dashes along a decorative SVG connector, six cycles then still (4.2s, WCAG 2.2.2); same stroke-dasharray contract as flow-dash. Keep the infinite flow-dash for a stroke that shows a live status. |
-| `animate-highlight-fade` | `highlight 1100ms ease-in forwards` | Row/item briefly highlighted after an update (recently changed). |
-| `animate-page-enter` | `pageEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1)` | A page arriving on a route change — on the CONTENT ZONE only, never the shell. The chrome is the same before and after, and sliding it announces a reload that did not happen. Key it on the route path so a component serving several paths still replays it. Nothing inside the page may animate on mount at the same time: the two run in lockstep and read as one element travelling on a diagonal. |
-| `animate-ping` | `ping 1s cubic-bezier(0, 0, 0.2, 1) infinite` | One-off attention ring radiating from a small element (notification dot). |
-| `animate-ping-settle` | `ping 1s cubic-bezier(0, 0, 0.2, 1) 3` | Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2). Remount the element to replay it. |
-| `animate-popup-scale-in` | `popupScaleIn 150ms cubic-bezier(0.39, 0.57, 0.56, 1)` | Anchored overlays opening (dropdown, popover, tooltip, menu); set --popup-origin. |
-| `animate-popup-scale-out` | `popupScaleOut 110ms cubic-bezier(0.55, 0.09, 0.68, 0.53)` | Anchored overlays closing (pair of popup-scale-in). |
-| `animate-progress-indeterminate` | `progressIndeterminate 2100ms cubic-bezier(0.39, 0.57, 0.56, 1) infinite` | Indeterminate linear progress bar (primary sweep). |
-| `animate-progress-indeterminate-short` | `progressIndeterminateShort 2100ms cubic-bezier(0.17, 0.84, 0.44, 1) 1100ms infinite` | Indeterminate linear progress bar (secondary short sweep). |
-| `animate-pulse` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` | Skeleton/placeholder opacity pulse while content loads. |
-| `animate-pulse-settle` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 2` | Two opacity pulses, then still at full strength (4s): a decorative pulse that must stop by itself within 5 seconds (WCAG 2.2.2). Keep any stagger delay under 1s so the last pulse still ends within 5 seconds. |
-| `animate-shimmer` | `shimmer 1.6s linear infinite` | Skeleton shimmer sweep while content loads. |
-| `animate-slide-down` | `slideDown 220ms ease-in-out` | Vertical disclosure expanding (accordion panel, expandable row). |
-| `animate-slide-in-end` | `slideInEnd 240ms cubic-bezier(0.39, 0.57, 0.56, 1)` | End-anchored panel entering (settings/detail drawer); flips with the reading direction. |
-| `animate-slide-in-start` | `slideInStart 240ms cubic-bezier(0.39, 0.57, 0.56, 1)` | Start-anchored panel entering (sidebar, navigation drawer); flips with the reading direction. Wrap the v-if region in a Vue Transition with enter-active-class. |
-| `animate-slide-out-end` | `slideOutEnd 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53)` | End-anchored panel leaving (pair of slide-in-end). |
-| `animate-slide-out-start` | `slideOutStart 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53)` | Start-anchored panel leaving (pair of slide-in-start; use as leave-active-class). |
-| `animate-spin` | `spin 1s linear infinite` | Indeterminate circular spinners (loading icons). |
-| `animate-spin-settle` | `spin 4200ms cubic-bezier(0.4, 0, 0.2, 1)` | One eased revolution, then still (4.2s): a decorative rotating glow that must stop by itself within 5 seconds (WCAG 2.2.2). Ends on its start frame. |
-| `animate-status-pulse` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` | A small status mark (a live dot, a streaming sparkle) pulsing for as long as the status it shows lasts: the signal is the motion, so it stops when the status ends. Never for loading placeholders (pulse, on Skeleton) or decoration (pulse-settle). |
-| `animate-texture-wave-a` | `textureWaveA 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards` | One of the two crossing bands of a pixelate texture, drifting left and easing to a stop (4.8s, WCAG 2.2.2), holding where it lands. Set --texture-wave-shift on the element to one period of its banding measured along X, and overhang the element by that much on the side it travels toward, or the field uncovers. |
-| `animate-texture-wave-b` | `textureWaveB 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards` | The counter-drifting band of that pair (pair of texture-wave-a; same --texture-wave-shift contract, opposite direction). |
+| `animate-autoplay-progress` | `autoplayProgress 2100ms linear forwards` | The hairline that fills while a rotating band (QuoteTabs, MediaTabs, ArticleHighlightSection) waits to advance. Set animation-duration ON THE ELEMENT to the rotation interval, key the element on the slide so it restarts, pause it with animation-play-state while the rotation holds, and anchor its transform origin at the inline start. |
+| `animate-blink` | `blink 1s step-end infinite` | The caret while text is being typed or streamed (StreamingResponse); it stops when the typing does. A typing loop that never ends needs a visible pause control. A caret that is only decoration is blink-settle. |
+| `animate-blink-settle` | `blink 1s step-end 4` | Four caret blinks, then a solid caret (4s): a decorative cursor that stops by itself within 5 seconds (WCAG 2.2.2), as in Eyebrow and HeroTitle. Not while text is really being typed (blink). |
+| `animate-brand-marquee` | `brandMarquee 59s linear infinite` | Owned by the Marquee component: a strip of logos or photos looping forever, which is allowed only because Marquee pauses on hover and focus-within and shows a pause button. Render <Marquee />, never the class by hand. |
+| `animate-content-enter` | `contentEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1) var(--content-enter-delay, 0s) backwards` | Content settling INSIDE a page that is already on screen: loading resolving to content, a wire resolving to a result, a tab or step switching, a filtered list swapping, a row being added. Never on first paint: wrap the swap in a Transition WITHOUT appear (mode="out-in", enter-active-class="animate-content-enter motion-reduce:animate-none"), so only later swaps move. Also the scroll-into-view entrance of a marketing scene. Stagger a follower with --content-enter-delay. |
+| `animate-fade-in` | `fadeIn 220ms ease-in-out` | Something appearing in place with no direction: a backdrop, an in-page Alert or banner, a disclosure body opening, a skeleton swapping to its content in place, an overlay that covers the page. Not for an anchored popup (popup-scale-in), a side panel (slide-in-*) or content settling into a page (content-enter). |
+| `animate-fade-out` | `fadeOut 220ms ease-in-out` | The exit of fade-in: a backdrop, banner or overlay leaving in place. Use it as the leave-active-class of the same Transition. |
+| `animate-flow-dash` | `flowDash 700ms linear infinite` | Dashes flowing along an SVG connector that shows a LIVE status (a clone or deploy in progress, with an aria-live label); it stops when the status ends. Set a stroke-dasharray whose cycle divides 24 (e.g. 4 4) so the loop is seamless. A decorative connector is flow-dash-settle. |
+| `animate-flow-dash-settle` | `flowDash 700ms linear 6` | Marching dashes along a decorative SVG connector, six cycles then still (4.2s, WCAG 2.2.2), as in FlowDiagram and the highlighted path of Diagram; same stroke-dasharray contract as flow-dash. |
+| `animate-page-enter` | `pageEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1)` | A page arriving on a route change, on the CONTENT ZONE only, never the shell: ConsoleLayout and the docs shell already do it, so a block rendered inside them adds nothing. A full page without a shell (create, onboarding, sign-in, error pages) puts it on its <main>, keyed on the route path. Never on a tab panel. Nothing inside the page may animate on mount at the same time: the two run in lockstep and read as one element travelling on a diagonal. |
+| `animate-ping-settle` | `ping 1s cubic-bezier(0, 0, 0.2, 1) 3` | Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2), as in the TutorialPanel hotspot. Remount the element to replay it. Not for a status that lasts (status-pulse). |
+| `animate-popup-scale-in` | `popupScaleIn 150ms cubic-bezier(0.39, 0.57, 0.56, 1)` | An anchored overlay or a modal panel opening: Dropdown, Popover, Tooltip, HoverCard, Select, Combobox, DatePicker, a slash-command menu, the Dialog panel. Set --popup-origin to the side of the trigger (center for a dialog). Not for content in the page flow such as an Alert (fade-in). |
+| `animate-popup-scale-out` | `popupScaleOut 110ms cubic-bezier(0.55, 0.09, 0.68, 0.53)` | The exit of popup-scale-in, on the same element (leave-active-class). |
+| `animate-progress-indeterminate` | `progressIndeterminate 2100ms cubic-bezier(0.39, 0.57, 0.56, 1) infinite` | Owned by the Progress component (<Progress indeterminate />): the primary sweep of a linear bar whose end is unknown. Never by hand. |
+| `animate-progress-indeterminate-short` | `progressIndeterminateShort 2100ms cubic-bezier(0.17, 0.84, 0.44, 1) 1100ms infinite` | Owned by the Progress component: the secondary short sweep that follows progress-indeterminate. Never by hand. |
+| `animate-pulse-settle` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 2` | Two opacity pulses, then still at full strength (4s): a decorative pulse that stops by itself within 5 seconds (WCAG 2.2.2), as in the NetworkMap points. Keep any stagger delay under 1s so the last pulse still ends within 5 seconds. Not for a live status (status-pulse). |
+| `animate-shimmer` | `shimmer 1.6s linear infinite` | Owned by the Skeleton component: render <Skeleton />, never the class by hand. For the placeholder of content that is still loading. Not on real text or on a running step, which shows a Spinner. |
+| `animate-slide-in-end` | `slideInEnd 240ms cubic-bezier(0.39, 0.57, 0.56, 1)` | A panel entering from the end edge: the Drawer (settings, details, create forms), a detail panel. Flips with the reading direction. |
+| `animate-slide-in-start` | `slideInStart 240ms cubic-bezier(0.39, 0.57, 0.56, 1)` | A panel entering from the start edge: a sidebar or navigation drawer, a start-anchored Drawer, a collapsible side list. Flips with the reading direction. Wrap the v-if in a Transition with enter-active-class. Not for a bottom sheet on a phone (that slides up, which the catalog does not cover). |
+| `animate-slide-out-end` | `slideOutEnd 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53)` | The exit of slide-in-end (leave-active-class). |
+| `animate-slide-out-start` | `slideOutStart 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53)` | The exit of slide-in-start (leave-active-class). |
+| `animate-spin` | `spin 1s linear infinite` | Owned by the Spinner component: render <Spinner /> (or the loading prop of Button, IconButton and StatusIndicator), never the class on an icon. For a wait whose length is unknown. Not for a live status (status-pulse) or decoration (spin-settle). |
+| `animate-spin-settle` | `spin 4200ms cubic-bezier(0.4, 0, 0.2, 1)` | One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton and CopyPromptButton. Ends on its start frame. Not for loading (Spinner). |
+| `animate-status-pulse` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` | A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (pulse-settle). |
+| `animate-texture-wave-a` | `textureWaveA 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards` | Owned by the Texture component: one of the two crossing bands of a pixelate texture, drifting and easing to a stop (4.8s, WCAG 2.2.2). Set --texture-wave-shift on the element to one period of its banding measured along X, and overhang the element by that much on the side it travels toward, or the field uncovers. |
+| `animate-texture-wave-b` | `textureWaveB 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards` | Owned by the Texture component: the counter-drifting band of that pair (same --texture-wave-shift contract, opposite direction). |
 
 ## Duration and easing tokens
 
@@ -1237,7 +1289,7 @@ stay a review concern:
 | --- | --- | --- |
 | transition | 8 | `--transition-duration-fast-01` · `--transition-duration-fast-02` · `--transition-duration-moderate-01` · `--transition-duration-moderate-02` · `--transition-duration-slow-01` · `--transition-duration-slow-02` · `--transition-duration-slow-03` · `--transition-duration-slow-04` |
 | ease | 7 | `--ease-expressive-entrance` · `--ease-expressive-exit` · `--ease-in` · `--ease-in-out` · `--ease-out` · `--ease-productive-entrance` · `--ease-productive-exit` |
-| animate | 31 | `--animate-autoplay-progress` · `--animate-blink` · `--animate-blink-settle` · `--animate-bounce` · `--animate-brand-marquee` · `--animate-content-enter` · `--animate-fade-in` · `--animate-fade-out` · `--animate-flow-dash` · `--animate-flow-dash-settle` · `--animate-highlight-fade` · `--animate-page-enter` · `--animate-ping` · `--animate-ping-settle` · `--animate-popup-scale-in` · `--animate-popup-scale-out` · `--animate-progress-indeterminate` · `--animate-progress-indeterminate-short` · `--animate-pulse` · `--animate-pulse-settle` · `--animate-shimmer` · `--animate-slide-down` · `--animate-slide-in-end` · `--animate-slide-in-start` · `--animate-slide-out-end` · `--animate-slide-out-start` · `--animate-spin` · `--animate-spin-settle` · `--animate-status-pulse` · `--animate-texture-wave-a` · `--animate-texture-wave-b` |
+| animate | 26 | `--animate-autoplay-progress` · `--animate-blink` · `--animate-blink-settle` · `--animate-brand-marquee` · `--animate-content-enter` · `--animate-fade-in` · `--animate-fade-out` · `--animate-flow-dash` · `--animate-flow-dash-settle` · `--animate-page-enter` · `--animate-ping-settle` · `--animate-popup-scale-in` · `--animate-popup-scale-out` · `--animate-progress-indeterminate` · `--animate-progress-indeterminate-short` · `--animate-pulse-settle` · `--animate-shimmer` · `--animate-slide-in-end` · `--animate-slide-in-start` · `--animate-slide-out-end` · `--animate-slide-out-start` · `--animate-spin` · `--animate-spin-settle` · `--animate-status-pulse` · `--animate-texture-wave-a` · `--animate-texture-wave-b` |
 
 ---
 
@@ -1714,7 +1766,7 @@ Do, Don't, the Vue samples and what enforces each key, in full: `foundations/key
 | SD-04 | Action labels come from the Azion UI list |
 | SD-05 | A band hero is followed by no gap |
 | SD-06 | The client marquee belongs to the screen hero |
-| SD-07 | A short headline breaks in two lines, a long one in three |
+| SD-07 | A hero headline holds two lines, never three |
 | SD-08 | Retired; the ID is not reused |
 | SD-09 | Every hero has an eyebrow with the `//` prefix |
 | SD-10 | Section eyebrows are optional and plain |
@@ -1887,6 +1939,7 @@ on the docs site:
 | A data table: columns, toolbar, scroll, cell recipes | `azion-ui-tables` | `/patterns/tables` |
 | The list page around a table: filters, collection, selection | `azion-ui-lists` | `/patterns/lists` |
 | A chart, a stat or a figure | `azion-ui-data-viz` | `/patterns/data-viz` |
+| A whole architecture, an attack path or a topology | `azion-ui-architecture-maps` | `/patterns/architecture-maps` |
 | API data: references by name, remote pickers, fresh lookups, typed records | `azion-ui-api-data` | `/patterns/api-data` |
 | Loading, empty, error and success; async behaviour | `azion-ui-states` | `/patterns/ui-states` |
 | Where a failure goes: field, section, toast, signed-out screen | `azion-ui-errors` | `/patterns/errors` |
@@ -1946,6 +1999,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | Time left before a deadline (a response target, an expiry) | `Countdown` | a relative-time string you refresh by hand |
 | The events of one record in order (ticket activity, audit history) | `Timeline` | a list of dated paragraphs |
 | The messages of a ticket or case (replies, internal notes) | `MessageThread` | chat bubbles built from `Card` |
+| The whole architecture: people, Azion, clouds and their data | `FlowDiagram` with `groups` (pattern `azion-ui-architecture-maps`) | boxes and lines drawn by hand, a second diagram |
 
 ### Look-alikes: which one
 
@@ -2332,13 +2386,13 @@ Descriptions: foundations/brand-marks.md.
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-560 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+658 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: Alert, ArtifactPreview, Avatar, Button, Combobox, CopyButton, DocCard, DocItem, DocPrompt, EmptyState, FeatureItem, FileDropzone, HighlightButton, IconButton, Link, SettingsGroup, SplitButton, Tag.
 
 ## Names
 
-`az az-ai-gateway` · `az az-ai-inference` · `az az-application-accelerator` · `az az-applications` · `az az-bot-manager` · `az az-certificate-manager` · `az az-connectors` · `az az-custom-pages` · `az az-data-stream` · `az az-durable-objects` · `az az-edge-dns` · `az az-orchestrator` · `az az-edge-pulse` · `az az-firewall` · `az az-functions` · `az az-image-processor` · `az az-kv-store` · `az az-live-ingest` · `az az-load-balancer` · `az az-marketplace` · `az az-network-lists` · `az az-object-storage` · `az az-real-time-events` · `az az-real-time-metrics` · `az az-real-time-purge` · `az az-sql-database` · `az az-variables` · `az az-waf` · `az az-workloads` · `az az-domains` · `az az-edge-libraries` · `az az-edge-nodes` · `az az-edge-services` · `az az-rules-engine` · `az az-ask-azion` · `az az-azion` · `az az-azion-api` · `az az-azion-cli` · `az az-build-pillar` · `az az-deploy-pillar` · `az az-observe-pillar` · `az az-secure-pillar` · `az az-store-pillar` · `az az-application-development` · `az az-performance-and-reliability` · `az az-artificial-intelligence` · `az az-application-security` · `az az-media-and-streaming` · `az az-retail` · `az az-technology` · `az az-financial-services` · `az az-business-support` · `az az-configuration-service` · `az az-integration-services` · `az az-practices-review` · `az az-professional-services` · `az az-security-team` · `az az-technical-account` · `az az-technical-support` · `az az-arrow-down` · `az az-arrow-down-0-1` · `az az-arrow-down-1-0` · `az az-arrow-down-a-z` · `az az-arrow-down-left` · `az az-arrow-down-narrow-wide` · `az az-arrow-down-right` · `az az-arrow-down-wide-narrow` · `az az-arrow-down-z-a` · `az az-arrow-left` · `az az-arrow-right` · `az az-arrow-left-to-line` · `az az-arrow-right-to-line` · `az az-arrow-right-left` · `az az-arrow-up` · `az az-arrow-up-0-1` · `az az-arrow-up-1-0` · `az az-arrow-up-a-z` · `az az-arrow-up-left` · `az az-arrow-up-narrow-wide` · `az az-arrow-up-right` · `az az-arrow-up-wide-narrow` · `az az-arrow-up-z-a` · `az az-caret-down` · `az az-caret-left` · `az az-caret-right` · `az az-caret-up` · `az az-chevron-down` · `az az-chevron-left` · `az az-chevron-right` · `az az-chevron-up` · `az az-chevrons-down` · `az az-chevrons-left` · `az az-chevrons-right` · `az az-chevrons-up` · `az az-circle-arrow-down` · `az az-circle-arrow-left` · `az az-circle-arrow-right` · `az az-circle-arrow-up` · `az az-circle-chevron-down` · `az az-circle-chevron-left` · `az az-circle-chevron-right` · `az az-circle-chevron-up` · `az az-move` · `az az-move-horizontal` · `az az-move-vertical` · `az az-sort` · `az az-sort-down-fill` · `az az-sort-off` · `az az-sort-up-fill` · `az az-arrow-up-from-line` · `az az-circle-plus` · `az az-cloud-download` · `az az-cloud-upload` · `az az-copy` · `az az-delete-left` · `az az-download` · `az az-eraser` · `az az-external-link` · `az az-eye` · `az az-eye-off` · `az az-filter` · `az az-filter-fill` · `az az-filter-off` · `az az-history` · `az az-link` · `az az-log-in` · `az az-log-out` · `az az-minus` · `az az-pencil` · `az az-plus` · `az az-power-off` · `az az-refresh` · `az az-replay` · `az az-save` · `az az-scissors` · `az az-search` · `az az-settings` · `az az-share` · `az az-square-pen` · `az az-sync` · `az az-trash` · `az az-undo` · `az az-upload` · `az az-x` · `az az-zoom-in` · `az az-zoom-out` · `az az-attack` · `az az-ban` · `az az-check` · `az az-circle` · `az az-circle-alert` · `az az-circle-check` · `az az-circle-fill` · `az az-circle-half` · `az az-circle-help` · `az az-circle-info` · `az az-circle-minus` · `az az-circle-off` · `az az-circle-on` · `az az-circle-x` · `az az-disabled` · `az az-enabled` · `az az-hourglass` · `az az-info` · `az az-question` · `az az-spinner` · `az az-spinner-dotted` · `az az-square-check` · `az az-triangle-alert` · `az az-verified` · `az az-clipboard` · `az az-file` · `az az-file-arrow-up` · `az az-file-check` · `az az-file-excel` · `az az-file-export` · `az az-file-import` · `az az-file-pdf` · `az az-file-pen` · `az az-file-plus` · `az az-file-word` · `az az-folder` · `az az-folder-open` · `az az-folder-plus` · `az az-json` · `az az-json-text` · `az az-paperclip` · `az az-backward` · `az az-camera` · `az az-circle-pause` · `az az-circle-play` · `az az-circle-stop` · `az az-forward` · `az az-image` · `az az-images` · `az az-microphone` · `az az-microphone-off` · `az az-audio-lines` · `az az-pause` · `az az-play` · `az az-skip-back` · `az az-skip-forward` · `az az-step-back` · `az az-step-forward` · `az az-stop` · `az az-video` · `az az-volume-down` · `az az-volume-off` · `az az-volume-up` · `az az-at` · `az az-bell` · `az az-bell-off` · `az az-comment` · `az az-comments` · `az az-inbox` · `az az-mail` · `az az-megaphone` · `az az-phone` · `az az-reply` · `az az-rss` · `az az-send` · `az az-webhook` · `az az-barcode` · `az az-cart-arrow-down` · `az az-cart-minus` · `az az-cart-plus` · `az az-credit-card` · `az az-dollar` · `az az-euro` · `az az-gift` · `az az-indian-rupee` · `az az-money-bill` · `az az-pound` · `az az-receipt` · `az az-shop` · `az az-shopping-bag` · `az az-shopping-cart` · `az az-ticket` · `az az-turkish-lira` · `az az-wallet` · `az az-address-book` · `az az-face-smile` · `az az-id-card` · `az az-mars` · `az az-user` · `az az-user-minus` · `az az-user-pen` · `az az-user-plus` · `az az-users` · `az az-venus` · `az az-desktop` · `az az-headphones` · `az az-microchip` · `az az-microchip-ai` · `az az-mobile` · `az az-print` · `az az-server` · `az az-tablet` · `az az-wifi` · `az az-calculator` · `az az-chart-bar` · `az az-chart-line` · `az az-chart-pie` · `az az-chart-scatter` · `az az-database` · `az az-gauge` · `az az-list` · `az az-list-check` · `az az-sheet` · `az az-sql` · `az az-table` · `az az-wave-pulse` · `az az-align-center` · `az az-align-justify` · `az az-bold` · `az az-italic` · `az az-list-ordered` · `az az-quote` · `az az-align-left` · `az az-align-right` · `az az-columns-3` · `az az-ellipsis` · `az az-ellipsis-vertical` · `az az-expand` · `az az-layers` · `az az-layout-grid` · `az az-maximize` · `az az-menu` · `az az-minimize` · `az az-sitemap` · `az az-sliders-horizontal` · `az az-sliders-vertical` · `az az-app-window` · `az az-window-minimize` · `az az-asterisk` · `az az-bolt` · `az az-book` · `az az-bookmark` · `az az-bookmark-fill` · `az az-box` · `az az-briefcase` · `az az-building` · `az az-building-columns` · `az az-bullseye` · `az az-calendar` · `az az-calendar-clock` · `az az-calendar-minus` · `az az-calendar-plus` · `az az-calendar-x` · `az az-car` · `az az-clock` · `az az-cloud` · `az az-code` · `az az-compass` · `az az-crown` · `az az-directions` · `az az-equals` · `az az-flag` · `az az-flag-fill` · `az az-globe` · `az az-graduation-cap` · `az az-hammer` · `az az-hash` · `az az-heart` · `az az-heart-fill` · `az az-home` · `az az-key` · `az az-language` · `az az-lightbulb` · `az az-lock` · `az az-lock-open` · `az az-map` · `az az-map-pin` · `az az-moon` · `az az-palette` · `az az-percentage` · `az az-pin` · `az az-qrcode` · `az az-route` · `az az-shield` · `az az-signpost` · `az az-sparkles` · `az az-star` · `az az-star-fill` · `az az-star-half` · `az az-star-half-fill` · `az az-stopwatch` · `az az-sun` · `az az-tag` · `az az-tags` · `az az-thumbs-down` · `az az-thumbs-down-fill` · `az az-thumbs-up` · `az az-thumbs-up-fill` · `az az-trophy` · `az az-truck` · `az az-warehouse` · `az az-wrench` · `az az-git-branch` · `az az-git-branch-delete` · `az az-git-branch-plus` · `az az-git-cherry-pick` · `az az-git-commit` · `az az-git-compare` · `az az-git-diff` · `az az-git-fork` · `az az-git-graph` · `az az-git-merge` · `az az-git-merge-conflict` · `az az-git-pull-request` · `az az-git-pull-request-closed` · `az az-git-pull-request-draft` · `az az-git-repository` · `az az-angular` · `az az-astro` · `az az-docusaurus` · `az az-eleventy` · `az az-gatsby` · `az az-hexo` · `az az-hono` · `az az-hugo` · `az az-jekyll` · `az az-nextjs` · `az az-nitro` · `az az-nuxt` · `az az-preact` · `az az-qwik` · `az az-react` · `az az-remix` · `az az-stencil` · `az az-svelte` · `az az-vitepress` · `az az-vue` · `az az-vuepress` · `az az-claude` · `az az-deepseek` · `az az-gemini` · `az az-grok` · `az az-meta` · `az az-microsoft-copilot` · `az az-mistral` · `az az-openai` · `az az-perplexity` · `az az-qwen` · `az az-cursor` · `az az-github` · `az az-mcp` · `az az-redis` · `az az-terraform` · `az az-turso` · `az az-vite` · `az az-windsurf` · `az az-graphql` · `az az-html` · `az az-discord` · `az az-facebook` · `az az-google` · `az az-instagram` · `az az-linkedin` · `az az-medium` · `az az-reddit` · `az az-slack` · `az az-twitch` · `az az-whatsapp` · `az az-x-brand` · `az az-youtube` · `az-color az-angular` · `az-color az-astro` · `az-color az-flutter` · `az-color az-nextjs` · `az-color az-nuxt` · `az-color az-react` · `az-color az-redwood` · `az-color az-solidjs` · `az-color az-svelte` · `az-color az-vue` · `az-color az-claude` · `az-color az-deepseek` · `az-color az-gemini` · `az-color az-grok` · `az-color az-meta` · `az-color az-microsoft-copilot` · `az-color az-mistral` · `az-color az-openai` · `az-color az-perplexity` · `az-color az-qwen` · `az-color az-azure-devops` · `az-color az-bitbucket` · `az-color az-cursor` · `az-color az-gitlab` · `az-color az-terraform` · `az-color az-windsurf` · `az-color az-graphql` · `az-color az-html` · `az-color az-javascript` · `az-color az-kotlin` · `az-color az-typescript` · `az-color az-discord` · `az-color az-google` · `az-color az-x-brand` · `az-color az-youtube` · `az az-cache` · `az az-tiered-cache` · `az az-network-shield` · `az az-ddos-protection` · `az az-secure-internet-access` · `az az-lora-fine-tune` · `az az-origin-shield` · `az az-langgraph` · `az az-neon` · `az az-nodejs` · `az az-python` · `az az-upstash` · `az az-wordpress` · `az az-terminal` · `az-color az-docusaurus` · `az-color az-eleventy` · `az-color az-gatsby` · `az-color az-hexo` · `az-color az-hono` · `az-color az-hugo` · `az-color az-jekyll` · `az-color az-langgraph` · `az-color az-neon` · `az-color az-nodejs` · `az-color az-preact` · `az-color az-python` · `az-color az-qwik` · `az-color az-remix` · `az-color az-turso` · `az-color az-upstash` · `az-color az-vite` · `az-color az-vitepress` · `az-color az-vuepress` · `az-color az-wordpress` · `az-color az-stencil` · `az-color az-htmx` · `az-color az-rust` · `az-color az-webassembly` · `az-color az-kimi` · `az-color az-zhipu` · `az-color az-minimax` · `az-color az-ernie` · `az-color az-hunyuan` · `az-color az-doubao` · `az-color az-yi` · `az-color az-stepfun` · `az-color az-baichuan` · `az-color az-iflytek-spark` · `az-color az-sensenova` · `az-color az-internlm` · `az-color az-baai` · `az-color az-nanonets` · `az-color az-hugging-face` · `az-color az-suno` · `az-color az-fish-audio` · `az-color az-stability-ai` · `az-color az-nvidia` · `az-color az-coqui` · `az-color az-mcp` · `az-color az-github-copilot` · `az-color az-codex` · `az-color az-opencode` · `az-color az-warp` · `az-color az-kiro` · `az-color az-datadog` · `az-color az-splunk` · `az-color az-elasticsearch` · `az-color az-grafana` · `az-color az-apache-kafka` · `az-color az-amazon-kinesis` · `az-color az-amazon-s3` · `az-color az-microsoft-azure` · `az-color az-google-bigquery` · `az-color az-ibm` · `az-color az-supabase` · `az-color az-postgresql` · `az-color az-mysql` · `az-color az-mongodb` · `az-color az-tidb` · `az-color az-drizzle` · `az-color az-sanity` · `az-color az-cosmic` · `az-color az-okta` · `az-color az-microsoft-entra` · `az-color az-auth0` · `az-color az-keycloak` · `az-color az-authentik` · `az-color az-authelia` · `az-color az-ory` · `az-color az-zitadel` · `az-color az-hcaptcha` · `az-color az-recaptcha` · `az-color az-fingerprint-brand` · `az-color az-github` · `az-color az-github-actions` · `az-color az-visual-studio-code` · `az-color az-stripe` · `az-color az-resend` · `az-color az-browserless`
+`az az-ai-gateway` · `az az-ai-inference` · `az az-application-accelerator` · `az az-applications` · `az az-bot-manager` · `az az-certificate-manager` · `az az-connectors` · `az az-custom-pages` · `az az-data-stream` · `az az-durable-objects` · `az az-edge-dns` · `az az-orchestrator` · `az az-edge-pulse` · `az az-firewall` · `az az-functions` · `az az-image-processor` · `az az-kv-store` · `az az-live-ingest` · `az az-load-balancer` · `az az-marketplace` · `az az-network-lists` · `az az-object-storage` · `az az-real-time-events` · `az az-real-time-metrics` · `az az-real-time-purge` · `az az-sql-database` · `az az-variables` · `az az-waf` · `az az-workloads` · `az az-domains` · `az az-edge-libraries` · `az az-edge-nodes` · `az az-edge-services` · `az az-rules-engine` · `az az-ask-azion` · `az az-azion` · `az az-azion-api` · `az az-azion-cli` · `az az-build-pillar` · `az az-deploy-pillar` · `az az-observe-pillar` · `az az-secure-pillar` · `az az-store-pillar` · `az az-application-development` · `az az-performance-and-reliability` · `az az-artificial-intelligence` · `az az-application-security` · `az az-media-and-streaming` · `az az-retail` · `az az-technology` · `az az-financial-services` · `az az-business-support` · `az az-configuration-service` · `az az-integration-services` · `az az-practices-review` · `az az-professional-services` · `az az-security-team` · `az az-technical-account` · `az az-technical-support` · `az az-arrow-down` · `az az-arrow-down-0-1` · `az az-arrow-down-1-0` · `az az-arrow-down-a-z` · `az az-arrow-down-left` · `az az-arrow-down-narrow-wide` · `az az-arrow-down-right` · `az az-arrow-down-wide-narrow` · `az az-arrow-down-z-a` · `az az-arrow-left` · `az az-arrow-right` · `az az-arrow-left-to-line` · `az az-arrow-right-to-line` · `az az-arrow-right-left` · `az az-arrow-up` · `az az-arrow-up-0-1` · `az az-arrow-up-1-0` · `az az-arrow-up-a-z` · `az az-arrow-up-left` · `az az-arrow-up-narrow-wide` · `az az-arrow-up-right` · `az az-arrow-up-wide-narrow` · `az az-arrow-up-z-a` · `az az-caret-down` · `az az-caret-left` · `az az-caret-right` · `az az-caret-up` · `az az-chevron-down` · `az az-chevron-left` · `az az-chevron-right` · `az az-chevron-up` · `az az-chevrons-down` · `az az-chevrons-left` · `az az-chevrons-right` · `az az-chevrons-up` · `az az-circle-arrow-down` · `az az-circle-arrow-left` · `az az-circle-arrow-right` · `az az-circle-arrow-up` · `az az-circle-chevron-down` · `az az-circle-chevron-left` · `az az-circle-chevron-right` · `az az-circle-chevron-up` · `az az-move` · `az az-move-horizontal` · `az az-move-vertical` · `az az-sort` · `az az-sort-down-fill` · `az az-sort-off` · `az az-sort-up-fill` · `az az-arrow-up-from-line` · `az az-circle-plus` · `az az-cloud-download` · `az az-cloud-upload` · `az az-copy` · `az az-delete-left` · `az az-download` · `az az-eraser` · `az az-external-link` · `az az-eye` · `az az-eye-off` · `az az-filter` · `az az-filter-fill` · `az az-filter-off` · `az az-history` · `az az-link` · `az az-log-in` · `az az-log-out` · `az az-minus` · `az az-pencil` · `az az-plus` · `az az-power-off` · `az az-refresh` · `az az-replay` · `az az-save` · `az az-scissors` · `az az-search` · `az az-settings` · `az az-share` · `az az-square-pen` · `az az-sync` · `az az-trash` · `az az-undo` · `az az-upload` · `az az-x` · `az az-zoom-in` · `az az-zoom-out` · `az az-attack` · `az az-ban` · `az az-check` · `az az-circle` · `az az-circle-alert` · `az az-circle-check` · `az az-circle-fill` · `az az-circle-half` · `az az-circle-help` · `az az-circle-info` · `az az-circle-minus` · `az az-circle-off` · `az az-circle-on` · `az az-circle-x` · `az az-disabled` · `az az-enabled` · `az az-hourglass` · `az az-info` · `az az-question` · `az az-spinner` · `az az-spinner-dotted` · `az az-square-check` · `az az-triangle-alert` · `az az-verified` · `az az-clipboard` · `az az-file` · `az az-file-arrow-up` · `az az-file-check` · `az az-file-excel` · `az az-file-export` · `az az-file-import` · `az az-file-pdf` · `az az-file-pen` · `az az-file-plus` · `az az-file-word` · `az az-folder` · `az az-folder-open` · `az az-folder-plus` · `az az-json` · `az az-json-text` · `az az-paperclip` · `az az-backward` · `az az-camera` · `az az-circle-pause` · `az az-circle-play` · `az az-circle-stop` · `az az-forward` · `az az-image` · `az az-images` · `az az-microphone` · `az az-microphone-off` · `az az-audio-lines` · `az az-pause` · `az az-play` · `az az-skip-back` · `az az-skip-forward` · `az az-step-back` · `az az-step-forward` · `az az-stop` · `az az-video` · `az az-volume-down` · `az az-volume-off` · `az az-volume-up` · `az az-at` · `az az-bell` · `az az-bell-off` · `az az-comment` · `az az-comments` · `az az-inbox` · `az az-mail` · `az az-megaphone` · `az az-phone` · `az az-reply` · `az az-rss` · `az az-send` · `az az-webhook` · `az az-barcode` · `az az-cart-arrow-down` · `az az-cart-minus` · `az az-cart-plus` · `az az-credit-card` · `az az-dollar` · `az az-euro` · `az az-gift` · `az az-indian-rupee` · `az az-money-bill` · `az az-pound` · `az az-receipt` · `az az-shop` · `az az-shopping-bag` · `az az-shopping-cart` · `az az-ticket` · `az az-turkish-lira` · `az az-wallet` · `az az-address-book` · `az az-face-smile` · `az az-id-card` · `az az-mars` · `az az-user` · `az az-user-minus` · `az az-user-pen` · `az az-user-plus` · `az az-users` · `az az-venus` · `az az-desktop` · `az az-headphones` · `az az-microchip` · `az az-microchip-ai` · `az az-mobile` · `az az-print` · `az az-server` · `az az-tablet` · `az az-wifi` · `az az-calculator` · `az az-chart-bar` · `az az-chart-line` · `az az-chart-pie` · `az az-chart-scatter` · `az az-database` · `az az-gauge` · `az az-list` · `az az-list-check` · `az az-sheet` · `az az-sql` · `az az-table` · `az az-wave-pulse` · `az az-align-center` · `az az-align-justify` · `az az-bold` · `az az-italic` · `az az-list-ordered` · `az az-quote` · `az az-align-left` · `az az-align-right` · `az az-columns-3` · `az az-ellipsis` · `az az-ellipsis-vertical` · `az az-expand` · `az az-layers` · `az az-layout-grid` · `az az-maximize` · `az az-menu` · `az az-minimize` · `az az-sitemap` · `az az-sliders-horizontal` · `az az-sliders-vertical` · `az az-app-window` · `az az-window-minimize` · `az az-asterisk` · `az az-bolt` · `az az-book` · `az az-bookmark` · `az az-bookmark-fill` · `az az-box` · `az az-briefcase` · `az az-building` · `az az-building-columns` · `az az-bullseye` · `az az-calendar` · `az az-calendar-clock` · `az az-calendar-minus` · `az az-calendar-plus` · `az az-calendar-x` · `az az-car` · `az az-clock` · `az az-cloud` · `az az-code` · `az az-compass` · `az az-crown` · `az az-directions` · `az az-equals` · `az az-flag` · `az az-flag-fill` · `az az-globe` · `az az-graduation-cap` · `az az-hammer` · `az az-hash` · `az az-heart` · `az az-heart-fill` · `az az-home` · `az az-key` · `az az-language` · `az az-lightbulb` · `az az-lock` · `az az-lock-open` · `az az-map` · `az az-map-pin` · `az az-moon` · `az az-palette` · `az az-percentage` · `az az-pin` · `az az-qrcode` · `az az-route` · `az az-shield` · `az az-signpost` · `az az-sparkles` · `az az-star` · `az az-star-fill` · `az az-star-half` · `az az-star-half-fill` · `az az-stopwatch` · `az az-sun` · `az az-tag` · `az az-tags` · `az az-thumbs-down` · `az az-thumbs-down-fill` · `az az-thumbs-up` · `az az-thumbs-up-fill` · `az az-trophy` · `az az-truck` · `az az-warehouse` · `az az-wrench` · `az az-git-branch` · `az az-git-branch-delete` · `az az-git-branch-plus` · `az az-git-cherry-pick` · `az az-git-commit` · `az az-git-compare` · `az az-git-diff` · `az az-git-fork` · `az az-git-graph` · `az az-git-merge` · `az az-git-merge-conflict` · `az az-git-pull-request` · `az az-git-pull-request-closed` · `az az-git-pull-request-draft` · `az az-git-repository` · `az az-angular` · `az az-astro` · `az az-docusaurus` · `az az-eleventy` · `az az-gatsby` · `az az-hexo` · `az az-hono` · `az az-hugo` · `az az-jekyll` · `az az-nextjs` · `az az-nitro` · `az az-nuxt` · `az az-preact` · `az az-qwik` · `az az-react` · `az az-remix` · `az az-stencil` · `az az-svelte` · `az az-vitepress` · `az az-vue` · `az az-vuepress` · `az az-claude` · `az az-deepseek` · `az az-gemini` · `az az-grok` · `az az-meta` · `az az-microsoft-copilot` · `az az-mistral` · `az az-openai` · `az az-perplexity` · `az az-qwen` · `az az-cursor` · `az az-github` · `az az-mcp` · `az az-redis` · `az az-terraform` · `az az-turso` · `az az-vite` · `az az-windsurf` · `az az-graphql` · `az az-html` · `az az-discord` · `az az-facebook` · `az az-google` · `az az-instagram` · `az az-linkedin` · `az az-medium` · `az az-reddit` · `az az-slack` · `az az-twitch` · `az az-whatsapp` · `az az-x-brand` · `az az-youtube` · `az-color az-angular` · `az-color az-astro` · `az-color az-flutter` · `az-color az-nextjs` · `az-color az-nuxt` · `az-color az-react` · `az-color az-redwood` · `az-color az-solidjs` · `az-color az-svelte` · `az-color az-vue` · `az-color az-claude` · `az-color az-deepseek` · `az-color az-gemini` · `az-color az-grok` · `az-color az-meta` · `az-color az-microsoft-copilot` · `az-color az-mistral` · `az-color az-openai` · `az-color az-perplexity` · `az-color az-qwen` · `az-color az-azure-devops` · `az-color az-bitbucket` · `az-color az-cursor` · `az-color az-gitlab` · `az-color az-terraform` · `az-color az-windsurf` · `az-color az-graphql` · `az-color az-html` · `az-color az-javascript` · `az-color az-kotlin` · `az-color az-typescript` · `az-color az-discord` · `az-color az-google` · `az-color az-x-brand` · `az-color az-youtube` · `az az-cache` · `az az-tiered-cache` · `az az-network-shield` · `az az-ddos-protection` · `az az-secure-internet-access` · `az az-lora-fine-tune` · `az az-origin-shield` · `az az-langgraph` · `az az-neon` · `az az-nodejs` · `az az-python` · `az az-upstash` · `az az-wordpress` · `az az-terminal` · `az az-laptop` · `az az-factory` · `az az-hexagon` · `az az-shield-check` · `az az-shield-exclamation-point` · `az az-bug` · `az az-waypoints` · `az az-router` · `az az-globe-lock` · `az az-radio-tower` · `az az-container` · `az az-boxes` · `az az-server-settings` · `az az-cloud-settings` · `az az-database-zap` · `az az-waves` · `az az-hard-drive` · `az az-archive` · `az az-brain` · `az az-fingerprint-pattern` · `az az-scroll-text` · `az az-workflow` · `az az-contact` · `az az-tv` · `az az-gamepad` · `az az-music` · `az-color az-docusaurus` · `az-color az-eleventy` · `az-color az-gatsby` · `az-color az-hexo` · `az-color az-hono` · `az-color az-hugo` · `az-color az-jekyll` · `az-color az-langgraph` · `az-color az-neon` · `az-color az-nodejs` · `az-color az-preact` · `az-color az-python` · `az-color az-qwik` · `az-color az-remix` · `az-color az-turso` · `az-color az-upstash` · `az-color az-vite` · `az-color az-vitepress` · `az-color az-vuepress` · `az-color az-wordpress` · `az-color az-stencil` · `az-color az-htmx` · `az-color az-rust` · `az-color az-webassembly` · `az-color az-kimi` · `az-color az-zhipu` · `az-color az-minimax` · `az-color az-ernie` · `az-color az-hunyuan` · `az-color az-doubao` · `az-color az-yi` · `az-color az-stepfun` · `az-color az-baichuan` · `az-color az-iflytek-spark` · `az-color az-sensenova` · `az-color az-internlm` · `az-color az-baai` · `az-color az-nanonets` · `az-color az-hugging-face` · `az-color az-suno` · `az-color az-fish-audio` · `az-color az-stability-ai` · `az-color az-nvidia` · `az-color az-coqui` · `az-color az-mcp` · `az-color az-github-copilot` · `az-color az-codex` · `az-color az-opencode` · `az-color az-warp` · `az-color az-kiro` · `az-color az-datadog` · `az-color az-splunk` · `az-color az-elasticsearch` · `az-color az-grafana` · `az-color az-apache-kafka` · `az-color az-amazon-kinesis` · `az-color az-amazon-s3` · `az-color az-microsoft-azure` · `az-color az-google-bigquery` · `az-color az-ibm` · `az-color az-supabase` · `az-color az-postgresql` · `az-color az-mysql` · `az-color az-mongodb` · `az-color az-tidb` · `az-color az-drizzle` · `az-color az-sanity` · `az-color az-cosmic` · `az-color az-okta` · `az-color az-microsoft-entra` · `az-color az-auth0` · `az-color az-keycloak` · `az-color az-authentik` · `az-color az-authelia` · `az-color az-ory` · `az-color az-zitadel` · `az-color az-hcaptcha` · `az-color az-recaptcha` · `az-color az-fingerprint-brand` · `az-color az-github` · `az-color az-github-actions` · `az-color az-visual-studio-code` · `az-color az-stripe` · `az-color az-resend` · `az-color az-browserless` · `az-color az-amazon-web-services` · `az-color az-google-cloud` · `az-color az-oracle` · `az-color az-digitalocean` · `az-color az-kubernetes` · `az-color az-openshift` · `az-color az-docker` · `az-color az-redis` · `az-color az-mariadb` · `az-color az-clickhouse` · `az-color az-snowflake` · `az-color az-databricks` · `az-color az-rabbitmq` · `az-color az-nginx` · `az-color az-apache-http-server` · `az-color az-istio` · `az-color az-kong` · `az-color az-haproxy` · `az-color az-helm` · `az-color az-podman` · `az-color az-jenkins` · `az-color az-hashicorp-vault` · `az-color az-consul` · `az-color az-cassandra` · `az-color az-couchbase` · `az-color az-elastic` · `az-color az-minio` · `az-color az-nats` · `az-color az-dbt` · `az-color az-tableau` · `az-color az-looker` · `az-color az-kibana` · `az-color az-prometheus` · `az-color az-opentelemetry` · `az-color az-sentry` · `az-color az-fluentd` · `az-color az-pagerduty` · `az-color az-jira` · `az-color az-confluence` · `az-color az-java` · `az-color az-go` · `az-color az-dotnet` · `az-color az-laravel` · `az-color az-rails` · `az-color az-drupal` · `az-color az-strapi` · `az-color az-shopify` · `az-color az-vtex` · `az-color az-salesforce` · `az-color az-zendesk` · `az-color az-sap` · `az-color az-airflow` · `az-color az-linux` · `az-color az-php` · `az-color az-contentful` · `az-color az-magento` · `az-color az-argo` · `az-color az-envoy` · `az-color az-new-relic` · `az-color az-opensearch` · `az-color az-sendgrid` · `az-color az-spring` · `az-color az-twilio` · `az-color az-hubspot` · `az-color az-neo4j` · `az-color az-django` · `az-color az-mqtt` · `az-color az-rancher` · `az-color az-apache-spark` · `az-color az-apache-pulsar` · `az-color az-linkerd` · `az-color az-apache-flink`
 
 Descriptions, groups and keywords: foundations/icons.md.
 
@@ -4170,7 +4224,7 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 - Keep the credentials after a 503, a 500 or a timeout; Retry re-sends the same request.
 - Carry the email between steps (sign in to reset, reset back to sign in) so the user never types it twice.
 - While a request is in flight, show the primary `Button` `loading`, disable the step's `fieldset` and mark the form `aria-busy`; release the lock on every outcome so Retry can run again.
-- Enter the card column once, on mount: it slides in from the inline start with a fade (`starting:-translate-x-6 starting:opacity-0`, `rtl:starting:translate-x-6`, `transition-[translate,opacity] duration-slow-01 ease-expressive-entrance`). Steps inside the card do not replay it.
+- Enter the page once, on mount: `animate-page-enter motion-reduce:animate-none` on the `main` content zone, never the header. A step change swaps the step through a Vue `Transition` (`mode="out-in"`, `animate-content-enter`, no `appear`), so the first step is still and only a later step settles in.
 - Let the card height follow the step: a `ResizeObserver` on the form sets the wrapper height, which eases with `transition-[height] duration-moderate-02 ease-productive-entrance` and clips only while it moves.
 - While the identity providers load, hold their place with two `Skeleton` bars of the buttons' height in a `role="status"` region named `Preparing sign-in providers`; keep email sign-in usable.
 
@@ -11354,7 +11408,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-shortcuts`
+- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -11381,7 +11435,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 - A. Header — `PageHeader`, `Button` (required)
 - B. Search — `Input`, `Alert` (required)
-- C. Phases — `Card`, `Accordion` (required)
+- C. Phases — `Card`, `Accordion`, `Skeleton` (required)
 - D. Rules table — `DataTable`, `Tag`, `Field`, `Switch`, `TableCellTime` (required)
 - E. Order controls — `Input`, `IconButton`, `Tooltip`, `DropdownMenu` (required)
 - F. Save bar and review — `SaveBar`, `Button`, `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert` (required)
@@ -13295,7 +13349,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 
 - `data-type` on the root (`code`, `table`, `document`); `data-streaming` while a version is generated.
 - One version: no pager and no toolbar row; Copy, Download and the `actions` slot sit in the header before Close (A7-100).
-- `streaming`: the pager is disabled, the body has `aria-busy="true"`, and the status reads `Generating a new version`.
+- `streaming`: the pager is disabled, the body has `aria-busy="true"`, the type icon pulses (`data-streaming`, `animate-status-pulse`) so sighted users see the version is on its way, and the status reads `Generating a new version`.
 - No `copyValue` / `downloadHref`: that control is not drawn.
 
 ## Accessibility
@@ -24102,7 +24156,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 # Flow Diagram
 
-> The one in-product diagram (owner decision RV-Y1, 2026-11-18): it kept the old FlowDiagram parts and replaced TopologyDiagram in the 6.0 clean break. A naked root lays steps out and draws the connectors. **Data mode** (`nodes` + `edges`): edges set the columns and each node renders the richest card its data allows. **Composed mode**: hand-written parts in the default slot. `orientation="responsive"` lays the steps in a row only when the whole row fits its container, and stacks them into a rail otherwise.
+> The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot. `orientation="responsive"` draws the graph when the whole row fits at 80% zoom or the box is at least 64rem wide, and a list (each node says what it connects to) otherwise.
 
 - Import: `import FlowDiagramRoot from '@aziontech/ui/flow-diagram-root'`
 - Compound import (dot notation, not tree-shakeable): `import FlowDiagram from '@aziontech/ui/flow-diagram'`
@@ -24112,6 +24166,9 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 - A request path or pipeline: steps in order joined by connectors.
 - A deployment or service topology with status, metrics, details and bind controls.
+- A whole customer architecture: users, devices and attackers, Azion, then clouds, runtimes and data (pattern `azion-ui-architecture-maps`).
+- An attack path or a request path lit inside a larger architecture (`highlightedKeys`, `step`).
+- A screen where people add or remove resources on the diagram (`actions` and `group-actions` slots).
 
 ## Do
 
@@ -24136,16 +24193,22 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `nodes` | `FlowDiagramNodeData[]` | `[]` | false | Nodes of a data-driven diagram; each renders as a full card. Leave empty to compose the parts by hand. |
-| `edges` | `FlowDiagramEdgeData[]` | `[]` | false | Connectors between nodes by id; they also decide the columns. Empty joins each step to the next. |
-| `orientation` | `'horizontal' \| 'vertical' \| 'responsive'` | `'responsive'` | false | Lays the steps out in a row, in a column, or in a row that stacks when its container is narrow. |
+| `nodes` | `FlowDiagramNodeData[]` | `[]` | false | Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand. |
+| `groups` | `FlowDiagramGroupData[]` | `[]` | false | Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`. |
+| `edges` | `FlowDiagramEdgeData[]` | `[]` | false | Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next. |
+| `highlightedKeys` | `string[]` | `[]` | false | Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades. |
+| `showControls` | `boolean` | `false` | false | Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups. |
 | `align` | `'start' \| 'center'` | `'start'` | false | Vertical alignment of the steps in a row. |
 | `uniform` | `boolean` | `false` | false | Gives every step the width and height of the largest one. |
 | `loading` | `boolean` | `false` | false | Shows placeholder steps while the diagram loads. |
 | `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. |
+| `movable` | `boolean` | `false` | false | Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`. |
 | `showPorts` | `boolean` | `true` | false | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). |
-| `openKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:openKeys`). |
+| `openKeys` | `string[]` | `undefined` | false | Two-way value (`v-model:openKeys`). |
+| `selectedKey` | `string \| null` | `null` | false | Two-way value (`v-model:selectedKey`). |
+| `orientation` | `FlowDiagramOrientation` | `'responsive'` | false | Two-way value (`v-model:orientation`). |
+| `positions` | `Record<string, FlowDiagramNodePosition>` | `—` | false | Two-way value (`v-model:positions`). |
 
 ## Events
 
@@ -24158,7 +24221,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | Composed mode: nodes and groups, in flow order. |
-| `actions` | { node: FlowDiagramNodeData } | Data mode: controls at the end of a node's title row. |
+| `actions` | { node: FlowDiagramNodeData } | Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, and never take room from the title (AM-9). |
+| `group-actions` | { group: FlowDiagramGroupData } | Data mode: controls in a group header, such as a button that adds a resource inside it. |
 | `empty` | — | Replaces the `EmptyState` shown when there are no nodes. |
 
 ## Sub-component imports
@@ -24187,12 +24251,18 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## v-model
 
-- **`v-model:openKeys`** — `string[]`, default `[]`. Ids of the data-mode nodes whose details are open.
+- **`v-model:openKeys`** — `string[]`, no default. Ids of the open groups and of the nodes whose details are open. Unbound, every group starts open and every node's details closed; bound, it lists exactly what is open.
+- **`v-model:selectedKey`** — `string | null`, default `null`. The node the reader selected; its path lights and the rest fades.
+- **`v-model:orientation`** — `'horizontal' | 'vertical' | 'responsive'`, default `'responsive'`. Lays the steps out as a graph (row), a list (column), or a graph only when it fits; the Graph and List switch writes it.
+- **`v-model:positions`** — `Record<string, FlowDiagramNodePosition>`, default `{}`. Where people moved nodes, by node id, while `movable` is on. The component keeps no storage: the page saves the record (the Arrange example uses `localStorage`) and passes it back; Reset the layout in the controls row writes `{}`.
 
 ## States
 
 - List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (present while `showPorts` is on; without it no port is drawn).
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
+- Data mode (`flow-diagram-map` part): `data-orientation`, `data-row` (graph drawn), `data-stacked` (list), `data-labelled` (wider gaps for edge labels), `data-align`. A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded` (muted border, title and icon), `data-disabled`, `data-dashed`, `data-state` for its details; an Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and its worst status. Edges carry `data-severity`, `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.
+- Actions (AM-9): the `actions` slot renders in a small raised toolbar (`flow-diagram-title-actions`) on the card's top edge, at the end, so the title keeps the whole width and never wraps around the buttons. On a fine pointer it shows while the card is hovered, holds focus, is selected or has a pending bind; the graph's scroll area gains top room (`data-actionable`) so it is never clipped. On a coarse pointer it is always shown, as a row inside the card under the title.
+- Moving (AM-9): with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised, above the others); its place is a CSS `translate`, the connectors re-route in the next frame, and the diagram box grows to hold moved nodes. A move handle (`flow-diagram-move`, `az-move`) sits on the card's top edge. The list never moves nodes.
 - Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
 - Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
 - Loading: `aria-busy`, skeleton cards, one `role="status"` line. Empty: `EmptyState` unless the `empty` slot replaces it.
@@ -24204,10 +24274,12 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Accessibility
 
-- Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
-- Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
-- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows, and in the server markup until hydration measures it.
-- Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.
+- Root `role="group"` named by `ariaLabel`. Composed steps are a native `ul` of `li`; a data-mode group is a `section role="group"` named by its title.
+- Connectors, ports and edge labels are `aria-hidden`; every data-mode node carries the sentence of what it connects to (visible in the list, `sr-only` in the graph).
+- A node title is a toggle button (`aria-pressed`) that selects it and lights its path, or a link when the node has `href`. A group toggle is an `IconButton` with `aria-expanded` and the name Show or Hide plus the group title.
+- `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows, and in the server markup until it is measured.
+- Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still scrolls. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 8 px, Shift + arrow 40 px, Escape cancels a drag (WCAG 2.5.7, a pointer drag has a keyboard and single-pointer alternative). Its touch target is 44 px on a coarse pointer.
+- A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors are `aria-hidden` and drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Examples
 
@@ -24295,6 +24367,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 <template>
   <FlowDiagram
+    movable
     v-model:open-keys="openKeys"
     :nodes="nodes"
     :edges="edges"
@@ -26172,12 +26245,14 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 - The state of a resource in a table cell, a list row or a detail header: Active, Failed, Paused.
 - A transitional state such as Deploying or Propagating, with `loading`.
+- A live state that lasts while you watch it, such as Streaming, Listening or Recording, with `live`: the dot pulses for as long as the state lasts.
 
 ## Do
 
 - Always pass `label`. The default is the literal `'Status'`, and the color alone does not carry the meaning.
 - Map `severity` to meaning and keep it consistent across the app: `success`, `info`, `warning` and `danger` follow their tokens and `neutral` is muted.
 - With `loading`, pass the bare verb (`"Deploying"`). The component appends the ellipsis character (`…`, not three periods) and swaps the dot for a spinner. A label that already ends in `…` or `...` (copy pasted from a design: `"Building..."`) is trimmed first, so it renders `Building…`, never `Building......`.
+- `loading` is a wait that ends (Deploying, Building); `live` is a state you are watching (Streaming, Listening). With `live`, pass the label as is: no ellipsis is added. When both are set, `loading` wins.
 - It is a non-interactive element with no role, no click and no keyboard behavior. Don't attach handlers to it. When a status change must be announced (a single deploy you are watching), announce it through a toast or a live region the page owns, not by making every indicator live.
 
 ## Don’t
@@ -26192,6 +26267,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - `badge` — filled count indicator, usually overlaid on an icon or avatar.
 - `tag` — labelled chip for categories and statuses.
 - `spinner` — replaces the dot while `loading` is true.
+- `response-loading` — the pulsing dots of a reply on its way, which use the same `status-pulse` motion as `live`.
 - `progress` — continuous progress instead of a discrete state.
 
 ## Props
@@ -26200,6 +26276,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 | --- | --- | --- | --- | --- |
 | `severity` | ``Severity` (`'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'`)` | `'success'` | false | Severity token driving the status dot color. `Severity` is the shared status scale, exported from this component (and from `badge` and `tag`). |
 | `loading` | `boolean` | `false` | false | Transitional state: a spinner replaces the dot and the label gains a trailing ellipsis (`…`), so pass the bare verb; a trailing `…` or `...` already in the label is not doubled. |
+| `live` | `boolean` | `false` | false | Live state that lasts while it is watched (Streaming, Listening): the dot pulses until it turns false. Ignored while `loading`. |
 | `label` | `string` | `''` | false | Visible label text. Empty uses the locale catalog (`Status`). |
 
 ## States
@@ -28103,7 +28180,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 - ARIA: root uses `role="group"` with `aria-disabled`; `aria-invalid` is set on the controls inside (ARIA 1.2 does not allow it on `group`); `required` is styling only on the root. Each child keeps its own `aria-*` — the group does not duplicate.
 - `<InputGroup.Addon>` is decorative-by-default; when its content is not conveyed elsewhere the consumer should annotate it (`aria-hidden="true"` for pure decoration, or a visible-only label the middle input references via `aria-describedby`).
 - Contrast ≥4.5:1 for addon text against `var(--bg-canvas)`; ≥3:1 for the border in every state.
-- Motion: color transitions on state changes are `duration-150 ease-out` and pair with `motion-reduce:transition-none`.
+- Motion: color transitions on state changes are `duration-moderate-01 ease-productive-entrance` and pair with `motion-reduce:transition-none`.
 - Touch target ≥32×32 px for interactive children (matches root height `h-8`).
 
 ## Examples
@@ -31572,7 +31649,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 - The home link (`homeHref`) is a native anchor named by `homeAriaLabel` (locale fallback `footer.home`), so the logo link always has a name; the brand mark inside it is decoration of that name.
 - Contrast ≥4.5:1 for column titles and links on `--bg-canvas`.
 - `motion-reduce:transition-none` on the link color transition.
-- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer; on a coarse pointer each link is 44 px tall (`pointer-coarse:min-h-11`) and the column drops its gap, so the links tile the column without overlapping.
+- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is 44 px tall (`pointer-coarse:min-h-11`) and the column drops its gap, so the links tile the column without overlapping.
 
 ## Examples
 
@@ -34959,7 +35036,7 @@ even when the row carries nothing but its title.
 - The root file is `tabs.vue`; `@aziontech/ui/tabs-root` resolves to it with no part attached (the tree-shaking path).
 - Every part spreads the consumer's attributes (`id`, `aria-*`, `dir`, `data-*`, listeners) on its own root element (`inheritAttrs: false` + `v-bind="$attrs"`), with `class` merged through `cn`.
 
-`./tabs` also exports `useTabsContext` and the `TabsContext` and `TabsTabRegistration` types (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<Tabs>`. Triggers register with the shared item registry (`useItemRegistry`), which keeps them in document order for the arrow keys and the slide direction.
+`./tabs` also exports `useTabsContext` and the `TabsContext` and `TabsTabRegistration` types (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<Tabs>`. Triggers register with the shared item registry (`useItemRegistry`), which keeps them in document order for the arrow keys.
 
 ## v-model
 
@@ -34972,7 +35049,7 @@ even when the row carries nothing but its title.
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values on panels: `active` | `inactive`
 - Root: `data-tabs-root` (and the legacy `data-tab-view-root`, kept for selectors written against the v5 name).
-- Panel motion: the incoming panel's inner element carries `data-motion="enter"` and `data-slide="start|end"` for the frame before it slides in; the attributes drop on the next animation frame.
+- Panel motion: the incoming panel's inner element plays `content-enter` once on a tab switch; no `data-*` attribute marks it.
 - Dirty: `data-dirty` on a `Tabs.Trigger` with `dirty`; the dot is not the only cue for assistive tech (a hidden "Unsaved changes" joins the tab's name).
 - Responsive: the tab list (`Tabs.List`) scrolls **horizontally** when the tabs exceed the available width (mobile / narrow viewports) instead of overflowing or wrapping; the scrollbar is visually hidden and the active indicator stays aligned while scrolling. The indicator always sits exactly on the active tab: it is measured in the list's own layout pixels (the on-screen box divided by the list's scale), so a list inside a CSS-scaled or transformed container (a console mock-up drawn at a scale) keeps it on its label, and it re-measures whenever the list or any tab changes size (late web fonts, a label change, a resize). Tabs keep their intrinsic width (`shrink-0`). A gradient edge-fade overlay on the scrollable side(s) (mirrored on `data-fade-start` / `data-fade-end`) hints at off-screen tabs; it fades in / out with the semantic `animate-fade-in` / `animate-fade-out` utilities, and a non-scrollable edge renders no overlay so the first / last tab is never covered at rest. On mount and whenever the value changes, the list scrolls itself (never the page) so the active tab is in view, clear of the edge fade; a page that opens on its eighth tab on a phone shows that tab. A tab that takes focus (the arrow keys in `manual` activation, or `Tab`) is scrolled clear of the edge fade the same way. Tests: `tabs.test.ts` › scrolls the active tab into the strip, keeps a tab reached with the arrow keys clear of the end fade.
 

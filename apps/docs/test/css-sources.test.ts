@@ -11,6 +11,7 @@ import {
   writeDocsSources,
   writeFrameStyles
 } from '../plugins/css-sources.ts'
+import { animate } from '../../../packages/theme/src/tokens/primitives/animations/animate.js'
 import { AZION_UI } from '../plugins/paths.ts'
 import { ROUTE_SHEET_SELECTOR, routeSheetMarker } from '../src/lib/route-sheet.ts'
 
@@ -127,4 +128,9 @@ test('every route stylesheet carries its marker, and its page enables only that 
     ROUTE_SHEET_SELECTOR.exec(marker.slice(0, marker.indexOf('{')))?.[1],
     'blocks/view/view-table'
   )
+})
+
+test('the docs sheet compiles every catalogued animation, which the Motion page names at run time', () => {
+  const names = /@source inline\('animate-\{([^}]+)\}'\)/.exec(styles('docs-utilities.css'))?.[1]
+  assert.deepEqual(names?.split(','), Object.keys(animate).sort())
 })

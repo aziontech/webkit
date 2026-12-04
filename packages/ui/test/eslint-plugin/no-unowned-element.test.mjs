@@ -51,6 +51,10 @@ test('no-unowned-element: consumer files (no owners)', () => {
       bad('<span class="size-2 animate-spin" />', 'className'),
       bad('<span class="data-[live]:animate-pulse" />', 'className'),
       bad('<span :class="[open && \'motion-safe:animate-pulse\']" />', 'className'),
+      bad('<div class="animate-shimmer" />', 'className'),
+      bad('<div class="animate-brand-marquee" />', 'className'),
+      bad('<div class="animate-progress-indeterminate" />', 'className'),
+      bad('<span class="animate-ping" />', 'className'),
       bad('<button>x</button>', 'element', 1, at('src/components/action/button/button.vue'))
     ]
   })
@@ -63,6 +67,10 @@ test('no-unowned-element: Azion UI files with owners', () => {
       owned('<button role="tab" />', 'src/components/navigation/tabs/tabs-trigger.vue'),
       owned('<a href="/a">A</a>', 'src/components/navigation/link/link.vue'),
       owned('<svg class="animate-spin" />', 'src/components/feedback/spinner/spinner.vue'),
+      owned(
+        '<div class="animate-brand-marquee" />',
+        'src/components/marketing/marquee/marquee-loop.vue'
+      ),
       owned('<div role="dialog" />', 'src/components/overlay/dialog/dialog-content.vue')
     ],
     invalid: [
@@ -87,7 +95,7 @@ test('no-unowned-element: Azion UI files with owners', () => {
 test('no-unowned-element: script class constants', () => {
   const ts = new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } })
   ts.run('no-unowned-element', rule, {
-    valid: [{ code: "const C = 'animate-shimmer'", filename: '/app/a.ts' }],
+    valid: [{ code: "const C = 'animate-fade-in'", filename: '/app/a.ts' }],
     invalid: [
       {
         code: "const C = 'pointer-events-none animate-spin'",

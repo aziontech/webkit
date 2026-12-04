@@ -230,6 +230,29 @@ script-src 'self'` plus the `sha256` hash of each inline script the page carries
   server and left out of the build; set `DOCS_PROPOSALS=1` at build time to ship them, as a
   review host does.
 
+### Build memory
+
+The build renders about 2,900 routes in one Node process with a 4 GB heap
+(`--max-old-space-size=4096`), and CI runs it on 16 GB machines, so memory that piles up across
+files or routes fails the build there first. On 2026-12-03 the live heap peaked at about 1.7 GB.
+
+- **Tailwind compiles one sheet at a time.** Every example and block frame has its own stylesheet
+  (`.build/css/frames/`), about 900 sheets. The stock `@tailwindcss/vite` keeps the compiler of
+  every sheet it built until the plugin is dropped, and Vite 8 (rolldown) holds the plugins of a
+  finished build for the rest of the process. `plugins/tailwind-per-sheet.ts` builds each sheet
+  with a fresh Tailwind instance, so its compiler is freed when the sheet is done; the dev server
+  uses the stock plugin. The output is byte for byte the same.
+- **The build reports its peak live heap.** `scripts/heap-budget.mjs` is loaded into the build
+  process, reads the heap after every full garbage collection and prints `Live heap peaked at … MB`
+  at the end. Above the budget (`HEAP_BUDGET_MB` in `scripts/lib/heap-budget.mjs`, 3,000 MB) the
+  build fails, before the 4 GB limit stops it with an out-of-memory crash. `DOCS_HEAP_BUDGET_MB`
+  overrides it for one run; `test/heap-budget.test.ts` keeps the budget under three quarters of
+  the limit.
+- **When it fails**, find what keeps memory alive instead of raising the budget: run the build with
+  `DOCS_ROUTES` set to a few routes and `node --heap-prof`, or take a `v8.writeHeapSnapshot()` in a
+  plugin hook between the client and the server build, and follow the retainers. A module-level
+  cache, map or array filled per file or per route is the usual cause.
+
 ## Performance and external links
 
 `pnpm --filter @aziontech/ui-docs run check:lighthouse` (after `pnpm build:docs` and

@@ -18,6 +18,8 @@ const assistantPage = () =>
     import('./components/copilot-history.vue')
   ]).then(([page]) => page)
 
+const tableViewPage = () => import('./pages/table-view-page.vue')
+
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/resources' },
   {
@@ -41,14 +43,14 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/resources',
     name: 'resources',
-    component: () => import('./pages/table-view-page.vue'),
+    component: tableViewPage,
     meta: { title: RESOURCES }
   },
   {
     path: '/resources/:id/delete',
     name: 'resource-delete',
     components: {
-      default: () => import('./pages/table-view-page.vue'),
+      default: tableViewPage,
       dialog: () => import('./pages/delete-with-confirmation-page.vue')
     },
     meta: { title: 'Delete', resource: true }

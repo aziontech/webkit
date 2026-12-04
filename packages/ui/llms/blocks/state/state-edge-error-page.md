@@ -293,7 +293,7 @@ Each variant is the same screen in another state: `get_block("state/state-edge-e
 <template>
   <div class="flex min-h-dvh w-full flex-col bg-(--bg-canvas) text-(--text-default)">
     <main
-      class="mx-auto flex w-full max-w-(--container-4xl) flex-1 flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-2xl) md:px-(--spacing-xl)"
+      class="animate-page-enter motion-reduce:animate-none mx-auto flex w-full max-w-(--container-4xl) flex-1 flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-2xl) md:px-(--spacing-xl)"
     >
       <header class="flex flex-col items-start gap-(--spacing-sm)">
         <p class="m-0 flex flex-wrap items-center gap-(--spacing-xs)">

@@ -7,7 +7,7 @@ spec_version: 18
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: f67d60898d5f60a5fbb959bfc27e49f01006573908be1e5fa2bf25aca2171216
+checksum: d2b904d70864903f2ec6c3564754dc2250afb661ae32d5af034004c4a750f1b2
 created: 2026-06-15
 last_updated: 2026-12-01
 ---
@@ -161,12 +161,12 @@ _none_
 
 ## Motion & Animations
 
-| Trigger                                  | Animation / Transition                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ---------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| dropdown open (on `SelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)    | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
-| dropdown close (on `SelectContent` only) | `animate-popup-scale-out`                                  | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
-| trigger state change (border/ring/bg)    | `transition-colors duration-150 ease-out`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| chevron turns on open                    | `transition-[rotate] duration-150 ease-out` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| Trigger                                  | Animation / Transition                                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| dropdown open (on `SelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)                            | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
+| dropdown close (on `SelectContent` only) | `animate-popup-scale-out`                                                          | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
+| trigger state change (border/ring/bg)    | `transition-colors duration-moderate-01 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| chevron turns on open                    | `transition-[rotate] duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 

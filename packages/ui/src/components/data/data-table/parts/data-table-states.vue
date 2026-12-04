@@ -32,7 +32,7 @@
 
 <template>
   <Transition
-    enter-active-class="transition-opacity duration-300 ease-out motion-reduce:transition-none"
+    enter-active-class="transition-opacity duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
     enter-from-class="opacity-0"
     enter-to-class="opacity-100"
   >

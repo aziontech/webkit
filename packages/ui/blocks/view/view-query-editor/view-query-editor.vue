@@ -2,7 +2,6 @@
   import Button from '@aziontech/ui/button'
   import CodeEditor, { type CodeEditorMarker } from '@aziontech/ui/code-editor'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import EmptyState from '@aziontech/ui/empty-state'
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
   import ToggleGroup from '@aziontech/ui/toggle-group'
@@ -11,6 +10,7 @@
 
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
+  import NoTablesState from './parts/no-tables-state.vue'
   import QueryResults from './parts/query-results.vue'
   import TableDataView from './parts/table-data-view.vue'
   import TableDefinition from './parts/table-definition.vue'
@@ -255,158 +255,143 @@
       />
     </PageTabs>
 
-    <section
-      v-if="activeTab === 'tables'"
-      class="animate-page-enter motion-reduce:animate-none relative flex min-h-0 flex-1 overflow-hidden"
+    <Transition
+      mode="out-in"
+      enter-active-class="animate-content-enter motion-reduce:animate-none"
     >
-      <TablesSidebar
-        v-model:width="leftWidth"
-        v-model:open="leftOpen"
-        :tables="tableList"
-        :selected="selectedTable"
-        :loading="loading"
-        :default-search="defaultSearch"
-        @select="selectTable"
-        @table-action="onTableAction"
-        @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"
-        @create-table="(event: MouseEvent) => emit('create-table', event)"
-      />
+      <section
+        v-if="activeTab === 'tables'"
+        key="tables"
+        class="relative flex min-h-0 flex-1 overflow-hidden"
+      >
+        <TablesSidebar
+          v-model:width="leftWidth"
+          v-model:open="leftOpen"
+          :tables="tableList"
+          :selected="selectedTable"
+          :loading="loading"
+          :default-search="defaultSearch"
+          @select="selectTable"
+          @table-action="onTableAction"
+          @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"
+          @create-table="(event: MouseEvent) => emit('create-table', event)"
+        />
 
-      <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div
-          v-if="!selectedTable"
-          class="flex flex-1 items-center justify-center p-(--spacing-md)"
-        >
-          <EmptyState
-            bordered
-            size="medium"
-            icon="az az-table"
-            title="No tables yet"
-            description="Create your first table to store your data."
-            class="w-full max-w-(--container-2xl)"
-          >
-            <template #actions>
-              <div class="w-full md:w-fit">
-                <Button
-                  label="Create table"
-                  icon="az az-plus"
-                  variant="secondary"
-                  size="medium"
-                  class="w-full"
-                  @click="(event: MouseEvent) => emit('create-table', event)"
-                />
-              </div>
-            </template>
-          </EmptyState>
-        </div>
+        <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <NoTablesState
+            v-if="!selectedTable"
+            @create-table="(event: MouseEvent) => emit('create-table', event)"
+          />
 
-        <div
-          v-else
-          class="flex min-h-0 flex-1 flex-col"
-        >
           <div
-            class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+            v-else
+            class="flex min-h-0 flex-1 flex-col"
           >
-            <div class="flex min-w-0 grow basis-40 items-center gap-(--spacing-xs)">
-              <div
-                v-if="!leftOpen"
-                class="flex shrink-0 md:hidden"
-              >
-                <Button
-                  label="Tables"
-                  icon="az az-table"
-                  variant="outline"
-                  size="small"
-                  @click="leftOpen = true"
+            <div
+              class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+            >
+              <div class="flex min-w-0 grow basis-40 items-center gap-(--spacing-xs)">
+                <div
+                  v-if="!leftOpen"
+                  class="flex shrink-0 md:hidden"
+                >
+                  <Button
+                    label="Tables"
+                    icon="az az-table"
+                    variant="outline"
+                    size="small"
+                    @click="leftOpen = true"
+                  />
+                </div>
+                <i
+                  class="az az-table shrink-0 text-(--text-muted) max-md:hidden"
+                  aria-hidden="true"
+                />
+                <span class="truncate text-heading-2xs text-(--text-default)">{{
+                  selectedTable.name
+                }}</span>
+              </div>
+              <div class="flex shrink-0 [&>[data-slot=toggle-group]]:flex-nowrap">
+                <ToggleGroup
+                  v-model="tableView"
+                  :options="tableViewOptions"
+                  aria-label="Table view"
                 />
               </div>
-              <i
-                class="az az-table shrink-0 text-(--text-muted) max-md:hidden"
-                aria-hidden="true"
-              />
-              <span class="truncate text-heading-2xs text-(--text-default)">{{
-                selectedTable.name
-              }}</span>
             </div>
-            <div class="flex shrink-0 [&>[data-slot=toggle-group]]:flex-nowrap">
-              <ToggleGroup
-                v-model="tableView"
-                :options="tableViewOptions"
-                aria-label="Table view"
-              />
-            </div>
-          </div>
 
-          <TableDataView
-            v-if="tableView === 'data'"
-            v-model:selected-keys="selectedKeys"
-            :table="selectedTable"
-            :loading="loading"
-            :error="error"
-            @refresh="(event: MouseEvent) => emit('refresh', event)"
-            @retry="(event: MouseEvent) => emit('retry', event)"
-            @insert-row="
-              (event: MouseEvent, table: QueryEditorTable) => emit('insert-row', event, table)
-            "
-            @import-csv="
-              (event: Event, table: QueryEditorTable) => emit('import-csv', event, table)
-            "
-            @delete-row="deleteRow"
-            @delete-selected="deleteSelected"
+            <TableDataView
+              v-if="tableView === 'data'"
+              v-model:selected-keys="selectedKeys"
+              :table="selectedTable"
+              :loading="loading"
+              :error="error"
+              @refresh="(event: MouseEvent) => emit('refresh', event)"
+              @retry="(event: MouseEvent) => emit('retry', event)"
+              @insert-row="
+                (event: MouseEvent, table: QueryEditorTable) => emit('insert-row', event, table)
+              "
+              @import-csv="
+                (event: Event, table: QueryEditorTable) => emit('import-csv', event, table)
+              "
+              @delete-row="deleteRow"
+              @delete-selected="deleteSelected"
+            />
+
+            <TableDefinition
+              v-else
+              :table="selectedTable"
+              @add-column="
+                (event: MouseEvent, table: QueryEditorTable) => emit('add-column', event, table)
+              "
+            />
+          </div>
+        </div>
+      </section>
+
+      <section
+        v-else
+        key="history"
+        class="relative flex min-h-0 flex-1 overflow-hidden"
+      >
+        <HistorySidebar
+          v-model:width="leftWidth"
+          v-model:open="leftOpen"
+          :history="historyList"
+          @load="loadFromHistory"
+          @history-action="onHistoryAction"
+        />
+
+        <div class="flex min-w-0 flex-1 flex-col overflow-auto">
+          <EditorToolbar
+            :running="running"
+            :history-open="leftOpen"
+            @run="runQuery"
+            @templates="templatesOpen = true"
+            @show-history="leftOpen = true"
           />
 
-          <TableDefinition
-            v-else
-            :table="selectedTable"
-            @add-column="
-              (event: MouseEvent, table: QueryEditorTable) => emit('add-column', event, table)
-            "
+          <CodeEditor
+            v-model="editorSql"
+            language="sql"
+            path="query.sql"
+            height="14rem"
+            :bordered="false"
+            :readonly="running"
+            :markers="editorMarkers"
+            aria-label="SQL editor"
+          />
+
+          <QueryResults
+            :results="results"
+            :running="running"
+            :result-status="resultStatus"
+            @run="runQuery"
+            @download="downloadResults"
           />
         </div>
-      </div>
-    </section>
-
-    <section
-      v-else
-      class="relative flex min-h-0 flex-1 overflow-hidden"
-    >
-      <HistorySidebar
-        v-model:width="leftWidth"
-        v-model:open="leftOpen"
-        :history="historyList"
-        @load="loadFromHistory"
-        @history-action="onHistoryAction"
-      />
-
-      <div class="flex min-w-0 flex-1 flex-col overflow-auto">
-        <EditorToolbar
-          :running="running"
-          :history-open="leftOpen"
-          @run="runQuery"
-          @templates="templatesOpen = true"
-          @show-history="leftOpen = true"
-        />
-
-        <CodeEditor
-          v-model="editorSql"
-          language="sql"
-          path="query.sql"
-          height="14rem"
-          :bordered="false"
-          :readonly="running"
-          :markers="editorMarkers"
-          aria-label="SQL editor"
-        />
-
-        <QueryResults
-          :results="results"
-          :running="running"
-          :result-status="resultStatus"
-          @run="runQuery"
-          @download="downloadResults"
-        />
-      </div>
-    </section>
+      </section>
+    </Transition>
 
     <TemplatesDrawer
       v-model:open="templatesOpen"

@@ -4,7 +4,7 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: d0b2787ca84cad92efe0bc6298a574ea0c0bb884438b067db4fc8c4c371f28ca
+checksum: 752e177aaa1f732840d74d3a8ea44fb3730532cf23396199739343567a338609
 created: 2026-08-10
 last_updated: 2026-11-23
 ---
@@ -96,9 +96,9 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                    | Token  | Reduced-motion fallback         |
-| --------------------------- | ----------------------------------------- | ------ | ------------------------------- |
-| hover / focus (glyph color) | `transition-colors duration-150 ease-out` | inline | `motion-reduce:transition-none` |
+| Trigger                     | Animation / Transition                                            | Token  | Reduced-motion fallback         |
+| --------------------------- | ----------------------------------------------------------------- | ------ | ------------------------------- |
+| hover / focus (glyph color) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 The panel's open/close motion belongs to `popover` and is specified there.
 

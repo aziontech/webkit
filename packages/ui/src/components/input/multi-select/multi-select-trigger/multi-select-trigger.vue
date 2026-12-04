@@ -122,7 +122,7 @@
 
   const FIELD_ROOT_CLASS =
     'group relative flex w-full cursor-pointer flex-wrap items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) py-px ' +
-    'ps-(--spacing-2xs) pe-(--spacing-sm) text-label-sm text-(--text-default) transition-colors duration-150 ease-out ' +
+    'ps-(--spacing-2xs) pe-(--spacing-sm) text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:border-(--border-strong) ' +
     'has-[[data-control]:focus-visible]:ring-2 has-[[data-control]:focus-visible]:ring-(--ring-color) has-[[data-control]:focus-visible]:ring-offset-2 ' +
     'has-[[data-control]:focus-visible]:ring-offset-(--bg-canvas) ' +
@@ -140,7 +140,7 @@
   const FIELD_CHEVRON_CLASS =
     'az az-chevron-down ms-auto shrink-0 text-(--text-muted) ' +
     'group-data-[disabled]:text-(--text-disabled) ' +
-    'transition-[rotate] duration-150 ease-out motion-reduce:transition-none ' +
+    'transition-[rotate] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-180'
 </script>
 

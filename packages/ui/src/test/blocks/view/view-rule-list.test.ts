@@ -285,6 +285,15 @@ describe('view/view-rule-list block', () => {
     }
   })
 
+  it('shows a skeleton in place of each phase count while loading', async () => {
+    const view = render(Loading)
+    const count = await waitFor(() => view.getByTestId('rule-list__count-request'))
+    expect(count.querySelector('[data-testid="skeleton"]')).not.toBeNull()
+    expect(count.hasAttribute('data-loading')).toBe(true)
+    const label = count.querySelector('.in-data-\\[loading\\]\\:sr-only')
+    expect(label?.textContent?.trim()).toBe('Loading')
+  })
+
   it('disables the position of the locked rule with its reason', () => {
     const view = render(RulesList)
     const field = view.getByRole('textbox', {

@@ -38,6 +38,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Tables](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-tables/SKILL.md): One data-driven table: columns, toolbar, internal scroll and the shared cell recipes.
 - [List pages](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-lists/SKILL.md): One list page: the controls row, the collection model, filters in the URL, selection.
 - [Charts and figures](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-data-viz/SKILL.md): Pick the chart for the question, take every colour from the chart role, render its states.
+- [Architecture maps](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-architecture-maps/SKILL.md): Draw a whole architecture from data: who connects, Azion, clouds and data, with the type or logo of each piece.
 - [Showing API data](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-api-data/SKILL.md): References by name, pickers that keep their values, fresh lookups and typed records.
 - [Loading, empty and error states](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-states/SKILL.md): Every data-backed view owns its states, and an action locks its scope while it runs.
 - [Errors](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-errors/SKILL.md): Where an error goes, what it carries there and what it says: field, section or toast.
@@ -273,7 +274,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [DataGrid](components/data-grid.md): An editable, spreadsheet-like grid: rows of records and typed columns where people move a cell cursor with the keyboard, edit cells in place, select ranges, copy them and paste a block of cells from a spreadsheet, the…
 - [DataTable](components/data-table.md): The data-driven table: pass `data` + `columns` and it renders the header, rows, selection, sorting, empty / loading / error states itself, through the same `Table` parts (`Table.Header`, `Table.Row`, `Table.HeadCell`,…
 - [FilterMenu](components/filter-menu.md): The list filter of a console list: a Filter button that carries the number of applied filters and opens a drill-in menu.
-- [FlowDiagram](components/flow-diagram.md): The one in-product diagram (owner decision RV-Y1, 2026-11-18): it kept the old FlowDiagram parts and replaced TopologyDiagram in the 6.0 clean break.
+- [FlowDiagram](components/flow-diagram.md): The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component.
 - [Pagination](components/pagination.md): Pagination controls for tables and lists, pixel-perfect to Figma, in two modes.
 - [PaginationButton](components/pagination-button.md): PaginationButton is one segment of the pagination's numbers strip: a 28px-tall native `button` that renders a page number or a Previous / Next chevron, or — for `type="more"` — an inert, decorative overflow ellipsis (…
 - [PropertyFilter](components/property-filter.md): One field that filters a collection by properties and free text, after Cloudscape's property filter.

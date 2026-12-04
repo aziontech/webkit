@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 82bb1d382cd2aec2eef59fbdf7639871ef2030275021d2556e7088e559699083
+checksum: cf376692f524cbee84277e320f81d71b30fd177fb39760957a399b1978772731
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -108,10 +108,11 @@ _No events._
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                                           | Token     | Reduced-motion fallback         |
-| --------------------------- | ---------------------------------------------------------------- | --------- | ------------------------------- |
-| chevron open/close          | `transition-[rotate] duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none` |
-| running / streaming spinner | `Spinner` inside `StatusIndicator`                               | component | handled by `Spinner`            |
+| Trigger                     | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
+| --------------------------- | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
+| chevron open/close          | `transition-[rotate] duration-fast-02 ease-productive-entrance`                 | `fast-02`             | `motion-reduce:transition-none` |
+| body open / close           | Vue `<Transition>` on the `v-show` body: `animate-fade-in` / `animate-fade-out` | `fade-in`, `fade-out` | `motion-reduce:animate-none`    |
+| running / streaming spinner | `Spinner` inside `StatusIndicator`                                              | component             | handled by `Spinner`            |
 
 ## Tokens
 

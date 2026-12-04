@@ -197,6 +197,11 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'network-map')
 
+  const POP_CLASS =
+    'fill-(--primary) data-[animated]:animate-pulse-settle data-[animated]:motion-reduce:animate-none ' +
+    'data-[phase=1]:[animation-delay:var(--transition-duration-slow-01)]! ' +
+    'data-[phase=2]:[animation-delay:var(--transition-duration-slow-02)]!'
+
   const ROOT_CLASS =
     'pointer-events-none absolute inset-0 z-0 overflow-hidden text-(--text-default) dark:text-(--text-muted) ' +
     'data-[fade=bottom]:[mask-image:linear-gradient(to_bottom,black_0,black_var(--network-map-fade-start,16%),transparent_var(--network-map-fade-end,55%))] ' +
@@ -250,7 +255,7 @@
         :d="pop.d"
         :data-phase="pop.phase"
         :data-animated="animated || null"
-        class="fill-(--primary) data-[animated]:animate-pulse-settle data-[animated]:motion-reduce:animate-none data-[phase=1]:[animation-delay:350ms]! data-[phase=2]:[animation-delay:700ms]!"
+        :class="POP_CLASS"
       />
       <g
         v-if="meshRays.length"

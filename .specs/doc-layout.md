@@ -3,9 +3,9 @@ name: doc-layout
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 2798950c9b0f8c25c7f9648cd4d44c46b824469aa8c9d3f5ecf12fad997ed1fb
+checksum: 4c9dc5ea678d0a1b521db6b18c346e4fb7073bfcbe1c5800848364d60ea43d6a
 created: 2026-11-12
 last_updated: 2026-11-22
 ---
@@ -135,13 +135,14 @@ A page (the route's component) is only its article; its anchored headings fill t
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                       |
-| ----------------------------- | -------------------------------------------------- | ------------------------------------------------- | --------------------------------------------- |
-| rail collapse, expand, resize | `Sidebar` rail width and panel slide               | component                                         | handled by `Sidebar`                          |
-| outline jump                  | smooth window scroll                               | browser                                           | instant scroll under `prefers-reduced-motion` |
-| brand hover                   | `transition-opacity` on the `AppHeader.Brand` link | `duration-fast-02` · `ease-productive-entrance`   | `motion-reduce:transition-none`               |
-| drawer, palette               | `Drawer`, `Command`                                | component                                         | handled by those components                   |
-| outline disclosure open      | `transition-[rotate]` on the chevron (`rotate-180`) | `duration-fast-02` · `ease-productive-entrance`   | `motion-reduce:transition-none`               |
+| Trigger                       | Animation / Transition                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                       |
+| ----------------------------- | ------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
+| route path change             | `animate-page-enter` on the `<main>`, keyed on the path; not on the first load (`data-navigated`) | semantic (`page-enter`)                                | `motion-reduce:animate-none`                  |
+| rail collapse, expand, resize | `Sidebar` rail width and panel slide                    | component                                              | handled by `Sidebar`                          |
+| outline jump                  | smooth window scroll                                    | browser                                                | instant scroll under `prefers-reduced-motion` |
+| brand hover                   | `transition-opacity` on the `AppHeader.Brand` link      | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
+| drawer, palette               | `Drawer`, `Command`                                     | component                                              | handled by those components                   |
+| outline disclosure open       | `transition-[rotate]` on the chevron (`rotate-180`)     | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
 
 ## Tokens
 

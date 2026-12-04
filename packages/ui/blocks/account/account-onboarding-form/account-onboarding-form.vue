@@ -307,7 +307,9 @@
       </AppHeader.End>
     </AppHeader>
 
-    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto lg:overflow-hidden">
+    <main
+      class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-y-auto lg:overflow-hidden"
+    >
       <div
         class="layout-column layout-boundary grid flex-1 grid-cols-1 items-center gap-(--spacing-2xl) lg:min-h-0 lg:grid-cols-2 lg:items-start lg:overflow-y-auto"
       >
@@ -350,7 +352,7 @@
                     <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
                       <legend class="sr-only">Select your plan</legend>
 
-                      <div class="animate-fade-in motion-reduce:animate-none">
+                      <div>
                         <div class="flex flex-col gap-(--spacing-xs)">
                           <RadioGroup
                             :model-value="pendingPlanId || plan"

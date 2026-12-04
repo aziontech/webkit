@@ -78,6 +78,13 @@
   })
 
   const route = useRoute()
+  const navigated = ref(false)
+  watch(
+    () => route.path,
+    () => {
+      navigated.value = true
+    }
+  )
   const t = messages
   const navOpen = ref(false)
 
@@ -202,7 +209,9 @@
       <div class="flex min-w-0 flex-1 flex-col">
         <main
           id="main"
-          class="@container/main min-w-0 flex-1"
+          :key="route.path"
+          :data-navigated="navigated || null"
+          class="@container/main data-[navigated]:animate-page-enter motion-reduce:animate-none min-w-0 flex-1"
         >
           <slot />
         </main>

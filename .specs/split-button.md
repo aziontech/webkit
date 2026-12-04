@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
-checksum: ded3b91b78293f137b3bdf6f918d15e3d3e99c6ed0b4f2c299c97a0e544e532b
+checksum: 3d4395d6d67e3fc40feaad7b12ade9cf1329ccc67d6c2ba30a8faefd48c75c2b
 created: 2026-06-30
 last_updated: 2026-11-27
 ---
@@ -118,7 +118,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 | Trigger                   | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
 | hover/active state change | `transition-opacity` ghost layer (`duration-fast-02 ease-productive-entrance`) | semantic (matches `Button`)                            | `motion-reduce:transition-none` |
-| hover/focus state change  | `transition-colors duration-150 ease-out`                                      | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| hover/focus state change  | `transition-colors duration-moderate-01 ease-productive-entrance`              | inline (matches catalog)                               | `motion-reduce:transition-none` |
 | menu open / close         | provided by the composed `dropdown-menu` overlay                               | semantic (owned by `DropdownMenu`)                     | owned by `DropdownMenu`         |
 
 ## Tokens

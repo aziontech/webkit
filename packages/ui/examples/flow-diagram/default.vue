@@ -79,6 +79,7 @@
 
 <template>
   <FlowDiagram
+    movable
     v-model:open-keys="openKeys"
     :nodes="nodes"
     :edges="edges"

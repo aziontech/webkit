@@ -184,7 +184,17 @@ export const DATA_TERMS = {
     'node diagram',
     'architecture diagram',
     'pipeline diagram',
-    'fluxograma'
+    'fluxograma',
+    'architecture map',
+    'architecture overview',
+    'cloud map',
+    'infrastructure map',
+    'security graph',
+    'attack path',
+    'asset map',
+    'topology',
+    'mapa da arquitetura',
+    'mapa de la arquitectura'
   ],
   'error-boundary': ['error boundary', 'catch render error', 'crash fallback'],
   'outcome-icon': ['outcome icon', 'success icon', 'result icon', 'big check'],

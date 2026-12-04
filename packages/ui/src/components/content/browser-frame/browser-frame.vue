@@ -203,7 +203,7 @@
     'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
 
   const WIDTH_GRIP_CLASS =
-    'h-8 w-1 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-150 ease-out ' +
+    'h-8 w-1 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'group-hover/handle:bg-(--text-default) group-focus-visible/handle:bg-(--text-default) ' +
     'group-data-[resizing]:bg-(--text-default) ' +
     'motion-reduce:transition-none'
@@ -213,13 +213,13 @@
     'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
 
   const HEIGHT_GRIP_CLASS =
-    'h-1 w-8 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-150 ease-out ' +
+    'h-1 w-8 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'group-hover/handle:bg-(--text-default) group-focus-visible/handle:bg-(--text-default) ' +
     'group-data-[resizing]:bg-(--text-default) ' +
     'motion-reduce:transition-none'
 
   const CORNER_GRIP_CLASS =
-    'size-2 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-150 ease-out ' +
+    'size-2 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'group-hover/handle:bg-(--text-default) ' +
     'group-data-[resizing]:bg-(--text-default) ' +
     'motion-reduce:transition-none'

@@ -7,8 +7,6 @@ import { nextTick } from 'vue'
 
 import CopyPromptButtonDefault from '../../examples/copy-prompt-button/default.vue'
 import EyebrowCursor from '../../examples/eyebrow/cursor.vue'
-import FlowDiagramDefault from '../../examples/flow-diagram/default.vue'
-import FlowDiagramTopology from '../../examples/flow-diagram/topology.vue'
 import HighlightButtonDefault from '../../examples/highlight-button/default.vue'
 import NetworkMapAnimated from '../../examples/network-map/animated.vue'
 import NetworkMapTraffic from '../../examples/network-map/traffic.vue'
@@ -20,12 +18,10 @@ const LIMIT = 5000
 const EXAMPLES: [string, Component][] = [
   ['copy-prompt-button/default', CopyPromptButtonDefault],
   ['eyebrow/cursor', EyebrowCursor],
-  ['flow-diagram/default', FlowDiagramDefault],
   ['highlight-button/default', HighlightButtonDefault],
   ['network-map/animated', NetworkMapAnimated],
   ['network-map/traffic', NetworkMapTraffic],
-  ['texture/variants', TextureVariants],
-  ['flow-diagram/topology', FlowDiagramTopology]
+  ['texture/variants', TextureVariants]
 ]
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))

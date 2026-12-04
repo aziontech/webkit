@@ -55,13 +55,18 @@ export interface AppLinkTarget {
   href?: string
 }
 
+interface AppRouteRecord {
+  components?: Record<string, unknown> | null
+}
+
 interface AppRouter {
   push: (to: string) => unknown
-  currentRoute: Ref<{ path: string }>
+  currentRoute: Ref<{ path: string; matched?: AppRouteRecord[] }>
 }
 
 export interface UseAppNavigationReturn {
   currentPath: Readonly<Ref<string>>
+  currentPage: Readonly<Ref<string>>
   hrefOf: (link: AppLinkTarget) => string | undefined
   follow: (event: Event, link: AppLinkTarget) => void
 }
@@ -98,6 +103,22 @@ export function useAppNavigation(): UseAppNavigationReturn {
 
   const currentPath = computed(() => (router ? router.currentRoute.value.path : locationPath.value))
 
+  const pageOf = (path: string, views: Record<string, unknown> | null | undefined) => ({
+    path,
+    page: views?.['default'] ?? null,
+    overlay: Object.keys(views ?? {}).length > 1
+  })
+  let shown = pageOf('', null)
+  const currentPage = computed(() => {
+    const route = router?.currentRoute.value
+    const next = pageOf(currentPath.value, route?.matched?.at(-1)?.components)
+    const samePage =
+      next.page !== null && next.page === shown.page && (next.overlay || shown.overlay)
+    if (!samePage) shown = next
+    else shown = { ...next, path: shown.path }
+    return shown.path
+  })
+
   const hrefOf = (link: AppLinkTarget): string | undefined => safeHref(link.href) ?? undefined
 
   const inApp = (href: string) => href.startsWith('/') && !href.startsWith('//')
@@ -116,7 +137,7 @@ export function useAppNavigation(): UseAppNavigationReturn {
     globalThis.location?.assign(href)
   }
 
-  return { currentPath: readonly(currentPath), hrefOf, follow }
+  return { currentPath: readonly(currentPath), currentPage: readonly(currentPage), hrefOf, follow }
 }
 
 export const navLeaves = (items: AppNavItem[]): AppNavItem[] =>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import IconButton from '@aziontech/ui/icon-button'
-  import { computed, ref } from 'vue'
+  import { computed, onScopeDispose, ref } from 'vue'
 
   import { format, messages } from '../../lib/i18n'
 
@@ -10,17 +10,29 @@
     sample: 'ease' | 'animation'
   }>()
 
+  const END_HOLD = 600
+
   const t = messages
   const playing = ref(false)
+  const run = ref(0)
+  let reset: ReturnType<typeof setTimeout> | undefined
+
   const looping = computed(() => /\binfinite\b/.test(props.value))
   const shape = computed(() => {
     const bare = props.name.replace(/^animate-/, '')
     if (bare.startsWith('progress-')) return 'progress'
+    if (bare === 'autoplay-progress') return 'autoplay'
     if (bare.startsWith('flow-dash')) return 'line'
+    if (bare.startsWith('texture-wave')) return 'texture'
+    if (bare.startsWith('blink')) return 'caret'
+    if (bare.endsWith('-start')) return 'panel-start'
+    if (bare.endsWith('-end')) return 'panel-end'
+    if (bare === 'brand-marquee') return 'marquee'
     if (bare === 'shimmer') return 'shimmer'
-    if (bare === 'highlight-fade' || bare.startsWith('blink')) return 'text'
+    if (/^(popup|page|content|fade)-/.test(bare)) return 'card'
     return 'box'
   })
+  const motion = computed(() => (playing.value ? props.name : ''))
 
   const stoppable = computed(() => playing.value && props.sample === 'animation' && looping.value)
   const label = computed(() =>
@@ -28,17 +40,28 @@
   )
 
   function onClick() {
-    playing.value = !playing.value
+    clearTimeout(reset)
+    if (props.sample === 'ease' || stoppable.value) {
+      playing.value = !playing.value
+      return
+    }
+    run.value += 1
+    playing.value = true
   }
 
   function onAnimationend() {
-    if (!looping.value) playing.value = false
+    reset = setTimeout(() => (playing.value = false), END_HOLD)
   }
+
+  onScopeDispose(() => clearTimeout(reset))
 </script>
 
 <template>
   <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-    <span class="flex items-center gap-(--spacing-xs) motion-reduce:hidden">
+    <span
+      :data-motion-sample="name"
+      class="flex items-center gap-(--spacing-xs) motion-reduce:hidden"
+    >
       <IconButton
         :icon="stoppable ? 'az az-stop' : 'az az-play'"
         :aria-label="label"
@@ -60,17 +83,19 @@
       </span>
       <span
         v-else
+        :key="run"
         class="relative flex h-10 w-24 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-canvas)"
         aria-hidden="true"
+        @animationend="onAnimationend"
       >
         <span
-          v-if="shape === 'progress'"
+          v-if="shape === 'progress' || shape === 'autoplay'"
           class="relative block h-1.5 w-20 overflow-hidden rounded-full bg-(--bg-hover)"
         >
           <span
-            :class="playing ? name : ''"
-            class="absolute inset-y-0 start-0 end-full block rounded-full bg-(--primary) motion-reduce:animate-none"
-            @animationend="onAnimationend"
+            :class="motion"
+            :data-full="shape === 'autoplay' || null"
+            class="absolute inset-y-0 start-0 end-full block origin-left rounded-full bg-(--primary) data-[full]:end-0 motion-reduce:animate-none rtl:origin-right"
           />
         </span>
         <svg
@@ -86,33 +111,50 @@
             stroke="var(--primary)"
             stroke-width="2"
             stroke-dasharray="6 6"
-            :class="playing ? name : ''"
+            :class="motion"
             class="motion-reduce:animate-none"
-            @animationend="onAnimationend"
           />
         </svg>
         <span
-          v-else-if="shape === 'shimmer'"
-          :class="playing ? name : ''"
-          class="block h-4 w-20 rounded-(--shape-control) bg-size-[200%_100%] motion-reduce:animate-none"
-          :style="{
-            backgroundImage:
-              'linear-gradient(90deg, var(--bg-canvas) 25%, var(--bg-hover) 50%, var(--bg-canvas) 75%)'
-          }"
-          @animationend="onAnimationend"
+          v-else-if="shape === 'texture'"
+          :class="motion"
+          class="absolute inset-y-0 -inset-x-24 block bg-[repeating-linear-gradient(90deg,var(--primary)_0_4px,transparent_4px_16px)] [--texture-wave-shift:var(--container-3xs)] motion-reduce:animate-none"
         />
         <span
-          v-else-if="shape === 'text'"
-          :class="playing ? name : ''"
-          class="block rounded-(--shape-control) px-(--spacing-2xs) text-label-sm text-(--text-default) motion-reduce:animate-none"
-          @animationend="onAnimationend"
-          >Aa</span
+          v-else-if="shape === 'marquee'"
+          :class="motion"
+          class="absolute inset-y-0 left-0 flex w-48 items-center motion-reduce:animate-none"
+          :style="{ animationDuration: '4s' }"
         >
+          <span
+            v-for="mark in 8"
+            :key="mark"
+            class="flex w-6 shrink-0 justify-center"
+          >
+            <span
+              :data-odd="mark % 2 || null"
+              class="size-3 bg-(--primary) data-[odd]:rounded-full"
+            />
+          </span>
+        </span>
+        <span
+          v-else-if="shape === 'shimmer'"
+          :class="motion"
+          class="block h-4 w-20 rounded-(--shape-control) bg-[linear-gradient(90deg,var(--bg-surface)_25%,var(--border-default)_50%,var(--bg-surface)_75%)] bg-size-[200%_100%] motion-reduce:animate-none"
+        />
+        <span
+          v-else-if="shape === 'caret'"
+          class="flex items-center text-label-sm text-(--text-default)"
+          >Aa<span
+            :class="motion"
+            class="ms-0.5 block h-4 w-1 bg-(--primary) motion-reduce:animate-none"
+        /></span>
         <span
           v-else
-          :class="playing ? name : ''"
-          class="block size-5 rounded-(--shape-control) bg-(--primary) [--texture-wave-shift:var(--spacing-xl)] motion-reduce:animate-none"
-          @animationend="onAnimationend"
+          :class="motion"
+          :data-shape="shape"
+          class="block size-5 rounded-(--shape-control) bg-(--primary) data-[shape=card]:h-6 data-[shape=card]:w-14 data-[shape=panel-end]:absolute data-[shape=panel-end]:inset-y-0 data-[shape=panel-end]:end-0 data-[shape=panel-end]:h-full data-[shape=panel-end]:w-12 data-[shape=panel-end]:rounded-none data-[shape=panel-start]:absolute data-[shape=panel-start]:inset-y-0 data-[shape=panel-start]:start-0 data-[shape=panel-start]:h-full data-[shape=panel-start]:w-12 data-[shape=panel-start]:rounded-none motion-reduce:animate-none"
+          :style="{ animationFillMode: 'forwards' }"
         />
       </span>
     </span>

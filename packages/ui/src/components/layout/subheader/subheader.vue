@@ -49,7 +49,7 @@
   )
 
   const ANCHOR_CLASS =
-    'shrink-0 opacity-0 transition-opacity duration-150 ease-out group-hover/heading:opacity-100 group-focus-within/heading:opacity-100 [@media(hover:none)]:opacity-100 ' +
+    'shrink-0 opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance group-hover/heading:opacity-100 group-focus-within/heading:opacity-100 [@media(hover:none)]:opacity-100 ' +
     'motion-reduce:transition-none'
 </script>
 

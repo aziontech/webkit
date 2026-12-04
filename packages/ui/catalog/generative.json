@@ -1062,7 +1062,7 @@
   },
   "FlowDiagram": {
    "name": "flow-diagram",
-   "description": "Draws the steps a request or a deploy goes through, joined by connectors.",
+   "description": "Draws an architecture or the steps a request or a deploy goes through: nodes in groups, joined by connectors, with one path highlighted.",
    "props": {
     "type": "object",
     "properties": {
@@ -1077,6 +1077,93 @@
          "maxLength": 300
         },
         "title": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "type": {
+         "type": "string",
+         "enum": [
+          "internet",
+          "user",
+          "employee",
+          "device",
+          "browser",
+          "sensor",
+          "vehicle",
+          "machine",
+          "store",
+          "partner",
+          "api-client",
+          "ai-agent",
+          "bot",
+          "attacker",
+          "tv",
+          "azion",
+          "provider",
+          "dns",
+          "firewall",
+          "waf",
+          "load-balancer",
+          "api-gateway",
+          "router",
+          "vpn",
+          "mobile-network",
+          "cloud",
+          "region",
+          "data-center",
+          "network",
+          "cluster",
+          "server",
+          "container",
+          "microservices",
+          "function",
+          "worker",
+          "managed-service",
+          "application",
+          "api",
+          "database",
+          "cache",
+          "warehouse",
+          "data-lake",
+          "storage",
+          "disk",
+          "backup",
+          "queue",
+          "stream",
+          "search",
+          "vector-database",
+          "ai-model",
+          "identity",
+          "identity-provider",
+          "secret",
+          "siem",
+          "vulnerability",
+          "monitoring",
+          "logs",
+          "alerting",
+          "pipeline",
+          "repository",
+          "registry",
+          "payment",
+          "email",
+          "crm",
+          "commerce",
+          "analytics",
+          "cms",
+          "saas",
+          "media",
+          "game",
+          "music"
+         ]
+        },
+        "group": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "count": {
+         "type": "number"
+        },
+        "badge": {
          "type": "string",
          "maxLength": 300
         },
@@ -1170,6 +1257,115 @@
        "additionalProperties": false
       }
      },
+     "groups": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "title": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "type": {
+         "type": "string",
+         "enum": [
+          "internet",
+          "user",
+          "employee",
+          "device",
+          "browser",
+          "sensor",
+          "vehicle",
+          "machine",
+          "store",
+          "partner",
+          "api-client",
+          "ai-agent",
+          "bot",
+          "attacker",
+          "tv",
+          "azion",
+          "provider",
+          "dns",
+          "firewall",
+          "waf",
+          "load-balancer",
+          "api-gateway",
+          "router",
+          "vpn",
+          "mobile-network",
+          "cloud",
+          "region",
+          "data-center",
+          "network",
+          "cluster",
+          "server",
+          "container",
+          "microservices",
+          "function",
+          "worker",
+          "managed-service",
+          "application",
+          "api",
+          "database",
+          "cache",
+          "warehouse",
+          "data-lake",
+          "storage",
+          "disk",
+          "backup",
+          "queue",
+          "stream",
+          "search",
+          "vector-database",
+          "ai-model",
+          "identity",
+          "identity-provider",
+          "secret",
+          "siem",
+          "vulnerability",
+          "monitoring",
+          "logs",
+          "alerting",
+          "pipeline",
+          "repository",
+          "registry",
+          "payment",
+          "email",
+          "crm",
+          "commerce",
+          "analytics",
+          "cms",
+          "saas",
+          "media",
+          "game",
+          "music"
+         ]
+        },
+        "icon": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "group": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "dashed": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "id",
+        "title"
+       ],
+       "additionalProperties": false
+      }
+     },
      "edges": {
       "type": "array",
       "maxItems": 48,
@@ -1197,6 +1393,12 @@
           "warning",
           "danger"
          ]
+        },
+        "step": {
+         "type": "number"
+        },
+        "dashed": {
+         "type": "boolean"
         }
        },
        "required": [
@@ -1206,13 +1408,13 @@
        "additionalProperties": false
       }
      },
-     "orientation": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical",
-       "responsive"
-      ]
+     "highlightedKeys": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+       "type": "string",
+       "maxLength": 300
+      }
      },
      "align": {
       "type": "string",

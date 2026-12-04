@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: c44e7158e1a2a094af1be87eccbec17863d0eef0658847b1fc22aa666b1bda9f
+checksum: fd718c1db56f0c13f66f5e6b7f2f94528c509aaf76b047eb10d93a9332fc57fd
 created: 2026-11-11
 last_updated: 2026-11-24
 ---
@@ -81,7 +81,7 @@ The decorative backdrop a site, hub or docs band stands on, for a `Hero` `backgr
 
 ## Motion & Animations
 
-From `SpinningGlobe` (rotation, stopped under reduced motion) and `NetworkMap` (its own data center pulse, stopped under reduced motion).
+From `SpinningGlobe` (one easing turn into place that stops by itself within five seconds, none under reduced motion) and `NetworkMap` (its own data center pulse, stopped under reduced motion).
 
 ## Tokens
 
@@ -120,7 +120,7 @@ From `SpinningGlobe` (rotation, stopped under reduced motion) and `NetworkMap` (
 ## Performance
 
 - Bundle budget: 10.1 KB gzip for `./backdrop` in `.size-limit.json` (map data and globe included).
-- The globe draws to a canvas and pauses off screen (from `SpinningGlobe`).
+- The globe draws to a canvas, pauses off screen and stops requesting frames once its turn settles (from `SpinningGlobe`).
 
 ## Examples
 

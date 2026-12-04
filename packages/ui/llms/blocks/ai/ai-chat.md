@@ -3503,8 +3503,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       />
       <StatusIndicator
         severity="info"
-        label="Listening…"
-        loading
+        label="Listening"
+        live
       />
       <span
         v-if="spoken"

@@ -548,6 +548,7 @@ test('planInit copies the .claude/rules/azion-ui-*.md bundle', () => {
       '.agents/skills/azion-ui-quick-cleanup/SKILL.md',
       '.agents/skills/azion-ui-theming-dark-mode/SKILL.md',
       '.agents/skills/azion-ui-data-viz/SKILL.md',
+      '.agents/skills/azion-ui-architecture-maps/SKILL.md',
       '.agents/skills/azion-ui-motion-polish/SKILL.md',
       '.agents/skills/azion-ui-final-polish/SKILL.md',
       '.agents/skills/azion-ui-verify/SKILL.md',

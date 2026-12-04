@@ -10,7 +10,6 @@
     type TabsTabRegistration,
     type TabsValue
   } from './injection-key'
-  import type { TabsSlideDirection } from './presets/transitions'
 
   defineOptions({
     name: 'Tabs',
@@ -68,7 +67,6 @@
   const tabs = computed(() =>
     registry.items.value.flatMap((item) => (item.data ? [item.data] : []))
   )
-  const slideDirection = ref<TabsSlideDirection>(null)
   const dir = useDirection()
 
   const isControlled = computed(() => valueProp.value !== undefined)
@@ -84,26 +82,7 @@
     }
   })
 
-  const resolveSlideDirection = (
-    current: TabsValue | null,
-    next: TabsValue | null
-  ): TabsSlideDirection => {
-    if (current === null || next === null || current === next) {
-      return null
-    }
-
-    const currentIndex = tabs.value.findIndex((tab) => tab.value === current)
-    const nextIndex = tabs.value.findIndex((tab) => tab.value === next)
-
-    if (currentIndex === -1 || nextIndex === -1 || currentIndex === nextIndex) {
-      return null
-    }
-
-    return nextIndex > currentIndex ? 'right' : 'left'
-  }
-
   const setValue = (next: TabsValue | null) => {
-    slideDirection.value = resolveSlideDirection(activeValue.value, next)
     activeValue.value = next
   }
 
@@ -197,7 +176,6 @@
     testId: testId.value,
     baseId,
     value: activeValue,
-    slideDirection,
     setValue,
     registerTab,
     attachTab,

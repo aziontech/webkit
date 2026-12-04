@@ -292,7 +292,7 @@
             >
               <StatusIndicator
                 severity="warning"
-                loading
+                live
                 label="Streaming"
               />
             </template>

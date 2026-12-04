@@ -111,7 +111,7 @@
     search(props: { query: string }): unknown
   }>()
 
-  const { follow } = useAppNavigation()
+  const { currentPage, follow } = useAppNavigation()
 
   const attrs = useAttrs()
   const { t } = useTranslate({ siteLayout: en.siteLayout })
@@ -122,6 +122,12 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'site-layout')
   const mainId = `${useId()}-main`
+
+  const pageKey = ref(0)
+
+  watch(currentPage, (_next, previous) => {
+    if (previous) pageKey.value += 1
+  })
 
   const paletteGroups = computed(() => {
     const groups = props.navigation.menus.map((menu) => ({
@@ -214,8 +220,10 @@
     />
     <main
       :id="mainId"
+      :key="pageKey"
       :data-testid="`${testId}__main`"
-      class="flex min-w-0 flex-1 flex-col"
+      :data-navigated="pageKey > 0 || null"
+      class="data-[navigated]:animate-page-enter motion-reduce:animate-none flex min-w-0 flex-1 flex-col"
     >
       <slot />
     </main>

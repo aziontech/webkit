@@ -6,15 +6,53 @@ import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
+import AttackPathExample from '../../../../examples/flow-diagram/attack-path.vue'
 import Composed from '../../../../examples/flow-diagram/composed.vue'
 import Default from '../../../../examples/flow-diagram/default.vue'
+import EditArchitecture from '../../../../examples/flow-diagram/edit-architecture.vue'
 import ErrorExample from '../../../../examples/flow-diagram/error.vue'
 import RequestPath from '../../../../examples/flow-diagram/request-path.vue'
 import Topology from '../../../../examples/flow-diagram/topology.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import FlowDiagramRoot from './flow-diagram.vue'
 import FlowDiagram, { FlowDiagramNode } from './index'
+import { buildMapTree } from './lib/map-tree'
 import { rankColumns } from './lib/rank'
+import type { FlowDiagramEdgeData, FlowDiagramGroupData, FlowDiagramNodeData } from './types'
+
+const groups: FlowDiagramGroupData[] = [
+  { id: 'azion', title: 'Azion', type: 'azion' },
+  { id: 'cloud', title: 'Cloud', type: 'cloud' }
+]
+const mapNodes: FlowDiagramNodeData[] = [
+  { id: 'users', title: 'Customers', type: 'user' },
+  { id: 'attackers', title: 'Attackers', type: 'attacker' },
+  { id: 'waf', title: 'WAF', group: 'azion' },
+  { id: 'app', title: 'Store', group: 'cloud', count: 3 },
+  { id: 'test', title: 'Test server', group: 'cloud', status: 'Critical', severity: 'danger' }
+]
+const mapEdges: FlowDiagramEdgeData[] = [
+  { from: 'users', to: 'waf' },
+  { from: 'waf', to: 'app' },
+  { from: 'attackers', to: 'test', severity: 'danger' }
+]
+
+const mountMap = (props: Record<string, unknown> = {}, container?: HTMLElement) =>
+  render(FlowDiagramRoot, {
+    props: { nodes: mapNodes, groups, edges: mapEdges, showControls: true, ...props },
+    ...(container ? { container } : {})
+  })
+
+const card = (view: ReturnType<typeof mountMap>, name: string): HTMLElement =>
+  view.getByRole('button', { name: new RegExp(`^${name}`) }).closest('[data-map-id]') as HTMLElement
+
+const sized = (width: string, dir = 'ltr'): HTMLElement => {
+  const box = document.createElement('div')
+  box.dir = dir
+  box.style.width = width
+  document.body.append(box)
+  return box
+}
 
 const cards = (container: Element) =>
   Array.from(container.querySelectorAll<HTMLElement>('[data-testid="flow-diagram__node"]'))
@@ -46,19 +84,20 @@ describe('FlowDiagram', () => {
     )
     expect(getByRole('group', { name: 'Request path of shop.example.com' })).toBeTruthy()
     await waitFor(() => expect(cards(container).length).toBe(5))
-    expect(container.querySelectorAll('[data-testid="flow-diagram__column"]').length).toBe(4)
     const edge = cards(container).find((card) => card.dataset['nodeKey'] === 'edge') as HTMLElement
     expect(within(edge).getByText('Healthy')).toBeTruthy()
     expect(within(edge).getByText('38 ms')).toBeTruthy()
     expect(within(edge).getByText('San Francisco, US')).toBeTruthy()
-    expect(
-      edge.querySelector('[data-testid="flow-diagram-title__link"]')?.getAttribute('href')
-    ).toBe('#application')
+    expect(edge.querySelector('[data-testid="flow-diagram__link"]')?.getAttribute('href')).toBe(
+      '#application'
+    )
     await waitFor(() => expect(paths(container).length).toBe(5))
     expect(container.querySelectorAll('[data-testid="flow-diagram__edge-label"]').length).toBe(5)
     expect(container.querySelector('path[data-severity="danger"]')).toBeTruthy()
-    const connections = container.querySelector('[data-testid="flow-diagram__connections"]')
-    expect(connections?.textContent).toContain('checkout-router to api.example.com, 840 ms')
+    const router = cards(container).find((card) => card.dataset['nodeKey'] === 'function')
+    expect(router?.querySelector('[data-testid="flow-diagram__targets"]')?.textContent).toContain(
+      'api.example.com over 840 ms'
+    )
     await expectNoA11yViolations(container)
   })
 
@@ -87,73 +126,13 @@ describe('FlowDiagram', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('stacks a narrow request path into a vertical rail', async () => {
-    const { container } = render(() => h('div', { style: 'width: 360px' }, [h(RequestPath)]))
-    await waitFor(() =>
-      expect(
-        container.querySelector('[data-testid="flow-diagram__list"]')?.hasAttribute('data-stacked')
-      ).toBe(true)
-    )
-    await waitFor(() => expect(paths(container).length).toBe(2))
-    expect(container.querySelector('[data-beside]')?.textContent).toBe('18 ms')
-  })
-
-  it('keeps every edge and its severity when a branching diagram stacks on a phone', async () => {
-    const { container } = render(() => h('div', { style: 'width: 360px' }, [h(Default)]))
-    const list = () => container.querySelector<HTMLElement>('[data-testid="flow-diagram__list"]')!
-    await waitFor(() => expect(list().hasAttribute('data-stacked')).toBe(true))
-    await waitFor(() => expect(paths(container).length).toBe(5))
-    expect(list().hasAttribute('data-routed')).toBe(true)
-    await waitFor(() => {
-      const cardEnd = Math.max(
-        ...cards(container).map((card) => card.getBoundingClientRect().right)
-      )
-      const branches = Array.from(paths(container)).filter(
-        (path) => path.getBoundingClientRect().right > cardEnd + 1
-      )
-      expect(branches).toHaveLength(2)
-      const listEnd = list().getBoundingClientRect().right
-      for (const branch of branches)
-        expect(branch.getBoundingClientRect().right).toBeLessThanOrEqual(listEnd + 0.5)
-    })
-    const labels = Array.from(
-      container.querySelectorAll('[data-testid="flow-diagram__edge-label"]'),
-      (el) => el.textContent?.trim()
-    )
-    expect(labels).toEqual(['6 ms', '2 ms', '96 ms'])
-    const routes = Array.from(
-      container.querySelectorAll<HTMLElement>('[data-testid="flow-diagram__node-route"]')
-    )
-    expect(routes.map((route) => route.innerText.replace(/\s+/g, ' ').trim())).toEqual([
-      'To static-assets 1 ms',
-      'To api.example.com 840 ms'
-    ])
-    expect(routes[1].dataset['severity']).toBe('danger')
-  })
-
   it('keeps a wide request path in a row of equal boxes', async () => {
     const { container } = render(() => h('div', { style: 'width: 960px' }, [h(RequestPath)]))
     await waitFor(() => expect(cards(container).length).toBe(3))
-    const list = container.querySelector('[data-testid="flow-diagram__list"]') as HTMLElement
-    expect(list.hasAttribute('data-uniform')).toBe(true)
-    await waitFor(() => expect(list.hasAttribute('data-stacked')).toBe(false))
+    const map = container.querySelector('[data-slot="flow-diagram-map"]') as HTMLElement
+    await waitFor(() => expect(map.hasAttribute('data-row')).toBe(true))
     const widths = cards(container).map((card) => Math.round(card.getBoundingClientRect().width))
     expect(new Set(widths).size).toBe(1)
-  })
-
-  it('stays a column when the row would not fit, so no node is clipped', async () => {
-    const { container } = render(() => h('div', { style: 'width: 720px' }, [h(Default)]))
-    await waitFor(() => expect(cards(container).length).toBe(5))
-    const list = container.querySelector('[data-testid="flow-diagram__list"]') as HTMLElement
-    await waitFor(() => expect(list.dataset['direction']).toBe('column'))
-    const viewport = container.querySelector(
-      '[data-testid="flow-diagram__viewport"]'
-    ) as HTMLElement
-    const edge = viewport.getBoundingClientRect().right
-    for (const card of cards(container))
-      expect(card.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 0.5)
-    expect(viewport.hasAttribute('data-overflow-end')).toBe(false)
-    expect(viewport.hasAttribute('tabindex')).toBe(false)
   })
 
   it('keeps the viewport a tab stop in server markup, before hydration can measure it', async () => {
@@ -161,24 +140,6 @@ describe('FlowDiagram', () => {
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const viewport = doc.querySelector('[data-testid="flow-diagram__viewport"]')
     expect(viewport?.getAttribute('tabindex')).toBe('0')
-  })
-
-  it('caps the stacked column at a readable width on a wide screen', async () => {
-    const { container } = render(() => h('div', { style: 'width: 1280px' }, [h(Topology)]))
-    const list = () => container.querySelector('[data-testid="flow-diagram__list"]') as HTMLElement
-    await waitFor(() => expect(list()?.dataset['direction']).toBe('column'))
-    const probe = document.createElement('div')
-    probe.style.width = 'var(--container-xl)'
-    container.appendChild(probe)
-    const cap = probe.getBoundingClientRect().width
-    expect(cap).toBeGreaterThan(0)
-    expect(list().getBoundingClientRect().width).toBeLessThanOrEqual(cap + 0.5)
-    const viewport = container.querySelector(
-      '[data-testid="flow-diagram__viewport"]'
-    ) as HTMLElement
-    const frame = viewport.getBoundingClientRect()
-    const rail = list().getBoundingClientRect()
-    expect(Math.abs(rail.left - frame.left - (frame.right - rail.right))).toBeLessThanOrEqual(1)
   })
 
   it('draws the port squares by default and hides them when showPorts is off', async () => {
@@ -200,73 +161,8 @@ describe('FlowDiagram', () => {
       }
     })
     await waitFor(() => expect(cards(hidden.container).length).toBe(2))
-    const list = hidden.getByTestId('flow-diagram__list')
-    expect(list.hasAttribute('data-show-ports')).toBe(false)
+    await waitFor(() => expect(hidden.container.querySelectorAll('svg path')).toHaveLength(1))
     expect(visiblePorts(hidden.container)).toHaveLength(0)
-  })
-
-  it('never leaves a lazily loaded row overflowing a viewport that cannot take focus', async () => {
-    const { container } = render(() => h('div', { style: 'width: 414px' }, [h(RequestPath)]))
-    await waitFor(() => expect(cards(container).length).toBe(3))
-    const viewport = container.querySelector(
-      '[data-testid="flow-diagram__viewport"]'
-    ) as HTMLElement
-    expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth + 1)
-    expect(
-      container.querySelector('[data-testid="flow-diagram__list"]')?.getAttribute('data-direction')
-    ).toBe('column')
-  })
-
-  it('switches to a row once the container is wide enough, and back', async () => {
-    const { container } = render(() =>
-      h('div', { 'data-testid': 'frame', style: 'width: 1400px' }, [h(Default)])
-    )
-    const frame = container.querySelector('[data-testid="frame"]') as HTMLElement
-    const list = () => container.querySelector('[data-testid="flow-diagram__list"]') as HTMLElement
-    await waitFor(() => expect(cards(container).length).toBe(5))
-    await waitFor(() => expect(list().dataset['direction']).toBe('row'))
-    frame.style.width = '720px'
-    await waitFor(() => expect(list().dataset['direction']).toBe('column'))
-    frame.style.width = '1400px'
-    await waitFor(() => expect(list().dataset['direction']).toBe('row'))
-  })
-
-  it('probes the row again only when the width or the steps change', async () => {
-    const { container } = render(() =>
-      h('div', { 'data-testid': 'frame', style: 'width: 720px' }, [h(Default)])
-    )
-    const frame = container.querySelector('[data-testid="frame"]') as HTMLElement
-    const list = () => container.querySelector('[data-testid="flow-diagram__list"]') as HTMLElement
-    const viewport = container.querySelector(
-      '[data-testid="flow-diagram__viewport"]'
-    ) as HTMLElement
-    await waitFor(() => expect(cards(container).length).toBe(5))
-    await waitFor(() => expect(list().dataset['direction']).toBe('column'))
-    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
-    await nextFrame()
-    await nextFrame()
-    const setAttribute = vi.spyOn(list(), 'setAttribute')
-    const probes = () =>
-      setAttribute.mock.calls.filter(
-        ([name, value]) => name === 'data-direction' && value === 'row'
-      ).length
-    try {
-      viewport.style.minHeight = `${viewport.offsetHeight + 40}px`
-      await nextFrame()
-      await nextFrame()
-      expect(probes()).toBe(0)
-      list().append(document.createElement('span'))
-      await Promise.resolve()
-      expect(probes()).toBe(1)
-      await nextFrame()
-      await nextFrame()
-      expect(probes()).toBe(1)
-      frame.style.width = '700px'
-      await waitFor(() => expect(probes()).toBe(2))
-      expect(list().dataset['direction']).toBe('column')
-    } finally {
-      setAttribute.mockRestore()
-    }
   })
 
   it.each(['ltr', 'rtl'])(
@@ -299,7 +195,7 @@ describe('FlowDiagram', () => {
   )
 
   it('stages a bind until Apply in the topology', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
     const { container } = render(Topology)
     await waitFor(() => expect(cards(container).length).toBe(7))
     const errorPage = cards(container).find(
@@ -320,7 +216,7 @@ describe('FlowDiagram', () => {
   })
 
   it('asks before the topology unbinds a policy', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
     const { container } = render(Topology)
     await waitFor(() => expect(cards(container).length).toBe(7))
     const policy = cards(container).find(
@@ -433,5 +329,312 @@ describe('FlowDiagram', () => {
     expect(
       await heightOf({ error: 'Timed out.', onRetry: () => undefined }, 'flow-diagram__retry')
     ).toBe(loading)
+  })
+
+  describe('map', () => {
+    it('orders the columns by the connections between groups', () => {
+      const tree = buildMapTree(mapNodes, groups, mapEdges, () => true)
+      const ids = tree.columns.map((column) =>
+        column.filter((item) => item.kind !== 'lane').map((item) => item.id)
+      )
+      expect(ids).toEqual([['users', 'attackers'], ['azion'], ['cloud']])
+    })
+
+    it('gives a connection that skips a column its own lane through it', () => {
+      const tree = buildMapTree(mapNodes, groups, mapEdges, () => true)
+      expect(tree.columns[1].map((item) => item.kind)).toEqual(['group', 'lane'])
+      expect(tree.edges.find((edge) => edge.from === 'attackers')?.lanes).toHaveLength(1)
+    })
+
+    it('moves the connections of a closed group to the group and keeps the worst severity', () => {
+      const tree = buildMapTree(
+        mapNodes,
+        groups,
+        [...mapEdges, { from: 'attackers', to: 'app' }],
+        (id) => id !== 'cloud'
+      )
+      const merged = tree.edges.filter((edge) => edge.from === 'attackers')
+      expect(merged).toHaveLength(1)
+      expect(merged[0]).toMatchObject({ to: 'cloud', severity: 'danger' })
+    })
+
+    it('keeps the column order when a connection closes a loop, and ignores unknown ids', () => {
+      const tree = buildMapTree(
+        mapNodes,
+        groups,
+        [...mapEdges, { from: 'app', to: 'waf' }, { from: 'app', to: 'nowhere' }],
+        () => true
+      )
+      const ids = tree.columns.map((column) =>
+        column.filter((item) => item.kind !== 'lane').map((item) => item.id)
+      )
+      expect(ids).toEqual([['users', 'attackers'], ['azion'], ['cloud']])
+      expect(tree.edges).toHaveLength(4)
+    })
+
+    it('draws every node when two groups name each other as parent', () => {
+      const tree = buildMapTree(
+        [{ id: 'x', title: 'X', group: 'a' }],
+        [
+          { id: 'a', title: 'A', group: 'b' },
+          { id: 'b', title: 'B', group: 'a' }
+        ],
+        [],
+        () => true
+      )
+      expect(JSON.stringify(tree.columns)).toContain('"id":"x"')
+    })
+
+    it('names what each node connects to, with the label and the risk', async () => {
+      const view = mountMap({ edges: [...mapEdges, { from: 'waf', to: 'test', label: 'HTTPS' }] })
+      await view.findByRole('button', { name: /^Customers/ })
+      expect(card(view, 'Customers').textContent).toContain('Connects to WAF')
+      expect(card(view, 'Attackers').textContent).toContain('Connects to Test server, at risk')
+      expect(card(view, 'WAF').textContent).toContain('Store, Test server over HTTPS')
+    })
+
+    it('selects a node, fades what is off its path, and clears on a second press', async () => {
+      const view = mountMap()
+      const store = await view.findByRole('button', { name: /^Store/ })
+      await fireEvent.click(store)
+      expect(view.emitted('update:selectedKey')).toEqual([['app']])
+      expect(store.getAttribute('aria-pressed')).toBe('true')
+      expect(card(view, 'Customers').hasAttribute('data-faded')).toBe(false)
+      expect(card(view, 'Attackers').hasAttribute('data-faded')).toBe(true)
+      await fireEvent.click(store)
+      expect(view.emitted('update:selectedKey')[1]).toEqual([null])
+      expect(card(view, 'Attackers').hasAttribute('data-faded')).toBe(false)
+    })
+
+    it('selects a node from the keyboard and ignores a key that is gone', async () => {
+      const view = mountMap({ selectedKey: 'gone' })
+      const waf = await view.findByRole('button', { name: /^WAF/ })
+      expect(view.container.querySelector('[data-faded]')).toBeNull()
+      waf.focus()
+      await userEvent.keyboard('{Enter}')
+      expect(view.emitted('update:selectedKey')).toEqual([['waf']])
+    })
+
+    it('lights the highlighted path, also inside a closed group', async () => {
+      const view = render(AttackPathExample)
+      await view.findAllByTestId('flow-diagram__node')
+      const faded = view
+        .getAllByTestId('flow-diagram__node')
+        .filter((el) => el.hasAttribute('data-faded'))
+      expect(faded.map((el) => el.getAttribute('data-map-id'))).toEqual([
+        'users',
+        'waf',
+        'functions',
+        'store'
+      ])
+      await fireEvent.click(view.getByRole('button', { name: 'Hide Amazon Web Services' }))
+      const group = view
+        .getAllByTestId('flow-diagram__frame')
+        .find((el) => el.getAttribute('data-map-id') === 'aws')
+      expect(group?.querySelector('[data-faded]')).toBeNull()
+    })
+
+    it('closes a group to one card with its total and worst status', async () => {
+      const view = mountMap()
+      const button = await view.findByRole('button', { name: 'Hide Cloud' })
+      expect(button.getAttribute('aria-expanded')).toBe('true')
+      expect(button.querySelector('.az-chevron-down')).toBeTruthy()
+      await fireEvent.click(button)
+      expect(view.emitted('update:openKeys')).toEqual([[['azion']]])
+      expect(view.queryByRole('button', { name: /^Store/ })).toBeNull()
+      expect(view.getByText('4 resources').parentElement?.textContent).toContain('Critical')
+    })
+
+    it.each(['ltr', 'rtl'])(
+      'joins the nodes it connects, column after column (%s)',
+      async (dir) => {
+        const box = sized('1400px', dir)
+        const view = mountMap({}, box)
+        await vi.waitFor(() => expect(box.querySelectorAll('svg path[d]')).toHaveLength(3))
+        const start = card(view, 'Customers').getBoundingClientRect()
+        const end = card(view, 'WAF').getBoundingClientRect()
+        expect(start.left < end.left).toBe(dir === 'ltr')
+        const line = box.querySelector<SVGPathElement>('svg path[d]')
+        const from = line?.getPointAtLength(0).matrixTransform(line.getScreenCTM() ?? undefined)
+        expect(Math.abs((from?.x ?? 0) - (dir === 'ltr' ? start.right : start.left))).toBeLessThan(
+          1
+        )
+        view.unmount()
+        box.remove()
+      }
+    )
+
+    it('lists a diagram that does not fit, and draws the graph when the switch asks for it', async () => {
+      const box = sized('390px')
+      const view = mountMap({}, box)
+      const map = await view.findByTestId('flow-diagram__viewport')
+      await vi.waitFor(() =>
+        expect(map.closest('[data-slot=flow-diagram-map]')?.hasAttribute('data-stacked')).toBe(true)
+      )
+      expect(box.querySelectorAll('svg path[d]')).toHaveLength(0)
+      await userEvent.click(await view.findByRole('radio', { name: 'Graph' }))
+      expect(view.emitted('update:orientation')).toEqual([['horizontal']])
+      await vi.waitFor(() => expect(box.querySelectorAll('svg path[d]')).toHaveLength(3))
+      expect(view.getByRole('button', { name: 'Fit the diagram' })).toBeTruthy()
+      await userEvent.click(view.getByRole('radio', { name: 'List' }))
+      await vi.waitFor(() => expect(box.querySelectorAll('svg path[d]')).toHaveLength(0))
+      view.unmount()
+      box.remove()
+    })
+
+    it('draws Azion products on a tile, numbers a step and dashes a third-party call', async () => {
+      const box = sized('1400px')
+      const view = mountMap(
+        {
+          nodes: mapNodes.map((entry) =>
+            entry.id === 'waf' ? { ...entry, icon: 'az az-waf' } : entry
+          ),
+          edges: [
+            { from: 'users', to: 'waf', step: 1 },
+            { from: 'waf', to: 'app', dashed: true },
+            { from: 'attackers', to: 'test' }
+          ]
+        },
+        box
+      )
+      await view.findByRole('button', { name: /^WAF/ })
+      expect(card(view, 'WAF').querySelector('[data-slot=flow-diagram-azion-tile]')).toBeTruthy()
+      expect(card(view, 'Store').querySelector('[data-slot=flow-diagram-azion-tile]')).toBeNull()
+      expect(view.getByRole('group', { name: 'Azion' }).querySelector('i[data-azion]')).toBeTruthy()
+      expect(view.getByRole('group', { name: 'Cloud' }).querySelector('i[data-azion]')).toBeNull()
+      expect(card(view, 'Customers').querySelector('i[data-azion]')).toBeNull()
+      expect(card(view, 'Customers').textContent).toContain('WAF (step 1)')
+      await vi.waitFor(() =>
+        expect(view.getByTestId('flow-diagram__edge-label').textContent).toBe('1')
+      )
+      const dashed = [...box.querySelectorAll('svg path[d]')].filter((path) =>
+        path.hasAttribute('stroke-dasharray')
+      )
+      expect(dashed).toHaveLength(1)
+      view.unmount()
+      box.remove()
+    })
+
+    it('adds and removes resources through the actions and group-actions slots', async () => {
+      const user = userEvent.setup({ pointerEventsCheck: 0 })
+      const view = render(EditArchitecture)
+      await user.click(await view.findByRole('button', { name: 'Add a resource below Store' }))
+      await user.click(await within(document.body).findByRole('menuitem', { name: /Cache/ }))
+      const added = await view.findByRole('button', { name: /^New cache/ })
+      const box = added.closest('[data-map-id]') as HTMLElement
+      expect(box.hasAttribute('data-dashed')).toBe(true)
+      expect(within(box).getByText('New')).toBeTruthy()
+      expect(view.getByRole('button', { name: 'Add a resource inside Google Cloud' })).toBeTruthy()
+      await user.click(view.getByRole('button', { name: 'Remove New cache' }))
+      expect(view.queryByRole('button', { name: /^New cache/ })).toBeNull()
+      expect(view.getByRole('status').textContent).toContain('New cache removed.')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('moves a node with the arrow keys from its handle and resets the layout', async () => {
+      const user = userEvent.setup()
+      const onPositions = vi.fn()
+      const view = mountMap({
+        movable: true,
+        orientation: 'horizontal',
+        'onUpdate:positions': onPositions
+      })
+      await view.findByRole('button', { name: /^Store/ })
+      const store = card(view, 'Store')
+      const handle = await within(store).findByRole('button', { name: 'Move Store' })
+      handle.focus()
+      await user.keyboard('{ArrowRight}{Shift>}{ArrowDown}{/Shift}')
+      expect(onPositions).toHaveBeenLastCalledWith({ app: { x: 8, y: 40 } })
+      await view.rerender({
+        nodes: mapNodes,
+        groups,
+        edges: mapEdges,
+        showControls: true,
+        movable: true,
+        orientation: 'horizontal',
+        positions: { app: { x: 8, y: 40 } }
+      })
+      await waitFor(() => expect(card(view, 'Store').style.translate).toBe('8px 40px'))
+      await user.click(view.getByRole('button', { name: 'Reset the layout' }))
+      expect(onPositions).toHaveBeenLastCalledWith({})
+    })
+
+    it('drags a node with the mouse and keeps its place', async () => {
+      const onPositions = vi.fn()
+      const view = mountMap({
+        movable: true,
+        orientation: 'horizontal',
+        'onUpdate:positions': onPositions
+      })
+      await view.findByRole('button', { name: /^Store/ })
+      const store = card(view, 'Store')
+      const pointer = { pointerId: 1, pointerType: 'mouse', button: 0, bubbles: true }
+      await fireEvent(
+        store,
+        new PointerEvent('pointerdown', { ...pointer, clientX: 10, clientY: 10 })
+      )
+      await fireEvent(
+        store,
+        new PointerEvent('pointermove', { ...pointer, clientX: 40, clientY: 30 })
+      )
+      expect(store.hasAttribute('data-moving')).toBe(true)
+      await fireEvent(
+        store,
+        new PointerEvent('pointerup', { ...pointer, clientX: 40, clientY: 30 })
+      )
+      const [moved] = onPositions.mock.calls.at(-1) ?? []
+      expect(moved.app.x).toBeGreaterThan(0)
+      expect(moved.app.y).toBeGreaterThan(0)
+    })
+
+    it('shows no move handle unless the diagram is movable', async () => {
+      const view = mountMap()
+      await view.findByRole('button', { name: /^Store/ })
+      expect(view.queryByRole('button', { name: /^Move / })).toBeNull()
+    })
+
+    it('settles on one layout and keeps it, frame after frame', async () => {
+      const view = render(RequestPath, { container: sized('390px') })
+      const map = await waitFor(() => {
+        const el = view.container.querySelector('[data-slot="flow-diagram-map"]')
+        expect(el?.querySelector('[data-ready]')).toBeTruthy()
+        return el as HTMLElement
+      })
+      const seen = new Set<string>()
+      for (let frame = 0; frame < 12; frame += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        seen.add(`${map.hasAttribute('data-row')}:${map.hasAttribute('data-stacked')}`)
+      }
+      expect([...seen]).toEqual(['false:true'])
+    })
+
+    it('hides every control on a figure', async () => {
+      const view = mountMap({ showControls: false })
+      await view.findByRole('button', { name: /^Store/ })
+      expect(view.queryByTestId('flow-diagram__controls')).toBeNull()
+      expect(view.queryByRole('button', { name: 'Hide Cloud' })).toBeNull()
+    })
+
+    it('has no accessibility violations', async () => {
+      const view = mountMap()
+      await view.findByRole('button', { name: /^Store/ })
+      await expectNoA11yViolations(view.container)
+    })
+  })
+
+  describe('FlowDiagram Azion mark', () => {
+    it('paints the Azion logo of a node orange and leaves other icons muted', async () => {
+      const view = mountMap({
+        groups: [],
+        nodes: [
+          { id: 'users', title: 'Customers', type: 'user' },
+          { id: 'edge', title: 'Ashburn', type: 'azion' }
+        ],
+        edges: [{ from: 'users', to: 'edge' }]
+      })
+      await view.findByRole('button', { name: /^Ashburn/ })
+      expect(card(view, 'Ashburn').querySelector('i[data-azion]')).toBeTruthy()
+      expect(card(view, 'Customers').querySelector('i[data-azion]')).toBeNull()
+    })
   })
 })

@@ -5106,3 +5106,117 @@ Budget-raise: config-provider 15.2 KB → 15.35 KB (measured 15.31 KB): the 11 `
 Budget-raise: locales-pt-BR 13.5 KB → 13.65 KB (measured 13.62 KB): the same 11 `generativeView` strings in Portuguese.
 
 Budget-raise: locales-es 13.65 KB → 13.8 KB (measured 13.77 KB): the same 11 `generativeView` strings in Spanish.
+
+## Motion review (2026-12-02)
+
+Budget-raise: app-layout 24.75 KB → 24.8 KB (measured 24.77 KB): useAppNavigation returns `currentPage`, the page key the shells use (MO-4).
+
+Budget-raise: console-layout-root 94 KB → 94.1 KB (measured 94.08 KB): the same `currentPage` page key as console-layout (MO-4).
+
+Budget-raise: site-layout 92.65 KB → 93.05 KB (measured 92.99 KB): SiteLayout now plays page-enter on its content zone, keyed on `currentPage` (MO-4).
+
+Budget-raise: doc-layout 83.25 KB → 83.55 KB (measured 83.51 KB): DocLayout now plays page-enter on its content zone, keyed on `currentPage` (MO-4).
+
+Budget-raise: doc-markdown 43.7 KB → 43.85 KB (measured 43.81 KB): its Tabs and Accordion now swap content through catalog Transitions (content-enter on a tab switch, fade-in/fade-out on a disclosure) instead of a hand-made slide and a JS fade (MO-3, MO-4).
+
+Budget-raise: date-range-picker 61.5 KB → 61.6 KB (measured 61.56 KB): the phone backdrop of its shared popover fades in and out (MO-3).
+
+Budget-raise: property-filter 37.7 KB → 37.75 KB (measured 37.71 KB): its suggestion rows take the duration and curve tokens (`duration-moderate-01 ease-productive-entrance`) in place of `duration-150 ease-out` (MO-6).
+
+Budget-raise: brand-globe-scene 14.95 KB → 15 KB (measured 14.96 KB): the spinning globe now makes one eased turn and stops within 5 seconds (WCAG 2.2.2, MO-5).
+
+Budget-raise: runtime-api-cloud 3.5 KB → 3.55 KB (measured 3.53 KB): the pill relight timer now stops after four ticks (WCAG 2.2.2, MO-5).
+
+Budget-raise: site-header-section 61.35 KB → 61.45 KB (measured 61.40 KB): its navigation menu backdrop leaves on the exit curve and its rows take the duration tokens (MO-3, MO-6).
+
+Budget-raise: feature-scroll-section 21.25 KB → 21.3 KB (measured 21.26 KB): MediaScroll staggers its text with the duration tokens in place of `delay-100` / `delay-200` (MO-6).
+
+Budget-raise: network-section 28.3 KB → 28.35 KB (measured 28.31 KB): NetworkMap staggers its pulses with the duration tokens in place of literal delays (MO-6).
+
+Budget-raise: prompt-input 16.8 KB → 16.95 KB (measured 16.90 KB): the slash and mention menu opens and closes with popup-scale-in/out from the side it opens on (MO-3).
+
+Budget-raise: prompt-input-root 12.6 KB → 12.7 KB (measured 12.66 KB): the same popup-scale menu motion as prompt-input (MO-3).
+
+Budget-raise: reasoning 5.25 KB → 5.3 KB (measured 5.26 KB): its body fades in and out when it opens and closes (MO-3).
+
+Budget-raise: subagent-card 6.9 KB → 7 KB (measured 6.97 KB): its body fades in and out when it opens and closes (MO-3).
+
+Budget-raise: tool-call 3.55 KB → 3.7 KB (measured 3.64 KB): its body fades in and out when it opens and closes (MO-3).
+
+Budget-raise: date-picker 16.2 KB → 16.25 KB (measured 16.22 KB): the phone backdrop of its popover fades in and out (MO-3).
+
+Budget-raise: dropdown-menu-root 14.95 KB → 15 KB (measured 14.95 KB): its rows take the duration tokens in place of `duration-150 ease-out` (MO-6).
+
+Budget-raise: console-layout 94.6 KB → 94.7 KB (measured 94.67 KB): ConsoleLayout keys its page on `currentPage`, so a route that only adds an overlay view (a delete dialog) keeps the page behind it still instead of replaying page-enter and remounting it (MO-4).
+
+Budget-raise: command-root 27.8 KB → 27.85 KB (measured 27.82 KB): Command reuses Dialog, whose panel now scales in and out with the catalog popup pair and whose backdrop fades (MO-3).
+
+Budget-raise: dialog-content 18.3 KB → 18.35 KB (measured 18.30 KB): the panel scales in and out with the catalog popup pair and the backdrop fades in and out (MO-3).
+
+Budget-raise: drawer 23.9 KB → 23.95 KB (measured 23.91 KB): the side panel slides with the catalog slide pair for its side and the backdrop fades (MO-3).
+
+Budget-raise: drawer-content 18.45 KB → 18.55 KB (measured 18.52 KB): the side panel slides with the catalog slide pair for its side and the backdrop fades (MO-3).
+
+Budget-raise: console-layout-root 94.1 KB → 94.15 KB (measured 94.11 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.
+
+Budget-raise: console-layout 94.7 KB → 94.75 KB (measured 94.71 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.
+
+Budget-raise: doc-layout 83.55 KB → 83.6 KB (measured 83.55 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.
+
+Budget-raise: footer 4 KB → 4.1 KB (measured 4.00 KB): FooterLink's hidden 24 px hit area (WCAG 2.5.8, R1-ILANG-4), which the compound bundles.
+
+Budget-raise: footer-link 0.77 KB → 0.9 KB (measured 0.85 KB): the hidden `data-slot="touch-target"` span that makes each footer link at least 24 px tall to a mouse (WCAG 2.5.8, R1-ILANG-4).
+
+Budget-raise: message-thread 33.5 KB → 33.6 KB (measured 33.50 KB, over by rounding on CI): its turns now enter with the motion catalog's utilities (MO-3, MO-6) and the log keeps its pin after scroll to latest (1a992e473).
+
+Budget-raise: site-layout 93.05 KB → 93.15 KB (measured 93.07 KB): the layout bundles SidebarMenu rows with `lang` (R1-ILANG-1) and FooterLink's 24 px hit area (R1-ILANG-4), on top of the page-enter of MO-4.
+
+## ArchitectureMap (2026-12-02)
+
+Budget-raise: doc-markdown 43.7 KB → 43.95 KB (measured 43.83 KB): DocMarkdown registers the `<ArchitectureMap>` tag (an async import and its name in the tag list), so a docs page can draw the architecture map (AM-1).
+
+Budget-raise: site-page 10.65 KB → 10.75 KB (measured 10.66 KB): the page-JSON scene registry names the `ArchitectureMap` scene, so a site band can draw the architecture map (AM-1).
+
+Budget-raise: config-provider 15.2 KB → 15.4 KB (measured 15.30 KB): the English catalog it bundles gains the 17 `architectureMap` strings of the new ArchitectureMap (AM-1).
+
+Budget-raise: locales-pt-BR 13.5 KB → 13.75 KB (measured 13.63 KB): the Portuguese `architectureMap` strings of the new ArchitectureMap (AM-1).
+
+Budget-raise: locales-es 13.65 KB → 13.9 KB (measured 13.77 KB): the Spanish `architectureMap` strings of the new ArchitectureMap (AM-1).
+
+Budget-raise: feature-scroll-section 21.25 KB → 21.3 KB (measured 21.25 KB, over by rounding): the English catalog it bundles gains the ArchitectureMap layout switch strings (`architectureMap.layout`, `graph`, `list`, AM-4).
+
+Budget-raise: feature-widgets-section 21.25 KB → 21.3 KB (measured 21.26 KB): the English catalog it bundles gains the ArchitectureMap step string (`architectureMap.stepLink`, AM-6).
+
+Budget-raise: css-icons 15.75 KB → 15.95 KB (measured 15.9 KB): the icon font gains the 26 architecture glyphs ArchitectureMap types draw (API gateway, router, container, microservices, cache, stream, logs, pipeline and the others of AM-5 and AM-6), 0.15 KB gzip.
+
+## One diagram: ArchitectureMap merged into FlowDiagram (2026-12-03)
+
+Budget-raise: hero-section 14.55 KB → 14.8 KB (measured 14.72 KB): the hero topology statically imports the FlowDiagram root, which gains the map props and models (`groups`, `highlightedKeys`, `showControls`, `v-model:selectedKey`, `v-model:orientation`) and the slot that hands the data mode its node and group actions (AM-8); the map layout itself stays a lazy chunk.
+
+Budget-raise: cli-terminal-section 43.7 KB → 44.3 KB (measured 44.21 KB): it bundles the FlowDiagram root and the English catalog, which gain the map props and models and the map strings moved from `architectureMap` into `flowDiagram` (AM-8).
+
+Budget-raise: flow-diagram-bind 22.15 KB → 22.35 KB (measured 22.27 KB): the bind companion bundles the `flowDiagram` English strings, which gain the map strings (connections, steps, Graph and List, zoom) of the merged diagram (AM-8).
+
+Budget-raise: doc-markdown 43.95 KB → 44.05 KB (measured 43.99 KB): DocMarkdown carries both the `<FlowDiagram>` map tag of AM-8 and the catalog Transitions of its Tabs and Accordion (MO-3), each of which grew the entry on its own.
+
+Budget-raise: doc-layout 83.6 KB → 83.7 KB (measured 83.60 KB): the page entrance plays only after a route change (`data-navigated`), so a page's first paint is not transparent (LCP back to 1.7 s on the docs home).
+
+Budget-raise: command 35.45 KB → 35.55 KB (measured 35.47 KB): the highlight moves to the first visible row when the filter hides the highlighted one, so Enter after fast typing opens the top result.
+
+Budget-raise: command-root 27.85 KB → 27.95 KB (measured 27.86 KB): the same first-visible-row highlight as command.
+
+## Generative UI media and the 6.0 branch (2026-12-03)
+
+Budget-raise: generative-view 15.6 KB → 17.4 KB (measured 17.35 KB): GenerativeView carries the shared English catalog and the scene registry, which gained the FlowDiagram layout, zoom and move strings and the architecture scenes (AM-8, AM-9: +1.53 KB), and FilePreview's Download now saves the file inside a generated view (GU-17: +0.23 KB).
+
+Budget-raise: config-provider 15.4 KB → 15.5 KB (measured 15.46 KB): the provider's English catalog holds both the 11 `generativeView` strings (GU-10) and the FlowDiagram layout, zoom and move strings (AM-8, AM-9).
+
+Budget-raise: locales-pt-BR 13.75 KB → 13.8 KB (measured 13.78 KB): the same `generativeView` and FlowDiagram strings in Portuguese.
+
+Budget-raise: locales-es 13.9 KB → 13.95 KB (measured 13.93 KB): the same `generativeView` and FlowDiagram strings in Spanish.
+
+Budget-raise: llms-full.txt 2,765,000 → 2,780,000 bytes (measured 2,776,347): the FlowDiagram architecture pages (AM-1 to AM-10) and the media components' chat channel and URL rule (GU-17) in the full text.
+
+Budget-raise: package unpacked 37,140,000 → 37,385,000 bytes (measured 37,344,296): the FlowDiagram architecture shapes, icons and pages, the motion review, and the media components in `catalog/generative.json` (GU-17).
+
+Budget-raise: package packed 9,395,000 → 9,450,000 bytes (measured 9,440,545): the same files, packed.

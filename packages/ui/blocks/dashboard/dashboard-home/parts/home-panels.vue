@@ -34,7 +34,7 @@
   defineProps<HomePanelsProps>()
 
   const CARD_GRID_CLASS =
-    'animate-content-enter motion-reduce:animate-none mt-(--spacing-lg) grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
+    'mt-(--spacing-lg) grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
     'sm:grid-cols-2 lg:grid-cols-3 xl:min-h-0 xl:flex-1 xl:grid-cols-5 xl:gap-(--layout-section-gap) ' +
     '[--content-enter-delay:var(--transition-duration-fast-01)]'
 </script>
@@ -63,87 +63,92 @@
       </div>
 
       <div class="min-w-0 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain">
-        <div
-          v-if="error"
-          data-slot="unavailable-band"
-          aria-hidden="true"
-          class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
-        />
-        <div
-          v-else-if="loading"
-          key="panel-loading"
-          class="flex flex-col gap-(--spacing-xs)"
+        <Transition
+          mode="out-in"
+          enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
-          <Skeleton
-            v-for="line in 3"
-            :key="line"
-            height="2rem"
+          <div
+            v-if="error"
+            data-slot="unavailable-band"
+            aria-hidden="true"
+            class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
           />
-        </div>
-        <Item.List
-          v-else-if="panel.resources.length"
-          key="panel-rows"
-        >
-          <Item
-            v-for="resource in panel.resources"
-            :key="resource.href"
-            :href="resource.href"
-            size="small"
+          <div
+            v-else-if="loading"
+            key="panel-loading"
+            class="flex flex-col gap-(--spacing-xs)"
           >
-            <Item.Content>
-              <Item.Title class="w-full">
-                <template v-if="panel.recent">
+            <Skeleton
+              v-for="line in 3"
+              :key="line"
+              height="2rem"
+            />
+          </div>
+          <Item.List
+            v-else-if="panel.resources.length"
+            key="panel-rows"
+          >
+            <Item
+              v-for="resource in panel.resources"
+              :key="resource.href"
+              :href="resource.href"
+              size="small"
+            >
+              <Item.Content>
+                <Item.Title class="w-full">
+                  <template v-if="panel.recent">
+                    <span
+                      class="flex shrink-0 items-center justify-center"
+                      aria-hidden="true"
+                    >
+                      <i class="az az-history text-body-xs leading-none text-(--text-muted)" />
+                    </span>
+                    <span class="min-w-(--size-24) shrink-0 text-body-sm text-(--text-muted)"
+                      >{{ resource.typeLabel }} /</span
+                    >
+                  </template>
+
                   <span
+                    v-else-if="panel.marked"
                     class="flex shrink-0 items-center justify-center"
                     aria-hidden="true"
                   >
-                    <i class="az az-history text-body-xs leading-none text-(--text-muted)" />
+                    <i
+                      v-if="resource.presetIcon"
+                      :class="resource.presetIcon"
+                      class="text-body-lg leading-none"
+                      :title="resource.presetLabel"
+                    />
                   </span>
-                  <span class="min-w-(--size-24) shrink-0 text-body-sm text-(--text-muted)"
-                    >{{ resource.typeLabel }} /</span
+                  <span
+                    class="min-w-0 truncate text-label-md text-(--text-default)"
+                    dir="auto"
                   >
-                </template>
+                    {{ resource.name }}
+                  </span>
+                </Item.Title>
+              </Item.Content>
 
-                <span
-                  v-else-if="panel.marked"
-                  class="flex shrink-0 items-center justify-center"
+              <Item.Actions>
+                <i
+                  class="az az-chevron-right shrink-0 text-body-xs text-(--text-muted)"
                   aria-hidden="true"
-                >
-                  <i
-                    v-if="resource.presetIcon"
-                    :class="resource.presetIcon"
-                    class="text-body-lg leading-none"
-                    :title="resource.presetLabel"
-                  />
-                </span>
-                <span
-                  class="min-w-0 truncate text-label-md text-(--text-default)"
-                  dir="auto"
-                >
-                  {{ resource.name }}
-                </span>
-              </Item.Title>
-            </Item.Content>
+                />
+              </Item.Actions>
+            </Item>
+          </Item.List>
 
-            <Item.Actions>
-              <i
-                class="az az-chevron-right shrink-0 text-body-xs text-(--text-muted)"
-                aria-hidden="true"
-              />
-            </Item.Actions>
-          </Item>
-        </Item.List>
-
-        <EmptyState
-          v-else
-          size="small"
-          :title="panel.recent ? 'Nothing opened yet' : `No ${panel.label.toLowerCase()} yet`"
-          :description="
-            panel.recent
-              ? 'Resources you open show up here.'
-              : `${panel.label} you create show up here.`
-          "
-        />
+          <EmptyState
+            v-else
+            size="small"
+            :title="panel.recent ? 'Nothing opened yet' : `No ${panel.label.toLowerCase()} yet`"
+            :description="
+              panel.recent
+                ? 'Resources you open show up here.'
+                : `${panel.label} you create show up here.`
+            "
+          />
+        </Transition>
       </div>
     </div>
   </section>

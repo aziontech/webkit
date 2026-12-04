@@ -333,66 +333,80 @@ Each variant is the same screen in another state: `get_block("view/view-template
           :disabled="blocked"
         />
 
-        <template v-if="loading">
-          <TemplateLoadingSection
-            v-for="section in loadingSections"
-            :key="section.id"
-            :tiles="section.tiles"
-          />
-        </template>
+        <Transition
+          mode="out-in"
+          enter-active-class="animate-content-enter motion-reduce:animate-none"
+        >
+          <div
+            v-if="loading"
+            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+          >
+            <TemplateLoadingSection
+              v-for="section in loadingSections"
+              :key="section.id"
+              :tiles="section.tiles"
+            />
+          </div>
 
-        <template v-else-if="error">
-          <Alert
-            severity="danger"
-            :label="error"
-            action-label="Retry"
-            @action="(event: MouseEvent) => emit('retry', event)"
-          />
+          <div
+            v-else-if="error"
+            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+          >
+            <Alert
+              severity="danger"
+              :label="error"
+              action-label="Retry"
+              @action="(event: MouseEvent) => emit('retry', event)"
+            />
+            <EmptyState
+              size="medium"
+              icon="az az-layout-grid"
+              title="Templates are unavailable"
+              description="The catalog shows here once it loads. You can still deploy from your own repository."
+            >
+              <template #actions>
+                <Button
+                  label="Import from Git"
+                  icon="az az-github"
+                  variant="secondary"
+                  size="small"
+                  href="/create/import"
+                />
+              </template>
+            </EmptyState>
+          </div>
+
           <EmptyState
+            v-else-if="status === 'no-match'"
             size="medium"
-            icon="az az-layout-grid"
-            title="Templates are unavailable"
-            description="The catalog shows here once it loads. You can still deploy from your own repository."
+            icon="az az-filter-off"
+            title="No matching templates"
+            description="No template matches this search. Remove a filter to widen the results."
           >
             <template #actions>
               <Button
-                label="Import from Git"
-                icon="az az-github"
-                variant="secondary"
+                label="Clear filters"
+                variant="outline"
                 size="small"
-                href="/create/import"
+                @click="clearFilters"
               />
             </template>
           </EmptyState>
-        </template>
 
-        <EmptyState
-          v-else-if="status === 'no-match'"
-          size="medium"
-          icon="az az-filter-off"
-          title="No matching templates"
-          description="No template matches this search. Remove a filter to widen the results."
-        >
-          <template #actions>
-            <Button
-              label="Clear filters"
-              variant="outline"
-              size="small"
-              @click="clearFilters"
+          <div
+            v-else
+            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+          >
+            <TemplateSection
+              v-for="section in sections"
+              :key="section.id"
+              :category="section.id"
+              :label="section.label"
+              :items="section.items"
+              @select="openPreview"
             />
-          </template>
-        </EmptyState>
-
-        <template v-else>
-          <TemplateSection
-            v-for="section in sections"
-            :key="section.id"
-            :category="section.id"
-            :label="section.label"
-            :items="section.items"
-            @select="openPreview"
-          />
-        </template>
+          </div>
+        </Transition>
       </section>
     </div>
 

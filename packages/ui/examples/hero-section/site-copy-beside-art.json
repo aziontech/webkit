@@ -3,15 +3,15 @@
   "props": {
     "variant": "copy-beside-art",
     "eyebrow": "AWS Alternative Comparison",
-    "title": "AWS sells services. Your team becomes the integrator.",
-    "description": "Every capability is a separate service with its own setup, limits, and bill. Azion delivers one platform, distributed by default. One configuration, one bill, security included, and support in your language.",
+    "title": "Stop being the integrator",
+    "description": "Azion delivers one platform, distributed by default: one configuration, one bill, security included.",
     "primaryAction": {
       "label": "Talk to sales",
       "href": "https://www.azion.com/en/contact/",
       "trailing": true
     },
     "illustration": "global-network",
-    "illustrationAriaLabel": "AWS sells services. Your team becomes the integrator.",
+    "illustrationAriaLabel": "Stop being the integrator",
     "marqueeLabel": "Trusted by teams running critical workloads",
     "marqueeMarks": [
       "agibank",

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 5cab61edbbb531191cef39848d265b157311fcf6478cfc158fff2362826b5c4e
+checksum: 7be96406c2071e22bc5a6289acef1050ab59f1ad75bc6eccf4c6f7b05f70b8f3
 created: 2026-11-11
 last_updated: 2026-11-23
 ---
@@ -85,10 +85,10 @@ _none_
 
 ## Motion & Animations
 
-| Trigger                           | Animation / Transition                                                                                                                                | Token                                               | Reduced-motion fallback                              |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------- |
-| appear or severity change (disc)  | `transition-[scale,opacity] duration-moderate-02 ease-expressive-entrance`                                                                            | duration `moderate-02`, curve `expressive-entrance` | `motion-reduce:transition-none`; the flip is skipped |
-| appear or severity change (glyph) | `transition-[stroke-dashoffset] duration-slow-01 ease-expressive-entrance`, delayed by `delay-150` (the `moderate-01` value; there is no delay token) | duration `slow-01`, curve `expressive-entrance`     | `motion-reduce:transition-none`                      |
+| Trigger                           | Animation / Transition                                                                                                                                                                | Token                                               | Reduced-motion fallback                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------- |
+| appear or severity change (disc)  | `transition-[scale,opacity] duration-moderate-02 ease-expressive-entrance`                                                                                                            | duration `moderate-02`, curve `expressive-entrance` | `motion-reduce:transition-none`; the flip is skipped |
+| appear or severity change (glyph) | `transition-[stroke-dashoffset] duration-slow-01 ease-expressive-entrance`, delayed by `[transition-delay:var(--transition-duration-moderate-01)]` (the `moderate-01` value; there is no delay token) | duration `slow-01`, curve `expressive-entrance`     | `motion-reduce:transition-none`                      |
 
 ## Tokens
 

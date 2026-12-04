@@ -272,39 +272,44 @@
         {{ description }}
       </p>
     </div>
-    <div
-      v-if="expandable()"
-      v-show="isOpen"
-      :id="panelId"
-      :data-testid="`${testId}__content`"
-      class="flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
+    <Transition
+      enter-active-class="animate-fade-in motion-reduce:animate-none"
+      leave-active-class="animate-fade-out motion-reduce:animate-none"
     >
-      <section
-        v-if="slots.input"
-        :aria-labelledby="`${uid}-input`"
-        class="flex flex-col gap-(--spacing-xs)"
+      <div
+        v-if="expandable()"
+        v-show="isOpen"
+        :id="panelId"
+        :data-testid="`${testId}__content`"
+        class="flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
       >
-        <h4
-          :id="`${uid}-input`"
-          class="m-0 text-label-sm text-(--text-muted)"
+        <section
+          v-if="slots.input"
+          :aria-labelledby="`${uid}-input`"
+          class="flex flex-col gap-(--spacing-xs)"
         >
-          {{ t('subagentCard.input') }}
-        </h4>
-        <slot name="input" />
-      </section>
-      <section
-        v-if="slots.default"
-        :aria-labelledby="`${uid}-activity`"
-        class="flex flex-col gap-(--spacing-sm)"
-      >
-        <h4
-          :id="`${uid}-activity`"
-          class="m-0 text-label-sm text-(--text-muted)"
+          <h4
+            :id="`${uid}-input`"
+            class="m-0 text-label-sm text-(--text-muted)"
+          >
+            {{ t('subagentCard.input') }}
+          </h4>
+          <slot name="input" />
+        </section>
+        <section
+          v-if="slots.default"
+          :aria-labelledby="`${uid}-activity`"
+          class="flex flex-col gap-(--spacing-sm)"
         >
-          {{ t('subagentCard.activity') }}
-        </h4>
-        <slot />
-      </section>
-    </div>
+          <h4
+            :id="`${uid}-activity`"
+            class="m-0 text-label-sm text-(--text-muted)"
+          >
+            {{ t('subagentCard.activity') }}
+          </h4>
+          <slot />
+        </section>
+      </div>
+    </Transition>
   </div>
 </template>

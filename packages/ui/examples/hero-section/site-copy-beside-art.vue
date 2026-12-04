@@ -20,19 +20,18 @@
   ]
 
   const DESCRIPTION =
-    'Every capability is a separate service with its own setup, limits, and bill. Azion delivers one platform, distributed by default. One configuration, one bill, security included, ' +
-    'and support in your language.'
+    'Azion delivers one platform, distributed by default: one configuration, one bill, security included.'
 </script>
 
 <template>
   <HeroSection
     variant="copy-beside-art"
     eyebrow="AWS Alternative Comparison"
-    title="AWS sells services. Your team becomes the integrator."
+    title="Stop being the integrator"
     :description="DESCRIPTION"
     :primary-action="primaryAction"
     illustration="global-network"
-    illustration-aria-label="AWS sells services. Your team becomes the integrator."
+    illustration-aria-label="Stop being the integrator"
     marquee-label="Trusted by teams running critical workloads"
     :marquee-marks="marqueeMarks"
   />
