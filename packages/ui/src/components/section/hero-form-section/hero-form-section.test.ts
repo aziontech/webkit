@@ -47,6 +47,21 @@ const band = (props: Record<string, unknown> = {}) =>
   })
 
 describe('HeroFormSection', () => {
+  it('warns in development about a field written with variant instead of type, and renders it as text', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const fields = [
+        { name: 'topic', variant: 'select', label: 'Topic' }
+      ] as unknown as HeroFormSectionField[]
+      const { getByRole } = render(HeroFormSection, { props: { title: 'Talk to us', fields } })
+
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('topic has no known type'))
+      expect(getByRole('textbox', { name: 'Topic' })).toBeInTheDocument()
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
   it('renders the band under the default testid', () => {
     const { getByTestId } = band()
 

@@ -3,10 +3,10 @@ name: media-scroll
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: 511f6bf59d2ac8ddaa36f5e0bb522e4111bfe4ac686fc461365c14d6dd8d4c23
+spec_version: 5
+checksum: 25ed44349206a11059d2bbbb5eb534f218b3d10af3d4af7b4dafbc5e7bbba450
 created: 2026-09-25
-last_updated: 2026-11-18
+last_updated: 2026-12-04
 ---
 
 # MediaScroll — Component Spec
@@ -126,6 +126,7 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 - `data-size` carries the size token, which is what sets the open claim's height and so the stack's height
 - `data-progress` is present on the root while `showProgress` is on
 - The media frame shows exactly one medium: the outgoing one leaves as the incoming one mounts
+- Below `lg` each claim carries its own medium inside its row; the server renders those in-row copies too (CSS hides them from `lg`), and once mounted from `lg` up they leave the document, so only the pinned frame's one medium stays mounted
 - The backdrop is not part of the medium: it stays mounted across every change, under the medium that is leaving and the one arriving
 - A claim's description is held to `var(--container-sm)` so the measure stays short however wide the column is
 - Below `lg` the band does not pin: every claim is open, each with its own medium under it, and nothing moves

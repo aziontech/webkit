@@ -213,6 +213,18 @@ describe('ListingIndexSection', () => {
     expect(tableRoles(getByTestId)).toEqual(['GRC Analyst'])
   })
 
+  it('announces the number of matching rows after a search, and none when nothing matches', async () => {
+    const { getByRole, getByTestId } = band()
+    const status = getByTestId('listing-index-section').querySelector('[data-slot="result-count"]')
+
+    expect(status).toHaveAttribute('role', 'status')
+    expect(status?.textContent?.trim()).toBe('')
+    await fireEvent.update(getByRole('textbox', { name: search.searchAriaLabel }), 'grc')
+    await waitFor(() => expect(status?.textContent?.trim()).toBe('1 result'))
+    await fireEvent.update(getByRole('textbox', { name: search.searchAriaLabel }), 'zzzz-no-row')
+    await waitFor(() => expect(status?.textContent?.trim()).toBe('No results'))
+  })
+
   it('shows the all label on a facet trigger while nothing is picked', async () => {
     const { getByRole } = band()
 

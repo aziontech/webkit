@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, nextTick, proxyRefs, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import Alert from '../../feedback/alert/alert.vue'
   import Field from '../../input/field/field.vue'
@@ -126,6 +128,8 @@
     done: string
     /** Label of the button that opens the file picker of a file field. */
     browse: string
+    /** Message under a file field when a dropped file does not match its `accept`; the locale catalog's when omitted. */
+    rejected?: string
   }
 
   export interface JobPostingSectionProps {
@@ -135,7 +139,7 @@
      * name, type, label, required?, helper?, placeholder?, accept?, autocomplete?, country? }`.
      */
     form: JobPostingSectionForm
-    /** Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse }`. */
+    /** Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse, rejected? }`. */
     messages: JobPostingSectionMessages
     /** In-page id set on the band so a `#hash` link can scroll to it. */
     anchor?: string
@@ -178,6 +182,7 @@
 
   const attrs = useAttrs()
   const baseId = useId()
+  const { t } = useTranslate({ jobPostingSection: en.jobPostingSection })
 
   const confirming = ref(props.submitted)
 
@@ -208,11 +213,23 @@
     if (!open && wasOpen) application.reset()
   })
 
+  const focusField = (field: JobPostingSectionField) =>
+    nextTick(() => document.getElementById(application.focusTarget(field))?.focus())
+
+  /** Removing the picked file unmounts its token, so focus returns to the browse button. */
+  const removeFile = (field: JobPostingSectionField) => {
+    application.setFile(field, null)
+    focusField(field)
+  }
+
+  const rejectFile = (field: JobPostingSectionField) =>
+    application.rejectFile(field, props.messages.rejected || t('jobPostingSection.rejected'))
+
   const send = (event: Event) => {
     if (props.loading) return
     const { values: collected, first } = application.validate()
     if (first) {
-      nextTick(() => document.getElementById(application.focusTarget(first))?.focus())
+      focusField(first)
       return
     }
     emit('submit', event as SubmitEvent, collected)
@@ -359,6 +376,7 @@
                       :multiple="false"
                       :disabled="loading"
                       @drop="(_event, dropped) => application.setFile(field, dropped[0] ?? null)"
+                      @reject="rejectFile(field)"
                     >
                       <Button
                         :id="`${application.fieldId(field)}-browse`"
@@ -375,7 +393,7 @@
                       v-else
                       :items="application.fileTokens(field)"
                       :readonly="loading"
-                      @remove="application.setFile(field, null)"
+                      @remove="removeFile(field)"
                     />
                     <input
                       :ref="(element) => application.bindFileInput(field, element)"

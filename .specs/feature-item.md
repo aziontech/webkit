@@ -3,10 +3,10 @@ name: feature-item
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 3
-checksum: 504e88316ae8a184e9822b3433066fbae1634dffb7f95e442c9906db64903456
+spec_version: 4
+checksum: 7e0270e484427a0a75805c904d0e297214c1cef4b8537cf9ab361302e1b49116
 created: 2026-09-24
-last_updated: 2026-11-24
+last_updated: 2026-12-04
 ---
 
 # FeatureItem — Component Spec
@@ -128,7 +128,7 @@ One claim stated in three parts: a glyph, a short headline it shares a line with
 
 - Visible focus: the linked root draws a 2px `focus-visible` outline in `var(--ring-color)`, offset by `var(--spacing-xs)`, so the ring outlines the claim with air on every side; an outline adds no scrollable width. Without an `href` the topic holds no interactive control of its own.
 - Keyboard map: `Tab` reaches the linked claim and `Enter` follows it — the anchor's own behaviour, no handler of our own. Unlinked, the topic is static content and `Tab` passes through whatever the description slot contains.
-- ARIA: both glyphs are decorative and carry `aria-hidden="true"` — the leading icon and the trailing arrow — so the link's accessible name is the headline and the sentence, the copy a reader sees. `headingLevel` is what keeps the document outline in order (axe `heading-order`); the heading stays a heading inside the anchor.
+- ARIA: both glyphs are decorative and carry `aria-hidden="true"` — the leading icon and the trailing arrow — so the link's accessible name is the headline and the sentence, the copy a reader sees. `headingLevel` is what keeps the document outline in order (axe `heading-order`); the heading stays a heading inside the anchor. A link given `target="_blank"` ends on a visually hidden `common.newTab` text from the locale catalog ("(opens in a new tab)"), so its name says it opens a new tab, and gets `rel="noopener noreferrer"` unless a `rel` is passed.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): `var(--text-default)` for the heading, `var(--text-muted)` for the description, `var(--primary)` for the glyph and for the underline of the hovered headline (a decorative mark) — all against the fill the surrounding cell provides.
 - `motion-reduce:transition-none` on both transitions a linked claim carries.
 - Touch target ≥40×40 px — the whole claim is the target, so it is the cell's own height; a topic is never smaller than its heading plus its sentence.

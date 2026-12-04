@@ -176,7 +176,7 @@
   const MARK_IMAGE_CLASS =
     'h-7 w-auto max-w-full object-contain sm:max-w-40 ' +
     'data-[treatment=monochrome]:brightness-0 ' +
-    '[[data-theme=dark]_&[data-treatment=monochrome]]:invert ' +
+    'dark:data-[treatment=monochrome]:invert ' +
     'data-[treatment=knockout]:brightness-0'
 
   const STORY_LINK_CLASS =

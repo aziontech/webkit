@@ -203,6 +203,32 @@ describe('MediaScroll', () => {
     expect(container.querySelector('ol a')).toBeNull()
   })
 
+  it('mounts only the pinned copy of the media from lg once mounted', async () => {
+    const { container } = render(MediaScroll, {
+      props: { items: ITEMS },
+      slots: { media: ({ index }: { index: number }) => h('p', { 'data-scene': index }) }
+    })
+    await nextTick()
+    await nextTick()
+    expect(container.querySelectorAll('[data-scene]')).toHaveLength(1)
+    expect(container.querySelector('ol [data-scene]')).toBeNull()
+  })
+
+  it('probes the actions slot once per claim per render', () => {
+    let probes = 0
+    render(MediaScroll, {
+      props: { items: ITEMS },
+      slots: {
+        actions: ({ index }: { index: number }) => {
+          probes += 1
+          return h('a', { href: '#more' }, `More ${index}`)
+        }
+      }
+    })
+    // one probe for data-actions/v-if and one real render of the slot, per claim
+    expect(probes).toBe(ITEMS.length * 2)
+  })
+
   it('falls back to the item image when the media slot is empty', () => {
     const { container } = render(MediaScroll, { props: { items: ITEMS } })
     const images = [...container.querySelectorAll('img')]

@@ -3,11 +3,11 @@ name: client-mosaic-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
 created: 2026-11-04
 last_updated: 2026-12-04
-checksum: 713faef74c324b1067a384f22841496e53d6f3f409ab9ca1620d42f9270a4c5c
+checksum: d6c79ffd85c2a9116f5a25ff908e7bbc6288a6afd9541aa7c2cfce8c1bf849cf
 ---
 
 # ClientMosaicSection — Component Spec
@@ -94,16 +94,16 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` on each cell
+- Visual states: `default`, `hover` and `focus-visible` on each mark cell (a link); a story cell has only `default`, its `link` carrying its own states
 - `data-cell` (`story` or `logo`), `data-span` and `data-rows` on every grid cell; `data-fill` on every cell face drives its fill; every mark is a `ThirdPartyLogo` with `data-treatment` and `data-variant` for its ink and `data-stacked` for a stacked lockup; `data-lead` sets the larger text of the first story (from `stories`) or of a story spanning two columns (from `cells`)
 - Empty: when `cells`, `stories` and `logos` are all empty the band renders nothing
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| --------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| hover fill change on a cell | `transition-colors duration-fast-02 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                          | Animation / Transition                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover fill change on a mark cell | `transition-colors duration-fast-02 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -131,7 +131,7 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 
 - Visible focus: every mark cell is a link with `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`; the story link is a `link` with its own ring.
 - Keyboard map: `Tab` moves between mark links and story links; `Enter` follows.
-- ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named by `linkLabel`.
+- ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named `<linkLabel>, <logoAlt>` ("Read story, Netshoes"), so the story links on one page do not share one name. A story cell is not itself a link: only its `link` is interactive, so the cell takes no hover fill or focus ring.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; marks are inked to their fill through `logoTreatment`.
 - `motion-reduce:transition-none` on the fill transition.
 - Touch target ≥40×40 px — each mark cell is a full grid cell.

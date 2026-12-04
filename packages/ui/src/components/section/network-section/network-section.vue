@@ -240,7 +240,7 @@
                   :alt="outcome.logoAlt ?? ''"
                   decoding="async"
                   :data-treatment="outcome.logoTreatment ?? 'color'"
-                  class="h-full w-auto max-w-32 object-contain data-[treatment=monochrome]:brightness-0 [[data-theme=dark]_&[data-treatment=monochrome]]:invert"
+                  class="h-full w-auto max-w-32 object-contain data-[treatment=monochrome]:brightness-0 dark:data-[treatment=monochrome]:invert"
                 />
               </template>
             </Quote>

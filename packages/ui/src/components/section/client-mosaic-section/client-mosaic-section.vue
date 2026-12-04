@@ -160,10 +160,10 @@
     'min-h-[clamp(180px,18vw,240px)] max-md:data-[span=2]:col-span-full max-md:data-[lone]:col-span-full max-lg:data-[cell=story]:col-span-2 ' +
     'md:max-lg:data-[tablet-span=2]:col-span-2 md:max-lg:data-[tablet-span=3]:col-span-3 md:max-lg:data-[tablet-span=4]:col-span-4'
 
+  // A story cell is not a link (only its Link is), so it carries no hover or focus treatment.
   const STORY_CELL_CLASS =
-    'relative flex h-full min-w-0 flex-col justify-between gap-(--spacing-xl) overflow-hidden p-(--spacing-xl) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) motion-reduce:transition-none ' +
-    'data-[fill=canvas]:bg-(--bg-canvas) data-[fill=canvas]:hover:bg-(--bg-surface-raised) data-[fill=primary]:bg-(--primary) data-[fill=primary]:hover:brightness-90 ' +
+    'relative flex h-full min-w-0 flex-col justify-between gap-(--spacing-xl) overflow-hidden p-(--spacing-xl) ' +
+    'data-[fill=canvas]:bg-(--bg-canvas) data-[fill=primary]:bg-(--primary) ' +
     'data-[fill=surface]:bg-(--bg-surface) data-[fill=white]:bg-(--bg-surface)'
 
   const STORY_SCRIM_CLASS =
@@ -240,6 +240,7 @@
             </p>
             <Link
               :label="linkLabel"
+              :aria-label="linkLabel ? `${linkLabel}, ${cell.logoAlt}` : undefined"
               icon="az az-chevron-right"
               :href="cell.href"
             />

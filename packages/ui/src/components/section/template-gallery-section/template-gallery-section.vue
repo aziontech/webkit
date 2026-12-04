@@ -11,6 +11,7 @@
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import Marquee from '../../marketing/marquee/marquee.vue'
   import MediaSplit from '../../marketing/media-split/media-split.vue'
+  import { useNewTabName } from '../lib/new-tab-name'
   import SectionBand from '../parts/section-band.vue'
   import SectionHatch from '../parts/section-hatch.vue'
 
@@ -81,6 +82,7 @@
   })
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'template-gallery-section'
@@ -164,7 +166,7 @@
                       aria-hidden="true"
                       :data-invert="template.invertInDark || null"
                       :class="template.icon"
-                      class="text-[1.25rem] leading-none text-(--text-default) data-[invert]:[[data-theme=dark]_&]:invert"
+                      class="text-[1.25rem] leading-none text-(--text-default) data-[invert]:dark:invert"
                     />
                   </span>
                   <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
@@ -232,6 +234,7 @@
           :label="primaryAction.label"
           :href="primaryAction.href"
           :target="primaryAction.target"
+          :aria-label="newTabName(primaryAction)"
           variant="secondary"
           size="large"
           :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
@@ -244,6 +247,7 @@
           :label="secondaryAction.label"
           :href="secondaryAction.href"
           :target="secondaryAction.target"
+          :aria-label="newTabName(secondaryAction)"
           variant="outline"
           size="large"
           :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"

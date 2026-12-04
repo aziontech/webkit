@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, useAttrs, watchEffect } from 'vue'
 
   import Eyebrow from '../../content/eyebrow/eyebrow.vue'
   import ModuleHeader from '../../layout/module-header/module-header.vue'
@@ -16,7 +16,7 @@
   export interface CallToActionProps {
     /** Headline of the band, rendered as its `h2`. */
     title: string
-    /** Second line of the headline, set in muted ink; rendered as a second span of the same `h2`. */
+    /** Second line of the headline, set in muted ink; rendered as a second span of the same `h2` in `split` and `lead` only; `panel`, `announcement` and `primary` draw a one-line headline and ignore it. */
     titleMuted?: string
     /** Supporting sentence — under the headline in `panel` and `lead`, in the aside cell in `split`, on the raised trailing column in `announcement`; overridden by the default slot. */
     description?: string
@@ -56,6 +56,17 @@
   }>()
 
   const attrs = useAttrs()
+
+  const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
+  const MUTED_LINE = ['split', 'lead']
+  if (dev)
+    watchEffect(() => {
+      if (!props.titleMuted || MUTED_LINE.includes(props.variant)) return
+      console.warn(
+        `[azion-ui] <CallToAction variant="${props.variant}">: titleMuted is not drawn; ` +
+          'only split and lead set a second headline line (see the call-to-action spec).'
+      )
+    })
 
   const EYEBROW_PREFIX = '//' as const
 

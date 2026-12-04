@@ -1,6 +1,15 @@
 <script setup lang="ts">
   import { useEventListener } from '@vueuse/core'
-  import { computed, onMounted, onScopeDispose, ref, useAttrs, type VNode, watch } from 'vue'
+  import {
+    computed,
+    onBeforeUpdate,
+    onMounted,
+    onScopeDispose,
+    ref,
+    useAttrs,
+    type VNode,
+    watch
+  } from 'vue'
 
   import { useMediaQuery } from '../../../composables/use-media-query'
   import { hasRenderedContent } from '../../../utils/rendered-content'
@@ -104,8 +113,19 @@
     pending = null
   })
 
+  // The actions slot is probed once per item per render (the template asks twice), and the cache
+  // is cleared before every re-render.
+  const actionsSeen = new Map<number, boolean>()
+  onBeforeUpdate(() => actionsSeen.clear())
+
   function hasActions(item: MediaScrollItem, index: number): boolean {
-    return hasRenderedContent(slots.actions?.({ item, index, active: isActive(index) }) ?? [])
+    const seen = actionsSeen.get(index)
+    if (seen !== undefined) return seen
+    const shown = hasRenderedContent(
+      slots.actions?.({ item, index, active: isActive(index) }) ?? []
+    )
+    actionsSeen.set(index, shown)
+    return shown
   }
 
   function isActive(index: number): boolean {
@@ -264,7 +284,10 @@
                   />
                 </div>
 
-                <div class="relative mt-(--spacing-md) w-full min-w-0 lg:hidden">
+                <div
+                  v-if="!pinned"
+                  class="relative mt-(--spacing-md) w-full min-w-0 lg:hidden"
+                >
                   <slot
                     name="media"
                     :item="item"

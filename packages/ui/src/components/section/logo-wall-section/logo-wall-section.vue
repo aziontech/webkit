@@ -10,6 +10,7 @@
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import LogoWall from '../../marketing/logo-wall/logo-wall.vue'
   import Quote from '../../marketing/quote/quote.vue'
+  import { useNewTabName } from '../lib/new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -98,6 +99,7 @@
   })
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'logo-wall-section')
 
@@ -171,6 +173,7 @@
             variant="secondary"
             size="large"
             :target="primaryAction.target"
+            :aria-label="newTabName(primaryAction)"
             :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
             icon-position="trailing"
             :animated="Boolean(primaryAction.trailing)"
@@ -183,6 +186,7 @@
             variant="outline"
             size="large"
             :target="secondaryAction.target"
+            :aria-label="newTabName(secondaryAction)"
             :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"
             icon-position="trailing"
             :animated="Boolean(secondaryAction.trailing)"
@@ -238,6 +242,7 @@
               variant="secondary"
               size="large"
               :target="primaryAction.target"
+              :aria-label="newTabName(primaryAction)"
               :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
               icon-position="trailing"
               :animated="Boolean(primaryAction.trailing)"
@@ -250,6 +255,7 @@
               variant="outline"
               size="large"
               :target="secondaryAction.target"
+              :aria-label="newTabName(secondaryAction)"
               :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"
               icon-position="trailing"
               :animated="Boolean(secondaryAction.trailing)"

@@ -216,11 +216,6 @@
           class="data-[severity=danger]:[&_i]:text-(--danger-mark)"
         >
           {{ channel.description }}
-          <span
-            v-if="channel.target === '_blank'"
-            class="sr-only"
-            >{{ ' ' + t('common.newTab') }}</span
-          >
         </FeatureItem>
       </CardGridCell>
     </CardGrid>

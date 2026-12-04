@@ -3,11 +3,11 @@ name: competitor-comparison-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: f71905e22e7af5b8b9e2da81de2141c0301b81d6052fca3214e4b07debf9bd2b
+checksum: 11422c689bb16b671be7736072e3d21d0a3e77fed71be678770e8e786112fab9
 ---
 
 # CompetitorComparisonSection — Component Spec
@@ -83,9 +83,9 @@ The capability-by-capability comparison of Azion with one competitor on a migrat
 | `title`        | `string`                                | `''`    | false    | Headline of the band, rendered by the section title as its `h2` and naming the band; no header renders when empty.                                                                                                                                                                                                                |
 | `caption`      | `string`                                | `''`    | false    | Screen-reader caption naming the table.                                                                                                                                                                                                                                                                                           |
 | `columnLabel`  | `string`                                | `''`    | false    | Heading of the capability column.                                                                                                                                                                                                                                                                                                 |
-| `fullLabel`    | `string`                                | `''`    | false    | Legend entry, tooltip and screen-reader text of a full-support cell.                                                                                                                                                                                                                                                                            |
-| `partialLabel` | `string`                                | `''`    | false    | Legend entry, tooltip and screen-reader text of a partial-support cell.                                                                                                                                                                                                                                                                         |
-| `noneLabel`    | `string`                                | `''`    | false    | Legend entry, tooltip and screen-reader text of an unsupported cell.                                                                                                                                                                                                                                                                            |
+| `fullLabel`    | `string`                                | `''`    | false    | Legend entry, tooltip and screen-reader text of a full-support cell.                                                                                                                                                                                                                                                              |
+| `partialLabel` | `string`                                | `''`    | false    | Legend entry, tooltip and screen-reader text of a partial-support cell.                                                                                                                                                                                                                                                           |
+| `noneLabel`    | `string`                                | `''`    | false    | Legend entry, tooltip and screen-reader text of an unsupported cell.                                                                                                                                                                                                                                                              |
 | `competitor`   | `CompetitorComparisonSectionCompetitor` | `—`     | true     | The platform compared with Azion; `{ name, logo?, logoLight?, artwork? }` where `logo` is the dark-theme file and `logoLight` the light-theme one. With only a `name`, the logo is taken from the competitor registry once the page is interactive, and the name is the column head until then or when the registry has no entry. |
 | `groups`       | `CompetitorComparisonSectionGroup[]`    | `[]`    | false    | The categories, in order; each is `{ title, rows }` and a row is `{ capability, definition?, azion?, competitor? }` with each level `full`, `partial` or `none` (missing reads as `none`).                                                                                                                                        |
 
@@ -120,18 +120,19 @@ _none_
 
 ## Tokens
 
-| Region                                    | Token (TOKENS.md)                                                                                              |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| typography (column heads, category heads) | `.text-overline-md`                                                                                            |
-| typography (row heads)                    | `.text-label-md`                                                                                               |
-| category head text                        | `var(--text-default)` after a 2px start bar in `var(--primary)` (`competitor-comparison-section__group-title`) |
-| column head text (aligned to the start)   | `var(--text-muted)`                                                                                            |
-| row head text                             | `var(--text-default)`                                                                                          |
-| full / partial / none glyph               | `var(--success-mark)` / `var(--text-muted)` / `var(--text-muted)`                                              |
-| header fill                               | `var(--bg-canvas)`                                                                                             |
-| category fill                             | `var(--bg-surface)`                                                                                            |
-| rules                                     | `var(--border-default)`                                                                                        |
-| cell padding                              | `var(--spacing-xs)` / `var(--spacing-md)` / `var(--spacing-xl)`                                                |
+| Region                                       | Token (TOKENS.md)                                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| typography (column heads, category heads)    | `.text-overline-md`                                                                                                |
+| typography (row heads)                       | `.text-label-md`                                                                                                   |
+| category head text                           | `var(--text-default)` after a 2px start bar in `var(--primary)` (`competitor-comparison-section__group-title`)     |
+| column head text (aligned to the start)      | `var(--text-muted)`                                                                                                |
+| row head text                                | `var(--text-default)`                                                                                              |
+| full / partial / none glyph                  | `var(--success-mark)` / `var(--text-muted)` / `var(--text-muted)`                                                  |
+| header fill                                  | `var(--bg-canvas)`                                                                                                 |
+| category fill                                | `var(--bg-surface)`                                                                                                |
+| rules                                        | `var(--border-default)`                                                                                            |
+| cell padding                                 | `var(--spacing-xs)` / `var(--spacing-md)` / `var(--spacing-xl)`                                                    |
+| sticky offset (column heads, category heads) | `var(--layout-sticky-top)`, plus `--competitor-comparison-section-head` under the column heads for a category head |
 
 ## Theme gaps
 

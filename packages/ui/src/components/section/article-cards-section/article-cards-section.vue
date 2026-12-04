@@ -76,7 +76,7 @@
   const MARK_IMAGE_CLASS =
     'h-8 w-auto max-w-40 object-contain transition-[scale] duration-moderate-02 ease-productive-entrance ' +
     'group-hover/post:scale-105 motion-reduce:transition-none brightness-0 ' +
-    '[[data-theme=dark]_&]:invert'
+    'dark:invert'
 </script>
 
 <template>

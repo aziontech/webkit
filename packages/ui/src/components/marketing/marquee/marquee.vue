@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { type Component, computed, markRaw, ref, shallowRef, useAttrs, watch } from 'vue'
+  import { type Component, computed, markRaw, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 
   import { brandMarkLabel, resolveBrandMark } from '../../../assets/brands/registry'
   import Eyebrow from '../../content/eyebrow/eyebrow.vue'
@@ -30,7 +30,7 @@
     label?: string
     /** Seconds for one full pass; left at 0 it is derived from the number of marks, or of items, so every strip moves at one speed. */
     duration?: number
-    /** Accessible name for the row of marks, announced instead of an unnamed list. */
+    /** Accessible name for the row of marks, announced instead of an unnamed list; left empty, the eyebrow names the row. */
     ariaLabel?: string
   }
 
@@ -46,6 +46,14 @@
   const attrs = useAttrs()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'marquee')
+  const labelId = `${useId()}-label`
+
+  /** The first copy is named by `ariaLabel`, or else by the eyebrow; the duplicate stays hidden. */
+  const listName = (duplicate: boolean) => {
+    if (duplicate) return {}
+    if (props.ariaLabel) return { 'aria-label': props.ariaLabel }
+    return props.label ? { 'aria-labelledby': labelId } : {}
+  }
 
   const SECONDS_PER_MARK = 2
   const SECONDS_PER_ITEM = 6
@@ -152,6 +160,7 @@
   >
     <Eyebrow
       v-if="label"
+      :id="labelId"
       cursor
       class="[&>span:first-child]:text-(--text-muted)"
       >{{ label }}</Eyebrow
@@ -192,7 +201,7 @@
       <ul
         :data-content="isItems ? 'items' : 'marks'"
         :data-duplicate="duplicate || null"
-        :aria-label="!duplicate && ariaLabel ? ariaLabel : undefined"
+        v-bind="listName(duplicate)"
         :aria-hidden="duplicate ? 'true' : undefined"
         :class="STRIP_CLASS"
       >
@@ -225,6 +234,11 @@
           >
             <use :href="`#${symbolId(mark.name)}`" />
           </svg>
+          <span
+            v-if="mark.art && viewBoxes.has(mark.name)"
+            class="sr-only"
+            >{{ mark.label }}</span
+          >
           <span
             v-else-if="!mark.art"
             class="whitespace-nowrap font-medium text-heading-xs"

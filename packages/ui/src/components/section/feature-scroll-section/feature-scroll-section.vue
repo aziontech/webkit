@@ -12,6 +12,7 @@
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import MediaScroll from '../../marketing/media-scroll/media-scroll.vue'
   import MediaTile from '../../marketing/media-tile/media-tile.vue'
+  import { useNewTabName } from '../lib/new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -98,6 +99,7 @@
   const SectionCodeWindow = defineAsyncComponent(() => import('../parts/section-code-window.vue'))
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'feature-scroll-section'
@@ -205,6 +207,22 @@
               />
             </template>
           </MediaTile>
+          <div
+            v-if="item.action"
+            class="px-(--spacing-lg) pb-(--spacing-lg)"
+          >
+            <Button
+              :label="item.action.label"
+              :href="item.action.href"
+              :target="item.action.target"
+              :aria-label="newTabName(item.action)"
+              :variant="item.action.variant ?? 'secondary'"
+              size="large"
+              :icon="item.action.trailing ? 'az az-chevron-right' : ''"
+              icon-position="trailing"
+              :animated="Boolean(item.action.trailing)"
+            />
+          </div>
         </CardGridCell>
       </CardGrid>
     </RegistrationFrame>
@@ -215,7 +233,7 @@
       flush
       borders="y"
       marks="bottom"
-      class="hidden lg:block [--media-scroll-top:3.5rem] [--media-scroll-align:stretch]"
+      class="hidden lg:block [--media-scroll-top:var(--layout-sticky-top)] [--media-scroll-align:stretch]"
     >
       <MediaScroll :items="items">
         <template #media="{ index, active }">
@@ -261,6 +279,7 @@
             :label="items[index].action.label"
             :href="items[index].action.href"
             :target="items[index].action.target"
+            :aria-label="newTabName(items[index].action)"
             :variant="items[index].action.variant ?? 'secondary'"
             size="small"
             :icon="items[index].action.trailing ? 'az az-chevron-right' : ''"

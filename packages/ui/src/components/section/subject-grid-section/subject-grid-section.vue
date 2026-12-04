@@ -7,6 +7,7 @@
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import CallToAction from '../../marketing/call-to-action/call-to-action.vue'
+  import { useNewTabName } from '../lib/new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -75,6 +76,7 @@
   })
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'subject-grid-section'
@@ -189,6 +191,7 @@
               :label="closing.primaryAction.label"
               :href="closing.primaryAction.href"
               :target="closing.primaryAction.target"
+              :aria-label="newTabName(closing.primaryAction)"
               variant="secondary"
               size="large"
               :icon="closing.primaryAction.trailing ? 'az az-chevron-right' : ''"
@@ -201,6 +204,7 @@
               :label="closing.secondaryAction.label"
               :href="closing.secondaryAction.href"
               :target="closing.secondaryAction.target"
+              :aria-label="newTabName(closing.secondaryAction)"
               variant="outline"
               size="large"
               :icon="closing.secondaryAction.trailing ? 'az az-chevron-right' : ''"

@@ -3,11 +3,11 @@ name: article-index-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
 created: 2026-11-15
-last_updated: 2026-11-29
-checksum: 0abdf0621a8f490d7dd7dbad2df32e38e34e5b5b5dbaa79357fcffc6c70517be
+last_updated: 2026-12-04
+checksum: 45fd761ac3db6c515003c4cb74fa044d59a72d8c5b63d008781077310ac08edd
 ---
 
 # ArticleIndexSection — Component Spec
@@ -182,19 +182,20 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 
 - Visible focus: the headline link draws an inset ring over the whole row; the picker, field, dropdowns and button own theirs.
 - Keyboard map: `Tab` moves through the filter controls, each row and the load-more button; the category picker owns its arrow-key map and each dropdown owns its keyboard map.
-- ARIA: the band is a `<section>` named by `title` (`aria-label`) when one is set, with the title as its `h2`; the toolbar is a `search` landmark; the category picker is a radio group named by `categoryAriaLabel`, the field named by `searchAriaLabel`, each dropdown trigger named by its facet `label`; the list is named by `ariaLabel`; each row is an `article` whose headline (`h3`) link covers it; the cover is decorative (`alt=""`), a client mark is named by the client, and the read cue `aria-hidden`; a `_blank` row appends the visually hidden `(opens in a new tab)` to its link; the empty state is a `status`; an option search with no match announces itself as a `status`.
+- ARIA: the band is a `<section>` named by `title` (`aria-label`) when one is set, with the title as its `h2`; the filter controls (category picker, field, dropdowns) are a `search` landmark, rendered only when there is a control, and the title `h2` sits outside it; the category picker is a radio group named by `categoryAriaLabel`, the field named by `searchAriaLabel`, each dropdown trigger named by its facet `label`; the list is named by `ariaLabel`; each row is an `article` whose headline (`h3`) link covers it; the cover is decorative (`alt=""`), a client mark is named by the client, and the read cue `aria-hidden`; a `_blank` row appends the visually hidden `(opens in a new tab)` to its link; the empty state is a `status`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
 - Touch target ≥40×40 px — every row is a full-row link.
 
 ## Internationalization
 
-| Key                               | English source         | Override prop |
-| --------------------------------- | ---------------------- | ------------- |
-| `articleIndexSection.search`      | `Search`               | —             |
-| `articleIndexSection.searchFacet` | `Search {facet}`       | —             |
-| `articleIndexSection.noMatch`     | `No results found.`    | —             |
-| `common.newTab`                   | `(opens in a new tab)` | —             |
+| Key                               | English source                                      | Override prop |
+| --------------------------------- | --------------------------------------------------- | ------------- |
+| `articleIndexSection.search`      | `Search`                                            | —             |
+| `articleIndexSection.searchFacet` | `Search {facet}`                                    | —             |
+| `articleIndexSection.noMatch`     | `No results found.`                                 | —             |
+| `articleIndexSection.results`     | `No results` / `{count} result` / `{count} results` | —             |
+| `common.newTab`                   | `(opens in a new tab)`                              | —             |
 
 - Every other string (labels, placeholders, facet labels, the empty state's copy) arrives through props.
 - Formatting: none; dates arrive pre-formatted in `meta`.

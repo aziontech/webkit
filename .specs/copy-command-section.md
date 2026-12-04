@@ -3,9 +3,9 @@ name: copy-command-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 8e71c8d9c6d6ee4e3db9e0fc0aa3b2f552d7e7dcd4d897dafa700a926d0e3b40
+checksum: 947569e68fce5615682a3d5e60e1b82e7e8a7703c0e73b6b2e36eac6c297a464
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -106,7 +106,7 @@ _none_
 ## Right-to-left
 
 - Layout: logical utilities.
-- The command and the prompt are `dir="ltr"` so a shell line keeps its order inside right-to-left pages.
+- A shell command (`shell`) is `dir="ltr"` so it keeps its order inside right-to-left pages; a natural-language prompt (`shell` off) is `dir="auto"`, so an Arabic or Hebrew prompt reads right to left with its punctuation in place.
 - Keyboard: unchanged.
 
 ## Responsive

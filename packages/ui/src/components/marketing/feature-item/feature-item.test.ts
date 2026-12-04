@@ -130,6 +130,27 @@ describe('FeatureItem', () => {
     expect(external.container.querySelector('.az-arrow-right')).toBeNull()
   })
 
+  it('names a new-tab link as opening a new tab and defaults its rel', () => {
+    const { getByRole } = render(FeatureItem, {
+      props: { title: 'Status', href: 'https://example.com/status', description: 'Live health.' },
+      attrs: { target: '_blank' }
+    })
+
+    const link = getByRole('link', { name: /Status.*\(opens in a new tab\)$/ })
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('keeps a passed rel and adds no new-tab words to a same-tab link', () => {
+    const { getByRole } = render(FeatureItem, {
+      props: { title: 'Cache', href: '/products/cache' },
+      attrs: { rel: 'next' }
+    })
+
+    const link = getByRole('link', { name: 'Cache' })
+    expect(link).toHaveAttribute('rel', 'next')
+    expect(link.textContent).not.toContain('new tab')
+  })
+
   it('renders a div, with no arrow and no data-linked, without an href', () => {
     const { getByTestId, container, queryByRole } = render(FeatureItem, { props: { title: TITLE } })
 

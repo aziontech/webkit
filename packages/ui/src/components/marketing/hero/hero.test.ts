@@ -347,6 +347,7 @@ describe('Hero', () => {
     const strip = await findByTestId('marquee')
 
     expect(strip).toHaveTextContent('Trusted in production')
+    expect(strip.querySelector('ul')).toHaveAccessibleName('Trusted in production')
   })
 
   it('ignores the removed carousel props', () => {

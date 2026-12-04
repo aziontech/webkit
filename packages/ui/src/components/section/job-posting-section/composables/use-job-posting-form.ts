@@ -16,6 +16,7 @@ export interface UseJobPostingFormReturn {
   setValue: (field: Field, next: string) => void
   setCountry: (field: Field, next: string) => void
   setFile: (field: Field, file: File | null, fromInput?: boolean) => void
+  rejectFile: (field: Field, message: string) => void
   bindFileInput: (field: Field, element: unknown) => void
   browse: (field: Field) => void
   onFilePick: (field: Field, event: Event) => void
@@ -133,6 +134,10 @@ export function useJobPostingForm(
     emptyRequired: (field) => Boolean(errors.value[field.name]) && !filled(field),
     malformed: (field) => Boolean(errors.value[field.name]) && filled(field),
     validate,
+    rejectFile: (field, message) => {
+      fileFields.setFile(field, null)
+      errors.value = { ...errors.value, [field.name]: message }
+    },
     reset: () => {
       values.value = {}
       errors.value = {}

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import { computed, onMounted, onScopeDispose, ref, useAttrs, watch } from 'vue'
+  import { computed, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useAutoplayProgress } from '../../../composables/use-autoplay-progress'
+  import { useMediaQuery } from '../../../composables/use-media-query'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import Texture, {
     type TextureFade,
@@ -96,12 +97,9 @@
 
   const hasItems = computed(() => tabs.value.length > 0)
 
-  const WIDE = '(min-width: 64rem)'
-  const sideBySide = ref(Boolean(globalThis.matchMedia?.(WIDE).matches))
-  let wideQuery: globalThis.MediaQueryList | null = null
-  const onWideChange = () => {
-    sideBySide.value = Boolean(wideQuery?.matches)
-  }
+  // Starts false like the server render and reads the query once mounted, so hydration never keeps
+  // the stacked rows' attributes on what the client draws as tabs.
+  const sideBySide = useMediaQuery('(min-width: 64rem)')
   const hydrated = ref(false)
   const rootEl = ref<globalThis.HTMLElement | null>(null)
 
@@ -137,13 +135,8 @@
   )
 
   onMounted(() => {
-    wideQuery = globalThis.matchMedia?.(WIDE) ?? null
-    wideQuery?.addEventListener('change', onWideChange)
-    onWideChange()
     hydrated.value = true
   })
-
-  onScopeDispose(() => wideQuery?.removeEventListener('change', onWideChange))
 
   function isActive(index: number): boolean {
     return activeIndex.value === index

@@ -164,6 +164,7 @@ describe('FeatureWidgetsSection', () => {
 
     const shown = container.querySelector('[data-slot="copy-text"]')
     expect(shown?.textContent?.trim()).toBe(copy.text)
+    expect(shown).toHaveAttribute('dir', 'auto')
   })
 
   it('reads Copied for two seconds after a copy, then its label again', async () => {

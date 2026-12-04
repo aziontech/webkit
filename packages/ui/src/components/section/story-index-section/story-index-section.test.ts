@@ -148,6 +148,17 @@ describe('StoryIndexSection', () => {
     expect(cardNames(getByRole)).toEqual(['Read story: Exame'])
   })
 
+  it('announces the number of matching stories after a search, and none when nothing matches', async () => {
+    const { getByRole, getByTestId } = band()
+    const status = getByTestId('story-index-section').querySelector('[data-slot="result-count"]')
+
+    expect(status).toHaveAttribute('role', 'status')
+    await userEvent.type(getByRole('textbox', { name: SEARCH.searchAriaLabel }), 'news')
+    await vi.waitFor(() => expect(status?.textContent?.trim()).toBe('1 result'))
+    await userEvent.type(getByRole('textbox', { name: SEARCH.searchAriaLabel }), 'zzzz')
+    await vi.waitFor(() => expect(status?.textContent?.trim()).toBe('No results'))
+  })
+
   it('opens on the defaultQuery search, which the visitor can edit or clear', async () => {
     const { getByRole, queryByRole, getByText } = band({ defaultQuery: 'Acme' })
 

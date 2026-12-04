@@ -176,7 +176,15 @@
       : label
   })
 
-  watch([query, selection], resetPages)
+  const announcement = ref('')
+  watch(
+    [query, selection],
+    () => {
+      resetPages()
+      announcement.value = t('storyIndexSection.results', { count: matches.value.length })
+    },
+    { deep: true }
+  )
 
   onMounted(() => {
     if (!props.seedFromQuery) return
@@ -297,7 +305,7 @@
                 <img
                   :src="item.client.logo"
                   alt=""
-                  class="brightness-0 [[data-theme=dark]_&]:invert h-full w-auto min-w-0 max-w-36 object-contain object-left"
+                  class="brightness-0 dark:invert h-full w-auto min-w-0 max-w-36 object-contain object-left rtl:object-right"
                 />
               </span>
               <span class="text-overline-sm text-(--text-muted)">{{ item.category }}</span>
@@ -331,5 +339,12 @@
       :action-label="emptyActionLabel"
       @clear="clear"
     />
+    <p
+      role="status"
+      data-slot="result-count"
+      class="sr-only"
+    >
+      {{ announcement }}
+    </p>
   </SectionBand>
 </template>

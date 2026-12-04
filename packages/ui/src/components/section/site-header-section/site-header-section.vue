@@ -61,7 +61,7 @@
     label: string
     /** One line under the label. */
     description?: string
-    /** Destination of the entry; an entry without it links to `#`. */
+    /** Destination of the entry; an entry without it is shown as plain, non-interactive text. */
     href?: string
     /** Icon class drawn before the label. */
     icon?: string
@@ -135,8 +135,6 @@
     () => (attrs['data-testid'] as string | undefined) ?? 'site-header-section'
   )
 
-  const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-
   const navGroups = computed<SidebarMenuGroupNode[]>(() => {
     const menuNodes: SidebarMenuNode[] = props.menus.map((menu) => {
       const groups = menu.columns.flat()
@@ -144,18 +142,19 @@
         id: menu.value,
         label: menu.label,
         type: 'drill',
-        groups: groups.map((group) => ({
+        groups: groups.map((group, groupIndex) => ({
           label: groups.length > 1 ? group.label : undefined,
-          items: group.items.map((item) => ({
-            id: [menu.value, slug(item.label)].join('-'),
+          items: group.items.map((item, index) => ({
+            id: `${menu.value}-${groupIndex}-${index}`,
             label: item.label,
-            href: item.href ?? '#'
+            href: item.href,
+            disabled: !item.href
           }))
         }))
       }
     })
-    const linkNodes: SidebarMenuNode[] = props.links.map((link) => ({
-      id: slug(link.label),
+    const linkNodes: SidebarMenuNode[] = props.links.map((link, index) => ({
+      id: `link-${index}`,
       label: link.label,
       href: link.href
     }))
@@ -225,7 +224,7 @@
     >
       <AppHeaderStart class="justify-start!">
         <IconButton
-          ref="opener"
+          ref="openerEl"
           icon="az az-menu"
           variant="outline"
           size="medium"
@@ -294,7 +293,7 @@
                         v-for="item in group.items"
                         :key="item.label"
                         layout="entry"
-                        :href="item.href ?? '#'"
+                        :href="item.href"
                         :description="item.description"
                         close-on-click
                       >

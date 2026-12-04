@@ -11,6 +11,7 @@
   import HeroTitle, {
     type HeroTitleEyebrowPrefix
   } from '../../marketing/hero/hero-title/hero-title.vue'
+  import { useNewTabName } from '../lib/new-tab-name'
   import { ART_BOUNDS, DEFAULT_BOUNDS } from './lib/art-bounds'
 
   defineOptions({
@@ -167,6 +168,7 @@
   }>()
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const HeroSectionTopology = defineAsyncComponent(
     () => import('./parts/hero-section-topology.vue')
@@ -326,6 +328,7 @@
             :label="primary.label"
             :href="primary.href"
             :target="primary.target"
+            :aria-label="newTabName(primary)"
             variant="secondary"
             size="large"
             :icon="primary.trailing ? 'az az-chevron-right' : ''"
@@ -338,6 +341,7 @@
             :label="secondary.label"
             :href="secondary.href"
             :target="secondary.target"
+            :aria-label="newTabName(secondary)"
             variant="outline"
             size="large"
             :icon="secondary.trailing ? 'az az-chevron-right' : ''"

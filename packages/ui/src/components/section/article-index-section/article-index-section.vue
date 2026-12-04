@@ -225,7 +225,7 @@
   watch([category, query, selection], () => {
     resetPages()
     const count = matches.value.length
-    announcement.value = count > 0 ? t('articleIndexSection.results', { count }) : ''
+    announcement.value = t('articleIndexSection.results', { count })
   })
 
   onMounted(async () => {
@@ -286,7 +286,6 @@
       marks="none"
     >
       <div
-        role="search"
         class="flex flex-col gap-(--spacing-md) px-(--spacing-xl) py-(--spacing-lg) lg:flex-row lg:items-center lg:justify-between"
       >
         <h2
@@ -297,55 +296,62 @@
         </h2>
 
         <div
-          v-if="showCategories"
-          :class="CATEGORY_STRIP_CLASS"
+          v-if="showCategories || showSearch || showFacets"
+          role="search"
+          :data-titled="Boolean(title) || null"
+          class="flex min-w-0 flex-col gap-(--spacing-md) lg:flex-1 lg:flex-row lg:items-center lg:justify-between lg:data-[titled]:flex-none"
         >
-          <ToggleGroup
-            v-model="category"
-            :options="options"
-            :aria-label="categoryAriaLabel || undefined"
-            :size="controlSize"
-            class="w-max max-w-none"
-          />
-        </div>
-
-        <div
-          v-if="showSearch"
-          class="w-full shrink-0 lg:w-(--container-3xs)"
-        >
-          <Input
-            v-model="query"
-            :size="controlSize"
-            type="text"
-            :placeholder="searchPlaceholder || undefined"
-            :aria-label="searchAriaLabel || undefined"
+          <div
+            v-if="showCategories"
+            :class="CATEGORY_STRIP_CLASS"
           >
-            <template #leading>
-              <i class="az az-search text-(--text-muted)" />
-            </template>
-          </Input>
-        </div>
+            <ToggleGroup
+              v-model="category"
+              :options="options"
+              :aria-label="categoryAriaLabel || undefined"
+              :size="controlSize"
+              class="w-max max-w-none"
+            />
+          </div>
 
-        <div
-          v-if="showFacets"
-          class="flex flex-col gap-(--spacing-sm) sm:flex-row sm:flex-wrap"
-        >
-          <StoryIndexSectionFacetSelect
-            v-for="facet in facets"
-            :key="facet.id"
-            :model-value="valueOf(facet)"
-            :label="facet.label"
-            :options="choicesOf(facet)"
-            :all-option="{ value: facet.allLabel, label: facet.allLabel }"
-            :size="controlSize"
-            :search-placeholder="t('articleIndexSection.search')"
-            :search-aria-label="
-              t('articleIndexSection.searchFacet', { facet: facet.label.toLowerCase() })
-            "
-            :no-match-label="t('articleIndexSection.noMatch')"
-            class="w-full sm:w-56"
-            @update:model-value="select(facet, $event)"
-          />
+          <div
+            v-if="showSearch"
+            class="w-full shrink-0 lg:w-(--container-3xs)"
+          >
+            <Input
+              v-model="query"
+              :size="controlSize"
+              type="text"
+              :placeholder="searchPlaceholder || undefined"
+              :aria-label="searchAriaLabel || undefined"
+            >
+              <template #leading>
+                <i class="az az-search text-(--text-muted)" />
+              </template>
+            </Input>
+          </div>
+
+          <div
+            v-if="showFacets"
+            class="flex flex-col gap-(--spacing-sm) sm:flex-row sm:flex-wrap"
+          >
+            <StoryIndexSectionFacetSelect
+              v-for="facet in facets"
+              :key="facet.id"
+              :model-value="valueOf(facet)"
+              :label="facet.label"
+              :options="choicesOf(facet)"
+              :all-option="{ value: facet.allLabel, label: facet.allLabel }"
+              :size="controlSize"
+              :search-placeholder="t('articleIndexSection.search')"
+              :search-aria-label="
+                t('articleIndexSection.searchFacet', { facet: facet.label.toLowerCase() })
+              "
+              :no-match-label="t('articleIndexSection.noMatch')"
+              class="w-full sm:w-56"
+              @update:model-value="select(facet, $event)"
+            />
+          </div>
         </div>
       </div>
     </RegistrationFrame>
@@ -390,7 +396,7 @@
                   :src="item.mark.logo"
                   :alt="item.mark.name"
                   loading="lazy"
-                  class="h-8 w-auto max-w-40 object-contain brightness-0 [[data-theme=dark]_&]:invert"
+                  class="h-8 w-auto max-w-40 object-contain brightness-0 dark:invert"
                 />
               </div>
               <div class="flex min-w-0 gap-(--spacing-lg) px-(--spacing-xl) py-(--spacing-lg)">

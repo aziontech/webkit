@@ -56,7 +56,7 @@
         >$</span
       >
       <p
-        dir="ltr"
+        :dir="shell ? 'ltr' : 'auto'"
         :data-testid="`${testId}__text`"
         :class="TEXT_CLASS"
       >

@@ -3,10 +3,10 @@ name: hero-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 16
+spec_version: 17
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 55d0d7ee2cac92de7428920104dc1843e524680885dfa81c64be4c91e2649402
+checksum: f1f1ad4c1f173cfd27a7cdec907657d62c6623c281f2b21262b5ae4afd694a15
 template: 2
 ---
 
@@ -144,7 +144,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 - Visible focus: owned by `button`.
 - Keyboard map: `Tab` moves through the actions; the client strip is not focusable.
-- ARIA: the hero `<section>` is named by the full headline (`aria-label`); the headline is the page `h1`; the illustration is named by `illustrationAriaLabel`, decorative when empty; an `image` carries its `alt`. The topology cards are static text (eyebrow, title, status tag), not focusable; each argument heading is an `h2` under the page `h1`.
+- ARIA: the hero `<section>` is named by the full headline (`aria-label`); the headline is the page `h1`; the illustration is named by `illustrationAriaLabel`, decorative when empty; an `image` carries its `alt`. The topology cards are static text (eyebrow, title, status tag), not focusable; each argument heading is an `h2` under the page `h1`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `hero-title` and `button`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the client strip stops under reduced motion in `marquee`.
 - Touch target ≥40×40 px — the large buttons meet it.

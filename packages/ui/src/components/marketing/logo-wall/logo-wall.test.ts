@@ -44,8 +44,8 @@ describe('LogoWall', () => {
 
       expect(light?.getAttribute('src')).toBe('/logos/purple.svg')
       expect(dark?.getAttribute('src')).toBe('/logos/purple-reversed.svg')
-      expect(light?.className).toContain('[[data-theme=dark]_&]:hidden')
-      expect(dark?.className).toContain('[[data-theme=dark]_&]:block')
+      expect(light?.className).toContain('dark:hidden')
+      expect(dark?.className).toContain('dark:block')
     } finally {
       delete document.documentElement.dataset.theme
     }

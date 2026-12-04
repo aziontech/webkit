@@ -80,13 +80,24 @@ describe('ClientMosaicSection', () => {
     expect(getByTestId(TESTID).hasAttribute('aria-label')).toBe(false)
   })
 
-  it('renders one case study link per story, named by linkLabel, pointing at its href', () => {
+  it('renders one case study link per story, named by linkLabel and the client, pointing at its href', () => {
     const { getAllByRole } = band()
 
-    const links = getAllByRole('link', { name: LINK_LABEL })
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+    const links = stories.map((story) =>
+      getAllByRole('link', { name: `${LINK_LABEL}, ${story.logoAlt}` })
+    )
+    links.forEach((found) => expect(found).toHaveLength(1))
+    expect(links.map(([link]) => link!.getAttribute('href'))).toEqual(
       stories.map((story) => story.href)
     )
+  })
+
+  it('gives a story cell no hover or focus treatment, since only its link is interactive', () => {
+    const { getAllByRole } = band()
+
+    const [link] = getAllByRole('link', { name: `${LINK_LABEL}, ${stories[0]!.logoAlt}` })
+    const cell = link!.closest('[data-fill]') as HTMLElement
+    expect(cell.className).not.toMatch(/hover:|focus-visible:/)
   })
 
   it('renders one mark link per logo, pointing at its href', () => {

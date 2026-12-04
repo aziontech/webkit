@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
 
   defineOptions({
@@ -46,6 +48,12 @@
 
   const opensElsewhere = computed<boolean>(() => attrs['target'] === '_blank')
 
+  const { t } = useTranslate({ common: en.common })
+
+  const rel = computed(() =>
+    isLink.value && opensElsewhere.value ? (attrs['rel'] ?? 'noopener noreferrer') : attrs['rel']
+  )
+
   const ROOT_CLASS =
     'group flex flex-col gap-(--spacing-sm) text-(--text-default) no-underline transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
@@ -67,6 +75,7 @@
     :is="isLink ? 'a' : 'div'"
     v-bind="$attrs"
     :href="isLink ? href : undefined"
+    :rel="rel"
     :data-testid="testId"
     data-slot="feature-item"
     :data-icon="icon ? true : null"
@@ -107,5 +116,10 @@
     >
       <slot>{{ description }}</slot>
     </p>
+    <span
+      v-if="isLink && opensElsewhere"
+      class="sr-only"
+      >{{ t('common.newTab') }}</span
+    >
   </component>
 </template>

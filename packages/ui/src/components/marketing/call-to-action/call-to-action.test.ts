@@ -1,5 +1,5 @@
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -257,6 +257,39 @@ describe('CallToAction', () => {
     })
 
     expect(queryByRole('button', { name: 'Talk to our team' })).toBeNull()
+  })
+
+  it.each(['panel', 'announcement', 'primary'] as const)(
+    'draws no muted line in %s and warns in development that titleMuted is ignored',
+    (variant) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        const { queryByText } = render(CallToAction, {
+          props: { title: TITLE, titleMuted: 'Run anywhere.', variant }
+        })
+
+        expect(queryByText('Run anywhere.')).toBeNull()
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('titleMuted is not drawn'))
+      } finally {
+        warn.mockRestore()
+      }
+    }
+  )
+
+  it('does not warn about titleMuted in split or lead', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      render(CallToAction, {
+        props: { title: TITLE, titleMuted: 'Run anywhere.', variant: 'lead' }
+      })
+      render(CallToAction, {
+        props: { title: TITLE, titleMuted: 'Run anywhere.', variant: 'split' }
+      })
+
+      expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('titleMuted'))
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   it('has no a11y violations in the lead register', async () => {

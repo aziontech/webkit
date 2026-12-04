@@ -172,6 +172,16 @@ describe('ArticleBodySection', () => {
     expect(prose.querySelectorAll('p')).toHaveLength(2)
   })
 
+  it('gives repeated and non-Latin headings ids of their own', () => {
+    const { getByRole } = band({
+      body: '## Results\n\nOne.\n\n## Results\n\nTwo.\n\n## 結果\n\nThree.\n\n## 🚀\n\nFour.\n\n## Configuração\n\nFive.'
+    })
+
+    const ids = Array.from(getByRole('article').querySelectorAll('h2')).map((h) => h.id)
+    expect(ids).toEqual(['results', 'results-2', '結果', 'section-4', 'configuracao'])
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
   it('feeds the outline from the headings, the first one active', () => {
     const { getAllByRole } = band()
 
@@ -214,7 +224,7 @@ describe('ArticleBodySection', () => {
 
     expect(
       getByRole('link', { name: `${share.shareX} (opens in a new tab)` }).getAttribute('href')
-    ).toBe(`https://x.com/intent/tweet?url=${article.href}&via=aziontech`)
+    ).toBe(`https://x.com/intent/tweet?url=${encodeURIComponent(article.href)}&via=aziontech`)
     expect(
       getByRole('link', { name: `${share.shareLinkedIn} (opens in a new tab)` }).getAttribute(
         'href'
@@ -222,6 +232,17 @@ describe('ArticleBodySection', () => {
     ).toBe(
       `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(article.href)}`
     )
+  })
+
+  it('encodes an article URL with its own query and hash in the X share link', () => {
+    const href = 'https://www.azion.com/en/blog/post?utm_source=a&lang=pt#part'
+    const { getByRole } = band({ article: { ...article, href } })
+
+    const shareX = new URL(
+      getByRole('link', { name: `${share.shareX} (opens in a new tab)` }).getAttribute('href')!
+    )
+    expect(shareX.searchParams.get('url')).toBe(href)
+    expect(shareX.searchParams.get('via')).toBe('aziontech')
   })
 
   it('copies the article URL from the copy-link button', async () => {

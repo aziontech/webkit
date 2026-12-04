@@ -3,10 +3,10 @@ name: investor-marks-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 created: 2026-11-04
 last_updated: 2026-12-04
-checksum: bef7e4ef71f69d1b521e981c9dc7da49d11b687246a07460b63d5fcd48f52698
+checksum: 1bed277bc51703a47012939340fa632f78539d1a0c4ee442616aa3150246ac2a
 template: 2
 ---
 
@@ -126,9 +126,9 @@ The investors band: a centered section title over a two-column bento grid where 
 
 ## Internationalization
 
-| Key                           | English source       | Override prop |
-| ----------------------------- | -------------------- | ------------- |
-| `investorMarksSection.newTab` | (opens in a new tab) | —             |
+| Key             | English source         | Override prop |
+| --------------- | ---------------------- | ------------- |
+| `common.newTab` | `(opens in a new tab)` | —             |
 
 - Formatting: none; the revealed link line is the `linkLabel` prop.
 

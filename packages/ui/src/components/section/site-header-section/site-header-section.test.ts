@@ -147,11 +147,8 @@ describe('SiteHeaderSection', () => {
       { timeout: OPEN_TIMEOUT }
     )
     expect(entry.getAttribute('href')).toBe('/solutions/app-dev')
-    expect(
-      body()
-        .getByRole('link', { name: /Retail/ })
-        .getAttribute('href')
-    ).toBe('#')
+    expect(body().queryByRole('link', { name: /Retail/ })).toBeNull()
+    expect(body().getByText(/Retail/)).toBeInTheDocument()
   })
 
   it('opens the mega-menu on the default popover surface, which follows the page theme', async () => {

@@ -69,6 +69,13 @@ describe('CopyCommandSection', () => {
     expect(getByTestId('copy-command-section__text')).toHaveAttribute('dir', 'ltr')
   })
 
+  it('lets a natural-language prompt take its own direction', () => {
+    const { getByTestId } = render(CopyCommandSection, {
+      props: { value: 'اكتب دالة تعيد 401', shell: false }
+    })
+    expect(getByTestId('copy-command-section__text')).toHaveAttribute('dir', 'auto')
+  })
+
   it('has no axe violations', async () => {
     const { container } = render(Default)
     await expectNoA11yViolations(container)

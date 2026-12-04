@@ -175,7 +175,7 @@
     'h-(--competitor-comparison-section-head) sm:px-(--spacing-lg)'
 
   const GROUP_HEADER_CELL_CLASS =
-    'sticky top-[calc(3.5rem+var(--competitor-comparison-section-head))] z-10 border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm) ' +
+    'sticky top-[calc(var(--layout-sticky-top)+var(--competitor-comparison-section-head))] z-10 border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm) ' +
     'sm:px-(--spacing-xl) text-start font-normal'
 
   const ROW_HEADER_CELL_CLASS =
