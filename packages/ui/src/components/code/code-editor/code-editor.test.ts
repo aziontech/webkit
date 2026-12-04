@@ -724,6 +724,12 @@ describe('CodeEditor', () => {
     await waitFor(() => expect(input.tabIndex).toBe(-1))
   })
 
+  it('runs the With toolbar example and shows the response', async () => {
+    const view = render(WithToolbar)
+    await fireEvent.click(view.getByRole('button', { name: 'Run' }))
+    expect(view.getByText('Response: Hello').getAttribute('role')).toBe('status')
+  })
+
   it.each([
     ['Borderless', Borderless],
     ['Default', Default],

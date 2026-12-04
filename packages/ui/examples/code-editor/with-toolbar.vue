@@ -30,6 +30,17 @@
       ? [{ line: 1, severity: 'danger', message: 'Add the greeting argument.' }]
       : []
   )
+
+  // Run reads the arguments the function would get and shows what it answers, in the hint's place.
+  const output = ref('')
+  const run = () => {
+    try {
+      const args = JSON.parse(files.value.arguments)
+      output.value = `Response: ${args.greeting ?? '(no greeting)'}`
+    } catch {
+      output.value = 'The arguments are not valid JSON.'
+    }
+  }
 </script>
 
 <template>
@@ -48,14 +59,23 @@
         size="small"
         aria-label="Editor document"
       />
-      <span class="min-w-0 flex-1 truncate text-body-xs text-(--text-muted)">
+      <span
+        v-if="!output"
+        class="min-w-0 flex-1 truncate text-body-xs text-(--text-muted)"
+      >
         {{ active === 'code' ? 'JavaScript, running on request' : 'Defaults for each instance' }}
       </span>
+      <span
+        :class="output ? 'min-w-0 flex-1 truncate text-body-xs text-(--text-default)' : 'sr-only'"
+        role="status"
+        >{{ output }}</span
+      >
       <Button
         label="Run"
         variant="secondary"
         size="small"
         icon="az az-play"
+        @click="run"
       />
     </template>
   </CodeEditor>
