@@ -144,8 +144,7 @@ it emits `action (event, action, node)`, and the app looks the name up in its ow
 
 ## Safety
 
-- **Do:** treat every string in the tree as untrusted plain text: it renders as text, never as HTML
-  or Markdown.
+- Every string in the tree is untrusted plain text: it renders as text, never as HTML or Markdown.
 - **Do:** give generated audio, video, images and files (`AudioPlayer`, `VideoPlayer`,
   `ImageGallery`, `FilePreview`) an `https://` URL or a path on the app, and limit the hosts with
   the app's Content-Security-Policy (`img-src`, `media-src`).
