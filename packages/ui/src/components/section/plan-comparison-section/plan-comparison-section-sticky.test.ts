@@ -33,7 +33,7 @@ const inCard = () =>
         'div',
         {
           'data-testid': 'card',
-          class: 'overflow-auto p-(--spacing-lg) [--layout-sticky-top:0]'
+          class: 'overflow-auto p-(--spacing-lg) [--layout-sticky-top:0px]'
         },
         [h(DefaultExample)]
       )

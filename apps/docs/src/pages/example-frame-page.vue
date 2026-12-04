@@ -69,7 +69,7 @@
     :data-example="mounted && dir ? `${dir}/${file}` : undefined"
     :data-ready="mounted && live && resolved ? '' : undefined"
     data-allow-mismatch="children"
-    class="min-h-screen w-full bg-(--bg-canvas) p-(--spacing-lg) [--layout-sticky-top:0]"
+    class="min-h-screen w-full bg-(--bg-canvas) p-(--spacing-lg) [--layout-sticky-top:0px]"
   >
     <component
       :is="styles"

@@ -440,7 +440,7 @@ one that is.
 | `--layout-measure-site-header` | `var(--container-7xl)` |  | The column of the marketing site top bar. |
 | `--layout-measure-control` | `var(--container-3xs)` |  | The width of a form control in a form column; a create page widens it. |
 | `--layout-header-height` | `calc(var(--spacing) * 14)` |  | The height of the top header, which a full-height hero subtracts. |
-| `--layout-sticky-top` | `var(--layout-header-height)` |  | Where a sticky part inside the page stops: under the sticky header; 0 inside a scroller with no header above it. |
+| `--layout-sticky-top` | `var(--layout-header-height)` |  | Where a sticky part inside the page stops: under the sticky header; `0px` inside a scroller with no header above it (a length, never a bare 0: parts read it inside calc()). |
 | `--z-control` | `1` |  | Lifts a control above its neighbours, such as a focused input in a group. |
 | `--z-control-overlay` | `1100` |  | The layer of overlays: menus, popovers, dialogs, toasts. |
 | `--code-editor-line-height` | `1rem` |  | The line step of code in the code editor. |

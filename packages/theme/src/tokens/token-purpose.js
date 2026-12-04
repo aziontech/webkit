@@ -162,7 +162,7 @@ export const tokenPurpose = {
     'The width of a form control in a form column; a create page widens it.',
   '--layout-header-height': 'The height of the top header, which a full-height hero subtracts.',
   '--layout-sticky-top':
-    'Where a sticky part inside the page stops: under the sticky header; 0 inside a scroller with no header above it.',
+    'Where a sticky part inside the page stops: under the sticky header; `0px` inside a scroller with no header above it (a length, never a bare 0: parts read it inside calc()).',
   '--z-control': 'Lifts a control above its neighbours, such as a focused input in a group.',
   '--z-control-overlay': 'The layer of overlays: menus, popovers, dialogs, toasts.',
   '--code-editor-line-height': 'The line step of code in the code editor.',
@@ -190,7 +190,8 @@ export const tokenPurpose = {
   'text-title-lg': 'The title of a dialog or drawer, medium weight.',
   'text-title-md': 'The title of a side panel, medium weight, a flat 16px.',
   'text-title-sm': 'The title of a popover, card, alert or toast, medium weight.',
-  'text-title-nested': 'The page title of a deeper console page (detail, settings, create step): 14px, semibold.',
+  'text-title-nested':
+    'The page title of a deeper console page (detail, settings, create step): 14px, semibold.',
   'text-label-lg': 'A large label of compact interface text.',
   'text-label-md': 'Labels and compact interface text.',
   'text-label-sm': 'Small labels and metadata.',

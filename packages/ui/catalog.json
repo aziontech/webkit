@@ -3323,7 +3323,7 @@
     "group": "layout",
     "type": "length",
     "value": "var(--layout-header-height)",
-    "purpose": "Where a sticky part inside the page stops: under the sticky header; 0 inside a scroller with no header above it."
+    "purpose": "Where a sticky part inside the page stops: under the sticky header; `0px` inside a scroller with no header above it (a length, never a bare 0: parts read it inside calc())."
    },
    "--z-control": {
     "group": "z-index",
