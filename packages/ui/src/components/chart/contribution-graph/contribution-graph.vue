@@ -229,14 +229,14 @@
     'data-[level=4]:bg-(--chart-sequential-7)'
 
   const CELL_CLASS =
-    'size-(--contribution-graph-cell-size) shrink-0 cursor-pointer rounded-xs border-0 p-0 outline-none ' +
+    'size-(--contribution-graph-cell-size) shrink-0 cursor-pointer rounded-(--shape-cell) border-0 p-0 outline-none ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[selected]:outline-2 data-[selected]:outline-solid data-[selected]:-outline-offset-2 ' +
     'data-[selected]:outline-(--text-default) focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
     'focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface) ' +
     LEVEL_CLASS
 
-  const LEGEND_CELL_CLASS = 'inline-block size-2.75 rounded-xs ' + LEVEL_CLASS
+  const LEGEND_CELL_CLASS = 'inline-block size-2.75 rounded-(--shape-cell) ' + LEVEL_CLASS
 </script>
 
 <template>
