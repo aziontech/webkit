@@ -1,7 +1,3 @@
-import { existsSync, readdirSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { type Browser, expect, test } from '@playwright/test'
 
 import {
@@ -16,20 +12,10 @@ import {
   readAuditBaseline
 } from './audit-probe'
 import { DEMO_ROUTES } from './keyboard'
-import { blocks, DEMOS, DOCS, exampleGroups, stem } from './lib'
+import { blocks, DEMOS, DOCS, exampleGroups, foundationPages, stem } from './lib'
 
 const BASELINE = readAuditBaseline()
 const PASSES = Object.keys(AUDIT_PASSES) as AuditPass[]
-
-const FOUNDATIONS = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/dist/foundations')
-
-const foundationPages = () =>
-  existsSync(FOUNDATIONS)
-    ? readdirSync(FOUNDATIONS, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => `/foundations/${entry.name}`)
-        .sort()
-    : []
 
 async function expectAudit(
   browser: Browser,

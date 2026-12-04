@@ -9,6 +9,23 @@ export const DEMOS = process.env.VISUAL_DEMOS_URL ?? 'http://localhost:4174'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const AZION_UI = join(ROOT, 'packages/ui')
+const DOCS_DIST = join(ROOT, 'apps/docs/dist')
+
+/** Whether a built docs folder holds only the forward an old address serves. */
+export function isRedirectPage(dir: string): boolean {
+  const file = join(dir, 'index.html')
+  return existsSync(file) && readFileSync(file, 'utf8').includes('http-equiv="refresh"')
+}
+
+/** Every built Foundations page, without the forwards of old addresses. */
+export function foundationPages(): string[] {
+  const dir = join(DOCS_DIST, 'foundations')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !isRedirectPage(join(dir, entry.name)))
+    .map((entry) => `/foundations/${entry.name}`)
+    .sort()
+}
 
 export type Theme = 'light' | 'dark'
 export type Mode = { theme: Theme; width: number; dir?: 'ltr' | 'rtl'; locale?: string }

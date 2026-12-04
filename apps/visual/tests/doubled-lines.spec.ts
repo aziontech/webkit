@@ -1,23 +1,20 @@
-import { existsSync, readdirSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { expect, type Page, test } from '@playwright/test'
 
 import { findDoubledLines } from './doubled-lines'
-import { blocks, DOCS, exampleGroups, label, type Mode, prepare, query, settle, stem } from './lib'
+import {
+  blocks,
+  DOCS,
+  exampleGroups,
+  foundationPages,
+  label,
+  type Mode,
+  prepare,
+  query,
+  settle,
+  stem
+} from './lib'
 
 const WIDTHS = [390, 1280]
-
-const FOUNDATIONS = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/dist/foundations')
-
-const foundationPages = () =>
-  existsSync(FOUNDATIONS)
-    ? readdirSync(FOUNDATIONS, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => `/foundations/${entry.name}`)
-        .sort()
-    : []
 
 async function expectOneHairline(page: Page) {
   await expect

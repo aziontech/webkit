@@ -1,7 +1,3 @@
-import { existsSync, readdirSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { expect, type Page, test } from '@playwright/test'
 
 import {
@@ -13,21 +9,22 @@ import {
   readKeyboardBaseline,
   sweepKeyboard
 } from './keyboard'
-import { blocks, DEMOS, DOCS, exampleGroups, type Mode, prepare, query, settle, stem } from './lib'
+import {
+  blocks,
+  DEMOS,
+  DOCS,
+  exampleGroups,
+  foundationPages,
+  type Mode,
+  prepare,
+  query,
+  settle,
+  stem
+} from './lib'
 
 const WIDTH = 1280
 const MODE: Mode = { theme: 'light', width: WIDTH }
 const BASELINE = readKeyboardBaseline()
-
-const FOUNDATIONS = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/dist/foundations')
-
-const foundationPages = () =>
-  existsSync(FOUNDATIONS)
-    ? readdirSync(FOUNDATIONS, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => `/foundations/${entry.name}`)
-        .sort()
-    : []
 
 async function expectKeyboard(page: Page, key: string, target: KeyboardTarget) {
   const result = await sweepKeyboard(page, target)
@@ -44,10 +41,11 @@ async function expectKeyboard(page: Page, key: string, target: KeyboardTarget) {
   ).toEqual([])
 }
 
-const pages = [
-  '/',
-  ...['/foundations', ...foundationPages()].map((path) => path)
-].map((path) => ({ name: `docs ${path}`, path, url: `${DOCS}${path}` }))
+const pages = ['/', ...['/foundations', ...foundationPages()].map((path) => path)].map((path) => ({
+  name: `docs ${path}`,
+  path,
+  url: `${DOCS}${path}`
+}))
 
 for (const { name, path, url } of pages) {
   test(`keyboard ${name}`, async ({ page }) => {

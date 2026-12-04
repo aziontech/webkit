@@ -1,23 +1,20 @@
-import { existsSync, readdirSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { expect, type Page, test } from '@playwright/test'
 
-import { blocks, DOCS, exampleGroups, label, type Mode, prepare, query, settle, stem } from './lib'
+import {
+  blocks,
+  DOCS,
+  exampleGroups,
+  foundationPages,
+  label,
+  type Mode,
+  prepare,
+  query,
+  settle,
+  stem
+} from './lib'
 import { findMixedToolbarOutlines } from './toolbar-outlines'
 
 const WIDTHS = [390, 1280]
-
-const FOUNDATIONS = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/dist/foundations')
-
-const foundationPages = () =>
-  existsSync(FOUNDATIONS)
-    ? readdirSync(FOUNDATIONS, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => `/foundations/${entry.name}`)
-        .sort()
-    : []
 
 async function expectOneOutline(page: Page) {
   await expect
@@ -85,7 +82,9 @@ for (const block of blocks()) {
   if (!state) continue
   for (const width of WIDTHS) {
     const mode: Mode = { theme: 'light', width }
-    test(`one outline per toolbar block ${block.id} ${state.slug} ${label(mode)}`, async ({ page }) => {
+    test(`one outline per toolbar block ${block.id} ${state.slug} ${label(mode)}`, async ({
+      page
+    }) => {
       await prepare(page, mode)
       await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
       await settle(page)

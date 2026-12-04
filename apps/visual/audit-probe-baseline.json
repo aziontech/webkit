@@ -225,6 +225,11 @@
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\""
     ],
+    "/foundations/messages @desktop": [
+      "tap-target|button[role=radio] \"Dark\"",
+      "tap-target|button[role=radio] \"Light\"",
+      "tap-target|button[role=radio] \"System\""
+    ],
     "/foundations/motion @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
       "tap-target|a[data-testid=\"footer-link\"] \"Azion docs\"",
@@ -288,6 +293,11 @@
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\"",
       "tap-target-touch|a[data-testid=\"link\"] \"Sign up\""
+    ],
+    "/foundations/sample-data @desktop": [
+      "tap-target|button[role=radio] \"Dark\"",
+      "tap-target|button[role=radio] \"Light\"",
+      "tap-target|button[role=radio] \"System\""
     ],
     "/foundations/shadow @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",

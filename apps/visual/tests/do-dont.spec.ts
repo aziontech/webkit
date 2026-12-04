@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 
 import { findBrokenPairs, findPairContrastFailures } from './do-dont'
-import { DOCS, prepare, query, settle } from './lib'
+import { DOCS, isRedirectPage, prepare, query, settle } from './lib'
 
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/dist')
 
@@ -14,7 +14,8 @@ function routes(dir = DIST, out: string[] = []): string[] {
   for (const name of readdirSync(dir).sort()) {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) routes(path, out)
-    else if (name === 'index.html') out.push(`/${relative(DIST, dir)}`.replace(/\/$/, '') || '/')
+    else if (name === 'index.html' && !isRedirectPage(dir))
+      out.push(`/${relative(DIST, dir)}`.replace(/\/$/, '') || '/')
   }
   return out
 }
