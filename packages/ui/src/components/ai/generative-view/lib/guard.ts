@@ -78,10 +78,8 @@ export function guardGenerativeProps(props: Record<string, unknown>): Generative
   return issues
 }
 
-const SOURCE_LIMIT = 50
-
 function collect(value: unknown, sources: Set<string>, depth: number): void {
-  if (depth > 32 || sources.size >= SOURCE_LIMIT) return
+  if (depth > 32) return
   if (Array.isArray(value)) {
     for (const item of value) collect(item, sources, depth + 1)
     return
