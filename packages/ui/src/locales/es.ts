@@ -476,7 +476,8 @@ export const es: Messages = {
   copyButton: {
     fallbackTitle: 'Copia manualmente',
     fallbackField: 'Valor para copiar',
-    fallbackHint: 'Pulsa {keys} para copiar.'
+    fallbackHint: 'Pulsa {keys} para copiar.',
+    fallbackHintTouch: 'Mantén pulsado el texto y elige Copiar.'
   },
   copyText: {
     copy: 'Copiar {value}'

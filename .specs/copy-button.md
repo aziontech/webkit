@@ -3,11 +3,11 @@ name: copy-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 0480d6541736873f0228ed889cb42b238897636f5afb1e5453b0437a11fbccb5
+checksum: 9e83c4f6551c51f18d66eb89e9ee0d501fe12bac4afb7bfaaba1d5ee0cb27d88
 created: 2026-06-02
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # Copy Button — Component Spec
@@ -70,7 +70,7 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 - `data-state` mirrors `idle` or `copied`
 - `data-disabled` mirrors the `disabled` prop
 - The composed `Tooltip` carries its own `data-state` (`open` | `closed`) and is disabled with the button
-- Fallback: the button first writes with `navigator.clipboard.writeText`; when that API is missing (a page served over plain `http`) or rejects, it copies silently through a hidden selected field, the browser's older copy path, and confirms as usual. Only when both fail (permission denied, unfocused document) does the button load a small `Popover` anchored to itself (lazily, through `defineAsyncComponent`, so entries that copy do not grow): the title `Copy manually`, the value in a read-only small `Input` labelled `Value to copy`, focused and selected, and `Press Ctrl+C to copy.` (`⌘C` on macOS). `copy` is not emitted and the state stays `default`. `Esc` or a click outside closes it and returns focus to the button. Strings come from `copyButton.fallbackTitle`, `fallbackField` and `fallbackHint`.
+- Fallback: the button first writes with `navigator.clipboard.writeText`; when that API is missing (a page served over plain `http`) or rejects, it copies silently through a hidden selected field, the browser's older copy path, and confirms as usual. Only when both fail (permission denied, unfocused document) does the button load a small `Popover` anchored to itself (lazily, through `defineAsyncComponent`, so entries that copy do not grow): the title `Copy manually`, the value in a read-only small `Input` labelled `Value to copy`, focused and selected, and `Press Ctrl+C to copy.` (`⌘C` on macOS); on a coarse pointer (a phone or tablet, which has neither key) the hint is `Touch and hold the text, then choose Copy.` instead. The field is focused through its own component ref, never a document query, so two buttons that share a `data-testid` focus their own field. `copy` is not emitted and the state stays `default`. `Esc` or a click outside closes it and returns focus to the button. Strings come from `copyButton.fallbackTitle`, `fallbackField`, `fallbackHint` and `fallbackHintTouch`.
 
 ## Motion & Animations
 

@@ -476,7 +476,8 @@ export const ptBR: Messages = {
   copyButton: {
     fallbackTitle: 'Copie manualmente',
     fallbackField: 'Valor para copiar',
-    fallbackHint: 'Pressione {keys} para copiar.'
+    fallbackHint: 'Pressione {keys} para copiar.',
+    fallbackHintTouch: 'Toque e segure o texto e escolha Copiar.'
   },
   copyText: {
     copy: 'Copiar {value}'
