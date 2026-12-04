@@ -104,6 +104,7 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/components.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/dev.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/guard.ts";
+@source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/handlers.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/loaders.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/placeholders.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/plan.ts";
@@ -509,6 +510,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-map-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-node-move.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-paths.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/flow-diagram-anchor/flow-diagram-anchor.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/flow-diagram-description/flow-diagram-description.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/flow-diagram-footer/flow-diagram-footer.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/flow-diagram-group/flow-diagram-group.vue";
