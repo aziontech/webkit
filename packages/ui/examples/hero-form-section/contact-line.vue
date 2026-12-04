@@ -1,5 +1,6 @@
 <script setup>
   import HeroFormSection from '@aziontech/ui/hero-form-section'
+  import { nextTick, ref } from 'vue'
 
   const fields = [
     {
@@ -122,7 +123,13 @@
     'fourbank'
   ]
 
-  const onSubmit = (_event, _values) => {}
+  const submitted = ref(false)
+
+  const onSubmit = async () => {
+    submitted.value = false
+    await nextTick()
+    submitted.value = true
+  }
 </script>
 
 <template>
@@ -141,6 +148,7 @@
     :messages="messages"
     marquee-label="Trusted by teams running critical workloads"
     :marquee-marks="marqueeMarks"
+    :submitted="submitted"
     @submit="onSubmit"
   />
 </template>

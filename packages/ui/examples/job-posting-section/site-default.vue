@@ -2,6 +2,7 @@
   import Container from '@aziontech/ui/container'
   import JobPostingSection from '@aziontech/ui/job-posting-section'
   import Spacer from '@aziontech/ui/spacer'
+  import { ref } from 'vue'
 
   const posting = {
     area: 'Engineering',
@@ -137,12 +138,43 @@
       href: '/careers'
     }
   }
+
+  const endpoint = 'https://api.example.com/careers/applications'
+
+  const loading = ref(false)
+  const submitted = ref(false)
+  const failed = ref(false)
+
+  // The form's FormData carries the picked resume file next to the text values.
+  const onSubmit = async (event) => {
+    loading.value = true
+    failed.value = false
+    submitted.value = false
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: new FormData(event.target)
+      })
+      submitted.value = response.ok
+      failed.value = !response.ok
+    } catch {
+      failed.value = true
+    } finally {
+      loading.value = false
+    }
+  }
 </script>
 
 <template>
   <Container max-width="site">
     <Spacer hatch />
-    <JobPostingSection v-bind="posting" />
+    <JobPostingSection
+      v-bind="posting"
+      :loading="loading"
+      :submitted="submitted"
+      :failed="failed"
+      @submit="onSubmit"
+    />
     <Spacer hatch />
   </Container>
 </template>
