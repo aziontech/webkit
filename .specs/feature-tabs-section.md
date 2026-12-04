@@ -3,10 +3,10 @@ name: feature-tabs-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 created: 2026-11-05
-last_updated: 2026-11-18
-checksum: 0e93ededdd1d340f8dace84353429c30f4ec5f814ae35a9c89c11ce9a7dd4c08
+last_updated: 2026-12-04
+checksum: 613f057266c6fba283635d355ffddfed852e8a66085e4f382b5d0c36ac8698d6
 ---
 
 # FeatureTabsSection — Component Spec
@@ -124,7 +124,7 @@ _none_
 
 - Visible focus: owned by `media-tabs` (the tabs), `code-block` (the copy button), `button` and `link`.
 - Keyboard map: `Tab` reaches the action, the tabs and the open file's copy button; the tabs' keys are owned by `media-tabs`.
-- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; each illustration is named by its tab's `illustrationLabel`, or decorative when empty; a code file is real text a screen reader reads, with a named copy button.
+- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; each illustration is named by its tab's `illustrationLabel`, or decorative when empty; a code file is real text a screen reader reads, with a named copy button. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `media-tabs`, `code-block`, `button` and `link`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the timer never runs under reduced motion (owned by `media-tabs`).
 - Touch target ≥40×40 px: the tab rows and the large header button; the under-frame link is supplementary to them.

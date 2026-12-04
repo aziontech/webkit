@@ -3,9 +3,9 @@ name: capability-grid-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: ce32962825ed2304b1f5317cc026ac9d6eafdbf71a297faa9726632f715feb9a
+checksum: 9e73a95eef3fcc12887760ab204d459a29ea3c10989d97572f605724742e2a48
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -123,6 +123,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - A `section` named by its title; headings nest under it.
+- A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Points are a real list.
 - Glyphs are decorative (from `FeatureItem`).
 - A linked cell is one link named by its heading (from `FeatureItem`), with a visible focus ring.

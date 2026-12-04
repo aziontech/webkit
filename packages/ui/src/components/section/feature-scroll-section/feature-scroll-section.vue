@@ -12,6 +12,7 @@
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import MediaScroll from '../../marketing/media-scroll/media-scroll.vue'
   import MediaTile from '../../marketing/media-tile/media-tile.vue'
+  import { useNewTabName } from '../lib/new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -98,6 +99,7 @@
   const SectionCodeWindow = defineAsyncComponent(() => import('../parts/section-code-window.vue'))
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'feature-scroll-section'
@@ -261,6 +263,7 @@
             :label="items[index].action.label"
             :href="items[index].action.href"
             :target="items[index].action.target"
+            :aria-label="newTabName(items[index].action)"
             :variant="items[index].action.variant ?? 'secondary'"
             size="small"
             :icon="items[index].action.trailing ? 'az az-chevron-right' : ''"

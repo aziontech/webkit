@@ -16,6 +16,7 @@
   import FeatureItem from '../../marketing/feature-item/feature-item.vue'
   import Hero from '../../marketing/hero/hero.vue'
   import HeroTitle from '../../marketing/hero/hero-title/hero-title.vue'
+  import { useNewTabName } from '../lib/new-tab-name'
   import HeroFormSectionSelect from './parts/hero-form-section-select.vue'
 
   defineOptions({
@@ -159,6 +160,7 @@
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
   const baseId = useId()
 
   const values = ref<Record<string, string>>({})
@@ -301,6 +303,7 @@
               :label="action.label"
               :href="action.href"
               :target="action.target"
+              :aria-label="newTabName(action)"
               :variant="index === 0 && primary ? 'secondary' : 'outline'"
               size="large"
               :icon="action.trailing ? 'az az-chevron-right' : ''"

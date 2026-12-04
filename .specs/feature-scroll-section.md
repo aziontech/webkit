@@ -3,10 +3,10 @@ name: feature-scroll-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 created: 2026-11-04
-last_updated: 2026-11-24
-checksum: 54a927e8484e878abeeb8f77344dc06e6867d7de995bc0368f29bbf8672e2496
+last_updated: 2026-12-04
+checksum: 20abba39db48f6fc7422e1a6c86f19a0d46c469335fc5743448f4448f7a63fdc
 ---
 
 # FeatureScrollSection — Component Spec
@@ -120,7 +120,7 @@ _none_
 
 - Visible focus: owned by the composed `button`.
 - Keyboard map: `Tab` reaches each step's action and a code sample's copy button; `Enter` follows it; the stack's own progression is scroll-driven and never traps focus.
-- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the step headings are `media-scroll`'s and `media-tile`'s; the texture layer and the pinned illustration are decorative; a scene carries its own semantics (a `ConsoleMockup` is a decorative console picture).
+- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the step headings are `media-scroll`'s and `media-tile`'s; the texture layer and the pinned illustration are decorative; a scene carries its own semantics (a `ConsoleMockup` is a decorative console picture). A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the step transition belongs to `media-scroll`, which carries its own fallback; this band adds no motion.
 - Touch target ≥40×40 px — the per-step action is a small `button` on the large layout only, where pointer precision is available.

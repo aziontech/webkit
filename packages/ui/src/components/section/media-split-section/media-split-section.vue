@@ -6,6 +6,7 @@
   import type { ConsoleMockupName } from '../../content/console-mockup/console-mockup.vue'
   import type { TextureVariant } from '../../content/texture/texture.vue'
   import MediaSplit from '../../marketing/media-split/media-split.vue'
+  import { useNewTabName } from '../lib/new-tab-name'
   import SectionBand from '../parts/section-band.vue'
   import { resolveMedia } from './lib/media-split-media'
   import MediaSplitSectionMedia from './parts/media-split-section-media.vue'
@@ -104,6 +105,7 @@
   })
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
@@ -207,6 +209,7 @@
           :label="lone.label"
           :href="lone.href"
           :target="lone.target"
+          :aria-label="newTabName(lone)"
           :variant="lone.variant ?? 'outline'"
           size="large"
           :icon="lone.icon && !lone.trailing ? lone.icon : 'az az-chevron-right'"
@@ -219,6 +222,7 @@
           :label="primary.label"
           :href="primary.href"
           :target="primary.target"
+          :aria-label="newTabName(primary)"
           :variant="primary.variant ?? 'secondary'"
           size="large"
           :icon="actionIcon(primary)"
@@ -231,6 +235,7 @@
           :label="secondary.label"
           :href="secondary.href"
           :target="secondary.target"
+          :aria-label="newTabName(secondary)"
           :variant="secondary.variant ?? 'outline'"
           size="large"
           :icon="actionIcon(secondary)"

@@ -3,9 +3,9 @@ name: console-showcase-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: 1ffa77dc9bf6bac2be1bb76f7c07447394893891569ce895426f36122b66d4b9
+checksum: c86118b073a8c5ed26ab5db6e6ef3f177d43f5db31913ba2cb01e3b6e29a8a8e
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -122,6 +122,7 @@ None of its own; `Texture` stops under reduced motion.
 ## Accessibility (WCAG 2.1 AA)
 
 - A `section` named by its title.
+- A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Tabs are a `ToggleGroup` (radio group) named by `tabsAriaLabel` or "Console views"; arrow keys move between them. On a coarse pointer each tab's hit area is at least 44 × 44 px.
 - The scene supplies its own accessible content (a mock is usually `aria-hidden` with a description in the copy).
 
