@@ -328,6 +328,35 @@ describe('FileDropzone', () => {
       expect(paths(emitted<[DragEvent, File[]]>('reject')[0][1])).toEqual(['site/index.html'])
     })
 
+    it('skips an unreadable file and keeps the rest of the walk (A7-R1-10)', async () => {
+      const { getByTestId, emitted } = render(FileDropzone, { props: { directories: true } })
+      const broken = {
+        ...fileEntry('/site/locked.bin'),
+        file: (_ok: unknown, fail: (error: Error) => void) => fail(new Error('NotReadableError'))
+      }
+      const site = dirEntry('/site', [broken, fileEntry('/site/index.html', 'text/html')])
+      await fireEvent(getByTestId(TEST_ID), entryDrop(site))
+      await waitFor(() => expect(emitted('drop')).toBeTruthy())
+      expect(paths(emitted<[DragEvent, File[]]>('drop')[0][1])).toEqual(['site/index.html'])
+    })
+
+    it('falls back to the files copied at drop time when the walk reads nothing (A7-R1-10)', async () => {
+      const { getByTestId, emitted } = render(FileDropzone, { props: { directories: true } })
+      const unlisted = {
+        ...dirEntry('/site'),
+        createReader: () => ({
+          readEntries: (_ok: unknown, fail: (error: Error) => void) => fail(new Error('denied'))
+        })
+      }
+      const files = [makeFile('site', '')]
+      const event = entryDrop(unlisted)
+      Object.assign(event.dataTransfer as object, { files })
+      await fireEvent(getByTestId(TEST_ID), event)
+      files.length = 0
+      await waitFor(() => expect(emitted('drop')).toBeTruthy())
+      expect(names(emitted<[DragEvent, File[]]>('drop')[0][1])).toEqual(['site'])
+    })
+
     it('falls back to dataTransfer.files without entry support', async () => {
       const { getByTestId, emitted } = render(FileDropzone, { props: { directories: true } })
       const drop = fileDrag('drop', [makeFile('a.png', 'image/png')])

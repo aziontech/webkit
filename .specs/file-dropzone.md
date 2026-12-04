@@ -3,10 +3,10 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: 43d3785b1c591620a0d46fc349e38775d03669c6e0ca5185891800b23cc9837b
-spec_version: 9
+checksum: 80abe4aaad3db3de821dc45fdc345364195c48d195e7a28c40b193ad30f2b074
+spec_version: 10
 created: 2026-11-10
-last_updated: 2026-11-22
+last_updated: 2026-12-04
 ---
 
 # FileDropzone — Component Spec
@@ -167,7 +167,7 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 - **Disabled inline:** `dragover` still calls `preventDefault()` but sets `dropEffect = 'none'` (the not-allowed cursor, and the browser does not open the file), the state never becomes `active`, and no event is emitted.
 - **`accept` matching:** split on commas, trimmed, lower-cased, empty tokens ignored. A token starting with `.` matches the end of the file name (`.png`). A token ending in `/*` matches a `file.type` with that prefix (`image/*`). Any other token must equal `file.type` (`application/pdf`). A file with an empty `type` can only match by extension. An empty `accept` accepts every file.
 - **`multiple="false"`:** the first file that passes `accept`, in `dataTransfer.files` order, is accepted. Every later file, matching or not, goes to `reject`.
-- **Folders (`directories`):** the drop reads `dataTransfer.items[i].webkitGetAsEntry()` synchronously, then walks each entry (a folder's reader is read until it returns an empty batch) and turns each file entry into a `File` whose `webkitRelativePath` is the entry's path without the leading slash (`site/css/main.css`; a loose file keeps its name). `accept` and `multiple` then filter the walked files and `drop` / `reject` fire once, after the walk, with the original event. Without entry support, or when the walk fails, the drop falls back to `dataTransfer.files`. Off by default, a dropped folder is not walked (browsers hand an empty or zero-byte entry). The picker side is the consumer's: a Browse folder button that calls `useFilePicker({ directory: true })`, whose files already carry `webkitRelativePath`.
+- **Folders (`directories`):** the drop reads `dataTransfer.items[i].webkitGetAsEntry()` synchronously, then walks each entry (a folder's reader is read until it returns an empty batch) and turns each file entry into a `File` whose `webkitRelativePath` is the entry's path without the leading slash (`site/css/main.css`; a loose file keeps its name). `accept` and `multiple` then filter the walked files and `drop` / `reject` fire once, after the walk, with the original event. A file the browser cannot read (a `NotReadableError`, a file deleted during the walk) or a folder that cannot be listed is skipped, and the files read are kept. Without entry support, or when the walk reads no file at all, the drop falls back to `dataTransfer.files`, copied while the `drop` handler runs (afterwards the browser empties the drag data). Off by default, a dropped folder is not walked (browsers hand an empty or zero-byte entry). The picker side is the consumer's: a Browse folder button that calls `useFilePicker({ directory: true })`, whose files already carry `webkitRelativePath`.
 - **Touch screens:** a phone cannot drag files, so on a coarse pointer (`(pointer: coarse)`, read after mount) an inline region with no `title` leads with `Choose files to upload` and the slotted Browse button is the way in.
 - **SSR:** `useEventListener` binds nothing when `window` is undefined, so the component renders on the server in its idle state.
 
