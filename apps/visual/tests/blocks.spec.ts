@@ -96,7 +96,7 @@ for (const block of blocks().filter((item) => item.id in OPEN_OVERLAY)) {
       await page
         .getByRole('button', { name: new RegExp(`^${OPEN_OVERLAY[block.id]}$`, 'i') })
         .click()
-      await expect(page.getByRole('dialog').first()).toBeVisible()
+      await expect(page.getByRole('dialog').or(page.getByRole('alertdialog')).first()).toBeVisible()
       await settle(page)
       await expect(page).toHaveScreenshot(
         shot(`blocks/${block.id}/${state.slug}-open--${label(mode)}.png`)
