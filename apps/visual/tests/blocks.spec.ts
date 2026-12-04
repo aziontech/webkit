@@ -78,7 +78,7 @@ const OPEN_OVERLAY: Record<string, string> = {
   'create/create-deploy-drawer': 'Deploy',
   'create/create-drawer': 'Add domain',
   'edit/edit-delete-dialog': 'Delete resource',
-  'edit/edit-rule-builder': 'Add Rule'
+  'edit/edit-rule-builder': 'Add rule'
 }
 
 const THUMBNAIL_MODES: Mode[] = [
@@ -93,7 +93,9 @@ for (const block of blocks().filter((item) => item.id in OPEN_OVERLAY)) {
       await prepare(page, mode)
       await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
       await settle(page)
-      await page.getByRole('button', { name: OPEN_OVERLAY[block.id], exact: true }).click()
+      await page
+        .getByRole('button', { name: new RegExp(`^${OPEN_OVERLAY[block.id]}$`, 'i') })
+        .click()
       await expect(page.getByRole('dialog').first()).toBeVisible()
       await settle(page)
       await expect(page).toHaveScreenshot(
