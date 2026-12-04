@@ -141,12 +141,12 @@ opener; highlighted row scrolls into view.
 Same: one tab stop on the selected tab; arrows with automatic or manual activation; wrap; `Home`/`End`;
 right-to-left swap.
 
-| UI SDK                                          | Ours                        | Gap                              | Result                                                                      |
-| ----------------------------------------------- | --------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
-| Keys with a modifier are left to the browser    | `Alt+Arrow` was taken       | blocked browser Back and Forward | **Fixed**; `tabs.test.ts` › leaves an arrow pressed with Alt to the browser |
-| A disabled selected tab still leaves a tab stop | the list loses its tab stop | edge case                        | **Left** (R1-L4-L5)                                                         |
-| A panel holding a field is not its own tab stop | panel always `tabindex="0"` | one extra stop                   | **Left** (R1-L4-L5)                                                         |
-| Vertical orientation                            | horizontal only             | feature                          | **Kept** (UI-11)                                                            |
+| UI SDK                                          | Ours                        | Gap                              | Result                                                                                                                       |
+| ----------------------------------------------- | --------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Keys with a modifier are left to the browser    | `Alt+Arrow` was taken       | blocked browser Back and Forward | **Fixed**; `tabs.test.ts` › leaves an arrow pressed with Alt to the browser                                                  |
+| A disabled selected tab still leaves a tab stop | the list loses its tab stop | edge case                        | **Fixed** in R2 (R2-A-5); `tabs.test.ts` › a disabled selected tab leaves the first enabled tab as the tab stop              |
+| A panel holding a field is not its own tab stop | panel always `tabindex="0"` | one extra stop                   | **Fixed** in R2 (R2-A-5, `use-holds-tabbable`); `tabs.test.ts` › a panel holding a focusable control is not its own tab stop |
+| Vertical orientation                            | horizontal only             | feature                          | **Kept** (UI-11)                                                                                                             |
 
 ### Accordion (`accordion`)
 
@@ -179,7 +179,7 @@ items, right-to-left aware; `ArrowDown` opens and enters.
 | ------------------------------------------------------------------------------------------- | ---------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
 | Focus leaving the navigation closes the panel                                               | only an outside press closed it    | real defect | **Fixed** (`navigation-menu.vue`); `navigation-menu.test.ts` › focus moving outside the menu closes the open panel |
 | Nothing wraps                                                                               | wraps (spec)                       | deliberate  | **Kept** (UI-11)                                                                                                   |
-| `Home`/`End` on the bar; a field in a panel keeps its arrows; modifiers left to the browser | panel only; arrows taken in fields | minor       | **Left** (R1-L4-L5)                                                                                                |
+| `Home`/`End` on the bar; a field in a panel keeps its arrows; modifiers left to the browser | panel only; arrows taken in fields | minor       | **Fixed** in R2 (R2-A-5); `use-navigation-menu-keyboard.test.ts` › R2-A-5                                          |
 
 ### Pagination (`pagination`)
 

@@ -54,7 +54,9 @@
 
   const isDisabled = computed(() => props.disabled ?? false)
 
-  const tabIndex = computed(() => (isSelected.value && !isDisabled.value ? 0 : -1))
+  const tabIndex = computed(() =>
+    context?.tabStop.value === resolvedValue.value && !isDisabled.value ? 0 : -1
+  )
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tabs-trigger')
 

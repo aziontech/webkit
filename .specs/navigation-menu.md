@@ -3,13 +3,13 @@ name: navigation-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: b530b2c33a1f939788223296442b9cbe4ea8393569f394cce36e53c1e463467c
+checksum: 2a506369facd699dc37d7b20547a72112af3cfbbe590eb8e6024a331282777c3
 created: 2026-05-22
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Navigation Menu — Component Spec
@@ -207,7 +207,7 @@ animation silently snaps. Only the positioner, whose placement is an inline
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` moves between triggers and links of the bar. On a trigger, `Enter`/`Space` toggle its panel; `ArrowRight`/`ArrowLeft` move to the next/previous trigger and wrap (swapped under RTL); `ArrowDown` opens the panel and focuses its first entry; `Escape` closes an open panel. Inside a panel, `ArrowDown`/`ArrowUp` move between entries and wrap, `Tab` on the trigger of an open panel moves into it, `Shift+Tab` on the first entry returns to the trigger, `Tab` on the last entry closes the panel and moves on to the next trigger, and `Escape` closes the panel and returns focus to its trigger. Focus moving to anything outside the menu and its panel closes the open panel. Tests: `navigation-menu.test.ts` › keyboard map (spec).
+- Keyboard map: `Tab` moves between triggers and links of the bar. On a trigger, `Enter`/`Space` toggle its panel; `ArrowRight`/`ArrowLeft` move to the next/previous trigger and wrap (swapped under RTL), and `Home`/`End` move to the first/last item of the bar; `ArrowDown` opens the panel and focuses its first entry; `Escape` closes an open panel. Inside a panel, `ArrowDown`/`ArrowUp` move between entries and wrap and `Home`/`End` jump to the first/last entry, except in a field (a text input, textarea, select, combobox or spinbutton), which keeps its own keys; `Tab` on the trigger of an open panel moves into it, `Shift+Tab` on the first entry returns to the trigger, `Tab` on the last entry closes the panel and moves on to the next trigger, and `Escape` closes the panel and returns focus to its trigger. Focus moving to anything outside the menu and its panel closes the open panel. An arrow, `Home` or `End` pressed with `Alt`, `Ctrl` or `Meta` is left to the browser (`Alt+ArrowLeft` is Back). Tests: `navigation-menu.test.ts` › keyboard map (spec); `use-navigation-menu-keyboard.test.ts` › R2-A-5.
 - ARIA: the root is a `nav` landmark. A panel trigger is a disclosure button: `aria-expanded` reflects its panel and, while open, `aria-controls` names the panel (`role="region"`, labelled by its trigger through `aria-labelledby`); it carries no `aria-haspopup`, since the panel is navigation, not a menu. A link trigger carries `aria-current="page"` when `active`. Tests: `navigation-menu.test.ts` › axe on the closed bar, the open panel and the vertical menu.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.

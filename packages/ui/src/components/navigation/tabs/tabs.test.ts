@@ -516,6 +516,44 @@ describe('Tabs', () => {
     })
   })
 
+  describe('tab stops (R2-A-5)', () => {
+    it('a disabled selected tab leaves the first enabled tab as the tab stop', async () => {
+      const Host = defineComponent({
+        components: { TabsRoot, TabsList, TabsTrigger, TabsContent },
+        template: `
+          <TabsRoot default-value="a">
+            <TabsList>
+              <TabsTrigger value="a" label="A" disabled />
+              <TabsTrigger value="b" label="B" />
+              <TabsTrigger value="c" label="C" />
+            </TabsList>
+            <TabsContent value="a">One</TabsContent>
+          </TabsRoot>`
+      })
+      const view = render(Host)
+      await nextTick()
+      const tabs = view.getAllByRole('tab')
+      expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '0', '-1'])
+    })
+
+    it('a panel holding a focusable control is not its own tab stop', async () => {
+      const Host = defineComponent({
+        components: { TabsRoot, TabsList, TabsTrigger, TabsContent },
+        template: `
+          <TabsRoot default-value="a">
+            <TabsList><TabsTrigger value="a" label="A" /><TabsTrigger value="b" label="B" /></TabsList>
+            <TabsContent value="a" data-testid="panel-a"><input aria-label="Name" /></TabsContent>
+            <TabsContent value="b" data-testid="panel-b">Plain text</TabsContent>
+          </TabsRoot>`
+      })
+      const view = render(Host)
+      await vi.waitFor(() => expect(view.getByTestId('panel-a')).not.toHaveAttribute('tabindex'))
+      await fireEvent.click(view.getByRole('tab', { name: 'B' }))
+      await nextTick()
+      expect(view.getByTestId('panel-b')).toHaveAttribute('tabindex', '0')
+    })
+  })
+
   describe('keyboard map (spec)', () => {
     const setup = async (props: Record<string, unknown> = {}) => {
       const view = render(Tree, { props })

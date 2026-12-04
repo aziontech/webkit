@@ -12,6 +12,8 @@ export interface TabsContext {
   testId: string
   baseId: string
   value: Ref<TabsValue | null>
+  /** The one tab in the tab order: the selected tab, or the first enabled tab when the selected one is disabled. */
+  tabStop: Readonly<Ref<TabsValue | null>>
   setValue: (next: TabsValue | null) => void
   registerTab: (registration: TabsTabRegistration) => void
   /** Hands a registered tab's element over once mounted, so the order follows the document. */

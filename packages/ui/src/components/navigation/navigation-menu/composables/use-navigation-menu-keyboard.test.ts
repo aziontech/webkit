@@ -101,4 +101,59 @@ describe('useNavigationMenuKeyboard', () => {
     keyboard.onTriggerKeydown(keydown('ArrowLeft', buttons[1]!.el))
     expect(document.activeElement).toBe(links[0])
   })
+
+  describe('R2-A-5', () => {
+    it('Home and End move to the first and last item of the bar', () => {
+      const { buttons, keyboard } = setup()
+      buttons[1].el.focus()
+      const end = keydown('End', buttons[1].el)
+      keyboard.onTriggerKeydown(end)
+      expect(end.defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(buttons[2].el)
+      keyboard.onTriggerKeydown(keydown('Home', buttons[2].el))
+      expect(document.activeElement).toBe(buttons[0].el)
+    })
+
+    it('leaves an arrow pressed with Alt, Ctrl or Meta to the browser', () => {
+      const { buttons, calls, keyboard } = setup()
+      buttons[0].el.focus()
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowLeft',
+        altKey: true,
+        cancelable: true
+      })
+      Object.defineProperty(event, 'currentTarget', { value: buttons[0].el })
+      keyboard.onTriggerKeydown(event)
+      expect(event.defaultPrevented).toBe(false)
+      expect(calls).toHaveLength(0)
+      expect(document.activeElement).toBe(buttons[0].el)
+    })
+
+    it('a field inside a panel keeps its arrow keys', () => {
+      const panel = document.createElement('div')
+      const field = document.createElement('input')
+      const link = document.createElement('a')
+      link.href = 'https://example.com/'
+      panel.append(field, link)
+      document.body.append(panel)
+      const keyboard = effectScope().run(() =>
+        useNavigationMenuKeyboard({
+          value: computed(() => 'a'),
+          orientation: computed(() => 'horizontal'),
+          isRtl: () => false,
+          triggers: shallowRef<NavigationMenuTriggerEntry[]>([]),
+          entries: shallowRef<NavigationMenuBarEntry[]>([]),
+          popupEl: shallowRef(panel),
+          activeTriggerEl: shallowRef(null),
+          setValue: () => undefined
+        })
+      )!
+      field.focus()
+      const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+      field.dispatchEvent(event)
+      keyboard.onPopupKeydown(event)
+      expect(event.defaultPrevented).toBe(false)
+      expect(document.activeElement).toBe(field)
+    })
+  })
 })

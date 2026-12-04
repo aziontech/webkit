@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, inject, onBeforeUnmount, useAttrs } from 'vue'
+  import { computed, inject, onBeforeUnmount, ref, useAttrs } from 'vue'
 
+  import { useHoldsTabbable } from '../../../composables/use-holds-tabbable'
   import { cn } from '../../../utils/cn'
   import { type TabsContext, TabsInjectionKey, type TabsValue } from './injection-key'
 
@@ -28,6 +29,8 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tabs-content')
 
   const isActive = computed(() => context.value.value === props.value)
+  const panelEl = ref<HTMLElement | null>(null)
+  const holdsTabbable = useHoldsTabbable(panelEl, isActive)
 
   const passthroughAttrs = computed(() => {
     const { class: omittedClass, ...rest } = attrs
@@ -44,7 +47,8 @@
 
 <template>
   <div
-    tabindex="0"
+    ref="panelEl"
+    :tabindex="holdsTabbable ? undefined : 0"
     data-slot="tabs-content"
     v-bind="passthroughAttrs"
     role="tabpanel"

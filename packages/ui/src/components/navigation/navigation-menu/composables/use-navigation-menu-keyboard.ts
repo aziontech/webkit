@@ -1,5 +1,6 @@
 import { type ComputedRef, nextTick, onScopeDispose, type Ref } from 'vue'
 
+import { isTypingTarget } from '../../../../composables/use-shortcuts/lib/typing-target'
 import {
   createChangeEventDetails,
   type NavigationMenuChangeEventDetails
@@ -42,6 +43,11 @@ function panelFocusables(panel: HTMLElement | null): HTMLElement[] {
 
 type Scope = { alive: boolean }
 
+/** An arrow, `Home` or `End` pressed with `Alt`, `Ctrl` or `Meta` belongs to the browser (`Alt+ArrowLeft` is Back). */
+const isModified = (event: KeyboardEvent) => event.altKey || event.ctrlKey || event.metaKey
+
+const PANEL_MOVE_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End'])
+
 async function focusPanel(popupEl: Readonly<Ref<HTMLElement | null>>, scope: Scope) {
   for (let attempt = 0; attempt < 5 && scope.alive; attempt += 1) {
     await nextTick()
@@ -55,6 +61,11 @@ async function focusPanel(popupEl: Readonly<Ref<HTMLElement | null>>, scope: Sco
 }
 
 function movePanelFocus(event: KeyboardEvent, items: HTMLElement[], index: number): boolean {
+  if (
+    PANEL_MOVE_KEYS.has(event.key) &&
+    (isModified(event) || isTypingTarget(event.target as Element))
+  )
+    return true
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     if (!items.length) return true
     event.preventDefault()
@@ -109,6 +120,7 @@ function enterPanel(
   const tabIn = event.key === 'Tab' && !event.shiftKey && ownOpen
   if (tabIn ? !panelFocusables(popupEl.value).length : event.key !== enterKey || ownValue == null)
     return false
+  if (!tabIn && isModified(event)) return true
   event.preventDefault()
   if (!tabIn && !ownOpen && ownValue != null)
     setValue(ownValue, createChangeEventDetails('trigger-press', event, ownTrigger))
@@ -128,18 +140,28 @@ function barStep({ orientation, isRtl }: NavigationMenuKeyboardRoot, key: string
   return key === nextKey ? 1 : key === prevKey ? -1 : 0
 }
 
-function moveBetweenTriggers(root: NavigationMenuKeyboardRoot, event: KeyboardEvent) {
-  const { value, setValue } = root
-  const step = barStep(root, event.key)
-  if (!step) return
-  event.preventDefault()
-  const sequence = barSequence(root)
+function barTarget(
+  root: NavigationMenuKeyboardRoot,
+  key: string,
+  sequence: NavigationMenuBarEntry[]
+) {
   const count = sequence.length
-  if (!count) return
+  if (key === 'Home') return sequence[0]
+  if (key === 'End') return sequence[count - 1]
   const focused = sequence.findIndex((entry) => entry.el === document.activeElement)
   const baseIndex =
-    focused !== -1 ? focused : sequence.findIndex((entry) => entry.value === value.value)
-  const entry = sequence[(baseIndex + step + count) % count]
+    focused !== -1 ? focused : sequence.findIndex((entry) => entry.value === root.value.value)
+  return sequence[(baseIndex + barStep(root, key) + count) % count]
+}
+
+function moveBetweenTriggers(root: NavigationMenuKeyboardRoot, event: KeyboardEvent) {
+  const { value, setValue } = root
+  const edge = event.key === 'Home' || event.key === 'End'
+  if ((!edge && !barStep(root, event.key)) || isModified(event)) return
+  event.preventDefault()
+  const sequence = barSequence(root)
+  if (!sequence.length) return
+  const entry = barTarget(root, event.key, sequence)
   entry.el.focus()
   if (entry.value != null || value.value != null)
     setValue(entry.value, createChangeEventDetails('list-navigation', event, entry.el))

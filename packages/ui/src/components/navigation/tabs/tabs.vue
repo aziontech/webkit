@@ -156,10 +156,9 @@
     }
 
     const manual = props.activationMode === 'manual'
-    const focused = manual
-      ? (enabled.find((tab) => tab.el.value === globalThis.document?.activeElement)?.value ??
-        activeValue.value)
-      : activeValue.value
+    const focused =
+      enabled.find((tab) => tab.el.value === globalThis.document?.activeElement)?.value ??
+      activeValue.value
 
     const next = keyTarget(logicalArrowKey(event.key, dir.value), focused, enabled)
     if (next === undefined) return
@@ -172,10 +171,18 @@
     }
   }
 
+  const tabStop = computed<TabsValue | null>(() => {
+    const enabled = getEnabledTabs(tabs.value)
+    return enabled.some((tab) => tab.value === activeValue.value)
+      ? activeValue.value
+      : (enabled[0]?.value ?? null)
+  })
+
   const context: TabsContext = {
     testId: testId.value,
     baseId,
     value: activeValue,
+    tabStop,
     setValue,
     registerTab,
     attachTab,
