@@ -3,14 +3,14 @@ name: dropdown-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 02a2e5935f57e7ce157ba99fe91cbc4dbcb141a6af63fd785551ac9f62f8425e
+checksum: ca45ec3904e516f7a90da719261f98c6a26a8fdf512e9c286d88d24a1180ca98
 created: 2026-06-26
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # DropdownMenu — Component Spec
@@ -44,7 +44,7 @@ Overlay menu that opens from a consumer-supplied trigger and renders a list of s
 
 - Give every `DropdownMenu.Item` a unique `value` and handle the root `select` event as `(event, value)`. The panel closes and focus returns to the trigger on its own.
 - `selected` is a display flag. The dropdown never sets it, so derive it from your own state.
-- Use the `command` prop or the `trailing` slot on an option, not both. A `command` shortcut is live while its option is mounted (inside a group, only while the panel is open). Every menu on the page shares one `window` listener, so a shortcut fires one option only: the one in the open menu, else the one whose trigger has focus, else the first registered.
+- Use the `command` prop or the `trailing` slot on an option, not both. A `command` shortcut is live while its option is mounted: an option at the top level or in a `DropdownMenu.Group` is mounted while the panel is closed too (a closed group keeps its options mounted inside a `hidden` element, with no markup of their own), an option in a sub-menu only while that sub-menu is open. Every menu on the page shares one `window` listener, so a shortcut fires one option only: the one in the open menu, else the one whose trigger has focus, else the first registered.
 - Write `DropdownMenu.Item` (also exported as `DropdownMenuItem`); 6.0 removed the `DropdownMenu.Option` alias and the `left` / `right` slots. Items may sit directly in the root: an item outside a group renders inside the panel like a grouped one.
 - Add a `label` to each `DropdownMenu.Group` when there is more than one group. Put search in the root `header` slot and footer actions in `footer`; those regions stay outside the scrolling list.
 - Nest at most two levels of sub-menus; deeper menus are hard to steer with a pointer. Put the `DropdownMenu.Sub` inside a `DropdownMenu.Group`, and the sub-menu's options inside a `DropdownMenu.Group` in `DropdownMenu.SubContent`, the same way as the top level.

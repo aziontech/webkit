@@ -30,9 +30,11 @@
   const uid = useId()
   const labelId = `${uid}-label`
 
-  const inPanel = inject(DropdownMenuGroupInjectionKey, false)
+  const parentRendered = inject(DropdownMenuGroupInjectionKey, null)
+  const inPanel = parentRendered !== null
+  const rendered = () => (parentRendered ? parentRendered() : Boolean(ctx.panelBodyEl.value))
 
-  provide(DropdownMenuGroupInjectionKey, true)
+  provide(DropdownMenuGroupInjectionKey, rendered)
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'dropdown-menu-group'
@@ -43,7 +45,7 @@
 
 <template>
   <Teleport
-    v-if="inPanel || ctx.panelBodyEl.value"
+    v-if="rendered()"
     :to="ctx.panelBodyEl.value ?? 'body'"
     :disabled="inPanel"
   >
@@ -85,4 +87,10 @@
       </div>
     </div>
   </Teleport>
+  <div
+    v-else
+    hidden
+  >
+    <slot />
+  </div>
 </template>

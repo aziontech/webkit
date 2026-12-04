@@ -1093,6 +1093,31 @@ describe('DropdownMenu', () => {
       press()
       expect(onSelect).toHaveBeenLastCalledWith('copy-0')
     })
+
+    it('a grouped option command works while the panel is closed, like an ungrouped one', async () => {
+      const onSelect = vi.fn()
+      const items: DropdownMenuItemData[] = [
+        { value: 'copy', label: 'Copy', command: 'mod+K', group: 'Edit' },
+        { value: 'remove', label: 'Remove', group: 'Edit' }
+      ]
+      render(
+        defineComponent({
+          setup() {
+            return () =>
+              h(
+                DropdownMenu,
+                { items, onSelect: (_event: Event, value: unknown) => onSelect(value) },
+                () => h(DropdownMenuTrigger, null, () => h('button', { type: 'button' }, 'Edit'))
+              )
+          }
+        })
+      )
+      await nextTick()
+      expect(document.body.querySelector('[role="menuitem"]')).toBeNull()
+      expect(document.body.querySelector('[role="group"]')).toBeNull()
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ...PRIMARY }))
+      expect(onSelect).toHaveBeenCalledWith('copy')
+    })
   })
 
   const SubHost = defineComponent({

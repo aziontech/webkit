@@ -138,7 +138,7 @@
     cancelSubClose: level.cancelSubClose
   })
 
-  provide(DropdownMenuGroupInjectionKey, true)
+  provide(DropdownMenuGroupInjectionKey, () => true)
   provide(DropdownMenuItemsInjectionKey, null)
 
   const portalLocale = usePortalLocale()

@@ -86,7 +86,7 @@
   const attrs = useAttrs()
   const slots = useSlots()
   const ctx = useDropdownMenuContext()
-  const inGroup = inject(DropdownMenuGroupInjectionKey, false)
+  const groupRendered = inject(DropdownMenuGroupInjectionKey, null)
   const { t } = useTranslate({ common: en.common })
   const uid = useId()
   const itemId = `${uid}-item`
@@ -200,9 +200,9 @@
 
 <template>
   <Teleport
-    v-if="inGroup || ctx.panelBodyEl.value"
+    v-if="groupRendered ? groupRendered() : ctx.panelBodyEl.value"
     :to="ctx.panelBodyEl.value ?? 'body'"
-    :disabled="inGroup"
+    :disabled="groupRendered !== null"
   >
     <component
       :is="isLink ? 'a' : 'div'"
@@ -225,7 +225,7 @@
       :data-selected="selected || null"
       :data-disabled="disabled || null"
       :data-disabled-reason="reason ? '' : null"
-      :data-ungrouped="inGroup ? null : ''"
+      :data-ungrouped="groupRendered ? null : ''"
       :data-description="hasDescription || null"
       :class="ROOT_CLASS"
       @click="onClick"
