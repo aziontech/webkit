@@ -31,7 +31,7 @@
       "entry": ["app/vite.config.mjs", "app/main.ts"]
     },
     "apps/docs": {
-      "entry": ["scripts/lib/*.d.mts", "src/lib/virtual/*.d.ts"]
+      "entry": ["scripts/lib/*.d.mts", "src/lib/virtual/*.d.ts", "azion.config.cjs"]
     },
     "apps/demos": {
       "entry": ["src/blocks/*.{vue,ts}"]
