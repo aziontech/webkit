@@ -1,7 +1,10 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import InvestorMarksSection from './investor-marks-section.vue'
 
 const TESTID = 'investor-marks-section'
@@ -83,6 +86,23 @@ describe('InvestorMarksSection', () => {
         `${LINK_LABEL}, ${items[index].name} (opens in a new tab)`
       )
     })
+  })
+
+  it('says the link opens a new tab in the active locale', () => {
+    const { getAllByRole } = render({
+      render: () =>
+        h(
+          ConfigProvider,
+          { locale: 'pt-BR', catalogs: LOCALES },
+          {
+            default: () => h(InvestorMarksSection, { linkLabel: 'Visitar site', items: [items[0]] })
+          }
+        )
+    })
+
+    expect(getAllByRole('link')[0].getAttribute('aria-label')).toBe(
+      `Visitar site, ${items[0].name} (abre em uma nova aba)`
+    )
   })
 
   it('renders the dark and light marks for an item with logoLight', () => {

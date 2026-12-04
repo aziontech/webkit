@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import BentoGrid from '../../layout/bento-grid/bento-grid.vue'
   import BentoGridCell from '../../layout/bento-grid/bento-grid-cell/bento-grid-cell.vue'
   import { linkedCell } from '../lib/linked-cell'
@@ -45,6 +47,7 @@
   })
 
   const attrs = useAttrs()
+  const { t } = useTranslate({ common: en.common })
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'investor-marks-section'
@@ -87,7 +90,7 @@
       >
         <a
           v-bind="linkedCell({ href: item.href, target: '_blank' })"
-          :aria-label="`${linkLabel}, ${item.name} (opens in a new tab)`"
+          :aria-label="`${linkLabel}, ${item.name} ${t('common.newTab')}`"
           class="group/investor flex h-48 w-full items-center justify-center p-(--spacing-xl)"
         >
           <span :class="INVESTOR_MARK_CLASS">
