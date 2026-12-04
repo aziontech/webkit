@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, watch } from 'vue'
 
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import CodeBlock, { type CodeBlockType } from '../../code/code-block/code-block.vue'
   import { languageName } from '../../code/code-block/lib/language-name'
 
@@ -39,12 +41,17 @@
   })
 
   const attrs = useAttrs()
+  const { t } = useTranslate({ codeBlock: en.codeBlock })
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'doc-code-group')
 
   const tabs = computed(() =>
     props.samples.map((sample, position) => ({
-      label: sample.label || (sample.language ? languageName(sample.language) : `${position + 1}`),
+      label:
+        sample.label ||
+        (sample.language
+          ? languageName(sample.language, t('codeBlock.plainText'))
+          : `${position + 1}`),
       value: `sample-${position}`,
       code: sample.code,
       language: sample.language || 'text',

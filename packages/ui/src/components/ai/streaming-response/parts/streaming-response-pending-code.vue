@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import * as en from '../../../../locales/en'
   import { languageName } from '../../../code/code-block/lib/language-name'
 
   defineOptions({ name: 'StreamingResponsePendingCode', inheritAttrs: false })
@@ -18,6 +20,7 @@
   })
 
   const attrs = useAttrs()
+  const { t } = useTranslate({ codeBlock: en.codeBlock })
   const testId = computed<string | undefined>(() => {
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : undefined
@@ -43,7 +46,9 @@
           aria-hidden="true"
         />
       </span>
-      <span class="text-label-code-sm min-w-0 flex-1 truncate">{{ languageName(language) }}</span>
+      <span class="text-label-code-sm min-w-0 flex-1 truncate">{{
+        languageName(language, t('codeBlock.plainText'))
+      }}</span>
     </div>
     <pre
       tabindex="0"
