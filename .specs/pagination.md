@@ -3,11 +3,11 @@ name: pagination
 category: data
 structure: composition
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: 7475b0f8ec49a43b632752b1898421bee59c524b8a0eb49e3173facdb3e4e469
+checksum: 1ff0d34c41600d3e657840da685d474e7511f2126c17aa49380ca3e4339754b2
 created: 2026-06-16
 last_updated: 2026-12-04
 ---
@@ -150,7 +150,7 @@ Data-driven mode — pass `total` and bind state; the Pagination renders the con
 
 | Model               | Type     | Default | Emits             | Notes                                                                                                                                                                                                         |
 | ------------------- | -------- | ------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:page`      | `number` | `1`     | `update:page`     | Current page, 1-based (data-driven mode), via `defineModel('page')`. Previous / Next / a page number / Arrow keys change it. Unbound, the Pagination keeps the page itself (uncontrolled), so it still moves. |
+| `v-model:page`      | `number` | `1`     | `update:page`     | Current page, 1-based (data-driven mode), via `defineModel('page')`. Previous / Next / a page number / Arrow keys change it. Unbound, the Pagination keeps the page itself (uncontrolled), so it still moves. An out-of-range page (a URL naming page 9 of 4, a `total` that shrinks under the page) is clamped and emitted, so the bound page always matches the strip; while `total` is `0` the page is left alone. |
 | `v-model:page-size` | `number` | `10`    | `update:pageSize` | Rows per page (data-driven mode), via `defineModel('pageSize')`. Changing it through the selector also resets the page to `1`. Unbound, the Pagination keeps the size itself.                                 |
 
 ## Events
