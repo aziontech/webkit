@@ -89,6 +89,14 @@ describe('Resizable', () => {
     expect(handle.getAttribute('aria-valuemax')).toBe('600')
   })
 
+  it('points aria-controls at the pane it moves (R2-A-7)', async () => {
+    const { getByRole, getAllByRole } = render(group())
+    await nextTick()
+    const sized = getAllByRole('group').find((pane) => pane.textContent === 'preview')!
+    expect(sized.id).not.toBe('')
+    expect(getByRole('separator').getAttribute('aria-controls')).toBe(sized.id)
+  })
+
   it('flips the separator orientation with the group axis', () => {
     const { getByRole } = render(
       h(

@@ -2,6 +2,7 @@
   import { computed, ref, useAttrs } from 'vue'
 
   import { useElementListener } from '../../../composables/use-element-listener'
+  import { useHoldsTabbable } from '../../../composables/use-holds-tabbable'
   import { cn } from '../../../utils/cn'
   import { useScrollFade } from './composables/use-scroll-fade'
   import { useScrollOverflow } from './composables/use-scroll-overflow'
@@ -42,6 +43,7 @@
     vertical: () => props.orientation !== 'horizontal',
     horizontal: () => props.orientation !== 'vertical'
   })
+  const holdsTabbable = useHoldsTabbable(viewportEl)
 
   const ROOT_CLASS =
     'relative min-h-0 min-w-0 [scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +
@@ -99,7 +101,7 @@
     ref="viewportEl"
     data-slot="scroll-area"
     :role="ariaLabel ? 'region' : undefined"
-    :tabindex="overflowing ? 0 : undefined"
+    :tabindex="overflowing && !holdsTabbable ? 0 : undefined"
     v-bind="$attrs"
     :class="cn(ROOT_CLASS, attrs.class as string)"
     :data-orientation="orientation"

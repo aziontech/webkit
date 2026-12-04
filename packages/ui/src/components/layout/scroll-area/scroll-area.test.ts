@@ -77,7 +77,7 @@ describe('ScrollArea', () => {
           components: { ScrollArea },
           template: `
             <ScrollArea class="scroll-fixture">
-              <a href="#first">First link</a>
+              <p>First line</p>
             </ScrollArea>
           `
         })
@@ -92,6 +92,28 @@ describe('ScrollArea', () => {
 
       tall.remove()
       await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
+    })
+
+    it('is no tab stop while it holds a focusable control, even when it scrolls (R2-A-7)', async () => {
+      const view = render(
+        defineComponent({
+          components: { ScrollArea },
+          template: `
+            <ScrollArea class="scroll-fixture">
+              <div class="scroll-content"><p>Long text</p></div>
+            </ScrollArea>
+          `
+        })
+      )
+      const viewport = area(view)
+      await vi.waitFor(() => expect(viewport.getAttribute('tabindex')).toBe('0'))
+      const link = document.createElement('a')
+      link.href = '#more'
+      link.textContent = 'More'
+      viewport.appendChild(link)
+      await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
+      link.remove()
+      await vi.waitFor(() => expect(viewport.getAttribute('tabindex')).toBe('0'))
     })
 
     it('reads no layout while it hydrates and measures from its size observer (R1-F15-3)', async () => {

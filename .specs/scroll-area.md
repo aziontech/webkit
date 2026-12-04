@@ -3,12 +3,12 @@ name: scroll-area
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 1
+spec_version: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
-checksum: 9d103ff6ac67b11bac260a9895dc640e98c5fd88d490c389526249c36d3165cc
+checksum: 7f28bc457d320890dc235f59560c3b95fc2101dbe1afd0a254c3769beb7625ca
 created: 2026-05-22
-last_updated: 2026-11-15
+last_updated: 2026-12-04
 ---
 
 # Scroll Area — Component Spec
@@ -37,7 +37,7 @@ Structural layout primitive for scrolling regions: native overflow with themed t
 ## Best practices
 
 - Give it a bounded height, or a flex parent that constrains it. Without a limit the content never overflows and nothing scrolls.
-- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, the root drops its tab stop, so Tab goes straight to the first control inside. Until the root has measured its content (the server markup, before hydration), it keeps the tab stop, so a prerendered region that overflows is never unreachable by keyboard. Set `aria-label` when no visible heading names the region.
+- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, or while it holds a control `Tab` reaches (a link, an enabled button or field, an element with `tabindex` 0; read from attributes, no layout, through the shared `use-holds-tabbable`), the root drops its tab stop, so Tab goes straight to the first control inside and the browser scrolls it into view. Tests: `scroll-area.test.ts` › is no tab stop while it holds a focusable control. Until the root has measured its content (the server markup, before hydration), it keeps the tab stop, so a prerendered region that overflows is never unreachable by keyboard. Set `aria-label` when no visible heading names the region.
 - Pass `tabindex="-1"` only when the content is itself focusable and keyboard users can already reach all of it.
 - Match `orientation` to the overflow axis: `vertical` clips horizontal overflow, and `horizontal` clips vertical overflow.
 

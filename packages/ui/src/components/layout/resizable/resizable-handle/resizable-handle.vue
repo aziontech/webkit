@@ -155,6 +155,7 @@
     :tabindex="disabled ? undefined : 0"
     :aria-label="ariaLabel || t('resizable.handle')"
     :aria-orientation="ariaOrientation"
+    :aria-controls="current?.id()"
     :aria-valuenow="valueNow"
     :aria-valuemin="valueMin"
     :aria-valuemax="valueMax"

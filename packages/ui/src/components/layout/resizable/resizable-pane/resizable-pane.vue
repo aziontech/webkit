@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
+  import { computed, inject, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from 'vue'
 
   import { ResizableInjectionKey } from '../injection-key'
 
@@ -34,6 +34,7 @@
 
   const attrs = useAttrs()
   const ctx = inject(ResizableInjectionKey, null)
+  const uid = useId()
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'resizable-pane'
@@ -47,6 +48,7 @@
   const orientation = computed(() => ctx?.orientation.value ?? 'horizontal')
 
   const paneEl = ref<globalThis.HTMLElement | null>(null)
+  const paneId = computed(() => (attrs['id'] as string | undefined) || `${uid}-pane`)
 
   const clamp = (value: number) => Math.min(Math.max(value, props.min), props.max)
 
@@ -87,6 +89,7 @@
     if (!paneEl.value || !ctx) return
     if (basis.value !== undefined) basis.value = clamp(basis.value)
     ctx.register(paneEl.value, {
+      id: () => paneId.value,
       basis: () => basis.value ?? measure(),
       flexible: () => flexible.value,
       min: () => props.min,
@@ -108,6 +111,7 @@
     ref="paneEl"
     data-slot="resizable-pane"
     v-bind="$attrs"
+    :id="paneId"
     role="group"
     :aria-label="ariaLabel || undefined"
     :data-testid="testId"

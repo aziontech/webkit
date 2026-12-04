@@ -307,15 +307,15 @@ Same: focusable `separator` with its value; arrows along the axis (mirrored in r
 | ----------------------------------------- | ------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------- |
 | Disabled handles leave the tab order      | `tabindex="0"` always, although our spec said so | real defect  | **Fixed**; `resizable.test.ts` › marks the separator disabled without removing it           |
 | `Shift`+arrow moves a large step          | not handled                                      | missing      | **Fixed** (ten steps); `resizable.test.ts` › Shift with an arrow moves the handle ten steps |
-| `aria-controls` points at the panel       | not set                                          | minor        | **Left** (R1-L4-L7)                                                                         |
+| `aria-controls` points at the panel       | not set                                          | minor        | **Fixed** in R2 (R2-A-9); `resizable.test.ts` › points aria-controls at the pane it moves   |
 | A panel at its minimum passes the move on | two-pane model                                   | architecture | **Kept** (UI-17)                                                                            |
 
 ### Scroll area (`scroll-area`)
 
-| UI SDK                                                                      | Ours                                                                               | Gap            | Result                                                                                                      |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------- |
-| Fields inside keep their own keys                                           | arrows, `Home`/`End`, `PageUp`/`PageDown` in a field scrolled the viewport instead | real defect    | **Fixed** (`scroll-area.vue`); `scroll-area.test.ts` › leaves the keys of a field inside the viewport alone |
-| The viewport is a tab stop only when it scrolls and holds nothing focusable | always `tabindex="0"`                                                              | one extra stop | **Left** (R1-L4-L7)                                                                                         |
+| UI SDK                                                                      | Ours                                                                               | Gap            | Result                                                                                                                    |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Fields inside keep their own keys                                           | arrows, `Home`/`End`, `PageUp`/`PageDown` in a field scrolled the viewport instead | real defect    | **Fixed** (`scroll-area.vue`); `scroll-area.test.ts` › leaves the keys of a field inside the viewport alone               |
+| The viewport is a tab stop only when it scrolls and holds nothing focusable | always `tabindex="0"`                                                              | one extra stop | **Fixed** in R2 (R2-A-9, `use-holds-tabbable`); `scroll-area.test.ts` › is no tab stop while it holds a focusable control |
 
 ## Not compared
 

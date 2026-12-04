@@ -1,1 +1,1 @@
-export { useHoldsTabbable } from './use-holds-tabbable'
+export { holdsTabbable, useHoldsTabbable } from './use-holds-tabbable'

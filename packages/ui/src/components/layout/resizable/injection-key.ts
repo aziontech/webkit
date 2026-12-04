@@ -6,6 +6,8 @@ import type { InjectionKey, Ref } from 'vue'
  * member is a getter, never the ref: a handed-out ref could write past clamp/collapse.
  */
 export interface ResizablePaneApi {
+  /** The pane element's `id`, for the handle's `aria-controls`. */
+  readonly id: () => string
   /** The pane's current length in px along the group axis. */
   readonly basis: () => number
   /** True when the pane has no `basis` of its own and simply absorbs what is left. */
