@@ -5674,3 +5674,11 @@ Budget-raise: select-item 1.65 KB → 1.7 KB (measured 1.65 KB, 1,694 B): a Sele
 Budget-raise: sidebar-menu-sub-trigger 16.1 KB → 16.15 KB (measured 16.10 KB, 16,490 B): an inert link Button drops its href and keeps role link (A7-R1-33).
 
 Budget-raise: call-to-action 3.75 KB → 3.8 KB (measured 3.75 KB, 3,845 B): CallToAction draws `titleMuted` only in split and lead (A7-R5-13).
+
+## Package size after run R2 (2026-12-04)
+
+Nothing stray ships (no test, fixture, map or scratch file; the 32 new files are R2 source, block parts and `src/cli/page.d.ts`). The growth over the base is the run R2 content: the block pages in `llms/blocks` now carry every part file a block lists (+119 KB, R2-E4-4), the component pages and `llms-full.txt` carry the R2 spec changes (+49 KB and +29 KB, R2-LEAD-1), the R2 source and composables (+83 KB), the split block parts (+29 KB, R2-E4-5) and the rebuilt catalog and examples (+20 KB).
+
+Budget-raise: package unpacked 37,385,000 → 37,765,000 bytes (measured 37,720,903): the run R2 block parts in `llms/blocks` (R2-E4-4), the R2 spec changes in the component pages and `llms-full.txt` (R2-LEAD-1), and the R2 focus, inert and naming source (R2-A-1 to R2-A-10).
+
+Budget-raise: package packed 9,450,000 → 9,520,000 bytes (measured 9,506,787): the same files, packed.
