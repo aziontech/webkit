@@ -1,5 +1,5 @@
 <script setup>
-  import { computed, useAttrs } from 'vue'
+  import { computed } from 'vue'
 
   defineOptions({
     name: 'Tag',
@@ -69,8 +69,6 @@
     }
   })
 
-  const attrs = useAttrs()
-
   const normalizedSeverity = computed(() => {
     const severity = String(props.severity || 'primary').toLowerCase()
 
@@ -97,10 +95,6 @@
       props.rounded ? 'rounded-full' : shapeButton
     ]
 
-    if (attrs.class) {
-      classes.push(attrs.class)
-    }
-
     return classes
   })
 
@@ -112,7 +106,10 @@
 </script>
 
 <template>
-  <span :class="rootClass">
+  <span
+    v-bind="$attrs"
+    :class="rootClass"
+  >
     <i
       v-if="props.icon"
       :class="iconClass"
