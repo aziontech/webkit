@@ -86,7 +86,6 @@
     }
   }
 
-  // The block emits every menu action; the app asks before it deletes or marks as spam.
   const pendingAction = ref<'spam' | 'delete'>('delete')
   const confirmOpen = ref(false)
   const confirmCopy = computed(() => {
