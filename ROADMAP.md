@@ -74,7 +74,7 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 
 - Waived on purpose (KNOWN_FAILURES.md): PageTabs no tabpanel, PropertyFilter list stays open after Enter (both by design, kept). TransferList type-to-find done in run R2 (R2-A-10, 33ff9b9c4): waiver removed.
 - examples/context-menu/with-sub-menu.vue trigger area: focusable since 3f934aedc; its sub-menu now runs the menu pattern check (run R2, R2-A-4, dfd9f5c82).
-- Patterns not covered yet: carousel, menubar, treegrid (Trace), popover/hover card, media tabs, pagination.
+- Patterns not covered yet: carousel, menubar, treegrid (Trace), popover/hover card, media tabs, pagination. Done in run R2 (R2-E2-5, 0d5ffb85e): six shared checks wired into Carousel, Trace, Popover, HoverCard, Pagination and MediaTabs (tabs check); menubar has only its fixture, since no component is a menubar. Not run yet (end-of-run suites).
 
 #### L1 (1.7 phases 1-2) — merged 6a99eff7d
 
@@ -85,10 +85,10 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 
 #### L6 (1.18) — merged
 
-- Menu items in a DropdownMenuGroup register their command only while open (pre-existing): their commands never work page-wide.
-- edit-function Monaco: ⌘Enter stays taken while shortcuts are off (no newline); needs Monaco conditional keybinding.
-- Some spec Performance sections quote stale budgets (ConfigProvider 13.25 KB).
-- apps/docs and apps/demos not scanned for shortcuts.
+- Menu items in a DropdownMenuGroup register their command only while open (pre-existing): their commands never work page-wide. Done in run R2 (R2-E2-1, 53c114f29): a closed group keeps its options mounted.
+- edit-function Monaco: ⌘Enter stays taken while shortcuts are off (no newline); needs Monaco conditional keybinding. Done in run R2 (R2-E2-2, 350679a9f): a context key follows the switch.
+- Some spec Performance sections quote stale budgets (ConfigProvider 13.25 KB). Done in run R2 (R2-E2-3, 3ed936e82): 104 specs synced with `.size-limit.json`.
+- apps/docs and apps/demos not scanned for shortcuts. Done in run R2 (R2-E2-4): scanned, nothing ignores the switch.
 - New baseline: config-provider/keyboard-shortcuts (lead regenerates).
 
 #### L9 (step 2) — finishing pass running (not merged yet)
