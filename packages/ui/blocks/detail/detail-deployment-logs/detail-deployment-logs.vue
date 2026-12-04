@@ -74,30 +74,34 @@
     <template #header>
       <h2 class="m-0 shrink-0 text-title-sm text-(--text-default)">Deployment logs</h2>
       <div
-        v-if="!settled"
         role="status"
-        class="ms-auto flex min-w-0 items-center gap-(--spacing-sm)"
+        class="ms-auto flex min-w-0 items-center"
       >
-        <span class="shrink-0 text-label-sm text-(--text-default)"
-          >{{ doneCount }}/{{ steps.length }} steps</span
+        <div
+          v-if="!settled"
+          class="flex min-w-0 items-center gap-(--spacing-sm)"
         >
-        <span class="truncate text-label-sm text-(--text-muted)">{{ currentStep }}</span>
-      </div>
-      <div
-        v-else
-        class="ms-auto flex flex-wrap items-center gap-(--spacing-sm)"
-      >
-        <span class="flex shrink-0 whitespace-nowrap">
-          <Tag
-            :label="failedStep ? `Failed: ${failedStep.title}` : 'Completed'"
-            :severity="failedStep ? 'danger' : 'success'"
-          />
-        </span>
-        <span
-          v-if="duration"
-          class="whitespace-nowrap text-label-sm text-(--text-muted)"
-          >{{ failedStep ? `Failed after ${duration}` : `Deployed in ${duration}` }}</span
+          <span class="shrink-0 text-label-sm text-(--text-default)"
+            >{{ doneCount }}/{{ steps.length }} steps</span
+          >
+          <span class="truncate text-label-sm text-(--text-muted)">{{ currentStep }}</span>
+        </div>
+        <div
+          v-else
+          class="flex flex-wrap items-center gap-(--spacing-sm)"
         >
+          <span class="flex shrink-0 whitespace-nowrap">
+            <Tag
+              :label="failedStep ? `Failed: ${failedStep.title}` : 'Completed'"
+              :severity="failedStep ? 'danger' : 'success'"
+            />
+          </span>
+          <span
+            v-if="duration"
+            class="whitespace-nowrap text-label-sm text-(--text-muted)"
+            >{{ failedStep ? `Failed after ${duration}` : `Deployed in ${duration}` }}</span
+          >
+        </div>
       </div>
     </template>
     <template #step-meta="{ step }">

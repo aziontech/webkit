@@ -99,6 +99,7 @@ Then delete `sample.ts` and its import.
 - Each step is an accordion trigger, a button that announces expanded or collapsed and is reachable by keyboard in run order; opening a step does not move focus.
 - Status glyphs are `aria-hidden`; `LogViewer.Steps` gives each step trigger its status as screen-reader text, and the outcome tag carries the run's, so it never depends on color.
 - While the run goes, the step count and step in flight sit in one `role="status"` region, so a screen reader hears each step as it starts; new log lines do not announce one by one.
+- When the run settles, the same region announces Completed or Failed: <step> (with the run time) as it replaces the count; the region stays in place, only its content changes.
 - The progress bar and the view switch carry the accessible names `LogViewer.Steps` gives them; copy buttons announce what they copy.
 - The splash tiles and connector are one `aria-hidden` group; its meaning is the visually hidden live line.
 - Shimmer, spinner and connector animations stop under `prefers-reduced-motion`.

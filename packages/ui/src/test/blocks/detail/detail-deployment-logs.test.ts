@@ -134,6 +134,18 @@ describe('detail/detail-deployment-logs', () => {
     expect(done.container.textContent).toContain('Deployed in 9s')
   })
 
+  it('announces the outcome in the same status region once the run settles (A7-R6-1)', async () => {
+    const view = render(DetailDeploymentLogs, { props: { steps: sampleSteps } })
+    const root = view.container as HTMLElement
+    const region = within(root).getByRole('status')
+    await view.rerender({ steps: sampleFailedSteps, duration: '9s' })
+    expect(within(root).getByRole('status')).toBe(region)
+    expect(region.textContent).toContain('Failed: Routing rules')
+    expect(region.textContent).toContain('Failed after 9s')
+    await view.rerender({ steps: sampleSucceededSteps, duration: '9s' })
+    expect(within(root).getByRole('status').textContent).toMatch(/Completed\s*Deployed in 9s/)
+  })
+
   it('DeploymentQueued shows a not-started state with no view switch', () => {
     const view = render(DeploymentQueued)
     expect(view.container.textContent).toContain('Queued, not started')
