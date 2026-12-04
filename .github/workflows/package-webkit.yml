@@ -1,31 +1,47 @@
 name: Publish @aziontech/webkit to NPM
 
 on:
-  push:
-    branches:
-      - v3
-    paths:
-      - 'packages/webkit/**'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. @aziontech/webkit@3.0.0)'
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-webkit-v3
+  cancel-in-progress: false
 
 jobs:
-  release:
-    name: Semantic Release
+  publish:
+    name: Build and publish to npm (legacy-v3)
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/v3' && !contains(github.event.head_commit.message, '[skip ci]')
+    if: github.ref == 'refs/heads/v3'
 
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: read
       id-token: write
 
     steps:
-      - name: Checkout
+      - name: Resolve release tag
+        id: tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          case "$TAG" in
+            "@aziontech/webkit@3."*) ;;
+            *) echo "Not a @aziontech/webkit 3.x release tag: $TAG" >&2; exit 1 ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG##*@}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout release tag
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          fetch-depth: 0
-          token: ${{ secrets.GIT_PKG || secrets.GITHUB_TOKEN }}
+          ref: ${{ steps.tag.outputs.tag }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -36,13 +52,26 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
-
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run Semantic Release
+      - name: Verify package.json matches the tag
         working-directory: packages/webkit
-        run: npx semantic-release
         env:
-          GITHUB_TOKEN: ${{ secrets.GIT_PKG || secrets.GITHUB_TOKEN }}
+          EXPECTED: ${{ steps.tag.outputs.version }}
+        run: |
+          ACTUAL="$(node -p "require('./package.json').version")"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "package.json version ($ACTUAL) does not match the tag version ($EXPECTED)." >&2
+            exit 1
+          fi
+
+      - name: Build type declarations
+        working-directory: packages/webkit
+        run: pnpm exec vue-tsc --declaration --emitDeclarationOnly
+
+      - name: Publish to npm
+        working-directory: packages/webkit
+        run: npm publish --provenance --access public --tag legacy-v3
+        env:
           NPM_CONFIG_PROVENANCE: true

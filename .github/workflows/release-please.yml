@@ -1,0 +1,55 @@
+name: Release Please
+
+on:
+  push:
+    branches:
+      - v3
+
+permissions: {}
+
+concurrency:
+  group: release-please-v3
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Maintain Release PR / cut releases
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ github.token }}
+          target-branch: v3
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Dispatch publish workflows for released packages
+        if: steps.release.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WEBKIT_RELEASED: ${{ steps.release.outputs['packages/webkit--release_created'] }}
+          WEBKIT_TAG: ${{ steps.release.outputs['packages/webkit--tag_name'] }}
+          THEME_RELEASED: ${{ steps.release.outputs['packages/theme--release_created'] }}
+          THEME_TAG: ${{ steps.release.outputs['packages/theme--tag_name'] }}
+        run: |
+          failed=0
+          dispatch() {
+            local workflow="$1" tag="$2"
+            if ! gh workflow run "$workflow" --ref v3 -f tag="$tag"; then
+              echo "::error::failed to dispatch $workflow for tag $tag"
+              failed=1
+            fi
+          }
+
+          [ "$WEBKIT_RELEASED" = "true" ] && dispatch package-webkit.yml "$WEBKIT_TAG"
+          [ "$THEME_RELEASED" = "true" ] && dispatch package-theme.yml "$THEME_TAG"
+
+          exit "$failed"
