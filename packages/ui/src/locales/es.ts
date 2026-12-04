@@ -387,7 +387,8 @@ export const es: Messages = {
     added: 'Añadida',
     removed: 'Eliminada',
     original: 'Original',
-    modified: 'Modificado'
+    modified: 'Modificado',
+    plainText: 'Texto'
   },
   codeEditor: {
     label: 'Editor de código',

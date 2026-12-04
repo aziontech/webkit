@@ -50,7 +50,7 @@
     code?: string
     /** Language of the single `code` snippet (highlighting and the label header). */
     language?: string
-    /** Shows a fixed-width gutter with zero-padded line numbers before each code line. */
+    /** Shows a gutter, as wide as the widest number, with zero-padded line numbers before each code line. */
     showLineNumbers?: boolean
     /** Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`). */
     copyAriaLabel?: string
@@ -168,7 +168,9 @@
   const labelText = computed(() => {
     if (props.title) return props.title
     if (isOutput.value) return t('codeBlock.output')
-    return activeTab.value?.label || languageName(activeTab.value?.language)
+    return (
+      activeTab.value?.label || languageName(activeTab.value?.language, t('codeBlock.plainText'))
+    )
   })
 
   const copyValue = computed(() =>
@@ -337,8 +339,9 @@
         />
       </span>
       <span
-        class="text-label-code-sm min-w-0 flex-1 text-(--text-muted)"
+        class="text-label-code-sm min-w-0 flex-1 truncate text-(--text-muted)"
         :data-testid="`${testId}__filename-label`"
+        :title="activeTab.fileName"
       >
         {{ activeTab.fileName }}
       </span>

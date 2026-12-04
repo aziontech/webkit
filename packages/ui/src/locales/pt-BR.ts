@@ -387,7 +387,8 @@ export const ptBR: Messages = {
     added: 'Adicionada',
     removed: 'Removida',
     original: 'Original',
-    modified: 'Modificado'
+    modified: 'Modificado',
+    plainText: 'Texto'
   },
   codeEditor: {
     label: 'Editor de código',

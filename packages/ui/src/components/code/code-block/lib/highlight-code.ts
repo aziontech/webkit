@@ -79,7 +79,8 @@ export const highlightCodeLine = (
   language: string | undefined,
   line: string
 ): CodeBlockHighlightToken[] =>
-  (BY_LANGUAGE.get((language ?? 'javascript').toLowerCase()) ?? fallback)(line)
+  // No language is plain text, not JavaScript: a log excerpt or YAML is never tokenised as code.
+  (BY_LANGUAGE.get((language ?? '').toLowerCase()) ?? fallback)(line)
 export const highlightCode = (
   code: string,
   language: string | undefined

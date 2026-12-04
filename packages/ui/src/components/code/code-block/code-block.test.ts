@@ -1,9 +1,12 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 
 import ComputedDiff from '../../../../examples/code-block/computed-diff.vue'
 import Default from '../../../../examples/code-block/default.vue'
+import { en, provideLocale } from '../../../composables/use-locale'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
 import { describeTabsPattern } from '../../../test/patterns'
 import { diffLines, pairDiffLines } from '../../../utils/line-diff'
 import CodeBlock from './code-block.vue'
@@ -397,6 +400,22 @@ describe('CodeBlock', () => {
       expect(queryAllByTestId('code-block__line-number')).toHaveLength(3)
     })
 
+    it('sizes the gutter to the widest number so the code column stays aligned', () => {
+      const code = Array.from({ length: 120 }, (_, index) => `line ${index + 1}`).join('\n')
+      const { queryAllByTestId } = render(CodeBlock, { props: { code, language: 'text' } })
+      const cells = queryAllByTestId('code-block__line-number')
+      expect(cells[0]!.style.width).toBe('3ch')
+      expect(cells.at(-1)!.style.width).toBe('3ch')
+      expect(cells[0]!.classList.contains('tabular-nums')).toBe(true)
+    })
+
+    it('keeps a two-digit gutter for short blocks', () => {
+      const { queryAllByTestId } = render(CodeBlock, {
+        props: { tabs: singleTab, defaultValue: 'only' }
+      })
+      expect(queryAllByTestId('code-block__line-number')[0]!.style.width).toBe('2ch')
+    })
+
     it('hides the line-number gutter when showLineNumbers is false', () => {
       const { queryAllByTestId } = render(CodeBlock, {
         props: { tabs: singleTab, defaultValue: 'only', showLineNumbers: false }
@@ -459,6 +478,16 @@ describe('CodeBlock', () => {
       })
 
       expect(getByTestId('code-block__filename-label').textContent?.trim()).toBe('handler.js')
+    })
+
+    it('truncates a long file name on one line and keeps it whole in the title', () => {
+      const fileName = 'src/functions/edge/handlers/request-handler-with-a-long-name.ts'
+      const { getByTestId } = render(CodeBlock, {
+        props: { tabs: [{ ...fileNameTab[0], fileName }], defaultValue: 'file' }
+      })
+      const label = getByTestId('code-block__filename-label')
+      expect(label.classList.contains('truncate')).toBe(true)
+      expect(label.getAttribute('title')).toBe(fileName)
     })
 
     it('keeps the label typography off the file icon so the icon font applies', () => {
@@ -903,6 +932,21 @@ describe('CodeBlock', () => {
           }
         })
         expect(getByTestId('code-block__label-text').textContent?.trim()).toBe('JavaScript')
+      })
+
+      it('reads a block with no language as plain text and names it from the catalog', () => {
+        expect(highlightCodeLine(undefined, 'const a = "b"')).toEqual([
+          { text: 'const a = "b"', type: 'identifier' }
+        ])
+        const view = render(
+          defineComponent({
+            setup() {
+              provideLocale({ locale: 'es', catalogs: { en, ...LOCALES } })
+              return () => h(CodeBlock, { code: 'key: value', showLabel: true })
+            }
+          })
+        )
+        expect(view.getByTestId('code-block__label-text').textContent?.trim()).toBe('Texto')
       })
 
       it('uses title over the tab label', () => {

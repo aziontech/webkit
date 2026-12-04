@@ -3,12 +3,12 @@ name: code-block
 category: code
 structure: monolithic
 status: implemented
-spec_version: 16
+spec_version: 17
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 9a3de6862fa802a80daed2acdbecda7170fc1fd89a23f42bf5fe329c22339903
+checksum: 4c8695228d8e8671b920ea6e646ad9735efe33fc65a1c58bd2c0d4fd0d2d7cb6
 created: 2026-05-28
 last_updated: 2026-12-04
 ---
@@ -69,7 +69,7 @@ The other regions render conditionally from tab data. Tab header appears when `t
 ## Best practices
 
 - Put the source on each tab's `code`. There is no top-level `code` prop, and a tab without a `value` or a `code` is dropped.
-- Set `language` on every tab. Only JavaScript/TypeScript, shell, HCL, GraphQL and Markdown are tokenised; anything else renders as flat text.
+- Set `language` on every tab. JavaScript/TypeScript, shell, HCL, GraphQL, JSON/JSONC, SQL, Python and Markdown are tokenised; anything else, and a block with no `language`, renders as flat text (a `#` or `//` line comment still takes the comment colour) and its label header reads `codeBlock.plainText` ("Text").
 - Use `default-value` for the initial tab, and `v-model` only when something outside the block must follow the selected tab.
 - Prefer `original` to a hand-written `lineChanges` list whenever both versions are at hand: the diff stays right when either version changes. Keep `unified` in narrow columns and use `split` where the block has room for two columns of code.
 - Set `:copyable="false"` on decorative blocks, and `:bordered="false"` when the block sits inside a surface that already frames it.
@@ -146,7 +146,7 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 | `defaultValue`    | `string`               | `undefined` | false    | Initial active tab when uncontrolled.                                                                                                                                                                                                                                             |
 | `code`            | `string`               | `''`        | false    | Code of a single snippet, used when `tabs` is empty.                                                                                                                                                                                                                              |
 | `language`        | `string`               | `''`        | false    | Language of the single `code` snippet (highlighting and the label header).                                                                                                                                                                                                        |
-| `showLineNumbers` | `boolean`              | `true`      | false    | Shows a fixed-width gutter with zero-padded line numbers before each code line (the same name as `code-editor`).                                                                                                                                                                  |
+| `showLineNumbers` | `boolean`              | `true`      | false    | Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`).                                                                                         |
 | `copyAriaLabel`   | `string`               | `''`        | false    | Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`).                                                                                                                                                         |
 | `copyable`        | `boolean`              | `undefined` | false    | Shows the copy control. Unset, a `code` block shows it and an `output` block does not; turn it off for a decorative block nobody copies from.                                                                                                                                     |
 | `type`            | `'code' \| 'output'`   | `'code'`    | false    | What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control.                                                                                                                |
@@ -167,7 +167,7 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 | `value`           | `string`                | true     | Stable tab id for `v-model`.                                                                                                                                                                                                                                               |
 | `code`            | `string`                | true     | Raw source; split on `\n` for rendering.                                                                                                                                                                                                                                   |
 | `language`        | `string`                | false    | Drives syntax highlighting and default file icon when `fileIcon` is omitted.                                                                                                                                                                                               |
-| `fileName`        | `string`                | false    | When set on the active tab, renders the 40 px filename bar below the tab header (or as the top region when tabs are hidden).                                                                                                                                               |
+| `fileName`        | `string`                | false    | When set on the active tab, renders the 40 px filename bar below the tab header (or as the top region when tabs are hidden). A long name stays on one line, ends in an ellipsis and reads whole in its `title`.                                                            |
 | `fileIcon`        | `string`                | false    | Icon name for the filename bar (Azion icon class, e.g. `'az az-file'`). Falls back to a language-derived icon when omitted.                                                                                                                                                |
 | `highlightedLine` | `number`                | false    | 1-based line index. Applies info background + leading bar on that row (Figma: Highlighted).                                                                                                                                                                                |
 | `lineChanges`     | `CodeBlockLineChange[]` | false    | Per-line diff metadata. When non-empty, renders diff gutter markers and row backgrounds (Figma: Diff).                                                                                                                                                                     |
@@ -299,14 +299,15 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 ## Internationalization
 
-| Key                  | English source | Override prop   |
-| -------------------- | -------------- | --------------- |
-| `codeBlock.copy`     | Copy code      | `copyAriaLabel` |
-| `codeBlock.output`   | Output         | `title`         |
-| `codeBlock.added`    | Added          | —               |
-| `codeBlock.removed`  | Removed        | —               |
-| `codeBlock.original` | Original       | —               |
-| `codeBlock.modified` | Modified       | —               |
+| Key                   | English source | Override prop   |
+| --------------------- | -------------- | --------------- |
+| `codeBlock.copy`      | Copy code      | `copyAriaLabel` |
+| `codeBlock.output`    | Output         | `title`         |
+| `codeBlock.added`     | Added          | —               |
+| `codeBlock.removed`   | Removed        | —               |
+| `codeBlock.original`  | Original       | —               |
+| `codeBlock.modified`  | Modified       | —               |
+| `codeBlock.plainText` | Text           | —               |
 
 - Formatting: line numbers are zero-padded digits; code is user data and is never translated.
 

@@ -174,7 +174,8 @@ export const codeBlock = {
   added: 'Added',
   removed: 'Removed',
   original: 'Original',
-  modified: 'Modified'
+  modified: 'Modified',
+  plainText: 'Text'
 } as const
 
 export const codeEditor = {
