@@ -154,6 +154,10 @@ describe('MarkdownEditor', () => {
     it('keeps the same button node while its lazy tooltip loads and opens', async () => {
       const { getByRole, findByRole } = mountEditor()
       const button = getByRole('button', { name: 'Bulleted list' })
+      await nextTick()
+      await vi.dynamicImportSettled()
+      await nextTick()
+      expect(getByRole('button', { name: 'Bulleted list' })).toBe(button)
       await userEvent.hover(button)
       await findByRole('tooltip', {}, { timeout: 3000 })
       expect(getByRole('button', { name: 'Bulleted list' })).toBe(button)
