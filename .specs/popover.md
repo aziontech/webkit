@@ -3,13 +3,13 @@ name: popover
 category: overlay
 structure: composition
 status: implemented
-spec_version: 12
+spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-954
   node_id: 482:954
-checksum: 9e19dc547fd99ce64684386e54fa9c8f9b30cfa2a9f4c460d4cf260316a358b6
+checksum: 648974f1d67d740fee46fddbe9fc4fd35196c1b27094b8e1c7fa2adda141f182
 created: 2026-06-30
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Popover — Component Spec
@@ -250,8 +250,8 @@ _None._ Resolved 2026-11-18: the title uses `.text-title-sm`, the flat 14px medi
   - `Esc` closes the panel and returns focus to the trigger, from anywhere (trigger or panel). An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing.
   - `Tab` from the trigger moves to the first panel control. `Shift+Tab` on the first panel control returns to the trigger and keeps the panel open. `Tab` past the last panel control closes the panel and moves focus to the next focusable element after the trigger in the page (or, inside a `Dialog` / `Drawer`, inside that overlay, wrapping to its first control), so keyboard users can always leave a non-modal popover.
   - Outside-click closes the panel; focus is not forced back to the trigger on outside-click.
-  - Nested overlays: the popover joins the shared overlay layer stack (`useOverlayLayer`) while open, so only the top layer handles `Esc`, `Tab` and outside-click. A popover opened from a `Dialog` closes on `Esc` without closing the dialog. A `Select`, `MultiSelect`, `DropdownMenu`, `Combobox` or `Tooltip` opened inside the panel is a higher layer even though it teleports to `body`: a pointer-down inside its list never counts as outside the popover, and `Esc` closes that list first, the popover on the next `Esc`.
-  - Tests: `popover.test.ts` › keyboard map (spec), portalled children (overlay layer stack).
+  - Nested overlays: the popover joins the shared overlay layer stack (`useOverlayLayer`) while open, so only the top layer handles `Esc` and `Tab`. An outside press closes the whole chain of popovers nested in each other at once: a pointer-down outside every open popover closes them all, and one inside an outer panel closes only the popovers above that panel. Any other layer above a popover (a `Dialog` opened from its panel, a `DropdownMenu`) stops the chain, so the press is that layer's alone. A popover opened from a `Dialog` closes on `Esc` without closing the dialog. A `Select`, `MultiSelect`, `DropdownMenu`, `Combobox` or `Tooltip` opened inside the panel is a higher layer even though it teleports to `body`: a pointer-down inside its list never counts as outside the popover, and `Esc` closes that list first, the popover on the next `Esc`.
+  - Tests: `popover.test.ts` › keyboard map (spec), portalled children (overlay layer stack), nested popovers.
   - A text `<input>` or `<textarea>` as the trigger control keeps its textbox role and gets none of `aria-haspopup`, `aria-expanded` or `aria-controls`, which ARIA does not allow on a textbox (`aria-allowed-attr`); a field that opens suggestions should be a `Combobox`.
 - ARIA: the slotted control (or the wrapper, when the slot has none) exposes `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`, with a single tab stop and in the server HTML; the floating panel (rendered by the root) uses `role="dialog"` with `aria-modal="false"`, `aria-labelledby` pointing at the `Popover.Title` id (without a title, at the trigger control's id, so the dialog always has a name) and `aria-describedby` pointing at the `Popover.Description` id (when present); `Popover.Close` is an `IconButton` with `aria-label="Close"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled trigger state (validated via `--text-muted` / `--text-disabled` tokens).

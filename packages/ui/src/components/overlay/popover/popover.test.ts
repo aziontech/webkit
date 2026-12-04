@@ -879,6 +879,53 @@ describe('Popover', () => {
     })
   })
 
+  describe('nested popovers', () => {
+    const nested = defineComponent({
+      components: { Popover, PopoverTrigger, PopoverContent },
+      template: `
+      <div>
+        <button type="button" data-testid="page">Page</button>
+        <Popover data-testid="outer">
+          <PopoverTrigger><button type="button" data-testid="outer-trigger">Outer</button></PopoverTrigger>
+          <PopoverContent data-testid="outer-panel">
+            <button type="button" data-testid="outer-body">Outer body</button>
+            <Popover data-testid="inner">
+              <PopoverTrigger><button type="button" data-testid="inner-trigger">Inner</button></PopoverTrigger>
+              <PopoverContent data-testid="inner-panel">
+                <button type="button">Inner body</button>
+              </PopoverContent>
+            </Popover>
+          </PopoverContent>
+        </Popover>
+      </div>
+    `
+    })
+
+    const openBoth = async () => {
+      render(nested)
+      await fireEvent.click(byTestId('outer-trigger')!)
+      await waitFor(() => expect(byTestId('outer-panel')).not.toBeNull())
+      await fireEvent.click(byTestId('inner-trigger')!)
+      await waitFor(() => expect(byTestId('inner-panel')).not.toBeNull())
+    }
+
+    it('one outside press closes the whole chain (R2-A-2)', async () => {
+      await openBoth()
+      await fireEvent.mouseDown(byTestId('page')!)
+      await waitFor(() => {
+        expect(byTestId('inner-panel')).toBeNull()
+        expect(byTestId('outer-panel')).toBeNull()
+      })
+    })
+
+    it('a press inside the outer panel closes only the inner popover', async () => {
+      await openBoth()
+      await fireEvent.mouseDown(byTestId('outer-body')!)
+      await waitFor(() => expect(byTestId('inner-panel')).toBeNull())
+      expect(byTestId('outer-panel')).not.toBeNull()
+    })
+  })
+
   describe('global listeners', () => {
     it('adds its document mousedown and keydown listeners only while open', async () => {
       const add = vi.spyOn(document, 'addEventListener')

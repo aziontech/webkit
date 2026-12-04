@@ -13,6 +13,7 @@ interface OverlayLayerEntry {
   id: symbol
   element: () => globalThis.HTMLElement | null | undefined
   transient: boolean
+  chain: boolean
 }
 
 const stack = shallowReactive<OverlayLayerEntry[]>([])
@@ -22,6 +23,8 @@ export interface UseOverlayLayerOptions {
   element?: MaybeRefOrGetter<globalThis.HTMLElement | null | undefined>
   /** A layer that never takes focus (a tooltip, a combobox list): it handles Escape while on top but does not pause the focus trap of the layer below. */
   transient?: boolean
+  /** A layer that closes together with the layers of its kind around it on one outside press (nested popovers). */
+  chain?: boolean
 }
 
 export interface UseOverlayLayerReturn {
@@ -29,6 +32,8 @@ export interface UseOverlayLayerReturn {
   isTop: Readonly<Ref<boolean>>
   /** Like isTop, ignoring transient layers above. Gate focus trapping and outside pointer-down on it. */
   isFocusTop: Readonly<Ref<boolean>>
+  /** Like isFocusTop, also ignoring chain layers above. Gate a chain layer's outside press on it. */
+  isChainTop: Readonly<Ref<boolean>>
   /** Whether the node sits inside the element of a layer opened after this one. */
   isInsideHigherLayer: (target: globalThis.Node | null | undefined) => boolean
   /** The element of the nearest focus-taking layer opened before this one, if any; focus leaving this layer stays inside it. */
@@ -43,7 +48,8 @@ export function useOverlayLayer(
   const entry: OverlayLayerEntry = {
     id,
     element: () => toValue(options.element),
-    transient: options.transient ?? false
+    transient: options.transient ?? false,
+    chain: options.chain ?? false
   }
 
   const indexOfSelf = () => stack.findIndex((item) => item.id === id)
@@ -76,6 +82,12 @@ export function useOverlayLayer(
     return stack.slice(index + 1).every((item) => item.transient)
   })
 
+  const isChainTop = computed(() => {
+    const index = indexOfSelf()
+    if (index === -1) return false
+    return stack.slice(index + 1).every((item) => item.transient || item.chain)
+  })
+
   const isInsideHigherLayer = (target: globalThis.Node | null | undefined): boolean => {
     if (!target) return false
     const index = indexOfSelf()
@@ -93,6 +105,7 @@ export function useOverlayLayer(
   return {
     isTop: readonly(isTop),
     isFocusTop: readonly(isFocusTop),
+    isChainTop: readonly(isChainTop),
     isInsideHigherLayer,
     lowerLayerElement
   }

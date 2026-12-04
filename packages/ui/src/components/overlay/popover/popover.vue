@@ -87,9 +87,10 @@
     autoSides: ['bottom', 'top']
   })
 
-  const { isTop, isFocusTop, isInsideHigherLayer, lowerLayerElement } = useOverlayLayer(isOpenRef, {
-    element: panelEl
-  })
+  const { isTop, isFocusTop, isChainTop, isInsideHigherLayer, lowerLayerElement } = useOverlayLayer(
+    isOpenRef,
+    { element: panelEl, chain: true }
+  )
 
   function focusTrigger() {
     const trigger = triggerEl.value
@@ -111,7 +112,7 @@
     if (!props.dismissible) return
     const target = event.target as globalThis.Node | null
     if (!target) return
-    if (isInsideHigherLayer(target) || !isFocusTop.value) return
+    if (isInsideHigherLayer(target) || !isChainTop.value) return
     if (triggerEl.value?.contains(target)) return
     if (panelEl.value?.contains(target)) return
     setOpen(false)

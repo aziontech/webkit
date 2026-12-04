@@ -58,12 +58,12 @@ Same: `Enter`/`Space` toggle; focus moves to the first control; `Shift+Tab` from
 the trigger; `Tab` past the last closes and moves on; `Escape` (topmost only) closes and returns focus;
 outside press closes.
 
-| UI SDK                                                    | Ours                                              | Gap                                                           | Result                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `Escape` while composing keeps it open                    | closed it                                         | as Dialog                                                     | **Fixed**; `popover.test.ts` › Escape while an input method is composing       |
-| Focusable list skips hidden and disabled controls         | own selector counted hidden and disabled elements | `Tab` from the real last control could escape without closing | **Fixed**: uses the shared `tabbableIn`; covered by the existing Tab-out tests |
-| One outside press closes a whole chain of nested popovers | only the topmost closes                           | a second click is needed                                      | **Left** (R1-L4-L2: the spec says only the top layer handles outside presses)  |
-| Focus leaving by other means closes it                    | stays open (spec)                                 | deliberate                                                    | **Kept** (UI-08)                                                               |
+| UI SDK                                                    | Ours                                              | Gap                                                           | Result                                                                                                                                    |
+| --------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Escape` while composing keeps it open                    | closed it                                         | as Dialog                                                     | **Fixed**; `popover.test.ts` › Escape while an input method is composing                                                                  |
+| Focusable list skips hidden and disabled controls         | own selector counted hidden and disabled elements | `Tab` from the real last control could escape without closing | **Fixed**: uses the shared `tabbableIn`; covered by the existing Tab-out tests                                                            |
+| One outside press closes a whole chain of nested popovers | only the topmost closes                           | a second click is needed                                      | **Fixed** in R2 (R2-A-2: spec changed, chain layers in `use-overlay-layer`); `popover.test.ts` › one outside press closes the whole chain |
+| Focus leaving by other means closes it                    | stays open (spec)                                 | deliberate                                                    | **Kept** (UI-08)                                                                                                                          |
 
 ### Hover card (`hover-card`)
 
