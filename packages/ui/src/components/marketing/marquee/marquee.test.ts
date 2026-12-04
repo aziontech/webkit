@@ -93,6 +93,25 @@ describe('Marquee', () => {
     expect(second).not.toHaveAttribute('aria-label')
   })
 
+  it('names the announced row from the eyebrow when no ariaLabel is given', () => {
+    const { container } = render(Marquee, {
+      props: { marks: MARKS, label: 'Trusted by mission-critical workloads' }
+    })
+    const [first, second] = [...container.querySelectorAll('ul')]
+
+    expect(first).toHaveAccessibleName('Trusted by mission-critical workloads')
+    expect(second).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('carries each drawn mark name as text in its list item', async () => {
+    const { container } = render(Marquee, { props: { marks: ['itau'] } })
+    const art = await markFor(container, 'itau')
+    const item = art.closest('li') as HTMLElement
+
+    expect(item.querySelector('.sr-only')?.textContent?.trim()).toBe(item.getAttribute('title'))
+    expect(item.textContent?.trim()).not.toBe('')
+  })
+
   it('resolves a registered name to its artwork', async () => {
     const { container } = render(Marquee, { props: { marks: MARKS } })
 
