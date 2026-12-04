@@ -1726,3 +1726,13 @@ describe('ai/ai-chat Generative variant', () => {
     expect(answer.querySelector('[data-testid="generative-view__issue"]')).toBeNull()
   })
 })
+
+describe('ai/ai-chat history prop (A7-R6-11)', () => {
+  it('leaves out the history panel and both of its header toggles when history is false', async () => {
+    const view = render(AiChat, { props: { history: false } })
+    await view.findByRole('heading', { level: 1 })
+    expect(view.queryByRole('button', { name: 'Open conversation history' })).toBeNull()
+    expect(view.queryByRole('button', { name: /(Show|Hide) conversation history/ })).toBeNull()
+    expect(document.getElementById('ai-chat-history')).toBeNull()
+  })
+})
