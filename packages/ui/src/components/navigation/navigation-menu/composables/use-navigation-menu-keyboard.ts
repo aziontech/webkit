@@ -107,19 +107,33 @@ function onPopupKeydown(
   }
 }
 
+function panelEnterKey({ orientation, isRtl }: NavigationMenuKeyboardRoot): string {
+  if (orientation.value === 'horizontal') return 'ArrowDown'
+  return isRtl() ? 'ArrowLeft' : 'ArrowRight'
+}
+
+/** `Tab` enters an open panel that has something to focus; the enter arrow enters any panel. */
+function wantsPanel(
+  root: NavigationMenuKeyboardRoot,
+  event: KeyboardEvent,
+  ownValue: string | number | undefined,
+  tabIn: boolean
+): boolean {
+  if (tabIn) return panelFocusables(root.popupEl.value).length > 0
+  return event.key === panelEnterKey(root) && ownValue != null
+}
+
 function enterPanel(
-  { value, popupEl, orientation, isRtl, setValue }: NavigationMenuKeyboardRoot,
+  root: NavigationMenuKeyboardRoot,
   event: KeyboardEvent,
   ownTrigger: HTMLElement,
   ownValue: string | number | undefined,
   scope: Scope
 ): boolean {
+  const { value, popupEl, setValue } = root
   const ownOpen = ownValue != null && value.value === ownValue
-  const enterKey =
-    orientation.value === 'horizontal' ? 'ArrowDown' : isRtl() ? 'ArrowLeft' : 'ArrowRight'
   const tabIn = event.key === 'Tab' && !event.shiftKey && ownOpen
-  if (tabIn ? !panelFocusables(popupEl.value).length : event.key !== enterKey || ownValue == null)
-    return false
+  if (!wantsPanel(root, event, ownValue, tabIn)) return false
   if (!tabIn && isModified(event)) return true
   event.preventDefault()
   if (!tabIn && !ownOpen && ownValue != null)

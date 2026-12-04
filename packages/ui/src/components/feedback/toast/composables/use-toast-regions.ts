@@ -126,6 +126,26 @@ const isTabPastLast = (event: KeyboardEvent) => {
   return Boolean(last && last === document.activeElement)
 }
 
+/** Keeps one element per position and its listeners, swapped when the element changes. */
+function trackRegionEls(listen: (position: ToastPosition, el: HTMLElement) => () => void) {
+  const regionEls = new Map<ToastPosition, HTMLElement>()
+  const cleanups = new Map<ToastPosition, () => void>()
+  const setRegionEl = (position: ToastPosition, el: unknown) => {
+    if (el instanceof HTMLElement && regionEls.get(position) === el) return
+    cleanups.get(position)?.()
+    cleanups.delete(position)
+    if (el instanceof HTMLElement) {
+      regionEls.set(position, el)
+      cleanups.set(position, listen(position, el))
+    } else regionEls.delete(position)
+  }
+  onScopeDispose(() => {
+    cleanups.forEach((cleanup) => cleanup())
+    cleanups.clear()
+  })
+  return { regionEls, setRegionEl }
+}
+
 export function useToastRegions(
   store: ToastStore,
   regions: ComputedRef<ToastRegion[]>,
@@ -135,34 +155,17 @@ export function useToastRegions(
   onFocusin: (position: ToastPosition) => void,
   onFocusout: (event: FocusEvent) => void
 ): UseToastRegionsReturn {
-  const regionEls = new Map<ToastPosition, HTMLElement>()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const regionCleanups = new Map<ToastPosition, () => void>()
-
-  const setRegionEl = (position: ToastPosition, el: unknown) => {
-    if (el instanceof HTMLElement && regionEls.get(position) === el) return
-    regionCleanups.get(position)?.()
-    regionCleanups.delete(position)
-    if (el instanceof HTMLElement) {
-      regionEls.set(position, el)
-      regionCleanups.set(
-        position,
-        listenToRegion(
-          el,
-          () => onEnter(position),
-          onLeave,
-          () => onFocusin(position),
-          onFocusout,
-          onRegionKeydown
-        )
-      )
-    } else regionEls.delete(position)
-  }
-
-  onScopeDispose(() => {
-    regionCleanups.forEach((cleanup) => cleanup())
-    regionCleanups.clear()
-  })
+  const { regionEls, setRegionEl } = trackRegionEls((position, el) =>
+    listenToRegion(
+      el,
+      () => onEnter(position),
+      onLeave,
+      () => onFocusin(position),
+      onFocusout,
+      onRegionKeydown
+    )
+  )
 
   const returnFocus = createReturnFocus()
 

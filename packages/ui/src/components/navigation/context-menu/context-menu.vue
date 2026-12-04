@@ -108,27 +108,23 @@
   }
 
   function focusTrigger() {
-    const area = areaEl.value
-    let target: globalThis.Element | null = returnFocus
+    const target = focusableInArea(returnFocus) ?? usableFocusBefore()
     returnFocus = null
-    while (
-      target instanceof globalThis.HTMLElement &&
-      area?.contains(target) &&
-      target.tabIndex < 0
-    )
+    target?.focus({ preventScroll: true })
+  }
+
+  /** The nearest focusable ancestor of `from` inside the area, else the area's first focusable. */
+  function focusableInArea(from: globalThis.Element | null): globalThis.HTMLElement | null {
+    const area = areaEl.value
+    if (!area) return null
+    let target = from
+    while (target instanceof globalThis.HTMLElement && area.contains(target) && target.tabIndex < 0)
       target = target.parentElement
-    if (
-      !(target instanceof globalThis.HTMLElement) ||
-      !target.isConnected ||
-      !area?.contains(target)
-    ) {
-      target =
-        area?.querySelector<globalThis.HTMLElement>(
-          'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
-        ) ?? null
-    }
-    target ??= usableFocusBefore()
-    if (target instanceof globalThis.HTMLElement) target.focus({ preventScroll: true })
+    if (target instanceof globalThis.HTMLElement && target.isConnected && area.contains(target))
+      return target
+    return area.querySelector<globalThis.HTMLElement>(
+      'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
+    )
   }
 
   /** Where focus was before a pointer opened the menu on an area with nothing focusable, unless that was `body`. */

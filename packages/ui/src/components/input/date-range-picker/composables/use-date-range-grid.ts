@@ -17,6 +17,42 @@ import {
   setZone
 } from '../lib/range-panel'
 
+/** Remembers the range before the first click of a pick so `Escape` can put it back. */
+function createPickUndo(panel: Ref<DateRangePanel>, pickingEnd: () => boolean) {
+  let beforePick: DatePickerRange | null = null
+  return {
+    remember: () => {
+      beforePick = pickingEnd() ? beforePick : { ...panel.value.range }
+    },
+    cancelPick: (): boolean => {
+      if (!pickingEnd() || !beforePick) return false
+      panel.value.range = beforePick
+      beforePick = null
+      return true
+    }
+  }
+}
+
+function wallBounds(
+  maxDuration: DateRangeDuration | undefined,
+  panel: Ref<DateRangePanel>,
+  open: ComputedRef<boolean>,
+  bounds: { min: () => Date; max: () => Date },
+  anchor: () => Date | null,
+  pickingEnd: () => boolean
+) {
+  const minWall = computed<Date>(() => {
+    const floor = toWallClock(bounds.min(), panel.value.zone)
+    return open.value ? earliestWall(floor, maxDuration, anchor()) : floor
+  })
+  const maxWall = computed<Date>(() => {
+    const ceiling = toWallClock(bounds.max(), panel.value.zone)
+    if (!open.value || !pickingEnd()) return ceiling
+    return latestWall(ceiling, maxDuration, panel.value.range.start)
+  })
+  return { minWall, maxWall }
+}
+
 export function provideDateRangeGrid(
   props: {
     size: DatePickerSize
@@ -37,22 +73,15 @@ export function provideDateRangeGrid(
     if (panel.value.untilNow) return toWallClock(bounds.now(), panel.value.zone)
     return pickingEnd() && start ? shiftWallClock(startOfDay(start), 1, 'day') : null
   }
-  let beforePick: DatePickerRange | null = null
-  const cancelPick = (): boolean => {
-    if (!pickingEnd() || !beforePick) return false
-    panel.value.range = beforePick
-    beforePick = null
-    return true
-  }
-  const minWall = computed<Date>(() => {
-    const floor = toWallClock(bounds.min(), panel.value.zone)
-    return open.value ? earliestWall(floor, props.maxDuration, anchor()) : floor
-  })
-  const maxWall = computed<Date>(() => {
-    const ceiling = toWallClock(bounds.max(), panel.value.zone)
-    if (!open.value || !pickingEnd()) return ceiling
-    return latestWall(ceiling, props.maxDuration, panel.value.range.start)
-  })
+  const undo = createPickUndo(panel, pickingEnd)
+  const { minWall, maxWall } = wallBounds(
+    props.maxDuration,
+    panel,
+    open,
+    bounds,
+    anchor,
+    pickingEnd
+  )
 
   provide(DatePickerInjectionKey, {
     testId,
@@ -72,10 +101,10 @@ export function provideDateRangeGrid(
     timezone: computed(() => panel.value.zone),
     timezones: computed(() => props.timeZones),
     selectDay: (date) => {
-      beforePick = pickingEnd() ? beforePick : { ...panel.value.range }
+      undo.remember()
       selectDay(panel.value, date)
     },
-    cancelPick,
+    cancelPick: undo.cancelPick,
     selectValue: (_event, value) => selectValue(panel.value, value),
     setEndpoint: (which, date) => setEndpoint(panel.value, which, date),
     clear: () => {
