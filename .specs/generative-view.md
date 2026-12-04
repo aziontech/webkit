@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 3
 template: 2
-checksum: 05ee5e8ac4b128e9a3a9f1b6cf62414e9f230db8851c026fd98a4622d858366f
+checksum: 188197aa07a76baff58f769f8688e2d17a33d59cd8c13f0f55da8d5f109c4ccd
 created: 2026-12-03
 last_updated: 2026-12-04
 ---
@@ -26,7 +26,7 @@ Threat model: the tree is hostile, since content the model read may have steered
 - **Icons**: an `icon` or `*Icon` prop, at any depth, is bound as a class, so it must be an Azion icon name (`^$|^az az-[a-z0-9-]+$`) or the node is a notice; free text there could lay a transparent layer over the page.
 - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters.
 - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`, `src` and `*Src` `safeWebUrl`, or the node is a notice.
-- **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree.
+- **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree. The view watches `tree` only as deep as the engine reads it, so a tree nested thousands of levels deep is a notice, not a stack overflow.
 - **Actions**: only an `actionable` entry may carry one; `action.args` is untrusted input to the tool it names.
 - **Failure isolation**: an error boundary per node.
 - Out of scope: the app's allow-list, argument checks and `tool-approval` for a sensitive action, and the trust of a catalog the app passes in.

@@ -237,6 +237,16 @@ describe('GenerativeView', () => {
     expect(result.container.querySelectorAll('[data-testid="badge"]')).toHaveLength(0)
   })
 
+  it('survives a hostile tree nested far deeper than the engine reads', async () => {
+    let deep: unknown = 'x'
+    for (let level = 0; level < 20000; level += 1) deep = [deep]
+    const result = view({ tree: [{ component: 'Badge', props: { label: 'a', x: deep } }] })
+    await waitFor(() => expect(notices(result.container)).toHaveLength(1))
+    expect(notices(result.container)[0]?.getAttribute('data-issue')).toBe(
+      'props must hold JSON values only'
+    )
+  })
+
   it('renders an empty tree as an empty root, and one placeholder while streaming', async () => {
     const result = view({ tree: [] })
     const root = result.getByTestId('generative-view')

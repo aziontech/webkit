@@ -9,7 +9,11 @@ import {
   watch
 } from 'vue'
 
-import { type GenerativeCatalog, loadGenerativeCatalog } from '../../../../utils/generative'
+import {
+  GENERATIVE_LIMITS,
+  type GenerativeCatalog,
+  loadGenerativeCatalog
+} from '../../../../utils/generative'
 import { type GenerativeViewPlan, planGenerativeView } from '../lib/plan'
 
 export type GenerativeViewCatalogLoad = 'ready' | 'loading' | 'error'
@@ -18,6 +22,10 @@ export interface UseGenerativeViewPlanReturn {
   plan: Readonly<Ref<GenerativeViewPlan>>
   catalogLoad: Readonly<Ref<GenerativeViewCatalogLoad>>
 }
+
+// A node sits two levels below its parent (node, children array); props and action args hold JSON
+// the engine reads to 32 levels. Watching deeper would only walk a hostile tree the engine rejects.
+const WATCH_DEPTH = GENERATIVE_LIMITS.depth * 2 + 36
 
 export function useGenerativeViewPlan(
   tree: MaybeRefOrGetter<unknown>,
@@ -74,7 +82,7 @@ export function useGenerativeViewPlan(
       if (catalogLoad.value === 'error') catalogLoad.value = 'ready'
       refresh()
     },
-    { deep: true }
+    { deep: WATCH_DEPTH }
   )
   watch(() => [toValue(catalog), toValue(streaming)], refresh)
 
