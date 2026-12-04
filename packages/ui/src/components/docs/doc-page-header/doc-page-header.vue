@@ -7,7 +7,7 @@
   import Separator from '../../layout/separator/separator.vue'
   import type { BreadcrumbItemData } from '../../navigation/breadcrumb/breadcrumb.vue'
   import Breadcrumb from '../../navigation/breadcrumb/breadcrumb.vue'
-  import Tooltip from '../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../overlay/tooltip/lib/lazy-tooltip'
 
   defineOptions({ name: 'DocPageHeader', inheritAttrs: false })
 
@@ -169,7 +169,7 @@
           >
             <Separator orientation="vertical" />
           </span>
-          <Tooltip :content="action.tip ?? ''">
+          <LazyTooltip :content="action.tip ?? ''">
             <Button
               variant="ghost"
               size="small"
@@ -189,7 +189,7 @@
                 aria-hidden="true"
               />
             </Button>
-          </Tooltip>
+          </LazyTooltip>
         </template>
       </div>
     </div>

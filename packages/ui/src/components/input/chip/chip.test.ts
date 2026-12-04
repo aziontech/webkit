@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Clickable from '../../../../examples/chip/clickable.vue'
@@ -114,6 +114,10 @@ describe('Chip', () => {
       const { getByTestId } = render(Chip, { props: { label: 'Env', removable: true } })
 
       const removeBtn = getByTestId('chip__remove')
+      // The tooltip loads its panel after mount; hover once it listens.
+      await nextTick()
+      await vi.dynamicImportSettled()
+      await nextTick()
       // The tooltip wrapper is the button's parent; hovering it reveals the text.
       await fireEvent.mouseEnter(removeBtn.parentElement as HTMLElement)
       await new Promise((resolve) => setTimeout(resolve, 350))

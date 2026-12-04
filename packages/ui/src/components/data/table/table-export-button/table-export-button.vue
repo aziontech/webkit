@@ -4,7 +4,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import Tooltip from '../../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
   import { type TableExportButtonScope, TableInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -70,7 +70,7 @@
     name="trigger"
     :export="onExport"
   >
-    <Tooltip :content="t('tableExportButton.label')">
+    <LazyTooltip :content="t('tableExportButton.label')">
       <IconButton
         data-slot="table-export-button"
         v-bind="$attrs"
@@ -83,6 +83,6 @@
         :disabled-reason="(disabled && disabledReason) || undefined"
         @click="onExport"
       />
-    </Tooltip>
+    </LazyTooltip>
   </slot>
 </template>

@@ -6,7 +6,7 @@
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import IconButton from '../../action/icon-button/icon-button.vue'
-  import Tooltip from '../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../overlay/tooltip/lib/lazy-tooltip'
   import AttributeEditor, {
     type AttributeEditorRowErrors
   } from '../attribute-editor/attribute-editor.vue'
@@ -256,7 +256,7 @@
           :data-testid="`${testId}__undo`"
           @click="setRemoval(index, false)"
         />
-        <Tooltip
+        <LazyTooltip
           v-else-if="removable"
           :content="removeLabel"
         >
@@ -268,7 +268,7 @@
             :data-testid="`${testId}__remove`"
             @click="(event) => (item.existing ? setRemoval(index, true) : remove(event))"
           />
-        </Tooltip>
+        </LazyTooltip>
       </template>
       <template #limit>
         {{

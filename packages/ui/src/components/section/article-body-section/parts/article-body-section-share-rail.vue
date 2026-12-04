@@ -8,7 +8,7 @@
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import SplitButton, { type SplitButtonItem } from '../../../action/split-button/split-button.vue'
   import { toast } from '../../../feedback/toast/composables/use-toast-store'
-  import Tooltip from '../../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
   import type {
     ArticleBodySectionArticle,
     ArticleBodySectionCommunity,
@@ -116,7 +116,7 @@
       >
         <p class="m-0 text-heading-xs text-(--text-default)">{{ share.title }}</p>
         <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-          <Tooltip :content="share.copyLink">
+          <LazyTooltip :content="share.copyLink">
             <IconButton
               variant="outline"
               size="medium"
@@ -124,8 +124,8 @@
               :ariaLabel="share.copyLink"
               @click="copyLink"
             />
-          </Tooltip>
-          <Tooltip
+          </LazyTooltip>
+          <LazyTooltip
             v-if="hasFeed"
             :content="share.copyFeed ?? ''"
           >
@@ -136,8 +136,8 @@
               :ariaLabel="share.copyFeed ?? ''"
               @click="copyFeed"
             />
-          </Tooltip>
-          <Tooltip :content="share.shareX">
+          </LazyTooltip>
+          <LazyTooltip :content="share.shareX">
             <IconButton
               variant="outline"
               size="medium"
@@ -146,8 +146,8 @@
               :href="shareX"
               target="_blank"
             />
-          </Tooltip>
-          <Tooltip :content="share.shareLinkedIn">
+          </LazyTooltip>
+          <LazyTooltip :content="share.shareLinkedIn">
             <IconButton
               variant="outline"
               size="medium"
@@ -156,7 +156,7 @@
               :href="shareLinkedIn"
               target="_blank"
             />
-          </Tooltip>
+          </LazyTooltip>
         </div>
       </section>
 

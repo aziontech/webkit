@@ -10,7 +10,7 @@
   import BreadcrumbItem from '../../../navigation/breadcrumb/breadcrumb-item/breadcrumb-item.vue'
   import BreadcrumbList from '../../../navigation/breadcrumb/breadcrumb-list.vue'
   import BreadcrumbSeparator from '../../../navigation/breadcrumb/breadcrumb-separator.vue'
-  import Tooltip from '../../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
   import AppHeaderBrand from '../../app-header/app-header-brand.vue'
   import type { ConsoleLayoutTrail } from '../injection-key'
 
@@ -86,7 +86,7 @@
 <template>
   <div class="flex min-w-0 flex-1 items-center justify-start gap-(--spacing-xs)">
     <template v-if="compact">
-      <Tooltip
+      <LazyTooltip
         :content="openNavigationLabel"
         side="bottom"
       >
@@ -97,7 +97,7 @@
           size="medium"
           @click="emit('open-navigation', $event)"
         />
-      </Tooltip>
+      </LazyTooltip>
       <AppHeaderBrand
         v-if="!pageControl"
         :href="home"

@@ -31,6 +31,7 @@ export const LazyTooltip = defineComponent(
       h(
         'span',
         {
+          'data-slot': 'tooltip',
           ...attrs,
           ref: triggerEl,
           class: [TOOLTIP_TRIGGER_CLASS, attrs['class']],

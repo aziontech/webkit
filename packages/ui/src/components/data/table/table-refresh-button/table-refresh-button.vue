@@ -4,7 +4,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import Tooltip from '../../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
   import { TableInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -40,7 +40,7 @@
 </script>
 
 <template>
-  <Tooltip :content="t('tableRefreshButton.label')">
+  <LazyTooltip :content="t('tableRefreshButton.label')">
     <IconButton
       data-slot="table-refresh-button"
       v-bind="$attrs"
@@ -54,5 +54,5 @@
       :loading="isLoading"
       @click="onClick"
     />
-  </Tooltip>
+  </LazyTooltip>
 </template>

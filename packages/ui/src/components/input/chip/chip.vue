@@ -4,7 +4,7 @@
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import Tooltip from '../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../overlay/tooltip/lib/lazy-tooltip'
 
   export type ChipVariant = 'filled' | 'outline' | 'dashed'
   export type ChipSize = 'small' | 'medium'
@@ -171,7 +171,7 @@
           {{ label }}
         </span>
       </template>
-      <Tooltip
+      <LazyTooltip
         v-if="removable"
         :content="removeLabel"
         side="top"
@@ -197,7 +197,7 @@
             :data-testid="`${testId}__remove-icon`"
           />
         </button>
-      </Tooltip>
+      </LazyTooltip>
     </span>
   </component>
 </template>
