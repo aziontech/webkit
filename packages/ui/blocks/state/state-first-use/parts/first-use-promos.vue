@@ -138,7 +138,7 @@
             </span>
 
             <i
-              class="az az-arrow-right"
+              class="az az-arrow-right rtl:-scale-x-100"
               :class="CORNER_ICON_CLASS"
               aria-hidden="true"
             />
