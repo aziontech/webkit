@@ -101,6 +101,8 @@
   const showDial = computed(() => !props.loading && !hasError.value && !isEmpty.value)
   const span = computed(() => (props.max > props.min ? props.max - props.min : 1))
   const reading = computed(() => (isFiniteNumber(props.value) ? props.value : props.min))
+  // ARIA range roles keep aria-valuenow inside min..max; aria-valuetext carries the real reading.
+  const meterNow = computed(() => Math.min(props.max, Math.max(props.min, reading.value)))
   const share = (value: number) =>
     Math.min(100, Math.max(0, ((value - props.min) / span.value) * 100))
 
@@ -268,7 +270,7 @@
       role="meter"
       :aria-valuemin="min"
       :aria-valuemax="max"
-      :aria-valuenow="reading"
+      :aria-valuenow="meterNow"
       :aria-valuetext="valueLabel"
       :aria-label="accessibleName"
       :aria-labelledby="labelledBy"

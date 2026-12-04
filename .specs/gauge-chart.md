@@ -3,9 +3,9 @@ name: gauge-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 9d920e333b3ade6c0f9a550c5e4318bbc833adef194d255ae0de00b4d96bc67c
+checksum: c19f279594d81b7ec6170266a1f59fae9344d8b584c1fb926560201d9dd92d36
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -169,7 +169,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Accessibility (WCAG 2.1 AA)
 
-- The dial is `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value, then the band name: `93%, Critical`).
+- The dial is `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value, then the band name: `93%, Critical`). `aria-valuenow` is clamped to `min`…`max`, as ARIA range roles require, while `aria-valuetext` and the visible figure carry the real reading (an over-quota `130%`).
 - Named by `ariaLabel`, else by `label`, else by the enclosing ChartCard title (`aria-labelledby`); described by the range (`Range 0 to 100`).
 - The SVG is `aria-hidden`; the meaning never rests on color alone — the band name is read and shown with the value.
 - The meter is not focusable: it has no interaction (the value is reachable as text).

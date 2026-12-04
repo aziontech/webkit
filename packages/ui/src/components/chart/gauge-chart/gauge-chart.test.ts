@@ -41,6 +41,12 @@ describe('GaugeChart', () => {
     expect(meter.getAttribute('aria-valuetext')).toBe('62%')
   })
 
+  it('keeps aria-valuenow inside the range and the real reading in aria-valuetext', () => {
+    const over = mount({ value: 130 }).getByRole('meter', { name: 'CPU usage' })
+    expect(over.getAttribute('aria-valuenow')).toBe('100')
+    expect(over.getAttribute('aria-valuetext')).toMatch(/^130%/)
+  })
+
   it('reads the shared ChartThreshold severity map: findings levels and neutral', () => {
     const view = mount({
       value: 50,
