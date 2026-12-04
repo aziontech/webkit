@@ -2,7 +2,6 @@
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'
   import FieldDescription from '@aziontech/ui/field-description'
-  import Hint from '@aziontech/ui/hint'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Select from '@aziontech/ui/select'
 
@@ -18,15 +17,16 @@
     <Card title="Environment and certificate">
       <template #default>
         <div class="flex flex-col gap-(--spacing-lg)">
-          <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
+          <fieldset
+            class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0"
+            aria-labelledby="environment-label"
+          >
             <Field.Legend
               id="environment-label"
               type="label"
+              hint="Which environment this binding lands on."
             >
-              <span class="inline-flex items-center gap-(--spacing-2xs)">
-                Environment
-                <Hint content="Which environment this binding lands on." />
-              </span>
+              Environment
             </Field.Legend>
             <RadioGroup
               v-model="form.environment"

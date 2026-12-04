@@ -3,8 +3,8 @@ name: field
 category: input
 structure: composition
 status: implemented
-spec_version: 12
-checksum: 7ef5fce858a3202de6b231f15fc8a6230f688d6ed655b6eb342125cfbb02d2b9
+spec_version: 13
+checksum: 229a52829d8a6a40dfb4e4ec28bc49f9264f2f18e079a3bd90273e9f4a6fbbef
 created: 2026-11-10
 last_updated: 2026-12-04
 ---
@@ -119,10 +119,10 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
   - Props: _none_. Events: _none_. Slots: `default`.
 - `field-group/field-group.vue` — vertical stack of fields; it is a `@container/field-group`, one of the containers `orientation="responsive"` can follow.
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-set/field-set.vue` — native `<fieldset>` without browser chrome, for a group of related fields or choices. It provides a light context: its `Field.Legend` registers its id, and a `Field.Description` or `Field.Error` placed in the set outside any `Field` registers there too, so a `RadioGroup` in the set with no other name is labelled by the legend and described by them (the `radiogroup` role needs its own name; the `<fieldset>` naming itself is not enough).
+- `field-set/field-set.vue` — native `<fieldset>` without browser chrome, for a group of related fields or choices. It provides a light context: its `Field.Legend` registers its id, and a `Field.Description` or `Field.Error` placed in the set outside any `Field` registers there too, so a `RadioGroup` in the set with no other name is labelled by the legend and described by them (the `radiogroup` role needs its own name; the `<fieldset>` naming itself is not enough). The `<fieldset>` itself takes `aria-labelledby` pointing at the registered legend id (unless the consumer passes its own), so a legend `hint` glyph never joins the group's name.
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-legend/field-legend.vue` — native `<legend>` captioning a `Field.Set`; it carries an `id` (its own, else a generated one) and registers it with the set.
-  - Props: `type` (`'legend' \| 'label'`, default `'legend'`) — `legend` titles a section, `label` matches a `Field.Label` for a group of choices.
+- `field-legend/field-legend.vue` — native `<legend>` captioning a `Field.Set`; it carries an `id` (its own, else a generated one) and registers it with the set. When `hint` is set, the legend holds an inline row of the caption text, a `<span data-slot="field-legend-text">` (test id `${testId}__text`) that takes the `id` instead of the `<legend>`, and a `Hint` glyph (test id `${testId}__hint`) after it, so whatever is labelled by that id (the `Field.Set`, a `RadioGroup` in it, or a raw `<fieldset aria-labelledby>` in a block) is named by the caption alone, never with `More information`.
+  - Props: `type` (`'legend' \| 'label'`, default `'legend'`) — `legend` titles a section, `label` matches a `Field.Label` for a group of choices; `hint` (`string`, default `''`) — short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Empty renders no glyph and no row.
   - Events: _none_. Slots: `default`.
 - `field-content/field-content.vue` — column that holds the label/title and descriptions beside a control in a horizontal Field.
   - Props: _none_. Events: _none_. Slots: `default`.

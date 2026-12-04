@@ -348,6 +348,19 @@ describe('Field', () => {
     expect(getByRole('separator')).toBeTruthy()
   })
 
+  it("keeps a legend hint glyph out of the group's name", async () => {
+    const view = mount(
+      '<FieldSet><FieldLegend type="label" hint="Which plan bills the account.">Plan</FieldLegend></FieldSet>'
+    )
+    const glyph = await view.findByRole('button', { name: 'More information' })
+    const group = view.getByRole('group', { name: 'Plan' })
+    expect(group.contains(glyph)).toBe(true)
+    const text = view.getByTestId('field-legend__text')
+    expect(group.getAttribute('aria-labelledby')).toBe(text.id)
+    expect(text.contains(glyph)).toBe(false)
+    expect(view.getByTestId('field-legend').hasAttribute('id')).toBe(false)
+  })
+
   describe('a11y', () => {
     it.each([
       ['Default', Default],

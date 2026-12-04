@@ -23,8 +23,14 @@
       .map((part) => part.id)
       .join(' ') || undefined
 
+  const labelledBy = computed(() => idsOf('legend'))
+  /** Names the fieldset by the legend text only, so a legend Hint glyph never joins the group's name. */
+  const ariaLabelledBy = computed(
+    () => (attrs['aria-labelledby'] as string | undefined) ?? labelledBy.value
+  )
+
   provide(FieldSetInjectionKey, {
-    labelledBy: computed(() => idsOf('legend')),
+    labelledBy,
     describedBy: computed(() => idsOf('description', 'error')),
     register: (kind, id) => {
       parts.value = [...parts.value, { kind, id }]
@@ -38,6 +44,7 @@
 <template>
   <fieldset
     v-bind="$attrs"
+    :aria-labelledby="ariaLabelledBy"
     data-slot="field-set"
     :data-testid="testId"
     class="m-0 flex min-w-0 flex-col gap-(--spacing-md) border-0 p-0 has-[>[data-slot=field-legend]+[data-slot=field-description]]:gap-(--spacing-sm)"

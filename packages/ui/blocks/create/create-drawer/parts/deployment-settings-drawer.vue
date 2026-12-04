@@ -3,7 +3,6 @@
   import DrawerTrigger from '@aziontech/ui/drawer-trigger'
   import Field from '@aziontech/ui/field'
   import FieldDescription from '@aziontech/ui/field-description'
-  import Hint from '@aziontech/ui/hint'
   import Input from '@aziontech/ui/input'
   import RadioGroup from '@aziontech/ui/radio-group'
   import SettingsGroup from '@aziontech/ui/settings-group'
@@ -180,14 +179,16 @@
       hint="How versions bind to the resources they ship with, and how traffic reaches them."
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-          <Field.Legend type="label">
-            <span class="inline-flex items-center gap-(--spacing-2xs)">
-              Binding policy
-              <Hint
-                content="Defines whether each version locks its resource IDs or allows them to change."
-              />
-            </span>
+        <fieldset
+          class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0"
+          aria-labelledby="binding-policy-label"
+        >
+          <Field.Legend
+            id="binding-policy-label"
+            type="label"
+            hint="Defines whether each version locks its resource IDs or allows them to change."
+          >
+            Binding policy
           </Field.Legend>
           <RadioGroup
             v-model="form.bindingPolicy"
@@ -205,12 +206,16 @@
           </RadioGroup>
         </fieldset>
 
-        <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-          <Field.Legend type="label">
-            <span class="inline-flex items-center gap-(--spacing-2xs)">
-              Deployment version policy
-              <Hint content="Defines how many versions can receive traffic." />
-            </span>
+        <fieldset
+          class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0"
+          aria-labelledby="version-policy-label"
+        >
+          <Field.Legend
+            id="version-policy-label"
+            type="label"
+            hint="Defines how many versions can receive traffic."
+          >
+            Deployment version policy
           </Field.Legend>
           <RadioGroup
             v-model="form.deploymentPolicy"
