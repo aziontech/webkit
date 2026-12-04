@@ -5,6 +5,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { PASSWORD_MANAGER_IGNORE } from '../../../utils/autofill'
+  import { roundToDecimals } from '../../../utils/step-math'
   import InputFrame from '../input/parts/input-frame'
 
   export type NumberInputSize = 'small' | 'medium' | 'large'
@@ -151,16 +152,10 @@
 
   const canInteract = computed(() => !isDisabled.value && !props.readonly)
 
-  const decimals = (value: number): number => {
-    const [mantissa = '', exponent = '0'] = String(value).split('e')
-    return Math.max(0, (mantissa.split('.')[1] ?? '').length - Number(exponent))
-  }
-
   const stepBy = (delta: number): NumberInputValue<TNullable> => {
     const current: number | null = model.value
     if (current === null) return toModel(clamp(fallback()))
-    const places = Math.min(20, Math.max(decimals(current), decimals(delta)))
-    return toModel(clamp(Number((current + delta).toFixed(places))))
+    return toModel(clamp(roundToDecimals(current + delta, current, delta)))
   }
 
   const onIncrement = () => {

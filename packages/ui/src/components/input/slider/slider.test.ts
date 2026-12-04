@@ -136,6 +136,33 @@ describe('Slider', () => {
       expect(value.value).toBe(31)
     })
 
+    it('snaps its own steps to the grid and rounds decimal steps (A7-R1-28)', async () => {
+      const value = ref(0.2)
+      const { getByTestId } = render({
+        setup: () => () =>
+          h('div', { dir: 'rtl' }, [
+            h(Slider, {
+              ...LABEL,
+              min: 0,
+              max: 1,
+              step: 0.1,
+              modelValue: value.value,
+              'onUpdate:modelValue': (next: number) => (value.value = next)
+            })
+          ])
+      })
+      await press(inputOf(getByTestId), 'ArrowLeft')
+      expect(value.value).toBe(0.3)
+    })
+
+    it('puts an off-grid value back on the grid on PageUp (A7-R1-28)', async () => {
+      const { getByTestId, emitted } = render(Slider, {
+        props: { ...LABEL, modelValue: 37, step: 5 }
+      })
+      await press(inputOf(getByTestId), 'PageUp')
+      expect((emitted()['update:modelValue'] as number[][]).at(-1)).toEqual([85])
+    })
+
     it('round-trips the value through a parent v-model binding', async () => {
       const Host = defineComponent({
         setup() {

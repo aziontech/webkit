@@ -3,6 +3,7 @@
 
   import { eventDirection } from '../../../composables/use-direction'
   import { useFieldControl } from '../../../composables/use-field-control'
+  import { roundToDecimals } from '../../../utils/step-math'
 
   defineOptions({ name: 'Slider', inheritAttrs: false })
 
@@ -154,6 +155,13 @@
 
   const LARGE_STEP = 10
 
+  /** Puts a value on the step grid from min, rounded to the step's decimals, inside [min, max], as the native arrows do. */
+  function snap(value: number): number {
+    const steps = Math.round((value - props.min) / props.step)
+    const onGrid = roundToDecimals(props.min + steps * props.step, props.min, props.step)
+    return Math.min(props.max, Math.max(props.min, onGrid))
+  }
+
   function keyDelta(event: globalThis.KeyboardEvent): number | undefined {
     const large = props.step * LARGE_STEP
     if (event.key === 'PageUp') return large
@@ -181,7 +189,7 @@
     const delta = keyDelta(event)
     if (delta === undefined) return
     event.preventDefault()
-    const next = Math.min(props.max, Math.max(props.min, model.value + delta))
+    const next = snap(model.value + delta)
     if (next === model.value) return
     model.value = next
     emit('change', next)
