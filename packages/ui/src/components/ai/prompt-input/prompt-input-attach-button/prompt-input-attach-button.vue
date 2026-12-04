@@ -166,6 +166,7 @@
   />
   <IconButton
     v-else
+    data-slot="prompt-input-attach-button"
     v-bind="$attrs"
     :icon="icon || 'az az-plus'"
     variant="ghost"
@@ -173,7 +174,6 @@
     :ariaLabel="ariaLabel || t('promptInput.attach')"
     :disabled="disabled"
     :data-testid="testId"
-    data-slot="prompt-input-attach-button"
     @click="pick"
   />
   <input
