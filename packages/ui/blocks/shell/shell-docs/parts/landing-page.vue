@@ -50,7 +50,9 @@
           aria-labelledby="start-by-interface"
           class="flex flex-col"
         >
-          <DocHeading :level="2">Start by interface</DocHeading>
+          <DocHeading :level="2"
+            ><span id="start-by-interface">Start by interface</span></DocHeading
+          >
           <p>
             Hand the Console to a coding agent, or drive it yourself: visually, from the terminal,
             or over the API.
@@ -76,7 +78,9 @@
           aria-labelledby="start-by-objective"
           class="flex flex-col"
         >
-          <DocHeading :level="2">Start by objective</DocHeading>
+          <DocHeading :level="2"
+            ><span id="start-by-objective">Start by objective</span></DocHeading
+          >
           <p>Build something, make it faster, lock it down, or run AI on it.</p>
           <DocCardGroup :columns="2">
             <DocCard
@@ -111,7 +115,7 @@
           aria-labelledby="templates"
           class="flex flex-col"
         >
-          <DocHeading :level="2">Ready-made templates</DocHeading>
+          <DocHeading :level="2"><span id="templates">Ready-made templates</span></DocHeading>
           <p>Deploy in one step, with CI/CD already wired up.</p>
           <DocCardGroup
             :columns="4"
@@ -144,7 +148,7 @@
           aria-labelledby="stop-attacks"
           class="flex flex-col"
         >
-          <DocHeading :level="2">Stop attacks</DocHeading>
+          <DocHeading :level="2"><span id="stop-attacks">Stop attacks</span></DocHeading>
           <p>
             Everything you need to protect applications, APIs, and the traffic that reaches them.
           </p>
@@ -182,7 +186,9 @@
           aria-labelledby="compliance"
           class="flex flex-col"
         >
-          <DocHeading :level="2">Assess risk and prove compliance</DocHeading>
+          <DocHeading :level="2"
+            ><span id="compliance">Assess risk and prove compliance</span></DocHeading
+          >
           <p>
             What the platform covers, what stays with you, and where the evidence lives when an
             auditor asks for it.
@@ -203,7 +209,7 @@
           aria-labelledby="follow-along"
           class="flex flex-col"
         >
-          <DocHeading :level="2">Follow along</DocHeading>
+          <DocHeading :level="2"><span id="follow-along">Follow along</span></DocHeading>
           <p>
             Release notes as things ship, plus the blog, the YouTube channel, and the Discord where
             questions get answered.
