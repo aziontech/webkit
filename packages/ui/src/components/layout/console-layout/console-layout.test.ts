@@ -375,6 +375,16 @@ describe('ConsoleLayout', () => {
       expect(value).toBe('logout')
     })
 
+    it('names the rail account once: the avatar beside the name is decorative (A7-R3-14)', () => {
+      const { getByTestId } = mount({ account: { name: 'Jane Doe' } })
+      const footer = getByTestId('console-layout__account')
+      expect(within(footer).queryByRole('img')).toBeNull()
+      expect(footer.querySelector('[data-testid="avatar"]')?.getAttribute('aria-hidden')).toBe(
+        'true'
+      )
+      expect(within(footer).getByText('Jane Doe')).toBeTruthy()
+    })
+
     it('emits account-select when an option of the rail account menu is clicked', async () => {
       const onAccountSelect = vi.fn()
       const { getByTestId } = mount(
@@ -923,6 +933,32 @@ describe('ConsoleLayout', () => {
       expect(within(crumbs[2]!).getByRole('button', { name: 'Switch environment' })).toBeTruthy()
       expect(within(getByTestId('console-layout__main')).queryByText('Production')).toBeNull()
       expect(trail.classList.contains('ms-0')).toBe(true)
+    })
+
+    it('renders a page crumb without a usable href as text, not a dead link (A7-R3-13)', async () => {
+      const { getByRole } = mount(
+        {},
+        {},
+        {
+          default: () =>
+            h(
+              ConsoleLayoutBreadcrumb,
+              {
+                items: [
+                  { label: 'Applications', href: '/applications' },
+                  { label: 'Settings' },
+                  { label: 'Unsafe', href: 'javascript:alert(1)' }
+                ]
+              },
+              { default: () => h('button', { type: 'button' }, 'Production') }
+            )
+        }
+      )
+      const header = within(getByRole('banner'))
+      await waitFor(() => expect(header.getByRole('link', { name: 'Applications' })).toBeTruthy())
+      expect(header.queryByRole('link', { name: 'Settings' })).toBeNull()
+      expect(header.queryByRole('link', { name: 'Unsafe' })).toBeNull()
+      expect(header.getByText('Settings')).toBeTruthy()
     })
 
     it('lets only the wrapper pull a wide trail to the start, so no crumb is cut short', () => {
