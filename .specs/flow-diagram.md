@@ -3,9 +3,9 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: 76331f316934b6c64f43d41f7cfffe121df0b726219d08544f70af2964cc263b
+checksum: 19b16003d0cb0feea87504241398c2f34351315723e5156663453dc1d11c1940
 created: 2026-06-25
 last_updated: 2026-12-04
 ---
@@ -190,7 +190,7 @@ The bind events live on the `flow-diagram-bind` companion.
 | card node       | `var(--bg-surface)`, `var(--shape-card)`, `var(--border-default)`                   |
 | dividers        | `var(--border-muted)`                                                               |
 | connector, port | `var(--accent)`; severity `var(--<severity>-mark)`                                  |
-| edge label      | `var(--bg-canvas)`, `var(--border-default)`, `.text-body-xs`                        |
+| edge label      | `var(--bg-canvas)`, `var(--border-default)`, `.text-body-xs`; danger: `var(--danger-border)` + `var(--text-danger)`, warning: `var(--warning-border)` + `var(--text-default)`; faded: `var(--border-muted)` + `var(--text-muted)`, its step badge `var(--bg-surface-raised)` |
 | text            | `.text-label-md` title, `.text-label-sm` eyebrow, `.text-body-xs` muted             |
 | gaps            | `var(--spacing-xl)` steps, `var(--spacing-2xl)` labelled, `var(--spacing-md)` group |
 
@@ -207,7 +207,7 @@ The bind events live on the `flow-diagram-bind` companion.
 - A node title is a toggle button (`aria-pressed`) that selects it and lights its path, or a link when the node has `href`. A group toggle is an `IconButton` with `aria-expanded` and the name Show or Hide plus the group title.
 - `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows, and in the server markup until it is measured.
 - Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still scrolls. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 8 px, Shift + arrow 40 px, Escape cancels a drag (WCAG 2.5.7, a pointer drag has a keyboard and single-pointer alternative). Its touch target is 44 px on a coarse pointer.
-- A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors are `aria-hidden` and drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
+- A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors and ports are `aria-hidden` and drop to 25%; a faded edge label (text, figures, the step badge) changes colour, not opacity: its border goes to `--border-muted`, its text to `--text-muted` with no severity colour, and the step badge to `--bg-surface-raised` behind `--text-muted`. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Internationalization
 
