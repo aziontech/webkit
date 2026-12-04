@@ -240,6 +240,19 @@ describe('AttributeEditor', () => {
       )
     })
 
+    it('announces the limit with the add and ties it to Add (A7-R1-14)', async () => {
+      const view = render(Harness([{ key: 'A', value: '1' }], { limit: 2 }))
+      const add = view.getByTestId('attribute-editor__add')
+      expect(add).toHaveAccessibleDescription('You can add 1 more.')
+      await fireEvent.click(add)
+      await waitFor(() =>
+        expect(document.querySelector('[data-azion-announcer]')?.textContent).toContain(
+          'Item 2 added. You have reached the limit of 2.'
+        )
+      )
+      expect(add).toHaveAccessibleDescription('You have reached the limit of 2.')
+    })
+
     it('shows a cell error tied to its control', async () => {
       const view = render(
         Harness([{ key: '', value: '1' }], { errors: [{ key: 'Key is required.' }] })

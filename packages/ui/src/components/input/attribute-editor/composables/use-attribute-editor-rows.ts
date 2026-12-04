@@ -27,6 +27,8 @@ export interface AttributeEditorRowsWiring<TItem> {
   position: (index: number, groupIndex: number | undefined) => number
   removable: (item: TItem) => boolean
   say: (key: 'added' | 'removed' | 'moved' | 'groupMoved', params: Record<string, number>) => string
+  /** The rows-left line for a group (empty without a limit), appended to the add and remove announcements. */
+  limitNote: (count: number) => string
   onAdd: (event: MouseEvent, detail: { index: number; groupIndex?: number }) => void
   onRemove: (event: RowEvent, detail: { index: number; item: TItem; groupIndex?: number }) => void
   rootEl: Ref<HTMLElement | null>
@@ -130,7 +132,14 @@ export function useAttributeEditorRows<TItem extends object>(
     if (!next[target]) next[target] = []
     next[target].push(createItem())
     const index = next[target].length - 1
-    w.commit(next, () => w.say('added', { index: w.position(index, groupIndex) }))
+    w.commit(next, () =>
+      [
+        w.say('added', { index: w.position(index, groupIndex) }),
+        w.limitNote(next[target]?.length ?? 0)
+      ]
+        .filter(Boolean)
+        .join(' ')
+    )
     w.onAdd(event, groupIndex === undefined ? { index } : { index, groupIndex })
     focusRow(w.rootEl, w.addEl, rowSelector(index, groupIndex))
   }
@@ -148,8 +157,11 @@ export function useAttributeEditorRows<TItem extends object>(
     const item = w.groupList.value[target]?.[index]
     if (!item || !w.removable(item)) return
     const spoken = w.position(index, groupIndex)
+    const left = (w.groupList.value[target]?.length ?? 1) - 1
     const { next, focus } = removeFrom(w.cloneGroups(), target, index, w.grouped.value)
-    w.commit(next, () => w.say('removed', { index: spoken }))
+    w.commit(next, () =>
+      [w.say('removed', { index: spoken }), w.limitNote(left)].filter(Boolean).join(' ')
+    )
     w.onRemove(event, groupIndex === undefined ? { index, item } : { index, item, groupIndex })
     focusRow(w.rootEl, w.addEl, focus)
   }
