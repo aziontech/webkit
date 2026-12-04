@@ -14,6 +14,7 @@
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../composables/use-translate'
   import Progress from '../progress/progress.vue'
+  import { useToastHolds } from './composables/use-toast-holds'
   import { useToastRegions } from './composables/use-toast-regions'
   import type { ToastEntry, ToastPosition } from './composables/use-toast-store'
   import { registerToaster, useToastStore } from './composables/use-toast-store'
@@ -157,7 +158,10 @@
             setTimeout(() => {
               items.value = items.value.filter((i) => i.entry.id !== id)
               removalTimers.delete(id)
-              nextTick(measure)
+              nextTick(() => {
+                measure()
+                holds.releaseStale(regions.value)
+              })
             }, TOAST_UNMOUNT_MS)
           )
         }
@@ -178,44 +182,27 @@
 
   const regions = computed(() => toastRegions(items.value, props.position))
 
-  const hoveredPosition = ref<ToastPosition | null>(null)
-  const onEnter = (position: ToastPosition) => {
-    hoveredPosition.value = position
-    store.pause()
-  }
-  const focusedPosition = ref<ToastPosition | null>(null)
+  const holds = useToastHolds(store)
+  const hoveredPosition = holds.hoveredPosition
 
-  const onLeave = () => {
-    hoveredPosition.value = null
-    if (focusedPosition.value === null) store.resume()
-  }
-
-  const onFocusin = (position: ToastPosition) => {
-    focusedPosition.value = position
-    store.pause()
-  }
-
-  const onFocusout = (event: FocusEvent) => {
-    const region = event.currentTarget as HTMLElement
-    if (event.relatedTarget instanceof Node && region.contains(event.relatedTarget)) return
-    focusedPosition.value = null
-    if (hoveredPosition.value === null) store.resume()
-  }
-
-  const { setRegionEl, regionLabel } = useToastRegions(
+  const {
+    setRegionEl,
+    regionLabel,
+    dismiss: dismissFromRegion
+  } = useToastRegions(
     store,
     regions,
     isActive,
-    onEnter,
-    onLeave,
-    onFocusin,
-    onFocusout
+    holds.onEnter,
+    holds.onLeave,
+    holds.onFocusin,
+    holds.onFocusout
   )
 
   const isExpanded = (region: ToastRegion) =>
     props.expand || (hoveredPosition.value === region.position && region.live.length > 1)
 
-  const dismiss = (id: string) => store.dismiss(id)
+  const dismiss = (id: string) => dismissFromRegion(id)
 
   const regionStyle = (region: ToastRegion) =>
     toastRegionStyle(

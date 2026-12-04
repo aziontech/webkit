@@ -9,6 +9,8 @@ import Severities from '../../../../examples/toast/severities.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { tabbableIn } from '../../../utils/tabbable'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
+import { useToastHolds } from './composables/use-toast-holds'
+import type { ToastStore } from './composables/use-toast-store'
 import Toast, { toast, Toaster, ToastPlugin, useToast, useToastStore } from './index'
 import { edgeInset } from './lib/toast-layout'
 import ToastAction from './toast-action/toast-action.vue'
@@ -703,6 +705,89 @@ describe('Toast', () => {
         timeout: 3000,
         interval: 50
       })
+    })
+
+    it('a Toaster mounted in a hidden tab starts paused (A7-R3-2)', async () => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'hidden'
+      })
+      try {
+        await mountToaster({ position: 'bottom-end', duration: 300 })
+        toast('Signed in', { duration: 300 })
+        await regionFor('bottom-end')
+        await wait(600)
+        expect(useToastStore().toasts).toHaveLength(1)
+      } finally {
+        Reflect.deleteProperty(document, 'visibilityState')
+      }
+      window.dispatchEvent(new Event('focus'))
+      await vi.waitFor(() => expect(useToastStore().toasts).toHaveLength(0), {
+        timeout: 3000,
+        interval: 50
+      })
+    })
+
+    it('Tab on a toast without controls returns focus to where Alt+T came from (A7-R3-3)', async () => {
+      const view = render({
+        components: { Toaster },
+        template: `<div><button type="button" data-testid="work">Work</button><Toaster :duration="0" /></div>`
+      })
+      await nextTick()
+      await nextTick()
+      toast('Saved')
+      const region = await regionFor('bottom-end')
+      view.getByTestId('work').focus()
+      await keyboardUser.keyboard('{Alt>}t{/Alt}')
+      expect(document.activeElement).toBe(region!.querySelector('[data-front]'))
+      await keyboardUser.keyboard('{Tab}')
+      expect(document.activeElement).toBe(view.getByTestId('work'))
+    })
+
+    it('a toast closed from its focused close control does not hold later toasts (A7-R3-1)', async () => {
+      const view = render({
+        components: { Toaster },
+        template: `<div><button type="button" data-testid="work">Work</button><Toaster :duration="300" closable /></div>`
+      })
+      await nextTick()
+      await nextTick()
+      toast('Saved', { duration: 0 })
+      const region = await regionFor('bottom-end')
+      view.getByTestId('work').focus()
+      await keyboardUser.keyboard('{Alt>}t{/Alt}')
+      expect(document.activeElement).toBe(within(region!).getByRole('button'))
+      await keyboardUser.keyboard('{Enter}')
+      await vi.waitFor(() => expect(useToastStore().toasts).toHaveLength(0))
+      await vi.waitFor(() => expect(document.activeElement).toBe(view.getByTestId('work')))
+      toast('Deployed', { duration: 300 })
+      await vi.waitFor(() => expect(useToastStore().toasts).toHaveLength(0), {
+        timeout: 3000,
+        interval: 50
+      })
+    })
+
+    it('drops a focus hold whose control was removed without a focusout (A7-R3-1)', () => {
+      const store = { pause: vi.fn(), resume: vi.fn() } as unknown as ToastStore
+      const holds = useToastHolds(store)
+      holds.onFocusin('bottom-end')
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      holds.releaseStale([])
+      expect(store.resume).toHaveBeenCalledTimes(1)
+      holds.releaseStale([])
+      expect(store.resume).toHaveBeenCalledTimes(1)
+    })
+
+    it('releasing a hold nobody took leaves running timers alone (A7-R3-1)', async () => {
+      await mountToaster({ position: 'bottom-end', duration: 300 })
+      toast('Saved', { duration: 300 })
+      await regionFor('bottom-end')
+      const tick = setInterval(() => useToastStore().resume(), 50)
+      await vi
+        .waitFor(() => expect(useToastStore().toasts).toHaveLength(0), {
+          timeout: 3000,
+          interval: 50
+        })
+        .finally(() => clearInterval(tick))
     })
 
     it('Alt+T moves focus to the front toast action', async () => {
