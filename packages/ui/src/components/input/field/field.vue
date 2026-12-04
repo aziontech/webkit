@@ -70,6 +70,7 @@
     'group/field flex w-full gap-(--spacing-xs) ' +
     'data-[orientation=vertical]:flex-col data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center ' +
     'data-[orientation=horizontal]:has-[>[data-slot=field-content]]:items-start data-[orientation=horizontal]:[&>[data-slot=field-label]]:flex-auto ' +
+    'data-[orientation=horizontal]:[&>[data-slot=field-label-row]]:flex-auto ' +
     'data-[orientation=responsive]:flex-col ' +
     '@md:data-[orientation=responsive]:flex-row @md:data-[orientation=responsive]:items-center ' +
     'data-[disabled]:cursor-not-allowed'

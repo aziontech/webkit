@@ -1,5 +1,14 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, h, inject, onBeforeUnmount, useAttrs, useId } from 'vue'
+  import {
+    computed,
+    defineAsyncComponent,
+    type FunctionalComponent,
+    h,
+    inject,
+    onBeforeUnmount,
+    useAttrs,
+    useId
+  } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -32,6 +41,19 @@
     delay: 0
   })
 
+  /** Holds the label and its Hint side by side; the Hint stays outside the `<label>` so its name never joins the control's. */
+  const LabelRow: FunctionalComponent<{ wrap: boolean }> = (rowProps, { slots }) =>
+    rowProps.wrap
+      ? h(
+          'span',
+          {
+            'data-slot': 'field-label-row',
+            class: 'inline-flex w-fit items-center gap-(--spacing-2xs)'
+          },
+          slots['default']?.()
+        )
+      : slots['default']?.()
+
   const field = inject(FieldInjectionKey, null)
   const attrs = useAttrs()
   const { t } = useTranslate({ field: en.field })
@@ -57,35 +79,37 @@
 </script>
 
 <template>
-  <label
-    v-bind="$attrs"
-    data-slot="field-label"
-    :id="labelId"
-    :for="htmlFor"
-    :data-testid="testId"
-    :data-required="required || null"
-    :data-disabled="field?.disabled.value || null"
-    :class="ROOT_CLASS"
-  >
-    <slot />
-    <span
-      v-if="required"
-      :data-testid="`${testId}__required`"
-      aria-hidden="true"
-      class="text-label-sm text-(--text-default)"
-      >*</span
+  <LabelRow :wrap="Boolean(hint)">
+    <label
+      v-bind="$attrs"
+      data-slot="field-label"
+      :id="labelId"
+      :for="htmlFor"
+      :data-testid="testId"
+      :data-required="required || null"
+      :data-disabled="field?.disabled.value || null"
+      :class="ROOT_CLASS"
     >
-    <span
-      v-if="field?.required.value"
-      :id="field.requiredId"
-      :data-testid="`${testId}__required-text`"
-      hidden
-      >{{ t('field.required') }}</span
-    >
+      <slot />
+      <span
+        v-if="required"
+        :data-testid="`${testId}__required`"
+        aria-hidden="true"
+        class="text-label-sm text-(--text-default)"
+        >*</span
+      >
+      <span
+        v-if="field?.required.value"
+        :id="field.requiredId"
+        :data-testid="`${testId}__required-text`"
+        hidden
+        >{{ t('field.required') }}</span
+      >
+    </label>
     <Hint
       v-if="hint"
       :content="hint"
       :data-testid="`${testId}__hint`"
     />
-  </label>
+  </LabelRow>
 </template>

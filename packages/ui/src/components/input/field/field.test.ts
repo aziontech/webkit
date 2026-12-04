@@ -373,6 +373,14 @@ describe('Field', () => {
       )
     })
 
+    it("keeps the hint glyph out of the labelled control's name (A7-R1-7)", async () => {
+      const view = render(RequiredAndDisabled)
+      const glyph = await view.findByRole('button', { name: 'More information' })
+      expect(glyph.closest('label')).toBeNull()
+      expect(glyph.closest('[data-slot="field-label-row"]')).not.toBeNull()
+      expect(view.getByRole('textbox', { name: 'Application name' })).toBeTruthy()
+    })
+
     it('opens the hint on a click without focusing or toggling the labelled control', async () => {
       const checked = ref(false)
       const view = render(

@@ -3,10 +3,10 @@ name: field
 category: input
 structure: composition
 status: implemented
-spec_version: 11
-checksum: 84b64aa2e40c70e33897dbce06845648fb52c2cd1fc045defd637dcf51796556
+spec_version: 12
+checksum: ccf5723572be6f31d5ce34c2b759d8457140948c38bf530d4f724806d1af9221
 created: 2026-11-10
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # Field — Component Spec
@@ -109,7 +109,7 @@ Tree-shaking alternative — the standalone root + each part from its own entry 
 
 The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated `controlId`, the reactive `invalid` / `disabled` / `required` / `readonly` flags (`readonly` drives only the `Field.Description` lock and `data-readonly`; the control takes its own `readonly`), `describedBy` (the ids of the mounted `Field.Description` and `Field.Error` parts), `labelId` (the id of the mounted `Field.Label`, which a control's popup such as the `Select` list is named by), `labelledBy` (the ids of the mounted `Field.Title` parts), `requiredId` (id of the hidden "Required" text in `Field.Label`) and `register`. Controls read it through the shared `useFieldControl` composable (`src/composables/use-field-control`); an explicit prop or attribute on the control always wins over the Field, except `aria-describedby`: the control's own ids are joined with the Field's description and error ids (deduplicated), so a consumer description never hides the Field's error. Composite controls (`Select`, `MultiSelect`, `PhoneInput`) consume the context on their root and provide `null` below it, so their inner search inputs never take the field id. Every part works outside a `Field` too (it then reads no state). Member names mirror the anatomy; there is no `Trigger`/`Content` pair because the field has no open/closed state.
 
-- `field-label/field-label.vue` — `<label>` whose `for` defaults to the Field's `controlId`; it carries an `id` (its own, else a generated one) and, unless it targets another control with `for`, registers it with the Field as `labelId`; appends the Required marker (a lone `*`, hidden from assistive tech) and, in a required Field, a `hidden` "Required" text (`requiredId`) when the Field is `required` or its own `required` prop is set (for a label set apart from its control, outside any Field), and a `Hint` glyph when `hint` is set. When it wraps a `Field` it becomes a selectable card (border, padding, hover, focus ring, selected tokens when the control inside is `data-checked`).
+- `field-label/field-label.vue` — `<label>` whose `for` defaults to the Field's `controlId`; it carries an `id` (its own, else a generated one) and, unless it targets another control with `for`, registers it with the Field as `labelId`; appends the Required marker (a lone `*`, hidden from assistive tech) and, in a required Field, a `hidden` "Required" text (`requiredId`) when the Field is `required` or its own `required` prop is set (for a label set apart from its control, outside any Field), and, when `hint` is set, a `Hint` glyph placed beside the `<label>`, not inside it: the label and the glyph sit in an inline `<span data-slot="field-label-row">` (which takes the label's `flex-auto` in a horizontal Field), so the glyph's name (`More information`) never joins the labelled control's accessible name. With no `hint` the label renders alone, with no wrapper. When it wraps a `Field` it becomes a selectable card (border, padding, hover, focus ring, selected tokens when the control inside is `data-checked`).
   - Props: `hint` (`string`, default `''`) — short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Clicking the glyph never toggles or focuses the labelled control.
   - Events: _none_.
   - Slots: `default` — label text, or a horizontal `Field` for a choice card.

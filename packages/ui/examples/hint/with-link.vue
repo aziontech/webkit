@@ -9,13 +9,13 @@
 
 <template>
   <Field class="max-w-(--container-xs)">
-    <Field.Label>
-      Cache TTL
+    <span class="inline-flex w-fit items-center gap-(--spacing-2xs)">
+      <Field.Label>Cache TTL</Field.Label>
       <Hint
         content="How many seconds the edge serves the cached copy before it asks the origin again."
         href="https://example.com/docs/cache-settings"
       />
-    </Field.Label>
+    </span>
     <Input
       v-model="ttl"
       inputmode="numeric"
