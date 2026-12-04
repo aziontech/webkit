@@ -177,7 +177,8 @@ function moveBetweenTriggers(root: NavigationMenuKeyboardRoot, event: KeyboardEv
   if (!sequence.length) return
   const entry = barTarget(root, event.key, sequence)
   entry.el.focus()
-  if (entry.value != null || value.value != null)
+  // On a closed bar the arrows only move focus; an open panel follows to the trigger (A7-R3-5).
+  if (value.value != null)
     setValue(entry.value, createChangeEventDetails('list-navigation', event, entry.el))
 }
 

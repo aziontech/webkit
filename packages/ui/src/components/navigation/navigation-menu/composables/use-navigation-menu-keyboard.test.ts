@@ -59,6 +59,7 @@ describe('useNavigationMenuKeyboard', () => {
   it('moves to the next trigger with the arrow that follows the text direction', () => {
     const ltr = setup()
     ltr.buttons[0].el.focus()
+    ltr.keyboard.onTriggerKeydown(keydown('Enter', ltr.buttons[0].el))
     ltr.keyboard.onTriggerKeydown(keydown('ArrowRight', ltr.buttons[0].el))
     expect(ltr.calls.at(-1)?.[0]).toBe('b')
     expect(ltr.calls.at(-1)?.[1].reason).toBe('list-navigation')
@@ -67,8 +68,21 @@ describe('useNavigationMenuKeyboard', () => {
     document.body.innerHTML = ''
     const rtl = setup('rtl')
     rtl.buttons[0].el.focus()
+    rtl.keyboard.onTriggerKeydown(keydown('Enter', rtl.buttons[0].el))
     rtl.keyboard.onTriggerKeydown(keydown('ArrowLeft', rtl.buttons[0].el))
     expect(rtl.calls.at(-1)?.[0]).toBe('b')
+  })
+
+  it('on a closed bar the arrows and Home/End only move focus (A7-R3-5)', () => {
+    const { buttons, calls, keyboard } = setup()
+    buttons[0].el.focus()
+    keyboard.onTriggerKeydown(keydown('ArrowRight', buttons[0].el))
+    expect(document.activeElement).toBe(buttons[1].el)
+    keyboard.onTriggerKeydown(keydown('End', buttons[1].el))
+    expect(document.activeElement).toBe(buttons[2].el)
+    keyboard.onTriggerKeydown(keydown('Home', buttons[2].el))
+    expect(document.activeElement).toBe(buttons[0].el)
+    expect(calls).toHaveLength(0)
   })
 
   it('toggles the own trigger with Enter and closes with Escape', () => {
@@ -95,9 +109,10 @@ describe('useNavigationMenuKeyboard', () => {
     keyboard.onTriggerKeydown(keydown('ArrowRight', buttons[0]!.el))
     expect(document.activeElement).toBe(links[0])
     expect(calls.at(-1)?.[0]).toBeNull()
+    const closedAt = calls.length
     keyboard.onLinkKeydown(keydown('ArrowRight', links[0]!))
     expect(document.activeElement).toBe(buttons[1]!.el)
-    expect(calls.at(-1)?.[0]).toBe('b')
+    expect(calls).toHaveLength(closedAt)
     keyboard.onTriggerKeydown(keydown('ArrowLeft', buttons[1]!.el))
     expect(document.activeElement).toBe(links[0])
   })

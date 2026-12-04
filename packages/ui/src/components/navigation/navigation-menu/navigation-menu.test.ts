@@ -459,11 +459,19 @@ describe('NavigationMenu', () => {
         solutions.focus()
         await userEvent.keyboard('{ArrowRight}')
         expect(document.activeElement).toBe(products)
+        // A closed bar stays closed while the arrows rove it (A7-R3-5).
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        expect(products).toHaveAttribute('aria-expanded', 'false')
+        expect(solutions).toHaveAttribute('aria-expanded', 'false')
         await userEvent.keyboard('{ArrowRight}')
         expect(document.activeElement).toBe(pricing)
-        await waitFor(() => expect(products).toHaveAttribute('aria-expanded', 'false'), {
-          timeout: OPEN_TIMEOUT
-        })
+        await userEvent.keyboard('{End}')
+        expect(document.activeElement).toBe(contact)
+        await userEvent.keyboard('{Home}')
+        expect(document.activeElement).toBe(solutions)
+        expect(solutions).toHaveAttribute('aria-expanded', 'false')
+        await userEvent.keyboard('{ArrowRight}')
+        await userEvent.keyboard('{ArrowRight}')
         await userEvent.keyboard('{ArrowRight}')
         expect(document.activeElement).toBe(contact)
         await userEvent.keyboard('{ArrowRight}')
