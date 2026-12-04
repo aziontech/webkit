@@ -23,7 +23,7 @@
     "typecheck": "vue-tsc --noEmit",
     "format": "prettier --write \"**/*.{js,mjs,ts,vue,css,json,md}\"",
     "check:format": "prettier --check \"**/*.{js,mjs,ts,vue,css,json,md}\"",
-    "deploy": "azion build --preset html && azion deploy --local --auto --skip-build --no-prompt --timeout 10m"
+    "deploy": "azion deploy --local --auto --no-prompt --timeout 10m"
   },
   "dependencies": {
     "@aziontech/icons": "workspace:*",
