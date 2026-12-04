@@ -20,6 +20,7 @@
     "build:icons-gallery:azion": "pnpm --filter @aziontech/icons-gallery run build:azion",
     "preview:icons-gallery": "pnpm --filter @aziontech/icons-gallery run preview",
     "deploy:icons-gallery": "pnpm --filter @aziontech/icons-gallery run deploy",
+    "deploy:docs": "pnpm --filter @aziontech/ui-docs run deploy",
     "build:icons": "pnpm --filter @aziontech/icons run build",
     "check:icons": "pnpm --filter @aziontech/icons run check:svg && pnpm --filter @aziontech/icons run check:manifest",
     "release:icons": "pnpm --filter @aziontech/icons run release",
