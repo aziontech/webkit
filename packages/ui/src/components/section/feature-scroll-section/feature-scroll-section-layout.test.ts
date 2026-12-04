@@ -30,7 +30,7 @@ afterEach(async () => {
   await page.viewport(414, 896)
 })
 
-describe('FeatureScrollSection (styled)', () => {
+describe('FeatureScrollSection', () => {
   it('draws every step action inside its own cell in the small layout', async () => {
     await page.viewport(390, 844)
     const { getByTestId } = render(FeatureScrollSection, {
