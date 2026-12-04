@@ -10,7 +10,7 @@ import {
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import test from 'node:test'
 
 import {
@@ -739,6 +739,33 @@ test('a data-ready primary passes and the baseline only lets known findings thro
   assert.deepEqual(checkDataContract({ 'view/legacy': legacy }).introduced, [
     'view/legacy:no-props'
   ])
+})
+
+test('every local file a listed file imports is listed too, so get_block hands out whole parts', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url))
+  const blocks = readBlocks(root)
+  const local = /(?:\bfrom\s+|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]+)\1/g
+  for (const [id, block] of Object.entries(blocks)) {
+    const listed = new Set(Object.keys(block.files || {}))
+    const fixed = new Set([
+      block.source.split('/').pop(),
+      ...block.variants.map((variant) => variant.file.replace(`blocks/${id}/`, ''))
+    ])
+    for (const [file, text] of Object.entries(block.files || {})) {
+      for (const match of text.matchAll(local)) {
+        const target = posix.normalize(posix.join(posix.dirname(file), match[2]))
+        if (target.startsWith('..')) continue
+        const found = ['', '.vue', '.ts', '.js', '/index.ts']
+          .map((suffix) => target + suffix)
+          .find((path) => existsSync(join(root, 'blocks', id, path)))
+        if (!found || fixed.has(found)) continue
+        assert.ok(
+          listed.has(found),
+          `${id}: ${file} imports ${found}, which block.json "files" does not list`
+        )
+      }
+    }
+  }
 })
 
 test('every block with "files" ships them and reads them into the catalog entry', () => {

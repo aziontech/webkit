@@ -63,7 +63,8 @@
     "parts/summary-facts.vue",
     "parts/summary-state-band.vue",
     "parts/summary-subject-band.vue",
-    "parts/tab-route-empty.vue"
+    "parts/tab-route-empty.vue",
+    "parts/production-progress-tag.vue"
   ],
   "variants": [
     {

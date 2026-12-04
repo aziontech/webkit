@@ -1434,6 +1434,38 @@ describe('Select', () => {
       cleanup()
     })
 
+    it('does not count an option in the footer as a row, so a search with no match says so', async () => {
+      render(
+        defineComponent({
+          render: () =>
+            h(
+              Select,
+              { modelValue: '', defaultOpen: true, 'aria-label': 'Environment' },
+              {
+                default: () => [
+                  h(SelectTrigger),
+                  h(
+                    SelectContent,
+                    { noMatch: 'No environments match “qa”.' },
+                    {
+                      search: () => h('input', { 'aria-label': 'Search' }),
+                      default: () => [],
+                      footer: () => h(SelectItem, { value: '__add__' }, () => 'Add environment')
+                    }
+                  )
+                ]
+              }
+            )
+        })
+      )
+      await nextTick()
+      await nextTick()
+      expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(1)
+      expect(state()?.getAttribute('data-type')).toBe('no-match')
+      expect(state()?.textContent).toContain('No environments match “qa”.')
+      cleanup()
+    })
+
     it('offers Load more after the options and emits load-more', async () => {
       const { emitted, rerender } = render(StateHost, { props: { moreRows: true } })
       await nextTick()

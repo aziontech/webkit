@@ -75,7 +75,10 @@
     "parts/ai-chat-start.vue",
     "parts/ai-chat-tool-segment.vue",
     "parts/ai-chat-turn.vue",
-    "parts/ai-chat-voice.vue"
+    "parts/ai-chat-voice.vue",
+    "parts/ai-chat-history-actions.vue",
+    "parts/ai-chat-history-row.vue",
+    "parts/ai-chat-project-filter.vue"
   ],
   "variants": [
     {

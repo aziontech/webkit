@@ -116,7 +116,7 @@
                   aria-label="Trusted CA certificate"
                   :aria-describedby="errors.trustedCa ? 'protocols-trustedCa-message' : undefined"
                 />
-                <Select.Content>
+                <Select.Content :no-match="`No certificate matches “${caQuery}”.`">
                   <template #search>
                     <Input
                       v-model="caQuery"
@@ -132,7 +132,10 @@
                       </template>
                     </Input>
                   </template>
-                  <Select.Group label="Trusted CA certificates">
+                  <Select.Group
+                    v-if="caMatches.length"
+                    label="Trusted CA certificates"
+                  >
                     <Select.Item
                       v-for="option in caMatches"
                       :key="option.value"
@@ -143,12 +146,6 @@
                         <span class="text-body-xs text-(--text-muted)">{{ option.expires }}</span>
                       </template>
                     </Select.Item>
-                    <p
-                      v-if="!caMatches.length"
-                      class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
-                    >
-                      No certificate matches "{{ caQuery }}".
-                    </p>
                   </Select.Group>
                   <template #footer>
                     <Select.Item

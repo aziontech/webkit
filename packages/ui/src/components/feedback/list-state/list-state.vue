@@ -33,6 +33,8 @@
     emptyDescription?: string
     /** Text shown when a search or filter leaves no rows. Empty uses the locale catalog. */
     noMatch?: string
+    /** Supporting line under the no-match text, such as how to widen the search. */
+    noMatchDescription?: string
     /** Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count. */
     count?: number
     /** A search or filter narrows the list, so zero rows reads as no match and a new count is announced. */
@@ -50,6 +52,7 @@
     emptyTitle: '',
     emptyDescription: '',
     noMatch: '',
+    noMatchDescription: '',
     count: 0,
     filtered: false,
     size: 'medium'
@@ -67,6 +70,8 @@
     error(props: { message: string; retry: (event: MouseEvent) => void }): unknown
     /** Replaces the no-data state (not the no-match state). */
     empty(): unknown
+    /** The no-match state's action, such as Clear search or Clear filters. */
+    'no-match-actions'(): unknown
   }>()
 
   const attrs = useAttrs()
@@ -228,15 +233,26 @@
       <div
         v-if="size === 'small'"
         :class="ROW_CLASS"
+        class="flex-wrap"
       >
-        {{ noMatchText }}
+        <span>{{ noMatchText }}</span>
+        <span v-if="noMatchDescription">{{ noMatchDescription }}</span>
+        <slot name="no-match-actions" />
       </div>
       <EmptyState
         v-else
         size="small"
         icon="az az-search"
         :title="noMatchText"
-      />
+        :description="noMatchDescription"
+      >
+        <template
+          v-if="$slots['no-match-actions']"
+          #actions
+        >
+          <slot name="no-match-actions" />
+        </template>
+      </EmptyState>
     </div>
     <div
       v-else

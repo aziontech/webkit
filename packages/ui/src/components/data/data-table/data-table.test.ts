@@ -1920,19 +1920,21 @@ describe('DataTable', () => {
         })
       )
       expect(
-        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+        view.container.querySelector('[data-testid="data-table-empty"][data-type="no-match"]')
       ).toBeNull()
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
       const noMatch = view.container.querySelector(
-        '[data-slot="data-table-empty"][data-type="no-match"]'
+        '[data-testid="data-table-empty"][data-type="no-match"]'
       )!
-      expect(noMatch.getAttribute('role')).toBe('status')
+      expect(noMatch.getAttribute('data-slot')).toBe('list-state')
+      expect(noMatch.querySelector('[role="status"]')).not.toBeNull()
+      expect(noMatch.textContent).toContain('No rows match the search or filters.')
       expect(noMatch.textContent).toContain('No matching rows')
       expect(view.queryByText('No data yet')).toBeNull()
       await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
       await nextTick()
       expect(
-        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+        view.container.querySelector('[data-testid="data-table-empty"][data-type="no-match"]')
       ).toBeNull()
       expect(view.getByText('Charlie')).toBeTruthy()
       expect((view.getByTestId('table-search') as HTMLInputElement).value).toBe('')
@@ -1952,7 +1954,7 @@ describe('DataTable', () => {
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
       expect(view.getByText('Nothing here')).toBeTruthy()
       expect(
-        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+        view.container.querySelector('[data-testid="data-table-empty"][data-type="no-match"]')
       ).toBeNull()
     })
 

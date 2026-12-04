@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import FieldError from '@aziontech/ui/field-error'
@@ -9,10 +8,11 @@
   import PasswordInput from '@aziontech/ui/password-input'
   import Select from '@aziontech/ui/select'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import StatusIndicator, { type Severity } from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
+  import ApiKeyActions from './parts/api-key-actions.vue'
+  import ApiKeyStatusRow from './parts/api-key-status-row.vue'
   import { sampleProviders, sampleSavedKeys } from './sample'
 
   /** An external service or integration the reader can connect with an API key. */
@@ -113,18 +113,7 @@
   const draftEmpty = computed(() => !draft.value.trim())
   const testFailed = computed(() => props.status === 'error')
 
-  const state = computed<{ severity: Severity; label: string; loading: boolean }>(() => {
-    if (!saved.value) return { severity: 'neutral', label: 'No key saved', loading: false }
-    if (props.status === 'running') return { severity: 'info', label: 'Testing', loading: true }
-    if (props.status === 'success')
-      return { severity: 'success', label: 'Connected', loading: false }
-    if (props.status === 'error')
-      return { severity: 'danger', label: 'Connection failed', loading: false }
-    return { severity: 'info', label: 'Saved', loading: false }
-  })
-
   const keyPlaceholder = computed(() => (saved.value ? `Replace ${saved.value.masked}` : ''))
-  const replacing = computed(() => Boolean(saved.value))
 
   const focusKey = () => nextTick(() => keyInputEl.value?.focus())
 
@@ -237,59 +226,21 @@
                   >
                 </div>
               </SettingsRow>
-              <SettingsRow
-                title="Status"
-                description="Whether a key is saved for this provider and if it works."
-              >
-                <div
-                  role="status"
-                  class="flex w-full flex-wrap items-center gap-(--spacing-xs)"
-                >
-                  <StatusIndicator
-                    :severity="state.severity"
-                    :loading="state.loading"
-                    :label="state.label"
-                  />
-                  <bdi
-                    v-if="saved"
-                    dir="ltr"
-                    class="text-label-code-sm text-(--text-muted)"
-                    >{{ saved.masked }}</bdi
-                  >
-                </div>
-              </SettingsRow>
+              <ApiKeyStatusRow
+                :saved="saved"
+                :status="status"
+              />
             </Item.List>
           </template>
           <template #footer>
-            <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-              <template v-if="saved">
-                <Button
-                  type="button"
-                  class="me-auto"
-                  label="Remove key"
-                  variant="outline"
-                  size="medium"
-                  :disabled="saving || testing"
-                  @click="removeOpen = true"
-                />
-                <Button
-                  type="button"
-                  label="Test connection"
-                  variant="outline"
-                  size="medium"
-                  :loading="testing"
-                  :disabled="saving"
-                  @click="onTest"
-                />
-              </template>
-              <Button
-                type="submit"
-                :label="replacing ? 'Replace key' : 'Save key'"
-                :variant="replacing && draftEmpty ? 'outline' : 'primary'"
-                size="medium"
-                :loading="saving"
-              />
-            </div>
+            <ApiKeyActions
+              :saved="Boolean(saved)"
+              :saving="saving"
+              :testing="testing"
+              :draft-empty="draftEmpty"
+              @remove="removeOpen = true"
+              @test="onTest"
+            />
           </template>
         </Card>
 

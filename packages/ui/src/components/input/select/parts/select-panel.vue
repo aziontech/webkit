@@ -11,6 +11,7 @@
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
   import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
+  import FooterScope from './footer-scope'
   import StateOutlet from './state-outlet'
 
   defineOptions({
@@ -165,7 +166,9 @@
           class="flex shrink-0 items-center justify-center p-(--spacing-2xs)"
           :data-testid="`${testId}__footer`"
         >
-          <slot name="footer" />
+          <FooterScope>
+            <slot name="footer" />
+          </FooterScope>
         </div>
       </div>
     </Transition>

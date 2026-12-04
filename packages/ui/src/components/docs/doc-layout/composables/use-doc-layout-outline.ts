@@ -1,13 +1,4 @@
-import {
-  computed,
-  type ComputedRef,
-  onMounted,
-  onScopeDispose,
-  type Ref,
-  ref,
-  shallowRef,
-  watch
-} from 'vue'
+import { computed, type ComputedRef, onMounted, onScopeDispose, type Ref, ref, watch } from 'vue'
 
 import {
   type HeadingNavigationItem,
@@ -16,6 +7,7 @@ import {
   provideHeadingOutline,
   type RegisterHeading
 } from '../../../../composables/use-heading-navigation'
+import { useItemRegistry } from '../../../../composables/use-item-registry'
 import type { DocTableOfContentsItem } from '../../doc-table-of-contents/doc-table-of-contents.vue'
 
 export interface UseDocLayoutOutlineReturn {
@@ -24,32 +16,22 @@ export interface UseDocLayoutOutlineReturn {
   jumpTo: (event: globalThis.MouseEvent, item: HeadingNavigationItem) => void
 }
 
-type RegisteredHeading = {
-  el: () => Element | null
-  item: () => HeadingOutlineItem | null
-}
-
 function collectOutline(): ComputedRef<DocTableOfContentsItem[]> {
-  const headings = shallowRef<RegisteredHeading[]>([])
+  const headings = useItemRegistry<() => HeadingOutlineItem | null>()
 
   const registerHeading: RegisterHeading = (el, item) => {
-    const entry = { el, item }
-    headings.value = [...headings.value, entry]
-    return () => {
-      headings.value = headings.value.filter((heading) => heading !== entry)
-    }
+    const id = Symbol('DocLayoutHeading')
+    headings.register(id, item)
+    headings.attach(id, el() as globalThis.HTMLElement | null)
+    return () => headings.unregister(id)
   }
 
   provideHeadingOutline(registerHeading)
 
   return computed<DocTableOfContentsItem[]>(() =>
-    headings.value
-      .map((heading) => ({ el: heading.el(), item: heading.item() }))
-      .filter((heading): heading is { el: Element; item: HeadingOutlineItem } =>
-        Boolean(heading.el && heading.item)
-      )
-      .sort((a, b) => (a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1))
-      .map((heading) => heading.item)
+    headings.items.value
+      .map((heading) => heading.data?.() ?? null)
+      .filter((item): item is HeadingOutlineItem => item !== null)
   )
 }
 

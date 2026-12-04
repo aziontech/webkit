@@ -1,15 +1,13 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
-  import LogViewer, { type LogViewerStep, type LogViewerStepsView } from '@aziontech/ui/log-viewer'
+  import type { LogViewerStep } from '@aziontech/ui/log-viewer'
   import PageHeader from '@aziontech/ui/page-header'
-  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
-  import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+  import DeploymentLogsCard from './parts/deployment-logs-card.vue'
+  import { REPO, useStateAsyncSubmit } from './use-state-async-submit'
 
   /** Where the run stands, read from the props. */
   export type AsyncSubmitStatus = 'idle' | 'running' | 'error' | 'success'
@@ -64,99 +62,15 @@
     'open-service': [event: MouseEvent]
   }>()
 
-  const REPO = { name: 'web-app', scope: 'acme' }
-  const RUN_TOAST = 'async-submit-run'
-  const logViews = [
-    { label: 'Phased', value: 'phased' },
-    { label: 'Complete', value: 'complete' }
-  ]
-
-  const status = computed<AsyncSubmitStatus>(() => {
-    if (props.loading) return 'running'
-    if (props.error) return 'error'
-    if (props.deployment) return 'success'
-    return 'idle'
+  const { status, statusTag, edit, redeploy } = useStateAsyncSubmit(props, {
+    edit: (event) => emit('edit', event),
+    redeploy: (event) => emit('redeploy', event)
   })
-
-  const statusTag = computed<AsyncSubmitTag>(() => {
-    if (status.value === 'running') return { label: 'Deploying', severity: 'info' }
-    if (status.value === 'error') return { label: 'Failed', severity: 'danger' }
-    if (status.value === 'success') return { label: 'Deployed', severity: 'success' }
-    return { label: 'Idle', severity: 'neutral' }
-  })
-
-  const runningStep = computed(() => props.steps.find((step) => step.status === 'running'))
-  const failedStep = computed(() => props.steps.find((step) => step.status === 'error'))
-  const doneCount = computed(() => props.steps.filter((step) => step.status === 'success').length)
-  const failedTitle = computed(() => failedStep.value?.title ?? '')
-
-  const logViewer = ref<LogViewerStepsView>('phased')
-  const openStep = ref<string | undefined>()
-  watch(
-    () => (status.value === 'running' ? runningStep.value?.id : failedStep.value?.id),
-    (next) => {
-      openStep.value = next
-    },
-    { immediate: true }
-  )
-
-  const stepTag = (key: string) => props.steps.find((step) => step.id === key)?.tag
-
-  const edit = (event: MouseEvent) => {
-    toast.dismiss(RUN_TOAST)
-    emit('edit', event)
-  }
-
-  const redeploy = (event: MouseEvent) => emit('redeploy', event)
 
   const deploy = (event: MouseEvent) => {
     if (props.loading) return
     emit('deploy', event)
   }
-
-  const reportRunning = () =>
-    toast.loading(`Deploying ${REPO.name}…`, {
-      description: `${REPO.scope}/${REPO.name}. It keeps running if you leave.`,
-      id: RUN_TOAST
-    })
-
-  const reportFailure = () =>
-    toast.error(`${REPO.name} wasn't deployed.`, {
-      description: props.errorSummary || `${failedStep.value?.title ?? 'The deploy'} failed.`,
-      id: RUN_TOAST,
-      duration: 0,
-      closable: true,
-      actions: [
-        { label: 'Edit', onClick: edit },
-        { label: 'Redeploy', onClick: redeploy }
-      ]
-    })
-
-  const reportSuccess = (deployment: AsyncSubmitDeployment) =>
-    toast.success(`${REPO.name} is live.`, {
-      description: `It is available at ${deployment.domain}.`,
-      id: RUN_TOAST,
-      closable: true,
-      actions: [
-        { label: 'Edit', onClick: edit },
-        { label: 'Redeploy', onClick: redeploy }
-      ]
-    })
-
-  const pageInView = () => globalThis.document?.visibilityState !== 'hidden'
-
-  const report = (next: AsyncSubmitStatus) => {
-    if (next === 'running') return reportRunning()
-    if (next === 'idle') return
-    if (pageInView()) return toast.dismiss(RUN_TOAST)
-    if (next === 'error') reportFailure()
-    else if (props.deployment) reportSuccess(props.deployment)
-  }
-
-  onMounted(() => report(status.value))
-  watch(status, report)
-
-  onBeforeUnmount(() => toast.dismiss(RUN_TOAST))
 </script>
 
 <template>
@@ -250,73 +164,10 @@
         v-if="status === 'running' || (status === 'error' && steps.length)"
         class="layout-section-start"
       >
-        <Card :padded="false">
-          <template #header>
-            <p class="truncate text-title-sm text-(--text-default)">Deployment</p>
-            <StatusIndicator
-              v-if="status === 'running'"
-              loading
-              severity="info"
-              label="Building"
-            />
-            <ToggleGroup
-              v-else
-              v-model="logViewer"
-              :options="logViews"
-              class="shrink-0"
-              aria-label="Log view"
-            />
-          </template>
-
-          <template #default>
-            <LogViewer.Steps
-              v-model:view="logViewer"
-              v-model:open-step="openStep"
-              :steps="steps"
-              :copyable="status !== 'running'"
-              :view-switch="false"
-              :progress="status === 'running'"
-            >
-              <template #header>
-                <p class="shrink-0 text-heading-2xs text-(--text-default)">Logs</p>
-                <div class="ms-auto flex min-w-0 items-center gap-(--spacing-sm)">
-                  <template v-if="status === 'running'">
-                    <span class="shrink-0 text-label-sm text-(--text-default)"
-                      >{{ doneCount }}/{{ steps.length }} steps</span
-                    >
-                    <span
-                      v-if="runningStep"
-                      class="truncate text-label-sm text-(--text-muted)"
-                      >{{ runningStep.title }}</span
-                    >
-                  </template>
-                  <Tag
-                    v-else
-                    :label="`Failed: ${failedTitle}`"
-                    severity="danger"
-                  />
-                </div>
-              </template>
-              <template #step-meta="{ step }">
-                <Tag
-                  v-if="stepTag(step.id)"
-                  v-bind="stepTag(step.id)"
-                  size="small"
-                />
-              </template>
-              <template
-                v-if="status === 'error'"
-                #step-empty="{ step }"
-              >
-                {{
-                  step.status === 'skipped'
-                    ? `Never ran. The deployment stopped at ${failedTitle}.`
-                    : 'No log lines yet.'
-                }}
-              </template>
-            </LogViewer.Steps>
-          </template>
-        </Card>
+        <DeploymentLogsCard
+          :status="status === 'running' ? 'running' : 'error'"
+          :steps="steps"
+        />
       </div>
 
       <div

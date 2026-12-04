@@ -5,6 +5,7 @@
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
   import EmptyState from '../../../feedback/empty-state/empty-state.vue'
+  import ListState from '../../../feedback/list-state/list-state.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
 
   defineOptions({
@@ -44,19 +45,16 @@
 </script>
 
 <template>
-  <EmptyState
+  <ListState
     v-if="loadStates.filtered.value"
     key="no-match"
-    data-slot="data-table-empty"
     v-bind="$attrs"
-    size="small"
-    icon="az az-search"
-    :title="noMatch || t('table.noMatch')"
-    :description="t('table.noMatchDescription')"
-    :data-type="'no-match'"
+    filtered
+    :no-match="noMatch || t('table.noMatch')"
+    :no-match-description="t('table.noMatchDescription')"
     :data-testid="testId"
   >
-    <template #actions>
+    <template #no-match-actions>
       <Button
         :label="t('table.clearFilters')"
         variant="secondary"
@@ -65,7 +63,7 @@
         @click="loadStates.clearFilters()"
       />
     </template>
-  </EmptyState>
+  </ListState>
   <EmptyState
     v-else
     key="empty"

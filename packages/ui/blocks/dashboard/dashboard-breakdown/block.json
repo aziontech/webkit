@@ -27,7 +27,12 @@
     "name": "Default",
     "file": "dashboard-breakdown.vue"
   },
-  "files": ["sample.ts", "parts/contributors-table.vue", "parts/spend-card.vue"],
+  "files": [
+    "sample.ts",
+    "parts/contributors-table.vue",
+    "parts/spend-card.vue",
+    "composables/use-narrow-viewport.ts"
+  ],
   "variants": [
     {
       "name": "Loading",
