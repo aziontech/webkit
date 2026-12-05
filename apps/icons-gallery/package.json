@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
-    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitejs/plugin-vue": "^6.0.11",
     "eslint": "^9.39.3",
     "happy-dom": "^21.0.4",
     "prettier": "^3.9.4",

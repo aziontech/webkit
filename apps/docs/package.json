@@ -34,7 +34,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@unhead/vue": "^2.1.17",
-    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitejs/plugin-vue": "^6.0.11",
     "axe-core": "^4.12.1",
     "markdown-it": "^15.0.3",
     "playwright": "1.65.2",
