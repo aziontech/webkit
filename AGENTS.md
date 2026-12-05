@@ -10,6 +10,12 @@ Codex, Cursor, Copilot, Gemini); nothing depends on one vendor.
 
 If you are building an app, stop here and follow the first door.
 
+**Any agent, same flow.** Without slash commands or hooks (Codex, Cursor, Copilot, Gemini), ask the
+agent to run a command file (`contributing/commands/component-new.md`), check its writes with
+`node contributing/scripts/hooks-on-diff.mjs`, or run the whole flow hands-off with
+`node contributing/scripts/component-new.mjs <issue> --agent <name>`
+([`contributing/README.md`](./contributing/README.md), "Contributing with any agent").
+
 **One folder for any agent.** The contributor material lives in `contributing/`, which every agent
 reads. `.claude/` is only the Claude Code adapter: `settings.json` wires the hooks
 (`contributing/hooks/`), and `agents`, `commands`, `rules`, `skills` and `AGENTS.md` there are links

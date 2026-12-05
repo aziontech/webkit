@@ -52,7 +52,14 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Disables the text area, the submit control and every control in the slots' rows."
+   "doc": "Disables the submit control and every control in the slots' rows, and the text area too unless `disabledReason` is set (then the text area is `aria-disabled` and read-only)."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the composer is disabled, shown as a line under the box while `disabled` is `true`; the text area then stays focusable (`aria-disabled`, read-only) and is described by it. Empty keeps the text area natively disabled."
   },
   {
    "name": "menus",
@@ -201,7 +208,7 @@
  ],
  "bestPractices": [
   "Placeholder is a suggested question with no end punctuation (`Ask a question`); never the only instruction.",
-  "Put the disclaimer and the shortcuts in `hint`, not in the placeholder.",
+  "Put the disclaimer and the shortcuts in `hint`, not in the placeholder. Say why the composer is disabled with `disabledReason`, not in the placeholder or `hint`.",
   "Set `status` from the request so Submit turns into Stop; wire `stop` to abort it.",
   "Set `queueable` only when the owner queues what is sent while a response runs, and shows the",
   "Clear `v-model` and `v-model:files` in the `submit` handler and keep focus in the input.",

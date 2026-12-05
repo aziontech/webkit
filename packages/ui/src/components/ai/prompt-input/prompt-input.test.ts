@@ -160,6 +160,7 @@ describe('PromptInput', () => {
     const textarea = getByRole('textbox')
     expect(getByTestId('prompt-input__counter')).toHaveTextContent('6/4')
     expect(textarea).toHaveAttribute('aria-invalid', 'true')
+    expect(getByTestId('prompt-input')).toHaveAttribute('data-invalid')
     expect(textarea.getAttribute('aria-describedby')).toContain(
       getByTestId('prompt-input__counter').id
     )
@@ -197,6 +198,41 @@ describe('PromptInput', () => {
     expect(getByRole('button', { name: 'Attach' })).toBeDisabled()
   })
 
+  it('keeps the text area focusable and describes it with the disabledReason', async () => {
+    const reason = 'You reached the message limit. It resets at 14:00.'
+    const { getByRole, getByTestId, value, submitted } = harness(
+      { initial: 'x', disabled: true, disabledReason: reason },
+      { actions: () => h('button', { type: 'button' }, 'Attach') }
+    )
+    const textarea = getByRole('textbox') as HTMLTextAreaElement
+    const line = getByTestId('prompt-input__disabled-reason')
+    expect(line).toHaveTextContent(reason)
+    expect(getByTestId('prompt-input')).toHaveAttribute('data-disabled')
+    expect(textarea).not.toHaveAttribute('disabled')
+    expect(textarea).toHaveAttribute('aria-disabled', 'true')
+    expect(textarea).toHaveAttribute('readonly')
+    expect(textarea.getAttribute('aria-describedby')?.split(' ')[0]).toBe(line.id)
+    expect(getByRole('button', { name: 'Submit' })).toBeDisabled()
+    expect(getByRole('button', { name: 'Attach' })).toBeDisabled()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(textarea)
+    await userEvent.keyboard('more{Enter}')
+    expect(value.value).toBe('x')
+    expect(submitted).toEqual([])
+    await expectNoA11yViolations(getByTestId('prompt-input'))
+  })
+
+  it('shows no reason line and disables natively when not disabled or without a reason', async () => {
+    const { getByRole, queryByTestId, rerender } = render(PromptInput, {
+      props: { disabledReason: 'Unavailable' }
+    })
+    expect(queryByTestId('prompt-input__disabled-reason')).toBeNull()
+    expect(getByRole('textbox')).not.toHaveAttribute('aria-disabled')
+    await rerender({ disabledReason: '', disabled: true })
+    expect(queryByTestId('prompt-input__disabled-reason')).toBeNull()
+    expect(getByRole('textbox')).toBeDisabled()
+  })
+
   it('describes the text area with the hint and renders attachments', () => {
     const { getByRole, getByTestId } = harness(
       {},
@@ -205,6 +241,12 @@ describe('PromptInput', () => {
     const hint = getByTestId('prompt-input__hint')
     expect(getByRole('textbox').getAttribute('aria-describedby')).toContain(hint.id)
     expect(getByTestId('prompt-input__attachments')).toHaveTextContent('log.txt')
+  })
+
+  it('starts with minRows rows and stacks the composer above one row', () => {
+    const { getByRole, getByTestId } = harness({ minRows: 3 })
+    expect(getByRole('textbox')).toHaveAttribute('rows', '3')
+    expect(getByTestId('prompt-input')).toHaveAttribute('data-multiline')
   })
 
   it('grows with the text up to maxRows', async () => {
@@ -365,7 +407,7 @@ describe('PromptInput', () => {
       const view = render(ShortcutMenus)
       const input = textbox()
       await typeInto(input, 'Why does @')
-      await keys.keyboard('{ArrowDown}{Enter}')
+      await keys.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}{Enter}')
       await settle()
       expect(input.value).toBe('Why does @image-resize ')
       expect(listbox()).toBeNull()

@@ -5,6 +5,49 @@ coding agent reads it (`.agents/skills` links to its skills); `.claude/` only li
 other door: see the root [`AGENTS.md`](../AGENTS.md). The standards here apply by construction and
 block off-standard code; this is the map, and each area links to its own index.
 
+## Contributing with any agent (no vendor lock)
+
+Claude Code, Codex, Cursor, Copilot and Gemini follow the same flow; only how the agent is started
+differs. Every rule, skill, command and agent brief is a Markdown file here, so any agent reads it.
+
+1. **Start.** Point the agent at the root [`AGENTS.md`](../AGENTS.md), then [`AGENTS.md`](./AGENTS.md)
+   here. Codex, Cursor, Copilot and Gemini read `AGENTS.md` themselves; Claude Code reads it through
+   `.claude/AGENTS.md`. Skills are in [`skills/`](./skills/) (also at `.agents/skills`).
+2. **Commands are prompts.** A slash command is a file in [`commands/`](./commands/). In a tool
+   without slash commands, ask the agent: "Run `contributing/commands/component-new.md` for issue
+   #123". A step that says "spawn a sub-agent" means a separate session or a fresh context that sees
+   only the brief in [`agents/`](./agents/).
+3. **Write-time gates for every agent.** Claude Code runs the hooks in [`hooks/`](./hooks/) on each
+   write (`.claude/settings.json`). Any other agent runs the same hooks over its changes, before the
+   gates and before each commit:
+
+   ```bash
+   node contributing/scripts/hooks-on-diff.mjs            # every hook .claude/settings.json wires, on the files changed since the base branch
+   node contributing/scripts/hooks-on-diff.mjs --pipeline # inside the component flow, where component-create is the pipeline
+   ```
+
+   It replays each changed file as the write that made it (an edit from the base version, or a new
+   file) and exits 2 on the first block, with the hook's message. CI runs the same checks at the pull
+   request whatever the agent.
+
+4. **The whole flow, hands-off.** [`scripts/component-new.mjs`](./scripts/component-new.mjs) runs
+   `/component-new` from a **New component** issue to a draft pull request with no human step: it reads
+   and checks the issue, makes the branch, gives the AI steps to the agent you name, replays the hooks,
+   runs the machine gates (sending a failure back to the agent at most twice), dispatches the usage
+   check and opens the pull request.
+
+   ```bash
+   node contributing/scripts/component-new.mjs 123 --dry-run               # the plan and the prompt, nothing run
+   node contributing/scripts/component-new.mjs 123 --agent codex           # claude | codex | gemini | cursor | copilot
+   node contributing/scripts/component-new.mjs 123 --agent print           # writes the prompt for any other agent
+   node contributing/scripts/component-new.mjs 123 --from hooks --run-id <id>  # continue after that agent finished
+   ```
+
+   The prompt is the same for every agent (`contributing/logs/<run-id>.prompt.md`); the run log is
+   `contributing/logs/<run-id>.jsonl`. The manual **Component new (hands-off)** workflow
+   (`.github/workflows/component-new.yml`) runs the script on CI with Claude Code, dry-run by default.
+   A real run spends API usage. The agent CLI flags are in one table, `AGENTS` in the script.
+
 ## Folder layout
 
 ```

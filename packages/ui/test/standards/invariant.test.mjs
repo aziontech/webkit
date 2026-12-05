@@ -226,6 +226,7 @@ const CI_ENFORCERS = new Set([
   'visual',
   'vitest',
   'check-tests',
+  'check-spec-coverage',
   'check-authoring-docs',
   'check-docs-markdown',
   'check-complete',

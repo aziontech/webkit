@@ -1314,13 +1314,13 @@
   {
     "name": "prompt-input",
     "path": "src/components/ai/prompt-input/index.ts",
-    "limit": "17 KB",
+    "limit": "17.2 KB",
     "entryOnly": true
   },
   {
     "name": "prompt-input-root",
     "path": "src/components/ai/prompt-input/prompt-input.vue",
-    "limit": "12.85 KB",
+    "limit": "13 KB",
     "entryOnly": true
   },
   {

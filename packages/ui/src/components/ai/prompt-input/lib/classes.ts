@@ -14,4 +14,5 @@ export const DROP_CLASS =
 export const TEXTAREA_CLASS =
   'min-w-40 flex-1 basis-0 resize-none bg-transparent px-(--spacing-xs) py-(--spacing-xs) text-body-md text-(--text-default) ' +
   'placeholder:text-(--text-muted) outline-none disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
+  'aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled) ' +
   'group-data-[multiline]/prompt-input-box:order-first group-data-[multiline]/prompt-input-box:basis-full'

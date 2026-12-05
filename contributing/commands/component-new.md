@@ -167,6 +167,14 @@ so a skipped one fails the PR anyway.
 2. The PR stays draft until the usage check passes. The head of design reviews; a rejection goes
    back to step 3 or 5 with their comments, never to a human fix.
 
+## Hands-off and other agents
+
+`node contributing/scripts/component-new.mjs <issue> --agent claude|codex|gemini|cursor|copilot|print`
+runs this command with no human step: the script does step 1, the branch, the hook replay, step 6,
+the step 8 dispatch and step 9; the agent does steps 2–5 and 7 and writes the usage prompt.
+`--dry-run` prints the plan and the prompt without running anything. See
+`contributing/README.md`, "Contributing with any agent".
+
 ## Acknowledge before doing anything
 
 Start your turn with one sentence: the issue you are reading and the component it asks for. Then
