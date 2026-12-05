@@ -43,7 +43,8 @@
       "tap-target|a[data-testid=\"footer-link\"] \"npm\"",
       "tap-target|button[role=radio] \"Dark\"",
       "tap-target|button[role=radio] \"Light\"",
-      "tap-target|button[role=radio] \"System\""
+      "tap-target|button[role=radio] \"System\"",
+      "truncated-label|a[data-testid=\"doc-card\"] \"Visual languageThe one standard every il\""
     ],
     "/foundations @phone": [
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
@@ -2779,19 +2780,19 @@
     "/frame/example/upload-progress/default @phone-rtl": [
       "unisolated-value|span \"00%\""
     ],
-    "demos/assistant @desktop": [
+    "demos/app/assistant @desktop": [
       "truncated-label|button \"BugWhy does storefront return 502 errors\"",
       "truncated-label|button \"Migrate acme-store to the new runtimefea\""
     ],
-    "demos/assistant @phone": [
+    "demos/app/assistant @phone": [
       "tap-target-touch|button[data-testid=\"prompt-input-model-picker__compact\"] \"Model: Azion Auto, Medium\"",
       "tap-target-touch|textarea[data-testid=\"prompt-input__textarea\"] \"Prompt\""
     ],
-    "demos/onboarding @phone": [
+    "demos/app/onboarding @phone": [
       "control-covers-text|button[data-testid=\"button\"] \"Cancel\"",
       "control-covers-text|button[data-testid=\"button\"] \"Next\""
     ],
-    "demos/profile @desktop": [
+    "demos/app/profile @desktop": [
       "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Apr 9, 2026\"",
       "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Aug 18, 2026\"",
       "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Aug 3, 2026\"",
@@ -3170,7 +3171,7 @@
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Functions\"",
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Security\""
     ],
-    "demos/profile @phone": [
+    "demos/app/profile @phone": [
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Apr 9, 2026\"",
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Aug 18, 2026\"",
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Aug 3, 2026\"",
@@ -3530,7 +3531,7 @@
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"No contributions on Sep 30, 2026\"",
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"No contributions on Sep 7, 2026\""
     ],
-    "demos/resources @desktop": [
+    "demos/app/resources @desktop": [
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-01\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-02\"",
@@ -3556,7 +3557,7 @@
       "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 6 domains\"",
       "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 9 domains\""
     ],
-    "demos/resources @phone": [
+    "demos/app/resources @phone": [
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-02\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-03\"",
@@ -3573,24 +3574,40 @@
       "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 6 domains\"",
       "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 9 domains\""
     ],
-    "demos/resources/1020655 @desktop": [
+    "demos/app/resources/1020655 @desktop": [
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \"",
       "tap-target|button[data-testid=\"button\"] \"Connect Git repository\""
     ],
-    "demos/resources/1020655 @phone": [
+    "demos/app/resources/1020655 @phone": [
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \""
     ],
-    "demos/resources/new @desktop": [
+    "demos/app/resources/new @desktop": [
       "tap-target|button[data-testid=\"settings-group__trigger\"] \"Advanced\""
     ],
-    "demos/settings/api-keys @desktop": [
+    "demos/app/settings/api-keys @desktop": [
       "tap-target|input[data-testid=\"password-input\"] \"API key\""
     ],
-    "demos/settings/api-keys @phone": [
+    "demos/app/settings/api-keys @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"API key\""
     ],
-    "demos/workloads/storefront @phone-rtl": [
+    "demos/app/workloads/storefront @phone-rtl": [
       "unisolated-value|dd \"00%\""
+    ],
+    "/foundations/visual-language @desktop": [
+      "tap-target|button[role=radio] \"Dark\"",
+      "tap-target|button[role=radio] \"Light\"",
+      "tap-target|button[role=radio] \"System\""
+    ],
+    "/frame/block/page/page-blog/default @desktop": [
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"All articles\"",
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Caching\"",
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Company news\"",
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Developers\"",
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Market trends\"",
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Observability\"",
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Routing and networking\"",
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Security\"",
+      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Serverless\""
     ]
   }
 }
