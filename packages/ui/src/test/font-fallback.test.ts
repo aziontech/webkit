@@ -39,7 +39,7 @@ const lineBox = (family: string, weight: number) => {
 }
 
 describe('Rubik fallback face', () => {
-  it.each([400, 500, 600, 700])(
+  it.each([300, 400, 500, 600, 700, 800, 900])(
     'sets text at weight %i in the space Rubik takes, so the swap shifts nothing',
     async (weight) => {
       await globalThis.document.fonts.load(`${weight} 16px Rubik`)

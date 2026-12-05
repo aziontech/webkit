@@ -5706,3 +5706,11 @@ Budget-raise: newsletter-section 14.95 KB → 15 KB (measured 14.95 KB, at its l
 Budget-raise: feedback-reason-dialog 36.1 KB → 36.15 KB (measured 36.11 KB): it renders a `Field` (R4-BA-2).
 
 Budget-raise: css-console 25.35 KB → 25.45 KB (measured 25.36 KB gzip): the `@max-lg/table:` and `@lg/table:` container-query classes of the stacked DataTable layout (R4-BA-1).
+
+`Rubik Fallback` gains tuned faces for 300, 800 and 900 (seven faces, one per weight Rubik ships), and the Rubik faces claim only the characters their files draw (R4-BA-5). Every fixture that loads `fonts.css` grows by about 0.13 KB gzip.
+
+Budget-raise: css-button 11.45 KB → 11.6 KB (measured 11.54 KB gzip): the three new `Rubik Fallback` faces (R4-BA-5).
+
+Budget-raise: css-console 25.45 KB → 25.6 KB (measured 25.57 KB gzip): the same three faces (R4-BA-5).
+
+Budget-raise: css-icons 15.95 KB → 16.1 KB (measured 16.07 KB gzip): the same three faces (R4-BA-5).
