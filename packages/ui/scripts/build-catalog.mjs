@@ -25,6 +25,7 @@ import {
 } from './lib/catalog-references.mjs'
 import { buildAliases, buildRenamed, removedNames, retiredNames } from './lib/naming.mjs'
 import { CHANNELS, channelsOf } from './lib/content-channels.mjs'
+import { buildDemosIndex, DEMOS_FILE } from './lib/demos-index.mjs'
 import { buildGenerativeCatalog, GENERATIVE_FILE } from './lib/generative-catalog.mjs'
 import { SURFACES, surfaceFromTarget } from './lib/surfaces.mjs'
 import { sameVariant } from '../src/catalog/queries.js'
@@ -1112,6 +1113,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1)
   }
   files[GENERATIVE_FILE] = generative.catalog
+  files[DEMOS_FILE] = buildDemosIndex()
   const view = catalogView(catalog, (file) => JSON.parse(serialize(files[file])))
   const undocumented = undocumentedExports(view, buildLlms(view))
   if (undocumented.length) {

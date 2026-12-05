@@ -11,9 +11,21 @@ const LEGACY = [
   'support'
 ]
 
-const routes: RouteRecordRaw[] = LEGACY.map((area) => ({
-  path: `/${area}/:rest(.*)*`,
-  redirect: (to) => ({ path: `/app${to.path}`, query: to.query, hash: to.hash })
-}))
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    name: 'demo-index',
+    component: () => import('../pages/demo-index-page.vue'),
+    meta: { title: 'Demos' }
+  },
+  ...LEGACY.map((area): RouteRecordRaw => ({
+    path: `/${area}/:rest(.*)*`,
+    redirect: (to) => ({
+      path: `/app${to.path}`,
+      query: to.query,
+      hash: to.hash
+    })
+  }))
+]
 
 export default routes

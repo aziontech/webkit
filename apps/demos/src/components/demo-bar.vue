@@ -23,6 +23,7 @@
       show: 'Show demo controls',
       hide: 'Hide demo controls',
       flows: 'Flows',
+      index: 'All demos',
       list: 'Resources: list',
       create: 'Create a resource',
       detail: 'Resource detail',
@@ -51,6 +52,7 @@
       show: 'Mostrar controles da demo',
       hide: 'Ocultar controles da demo',
       flows: 'Fluxos',
+      index: 'Todas as demos',
       list: 'Recursos: lista',
       create: 'Criar um recurso',
       detail: 'Detalhe do recurso',
@@ -81,6 +83,7 @@
   const first = computed(() => resources.value[0]?.id ?? '')
 
   const flows = computed(() => [
+    { value: '/', label: t.value.index, icon: 'az az-layout-grid' },
     { value: '/app/resources', label: t.value.list, icon: 'az az-list' },
     { value: '/app/resources/new', label: t.value.create, icon: 'az az-plus' },
     { value: `/app/resources/${first.value}`, label: t.value.detail, icon: 'az az-eye' },

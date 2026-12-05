@@ -22,8 +22,8 @@ inline theme script. A host that deploys the demos sends the same headers (see t
 
 ## Flows
 
-| Route                                | Screen (block)                                               | What it does                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Route                                    | Screen (block)                                               | What it does                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/app/resources`                         | `view/view-table` in `ConsoleLayout` (`shell/shell-console`) | List with filters, preferences and row actions (View, Deploy, Delete)                                                                                                                                                                                                                                                                                                                                            |
 | `/app/resources/new`                     | `create/create-page`                                         | Create with validation; Create resource adds it, toasts and opens its detail                                                                                                                                                                                                                                                                                                                                     |
 | `/app/resources/:id`                     | `detail/detail-resource`                                     | Detail of the resource; Resource actions → Copy URL, Settings (opens the edit page)                                                                                                                                                                                                                                                                                                                              |
@@ -67,7 +67,19 @@ detail, edit and deploy pages set their own trail with `ConsoleLayout.Breadcrumb
 (create, create ticket and the onboarding steps) carry `meta: { shell: 'focused' }` and sit beside
 the shell route, with their own header and no rail.
 
-The bar at the bottom corner switches the flow, the theme (light / dark), the direction (left to
+## Demo index
+
+`/` lists every demo route by area with the blocks it uses (each linked to its guidelines on the
+docs site) and the tests that cover it. The list is `@aziontech/ui/catalog/demos.json`, which
+`pnpm --filter @aziontech/ui build:catalog` generates from `src/routes/*.ts`, `azion-ui.blocks.json`,
+`agent-tasks.json` and the visual specs, so it ships in the package and the MCP tool `search_demos`
+answers from it: a request ("ticket inbox", "delete dialog") returns the route, its blocks, its page
+files, its tests and the `create` command that starts an app from the same pages. A new route shows
+up after `build:catalog`; `check:catalog` fails while the index is stale. The index reads the route
+files without running them, so write each route as an object literal with a string `path` and a
+`component: () => import('../pages/<page>.vue')` (or a `const` holding one).
+
+The bar at the bottom corner switches the flow (or opens the index), the theme (light / dark), the direction (left to
 right / right to left) and the language (English / Português, through the opt-in
 `@aziontech/ui/locales/pt-BR` catalog on `ConfigProvider`). The settings can also be given in
 the URL: `?theme=light&dir=rtl&lang=pt-BR`.

@@ -18,6 +18,7 @@ export {
   listTokens,
   searchBlocks,
   searchComponents,
+  searchDemos,
   suggestComponent,
   validateUsage
 } from './queries.js'

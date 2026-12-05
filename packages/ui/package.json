@@ -182,6 +182,7 @@
   "exports": {
     "./catalog.json": "./catalog.json",
     "./catalog/generative.json": "./catalog/generative.json",
+    "./catalog/demos.json": "./catalog/demos.json",
     "./catalog-queries": {
       "types": "./types/catalog/index.d.ts",
       "default": "./src/catalog/index.js"
