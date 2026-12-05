@@ -454,24 +454,31 @@ export const sampleProductPage: SitePageProps = {
         title: 'Frequently asked questions',
         items: [
           {
-            question: 'What are Functions?',
+            question: 'What is SQL Database?',
             answer:
-              'Azion Functions runs JavaScript and TypeScript in the request flow of an application or a firewall, ' +
-              'across 100+ data centers, with no cold starts. A Rules Engine rule calls the function, and it ' +
-              'answers with a Response. There is no server to provision or scale.'
+              'A distributed relational database you query from your functions, with reads served from the nearest location.'
           },
           {
-            question: 'Are there cold starts?',
-            answer:
-              'No. Each function runs in a V8 isolate, so the first request performs like every request after it. ' +
-              'That matters most for user-facing APIs, authentication and inference.'
+            question: 'Which SQL dialect does it speak?',
+            answer: 'SQLite-compatible SQL, so existing queries and tools work unchanged.'
           },
           {
-            question: 'Which languages and frameworks are supported?',
+            question: 'Where are reads served from?',
+            answer: 'From the replica closest to the request; writes go to the primary.'
+          },
+          {
+            question: 'Can I store vector embeddings?',
             answer:
-              'JavaScript and TypeScript, plus WebAssembly through the WebAssembly API. The runtime follows web ' +
-              'standards such as fetch, Streams and Web Crypto, and can import 68 Node.js modules. azion init ships ' +
-              '25 presets, including Next.js, Nuxt, React, Vue, Astro, Angular, Svelte, Qwik and Hono.'
+              'Yes. Store embeddings next to your rows and power search with vector similarity queries.'
+          },
+          {
+            question: 'Does it work with AI Inference?',
+            answer:
+              'Pair stored embeddings with AI Inference to run retrieval-augmented generation on Azion.'
+          },
+          {
+            question: 'What do teams build with it?',
+            answer: 'RAG applications, search applications, AI context injection and AI workflows.'
           }
         ]
       }

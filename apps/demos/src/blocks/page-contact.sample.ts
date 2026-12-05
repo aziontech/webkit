@@ -119,7 +119,6 @@ export const sampleContactPage: SitePageProps = {
             name: 'mobilephone',
             type: 'phone',
             label: 'Phone',
-            country: 'US',
             required: true
           },
           {
@@ -138,21 +137,7 @@ export const sampleContactPage: SitePageProps = {
           success: 'Thanks, we received your request.',
           successDescription: 'A specialist will reply by email within one business day.',
           error: 'We could not send your message. Try again.'
-        },
-        marqueeLabel: 'Trusted by teams running critical workloads',
-        marqueeMarks: [
-          'global-fashion-group',
-          'herospark',
-          'itau',
-          'nzn',
-          'netshoes',
-          'caixa',
-          'agibank',
-          'prime-video',
-          'america-movil',
-          'gpa',
-          'fourbank'
-        ]
+        }
       },
       submission: {
         endpoint: 'https://api.example.com/forms/contact',

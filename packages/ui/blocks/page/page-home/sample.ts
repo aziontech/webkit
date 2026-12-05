@@ -22,9 +22,8 @@ export const sampleHomePage: SitePageProps = {
           href: 'https://console.azion.com/signup/'
         },
         secondaryAction: {
-          label: 'Talk to sales',
-          href: 'https://www.azion.com/en/contact/',
-          trailing: true
+          label: 'Docs',
+          href: 'https://www.azion.com/en/documentation/'
         },
         marqueeLabel: 'Trusted by teams running critical workloads',
         marqueeMarks: [
@@ -39,7 +38,9 @@ export const sampleHomePage: SitePageProps = {
           'america-movil',
           'gpa',
           'fourbank'
-        ]
+        ],
+        eyebrow: 'Azion Web Platform',
+        titleLength: 'long'
       }
     }
   ],

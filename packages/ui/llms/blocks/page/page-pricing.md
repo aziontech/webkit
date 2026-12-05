@@ -123,8 +123,8 @@ export const samplePricingPage: SitePageProps = {
           href: 'https://console.azion.com/signup/'
         },
         secondaryAction: {
-          label: 'Talk to sales',
-          href: '/site/contact'
+          label: 'Docs',
+          href: 'https://www.azion.com/en/documentation/'
         }
       }
     }

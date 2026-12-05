@@ -125,7 +125,15 @@ export const sampleBlogPage: SitePageProps = {
         eyebrow: 'Blog',
         title: 'News, guides and engineering notes',
         titleLength: 'short',
-        description: 'How teams build, run and protect applications on Azion.'
+        description: 'How teams build, run and protect applications on Azion.',
+        primaryAction: {
+          label: 'Start for free',
+          href: 'https://console.azion.com/signup/'
+        },
+        secondaryAction: {
+          label: 'Docs',
+          href: 'https://www.azion.com/en/documentation/'
+        }
       }
     }
   ],
