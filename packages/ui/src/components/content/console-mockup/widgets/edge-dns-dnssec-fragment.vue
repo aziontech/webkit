@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import CopyButton from '../../../action/copy-button/copy-button.vue'
   import Input from '../../../input/input/input.vue'
   import InputGroupRoot from '../../../input/input-group/input-group.vue'
@@ -10,6 +12,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'EdgeDnsDnssecFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -107,7 +111,7 @@
             >
               <Switch
                 :model-value="frame.dnssec"
-                aria-label="Enable DNSSEC"
+                :aria-label="t('consoleMockup.enableDnssec')"
               />
             </span>
           </Item.Actions>
@@ -179,7 +183,7 @@
           <Item.Actions>
             <Switch
               :model-value="true"
-              aria-label="Active"
+              :aria-label="t('consoleMockup.active')"
             />
           </Item.Actions>
         </Item>

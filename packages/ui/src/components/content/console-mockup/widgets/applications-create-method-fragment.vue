@@ -1,10 +1,14 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Card from '../../card/card.vue'
   import Item from '../../item/index'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'ApplicationsCreateMethodFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -46,7 +50,7 @@
       <ConsoleMockupShellItem :order="0">
         <Card
           :padded="false"
-          title="How do you want to start?"
+          :title="t('consoleMockup.startMethod')"
         >
           <template #default>
             <Item.List>

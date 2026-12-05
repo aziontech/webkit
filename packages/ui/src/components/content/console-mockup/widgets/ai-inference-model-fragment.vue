@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
@@ -11,10 +13,13 @@
   import Switch from '../../../input/switch/switch.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
   import { useMockupFrames } from '../composables/use-mockup-frames'
+  import { SAMPLE_MODEL, SAMPLE_REPOSITORY } from '../lib/sample-values'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'AiInferenceModelFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -94,10 +99,10 @@
             <Select
               model-value="gab-az"
               size="large"
-              placeholder="Select a scope"
+              :placeholder="t('consoleMockup.selectScope')"
               :display-value="shown"
             >
-              <Select.Trigger aria-label="Scope" />
+              <Select.Trigger :aria-label="t('consoleMockup.scope')" />
             </Select>
           </div>
 
@@ -112,14 +117,14 @@
                 id="ai-inference-repo"
                 model-value="ai-inference-starter-kit"
                 size="large"
-                placeholder="my-repository"
+                :placeholder="SAMPLE_REPOSITORY"
                 class="flex-1"
               />
               <InputGroupAddon>
                 <Switch
                   :model-value="true"
                   variant="privacy"
-                  aria-label="Repository is public — toggle to make it private"
+                  :aria-label="t('consoleMockup.repositoryVisibility')"
                 />
               </InputGroupAddon>
             </InputGroupRoot>
@@ -147,7 +152,7 @@
               id="ai-inference-model"
               :model-value="model"
               size="large"
-              placeholder="llama-3.2-3b-instruct"
+              :placeholder="SAMPLE_MODEL"
               class="flex-1"
               aria-describedby="ai-inference-model-helper"
             />
@@ -165,7 +170,7 @@
         >
           <Button
             class="w-full"
-            label="Deploy"
+            :label="t('consoleMockup.deploy')"
             variant="primary"
             size="large"
             :disabled="!model"

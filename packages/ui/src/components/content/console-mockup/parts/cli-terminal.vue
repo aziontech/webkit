@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, onMounted, onScopeDispose, ref, shallowRef } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import CodeBlock, { type CodeBlockTab } from '../../../code/code-block/code-block.vue'
   import Texture from '../../../content/texture/texture.vue'
   import { typeInto, useSceneScript } from '../composables/use-scene-script'
@@ -11,6 +13,8 @@
   } from '../lib/functions-start'
 
   defineOptions({ name: 'CliTerminal' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface TerminalLine {
     kind: 'command' | 'output' | 'gap'
@@ -210,7 +214,7 @@
         :bordered="!flush"
         :copyable="copyable"
         :animateLines="true"
-        copy-aria-label="Copy the terminal session"
+        :copy-aria-label="t('consoleMockup.copyTerminalSession')"
       />
     </div>
   </div>

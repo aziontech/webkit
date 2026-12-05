@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Input from '../../../input/input/input.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
@@ -10,6 +12,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'RealTimeEventsFilterFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -116,9 +120,9 @@
   >
     <ConsoleMockupShellItem :order="0">
       <EventsSearchBar
-        filter-label="Filter"
-        placeholder="Search events, hosts, paths or addresses"
-        aria-label="Search events"
+        :filter-label="t('consoleMockup.filter')"
+        :placeholder="t('consoleMockup.searchEventsPlaceholder')"
+        :aria-label="t('consoleMockup.searchEvents')"
         :applied="appliedCount"
       />
     </ConsoleMockupShellItem>
@@ -138,8 +142,8 @@
               model-value=""
               size="medium"
               class="w-full"
-              placeholder="Filter by…"
-              aria-label="Search filter fields"
+              :placeholder="t('consoleMockup.filterBy')"
+              :aria-label="t('consoleMockup.searchFilterFields')"
             >
               <template #leading>
                 <i
@@ -184,7 +188,7 @@
               icon="az az-chevron-left"
               variant="outline"
               size="small"
-              ariaLabel="Back to all filters"
+              :ariaLabel="t('consoleMockup.backToFilters')"
             />
             <span class="truncate text-label-sm text-(--text-default)">Source</span>
           </div>
@@ -194,8 +198,8 @@
               model-value=""
               size="medium"
               class="w-full"
-              placeholder="Filter source…"
-              aria-label="Search Source values"
+              :placeholder="t('consoleMockup.filterSource')"
+              :aria-label="t('consoleMockup.searchSourceValues')"
             >
               <template #leading>
                 <i

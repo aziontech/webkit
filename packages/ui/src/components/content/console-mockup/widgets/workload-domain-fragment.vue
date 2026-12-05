@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Tag from '../../tag/tag.vue'
+  import { TLS_VERSION } from '../lib/sample-values'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupElevator from '../parts/mockup-elevator.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
@@ -61,7 +62,7 @@
                   size="small"
                 />
                 <Tag
-                  label="TLS 1.3"
+                  :label="TLS_VERSION"
                   severity="neutral"
                   size="small"
                 />

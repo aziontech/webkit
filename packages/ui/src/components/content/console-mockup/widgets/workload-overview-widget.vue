@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import CopyButton from '../../../action/copy-button/copy-button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
@@ -10,6 +12,7 @@
   import Avatar from '../../avatar/avatar.vue'
   import Card from '../../card/card.vue'
   import Tag from '../../tag/tag.vue'
+  import { SAMPLE_WORKLOAD } from '../lib/sample-values'
   import {
     WORKLOAD_OVERVIEW_FACTS,
     WORKLOAD_OVERVIEW_LINKS,
@@ -23,6 +26,8 @@
   import WorkloadDeployDrawer from '../parts/workload-deploy-drawer.vue'
 
   defineOptions({ name: 'WorkloadOverviewWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   export type ConsoleMockupWorkloadOverviewTab = 'overview' | 'topology' | 'deploy'
 
@@ -81,7 +86,7 @@
     :active="active"
     :width="1320"
     rail="workloads"
-    title="Workloads › storefront-prod"
+    :title="t('consoleMockup.workloadTitle', { workload: SAMPLE_WORKLOAD })"
   >
     <div class="flex h-full flex-col">
       <ConsoleMockupShellItem :order="0">
@@ -102,7 +107,7 @@
             </Tabs.List>
           </Tabs>
           <Button
-            label="Deploy"
+            :label="t('consoleMockup.deploy')"
             variant="outline"
             size="medium"
             icon="az az-cloud-upload"
@@ -138,7 +143,7 @@
                   </div>
                   <div class="flex shrink-0 items-center gap-(--spacing-xs)">
                     <Button
-                      label="Visit"
+                      :label="t('consoleMockup.visit')"
                       variant="secondary"
                       size="medium"
                       icon="az az-external-link"
@@ -158,7 +163,7 @@
                       icon="az az-ellipsis"
                       variant="outline"
                       size="medium"
-                      ariaLabel="Workload actions"
+                      :ariaLabel="t('consoleMockup.workloadActions')"
                     />
                   </div>
                 </div>
@@ -185,7 +190,7 @@
                     <div class="flex min-h-7 items-center">
                       <StatusIndicator
                         severity="success"
-                        label="Live"
+                        :label="t('consoleMockup.live')"
                       />
                     </div>
                   </div>
@@ -198,7 +203,7 @@
                       <CopyButton
                         variant="outline"
                         :value="WORKLOAD_OVERVIEW_FACTS.id"
-                        aria-label="Copy workload ID"
+                        :aria-label="t('consoleMockup.copyWorkloadId')"
                         size="small"
                       />
                     </div>
@@ -354,7 +359,7 @@
                             icon="az az-plus"
                             variant="outline"
                             size="small"
-                            ariaLabel="Bind"
+                            :ariaLabel="t('consoleMockup.bind')"
                           />
                         </div>
                       </div>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import CodeBlock from '../../../code/code-block/code-block.vue'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
@@ -11,6 +13,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'FirewallFunctionFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -97,7 +101,7 @@
             id="firewall-function-name"
             model-value="qa-qc-fwfi"
             size="medium"
-            placeholder="My Firewall function instance"
+            :placeholder="t('consoleMockup.firewallFunctionPlaceholder')"
           />
           <FieldDescription
             >Give a unique and descriptive name to identify the Firewall function
@@ -125,7 +129,7 @@
             :focused="frame.focused"
             control-id="firewall-function-select"
             data-cursor="function"
-            aria-label="Function"
+            :aria-label="t('consoleMockup.function')"
           />
         </div>
       </ConsoleMockupShellItem>
@@ -141,7 +145,7 @@
           <CodeBlock
             :tabs="ARGUMENTS"
             show-line-numbers
-            copy-aria-label="Copy the function arguments"
+            :copy-aria-label="t('consoleMockup.copyFunctionArguments')"
           />
           <FieldDescription
             >Customize the arguments in JSON format. Once set, they can be called in code using

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import Input from '../../../input/input/input.vue'
@@ -12,6 +14,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'KvStoreKeyFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -73,7 +77,7 @@
             id="kv-key"
             model-value="session:user-123"
             size="medium"
-            aria-label="Key"
+            :aria-label="t('consoleMockup.key')"
           />
           <FieldDescription>Unique key in the namespace, up to 512 bytes.</FieldDescription>
         </div>
@@ -110,7 +114,7 @@
                   <MockupSelect
                     value="EX"
                     control-id="kv-expiration-type"
-                    aria-label="Expiration type"
+                    :aria-label="t('consoleMockup.expirationType')"
                   />
                 </div>
                 <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
@@ -119,7 +123,7 @@
                     id="kv-expiration-value"
                     :model-value="3600"
                     size="medium"
-                    aria-label="Expiration seconds"
+                    :aria-label="t('consoleMockup.expirationSeconds')"
                   />
                 </div>
               </div>
@@ -140,7 +144,7 @@
             :model-value="VALUE"
             resize="none"
             data-cursor="value"
-            aria-label="Value"
+            :aria-label="t('consoleMockup.value')"
           />
           <FieldDescription>String, JSON, Buffer or Stream, up to 25 MB.</FieldDescription>
         </div>
@@ -152,7 +156,7 @@
           id="kv-metadata"
           model-value='{ "source": "login" }'
           resize="none"
-          aria-label="Metadata"
+          :aria-label="t('consoleMockup.metadata')"
         />
       </div>
     </div>

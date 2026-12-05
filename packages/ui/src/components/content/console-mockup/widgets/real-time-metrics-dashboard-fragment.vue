@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import SidebarMenu from '../../../navigation/sidebar-menu/index'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../composables/use-mockup-scroll-frames'
@@ -6,6 +8,8 @@
   import MockupScrollColumn from '../parts/mockup-scroll-column.vue'
 
   defineOptions({ name: 'RealTimeMetricsDashboardFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -98,7 +102,7 @@
     cursor-name="John"
     :pressed="frame.press"
   >
-    <SidebarMenu aria-label="Real-Time Metrics">
+    <SidebarMenu :aria-label="t('consoleMockup.realTimeMetrics')">
       <ConsoleMockupShellItem
         v-for="(group, index) in GROUPS"
         :key="group.label || 'overview'"

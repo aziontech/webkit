@@ -2,6 +2,8 @@
   import { duration } from '@aziontech/theme/animations'
   import { computed, onMounted, onScopeDispose, provide, readonly, ref, useAttrs, watch } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockupShell } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import HighlightButton from '../../../action/highlight-button/highlight-button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
@@ -17,8 +19,11 @@
     CONSOLE_MOCKUP_SHELL_LEGACY_TOKENS,
     CONSOLE_MOCKUP_SHELL_RAIL
   } from '../lib/console-mockup-shell-data'
+  import { SAMPLE_EMAIL } from '../lib/sample-values'
 
   defineOptions({ name: 'ConsoleMockupShell', inheritAttrs: false })
+
+  const { t } = useTranslate({ consoleMockupShell })
 
   /** How the mockup is plated: a bordered console window, or bare parts floating on the host's surface. */
   export type ConsoleMockupShellVariant = 'window' | 'bare'
@@ -263,7 +268,7 @@
         >
         <span class="ms-auto inline-flex shrink-0 items-center">
           <Avatar
-            label="myemail@example.com"
+            :label="SAMPLE_EMAIL"
             size="small"
             variant="square"
           />
@@ -280,7 +285,7 @@
           icon="az az-menu"
           variant="outline"
           size="small"
-          ariaLabel="Open navigation"
+          :ariaLabel="t('consoleMockupShell.openNavigation')"
         />
         <Brand
           variant="default"
@@ -289,19 +294,19 @@
         <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
           <Button
             tabindex="-1"
-            label="Create"
+            :label="t('consoleMockupShell.create')"
             variant="primary"
             size="small"
             icon="az az-plus"
           />
           <HighlightButton
-            label="Copilot"
+            :label="t('consoleMockupShell.copilot')"
             size="small"
             icon="az az-ask-azion"
           />
           <Button
             tabindex="-1"
-            label="Feedback"
+            :label="t('consoleMockupShell.feedback')"
             variant="outline"
             size="small"
             icon="az az-flag"
@@ -310,13 +315,13 @@
             icon="az az-circle-help"
             variant="outline"
             size="small"
-            ariaLabel="Help"
+            :ariaLabel="t('consoleMockupShell.help')"
           />
           <IconButton
             icon="az az-user"
             variant="outline"
             size="small"
-            ariaLabel="Account"
+            :ariaLabel="t('consoleMockupShell.account')"
           />
         </div>
       </div>
@@ -408,18 +413,18 @@
               </span>
               <Button
                 tabindex="-1"
-                label="Create"
+                :label="t('consoleMockupShell.create')"
                 variant="primary"
                 size="medium"
                 icon="az az-circle-plus"
               />
               <HighlightButton
-                label="Agent"
+                :label="t('consoleMockupShell.agent')"
                 size="medium"
                 icon="az az-ask-azion"
               />
               <Avatar
-                label="myemail@example.com"
+                :label="SAMPLE_EMAIL"
                 size="small"
                 variant="square"
               />

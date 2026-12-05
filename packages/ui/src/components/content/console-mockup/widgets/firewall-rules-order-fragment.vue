@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import NumberInput from '../../../input/number-input/number-input.vue'
   import Badge from '../../badge/badge.vue'
@@ -12,6 +14,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'FirewallRulesOrderFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -136,7 +140,7 @@
             </span>
             <span class="truncate text-body-sm text-(--text-default)">{{ name }}</span>
             <Tag
-              label="Active"
+              :label="t('consoleMockup.active')"
               severity="success"
               size="small"
             />
@@ -149,7 +153,7 @@
         :class="REVIEW_BAR_CLASS"
       >
         <Button
-          label="Discard Changes"
+          :label="t('consoleMockup.discardChanges')"
           variant="outline"
           size="small"
         />
@@ -158,7 +162,7 @@
           data-cursor="review"
         >
           <Button
-            label="Review Changes"
+            :label="t('consoleMockup.reviewChanges')"
             size="small"
           />
           <span class="absolute -top-2 -end-2 flex">

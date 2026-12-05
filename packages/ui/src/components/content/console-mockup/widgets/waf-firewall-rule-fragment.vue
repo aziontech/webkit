@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import Input from '../../../input/input/input.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
@@ -9,6 +11,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'WafFirewallRuleFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -95,7 +99,7 @@
         <span class="grid min-w-0 grid-cols-[5fr_4fr_2fr] gap-(--spacing-xs)">
           <MockupSelect
             value="Request Uri"
-            aria-label="Variable"
+            :aria-label="t('consoleMockup.variable')"
           >
             <template #leading>
               <span class="text-body-sm text-(--text-muted)">$</span>
@@ -103,12 +107,12 @@
           </MockupSelect>
           <MockupSelect
             value="starts with"
-            aria-label="Operator"
+            :aria-label="t('consoleMockup.operator')"
           />
           <Input
             model-value="/"
             size="medium"
-            aria-label="Argument"
+            :aria-label="t('consoleMockup.argument')"
           />
         </span>
       </div>
@@ -117,13 +121,13 @@
     <ConsoleMockupShellItem :order="1">
       <span class="flex gap-(--spacing-xs)">
         <Button
-          label="And"
+          :label="t('consoleMockup.and')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"
         />
         <Button
-          label="Or"
+          :label="t('consoleMockup.or')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"
@@ -145,11 +149,11 @@
         <span class="grid min-w-0 grid-cols-2 gap-x-(--spacing-xs) gap-y-(--spacing-md)">
           <MockupSelect
             value="Set WAF"
-            aria-label="Behavior"
+            :aria-label="t('consoleMockup.behavior')"
           />
           <MockupSelect
             value="qa-qc-waf"
-            aria-label="WAF"
+            :aria-label="t('consoleMockup.waf')"
           />
           <span class="col-start-2 flex">
             <MockupSelect
@@ -159,33 +163,33 @@
               :highlighted-index="frame.highlight"
               :focused="frame.focused"
               data-cursor="mode"
-              aria-label="WAF mode"
+              :aria-label="t('consoleMockup.wafMode')"
             />
           </span>
           <MockupSelect
             value="Set Rate Limit"
-            aria-label="Behavior"
+            :aria-label="t('consoleMockup.behavior')"
           />
           <Input
             model-value="10"
             size="medium"
-            aria-label="Average rate"
+            :aria-label="t('consoleMockup.averageRate')"
           />
           <span class="col-start-2 flex">
             <Input
               model-value="20"
               size="medium"
-              aria-label="Burst"
+              :aria-label="t('consoleMockup.burst')"
             />
           </span>
           <MockupSelect
             value="Tag Event"
-            aria-label="Behavior"
+            :aria-label="t('consoleMockup.behavior')"
           />
           <Input
             model-value="checkout-guard"
             size="medium"
-            aria-label="Tag"
+            :aria-label="t('consoleMockup.tag')"
           />
         </span>
       </div>
@@ -193,7 +197,7 @@
 
     <ConsoleMockupShellItem :order="3">
       <Button
-        label="Add Behavior"
+        :label="t('consoleMockup.addBehavior')"
         variant="outline"
         size="small"
         icon="az az-circle-plus"

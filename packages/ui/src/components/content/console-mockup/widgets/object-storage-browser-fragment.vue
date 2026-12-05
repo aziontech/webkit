@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import SplitButton from '../../../action/split-button/split-button.vue'
   import DataTable from '../../../data/data-table/data-table.vue'
   import Input from '../../../input/input/input.vue'
@@ -13,6 +15,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'ObjectStorageBrowserFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -172,8 +176,8 @@
                 <Input
                   model-value=""
                   size="large"
-                  placeholder="Search in folder"
-                  aria-label="Search in folder"
+                  :placeholder="t('consoleMockup.searchFolder')"
+                  :aria-label="t('consoleMockup.searchFolder')"
                   class="w-full"
                 >
                   <template #leading>
@@ -191,7 +195,7 @@
                   />
                   <span class="flex shrink-0">
                     <SplitButton
-                      label="Add to files"
+                      :label="t('consoleMockup.addToFiles')"
                       icon="az az-plus"
                       variant="primary"
                       size="medium"

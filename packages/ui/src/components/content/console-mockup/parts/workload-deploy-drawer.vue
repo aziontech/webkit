@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { useId } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import RadioGroup from '../../../input/radio-group/radio-group.vue'
@@ -12,6 +14,8 @@
   } from '../lib/workload-overview-data'
 
   defineOptions({ name: 'WorkloadDeployDrawer' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   const environmentHeadingId = useId()
 
@@ -38,7 +42,7 @@
         icon="az az-x"
         variant="outline"
         size="small"
-        ariaLabel="Close"
+        :ariaLabel="t('consoleMockup.close')"
       />
     </div>
 
@@ -70,7 +74,7 @@
                 <span class="text-(--text-muted)">Application</span>
                 <span class="text-(--text-default)">storefront-prod</span>
                 <Tag
-                  label="Ready"
+                  :label="t('consoleMockup.ready')"
                   severity="success"
                   size="small"
                 />
@@ -158,7 +162,7 @@
       class="flex shrink-0 items-center justify-end border-t border-(--border-default) px-(--spacing-lg) py-(--spacing-md)"
     >
       <Button
-        label="Deploy"
+        :label="t('consoleMockup.deploy')"
         variant="primary"
         size="medium"
       />

@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
   import LogViewer from '../../../code/log-viewer/log-viewer.vue'
   import LogViewerContent from '../../../code/log-viewer/log-viewer-content.vue'
@@ -27,6 +29,8 @@
 
   defineOptions({ name: 'DeploymentLogs' })
 
+  const { t } = useTranslate({ consoleMockup })
+
   interface Props {
     /** Steps of the deployment, each with its log lines. */
     steps?: DeploymentStep[]
@@ -42,7 +46,7 @@
     totalLabel?: string
     /** Milliseconds already elapsed when the view mounts. */
     seek?: number
-    /** Heading on the logs row. */
+    /** Heading on the logs row; empty reads `consoleMockup.deploymentLogs` from the locale catalog. */
     label?: string
     /** Draws the logs row. */
     showHeader?: boolean
@@ -62,7 +66,7 @@
     activeAt: '',
     totalLabel: '',
     seek: 0,
-    label: 'Deployment Logs',
+    label: '',
     showHeader: true,
     copyable: true,
     showProgress: true,
@@ -124,6 +128,8 @@
 
   const stepStatus = (i: number) => stepStatusOf(phase.value, activeStep.value, i)
   const stepTag = (i: number) => STEP_TAGS[stepStatus(i)] ?? null
+
+  const heading = computed(() => props.label || t('consoleMockup.deploymentLogs'))
 
   const durationLabel = (i: number) => {
     const step = stepList.value[i]
@@ -259,11 +265,8 @@
       v-if="showHeader"
       class="flex min-h-12 items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
     >
-      <p
-        v-if="label"
-        class="shrink-0 text-heading-2xs text-(--text-default)"
-      >
-        {{ label }}
+      <p class="shrink-0 text-heading-2xs text-(--text-default)">
+        {{ heading }}
       </p>
 
       <div class="ms-auto flex min-w-0 items-center gap-(--spacing-sm)">
@@ -280,7 +283,7 @@
         <Tag
           v-else-if="phase === 'success'"
           key="success"
-          label="Completed"
+          :label="t('consoleMockup.completed')"
           severity="success"
         />
         <Tag
@@ -296,7 +299,7 @@
             v-model="view"
             :options="LOG_VIEWS"
             size="medium"
-            aria-label="Log view"
+            :aria-label="t('consoleMockup.logView')"
           />
         </template>
       </div>
@@ -382,7 +385,7 @@
             :bordered="false"
             :copyable="copyable && settled"
             :loading="stepStatus(i) === 'pending'"
-            loading-label="Waiting to start…"
+            :loading-label="t('consoleMockup.waitingToStart')"
           >
             <LogViewerContent>
               <template #empty>
@@ -404,7 +407,7 @@
       :bordered="false"
       :copyable="settled"
       :loading="!settled && !allLines.length"
-      loading-label="Waiting to start…"
+      :loading-label="t('consoleMockup.waitingToStart')"
     >
       <LogViewerContent>
         <template #empty>No log lines yet.</template>
@@ -418,7 +421,7 @@
       size="small"
       variant="flat"
       class="w-full"
-      aria-label="Deployment progress"
+      :aria-label="t('consoleMockup.deploymentProgress')"
     />
   </div>
 </template>

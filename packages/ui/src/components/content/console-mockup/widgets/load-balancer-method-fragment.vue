@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import NumberInput from '../../../input/number-input/number-input.vue'
@@ -10,6 +12,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'LoadBalancerMethodFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -117,7 +121,7 @@
           :focused="frame.focused"
           control-id="load-balancer-method"
           data-cursor="method"
-          aria-label="Method"
+          :aria-label="t('consoleMockup.method')"
         />
         <FieldDescription
           >Select the load balancing method to define how traffic is distributed across multiple

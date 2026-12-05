@@ -1,12 +1,17 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import Tag, { type TagSeverity } from '../../tag/tag.vue'
+  import { SAMPLE_WORKLOAD } from '../lib/sample-values'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade
   } from '../parts/console-mockup-shell.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
 
   defineOptions({ name: 'WorkloadDeploymentsWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Design width of the frame from `md` up. */
@@ -61,7 +66,7 @@
     :width="width"
     :fade="fade"
     :active="active"
-    title="Workloads › storefront-prod › Deployments"
+    :title="t('consoleMockup.workloadDeploymentsTitle', { workload: SAMPLE_WORKLOAD })"
   >
     <div class="flex h-full flex-col gap-(--spacing-md) p-(--spacing-lg)">
       <ConsoleMockupShellItem :order="0">
@@ -72,7 +77,7 @@
             <span class="text-label-sm text-(--text-default)">Traffic split</span>
             <Tag
               class="ms-auto"
-              label="Rolling out"
+              :label="t('consoleMockup.rollingOut')"
               severity="info"
               size="small"
             />

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Tag from '../../tag/tag.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
   import { useMockupFrames } from '../composables/use-mockup-frames'
@@ -6,6 +8,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'DdosRequestsMetricFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -100,7 +104,7 @@
           </span>
           <span class="flex">
             <Tag
-              label="Sum"
+              :label="t('consoleMockup.sum')"
               icon="az az-calculator"
               severity="info"
               size="small"

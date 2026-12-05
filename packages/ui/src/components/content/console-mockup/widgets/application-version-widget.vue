@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import type { TextureVariant } from '../../../content/texture/texture.vue'
@@ -20,6 +22,8 @@
   import LegacySwitch from '../parts/legacy-switch.vue'
 
   defineOptions({ name: 'ApplicationVersionWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   export type ConsoleMockupApplicationVersionTab =
     'main-settings' | 'cache-settings' | 'device-groups' | 'functions' | 'rules-engine'
@@ -68,7 +72,7 @@
           class="flex min-h-16 items-center justify-between gap-(--spacing-md) px-(--spacing-xl) pt-(--spacing-md)"
         >
           <nav
-            aria-label="Breadcrumb"
+            :aria-label="t('consoleMockup.breadcrumb')"
             data-slot="application-version-breadcrumb"
             class="flex min-w-0 items-center gap-(--spacing-xs) whitespace-nowrap text-body-lg font-medium"
           >
@@ -89,7 +93,7 @@
               Created Sep 24, 2026 · by {{ APPLICATION_VERSION_EDITOR }}
             </span>
             <Tag
-              label="Ready"
+              :label="t('consoleMockup.ready')"
               severity="success"
               size="small"
               icon="az az-circle-fill"
@@ -139,7 +143,7 @@
                   <Input
                     model-value="qa-p-app"
                     size="medium"
-                    aria-label="Name"
+                    :aria-label="t('consoleMockup.name')"
                     disabled
                   />
                   <FieldDescription
@@ -191,7 +195,7 @@
                   </span>
                   <span class="inline-flex w-fit">
                     <Button
-                      label="Contact sales"
+                      :label="t('consoleMockup.contactSales')"
                       variant="outline"
                       size="medium"
                       icon="az az-shopping-cart"
@@ -212,8 +216,8 @@
                   <Input
                     model-value=""
                     size="medium"
-                    placeholder="Search keywords..."
-                    aria-label="Search keywords"
+                    :placeholder="t('consoleMockup.searchKeywordsPlaceholder')"
+                    :aria-label="t('consoleMockup.searchKeywords')"
                   >
                     <template #leading>
                       <i
@@ -228,19 +232,19 @@
                     icon="az az-refresh"
                     variant="outline"
                     size="medium"
-                    ariaLabel="Refresh"
+                    :ariaLabel="t('consoleMockup.refresh')"
                   />
                   <IconButton
                     icon="az az-download"
                     variant="outline"
                     size="medium"
-                    ariaLabel="Export"
+                    :ariaLabel="t('consoleMockup.export')"
                   />
                   <IconButton
                     icon="az az-columns-3"
                     variant="outline"
                     size="medium"
-                    ariaLabel="Columns"
+                    :ariaLabel="t('consoleMockup.columns')"
                   />
                 </span>
               </div>
@@ -355,7 +359,7 @@
             >
               Viewing a Ready version
               <Tag
-                label="Ready"
+                :label="t('consoleMockup.ready')"
                 severity="success"
                 size="small"
                 icon="az az-circle-fill"
@@ -377,13 +381,13 @@
           </div>
           <span class="ms-auto inline-flex shrink-0 items-center gap-(--spacing-sm)">
             <Button
-              label="New Version"
+              :label="t('consoleMockup.newVersion')"
               variant="outline"
               size="small"
               icon="az az-plus"
             />
             <Button
-              label="Deploy"
+              :label="t('consoleMockup.deploy')"
               variant="primary"
               size="small"
               icon="az az-cloud-upload"

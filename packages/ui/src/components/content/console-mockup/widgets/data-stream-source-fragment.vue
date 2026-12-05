@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
@@ -9,6 +11,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'DataStreamSourceFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -97,7 +101,7 @@
           :highlighted-index="frame.highlight"
           :focused="frame.focused"
           data-cursor="source"
-          aria-label="Data Source"
+          :aria-label="t('consoleMockup.dataSource')"
         />
         <FieldDescription
           >Represents the data source the data will be collected from.</FieldDescription
@@ -111,7 +115,7 @@
         <MockupSelect
           control-id="data-stream-template"
           value="siem-security-fields"
-          aria-label="Template"
+          :aria-label="t('consoleMockup.template')"
         />
         <FieldDescription
           >Represents a preset of variables for specific sources or an open template to choose

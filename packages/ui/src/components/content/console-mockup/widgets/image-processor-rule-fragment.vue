@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import Input from '../../../input/input/input.vue'
   import Select from '../../../input/select/index'
@@ -10,6 +12,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'ImageProcessorRuleFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -100,19 +104,19 @@
           <Input
             model-value="${uri}"
             size="medium"
-            aria-label="Variable"
+            :aria-label="t('consoleMockup.variable')"
           />
           <Select
             model-value="matches"
             size="medium"
             :display-value="shown"
           >
-            <Select.Trigger aria-label="Operator" />
+            <Select.Trigger :aria-label="t('consoleMockup.operator')" />
           </Select>
           <Input
             model-value="\.(jpe?g|png|gif|webp)$"
             size="medium"
-            aria-label="Argument"
+            :aria-label="t('consoleMockup.argument')"
           />
         </span>
       </div>
@@ -121,13 +125,13 @@
     <ConsoleMockupShellItem :order="1">
       <span class="flex gap-(--spacing-xs)">
         <Button
-          label="And"
+          :label="t('consoleMockup.and')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"
         />
         <Button
-          label="Or"
+          :label="t('consoleMockup.or')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"
@@ -154,7 +158,7 @@
             :focused="frame.focused"
             side="top"
             data-cursor="behavior"
-            aria-label="Behavior"
+            :aria-label="t('consoleMockup.behavior')"
           />
         </span>
       </div>
@@ -163,7 +167,7 @@
     <ConsoleMockupShellItem :order="3">
       <span class="flex">
         <Button
-          label="Add Behavior"
+          :label="t('consoleMockup.addBehavior')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"

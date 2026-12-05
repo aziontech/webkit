@@ -1,10 +1,14 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
   import CodeBlock from '../../../code/code-block/code-block.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'AiInferenceFunctionFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -64,7 +68,7 @@
             <ToggleGroup
               model-value="code"
               :options="DOCUMENTS"
-              aria-label="Editor document"
+              :aria-label="t('consoleMockup.editorDocument')"
             />
             <p class="min-w-0 truncate text-body-xs text-(--text-muted)">
               JavaScript, running on request
@@ -77,7 +81,7 @@
             :tabs="FILES"
             :bordered="false"
             show-line-numbers
-            copy-aria-label="Copy the function code"
+            :copy-aria-label="t('consoleMockup.copyFunctionCode')"
           />
         </ConsoleMockupShellItem>
       </div>

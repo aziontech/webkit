@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
@@ -14,6 +16,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'WafAllowedRuleFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -130,7 +134,7 @@
         >
           <Select.Trigger
             id="waf-allowed-rule-id"
-            aria-label="Rule ID"
+            :aria-label="t('consoleMockup.ruleId')"
           />
         </Select>
       </div>
@@ -143,7 +147,7 @@
           id="waf-allowed-path"
           model-value="/search"
           size="medium"
-          aria-label="Path"
+          :aria-label="t('consoleMockup.path')"
         />
       </div>
     </ConsoleMockupShellItem>
@@ -171,7 +175,7 @@
               icon="az az-trash"
               variant="outline"
               size="small"
-              ariaLabel="Remove condition"
+              :ariaLabel="t('consoleMockup.removeCondition')"
             />
           </div>
         </ConsoleMockupShellItem>
@@ -203,7 +207,7 @@
                     icon="az az-trash"
                     variant="outline"
                     size="small"
-                    ariaLabel="Remove condition"
+                    :ariaLabel="t('consoleMockup.removeCondition')"
                   />
                 </span>
                 <span class="flex flex-col gap-(--spacing-xs) p-(--spacing-md)">
@@ -221,7 +225,7 @@
                     side="top"
                     data-cursor="condition"
                     control-id="waf-allowed-condition"
-                    aria-label="Condition"
+                    :aria-label="t('consoleMockup.condition')"
                   />
                 </span>
               </div>
@@ -237,7 +241,7 @@
           :class="CONDITION_BUTTON_RING_CLASS"
         >
           <Button
-            label="Condition"
+            :label="t('consoleMockup.condition')"
             variant="outline"
             size="small"
             icon="az az-plus"

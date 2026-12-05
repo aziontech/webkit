@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
   import { useMockupFrames } from '../composables/use-mockup-frames'
@@ -8,6 +10,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'NetworkShieldRuleFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -93,7 +97,7 @@
           <span class="grid min-w-0 grid-cols-[4fr_4fr_5fr] gap-(--spacing-xs)">
             <MockupSelect
               value="Network"
-              aria-label="Variable"
+              :aria-label="t('consoleMockup.variable')"
             >
               <template #leading>
                 <span class="text-body-sm text-(--text-muted)">$</span>
@@ -101,7 +105,7 @@
             </MockupSelect>
             <MockupSelect
               value="matches"
-              aria-label="Operator"
+              :aria-label="t('consoleMockup.operator')"
             />
             <MockupSelect
               :value="frame.list"
@@ -110,7 +114,7 @@
               :highlighted-index="frame.highlight"
               :focused="frame.focused"
               data-cursor="network-list"
-              aria-label="Network list"
+              :aria-label="t('consoleMockup.networkList')"
             />
           </span>
         </div>
@@ -119,13 +123,13 @@
       <ConsoleMockupShellItem :order="1">
         <span class="flex gap-(--spacing-xs)">
           <Button
-            label="And"
+            :label="t('consoleMockup.and')"
             variant="outline"
             size="small"
             icon="az az-circle-plus"
           />
           <Button
-            label="Or"
+            :label="t('consoleMockup.or')"
             variant="outline"
             size="small"
             icon="az az-circle-plus"
@@ -142,7 +146,7 @@
           <span class="grid min-w-0 grid-cols-2 gap-(--spacing-xs)">
             <MockupSelect
               value="Deny (403 Forbidden)"
-              aria-label="Behavior"
+              :aria-label="t('consoleMockup.behavior')"
             />
           </span>
         </div>
@@ -150,7 +154,7 @@
 
       <ConsoleMockupShellItem :order="3">
         <Button
-          label="Add Behavior"
+          :label="t('consoleMockup.addBehavior')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"

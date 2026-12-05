@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import StatusIndicator, {
     type StatusIndicatorSeverity
@@ -13,6 +15,8 @@
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
 
   defineOptions({ name: 'WorkloadsListWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** How the mockup is plated. */
@@ -131,7 +135,7 @@
     :width="width"
     :fade="fade"
     :active="active"
-    title="Workloads"
+    :title="t('consoleMockup.workloads')"
   >
     <div class="flex h-full flex-col gap-(--spacing-md) p-(--spacing-lg)">
       <ConsoleMockupShellItem :order="0">
@@ -139,8 +143,8 @@
           <Input
             model-value=""
             size="medium"
-            placeholder="Search workloads"
-            aria-label="Search workloads"
+            :placeholder="t('consoleMockup.searchWorkloads')"
+            :aria-label="t('consoleMockup.searchWorkloads')"
             class="w-60 max-md:flex-1"
           >
             <template #leading>
@@ -152,7 +156,7 @@
           </Input>
           <span class="ms-auto inline-flex shrink-0">
             <Button
-              label="Create workload"
+              :label="t('consoleMockup.createWorkload')"
               variant="outline"
               size="medium"
               icon="az az-plus"

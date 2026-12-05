@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Input from '../../../input/input/input.vue'
@@ -7,6 +9,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'DdosHttpEventsFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -97,14 +101,14 @@
               icon="az az-filter"
               variant="outline"
               size="small"
-              ariaLabel="Filter"
+              :ariaLabel="t('consoleMockup.filter')"
             />
             <span class="min-w-0 flex-1">
               <Input
-                placeholder="Filter using Azion Query Language syntax..."
+                :placeholder="t('consoleMockup.filterQueryLanguage')"
                 size="small"
                 readonly
-                aria-label="Filter"
+                :aria-label="t('consoleMockup.filter')"
               />
             </span>
           </span>
@@ -119,7 +123,7 @@
               <span class="text-body-xs text-(--text-default)">Last 5 minutes</span>
             </span>
             <Button
-              label="Refresh"
+              :label="t('consoleMockup.refresh')"
               icon="az az-refresh"
               variant="outline"
               size="small"

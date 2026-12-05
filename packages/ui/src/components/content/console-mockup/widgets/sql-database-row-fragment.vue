@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
@@ -11,6 +13,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'SqlDatabaseRowFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -99,7 +103,7 @@
             <ToggleGroup
               model-value="data"
               :options="VIEWS"
-              aria-label="Table view"
+              :aria-label="t('consoleMockup.tableView')"
             />
           </div>
         </ConsoleMockupShellItem>
@@ -112,8 +116,8 @@
               <Input
                 model-value=""
                 size="medium"
-                placeholder="Filter by id, name, email… or ask AI"
-                aria-label="Filter rows"
+                :placeholder="t('consoleMockup.filterRowsPlaceholder')"
+                :aria-label="t('consoleMockup.filterRows')"
               >
                 <template #leading>
                   <i
@@ -128,14 +132,14 @@
                 icon="az az-refresh"
                 variant="outline"
                 size="medium"
-                ariaLabel="Refresh"
+                :ariaLabel="t('consoleMockup.refresh')"
               />
               <span
                 :data-pressed="pressed || null"
                 :class="INSERT_BUTTON_RING_CLASS"
               >
                 <Button
-                  label="Insert"
+                  :label="t('consoleMockup.insert')"
                   variant="primary"
                   size="medium"
                   icon="az az-plus"
@@ -156,7 +160,7 @@
                 >
                   <Checkbox
                     disabled
-                    aria-label="Select all rows"
+                    :aria-label="t('consoleMockup.selectAllRows')"
                   />
                 </span>
                 <span
@@ -171,7 +175,7 @@
                   <i
                     v-if="column.primaryKey"
                     class="az az-key ms-auto shrink-0 ps-(--spacing-xs) text-(--primary)"
-                    aria-label="Primary key"
+                    :aria-label="t('consoleMockup.primaryKey')"
                   />
                 </span>
               </div>
@@ -216,7 +220,7 @@
                     >
                       <Checkbox
                         disabled
-                        aria-label="Select row 4"
+                        :aria-label="t('consoleMockup.selectRow', { row: 4 })"
                       />
                     </span>
                     <span

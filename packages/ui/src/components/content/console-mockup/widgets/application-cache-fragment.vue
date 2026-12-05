@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import NumberInput from '../../../input/number-input/number-input.vue'
@@ -10,6 +12,8 @@
   import MockupScrollColumn from '../parts/mockup-scroll-column.vue'
 
   defineOptions({ name: 'ApplicationCacheFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -80,7 +84,7 @@
         :model-value="600"
         size="medium"
         show-buttons
-        aria-label="Browser Max Age"
+        :aria-label="t('consoleMockup.browserMaxAge')"
       />
       <FieldDescription
         >Maximum time (in seconds) content can be cached by the browser.</FieldDescription
@@ -96,7 +100,7 @@
         <RadioGroup
           :model-value="frame.behavior"
           name="cache-behavior"
-          aria-label="Cache Behavior"
+          :aria-label="t('consoleMockup.cacheBehavior')"
         >
           <RadioGroupItem
             v-for="behavior in BEHAVIORS"
@@ -124,7 +128,7 @@
           :model-value="3600"
           size="medium"
           show-buttons
-          aria-label="Max Age"
+          :aria-label="t('consoleMockup.maxAge')"
         />
         <FieldDescription
           >Maximum time (in seconds) content is cached in Azion's data centers. Minimum of 3
@@ -169,7 +173,7 @@
           id="cache-offset"
           :model-value="1024"
           size="medium"
-          aria-label="Offset (KB)"
+          :aria-label="t('consoleMockup.offset')"
         />
         <FieldDescription
           >Specifies the fragment size (in KB) for large file optimization. Fixed at 1024

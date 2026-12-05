@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Tag from '../../tag/tag.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
@@ -8,6 +10,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'RealTimeEventsLogFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -163,15 +167,15 @@
   >
     <ConsoleMockupShellItem :order="0">
       <EventsSearchBar
-        filter-label="Filter"
-        placeholder="Search events, hosts, paths or addresses"
-        aria-label="Search events"
+        :filter-label="t('consoleMockup.filter')"
+        :placeholder="t('consoleMockup.searchEventsPlaceholder')"
+        :aria-label="t('consoleMockup.searchEvents')"
       >
         <IconButton
           icon="az az-refresh"
           variant="outline"
           size="medium"
-          ariaLabel="Refresh"
+          :ariaLabel="t('consoleMockup.refresh')"
         />
         <span
           data-cursor="download"
@@ -182,7 +186,7 @@
             icon="az az-download"
             variant="outline"
             size="medium"
-            ariaLabel="Download CSV"
+            :ariaLabel="t('consoleMockup.downloadCsv')"
           />
         </span>
       </EventsSearchBar>

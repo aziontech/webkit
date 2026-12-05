@@ -2,12 +2,16 @@
   import { computed } from 'vue'
 
   import { useMediaQuery } from '../../../../composables/use-media-query'
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
   import Card from '../../card/card.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'BotManagerMetricsFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -83,7 +87,7 @@
           :options="DASHBOARDS"
           size="medium"
           fluid
-          aria-label="Bot Manager dashboards"
+          :aria-label="t('consoleMockup.botManagerDashboards')"
         />
       </ConsoleMockupShellItem>
 

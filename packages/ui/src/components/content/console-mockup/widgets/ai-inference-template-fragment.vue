@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import AzionLogoMin from '../../../../svg/azion/min/min.vue'
   import Button from '../../../action/button/button.vue'
   import Chip from '../../../input/chip/chip.vue'
@@ -14,6 +16,8 @@
   import MockupCursor from '../parts/mockup-cursor.vue'
 
   defineOptions({ name: 'AiInferenceTemplateFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -135,7 +139,7 @@
             </p>
             <span class="relative flex shrink-0">
               <Button
-                label="Filter"
+                :label="t('consoleMockup.filter')"
                 variant="outline"
                 size="medium"
                 icon="az az-filter"
@@ -151,7 +155,7 @@
           </div>
           <span class="inline-flex w-fit max-w-full">
             <Chip
-              label="Use Case"
+              :label="t('consoleMockup.useCase')"
               variant="filled"
               size="medium"
               removable
@@ -232,7 +236,7 @@
                       >
                         <AzionLogoMin
                           class="h-5 w-auto"
-                          aria-label="Azion Marketplace"
+                          :aria-label="t('consoleMockup.azionMarketplace')"
                         />
                       </span>
                       <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs)">
