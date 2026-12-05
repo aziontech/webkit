@@ -24,6 +24,17 @@ const read = (file) => {
   }
 }
 
+const PACKAGE = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+
+/**
+ * @param {{ name: string, dependencies?: Record<string, string> }} pkg
+ * @returns {{ exclude: string[], include: string[] }}
+ */
+export const optimizeDepsFor = (pkg) => ({
+  exclude: [pkg.name],
+  include: Object.keys(pkg.dependencies ?? {}).map((dep) => `${pkg.name} > ${dep}`)
+})
+
 const drops = (prev, next) => prev.some((sub) => !next.includes(sub))
 
 const union = (state) => [...new Set([...state.byFile.values()].flat())].sort()
@@ -106,6 +117,9 @@ export default function azionUi(options = {}) {
   return {
     name: '@aziontech/ui',
     enforce: 'pre',
+    config() {
+      return { optimizeDeps: optimizeDepsFor(PACKAGE) }
+    },
     configResolved(config) {
       state.root = config.root
       index(state)

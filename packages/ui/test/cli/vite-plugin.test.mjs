@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { SOURCES_FILE } from '../../src/cli/css-sources.js'
-import azionUi from '../../src/vite-plugin.js'
+import azionUi, { optimizeDepsFor } from '../../src/vite-plugin.js'
 
 const SETTLE = 30
 
@@ -171,4 +171,13 @@ test('build start re-scans the whole app and corrects a missed change', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('the dev server serves Azion UI from source so one module holds each store', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+  const { optimizeDeps } = azionUi().config()
+  assert.deepEqual(optimizeDeps, optimizeDepsFor(pkg))
+  assert.deepEqual(optimizeDeps.exclude, ['@aziontech/ui'])
+  assert.ok(optimizeDeps.include.includes('@aziontech/ui > @vueuse/core'))
+  assert.equal(optimizeDeps.include.length, Object.keys(pkg.dependencies).length)
 })
