@@ -1,5 +1,13 @@
 export type { ChartDateSpan } from './format'
-export { dateSpan, formatCompact, formatLabel, formatShare, formatSignedPercent } from './format'
+export {
+  dateSpan,
+  formatBytes,
+  formatCompact,
+  formatLabel,
+  formatPercent,
+  formatShare,
+  formatSignedPercent
+} from './format'
 export { STEP_BACKWARD, STEP_FORWARD, stepIndex } from './keyboard'
 export type { BarEnd } from './path'
 export { areaPath, barPath, linePath } from './path'

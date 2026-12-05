@@ -136,6 +136,22 @@ describe('MapChart', () => {
     expect(table.textContent).toContain('São Paulo')
   })
 
+  it('reads values as percentages or bytes from valueFormat, and a custom formatValue wins', () => {
+    const percent = mount({ tableView: true, valueFormat: 'percent', points: [] })
+    expect(percent.getByTestId('map-chart__table').textContent).toContain('48,200%')
+    percent.unmount()
+    const bytes = mount({ tableView: true, valueFormat: 'bytes', points: [] })
+    expect(bytes.getByTestId('map-chart__table').textContent).toContain('48.2 kB')
+    bytes.unmount()
+    const custom = mount({
+      tableView: true,
+      valueFormat: 'bytes',
+      points: [],
+      formatValue: (value: number) => `${value} req`
+    })
+    expect(custom.getByTestId('map-chart__table').textContent).toContain('48200 req')
+  })
+
   it('renders exactly one state at a time', () => {
     expect(mount({ loading: true }).getByTestId('map-chart__loading')).toBeTruthy()
     expect(mount({ error: 'Could not load the map.' }).getByTestId('map-chart__error')).toBeTruthy()

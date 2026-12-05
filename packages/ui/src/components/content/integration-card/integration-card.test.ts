@@ -124,6 +124,14 @@ describe('IntegrationCard', () => {
     expect(view.getByTestId('integration-card__logo').querySelector('.az-key')).toBeNull()
   })
 
+  it('draws the vendor logo by name through ThirdPartyLogo in place of the icon', async () => {
+    const view = render(IntegrationCard, { props: { ...tile, logoName: 'github' } })
+
+    const logo = await view.findByTestId('integration-card__vendor-logo')
+    expect(view.getByTestId('integration-card__logo').contains(logo)).toBe(true)
+    expect(view.getByTestId('integration-card__logo').querySelector('.az-key')).toBeNull()
+  })
+
   it('reads its strings from the provider locale', () => {
     const view = render(
       defineComponent({

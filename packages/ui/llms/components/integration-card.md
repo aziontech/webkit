@@ -32,6 +32,7 @@
 
 - [card](card.md) — the content box this tile was split from; shares its surface tokens.
 - [tag](tag.md) — renders the badges and the Installed state.
+- [third-party-logo](third-party-logo.md) — draws the vendor logo when `logoName` is set, loaded as an async chunk only then.
 - [card-list](card-list.md) — the resource list in card form, with selection.
 - `view/view-marketplace` — the block that lays these tiles out in a filtered grid.
 
@@ -41,6 +42,7 @@
 | --- | --- | --- | --- | --- |
 | `title` | `string` | `''` | false | The item name; the tile's single target. |
 | `logo` | `string` | `''` | false | Icon class for the logo mark. The `logo` slot takes an image instead. |
+| `logoName` | `string` | `''` | false | Registered name of a vendor logo, drawn by `ThirdPartyLogo` (`small`, decorative) in the logo mark in place of the `logo` icon, such as `GitHub`; the mark widens to fit a wordmark (`data-wordmark`). The `logo` slot still wins. |
 | `vendor` | `string` | `''` | false | Who publishes the item, shown as "by {vendor}". |
 | `description` | `string` | `''` | false | One or two sentences on what the item does. |
 | `badges` | `IntegrationCardBadge[]` | `[]` | false | Small tags such as the category or the context (`{ label, variant?, severity? }`, `variant` a `TagVariant` and `severity` a `TagSeverity` (`IntegrationCardBadgeVariant` and `IntegrationCardBadgeSeverity`); a badge with neither is `info`, in the plain and the featured layout). |
@@ -67,7 +69,7 @@
 - Visual states: `default`, `hover`, `focus-visible`
 - `hover` shades the surface, `focus-visible` rings the whole tile with a 2px `--ring-color` outline 2px outside its edge, like `Button`, so focus never reads as the hover border (the tile draws it while its stretched title target holds focus), `installed` adds the success Installed tag.
 - Featured (`featured`): the surface is raised; `hover` strengthens the border and brightens the top glow instead of shading the surface; the layout is centred and the badges sit in the top end corner. `data-featured` on the root drives the styles.
-- Test ids: `integration-card` on the root, with `__logo`, `__title`, `__vendor`, `__installed`, `__actions`, and `__glow` and `__badges` when featured.
+- Test ids: `integration-card` on the root, with `__logo` (and `__vendor-logo` inside it when `logoName` is set), `__title`, `__vendor`, `__installed`, `__actions`, and `__glow` and `__badges` when featured.
 
 ## Accessibility
 

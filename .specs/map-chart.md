@@ -3,11 +3,11 @@ name: map-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: f20f0c3290ec25044070bf952d8cca5d37628dca08df27d7e11a85c1d5bb0ea6
+checksum: f195371235c59ab2cfc12959984bba857cfb3ab478a92f04601fef6c1326d268
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-05
 ---
 
 # MapChart — Component Spec
@@ -74,23 +74,24 @@ Values by place on the dotted world map of `NetworkMap`: countries shaded on a f
 { "component": "MapChart", "props": { "regions": [{ "id": "US", "value": 48200 }] } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue; `valueFormat` names the format in a word, so a generated view (the `chat` channel, where a model cannot pass a function) reads values as numbers, percentages or bytes. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
 
 ## Props
 
-| Prop               | Type                                                                                                         | Default         | Required | JSDoc                                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------------ | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `regions`          | `MapChartRegion[]`                                                                                           | `[]`            | false    | Countries shaded by value on a five-step sequential scale.                                                               |
-| `points`           | `MapChartPoint[]`                                                                                            | `[]`            | false    | Locations drawn as bubbles sized by value.                                                                               |
-| `view`             | `'world' \| 'americas' \| 'north-america' \| 'south-america' \| 'europe' \| 'africa' \| 'asia' \| 'oceania'` | `'world'`       | false    | Part of the world the map frames.                                                                                        |
-| `formatValue`      | `(value: number) => string`                                                                                  | `formatCompact` | false    | Formats values in the tooltip, legend and table.                                                                         |
-| `loading`          | `boolean`                                                                                                    | `false`         | false    | Renders a Skeleton sized to the map and suppresses interaction.                                                          |
-| `refetching`       | `boolean`                                                                                                    | `false`         | false    | Holds the previous render at reduced opacity while new data loads.                                                       |
-| `error`            | `string`                                                                                                     | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the map.                     |
-| `emptyTitle`       | `string`                                                                                                     | `''`            | false    | Title of the empty state shown when no region or point has a value. Empty uses the locale catalog (`No data available`). |
-| `emptyDescription` | `string`                                                                                                     | `''`            | false    | Supporting line under the empty title: why the range is empty, or what to do next.                                       |
-| `tableView`        | `boolean`                                                                                                    | `false`         | false    | Shows the data table in place of the map. The table is always present for assistive tech.                                |
-| `ariaLabel`        | `string`                                                                                                     | `''`            | false    | Accessible name of the map when it is not inside a ChartCard with a title.                                               |
+| Prop               | Type                                                                                                         | Default         | Required | JSDoc                                                                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ | --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `regions`          | `MapChartRegion[]`                                                                                           | `[]`            | false    | Countries shaded by value on a five-step sequential scale.                                                                                                                                                      |
+| `points`           | `MapChartPoint[]`                                                                                            | `[]`            | false    | Locations drawn as bubbles sized by value.                                                                                                                                                                      |
+| `view`             | `'world' \| 'americas' \| 'north-america' \| 'south-america' \| 'europe' \| 'africa' \| 'asia' \| 'oceania'` | `'world'`       | false    | Part of the world the map frames.                                                                                                                                                                               |
+| `formatValue`      | `(value: number) => string`                                                                                  | `formatCompact` | false    | Formats values in the tooltip, legend and table.                                                                                                                                                                |
+| `valueFormat`      | `'number' \| 'percent' \| 'bytes'`                                                                           | `'number'`      | false    | How values read while `formatValue` is the default: compact numbers, a percentage (`42` reads `42%`), or bytes in the largest unit that keeps the number at or above 1 (`1.2 GB`). A custom `formatValue` wins. |
+| `loading`          | `boolean`                                                                                                    | `false`         | false    | Renders a Skeleton sized to the map and suppresses interaction.                                                                                                                                                 |
+| `refetching`       | `boolean`                                                                                                    | `false`         | false    | Holds the previous render at reduced opacity while new data loads.                                                                                                                                              |
+| `error`            | `string`                                                                                                     | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the map.                                                                                                            |
+| `emptyTitle`       | `string`                                                                                                     | `''`            | false    | Title of the empty state shown when no region or point has a value. Empty uses the locale catalog (`No data available`).                                                                                        |
+| `emptyDescription` | `string`                                                                                                     | `''`            | false    | Supporting line under the empty title: why the range is empty, or what to do next.                                                                                                                              |
+| `tableView`        | `boolean`                                                                                                    | `false`         | false    | Shows the data table in place of the map. The table is always present for assistive tech.                                                                                                                       |
+| `ariaLabel`        | `string`                                                                                                     | `''`            | false    | Accessible name of the map when it is not inside a ChartCard with a title.                                                                                                                                      |
 
 `MapChartRegion` is `{ id: string; value: number | null; name?: string }`; `MapChartPoint` is `{ id: string; name: string; lat: number; lon: number; value: number; color?: ChartColor }`.
 
@@ -201,6 +202,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Points — requests by data center as bubbles.
 - View — South America with countries and bubbles.
 - States — composite: loading, empty, error and table view in one frame (the four data states, as in the chart).
+- Value format — the countries as percentages with `valueFormat="percent"`.
 - Markdown — the same data as a `<MapChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON — the same data as a `MapChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

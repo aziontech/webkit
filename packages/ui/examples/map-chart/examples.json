@@ -23,6 +23,11 @@
       "file": "states.vue"
     },
     {
+      "name": "Value format",
+      "summary": "`valueFormat` names how values read without a function: `percent` reads `42` as `42%` and `bytes` reads `1200000000` as `1.2 GB`. A generated view uses it, since a model cannot pass `formatValue`.",
+      "file": "value-format.vue"
+    },
+    {
       "name": "Markdown",
       "summary": "The same data written in a docs page: `DocMarkdown` turns a `<MapChart regions={[…]} />` tag into a real `MapChart`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
       "file": "markdown.vue"

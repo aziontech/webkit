@@ -1,11 +1,15 @@
 <script setup lang="ts">
-  import { computed, useAttrs, useSlots } from 'vue'
+  import { computed, defineAsyncComponent, useAttrs, useSlots } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
   import { safeHref } from '../../../utils/safe-href'
   import Tag, { type TagSeverity, type TagVariant } from '../tag/tag.vue'
+
+  const ThirdPartyLogo = defineAsyncComponent(
+    () => import('../third-party-logo/third-party-logo.vue')
+  )
 
   defineOptions({
     name: 'IntegrationCard',
@@ -29,6 +33,8 @@
     title?: string
     /** Icon class for the logo mark. The `logo` slot takes an image instead. */
     logo?: string
+    /** Registered name of a vendor logo drawn by ThirdPartyLogo in place of the `logo` icon. */
+    logoName?: string
     /** Who publishes the item, shown as "by {vendor}". */
     vendor?: string
     /** One or two sentences on what the item does. */
@@ -46,6 +52,7 @@
   const props = withDefaults(defineProps<IntegrationCardProps>(), {
     title: '',
     logo: '',
+    logoName: '',
     vendor: '',
     description: '',
     badges: () => [],
@@ -138,11 +145,20 @@
         class="flex min-w-0 items-start gap-(--spacing-md) group-data-[featured]/card:flex-col group-data-[featured]/card:items-center"
       >
         <span
-          class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+          class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised) data-[wordmark]:w-auto data-[wordmark]:min-w-10 data-[wordmark]:max-w-40 data-[wordmark]:px-(--spacing-xs)"
+          :data-wordmark="logoName && !slots['logo'] ? '' : undefined"
           :data-testid="`${testId}__logo`"
         >
           <slot name="logo">
+            <ThirdPartyLogo
+              v-if="logoName"
+              :name="logoName"
+              size="small"
+              decorative
+              :data-testid="`${testId}__vendor-logo`"
+            />
             <i
+              v-else
               :class="logo || 'az az-box'"
               class="text-body-lg leading-none text-(--text-default)"
               aria-hidden="true"

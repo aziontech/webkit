@@ -3,11 +3,11 @@ name: integration-card
 category: content
 structure: monolithic
 status: implemented
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 2b52116feba50eb40f0dbb1abd478e980530939fd59539ac38e9e8f6973c3953
+checksum: 227b27e227d555e6588922d779daf454d696a2254eafbb0afd4a914d6c3fb482
 created: 2026-11-16
-last_updated: 2026-11-25
+last_updated: 2026-12-05
 ---
 
 # IntegrationCard — Component Spec
@@ -35,6 +35,7 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 
 - `card` — the content box this tile was split from; shares its surface tokens.
 - `tag` — renders the badges and the Installed state.
+- `third-party-logo` — draws the vendor logo when `logoName` is set, loaded as an async chunk only then.
 - `card-list` — the resource list in card form, with selection.
 - `view/view-marketplace` — the block that lays these tiles out in a filtered grid.
 
@@ -78,16 +79,17 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 
 ## Props
 
-| Prop          | Type                     | Default | Required | JSDoc                                                                                                                                                                                                                                                                                                  |
-| ------------- | ------------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `title`       | `string`                 | `''`    | false    | The item name; the tile's single target.                                                                                                                                                                                                                                                               |
-| `logo`        | `string`                 | `''`    | false    | Icon class for the logo mark. The `logo` slot takes an image instead.                                                                                                                                                                                                                                  |
-| `vendor`      | `string`                 | `''`    | false    | Who publishes the item, shown as "by {vendor}".                                                                                                                                                                                                                                                        |
-| `description` | `string`                 | `''`    | false    | One or two sentences on what the item does.                                                                                                                                                                                                                                                            |
+| Prop          | Type                     | Default | Required | JSDoc                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`       | `string`                 | `''`    | false    | The item name; the tile's single target.                                                                                                                                                                                                                                             |
+| `logo`        | `string`                 | `''`    | false    | Icon class for the logo mark. The `logo` slot takes an image instead.                                                                                                                                                                                                                |
+| `logoName`    | `string`                 | `''`    | false    | Registered name of a vendor logo, drawn by `ThirdPartyLogo` (`small`, decorative) in the logo mark in place of the `logo` icon, such as `GitHub`; the mark widens to fit a wordmark (`data-wordmark`). The `logo` slot still wins.                                                   |
+| `vendor`      | `string`                 | `''`    | false    | Who publishes the item, shown as "by {vendor}".                                                                                                                                                                                                                                      |
+| `description` | `string`                 | `''`    | false    | One or two sentences on what the item does.                                                                                                                                                                                                                                          |
 | `badges`      | `IntegrationCardBadge[]` | `[]`    | false    | Small tags such as the category or the context (`{ label, variant?, severity? }`, `variant` a `TagVariant` and `severity` a `TagSeverity` (`IntegrationCardBadgeVariant` and `IntegrationCardBadgeSeverity`); a badge with neither is `info`, in the plain and the featured layout). |
-| `installed`   | `boolean`                | `false` | false    | Shows the Installed tag.                                                                                                                                                                                                                                                                               |
-| `href`        | `string`                 | `''`    | false    | The title links here; without it the title is a button that emits `select`.                                                                                                                                                                                                                            |
-| `featured`    | `boolean`                | `false` | false    | The featured layout, centred on a raised surface with a primary glow at the top and the badges in the top end corner.                                                                                                                                                                                  |
+| `installed`   | `boolean`                | `false` | false    | Shows the Installed tag.                                                                                                                                                                                                                                                             |
+| `href`        | `string`                 | `''`    | false    | The title links here; without it the title is a button that emits `select`.                                                                                                                                                                                                          |
+| `featured`    | `boolean`                | `false` | false    | The featured layout, centred on a raised surface with a primary glow at the top and the badges in the top end corner.                                                                                                                                                                |
 
 ## Events
 
@@ -108,7 +110,7 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 - Visual states: `default`, `hover`, `focus-visible`
 - `hover` shades the surface, `focus-visible` rings the whole tile with a 2px `--ring-color` outline 2px outside its edge, like `Button`, so focus never reads as the hover border (the tile draws it while its stretched title target holds focus), `installed` adds the success Installed tag.
 - Featured (`featured`): the surface is raised; `hover` strengthens the border and brightens the top glow instead of shading the surface; the layout is centred and the badges sit in the top end corner. `data-featured` on the root drives the styles.
-- Test ids: `integration-card` on the root, with `__logo`, `__title`, `__vendor`, `__installed`, `__actions`, and `__glow` and `__badges` when featured.
+- Test ids: `integration-card` on the root, with `__logo` (and `__vendor-logo` inside it when `logoName` is set), `__title`, `__vendor`, `__installed`, `__actions`, and `__glow` and `__badges` when featured.
 
 ## Motion & Animations
 
@@ -169,7 +171,7 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 
 ## Performance
 
-- Bundle budget: `./integration-card` in `.size-limit.json` (`cn` carries `tailwind-merge`, plus `tag` and the translate helper).
+- Bundle budget: `./integration-card` in `.size-limit.json` (`cn` carries `tailwind-merge`, plus `tag` and the translate helper; `third-party-logo` is an async chunk loaded only when `logoName` is set).
 - Runtime budget: none: static.
 - Heavy parts: none.
 
@@ -178,6 +180,7 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 - Default — a tile with a vendor, a badge and an Install action
 - Installed — `installed` with a Configure action (justified: the installed state is the tile's second state)
 - Featured — a row of three `featured` tiles (justified: `featured` is a boolean layout of the tile)
+- Vendor logo — `logoName="github"` draws the vendor logo through `ThirdPartyLogo`.
 - Markdown — the Default content as a `<IntegrationCard>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 - Page JSON — the Default card as an `IntegrationCard` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 

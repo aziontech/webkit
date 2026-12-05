@@ -31,6 +31,29 @@ export function formatCompact(value: number, locale = DEFAULT_LOCALE): string {
     : numberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value)
 }
 
+export function formatPercent(value: number, locale = DEFAULT_LOCALE): string {
+  if (!Number.isFinite(value)) return ''
+  return numberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(value / 100)
+}
+
+const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'petabyte'] as const
+
+export function formatBytes(value: number, locale = DEFAULT_LOCALE): string {
+  if (!Number.isFinite(value)) return ''
+  let size = Math.abs(value)
+  let step = 0
+  while (size >= 1000 && step < BYTE_UNITS.length - 1) {
+    size /= 1000
+    step += 1
+  }
+  return numberFormat(locale, {
+    style: 'unit',
+    unit: BYTE_UNITS[step],
+    unitDisplay: 'short',
+    maximumFractionDigits: step ? 1 : 0
+  }).format(Math.sign(value) * size)
+}
+
 export function formatSignedPercent(value: number, digits = 2, locale = DEFAULT_LOCALE): string {
   if (!Number.isFinite(value)) return ''
   const fixed = Number(Math.abs(value).toFixed(digits))
