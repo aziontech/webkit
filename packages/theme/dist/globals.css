@@ -1713,6 +1713,26 @@
   &:not(#\#) { display: flex; flex: 1 1 0%; justify-content: flex-end; max-width: var(--layout-measure-control); }
 }
 
+@utility focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color);
+}
+
+@utility focus-ring-offset {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas);
+}
+
+@utility focus-ring-inset {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset;
+}
+
+@utility popup-enter {
+  @apply animate-popup-scale-in motion-reduce:animate-none;
+}
+
+@utility popup-leave {
+  @apply animate-popup-scale-out motion-reduce:animate-none;
+}
+
 @utility bg-primary { background-color: var(--primary); }
 @utility text-primary { color: var(--primary); }
 @utility border-primary { border-color: var(--primary); }

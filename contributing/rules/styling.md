@@ -97,7 +97,7 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
       relative inline-flex items-center justify-center whitespace-nowrap
       transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none
       rounded-(--shape-button)
-      focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)
+      focus-ring-offset
 
       data-[variant=primary]:bg-(--primary) data-[variant=primary]:text-(--primary-foreground)
       data-[variant=secondary]:bg-(--secondary) data-[variant=secondary]:text-(--secondary-foreground)

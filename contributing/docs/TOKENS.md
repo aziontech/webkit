@@ -544,11 +544,11 @@ export const getDrawerTransitionStyle = (state: 'open' | 'closed', target: 'pane
 
 Use semantic surface tokens from `theme/background.js` — never swap the root `background-color` on hover/active when the base fill must stay (brand buttons, tinted surfaces).
 
-| State             | Token          | How to apply                                       |
-| ----------------- | -------------- | -------------------------------------------------- |
-| **hover**         | `--bg-hover`   | `::before` ghost layer                             |
-| **active**        | `--bg-active`  | `::after` ghost layer                              |
-| **focus-visible** | `--ring-color` | `ring-2` + `ring-offset-1` on the interactive root |
+| State             | Token          | How to apply                                           |
+| ----------------- | -------------- | ------------------------------------------------------ |
+| **hover**         | `--bg-hover`   | `::before` ghost layer                                 |
+| **active**        | `--bg-active`  | `::after` ghost layer                                  |
+| **focus-visible** | `--ring-color` | a `focus-ring` utility on the interactive root (below) |
 
 **Ghost layers** — stack overlays with pseudo-elements so you do not add wrapper `<div>`s only for state fills. Root stays `relative`; both layers are `pointer-events-none`, `absolute`, `inset-0`, `rounded-[inherit]`, start at `opacity-0`, and fade in on state.
 
@@ -556,10 +556,21 @@ Use semantic surface tokens from `theme/background.js` — never swap the root `
 relative before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit]
 before:bg-(--bg-hover) before:opacity-0 before:content-[''] after:pointer-events-none after:absolute
 after:inset-0 after:rounded-[inherit] after:bg-(--bg-active) after:opacity-0 after:content-['']
-hover:before:opacity-100 active:after:opacity-100 focus-visible:outline-none focus-visible:ring-2
-focus-visible:ring-(--ring-color) focus-visible:ring-offset-1
+hover:before:opacity-100 active:after:opacity-100 focus-ring focus-visible:ring-offset-1
 focus-visible:ring-offset-(--bg-canvas) disabled:before:hidden disabled:after:hidden
 ```
+
+**Focus ring and popup utilities** — the theme ships utilities for the class lists every interactive part repeats (`packages/theme/src/tokens/semantic/interaction.js`). Each compiles to exactly the classes it stands for (`packages/theme/test/interaction-utilities.test.mjs`), so swapping one for the other changes no pixel. Write the utility, never the list.
+
+| Utility             | Stands for                                                                           | Use on                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `focus-ring`        | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)`  | Any focusable control; add `focus-visible:ring-offset-*` for another offset |
+| `focus-ring-offset` | `focus-ring` + `focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` | A control on the canvas whose ring stands 2px clear (buttons, cards, links) |
+| `focus-ring-inset`  | `focus-ring` + `focus-visible:ring-inset`                                            | Rows, cells and items inside a scroll container that would clip the ring    |
+| `popup-enter`       | `animate-popup-scale-in motion-reduce:animate-none`                                  | `enter-active-class` of a popup panel's `<Transition>`                      |
+| `popup-leave`       | `animate-popup-scale-out motion-reduce:animate-none`                                 | `leave-active-class` of a popup panel's `<Transition>`                      |
+
+A ring without `focus-visible:outline-none` (the browser's own outline stays) keeps the long form until the owner decides (R4-TH-3).
 
 Set `before:transition-opacity` / `after:transition-opacity` on the pseudo-elements (not a blanket `transition-colors` on the root).
 

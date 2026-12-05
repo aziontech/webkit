@@ -8,6 +8,7 @@ import { codeSyntax } from './semantic/code-syntax.js'
 import { danger } from './semantic/danger.js'
 import { illustration } from './semantic/illustration.js'
 import { info } from './semantic/info.js'
+import { interactionUtilities } from './semantic/interaction.js'
 import { layout } from './semantic/layout.js'
 import { primary } from './semantic/primary.js'
 import { ring } from './semantic/ring.js'
@@ -134,8 +135,17 @@ const typographyTokens = () =>
     return entry
   })
 
+const utilityTokens = () =>
+  Object.entries(interactionUtilities).map(([name, { apply, purpose }]) => ({
+    name,
+    group: 'interaction',
+    type: 'utility',
+    value: apply.join(' '),
+    purpose
+  }))
+
 export const buildTokenExport = () => ({
   version: TOKEN_EXPORT_VERSION,
   themes: ['light', 'dark'],
-  tokens: [...colorTokens(), ...valueTokens(), ...typographyTokens()]
+  tokens: [...colorTokens(), ...valueTokens(), ...typographyTokens(), ...utilityTokens()]
 })

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 import { shape } from '../src/tokens/primitives/shape/shape.js';
 import { code } from '../src/tokens/semantic/code.js';
+import { interactionUtilities } from '../src/tokens/semantic/interaction.js';
 import { layout } from '../src/tokens/semantic/layout.js';
 import { spacing } from '../src/tokens/semantic/spacing.js';
 import { typography } from '../src/tokens/semantic/typography.js';
@@ -21,6 +22,7 @@ const semanticNames = [
   ...Object.keys(vars.light),
   ...[spacing, layout, zIndex, code, shape].flatMap((group) => Object.keys(group).map((k) => `--${k}`)),
   ...Object.keys(typography),
+  ...Object.keys(interactionUtilities),
 ];
 
 test('every semantic token is in the export exactly once', () => {
@@ -58,7 +60,7 @@ test('every exported custom property is emitted in dist/globals.css', () => {
   for (const token of exported.tokens.filter((t) => t.name.startsWith('--'))) {
     assert.ok(globals.includes(`${token.name}:`), `${token.name} is exported but not in dist/globals.css`);
   }
-  for (const token of exported.tokens.filter((t) => t.type === 'typography')) {
+  for (const token of exported.tokens.filter((t) => t.type === 'typography' || t.type === 'utility')) {
     assert.ok(globals.includes(`@utility ${token.name} {`), `${token.name} is not a utility in dist/globals.css`);
   }
 });

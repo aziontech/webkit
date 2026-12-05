@@ -17,6 +17,7 @@ import {
   UNPINNED_ROOT,
 } from '../src/tokens/theme-colors.js';
 import { code } from '../src/tokens/semantic/code.js';
+import { interactionUtilities } from '../src/tokens/semantic/interaction.js';
 import { layout, layoutUtilities } from '../src/tokens/semantic/layout.js';
 import { spacing } from '../src/tokens/semantic/spacing.js';
 import { typography } from '../src/tokens/semantic/typography.js';
@@ -193,6 +194,11 @@ const emitUtilities = (utilities) =>
     .join('\n\n');
 
 const emitLayoutUtilities = () => emitUtilities(layoutUtilities);
+
+const emitInteractionUtilities = () =>
+  Object.entries(interactionUtilities)
+    .map(([name, { apply }]) => `@utility ${name} {\n  @apply ${apply.join(' ')};\n}`)
+    .join('\n\n');
 
 const emitBaseLayer = () =>
   [
@@ -377,6 +383,8 @@ const emitGlobalsCss = () => {
     emitTextUtilities(),
     '',
     emitLayoutUtilities(),
+    '',
+    emitInteractionUtilities(),
     '',
     emitSemanticColorUtilities(),
     '',

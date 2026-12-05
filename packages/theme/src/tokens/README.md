@@ -71,6 +71,7 @@ packages/theme/
     │   ├── spacing.js           # spacing-2xs … spacing-2xl (responsive)
     │   ├── typography.js        # text-* bundles: font-size + line-height + letter-spacing
     │   ├── layout.js            # layout-* tokens (var() refs only) + layout utilities
+    │   ├── interaction.js       # focus-ring* and popup-* utilities (@apply of the class lists they replace)
     │   ├── z-index.js           # z-control, z-control-overlay
     │   └── code.js              # code editor metrics
     ├── token-ref.js             # tokenRef helper + isTokenRef guard + assertResolvedRefs

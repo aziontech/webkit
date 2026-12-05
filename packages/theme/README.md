@@ -52,6 +52,7 @@ The main import provides:
 - the semantic light/dark variables (`--primary`, `--text-default`, `--bg-surface`…);
 - text-style utilities (`text-heading-2xl`, `text-big-number-md`, …) with responsive sizes;
 - animation utilities and their `@keyframes` (consumers pair every motion class with a `motion-reduce:` fallback).
+- interaction utilities: `focus-ring`, `focus-ring-offset`, `focus-ring-inset` (the keyboard focus ring in `--ring-color`) and `popup-enter` / `popup-leave` (a popup panel's open and close motion, off under reduced motion), each compiled from the class list it stands for.
 
 ### 2. Switch themes
 
