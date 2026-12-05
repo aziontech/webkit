@@ -314,7 +314,9 @@
           class="min-w-0 [&_h1]:max-w-(--container-md)"
           size="large"
         >
-          <template v-if="description || descriptionLink || descriptionAfter">
+          <template
+            v-if="description || descriptionLink || descriptionAfter || paragraphs.length > 0"
+          >
             {{ description }}
             <a
               v-if="descriptionLink"
@@ -322,6 +324,19 @@
               class="text-link"
               >{{ descriptionLink.label }}</a
             >{{ descriptionAfter }}
+            <span
+              v-for="paragraph in paragraphs"
+              :key="paragraph.text"
+              :data-testid="`${testId}__paragraph`"
+              class="mt-(--spacing-sm) block text-body-md"
+            >
+              <strong
+                v-if="paragraph.lead"
+                class="text-(--text-default)"
+                >{{ paragraph.lead }}</strong
+              >
+              {{ paragraph.text }}
+            </span>
           </template>
           <template
             v-if="actions.length > 0"
@@ -368,16 +383,18 @@
             <h2
               v-if="formTitle"
               :data-testid="`${testId}__form-title`"
-              class="m-0 mb-(--spacing-sm) text-heading-sm text-balance text-(--text-default)"
+              :id="`${baseId}-form-title`"
+              class="m-0 text-heading-sm text-balance text-(--text-default)"
             >
               {{ formTitle }}
             </h2>
             <fieldset
+              :aria-labelledby="formTitle ? `${baseId}-form-title` : undefined"
               :disabled="loading"
               class="m-0 grid min-w-0 grid-cols-1 gap-(--spacing-md) border-0 p-0 sm:grid-cols-2"
             >
               <legend
-                v-if="formAriaLabel"
+                v-if="formAriaLabel && !formTitle"
                 class="sr-only"
               >
                 {{ formAriaLabel }}
@@ -462,45 +479,22 @@
           </form>
         </div>
 
-        <div
-          v-if="paragraphs.length > 0 || items.length > 0"
-          class="flex min-w-0 flex-col gap-(--spacing-xl) self-start lg:col-start-1 lg:row-start-2"
+        <ul
+          v-if="items.length > 0"
+          class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-lg) self-start p-0 lg:col-start-1 lg:row-start-2"
         >
-          <div
-            v-if="paragraphs.length > 0"
-            :data-testid="`${testId}__paragraphs`"
-            class="flex max-w-(--container-md) flex-col gap-(--spacing-sm)"
+          <li
+            v-for="item in items"
+            :key="item.title"
           >
-            <p
-              v-for="paragraph in paragraphs"
-              :key="paragraph.text"
-              class="m-0 text-body-md text-pretty text-(--text-muted)"
-            >
-              <strong
-                v-if="paragraph.lead"
-                class="font-medium text-(--text-default)"
-                >{{ paragraph.lead }}</strong
-              >
-              {{ paragraph.text }}
-            </p>
-          </div>
-          <ul
-            v-if="items.length > 0"
-            class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-lg) p-0"
-          >
-            <li
-              v-for="item in items"
-              :key="item.title"
-            >
-              <FeatureItem
-                :heading-level="2"
-                :icon="item.icon"
-                :title="item.title"
-                :description="item.description"
-              />
-            </li>
-          </ul>
-        </div>
+            <FeatureItem
+              :heading-level="2"
+              :icon="item.icon"
+              :title="item.title"
+              :description="item.description"
+            />
+          </li>
+        </ul>
       </div>
     </Hero>
   </div>

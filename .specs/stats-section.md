@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-05
-checksum: a027e25732ae6f1135d86718e33556024a963f479d96522559af09940a28a375
+checksum: 8a483e9a2fb95a4b13a11d6aa517fcce94f093af1f4a2c04cbd258fff01c8c7c
 template: 2
 ---
 
@@ -101,7 +101,7 @@ _none_
 
 - Visible focus: only the header buttons are interactive, with the `Button` focus ring.
 - Keyboard map: Tab reaches the header buttons in order.
-- ARIA: the band is a plain `div`; the figures' semantics (each figure paired with its caption) belong to `stats`.
+- ARIA: without a title the band is an unnamed `section`, and the figures' semantics (each figure paired with its caption) belong to `stats`; with a `title` the band is a region named by it, its one landmark, with the headline as its `h2`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `stats`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
 - Touch target ≥40×40 px — the header buttons are large `Button`s.

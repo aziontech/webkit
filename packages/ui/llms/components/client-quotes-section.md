@@ -67,7 +67,7 @@
 - Keyboard map: `Tab` reaches each link or button; `Enter` follows it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - Touch target ≥40×40 px — every affordance is a large `button` or spans its cell.
-- ARIA: the band is a plain `div`; the carousel is `quote-tabs`' own labelled region (`ariaLabel`), so no second landmark is added.
+- ARIA: without a title the band is an unnamed `section`; `ariaLabel` names `quote-tabs`' tablist, which is not a landmark. With a `title` the band root is a region named by it (`SectionBand` `label`), its one landmark, with the headline as its `h2`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the tab transition belongs to `quote-tabs`; this band adds no motion.
 
 ## Examples

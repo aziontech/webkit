@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, useAttrs } from 'vue'
 
   import Diagram, { type DiagramName } from '../../../components/marketing/diagram/diagram.vue'
 
@@ -27,6 +27,10 @@
     tab: ''
   })
 
+  const attrs = useAttrs()
+
+  const testId = computed(() => String(attrs['data-testid'] ?? 'diagram-set-scene'))
+
   const entry = computed(
     () => props.diagrams.find((diagram) => diagram.value === props.tab) ?? props.diagrams[0]
   )
@@ -39,6 +43,7 @@
     v-bind="$attrs"
     :name="entry.name"
     :aria-label="entry.ariaLabel ?? ''"
+    :data-testid="testId"
     data-slot="diagram-set-scene"
   />
 </template>

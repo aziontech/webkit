@@ -403,18 +403,22 @@ describe('HeroFormSection', () => {
   })
 
   it('renders the paragraphs under the copy, in order, with the bold lead first', () => {
-    const { getByTestId } = band({
+    const { getAllByTestId, getByRole } = band({
       paragraphs: [
         { lead: 'Response time:', text: 'a specialist replies within one business day.' },
         { text: 'Already a customer? Open a ticket from Console.' }
       ]
     })
 
-    const lines = Array.from(getByTestId(`${TESTID}__paragraphs`).querySelectorAll('p'))
+    const lines = getAllByTestId(`${TESTID}__paragraph`)
     expect(lines).toHaveLength(2)
     expect(lines[0].querySelector('strong')?.textContent).toBe('Response time:')
     expect(lines[0].textContent).toContain('a specialist replies within one business day.')
     expect(lines[1].querySelector('strong')).toBeNull()
+    expect(
+      lines[1].compareDocumentPosition(getByRole('button', { name: SUBMIT })) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 
   it('heads the form with formTitle as an h2 and drops it with the form once submitted', async () => {
@@ -430,7 +434,7 @@ describe('HeroFormSection', () => {
   it('renders no paragraphs and no form heading by default', () => {
     const { queryByTestId } = band()
 
-    expect(queryByTestId(`${TESTID}__paragraphs`)).toBeNull()
+    expect(queryByTestId(`${TESTID}__paragraph`)).toBeNull()
     expect(queryByTestId(`${TESTID}__form-title`)).toBeNull()
   })
 

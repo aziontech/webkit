@@ -82,6 +82,7 @@
     :data-testid="testId"
     data-slot="client-quotes-section"
     :filled="hasItems"
+    :label="title"
     :eyebrow="eyebrow"
     :title="title"
     header-padding="small"

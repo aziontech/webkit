@@ -6,7 +6,7 @@ status: implemented
 spec_version: 13
 created: 2026-11-05
 last_updated: 2026-12-05
-checksum: 8fbf7c9828348bbacf03da48763da1fa853e6198c73fd439af24d0bf2cc8f3d1
+checksum: 323670ea5961283e4ef9c59d73cdafdac1e61526f1d5e4151dd05ea5bf17db23
 template: 2
 ---
 
@@ -144,8 +144,8 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
 - The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
-- `paragraphs` render under the description in the copy column, each a muted line opening on its bold `lead` when set; the highlights follow them
-- `formTitle` renders as an `h2` above the fields and goes away with the form when `submitted` replaces it
+- `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order at every width
+- `formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
 - Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted

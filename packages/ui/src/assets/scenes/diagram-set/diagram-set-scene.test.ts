@@ -32,6 +32,18 @@ describe('DiagramSetScene', () => {
     expect(container.querySelector('[data-slot="diagram-set-scene"]')).toBeNull()
   })
 
+  it('carries the diagram-set-scene testid, and a consumer testid wins', async () => {
+    const { findByTestId, unmount } = render(DiagramSetScene, { props: { diagrams } })
+
+    expect(await findByTestId('diagram-set-scene')).toBeInTheDocument()
+    unmount()
+    const custom = render(DiagramSetScene, {
+      props: { diagrams },
+      attrs: { 'data-testid': 'routing-diagrams' }
+    })
+    expect(await custom.findByTestId('routing-diagrams')).toBeInTheDocument()
+  })
+
   it('has no a11y violations', async () => {
     const { container, findByRole } = render(DiagramSetScene, { props: { diagrams } })
 

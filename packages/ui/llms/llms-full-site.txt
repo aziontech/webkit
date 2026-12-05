@@ -7082,7 +7082,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Keyboard map: `Tab` reaches each link or button; `Enter` follows it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - Touch target ≥40×40 px — every affordance is a large `button` or spans its cell.
-- ARIA: the band is a plain `div`; the carousel is `quote-tabs`' own labelled region (`ariaLabel`), so no second landmark is added.
+- ARIA: without a title the band is an unnamed `section`; `ariaLabel` names `quote-tabs`' tablist, which is not a landmark. With a `title` the band root is a region named by it (`SectionBand` `label`), its one landmark, with the headline as its `h2`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the tab transition belongs to `quote-tabs`; this band adds no motion.
 
 ## Examples
@@ -8859,8 +8859,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
 - The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
-- `paragraphs` render under the description in the copy column, each a muted line opening on its bold `lead` when set; the highlights follow them
-- `formTitle` renders as an `h2` above the fields and goes away with the form when `submitted` replaces it
+- `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order at every width
+- `formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
 - Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted
@@ -11960,7 +11960,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Visible focus: only the header buttons are interactive, with the `Button` focus ring.
 - Keyboard map: Tab reaches the header buttons in order.
-- ARIA: the band is a plain `div`; the figures' semantics (each figure paired with its caption) belong to `stats`.
+- ARIA: without a title the band is an unnamed `section`, and the figures' semantics (each figure paired with its caption) belong to `stats`; with a `title` the band is a region named by it, its one landmark, with the headline as its `h2`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `stats`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
 - Touch target ≥40×40 px — the header buttons are large `Button`s.

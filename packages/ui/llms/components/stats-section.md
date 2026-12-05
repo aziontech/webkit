@@ -49,7 +49,7 @@
 
 - Visible focus: only the header buttons are interactive, with the `Button` focus ring.
 - Keyboard map: Tab reaches the header buttons in order.
-- ARIA: the band is a plain `div`; the figures' semantics (each figure paired with its caption) belong to `stats`.
+- ARIA: without a title the band is an unnamed `section`, and the figures' semantics (each figure paired with its caption) belong to `stats`; with a `title` the band is a region named by it, its one landmark, with the headline as its `h2`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `stats`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
 - Touch target ≥40×40 px — the header buttons are large `Button`s.

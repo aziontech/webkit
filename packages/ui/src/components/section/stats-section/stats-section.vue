@@ -72,6 +72,7 @@
     :data-testid="testId"
     data-slot="stats-section"
     :filled="hasItems"
+    :label="title"
     :eyebrow="eyebrow"
     :title="title"
     header-padding="small"
