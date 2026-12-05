@@ -6,6 +6,7 @@ import {
   HEAP_BUDGET_MB,
   heapBudgetMb,
   heapVerdict,
+  liveAfterFullGc,
   peakTracker
 } from '../scripts/lib/heap-budget.mjs'
 
@@ -32,6 +33,23 @@ test('the tracker keeps the highest sample', () => {
   const live = peakTracker()
   for (const bytes of [10, 40, 20]) live.record(bytes)
   assert.equal(live.peak, 40)
+})
+
+test('reads the live heap after full collections only, from the GC profiler report', () => {
+  const entry = (gcType: string, usedHeapSize: number) => ({
+    gcType,
+    beforeGC: { heapStatistics: { usedHeapSize: usedHeapSize * 2 } },
+    afterGC: { heapStatistics: { usedHeapSize } }
+  })
+  const report = {
+    statistics: [
+      entry('Scavenge', 900),
+      entry('MarkSweepCompact', 300),
+      entry('MarkSweepCompact', 500)
+    ]
+  }
+  assert.deepEqual(liveAfterFullGc(report), [300, 500])
+  assert.deepEqual(liveAfterFullGc(undefined), [])
 })
 
 test('the build runs under the heap budget and renders CSS one sheet at a time', () => {

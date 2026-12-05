@@ -257,7 +257,9 @@ files or routes fails the build there first. On 2026-12-03 the live heap peaked 
   with a fresh Tailwind instance, so its compiler is freed when the sheet is done; the dev server
   uses the stock plugin. The output is byte for byte the same.
 - **The build reports its peak live heap.** `scripts/heap-budget.mjs` is loaded into the build
-  process, reads the heap after every full garbage collection and prints `Live heap peaked at … MB`
+  process, reads the used heap right after every full garbage collection from V8's `GCProfiler`
+  (not from a `gc` performance observer, whose late callback also counted fresh garbage and read
+  3.3 GB on CI for a build that held 2.0 GB) and prints `Live heap peaked at … MB`
   at the end. Above the budget (`HEAP_BUDGET_MB` in `scripts/lib/heap-budget.mjs`, 3,000 MB) the
   build fails, before the 4 GB limit stops it with an out-of-memory crash. `DOCS_HEAP_BUDGET_MB`
   overrides it for one run; `test/heap-budget.test.ts` keeps the budget under three quarters of

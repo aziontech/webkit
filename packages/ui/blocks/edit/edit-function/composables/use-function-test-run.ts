@@ -81,9 +81,20 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   let runKey: MonacoEditor.IContextKey<boolean> | null = null
   watch(shortcutsEnabled, (enabled) => runKey?.set(enabled))
+  let scopeDisposed = false
+  onScopeDispose(() => {
+    scopeDisposed = true
+  })
   const onEditorReady = async (editor: unknown) => {
-    const { KeyCode, KeyMod } = await import('monaco-editor')
     const sourceEditor = editor as MonacoEditor.IStandaloneCodeEditor
+    // The block can unmount, or the editor be disposed, while monaco-editor loads; creating a
+    // context key on a disposed editor rejects ("AbstractContextKeyService has been disposed").
+    let editorDisposed = false
+    sourceEditor.onDidDispose(() => {
+      editorDisposed = true
+    })
+    const { KeyCode, KeyMod } = await import('monaco-editor')
+    if (scopeDisposed || editorDisposed) return
     runKey = sourceEditor.createContextKey('azionRunTestShortcut', shortcutsEnabled.value)
     sourceEditor.addCommand(
       KeyMod.CtrlCmd | KeyCode.Enter,

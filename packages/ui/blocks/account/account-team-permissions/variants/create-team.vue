@@ -1,14 +1,18 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
+  import { onBeforeUnmount, ref } from 'vue'
 
   import CreateTeamPage, { type CreateTeamValues } from '../parts/create-team-page.vue'
 
   const saving = ref(false)
+  // The sample request answers after a delay; leaving the page drops it.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  onBeforeUnmount(() => clearTimeout(timer))
 
   const onSubmit = (values: CreateTeamValues) => {
     saving.value = true
-    setTimeout(() => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
       saving.value = false
       toast.success(`Team "${values.name}" created with ${values.permissions.length} permissions.`)
     }, 700)

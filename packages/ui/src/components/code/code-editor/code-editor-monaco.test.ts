@@ -2,7 +2,7 @@ import '../../../test/reflow.css'
 
 import { cleanup, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { server, userEvent } from 'vitest/browser'
+import { userEvent } from 'vitest/browser'
 import { nextTick } from 'vue'
 
 import Monaco from '../../../../examples/code-editor/monaco.vue'
@@ -101,33 +101,35 @@ describe('CodeEditor', () => {
       await waitFor(() => expect(text(diff!.host)).toContain('// x'))
     }, 60_000)
 
-    it.skipIf(server.browser === 'webkit')(
-      'reads the document once per edit',
-      async () => {
-        await mounted()
-        const [main] = editors()
-        const monaco = await import('monaco-editor')
-        for (const editor of monaco.editor.getEditors())
-          editor.updateOptions({ quickSuggestions: false, suggestOnTriggerCharacters: false })
-        const input = main!.host.querySelector<HTMLElement>('[role="textbox"]')!
-        const editor = monaco.editor
-          .getEditors()
-          .find((candidate) => main!.host.contains(candidate.getDomNode()))!
-        const model = editor.getModel()!
-        const read = model.getValue.bind(model)
-        let reads = 0
-        model.getValue = ((...args: Parameters<typeof read>) => {
-          reads += 1
-          return read(...args)
-        }) as typeof model.getValue
-        input.focus()
-        await userEvent.keyboard('{Control>}{End}{/Control}x')
-        await nextTick()
-        await nextTick()
-        expect(reads).toBe(1)
-      },
-      60_000
-    )
+    it('reads the document once per edit', async () => {
+      await mounted()
+      const [main] = editors()
+      const monaco = await import('monaco-editor')
+      for (const editor of monaco.editor.getEditors())
+        editor.updateOptions({ quickSuggestions: false, suggestOnTriggerCharacters: false })
+      const input = main!.host.querySelector<HTMLElement>('[role="textbox"]')!
+      const editor = monaco.editor
+        .getEditors()
+        .find((candidate) => main!.host.contains(candidate.getDomNode()))!
+      const model = editor.getModel()!
+      const read = model.getValue.bind(model)
+      let reads = 0
+      // Count the component's reads only: Monaco's own bracket-pair tree also reads the model,
+      // lazily and at a moment that differs by engine.
+      model.getValue = ((...args: Parameters<typeof read>) => {
+        if (new Error().stack?.includes('use-code-editor-monaco')) reads += 1
+        return read(...args)
+      }) as typeof model.getValue
+      // Put the caret at the end through the editor, not Control+End: Playwright's WebKit reports
+      // a Mac user agent, so Monaco leaves Control+End to the Linux text area, whose caret then
+      // disagrees with Monaco's and the next key re-types the whole document.
+      editor.setPosition({ lineNumber: model.getLineCount(), column: 1 })
+      input.focus()
+      await userEvent.keyboard('x')
+      await nextTick()
+      await nextTick()
+      expect(reads).toBe(1)
+    }, 60_000)
 
     it('follows the theme: the editor background is the dark surface under data-theme="dark"', async () => {
       await mounted()
@@ -169,11 +171,20 @@ describe('CodeEditor', () => {
       const expected = toRgb(
         getComputedStyle(functionEditor.root).getPropertyValue('--code-syntax-function').trim()
       )
-      await waitFor(() => expect(getComputedStyle(span('handleRequest')!).color).toBe(expected), {
-        timeout: 10_000
-      })
-      expect(getComputedStyle(span('fetch')!).color).toBe(expected)
-      expect(getComputedStyle(span('request')!).color).not.toBe(expected)
+      // Monaco tokenizes and paints the lines in passes, so wait for every token, not the first.
+      const colour = (text: string) => {
+        const node = span(text)
+        expect(node, `token ${text}`).toBeTruthy()
+        return getComputedStyle(node!).color
+      }
+      await waitFor(
+        () => {
+          expect(colour('handleRequest')).toBe(expected)
+          expect(colour('fetch')).toBe(expected)
+          expect(colour('request')).not.toBe(expected)
+        },
+        { timeout: 10_000 }
+      )
     }, 60_000)
 
     it('types the real monaco-editor module as a loader result, languages API included', async () => {

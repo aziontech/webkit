@@ -404,9 +404,12 @@ describe('ArticleBodySection', () => {
         (link) => link.getAttribute('href') === '#results-and-impact'
       )!
 
-      await userEvent.click(entry)
+      // A plain DOM click runs the outline handler at once; user-event's simulated pointer
+      // sequence left the hash empty now and then on a busy host, and this test is about the
+      // scroll and the hash, not the pointer.
+      entry.click()
 
-      expect(window.location.hash).toBe('#results-and-impact')
+      await expect.poll(() => window.location.hash).toBe('#results-and-impact')
     } finally {
       window.history.replaceState(null, '', before)
     }

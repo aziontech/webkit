@@ -27,3 +27,11 @@ export function peakTracker() {
     }
   }
 }
+
+/** The used heap right after each full collection in a `v8.GCProfiler` report. */
+export function liveAfterFullGc(report) {
+  return (report?.statistics ?? [])
+    .filter((entry) => entry.gcType === 'MarkSweepCompact')
+    .map((entry) => entry.afterGC?.heapStatistics?.usedHeapSize)
+    .filter((bytes) => typeof bytes === 'number')
+}

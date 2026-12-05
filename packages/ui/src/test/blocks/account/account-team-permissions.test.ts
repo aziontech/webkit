@@ -189,27 +189,29 @@ describe('account/account-team-permissions EditTeam', () => {
   it('asks for a user before Add and adds the one chosen', async () => {
     const view = render(EditTeam)
     await userEvent.click(view.getByRole('button', { name: 'Add' }))
-    expect(view.getByText('Choose a user to add.')).toBeTruthy()
+    expect(await view.findByText('Choose a user to add.')).toBeTruthy()
     const combo = view.getByRole('combobox', { name: 'Add member' })
     await userEvent.click(combo)
     await userEvent.keyboard('Dylan')
     await userEvent.click(await view.findByRole('option', { name: /Dylan Ross/ }))
     await userEvent.click(view.getByRole('button', { name: 'Add' }))
-    expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park', 'Dylan Ross'])
+    await waitFor(() =>
+      expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park', 'Dylan Ross'])
+    )
     expect(view.getByRole('button', { name: 'Save changes' })).toBeEnabled()
   })
 
   it('removes a member, moves focus to the next Remove, and Discard restores them', async () => {
     const view = render(EditTeam)
-    await userEvent.click(view.getByRole('button', { name: 'Remove Brian Hughes' }))
-    expect(memberNames()).toEqual(['Ava Wilson', 'Chloe Park'])
+    await userEvent.click(await view.findByRole('button', { name: 'Remove Brian Hughes' }))
+    await waitFor(() => expect(memberNames()).toEqual(['Ava Wilson', 'Chloe Park']))
     await waitFor(() =>
       expect(document.activeElement).toBe(view.getByRole('button', { name: 'Remove Chloe Park' }))
     )
     // The announcer repeats the sentence in its own region; read the SaveBar's message.
     expect(view.getByTestId('save-bar__message').textContent).toContain('You have unsaved changes.')
     await userEvent.click(view.getByRole('button', { name: 'Discard' }))
-    expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park'])
+    await waitFor(() => expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park']))
     expect(view.getByRole('button', { name: 'Save changes' })).toBeDisabled()
   })
 
@@ -238,7 +240,7 @@ describe('account/account-team-permissions EditTeam', () => {
 
   it('asks before deleting the team and says how many members lose access', async () => {
     const view = render(EditTeam)
-    await userEvent.click(view.getByRole('button', { name: 'Delete team' }))
+    await userEvent.click(await view.findByRole('button', { name: 'Delete team' }))
     const dialog = await view.findByRole('alertdialog', { name: 'Delete team' })
     expect(dialog.textContent).toContain('Its 3 members lose the permissions it grants.')
   })
@@ -294,7 +296,7 @@ describe('account/account-team-permissions parts are props in, events out (A7-R6
     await fireEvent.update(view.getByLabelText(/^Name\b/), 'Platform')
     await userEvent.click(view.getByRole('button', { name: 'Save changes' }))
     expect(view.emitted<[{ name: string }]>('submit')?.[0]?.[0]?.name).toBe('Platform')
-    await userEvent.click(view.getByRole('button', { name: 'Delete team' }))
+    await userEvent.click(await view.findByRole('button', { name: 'Delete team' }))
     const dialog = await view.findByRole('alertdialog', { name: 'Delete team' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete team' }))
     expect(view.emitted('delete')).toHaveLength(1)

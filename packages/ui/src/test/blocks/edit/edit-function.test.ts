@@ -250,7 +250,8 @@ describe('edit-function#TestRun', () => {
     const runKey = { set: vi.fn() }
     const editor = {
       createContextKey: vi.fn(() => runKey),
-      addCommand: vi.fn(() => 'run-test')
+      addCommand: vi.fn(() => 'run-test'),
+      onDidDispose: vi.fn()
     }
     let ready: ((editor: unknown) => Promise<void>) | undefined
     const Probe = defineComponent({
