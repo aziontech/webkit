@@ -912,7 +912,7 @@
           "path": "src/blocks/page-blog.sample.ts",
           "source": "blocks/page/page-blog/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:0fd13599cdc5bcdaae71a89bb85c30400a5d6d9c482289ec804d8c7f8273bdc0"
+          "checksum": "sha256:ededdd3444c67674dc4b179464a9ee75ff9e36518a65d5c6caf85f5e9170ebba"
         },
         {
           "path": "src/blocks/page-blog.vue",
@@ -932,7 +932,7 @@
           "path": "src/blocks/page-contact.sample.ts",
           "source": "blocks/page/page-contact/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:e6f5c0e29119f851f4d0af323b87e6842b9d9a9714633b8a6e82d9b51de5de2c"
+          "checksum": "sha256:a5124d67a03fb506a0e53ddb479127c0689ad5ab062c0e3583db5823b46f9858"
         },
         {
           "path": "src/blocks/page-contact.vue",
@@ -952,7 +952,7 @@
           "path": "src/blocks/page-home.sample.ts",
           "source": "blocks/page/page-home/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:752502b417e11d31ea27484a1ad1ea738b83c99b8004328c4e0b88ea6c60ed8d"
+          "checksum": "sha256:a7958fa55383288c61722799841083e1ed1acf4dc098f4ac42c654b74656ebb9"
         },
         {
           "path": "src/blocks/page-home.vue",
@@ -972,7 +972,7 @@
           "path": "src/blocks/page-pricing.sample.ts",
           "source": "blocks/page/page-pricing/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:390d570547d91e22af93937eb30d259e0f5f94dd9556f62b31074836bac7ef59"
+          "checksum": "sha256:430a6c6bca4c41ee3175f84f200dfdeae05aa0acc9c4f986c9a10037ad472d39"
         },
         {
           "path": "src/blocks/page-pricing.vue",
@@ -992,7 +992,7 @@
           "path": "src/blocks/page-product.sample.ts",
           "source": "blocks/page/page-product/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:6be6ac1d81a04b1eca11ab789c19e2cd507ed503295805141b12a62b06c7e8fb"
+          "checksum": "sha256:8af521f5d364a603157695a1ef824071dcd185abde1d7eaa81dad1d83f34fcc5"
         },
         {
           "path": "src/blocks/page-product.vue",

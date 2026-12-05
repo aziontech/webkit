@@ -15,7 +15,8 @@ export const sampleHomePage: SitePageProps = {
         titleHighlight: 'Build and run applications',
         title: 'globally, with no ops',
         description:
-          'Run code, AI, data, and security on 100+ data centers worldwide, with no cold starts and instant scale. One platform, from first commit to production traffic.',
+          'Run code, AI, data, and security on 100+ data centers worldwide, with no cold starts and instant ' +
+          'scale. One platform, from first commit to production traffic.',
         primaryAction: {
           label: 'Start for free',
           href: 'https://console.azion.com/signup/'
@@ -204,42 +205,55 @@ export const sampleHomePage: SitePageProps = {
           {
             logo: dafitiExtendedReversed,
             clientName: 'Dafiti',
-            text: "One of the best CDN and WAF solutions I've ever used. Easy to implement and integrate, with speed and low latency that make a real difference for our customers.",
+            text:
+              "One of the best CDN and WAF solutions I've ever used. Easy to implement and integrate, with speed " +
+              'and low latency that make a real difference for our customers.',
             name: 'Jane Doe',
             jobTitle: 'IT operations manager at Dafiti'
           },
           {
             logo: axurExtendedReversed,
             clientName: 'Axur',
-            text: 'With Azion, we scale proprietary AI models without managing infrastructure—inspecting millions of websites daily and automating the market’s fastest threat takedown.',
+            text:
+              'With Azion, we scale proprietary AI models without managing infrastructure—inspecting millions of ' +
+              'websites daily and automating the market’s fastest threat takedown.',
             name: 'John Smith',
             jobTitle: 'CEO at Axur'
           },
           {
             logo: magaluExtendedColor,
             clientName: 'Magalu',
-            text: 'Azion shielded us from sophisticated cyberattacks and empowered us to modernize our infrastructure, reduce costs, and deliver the best shopping experiences to millions of customers across Latin America.',
+            text:
+              'Azion shielded us from sophisticated cyberattacks and empowered us to modernize our infrastructure, ' +
+              'reduce costs, and deliver the best shopping experiences to millions of customers across Latin ' +
+              'America.',
             name: 'Alex Morgan',
             jobTitle: 'Head of technology at Magalu'
           },
           {
             logo: herosparkExtendedColor,
             clientName: 'HeroSpark',
-            text: 'Azion transformed our operations, reducing costs and improving performance while freeing 200+ monthly hours for strategic development.',
+            text:
+              'Azion transformed our operations, reducing costs and improving performance while freeing 200+ ' +
+              'monthly hours for strategic development.',
             name: 'Sam Lee',
             jobTitle: 'CTO at HeroSpark'
           },
           {
             logo: zoopExtendedColor,
             clientName: 'Zoop',
-            text: 'Azion delivered the advanced protection and superior performance we needed, with fast implementation and immediate results.',
+            text:
+              'Azion delivered the advanced protection and superior performance we needed, with fast implementation ' +
+              'and immediate results.',
             name: 'Priya Patel',
             jobTitle: 'Information security manager at Zoop'
           },
           {
             logo: placeholderImage,
             clientName: 'Contabilizei',
-            text: 'With Azion, Contabilizei improved request delivery at the Edge, reduced infrastructure costs, and gained fast access to support whenever needed.',
+            text:
+              'With Azion, Contabilizei improved request delivery at the Edge, reduced infrastructure costs, and ' +
+              'gained fast access to support whenever needed.',
             name: 'Chris Taylor',
             jobTitle: 'DevSecOps manager at Contabilizei'
           }
