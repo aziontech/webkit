@@ -3,7 +3,7 @@ name: azion-ui-product-screens
 description: Design, build or review Azion product UI on @aziontech/ui end to end — console screens and flows, signed-out pages (sign in, sign up, password reset, onboarding), settings, lists, create and edit flows, drawers and dialogs, the Marketplace and internal tools. Holds the routing table that binds each product design problem (component choice, states, forms, create surfaces, errors, tables, lists, navigation, copy, layout, cleanup, style overrides, themes, charts, accessibility, motion, polish, verification, adoption, consumption, a missing component, agents) to the skill or rule that owns it and what enforces it, then runs the stages — check the wiring, classify, start each screen from a block, decide structure from the owning skills, build, copy, polish, verify, report. Use for any product screen task, or when a layout, screenshot or Figma frame of product UI has to be built. Azion web pages use azion-ui-site-pages.
 scope: general
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-05
 enforced_by:
   [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-accessibility, ui-verify, review]
 ---
@@ -14,7 +14,8 @@ Product UI is what people operate: the console, the Marketplace, partner surface
 tools. This pattern restates no design rule. It routes each design problem to the skill or rule
 that owns it, and runs the order they apply in. Azion web pages (the site, landing pages) follow
 [Building a site page](../azion-ui-site-pages/SKILL.md) instead: never compose product UI from page sections, and never apply an SD
-rule to product UI.
+rule to product UI. The `page/*` blocks (surface `site`) are whole marketing pages: never start a
+console screen from one, and never start a site page from a product block.
 
 Read every file from the installed package (`node_modules/@aziontech/ui/`, or `.agents/` once
 `azion-ui sync` has copied the agent files), never from memory or an older copy. When an `.agents/`

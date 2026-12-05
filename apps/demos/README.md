@@ -43,6 +43,23 @@ inline theme script. A host that deploys the demos sends the same headers (see t
 | `/support/customers/:id`             | `detail/detail-customer`                                     | Customer profile: their tickets, activity and notes; New ticket opens create with the requester                                                                                                                                                                                                                                                                                                                  |
 | `/support/settings/canned-responses` | `settings/settings-canned-responses`                         | Canned responses: create, edit, duplicate and delete; the ticket composer inserts the same list                                                                                                                                                                                                                                                                                                                  |
 
+## Website (`/site`)
+
+| Route                         | Page (block)                           | What it does                                                                                       |
+| ----------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `/site`                       | `page/page-home` in `shell/shell-site` | Home from the page JSON: centred hero with the client marquee, platform, solutions, proof, closing |
+| `/site/pricing`               | `page/page-pricing`                    | Plan cards with the billing period switch, the plan matrix, the billing FAQ                        |
+| `/site/products/sql-database` | `page/page-product`                    | The product pattern (SD-22): highlights, features, use cases, code, quotes, FAQ, closing           |
+| `/site/blog`                  | `page/page-blog`                       | Featured articles, the filtered index with Load more; Subscribe shows the newsletter's success     |
+| `/site/contact`               | `page/page-contact`                    | The sales form (validation, sending, sent), the contact channels and the FAQ                       |
+
+Each page is one `SitePage` over the page JSON `{ hero, sections }` in the block's `sample.ts`
+(`contributing/docs/PATTERNS.md` maps every band to the example it was seeded from). The routes are
+in `src/routes/site.ts`; the `/site` layout route (`src/pages/site/site-layout-page.vue`) renders
+the `shell/shell-site` block around them, with the bar's Pricing, Blog and Contact pointed at the
+demo routes, and the routes take the focused shell so the console layout stays out.
+`apps/visual/tests/site-demos.spec.ts` screenshots and tests each route.
+
 `src/app.vue` is the `shell/shell-console` block: it composes `ConsoleLayout` once around `RouterView`
 with the demo's navigation (`src/lib/navigation.ts`), the breadcrumbs from the route meta, the ⌘K
 palette (recent resources, Create resource, Switch theme) and the account menu. Every browse route
