@@ -760,6 +760,410 @@
     }
    ],
    "starter": "npx @aziontech/ui create my-app --template app"
+  },
+  {
+   "area": "site",
+   "surface": "site",
+   "path": "/site",
+   "title": "Website",
+   "url": "/site",
+   "files": [
+    "src/pages/site/site-layout-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "shell/shell-site",
+     "docs": "/blocks/shell/shell-site",
+     "guidelines": "blocks/shell/shell-site/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-site --template site"
+  },
+  {
+   "area": "site",
+   "surface": "site",
+   "path": "/site",
+   "name": "site-home",
+   "title": "Website",
+   "url": "/site",
+   "files": [
+    "src/pages/site/site-layout-page.vue",
+    "src/pages/site/site-home-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "page/page-home",
+     "docs": "/blocks/page/page-home",
+     "guidelines": "blocks/page/page-home/guidelines.md"
+    },
+    {
+     "id": "shell/shell-site",
+     "docs": "/blocks/shell/shell-site",
+     "guidelines": "blocks/shell/shell-site/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-site --template site"
+  },
+  {
+   "area": "site",
+   "surface": "site",
+   "path": "/site/pricing",
+   "name": "site-pricing",
+   "title": "Pricing",
+   "url": "/site/pricing",
+   "files": [
+    "src/pages/site/site-layout-page.vue",
+    "src/pages/site/site-pricing-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "page/page-pricing",
+     "docs": "/blocks/page/page-pricing",
+     "guidelines": "blocks/page/page-pricing/guidelines.md"
+    },
+    {
+     "id": "shell/shell-site",
+     "docs": "/blocks/shell/shell-site",
+     "guidelines": "blocks/shell/shell-site/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-site --template site"
+  },
+  {
+   "area": "site",
+   "surface": "site",
+   "path": "/site/products/sql-database",
+   "name": "site-product",
+   "title": "SQL Database",
+   "url": "/site/products/sql-database",
+   "files": [
+    "src/pages/site/site-layout-page.vue",
+    "src/pages/site/site-product-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "page/page-product",
+     "docs": "/blocks/page/page-product",
+     "guidelines": "blocks/page/page-product/guidelines.md"
+    },
+    {
+     "id": "shell/shell-site",
+     "docs": "/blocks/shell/shell-site",
+     "guidelines": "blocks/shell/shell-site/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-site --template site"
+  },
+  {
+   "area": "site",
+   "surface": "site",
+   "path": "/site/blog",
+   "name": "site-blog",
+   "title": "Blog",
+   "url": "/site/blog",
+   "files": [
+    "src/pages/site/site-layout-page.vue",
+    "src/pages/site/site-blog-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "page/page-blog",
+     "docs": "/blocks/page/page-blog",
+     "guidelines": "blocks/page/page-blog/guidelines.md"
+    },
+    {
+     "id": "shell/shell-site",
+     "docs": "/blocks/shell/shell-site",
+     "guidelines": "blocks/shell/shell-site/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-site --template site"
+  },
+  {
+   "area": "site",
+   "surface": "site",
+   "path": "/site/contact",
+   "name": "site-contact",
+   "title": "Contact",
+   "url": "/site/contact",
+   "files": [
+    "src/pages/site/site-layout-page.vue",
+    "src/pages/site/site-contact-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "page/page-contact",
+     "docs": "/blocks/page/page-contact",
+     "guidelines": "blocks/page/page-contact/guidelines.md"
+    },
+    {
+     "id": "shell/shell-site",
+     "docs": "/blocks/shell/shell-site",
+     "guidelines": "blocks/shell/shell-site/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-site --template site"
+  },
+  {
+   "area": "docs",
+   "surface": "docs",
+   "path": "/docs",
+   "title": "/docs",
+   "url": "/docs",
+   "files": [
+    "src/pages/docs/docs-layout-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "shell/shell-docs",
+     "docs": "/blocks/shell/shell-docs",
+     "guidelines": "blocks/shell/shell-docs/guidelines.md"
+    }
+   ],
+   "tests": [
+    {
+     "kind": "agent-task",
+     "id": "docs-guide",
+     "file": "apps/demos/agent-tasks.json"
+    }
+   ],
+   "starter": "npx @aziontech/ui create my-docs --template docs"
+  },
+  {
+   "area": "docs",
+   "surface": "docs",
+   "path": "/docs",
+   "name": "docs-home",
+   "title": "Azion Docs",
+   "url": "/docs",
+   "files": [
+    "src/pages/docs/docs-layout-page.vue",
+    "src/pages/docs/docs-home-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "shell/shell-docs",
+     "docs": "/blocks/shell/shell-docs",
+     "guidelines": "blocks/shell/shell-docs/guidelines.md"
+    }
+   ],
+   "tests": [
+    {
+     "kind": "agent-task",
+     "id": "docs-guide",
+     "file": "apps/demos/agent-tasks.json"
+    }
+   ],
+   "starter": "npx @aziontech/ui create my-docs --template docs"
+  },
+  {
+   "area": "docs",
+   "surface": "docs",
+   "path": "/docs/guides/first-deploy",
+   "name": "docs-guide",
+   "title": "First deploy in a few minutes - Azion Docs",
+   "url": "/docs/guides/first-deploy",
+   "files": [
+    "src/pages/docs/docs-layout-page.vue",
+    "src/pages/docs/docs-guide-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "shell/shell-docs",
+     "docs": "/blocks/shell/shell-docs",
+     "guidelines": "blocks/shell/shell-docs/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-docs --template docs"
+  },
+  {
+   "area": "docs",
+   "surface": "docs",
+   "path": "/docs/reference/request-rules",
+   "name": "docs-reference",
+   "title": "Request rules - Azion Docs",
+   "url": "/docs/reference/request-rules",
+   "files": [
+    "src/pages/docs/docs-layout-page.vue",
+    "src/pages/docs/docs-reference-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "shell/shell-docs",
+     "docs": "/blocks/shell/shell-docs",
+     "guidelines": "blocks/shell/shell-docs/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-docs --template docs"
+  },
+  {
+   "area": "docs",
+   "surface": "docs",
+   "path": "/docs/changelog",
+   "name": "docs-changelog",
+   "title": "Changelog - Azion Docs",
+   "url": "/docs/changelog",
+   "files": [
+    "src/pages/docs/docs-layout-page.vue",
+    "src/pages/docs/docs-changelog-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "shell/shell-docs",
+     "docs": "/blocks/shell/shell-docs",
+     "guidelines": "blocks/shell/shell-docs/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-docs --template docs"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/",
+   "name": "auth-sign-in",
+   "title": "Sign in",
+   "url": "/",
+   "files": [
+    "src/pages/auth/sign-in-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "auth/auth-sign-in",
+     "docs": "/blocks/auth/auth-sign-in",
+     "guidelines": "blocks/auth/auth-sign-in/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-app --template app"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/",
+   "name": "auth-forgot-password",
+   "title": "Reset your password",
+   "url": "/",
+   "files": [
+    "src/pages/auth/sign-in-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "auth/auth-sign-in",
+     "docs": "/blocks/auth/auth-sign-in",
+     "guidelines": "blocks/auth/auth-sign-in/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-app --template app"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/",
+   "name": "auth-reset-password",
+   "title": "Set a new password",
+   "url": "/",
+   "files": [
+    "src/pages/auth/sign-in-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "auth/auth-sign-in",
+     "docs": "/blocks/auth/auth-sign-in",
+     "guidelines": "blocks/auth/auth-sign-in/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-app --template app"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/",
+   "name": "auth-sign-up",
+   "title": "Sign up",
+   "url": "/",
+   "files": [
+    "src/pages/auth/sign-up-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "auth/auth-sign-in",
+     "docs": "/blocks/auth/auth-sign-in",
+     "guidelines": "blocks/auth/auth-sign-in/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-app --template app"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/",
+   "name": "auth-verify",
+   "title": "Check your inbox",
+   "url": "/",
+   "files": [
+    "src/pages/auth/verify-email-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "auth/auth-sign-in",
+     "docs": "/blocks/auth/auth-sign-in",
+     "guidelines": "blocks/auth/auth-sign-in/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-app --template app"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/",
+   "name": "auth-two-step",
+   "title": "Two-step verification",
+   "url": "/",
+   "files": [
+    "src/pages/auth/two-step-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "auth/auth-sign-in",
+     "docs": "/blocks/auth/auth-sign-in",
+     "guidelines": "blocks/auth/auth-sign-in/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-app --template app"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/",
+   "name": "auth-invite",
+   "title": "Accept the invitation",
+   "url": "/",
+   "files": [
+    "src/pages/auth/invite-page.vue"
+   ],
+   "blocks": [
+    {
+     "id": "auth/auth-sign-in",
+     "docs": "/blocks/auth/auth-sign-in",
+     "guidelines": "blocks/auth/auth-sign-in/guidelines.md"
+    }
+   ],
+   "tests": [],
+   "starter": "npx @aziontech/ui create my-app --template app"
   }
  ]
 }

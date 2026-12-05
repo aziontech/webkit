@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+
 import { defineConfig } from '@playwright/test'
 
 const DOCS_PORT = 4173

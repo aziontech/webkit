@@ -48,14 +48,14 @@ inline theme script. A host that deploys the demos sends the same headers (see t
 | `/app/support/customers/:id`             | `detail/detail-customer`                                     | Customer profile: their tickets, activity and notes; New ticket opens create with the requester                                                                                                                                                                                                                                                                                                                  |
 | `/app/support/settings/canned-responses` | `settings/settings-canned-responses`                         | Canned responses: create, edit, duplicate and delete; the ticket composer inserts the same list                                                                                                                                                                                                                                                                                                                  |
 
+## Website (`/site`)
+
 Each page is one `SitePage` over the page JSON `{ hero, sections }` in the block's `sample.ts`
 (`contributing/docs/PATTERNS.md` maps every band to the example it was seeded from). The routes are
 in `src/routes/site.ts`; the `/site` layout route (`src/pages/site/site-layout-page.vue`) renders
 the `shell/shell-site` block around them, with the bar's Pricing, Blog and Contact pointed at the
 demo routes, and the routes take the focused shell so the console layout stays out.
 `apps/visual/tests/site-demos.spec.ts` screenshots and tests each route.
-
-## Website (`/site`)
 
 ## Areas
 
@@ -70,6 +70,7 @@ the same page under `/app`, with their query and hash. A route marks its area's 
 its title in `meta.title` (a string, or a function of the route for a title that names a record).
 `src/lib/pages.ts` sets the document title, moves focus to the new page's `h1` and adds the not-found
 page.
+
 `src/app.vue` is the root: `ConfigProvider`, the `RouterView`, the demo bar and the toaster. Each area
 brings its own shell as a parent route. `/app` renders `src/components/console-shell.vue`, the
 `shell/shell-console` block: it composes `ConsoleLayout` once around its `RouterView` with the demo's
@@ -91,6 +92,7 @@ files, its tests and the `create` command that starts an app from the same pages
 up after `build:catalog`; `check:catalog` fails while the index is stale. The index reads the route
 files without running them, so write each route as an object literal with a string `path` and a
 `component: () => import('../pages/<page>.vue')` (or a `const` holding one).
+
 The bar at the bottom corner switches the flow (or opens the index), the theme (light / dark), the direction (left to
 right / right to left) and the language (English / Português, through the opt-in
 `@aziontech/ui/locales/pt-BR` catalog on `ConfigProvider`). The settings can also be given in
