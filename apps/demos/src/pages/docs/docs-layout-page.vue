@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Command from '@aziontech/ui/command'
+  import { nextTick } from 'vue'
   import { useRouter } from 'vue-router'
 
   import ShellDocs from '../../blocks/shell-docs.vue'
@@ -19,9 +20,18 @@
 
   const SECTION = 'section:'
 
-  const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
+  const scrollToAnchor = (anchor: string) =>
+    globalThis.requestAnimationFrame(() =>
+      globalThis.requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView())
+    )
+
+  const onSearchSelect = async (_event: MouseEvent | KeyboardEvent, value: string | number) => {
     const key = String(value)
-    if (key.startsWith(SECTION)) router.push(key.slice(SECTION.length))
+    if (!key.startsWith(SECTION)) return
+    const target = key.slice(SECTION.length)
+    await router.push(target)
+    await nextTick()
+    scrollToAnchor(target.split('#')[1] ?? '')
   }
 </script>
 
