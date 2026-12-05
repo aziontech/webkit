@@ -7,6 +7,7 @@
   import { loadGenerativeComponent, resolvedGenerativeComponent } from '../lib/components'
   import { dev } from '../lib/dev'
   import { generativeViewHandlers } from '../lib/handlers'
+  import { GENERATIVE_VIEW_PINNED_PROPS } from '../lib/pinned-props'
   import { generativeViewPlaceholder } from '../lib/placeholders'
   import type { GenerativeViewItem } from '../lib/plan'
   import GenerativeViewHeld from './generative-view-held.vue'
@@ -44,7 +45,11 @@
   const bound = computed<Record<string, unknown>>(() => {
     const item = props.item
     if (item.kind !== 'component') return {}
-    const own = { ...item.props, ...generativeViewHandlers(item.name, item.props) }
+    const own = {
+      ...item.props,
+      ...GENERATIVE_VIEW_PINNED_PROPS[item.name],
+      ...generativeViewHandlers(item.name, item.props)
+    }
     return item.listener ? { ...own, [item.listener]: onActivate } : own
   })
 
