@@ -2,7 +2,7 @@
 name: azion-ui-lists
 description: The list page — the one shape every resource index takes on @aziontech/ui, and the collection model behind it. Every list runs on `useCollection` (`@aziontech/ui/use-collection`), in client mode (in-memory items) or server mode (a `fetch` that returns one page and the total) — it owns the text and property filters, sorting, pagination, selection across pages, the empty vs no-match states, the filter, sort and page in the URL and the saved preferences, and hands back props to bind on `Table`, `Pagination`, `PropertyFilter`, `CollectionPreferences` and `CardList`. Fixes the page skeleton (shell → page heading carrying the create action → controls row with the PropertyFilter and CollectionPreferences → card-wrapped Table, or CardList), which columns become filter properties, and the two empty states. Use when building or reviewing any resource index, list, card view or "all X" page. The page-level companion to /azion-ui-tables (which owns the Table and its cell recipes).
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-05
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-styling, ui-verify, review]
 ---
@@ -207,6 +207,48 @@ const { tableProps, paginationProps, exportItems } = useCollection({
 })
 ```
 
+### Server mode contract
+
+A list the API pages is server mode from the first line; it is not a client list to convert later.
+The blocks' samples filter in memory, and what the filter may offer in server mode is decided by
+what the server applies.
+
+- **`fetch` maps the query to the API's parameters and resolves `{ items, total }`.** `filter` is
+  `{ tokens, operation, groups? }`; a token is `{ propertyKey?, operator, value }`, and a token with
+  no `propertyKey` is free text. `sort` is `[{ id, desc }]`. `page` starts at 1. `total` is the
+  count that matches the filter, not the length of the page.
+- **Offer only what the server applies.** A filter the request drops is a list that lies.
+  - A property is listed only when the endpoint filters that field, and its `operators` are limited
+    to the ones the endpoint has (`operators: ['=']` for an exact match, `[':']` for contains).
+  - The API cannot combine filters with OR: set `:show-operations="false"` on `PropertyFilter`, so
+    Match any is not offered and the tokens stay AND.
+  - The endpoint has no free-text search: set `:free-text="false"`, so text without a property is
+    not accepted. Where it has one, send the free-text tokens to it.
+  - Every token on screen is in the request. A second token on one property is a second
+    condition, never a silent replacement of the first.
+  - A column is `sortable` only when the endpoint orders by it.
+- **`loading` is true during every fetch**, the first and each later one (a filter, a sort, a page,
+  `refresh`), and `status` is `'loading'` for all of them. The rows of the last answer stay in
+  `tableProps.data` meanwhile, but `tableProps.loading` is true too, so a bare
+  `v-bind="tableProps"` draws skeleton rows on every fetch. Keep the rows while refreshing
+  ([Tables](../azion-ui-tables/SKILL.md), Refresh): give the table's `loading` only to a fetch with
+  no rows yet (`:loading="loading && !items.length"` after the `v-bind`) and spin the Refresh
+  button on the others. Do not swap the table for a skeleton on `status === 'loading'`.
+- **A failed fetch keeps the last rows.** `error` is set, `status` is `'error'`, and the rows of the
+  last good answer are still in `tableProps.data`. With no rows, the danger `Alert` with Retry
+  takes the table's place; with rows on screen, the `Alert` sits above the table and the rows stay
+  (Tables, Refresh, rule 6).
+- **Empty and no-match come from `total` and the filter.** `total: 0` with no token and no text is
+  `'empty'` (the first-use state); `total: 0` with a filter is `'no-match'` (Clear filters). An
+  answer the API gives as `204` or without a results array is `{ items: [], total: 0 }`, not an
+  error.
+- **The composable debounces the text** (`filtering.debounce`, 300 ms), aborts the previous request
+  through `signal` and ignores a late answer; forward `signal` to the request and add no debounce
+  or request counter of your own.
+- **Export needs `exportAll`**; without it Download CSV writes the loaded page only.
+- **A reference column is still a name.** A page of rows resolves its references in one batched
+  request per referenced resource ([Showing API data](../azion-ui-api-data/SKILL.md)).
+
 The table stays a renderer: `tableProps` sets `manualSorting` and `manualFiltering`, and
 `<DataTablePagination v-bind="paginationProps" manual />` in the DataTable `pagination` slot pages it (`manual`:
 the table renders the one page it is given). Never also pass `:data`, a non-manual `DataTablePagination` or a
@@ -372,10 +414,10 @@ Close with `List sound` or `N gaps — fix before polish`.
 
 - Page body (in the app layout's slot, no `<main>`) is boundary → column → heading → section → one band holding the controls and the card.
 - First-level index carries a `size="medium"` `PageHeader` with the create action in `#actions`.
-- Heading action `large`; every control on the controls row `medium`.
+- Every heading action `medium` (`azion-ui/consistent-header-action-size`); every control on the controls row `medium`.
 - One `useCollection` call holds filter, sort, page, selection and preferences; `tableProps` /
   `cardListProps`, `propertyFilterProps` and `preferencesProps` are bound with `v-bind`.
-- Server lists pass `fetch` and forward `signal` to the request.
+- Server lists pass `fetch` and forward `signal` to the request; the filter offers no property, operator, Match any or free text the server does not apply; a refresh keeps the rows.
 - Every enumerable column is a property with `options`; ordered columns carry `type`.
 - `empty` and `no-match` render different states; `no-match` offers Clear filters.
 - `url: true` (or a router adapter) on any list someone will share or reload.
