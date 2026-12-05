@@ -8,36 +8,15 @@
   import Input from '../../../input/input/input.vue'
   import Avatar from '../../avatar/avatar.vue'
   import Card from '../../card/card.vue'
-  import ConsoleMockupShell, {
-    type ConsoleMockupShellFade,
-    type ConsoleMockupShellVariant
-  } from '../parts/console-mockup-shell.vue'
+  import { WINDOW_WIDGET_DEFAULTS, type WindowWidgetProps } from '../lib/window-widget'
+  import ConsoleMockupShell from '../parts/console-mockup-shell.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
 
   defineOptions({ name: 'WorkloadsListWidget' })
 
   const { t } = useTranslate({ consoleMockup })
 
-  interface Props {
-    /** How the mockup is plated. */
-    variant?: ConsoleMockupShellVariant
-    /** Draw the console bar over the body. */
-    chrome?: boolean
-    /** Design width of the frame from `md` up. */
-    width?: number
-    /** Edge the mockup fades out along. */
-    fade?: ConsoleMockupShellFade
-    /** Whether this widget is the one showing. */
-    active?: boolean
-  }
-
-  withDefaults(defineProps<Props>(), {
-    variant: 'window',
-    chrome: true,
-    width: 860,
-    fade: 'none',
-    active: true
-  })
+  withDefaults(defineProps<WindowWidgetProps>(), WINDOW_WIDGET_DEFAULTS)
 
   interface WorkloadRow {
     name: string
