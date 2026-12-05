@@ -52,7 +52,7 @@ treating one of these as a regression.
 
 Before this row, run R4 lane bugs-b (2026-12-05, decisions R4-BB-7 to R4-BB-9) made the last ten
 deterministic or found them already fixed (none of them is listed any more): HoverCard close delay, Avatar marble, Tracker 1k budget,
-Firefox OtpInput Backspace, WebKit MapChart walk, the WebKit 320 px reflow of
+Firefox OtpInput Backspace, WebKit MapChart walk, the Safari-engine 320 px reflow of
 `doc-changelog-entry/releases`, the dashboard DropdownMenu click on the Safari engine, the engines
 `console-mockup/library` sideways check, and the visual `ai/ai-chat agent` 320 shift and
 `card-carousel-section` keyboard reach (fixed in 00cb484c4 and 321024ef9).
