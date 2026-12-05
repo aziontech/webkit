@@ -180,6 +180,7 @@ const PROPOSAL = {
   'product-ui': [
     '/product-ui',
     '/product-ui/ways-to-use',
+    '/product-ui/build',
     '/components',
     '/blocks',
     '/patterns',

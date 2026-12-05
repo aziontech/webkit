@@ -410,6 +410,11 @@ export const en = {
       summary: 'One component, four ways in: app, docs page, site page and AI agent.',
       lead: 'How the same component reaches an app, a docs page, a site page and an AI agent, and which kinds of component take which way.'
     },
+    productUiBuild: {
+      title: 'Build a component or a block',
+      summary: 'From a request to a pull request: the steps, their gates and a checklist per kind.',
+      lead: 'The one guide to adding a component or a block to Azion UI: the steps from the request to the pull request, the gate that checks each, and a checklist per kind of piece that links every rule.'
+    },
     aiGenerativeUi: {
       title: 'Generative UI',
       summary:

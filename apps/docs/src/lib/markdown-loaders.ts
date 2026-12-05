@@ -9,6 +9,7 @@ export const foundationDocs = import.meta.glob<MarkdownDoc>(
     '../../../../packages/ui/docs/AI.md',
     '../../../../packages/ui/docs/GENERATIVE_UI.md',
     '../../../../packages/ui/docs/WAYS_TO_USE.md',
+    '../../../../contributing/docs/BUILD_GUIDE.md',
     '../../../../skills/azion-ui-ai-surfaces/SKILL.md',
     '../../../../skills/azion-ui-api-data/SKILL.md',
     '../../../../skills/azion-ui-architecture-maps/SKILL.md',

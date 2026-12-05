@@ -219,6 +219,15 @@ export const AREA_PAGES: AreaPage[] = [
     copy: 'productUiWaysToUse'
   },
   {
+    path: '/product-ui/build',
+    area: 'product-ui',
+    title: 'Build a component or a block',
+    summary:
+      'The steps from a request to a pull request, the gate behind each, and a checklist per kind of piece.',
+    markdown: 'contributing/docs/BUILD_GUIDE.md',
+    copy: 'productUiBuild'
+  },
+  {
     path: '/ai/generative-ui',
     area: 'ai',
     title: 'Generative UI',
@@ -309,6 +318,7 @@ export type PlannedKey =
   | 'contentMessaging'
   | 'contentStyle'
   | 'productUiWaysToUse'
+  | 'productUiBuild'
   | 'aiGenerativeUi'
   | 'productUiDemos'
   | 'productUiReleases'
@@ -451,6 +461,7 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
       paths: [
         '/product-ui',
         '/product-ui/ways-to-use',
+        '/product-ui/build',
         '/components',
         '/blocks',
         '/patterns',

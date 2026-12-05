@@ -331,6 +331,11 @@ export const ptBR: Messages = {
       summary: 'Um componente, quatro formas: app, página de docs, site e agente de IA.',
       lead: 'Como o mesmo componente chega a um app, a uma página de docs, a uma página do site e a um agente de IA, e que tipo de componente usa cada forma.'
     },
+    productUiBuild: {
+      title: 'Criar um componente ou um bloco',
+      summary: 'Do pedido ao pull request: os passos, as verificações e uma lista por tipo.',
+      lead: 'O guia único para adicionar um componente ou um bloco ao Azion UI: os passos do pedido ao pull request, a verificação de cada um e uma lista por tipo de peça com o link de cada regra.'
+    },
     aiGenerativeUi: {
       title: 'UI generativa',
       summary:
