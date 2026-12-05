@@ -96,6 +96,7 @@ export const es: Messages = {
   jumpToCategory: 'Ir a una categoría',
   copyForAi: 'Copiar para IA',
   viewMarkdown: 'Ver en Markdown',
+  openDemo: 'Abrir la demo',
   copied: 'Copiado',
   install: 'Añadir al proyecto',
   states: 'Estados',
@@ -334,7 +335,8 @@ export const es: Messages = {
     },
     aiGenerativeUi: {
       title: 'UI generativa',
-      summary: 'Un modelo responde con componentes de Azion UI: los niveles, el árbol, el catálogo y A2UI.',
+      summary:
+        'Un modelo responde con componentes de Azion UI: los niveles, el árbol, el catálogo y A2UI.',
       lead: 'Cómo un modelo responde con componentes de Azion UI en lugar de solo texto: los tres niveles, el árbol que escribe, el catálogo del que elige, la convención del chat, las herramientas MCP y el adaptador A2UI.'
     },
     productUiDemos: {

@@ -547,6 +547,7 @@ export type BlockIndexItem = {
   uses: string[]
   layout: string
   llms: string | null
+  demo: string | null
 }
 
 export function firstSentence(text: string): string {
@@ -610,8 +611,23 @@ export function splitLead(text: string): { lead: string; rest: string } {
   }
 }
 
+type DemoIndex = { routes: { url: string | null; blocks: { id: string }[] }[] }
+
+function demoRoutes(): Map<string, string> {
+  const file = join(AZION_UI, 'catalog/demos.json')
+  const byBlock = new Map<string, string>()
+  if (!existsSync(file)) return byBlock
+  const { routes } = JSON.parse(readFileSync(file, 'utf8')) as DemoIndex
+  for (const route of routes) {
+    if (!route.url) continue
+    for (const { id } of route.blocks) if (!byBlock.has(id)) byBlock.set(id, route.url)
+  }
+  return byBlock
+}
+
 export function buildIndex(catalog: Catalog = readCatalog(), foundationSlugs: string[] = []) {
   const exampleDirs = readExampleDirs()
+  const demos = demoRoutes()
   const llms = llmsFiles()
   const byComponent = new Map(exampleDirs.map((entry) => [entry.data.component, entry]))
   const names = new Set([...componentNames(catalog), ...byComponent.keys()])
@@ -664,7 +680,8 @@ export function buildIndex(catalog: Catalog = readCatalog(), foundationSlugs: st
     ).map((path) => path.replace('@aziontech/ui/', '')),
     layout: block.preview?.layout ?? 'padded',
     shell: block.preview?.frame === 'primary' ? block.primary.file : null,
-    llms: llmsFile(llms, 'blocks', block.id)
+    llms: llmsFile(llms, 'blocks', block.id),
+    demo: demos.has(block.id) ? `/demos${demos.get(block.id)}` : null
   }))
   return {
     components,

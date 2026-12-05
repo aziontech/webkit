@@ -36,6 +36,7 @@
     "typecheck:docs": "pnpm --filter @aziontech/ui-docs run typecheck",
     "dev:demos": "pnpm build:icons && pnpm --filter @aziontech/ui-mcp run build && pnpm --filter @aziontech/ui-demos run dev",
     "build:demos": "pnpm build:icons && pnpm --filter @aziontech/ui-mcp run build && pnpm --filter @aziontech/ui-demos run build",
+    "build:demos:docs": "pnpm build:icons && pnpm --filter @aziontech/ui-mcp run build && pnpm --filter @aziontech/ui-demos run build:docs",
     "preview:demos": "pnpm --filter @aziontech/ui-demos run preview",
     "test:visual": "pnpm --filter @aziontech/ui-visual run test",
     "update:visual": "pnpm --filter @aziontech/ui-visual run update",

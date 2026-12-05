@@ -9,5 +9,5 @@ export default [
     files: ['*.config.{js,cjs,mjs,ts,cts,mts}'],
     rules: { 'azion-ui/require-authoring-standards': 'off' }
   },
-  { ignores: ['dist/**'] }
+  { ignores: ['dist/**', 'dist-docs/**'] }
 ]

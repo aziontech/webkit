@@ -97,6 +97,7 @@ export const en = {
   jumpToCategory: 'Jump to a category',
   copyForAi: 'Copy for AI',
   viewMarkdown: 'View as Markdown',
+  openDemo: 'Open the demo',
   copied: 'Copied',
   install: 'Add to your project',
   states: 'States',
@@ -411,7 +412,8 @@ export const en = {
     },
     aiGenerativeUi: {
       title: 'Generative UI',
-      summary: 'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
+      summary:
+        'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
       lead: 'How a model answers with Azion UI components instead of only text: the three levels, the tree it writes, the catalog it picks from, the chat convention, the MCP tools and the A2UI adapter.'
     },
     productUiDemos: {
