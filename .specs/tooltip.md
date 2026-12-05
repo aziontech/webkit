@@ -3,13 +3,13 @@ name: tooltip
 category: overlay
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: f25ff24b7d6c181287c32508e00082e635abc957ad3aab6f77a37e54e4bf45dd
+checksum: af6378194547c2e8ff298ef443b4363d561eadd125f7a0de1d8a9adc43cd18f3
 created: 2026-06-02
-last_updated: 2026-12-04
+last_updated: 2026-12-05
 ---
 
 # Tooltip — Component Spec
@@ -71,15 +71,16 @@ Surfaces a short hint anchored to a trigger element when the user hovers, focuse
 
 ## Props
 
-| Prop          | Type                                              | Default    | Required | JSDoc                                                                                                                            |
-| ------------- | ------------------------------------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `content`     | `string`                                          | —          | true     | Plain text shown inside the tooltip.                                                                                             |
-| `side`        | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'top'`    | false    | Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
-| `align`       | `'start' \| 'center' \| 'end'`                    | `'center'` | false    | Alignment along the trigger edge.                                                                                                |
-| `sideOffset`  | `number`                                          | `8`        | false    | Pixel gap between the trigger and the tooltip.                                                                                   |
-| `delay`       | `number`                                          | `200`      | false    | Hover-open delay in milliseconds.                                                                                                |
-| `disabled`    | `boolean`                                         | `false`    | false    | Disables tooltip activation.                                                                                                     |
-| `defaultOpen` | `boolean`                                         | `false`    | false    | Initial open state when uncontrolled.                                                                                            |
+| Prop          | Type                                              | Default    | Required | JSDoc                                                                                                                                                                                                        |
+| ------------- | ------------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `content`     | `string`                                          | —          | true     | Plain text shown inside the tooltip.                                                                                                                                                                         |
+| `side`        | `'top' \| 'bottom' \| 'start' \| 'end' \| 'auto'` | `'top'`    | false    | Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time.                                                                             |
+| `align`       | `'start' \| 'center' \| 'end'`                    | `'center'` | false    | Alignment along the trigger edge.                                                                                                                                                                            |
+| `sideOffset`  | `number`                                          | `8`        | false    | Pixel gap between the trigger and the tooltip.                                                                                                                                                               |
+| `delay`       | `number`                                          | `200`      | false    | Hover-open delay in milliseconds.                                                                                                                                                                            |
+| `disabled`    | `boolean`                                         | `false`    | false    | Disables tooltip activation.                                                                                                                                                                                 |
+| `defaultOpen` | `boolean`                                         | `false`    | false    | Initial open state when uncontrolled.                                                                                                                                                                        |
+| `lang`        | `string`                                          | `''`       | false    | BCP 47 language tag of `content` when it differs from the page; set as the panel's `lang` attribute (a sidebar rail names an English-only row on a translated page this way). Empty takes the page language. |
 
 ## v-model
 

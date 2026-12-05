@@ -56,7 +56,7 @@
    "type": "ConsoleLayoutNavGroup[]",
    "default": "[]",
    "required": "false",
-   "doc": "The navigation tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, kind?, children?, groups? }`; an in-app `href` is followed with the app's router."
+   "doc": "The navigation tree: groups of rows, each `{ id, label, lang?, icon?, href?, tagValue?, disabled?, kind?, children?, groups? }` (`lang` marks a label in another language than the page, on the row and its rail tooltip); an in-app `href` is followed with the app's router."
   },
   {
    "name": "activeId",

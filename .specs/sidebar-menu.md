@@ -3,13 +3,13 @@ name: sidebar-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: a6d7597d6555ce1ba609601df0f319e081c81176a65a0f4a8c179076224aa001
+checksum: e766d28c1f7703865ee02492bbab16bd9ed420a4ca22538ed9c73ae6aa9ebd88
 created: 2026-08-03
-last_updated: 2026-12-02
+last_updated: 2026-12-05
 ---
 
 # SidebarMenu — Component Spec
@@ -561,7 +561,7 @@ and the Figma row height), and its `rounded-lg` (8 px) becomes `var(--shape-cont
   - A drill `SubTrigger` carries **no** `aria-expanded` on any control — it replaces the view rather than expanding one. An announced drill arrow is named `Open <label> menu`. On push, focus moves to the level's `Back` button and the pushed `<ul>` takes `aria-label` from the trigger's label; on pop, focus returns to whichever control pushed it. A level that is not current carries **both `aria-hidden` and `inert`** while it is still mounted for the slide, so it leaves the accessibility tree and the tab order together (the pattern Kumo's `SlidingViews` uses).
   - `Back` is a `<button>` whose **visible text** names its destination (`Back to Settings`, or a bare `Back` when that destination is the unnamed root) and is therefore also its accessible name — it renders no `aria-label`, so the two cannot disagree (2.5.3 Label in Name).
   - An active `SidebarMenu.Item` rendered as an anchor carries `aria-current="page"`; a disabled row carries `aria-disabled` and is removed from the tab order.
-  - In a sidebar icon rail every visible row keeps its label as its accessible name (visually hidden, not removed); the `Tooltip` repeats it on hover and focus toward the inline end (`left` under `rtl`).
+  - In a sidebar icon rail every visible row keeps its label as its accessible name (visually hidden, not removed); the `Tooltip` repeats it on hover and focus toward the inline end (`left` under `rtl`), and takes the row's `lang`, so the rail tooltip of an English-only row on a translated page is marked too (R4-BA-4).
   - A row whose label is in another language than the page (an English-only area named in a translated menu) sets `lang` on `SidebarMenu.Item` / `SidebarMenu.SubTrigger`, or on its `SidebarMenuNode` in data-driven mode; the label element carries the `lang` attribute so a screen reader switches voice for that name only (3.1.2 Language of Parts).
   - The connector rail and every chevron are `aria-hidden="true"` — decorative, and the indentation already conveys the hierarchy.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state. The rail (`var(--border-default)`, ≈1.5:1) is exempt: it is decorative and carries no information the indentation does not, so 1.4.11 does not apply.

@@ -46,6 +46,8 @@
     disabled?: boolean
     /** Initial open state when uncontrolled. */
     defaultOpen?: boolean
+    /** BCP 47 language tag of `content` when it differs from the page; set on the panel. */
+    lang?: string
   }
 
   const props = withDefaults(defineProps<TooltipContentProps>(), {
@@ -54,7 +56,8 @@
     sideOffset: 8,
     delay: 200,
     disabled: false,
-    defaultOpen: false
+    defaultOpen: false,
+    lang: ''
   })
 
   const emit = defineEmits<{
@@ -260,7 +263,7 @@
       <div
         v-if="isOpen && content"
         :dir="portalLocale.dir"
-        :lang="portalLocale.lang"
+        :lang="lang || portalLocale.lang"
         :id="tooltipId"
         ref="panelEl"
         role="tooltip"

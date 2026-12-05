@@ -87,6 +87,13 @@
    "doc": "Initial open state when uncontrolled."
   },
   {
+   "name": "lang",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "BCP 47 language tag of `content` when it differs from the page; set as the panel's `lang` attribute (a sidebar rail names an English-only row on a translated page this way). Empty takes the page language."
+  },
+  {
    "name": "open",
    "type": "boolean",
    "default": "undefined",

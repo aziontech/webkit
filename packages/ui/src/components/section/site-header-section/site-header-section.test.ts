@@ -193,6 +193,27 @@ describe('SiteHeaderSection', () => {
     expect(tree.getByRole('link', { name: 'Start for free' })).toBeInTheDocument()
   })
 
+  it('marks a label in another language in the bar and in the sheet', async () => {
+    const { getByRole } = nav({
+      menus: [{ ...menus[1]!, lang: 'en' }],
+      links: [{ label: 'Brand', href: '/brand', lang: 'en' }],
+      contact: { ...contact, lang: 'en' }
+    })
+    expect(getByRole('button', { name: 'Developer' }).getAttribute('lang')).toBe('en')
+    expect(getByRole('link', { name: 'Brand' }).getAttribute('lang')).toBe('en')
+    expect(getByRole('link', { name: 'Contact' }).getAttribute('lang')).toBe('en')
+    expect(getByRole('link', { name: 'Login' }).hasAttribute('lang')).toBe(false)
+
+    await userEvent.click(getByRole('button', { name: 'Open navigation' }))
+    const sheet = await waitFor(() => body().getByRole('dialog', { name: 'Menu' }), {
+      timeout: OPEN_TIMEOUT
+    })
+    const tree = within(sheet)
+    expect(tree.getByText('Developer').getAttribute('lang')).toBe('en')
+    expect(tree.getByText('Brand').getAttribute('lang')).toBe('en')
+    expect(tree.getByText('Contact').getAttribute('lang')).toBe('en')
+  })
+
   it('mirrors the sheet on the menu button and names each navigation apart from the banner', async () => {
     const { getByRole, getByTestId } = nav()
 

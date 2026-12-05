@@ -5714,3 +5714,13 @@ Budget-raise: css-button 11.45 KB → 11.6 KB (measured 11.54 KB gzip): the thre
 Budget-raise: css-console 25.45 KB → 25.6 KB (measured 25.57 KB gzip): the same three faces (R4-BA-5).
 
 Budget-raise: css-icons 15.95 KB → 16.1 KB (measured 16.07 KB gzip): the same three faces (R4-BA-5).
+
+`Tooltip` takes `lang` for its panel, the sidebar rail passes a row's `lang` to it, and `SiteHeaderSection` and `useAppNavigation` carry `lang` on their rows (R4-BA-4). Four entries pass their budget by a few bytes.
+
+Budget-raise: site-layout 95.25 KB → 95.35 KB (measured 95.30 KB): `SiteHeaderSection` passes `lang` in the bar and the sheet (R4-BA-4).
+
+Budget-raise: site-header-section 63.7 KB → 63.8 KB (measured 63.74 KB): the same `lang` bindings (R4-BA-4).
+
+Budget-raise: attribute-editor 22.4 KB → 22.45 KB (measured 22.41 KB): it renders a `Tooltip`, which gains `lang` (R4-BA-4).
+
+Budget-raise: schema-form 73.45 KB → 73.5 KB (measured 73.47 KB): it renders a `Tooltip`, which gains `lang` (R4-BA-4).

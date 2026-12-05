@@ -75,7 +75,10 @@
 
   const showIcon = computed(() => Boolean(props.icon) && !isInline.value)
 
-  const { rail, tip } = useSidebarMenuTip(() => props.label)
+  const { rail, tip } = useSidebarMenuTip(
+    () => props.label,
+    () => props.lang
+  )
 
   const arrowAriaLabel = computed(() => {
     const name = props.label

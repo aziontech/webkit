@@ -66,7 +66,10 @@
 
   const attrs = useAttrs()
   const slots = useSlots()
-  const { rail, tip } = useSidebarMenuTip(() => props.label)
+  const { rail, tip } = useSidebarMenuTip(
+    () => props.label,
+    () => props.lang
+  )
 
   const forwardedAttrs = computed(() => {
     const rest = { ...attrs }

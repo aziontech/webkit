@@ -33,6 +33,8 @@
     disabled?: boolean
     /** Initial open state when uncontrolled. */
     defaultOpen?: boolean
+    /** BCP 47 language tag of `content` when it differs from the page; set on the panel. */
+    lang?: string
   }
 
   const props = withDefaults(defineProps<TooltipProps>(), {
@@ -41,7 +43,8 @@
     sideOffset: 8,
     delay: 200,
     disabled: false,
-    defaultOpen: false
+    defaultOpen: false,
+    lang: ''
   })
 
   /** Controlled open state. Use with v-model:open; while unbound the tooltip starts at defaultOpen. */
@@ -92,6 +95,7 @@
     :delay="delay"
     :disabled="disabled"
     :default-open="defaultOpen"
+    :lang="lang"
     @state="onState"
   />
 </template>

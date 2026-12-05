@@ -114,6 +114,28 @@ describe('useAppNavigation', () => {
     expect(group!.items[1]!.href).toBeUndefined()
   })
 
+  it('carries the language of a row label into the menu tree, nested rows included', () => {
+    const { hrefOf } = setup()
+    const [group] = toMenuGroups(
+      [
+        {
+          items: [
+            { id: 'brand', label: 'Brand', lang: 'en', href: '/brand' },
+            {
+              id: 'docs',
+              label: 'Documentos',
+              children: [{ id: 'logo', label: 'Logo', lang: 'en', href: '/logo' }]
+            }
+          ]
+        }
+      ],
+      hrefOf
+    )
+    expect(group!.items[0]!.lang).toBe('en')
+    expect(group!.items[1]!.lang).toBeUndefined()
+    expect(group!.items[1]!.children![0]!.lang).toBe('en')
+  })
+
   it('never matches an unsafe row as the active one', () => {
     const { hrefOf } = setup()
     expect(

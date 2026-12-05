@@ -3,11 +3,11 @@ name: console-layout
 category: layout
 structure: composition
 status: implemented
-spec_version: 16
+spec_version: 17
 template: 2
-checksum: bb371ca872823d7079d4b10d734e243c64991b8d12730e448166b0dc1ed17b4b
+checksum: 062eeb657384798a795d5200a43ae42b31257163bba144b049ecf8c75d5abbff
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-05
 ---
 
 # ConsoleLayout — Component Spec
@@ -176,7 +176,7 @@ packages/ui/src/components/layout/console-layout/
 
 | Prop                | Type                      | Default     | Required | JSDoc                                                                                                                                                                         |
 | ------------------- | ------------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation`        | `ConsoleLayoutNavGroup[]` | `[]`        | false    | The navigation tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, kind?, children?, groups? }`; an in-app `href` is followed with the app's router. |
+| `navigation`        | `ConsoleLayoutNavGroup[]` | `[]`        | false    | The navigation tree: groups of rows, each `{ id, label, lang?, icon?, href?, tagValue?, disabled?, kind?, children?, groups? }` (`lang` marks a label in another language than the page, on the row and its rail tooltip); an in-app `href` is followed with the app's router. |
 | `activeId`          | `string`                  | `''`        | false    | Id of the current row. Empty matches the current route against each row's `href`.                                                                                             |
 | `breadcrumbs`       | `BreadcrumbItemData[]`    | `[]`        | false    | The trail shown in the header (while compact, hidden below a 28rem header); each is `{ label, href? }` and the last one is the current page.                                  |
 | `home`              | `string`                  | `'/'`       | false    | Where the brand mark links.                                                                                                                                                   |

@@ -23,7 +23,7 @@
   {
     "name": "site-layout",
     "path": "src/components/layout/site-layout/site-layout.vue",
-    "limit": "95.25 KB",
+    "limit": "95.35 KB",
     "entryOnly": true
   },
   {
@@ -567,7 +567,7 @@
   {
     "name": "site-header-section",
     "path": "src/components/section/site-header-section/site-header-section.vue",
-    "limit": "63.7 KB",
+    "limit": "63.8 KB",
     "entryOnly": true
   },
   {
@@ -1416,7 +1416,7 @@
   {
     "name": "attribute-editor",
     "path": "src/components/input/attribute-editor/attribute-editor.vue",
-    "limit": "22.4 KB",
+    "limit": "22.45 KB",
     "entryOnly": true
   },
   {
@@ -1444,7 +1444,7 @@
   {
     "name": "schema-form",
     "path": "src/components/input/schema-form/schema-form.vue",
-    "limit": "73.45 KB",
+    "limit": "73.5 KB",
     "entryOnly": true
   },
   {

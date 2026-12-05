@@ -25,7 +25,10 @@ export interface UseSidebarMenuTipReturn {
 
 const Passthrough: FunctionalComponent = (_, { slots: inner }) => inner['default']?.()
 
-export function useSidebarMenuTip(label: MaybeRefOrGetter<string>): UseSidebarMenuTipReturn {
+export function useSidebarMenuTip(
+  label: MaybeRefOrGetter<string>,
+  lang: MaybeRefOrGetter<string> = ''
+): UseSidebarMenuTipReturn {
   const sidebar = inject(SidebarInjectionKey, null)
   const rail = computed(() => sidebar?.rail === true)
 
@@ -33,7 +36,7 @@ export function useSidebarMenuTip(label: MaybeRefOrGetter<string>): UseSidebarMe
     rail.value && sidebar?.tooltip
       ? {
           is: sidebar.tooltip,
-          props: { content: toValue(label), side: 'end' }
+          props: { content: toValue(label), side: 'end', lang: toValue(lang) }
         }
       : { is: Passthrough, props: {} }
   )

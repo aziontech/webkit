@@ -19,6 +19,7 @@
       dontItems?: string[]
       doId?: string
       dontId?: string
+      bodyLang?: string
     }>(),
     {
       type: 'guidance',
@@ -28,7 +29,8 @@
       doItems: () => [],
       dontItems: () => [],
       doId: '',
-      dontId: ''
+      dontId: '',
+      bodyLang: undefined
     }
   )
 
@@ -104,6 +106,7 @@
       </template>
       <DocProse
         v-if="column.html"
+        :lang="bodyLang"
         :class="column.code ? 'docs-pair-code' : undefined"
       >
         <ul v-if="column.items.length">
