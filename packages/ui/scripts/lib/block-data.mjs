@@ -3,6 +3,8 @@ const FORK_RATIO = 0.6
 const FORK_MIN_LINES = 60
 const SIBLING_RATIO = 0.8
 const RECORD_LIMIT = 3
+const CONFIG_KEYS =
+  /\b(?:header|accessorKey|accessorFn|cell|desc|sortable|hideable|enableSorting)\s*:/
 
 function scriptOf(sfc) {
   return [...String(sfc).matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
@@ -36,10 +38,24 @@ export function sharedLineRatio(base, other) {
   return prev[y.length] / y.length
 }
 
+function objectAt(script, start) {
+  let depth = 0
+  for (let i = start; i < script.length; i++) {
+    if (script[i] === '{') depth++
+    else if (script[i] === '}' && --depth === 0) return script.slice(start, i + 1)
+  }
+  return script.slice(start)
+}
+
+export function recordCount(script) {
+  return [...script.matchAll(/\{\s*id\s*:/g)].filter(
+    (m) => !CONFIG_KEYS.test(objectAt(script, m.index))
+  ).length
+}
+
 function inlineRecords(sfc) {
   const script = scriptOf(sfc)
-  const records = script.match(/\{\s*id\s*:/g)?.length ?? 0
-  return records >= RECORD_LIMIT || /\bDate\.UTC\s*\(/.test(script)
+  return recordCount(script) >= RECORD_LIMIT || /\bDate\.UTC\s*\(/.test(script)
 }
 
 export function dataContractKeys(id, block) {

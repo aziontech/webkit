@@ -26,6 +26,7 @@ import {
 import {
   checkDataContract,
   dataContractKeys,
+  recordCount,
   sharedLineRatio
 } from '../../scripts/lib/block-data.mjs'
 import {
@@ -668,6 +669,16 @@ test('checkGuidelines counts named component imports, ignores lowercase tokens a
     variants: []
   })
   assert.deepEqual(plain, [])
+})
+
+test('columns and a sort state are UI config, not sample records', () => {
+  const script = [
+    "const columns = [{ id: 'name', header: 'Name' }, { id: 'url', accessorKey: 'url' }]",
+    "const actions = { id: 'actions', type: 'action', cell: 'menu' }",
+    "const sort = ref([{ id: 'name', desc: false }])",
+    "const rows = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }]"
+  ].join('\n')
+  assert.equal(recordCount(script), 2)
 })
 
 test('the data contract flags a primary with no props, inline records and copied variants', () => {

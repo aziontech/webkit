@@ -33,7 +33,7 @@ const DATA_MESSAGES = {
   'no-props':
     'the primary SFC declares no props. Take the records, loading and error through typed props and emit the actions.',
   'inline-records':
-    'the primary SFC holds sample records. Move them to a sample file listed in block.json "files" and pass them in as props.'
+    'the primary SFC holds sample records (three or more `{ id: … }` objects, or a `Date.UTC` clock; a column (`header`, `accessorKey`, `cell`) or a sort state (`desc`) is UI config and does not count). Move them to a sample file listed in block.json "files" and pass them in as props.'
 }
 const SKILL_DIRS = [resolve(REPO_ROOT, 'skills')]
 
