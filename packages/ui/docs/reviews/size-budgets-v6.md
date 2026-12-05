@@ -5695,3 +5695,4 @@ Phase 6 of M2.15 adds 46 names to the generative catalog (R4-GU-1). `GenerativeV
 
 Budget-raise: generative-view 18.3 KB → 20 KB (measured 19.87 KB): the loader and placeholder of every name that joined the generative catalog in M2.15 phase 6, the Stepper model guard, and the Link and IntegrationCard activation (R4-GU-1, R4-GU-4).
 Budget-raise: integration-card 13.7 KB → 13.85 KB (measured 13.76 KB): `logoName` draws the vendor mark through an async `ThirdPartyLogo` (R4-GU-5); the budget now counts the entry only.
+Budget-raise: package unpacked 37,830,000 → 37,900,000 bytes (measured 37,848,447): the 46 names of M2.15 phase 6 in `catalog/generative.json`, their channel tags in `catalog/` and `llms/`, and the two new examples (R4-GU-1).

@@ -2,7 +2,7 @@
 name: azion-ui-generative-ui
 description: Generative UI on @aziontech/ui — a model answers a chat with a view drawn from real Azion UI components instead of text. Teaches the model and the app builder the tree format ({ component, props, children, key, action }), the generative catalog (the chat channel, catalog/generative.json, one JSON Schema per component), validation with validateGenerativeTree or the MCP tool validate_generative_tree, stable keys for streaming, and the safety line: text is never HTML, links and handlers are never props, and an action runs only when the app's allow-list names it. Use when a model should answer with StatTiles, a Chart, a KeyValueList or a Table, when building the app side that draws such a tree, or when reviewing either.
 status: active
-last_updated: 2026-12-03
+last_updated: 2026-12-05
 scope: general
 enforced_by: [azion-ui-content-channels, azion-ui-generative-ready, azion-ui-example-data, ui-verify]
 ---
@@ -30,7 +30,22 @@ component registry: the pieces whose props a JSON can carry and that render from
 alone, such as `StatTile`, `StatTileGroup`, `Chart` and its marks, `BarList`, `DonutChart`,
 `GaugeChart`, `SparkChart`, `Tracker`, `KeyValueList`, `Table`, `Timeline`, `FlowDiagram`,
 `CodeBlock`, `Card`, `Accordion`, `Alert`, `EmptyState`, `Tag`, `Badge`, `StatusIndicator` and
-`Progress`. `Button` is the one entry that takes an action.
+`Progress`; lists of resources (`ItemGroup`, `ItemList`, `Item`), people and vendors (`Avatar`,
+`AvatarGroup`, `ThirdPartyLogo`), small facts (`Timestamp`, `StatusCode`, `PriorityTag`,
+`CurrencyAmount`, `Kbd`, `CopyText`), layout (`BentoGrid`, `CardGrid`, `Separator`, `Tabs`), runs
+(`Stepper`, `LogViewer`, `Trace`, `Tree`), threads (`MessageThread`), maps and calendars
+(`MapChart`, `ContributionGraph`, `ChartCard`) and a `QrCode` of a link. `Button`, `Link` and
+`IntegrationCard` are the entries that take an action.
+
+- **Do:** lay tiles side by side with `BentoGrid` (cells that span) or `CardGrid` (even columns);
+  both fold to one column on a phone. Seed the open tab with `Tabs` `defaultValue` and the current
+  step with `Stepper` `modelValue`; the reader switches tabs, and the step only shows.
+- **Do:** give a `Link` an `openUrl { url }` action and a `QrCode` an `https`, `mailto` or `tel`
+  link; a model never sets an `href`. Name a value format with `MapChart` `valueFormat`
+  (`number`, `percent`, `bytes`) and a vendor mark with `IntegrationCard` `logoName`.
+- **Don't:** expect selection, editing, moving or loading more: the chat entries leave those props
+  out. A list above 50 items exists only where the entry says why (`capReasons`): 500 log lines,
+  371 days of a year.
 
 | Who reads it             | Where                                                                                    |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
@@ -40,7 +55,8 @@ alone, such as `StatTile`, `StatTileGroup`, `Chart` and its marks, `BarList`, `D
 
 Each entry has a one-sentence `description` (when to use it), `props` as JSON Schema with
 `additionalProperties: false`, `children` (`"none"`, `"text"`, or `{ components }`, where `"text"`
-in the list allows plain strings too) and `actionable`. Give the model the catalog in its system
+in the list allows plain strings too), `actionable`, and `capReasons` where a list may hold more
+than 50 items. Give the model the catalog in its system
 prompt or as a tool result; never let it guess a component or a prop.
 
 ## The tree
