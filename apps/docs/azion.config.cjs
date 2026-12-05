@@ -7,7 +7,7 @@ module.exports = {
   storage: [
     {
       name: 'design-docs',
-      prefix: '20261204144812',
+      prefix: '20261205032055',
       dir: './dist',
       workloadsAccess: 'read_only'
     }
@@ -18,7 +18,7 @@ module.exports = {
       type: 'storage',
       attributes: {
         bucket: 'design-docs',
-        prefix: '20261204144812'
+        prefix: '20261205032055'
       }
     }
   ],
@@ -100,7 +100,8 @@ module.exports = {
           },
           {
             name: 'Deliver Static Assets and Set Cache Policy',
-            description: 'Deliver static assets directly from storage and set cache policy',
+            description:
+              'Deliver static assets directly from storage and set cache policy',
             criteria: [
               [
                 {
@@ -190,7 +191,8 @@ module.exports = {
         response: [
           {
             name: 'Security Headers',
-            description: 'The static headers the docs server sends (apps/docs/scripts/serve.mjs)',
+            description:
+              'The static headers the docs server sends (apps/docs/scripts/serve.mjs)',
             criteria: [
               [
                 {
