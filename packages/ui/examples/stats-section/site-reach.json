@@ -1,6 +1,8 @@
 {
   "_id": "stats-section",
   "props": {
+    "eyebrow": "Network",
+    "title": "Measured on every request",
     "items": [
       {
         "value": "100",
@@ -17,6 +19,11 @@
         "suffix": "%",
         "label": "Availability, contractual"
       }
-    ]
+    ],
+    "primaryAction": {
+      "label": "See the network",
+      "href": "https://www.azion.com/en/network/",
+      "trailing": true
+    }
   }
 }

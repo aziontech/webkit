@@ -34,26 +34,31 @@
 | --- | --- | --- | --- | --- |
 | `items` | `StatsSectionItem[]` | `[]` | false | The figures rendered as cells, in order; each item is `{ value, label, prefix?, suffix? }` where `value` is the figure, `label` its caption, and `prefix` / `suffix` the qualifier and unit set beside it. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the headline; shown only with a title. |
+| `title` | `string` | `''` | false | Headline over the figures; the band draws no header when empty. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Large button in the header; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. |
 
 ## States
 
 - Visual states: `default`
+- Header: with a `title` the band opens on the shared section header (eyebrow, headline, and the primary and outlined secondary buttons at its end); without one it is the bare figure row
 - Empty: when `items` is empty the band renders nothing — a proof band with nothing to prove is absent from the page
 
 ## Accessibility
 
-- Visible focus: nothing in the band is interactive.
-- Keyboard map: none.
+- Visible focus: only the header buttons are interactive, with the `Button` focus ring.
+- Keyboard map: Tab reaches the header buttons in order.
 - ARIA: the band is a plain `div`; the figures' semantics (each figure paired with its caption) belong to `stats`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `stats`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
-- Touch target ≥40×40 px — not applicable, nothing is interactive.
+- Touch target ≥40×40 px — the header buttons are large `Button`s.
 
 ## Right-to-left
 
 - Layout: logical utilities only; the figure row follows the direction as `stats` lays it out.
 - Icons: none.
-- Keyboard: nothing is interactive.
+- Keyboard: the header buttons follow the reading order.
 - User data: none.
 
 ## Internationalization
@@ -66,7 +71,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 - Container queries: none of its own; `stats` makes each cell a size container and shrinks its figures to fit, so a figure never wraps.
 - Narrow (below `md`): the figures stack as `stats` stacks them; the frame rules stay full width.
-- Touch: nothing is interactive.
+- Touch: the header buttons are large buttons.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
