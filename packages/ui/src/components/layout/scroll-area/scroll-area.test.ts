@@ -124,8 +124,7 @@ describe('ScrollArea', () => {
         })
       )
       const classes = area(view).classList
-      expect(classes.contains('focus-visible:ring-2')).toBe(true)
-      expect(classes.contains('focus-visible:ring-offset-(--bg-canvas)')).toBe(true)
+      expect(classes.contains('focus-ring-offset')).toBe(true)
       expect(classes.contains('data-[fade]:focus-visible:inset-ring-2')).toBe(true)
     })
 
