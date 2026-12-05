@@ -23,9 +23,9 @@
     _event: Event,
     { value, resource }: { value: unknown; resource: TableViewResource }
   ) => {
-    if (value === 'view') router.push(`/resources/${resource.id}`)
-    if (value === 'deploy') router.push(`/resources/${resource.id}/deploy`)
-    if (value === 'delete') router.push(`/resources/${resource.id}/delete`)
+    if (value === 'view') router.push(`/app/resources/${resource.id}`)
+    if (value === 'deploy') router.push(`/app/resources/${resource.id}/deploy`)
+    if (value === 'delete') router.push(`/app/resources/${resource.id}/delete`)
     if (value === 'duplicate') {
       const copy = cloneResource(resource.id)
       if (copy) toast.success(`${copy.name} was created from ${resource.name}.`, { closable: true })
@@ -37,7 +37,7 @@
   <TableView
     :resources="resources"
     :loading="loading"
-    @create="router.push('/resources/new')"
+    @create="router.push('/app/resources/new')"
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"

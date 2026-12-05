@@ -16,10 +16,10 @@
   const name = computed(() => resource.value?.name ?? '')
 
   const breadcrumb = computed(() => [
-    { label: 'Resources', href: '/resources' },
+    { label: 'Resources', href: '/app/resources' },
     ...(resource.value
       ? [
-          { label: resource.value.name, href: `/resources/${resource.value.id}` },
+          { label: resource.value.name, href: `/app/resources/${resource.value.id}` },
           { label: 'Deploy' }
         ]
       : [{ label: 'Not found' }])
@@ -49,7 +49,7 @@
 
   const edit = () => {
     toast.dismiss(RUN_TOAST)
-    router.push(`/resources/${resource.value?.id}/edit`)
+    router.push(`/app/resources/${resource.value?.id}/edit`)
   }
 </script>
 
@@ -65,7 +65,7 @@
     @deploy="deploy"
     @redeploy="deploy"
     @edit="edit"
-    @open-service="router.push(`/resources/${resource?.id}`)"
+    @open-service="router.push(`/app/resources/${resource?.id}`)"
   />
   <ResourceNotFound
     v-else

@@ -24,13 +24,13 @@
     get: () => 'main-settings',
     set: (value: string) => {
       if (value === 'main-settings' || !record) return
-      router.push({ path: `/resources/${record.id}`, state: { tab: value } })
+      router.push({ path: `/app/resources/${record.id}`, state: { tab: value } })
     }
   })
 
   const breadcrumb = computed(() => [
-    { label: 'Resources', href: '/resources' },
-    record ? { label: record.name, href: `/resources/${record.id}` } : { label: 'Not found' }
+    { label: 'Resources', href: '/app/resources' },
+    record ? { label: record.name, href: `/app/resources/${record.id}` } : { label: 'Not found' }
   ])
 
   const onSubmit = (_event: Event, values: EditResourceProject) => {
@@ -44,7 +44,7 @@
         status: values.active ? 'Live' : 'Inactive'
       })
       toast.success(`${values.name.trim()} was saved.`, { closable: true })
-      router.push(`/resources/${record.id}`)
+      router.push(`/app/resources/${record.id}`)
     }, 900)
   }
 </script>

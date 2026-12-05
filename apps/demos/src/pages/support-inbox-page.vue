@@ -25,7 +25,7 @@
   }
 
   const onOpen = (_event: Event, ticket: TicketInboxTicket) =>
-    router.push(`/support/tickets/${ticket.id}`)
+    router.push(`/app/support/tickets/${ticket.id}`)
 
   const onBulk = (_event: Event, payload: TicketInboxBulkPayload) =>
     toast.success(applyBulk(payload), { closable: true })
@@ -39,7 +39,7 @@
     :agents="agents"
     :now="SUPPORT_NOW"
     :loading="loading"
-    @create="router.push('/support/tickets/new')"
+    @create="router.push('/app/support/tickets/new')"
     @open="onOpen"
     @bulk-action="onBulk"
     @refresh="refresh"

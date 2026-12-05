@@ -39,7 +39,7 @@
               variant="primary"
               size="medium"
               icon="az az-arrow-left"
-              @click="router.push('/support')"
+              @click="router.push('/app/support')"
             />
           </template>
         </EmptyState>

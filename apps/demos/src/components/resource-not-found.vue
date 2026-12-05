@@ -33,7 +33,7 @@
               variant="primary"
               size="medium"
               icon="az az-arrow-left"
-              @click="router.push('/resources')"
+              @click="router.push('/app/resources')"
             />
           </template>
         </EmptyState>

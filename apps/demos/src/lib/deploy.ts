@@ -21,7 +21,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 const edit = () => {
   toast.dismiss(RUN_TOAST)
-  router.push(`/resources/${run.resourceId}/edit`)
+  router.push(`/app/resources/${run.resourceId}/edit`)
 }
 
 const redeploy = () => startDeploy()

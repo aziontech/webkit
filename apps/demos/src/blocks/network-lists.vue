@@ -259,7 +259,7 @@
                   <template #cell-name="{ row }">
                     <TableCellLink
                       :label="row.name"
-                      :to="`/network-lists/${row.id}`"
+                      :to="`/app/network-lists/${row.id}`"
                       destination="Network Lists"
                     />
                   </template>

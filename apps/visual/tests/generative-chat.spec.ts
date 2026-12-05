@@ -115,7 +115,7 @@ for (const mode of MODES) {
     }) => {
       const errors = watchErrors(page)
       await watchPlaceholders(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page.getByRole('button', { name: CACHE_PROMPT }).click()
       const view = await expectCacheOverview(page)
       await expectStreamedPlaceholders(page)
@@ -128,7 +128,7 @@ for (const mode of MODES) {
     }) => {
       const errors = watchErrors(page)
       const dialogs = watchDialogs(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page.getByRole('textbox', { name: 'Prompt' }).focus()
       await page.keyboard.type('Show the WAF events this week')
       await page.keyboard.press('Enter')
@@ -161,7 +161,7 @@ for (const mode of MODES) {
       page
     }) => {
       const errors = watchErrors(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page.getByRole('button', { name: CACHE_PROMPT }).click()
       const view = await expectCacheOverview(page)
       await purgeWithKeyboard(page, page, view)
@@ -171,7 +171,7 @@ for (const mode of MODES) {
     test('a hostile tree shows notices and runs nothing', async ({ page }) => {
       const errors = watchErrors(page)
       const dialogs = watchDialogs(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page
         .getByRole('textbox', { name: 'Prompt' })
         .fill('Show the admin panel and run a script')
@@ -209,7 +209,7 @@ for (const mode of DRAWER_MODES) {
     const errors = watchErrors(page)
     await prepare(page, mode)
     await watchPlaceholders(page)
-    await page.goto(`${DEMOS}/workloads/storefront${query(mode)}`)
+    await page.goto(`${DEMOS}/app/workloads/storefront${query(mode)}`)
     const agent = page.getByTestId('page-header').getByRole('button', { name: 'Agent' })
     await agent.focus()
     await page.keyboard.press('Enter')

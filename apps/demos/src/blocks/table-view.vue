@@ -241,7 +241,7 @@
                   <template #cell-name="{ row }">
                     <TableCellLink
                       :label="row.name"
-                      :to="`/resources/${row.id}`"
+                      :to="`/app/resources/${row.id}`"
                       destination="Resources"
                     />
                   </template>

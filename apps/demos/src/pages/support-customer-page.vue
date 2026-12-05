@@ -39,13 +39,13 @@
   )
 
   const breadcrumb = computed(() => [
-    { label: 'Tickets', href: '/support' },
+    { label: 'Tickets', href: '/app/support' },
     { label: record.value?.name ?? 'Not found' }
   ])
 
   const onOpenTicket = (event: MouseEvent, ticket: DetailCustomerTicket) => {
     event.preventDefault()
-    router.push(`/support/tickets/${ticket.id}`)
+    router.push(`/app/support/tickets/${ticket.id}`)
   }
 
   const onAddNote = (_event: MouseEvent, text: string) => {
@@ -78,7 +78,7 @@
     :now="SUPPORT_NOW"
     :saving="saving"
     @open-ticket="onOpenTicket"
-    @new-ticket="router.push({ path: '/support/tickets/new', query: { requester: record.id } })"
+    @new-ticket="router.push({ path: '/app/support/tickets/new', query: { requester: record.id } })"
     @edit="notAvailable"
     @customer-action="notAvailable"
     @add-note="onAddNote"

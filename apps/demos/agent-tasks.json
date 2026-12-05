@@ -4,7 +4,7 @@
     {
       "id": "resource-create",
       "flow": "list → create → detail",
-      "path": "/resources",
+      "path": "/app/resources",
       "steps": [
         "click button \"Create resource\"",
         "type textbox \"Name\" \"shop-api\"",
@@ -17,7 +17,7 @@
     {
       "id": "resource-filter",
       "flow": "filter the list",
-      "path": "/resources",
+      "path": "/app/resources",
       "steps": [
         "type combobox \"Filter resources\" \"resource-02\"",
         "press Enter",
@@ -28,7 +28,7 @@
     {
       "id": "resource-edit",
       "flow": "detail → edit → save",
-      "path": "/resources/1020655/edit",
+      "path": "/app/resources/1020655/edit",
       "steps": [
         "type textbox \"Name\" \"resource-01-renamed\"",
         "click button \"Save\"",
@@ -39,7 +39,7 @@
     {
       "id": "resource-delete",
       "flow": "row menu → delete with confirmation",
-      "path": "/resources",
+      "path": "/app/resources",
       "steps": [
         "open button \"Actions for resource-01\"",
         "click menuitem \"Delete\"",
@@ -53,7 +53,7 @@
     {
       "id": "resource-deploy",
       "flow": "deploy → progress → live",
-      "path": "/resources/1020655/deploy",
+      "path": "/app/resources/1020655/deploy",
       "steps": [
         "click button \"Deploy\"",
         "expect text \"Deploying resource-01\"",
@@ -63,7 +63,7 @@
     {
       "id": "assistant-chat",
       "flow": "open the chat → ask → answer",
-      "path": "/resources",
+      "path": "/app/resources",
       "steps": [
         "click link \"Agent\"",
         "type textbox \"Prompt\" \"How do I purge one URL?\"",
@@ -74,7 +74,7 @@
     {
       "id": "assistant-metrics",
       "flow": "assistant → metrics tool → stat tiles",
-      "path": "/assistant",
+      "path": "/app/assistant",
       "steps": [
         "click button \"How is shop.example.com doing?\"",
         "expect text \"Cache hit ratio\"",
@@ -84,7 +84,7 @@
     {
       "id": "assistant-diagnosis",
       "flow": "assistant → structured answer → key-value list",
-      "path": "/assistant",
+      "path": "/app/assistant",
       "steps": [
         "click button \"Diagnose acme-store\"",
         "expect text \"Keep the current cache settings\""
@@ -93,7 +93,7 @@
     {
       "id": "assistant-generated-view",
       "flow": "assistant → render_ui → generated components → purge with approval",
-      "path": "/assistant",
+      "path": "/app/assistant",
       "steps": [
         "click button \"Show me the cache overview for acme-store\"",
         "expect text \"Cache hit ratio\"",
@@ -106,7 +106,7 @@
     {
       "id": "workload-assistant",
       "flow": "workload → Agent drawer → metrics tool → stat tiles",
-      "path": "/workloads/storefront",
+      "path": "/app/workloads/storefront",
       "steps": [
         "click button \"Agent\"",
         "click button \"How is shop.example.com doing?\"",
@@ -117,7 +117,7 @@
     {
       "id": "ticket-create",
       "flow": "create a ticket → ticket",
-      "path": "/support/tickets/new",
+      "path": "/app/support/tickets/new",
       "steps": [
         "select combobox \"Requester\" \"Alex Morgan\"",
         "type textbox \"Subject\" \"Purge does not clear one URL\"",
@@ -130,7 +130,7 @@
     {
       "id": "ticket-reply",
       "flow": "inbox → ticket → send reply",
-      "path": "/support",
+      "path": "/app/support",
       "steps": [
         "click link \"Custom domain returns a certificate error\"",
         "type textbox \"Reply to the customer\" \"A hard refresh picks up the new certificate.\"",
@@ -142,7 +142,7 @@
     {
       "id": "canned-response-create",
       "flow": "canned responses → new response",
-      "path": "/support/settings/canned-responses",
+      "path": "/app/support/settings/canned-responses",
       "steps": [
         "open button \"New response\"",
         "type textbox \"Title\" \"Purge one URL\"",
@@ -155,7 +155,7 @@
     {
       "id": "api-key-save",
       "flow": "integration keys → save a key",
-      "path": "/settings/api-keys",
+      "path": "/app/settings/api-keys",
       "steps": [
         "select combobox \"Provider\" \"OpenAI\"",
         "type textbox \"API key\" \"sk-example-0000000000000000\"",
@@ -167,7 +167,7 @@
     {
       "id": "onboarding",
       "flow": "onboarding → plan",
-      "path": "/onboarding",
+      "path": "/app/onboarding",
       "steps": [
         "type textbox \"Your full name\" \"Alex Doe\"",
         "type textbox \"Organization name\" \"Acme\"",

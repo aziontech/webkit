@@ -16,7 +16,7 @@
       const resource = createResource(values)
       saving.value = false
       toast.success(`${resource.name} was created.`, { closable: true })
-      router.push(`/resources/${resource.id}`)
+      router.push(`/app/resources/${resource.id}`)
     }, 600)
   }
 </script>
@@ -25,8 +25,8 @@
   <CreatePage
     :loading="saving"
     :account-name="account.name"
-    @account="router.push('/settings')"
+    @account="router.push('/app/settings')"
     @submit="onSubmit"
-    @cancel="router.push('/resources')"
+    @cancel="router.push('/app/resources')"
   />
 </template>
