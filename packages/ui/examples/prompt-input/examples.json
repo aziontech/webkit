@@ -24,7 +24,7 @@
     },
     {
       "name": "Disabled",
-      "summary": "The composer while the assistant is unavailable: the text area, the voice control and every composed part are disabled.",
+      "summary": "The composer while the assistant is unavailable: `disabledReason` shows why under the box and keeps the text area focusable and described by it, while the voice control and every composed part are disabled.",
       "file": "disabled.vue"
     },
     {

@@ -49,8 +49,10 @@
     maxRows?: number
     /** Request lifecycle: `pending` and `streaming` swap Submit for Stop and block another submit (unless `queueable`); typing stays allowed. */
     status?: PromptInputStatus
-    /** Disables the text area, the submit control and every control in the slots' rows. */
+    /** Disables the submit control, every control in the slots' rows and the text area, which stays focusable and read-only when `disabledReason` is set. */
     disabled?: boolean
+    /** Why the composer is disabled, shown under the box while `disabled`; the text area then stays focusable (`aria-disabled`, read-only) and is described by it. */
+    disabledReason?: string
     /**
      * Shortcut menus opened by a trigger character at the start of a word: `/` for commands, `@`
      * for things to reference. Choosing an option inserts `<trigger><label>` and adds it to
@@ -79,6 +81,7 @@
     maxRows: 6,
     status: 'ready',
     disabled: false,
+    disabledReason: '',
     menus: () => [],
     accept: '',
     maxFiles: 0,
@@ -136,6 +139,8 @@
   const counterId = `${uid}-counter`
   const hintId = `${uid}-hint`
   const listId = `${uid}-menu`
+  const reasonId = `${uid}-reason`
+  const reasoned = computed<boolean>(() => props.disabled && !!props.disabledReason)
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'prompt-input'
@@ -162,10 +167,10 @@
       focus,
       send: (event, payload) => emit('submit', event, payload)
     })
-  const describedBy = () => {
-    const ids = [nearLimit.value ? counterId : '', slots.hint ? hintId : ''].filter(Boolean)
-    return ids.join(' ') || undefined
-  }
+  const describedBy = () =>
+    [reasoned.value && reasonId, nearLimit.value && counterId, slots.hint && hintId]
+      .filter(Boolean)
+      .join(' ') || undefined
 
   const query = ref<PromptInputQuery | null>(null)
   const activeIndex = ref<number>(0)
@@ -343,13 +348,15 @@
           :aria-keyshortcuts="
             menus.length ? menus.map((menu) => menu.trigger).join(' ') : undefined
           "
-          :disabled="disabled"
+          :disabled="disabled && !reasoned"
+          :readonly="reasoned || undefined"
+          :aria-disabled="reasoned || undefined"
           :data-testid="`${testId}__textarea`"
           :enterkeyhint="enterKeyHint"
           :class="TEXTAREA_CLASS"
           @input="onInput"
           @keydown="onKeydown"
-          @click="readQuery"
+          @click="disabled || readQuery()"
           @blur="query = null"
           @paste="paste"
           @compositionstart="composing = true"
@@ -396,6 +403,14 @@
           />
         </div>
       </div>
+    </div>
+    <div
+      v-if="reasoned"
+      :id="reasonId"
+      :data-testid="`${testId}__disabled-reason`"
+      class="px-(--spacing-xs) text-body-xs text-(--text-muted)"
+    >
+      {{ disabledReason }}
     </div>
     <div
       :data-testid="`${testId}__rejected`"

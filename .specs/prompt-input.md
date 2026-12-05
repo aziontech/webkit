@@ -3,11 +3,11 @@ name: prompt-input
 category: ai
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: 62a69f38f0a4f9014cd087fe5bdbf70dbfdc9a1b924599903b05b126846275e3
+checksum: 2f530418e084e475a41a93eadc10f3eda53696e19cd25e3dc3f9102656e7aa6d
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-05
 ---
 
 # PromptInput — Component Spec
@@ -66,7 +66,7 @@ two rows (text on its own row) until the prompt is cleared.
 ## Best practices
 
 - Placeholder is a suggested question with no end punctuation (`Ask a question`); never the only instruction.
-- Put the disclaimer and the shortcuts in `hint`, not in the placeholder.
+- Put the disclaimer and the shortcuts in `hint`, not in the placeholder. Say why the composer is disabled with `disabledReason`, not in the placeholder or `hint`.
 - Set `status` from the request so Submit turns into Stop; wire `stop` to abort it.
 - Set `queueable` only when the owner queues what is sent while a response runs, and shows the
   queue (`PromptQueue` above the composer) so the reader can remove a prompt before it is sent.
@@ -205,7 +205,7 @@ renders; their standalone paths are static.
   tools follow the control as removable `Chip`s (their icon before the label) in a list named
   `Enabled tools`, and while one shows the box stacks (the root's `setChips`), so the text keeps the
   full width. Until the part has loaded the control is the plain attach `IconButton`.
-  - Props: `ariaLabel?: string` (default `''` — empty uses `Attach files`); `icon?: string` (default `''` — empty uses `az az-plus`); `tools?: PromptInputMenuOption[]` (default `[]` — given, the control opens the "+" menu). It takes no `disabledReason`: it is disabled only with the whole composer, whose `fieldset` disables every control natively, so the app says why next to the composer (the `hint` slot) (R1-W2-AI-3).
+  - Props: `ariaLabel?: string` (default `''` — empty uses `Attach files`); `icon?: string` (default `''` — empty uses `az az-plus`); `tools?: PromptInputMenuOption[]` (default `[]` — given, the control opens the "+" menu). It takes no `disabledReason`: it is disabled only with the whole composer, whose `fieldset` disables every control natively, so the composer's `disabledReason` says why (R1-W2-AI-3, R4-AS-1).
   - v-model: `v-model` `string[]` (default `[]`; emits `update:modelValue`) — the turned-on tools, in `tools` order.
   - Events: _none_ (picked files go through the root: `update:files` / `reject`).
   - Slots: _none_.
@@ -219,7 +219,7 @@ renders; their standalone paths are static.
   `aria-pressed`. Errors end dictation: `not-allowed` reads `Microphone access is blocked`,
   `no-speech` and `aborted` read `Dictation stopped`, anything else `Dictation stopped. Try again`. With `transcriber` `app` the control only toggles `v-model:listening`; the app records
   and writes the text into the root's `v-model` itself (its own speech-to-text service).
-  - Props: `ariaLabel?: string` (default `''` — empty uses `Dictate` / `Stop dictation`); `lang?: string` (default `''` — empty uses the provider locale); `transcriber?: 'browser' | 'app'` (default `'browser'`); `disabledReason?: string` (default `''` — why dictation is unavailable during a voice conversation: the control then stays focusable, `aria-disabled`, and carries the reason as its description, through `IconButton`'s `disabledReason`; while the whole composer is disabled its `fieldset` disables the control natively and the reason is not shown).
+  - Props: `ariaLabel?: string` (default `''` — empty uses `Dictate` / `Stop dictation`); `lang?: string` (default `''` — empty uses the provider locale); `transcriber?: 'browser' | 'app'` (default `'browser'`); `disabledReason?: string` (default `''` — why dictation is unavailable during a voice conversation: the control then stays focusable, `aria-disabled`, and carries the reason as its description, through `IconButton`'s `disabledReason`; while the whole composer is disabled its `fieldset` disables the control natively and the composer's own `disabledReason` says why).
   - v-model: `v-model:listening` `boolean` (default `false`; emits `update:listening`) — whether dictation is on.
   - Events: _none_.
   - Slots: _none_.
@@ -304,22 +304,23 @@ packages/ui/src/components/ai/prompt-input/
 
 ## Props
 
-| Prop          | Type                                  | Default   | Required | JSDoc                                                                                                                                                                                          |
-| ------------- | ------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `placeholder` | `string`                              | `''`      | false    | Hint shown while empty, a suggested question with no end punctuation. Empty uses the locale catalog (`Ask a question`).                                                                        |
-| `ariaLabel`   | `string`                              | `''`      | false    | Accessible name of the text area; the input has no visible label. Empty uses the locale catalog (`Prompt`).                                                                                    |
-| `maxLength`   | `number`                              | `0`       | false    | Character limit; an `n/max` counter shows from 80% of it and submit is blocked over it. `0` means no limit.                                                                                    |
-| `minRows`     | `number`                              | `1`       | false    | Rows shown while empty.                                                                                                                                                                        |
-| `maxRows`     | `number`                              | `6`       | false    | Rows the text area grows to before it scrolls.                                                                                                                                                 |
-| `status`      | `'ready' \| 'pending' \| 'streaming'` | `'ready'` | false    | Request lifecycle: `pending` and `streaming` swap Submit for Stop and block another submit (unless `queueable`); typing stays allowed.                                                         |
-| `disabled`    | `boolean`                             | `false`   | false    | Disables the text area, the submit control and every control in the slots' rows.                                                                                                               |
-| `menus`       | `PromptInputMenu[]`                   | `[]`      | false    | Shortcut menus opened by a trigger character at the start of a word: `/` for commands, `@` for things to reference. Choosing an option inserts `<trigger><label>` and adds it to `references`. |
-| `accept`      | `string`                              | `''`      | false    | File filter in the native accept syntax (extensions, MIME types, wildcards) for picked, dropped and pasted files. Empty accepts every file.                                                    |
-| `maxFiles`    | `number`                              | `0`       | false    | Most files attached at once; files past it are rejected. `0` means no limit.                                                                                                                   |
-| `maxFileSize` | `number`                              | `0`       | false    | Largest file in bytes; larger files are rejected. `0` means no limit.                                                                                                                          |
-| `voice`       | `boolean`                             | `false`   | false    | Shows a Start voice conversation control in place of Submit while there is nothing to send; it emits `voice-start`.                                                                            |
-| `voiceActive` | `boolean`                             | `false`   | false    | Marks a live voice conversation as active: swaps the voice control to End voice conversation (`voice-end`) and disables `PromptInput.DictateButton` with a muted microphone icon.              |
-| `queueable`   | `boolean`                             | `false`   | false    | While `status` is `pending` or `streaming`, keeps Submit beside Stop and lets Enter submit, so the owner queues the prompt for after the response.                                             |
+| Prop             | Type                                  | Default   | Required | JSDoc                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `placeholder`    | `string`                              | `''`      | false    | Hint shown while empty, a suggested question with no end punctuation. Empty uses the locale catalog (`Ask a question`).                                                                                                      |
+| `ariaLabel`      | `string`                              | `''`      | false    | Accessible name of the text area; the input has no visible label. Empty uses the locale catalog (`Prompt`).                                                                                                                  |
+| `maxLength`      | `number`                              | `0`       | false    | Character limit; an `n/max` counter shows from 80% of it and submit is blocked over it. `0` means no limit.                                                                                                                  |
+| `minRows`        | `number`                              | `1`       | false    | Rows shown while empty.                                                                                                                                                                                                      |
+| `maxRows`        | `number`                              | `6`       | false    | Rows the text area grows to before it scrolls.                                                                                                                                                                               |
+| `status`         | `'ready' \| 'pending' \| 'streaming'` | `'ready'` | false    | Request lifecycle: `pending` and `streaming` swap Submit for Stop and block another submit (unless `queueable`); typing stays allowed.                                                                                       |
+| `disabled`       | `boolean`                             | `false`   | false    | Disables the submit control and every control in the slots' rows, and the text area too unless `disabledReason` is set (then the text area is `aria-disabled` and read-only).                                                |
+| `disabledReason` | `string`                              | `''`      | false    | Why the composer is disabled, shown as a line under the box while `disabled` is `true`; the text area then stays focusable (`aria-disabled`, read-only) and is described by it. Empty keeps the text area natively disabled. |
+| `menus`          | `PromptInputMenu[]`                   | `[]`      | false    | Shortcut menus opened by a trigger character at the start of a word: `/` for commands, `@` for things to reference. Choosing an option inserts `<trigger><label>` and adds it to `references`.                               |
+| `accept`         | `string`                              | `''`      | false    | File filter in the native accept syntax (extensions, MIME types, wildcards) for picked, dropped and pasted files. Empty accepts every file.                                                                                  |
+| `maxFiles`       | `number`                              | `0`       | false    | Most files attached at once; files past it are rejected. `0` means no limit.                                                                                                                                                 |
+| `maxFileSize`    | `number`                              | `0`       | false    | Largest file in bytes; larger files are rejected. `0` means no limit.                                                                                                                                                        |
+| `voice`          | `boolean`                             | `false`   | false    | Shows a Start voice conversation control in place of Submit while there is nothing to send; it emits `voice-start`.                                                                                                          |
+| `voiceActive`    | `boolean`                             | `false`   | false    | Marks a live voice conversation as active: swaps the voice control to End voice conversation (`voice-end`) and disables `PromptInput.DictateButton` with a muted microphone icon.                                            |
+| `queueable`      | `boolean`                             | `false`   | false    | While `status` is `pending` or `streaming`, keeps Submit beside Stop and lets Enter submit, so the owner queues the prompt for after the response.                                                                           |
 
 Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInputMenuOption[] }`, `PromptInputMenuOption = { value: string; label: string; description?: string; icon?: string; provider?: string; shortcut?: string }` (also the option shape of the model, provider, mode, context and tools pickers), `PromptInputReference = { trigger: string; value: string; label: string }`, `PromptInputFile = FileTokenGroupItem` (`{ file: File | FileTokenGroupFile; loading?: boolean; progress?: number; error?: string; warning?: string }`), `PromptInputRejectReason = 'accept' | 'max-files' | 'max-file-size'`, `PromptInputDictateTranscriber = 'browser' | 'app'`.
 
@@ -363,7 +364,8 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 - Dragging files over the box: a dashed `--border-selected` panel on `--bg-selected` covers the box and reads `Drop files to attach`.
 - Rejected files: a danger line under the box says how many were not added and why (`not an accepted type`, `larger than 10 MB`, `up to 3 files`), also announced through the page's one polite live region (`useAnnouncer`); it clears on the next accepted file, a removal or a submit.
 - Dictating (`DictateButton`): the control is a secondary `IconButton` named `Stop dictation` (`az az-stop`); a polite status reads `Listening` when it starts and `Dictation stopped` (or `Microphone access is blocked`, or `Dictation stopped. Try again`) when it ends.
-- No `loading` or `readonly` state on the composer: upload state is per file (`v-model:files`), and a composer that cannot be used is `disabled`.
+- Disabled with a reason (`disabled` and `disabledReason`): the reason shows under the box in `--text-muted` (`data-testid` `__disabled-reason`); the text area is `aria-disabled="true"` and `readonly` instead of `disabled`, so it stays in the tab order and the reason is its first description; typing, paste, drop, Enter and the menus do nothing; Submit, the voice control and every control in the slots' rows stay natively disabled, so the text area is the one place that explains it. Without a reason, `disabled` disables the text area natively.
+- No `loading` or `readonly` prop on the composer: upload state is per file (`v-model:files`), a composer that cannot be used is `disabled`, and the text area is read-only only as part of `disabled` with a `disabledReason`.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, the model picker does not draw an option's `shortcut` hint (its `description` shows instead). `Enter` still sends, and a menu trigger typed at the start of a word still opens its menu: they are the composer's own keys, not shortcuts.
 
 ## Motion & Animations
@@ -380,6 +382,7 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 | container                | `var(--bg-surface-raised)` at 88 % (`color-mix`), `backdrop-blur-md`, `var(--shadow-lg)`, `var(--border-default)`; `var(--shape-card)`, single row and stacked; focus `var(--border-strong)` + `var(--ring-color)` |
 | invalid border           | `var(--danger-border)`                                                                                                                                                                                             |
 | disabled surface         | `var(--bg-disabled)`                                                                                                                                                                                               |
+| disabled reason          | `.text-body-xs`, `var(--text-muted)`; under the box, before the rejected-files line, the `footer` row and `hint`                                                                                                   |
 | drop panel               | `var(--bg-selected)`, dashed `var(--border-selected)`, `.text-label-md`, `var(--text-default)`                                                                                                                     |
 | text                     | `.text-body-md`, `var(--text-default)`; placeholder `var(--text-muted)`; 40 px minimum row                                                                                                                         |
 | Submit, Stop, voice      | large `IconButton` (40 px), `var(--shape-button)`; Attach, Dictate and the pickers' triggers keep their own `var(--shape-button)` too                                                                              |
@@ -403,8 +406,9 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 - Dictation: the control's name says what pressing it does (`Dictate` / `Stop dictation`), with no `aria-pressed`; the listening status is announced through the page's one polite live region (`useAnnouncer`). Where the browser has no speech recognition the control is not rendered.
 - Queue: with `queueable`, Stop and Submit are two named buttons in tab order (Stop first); the owner announces the queued prompt through `PromptQueue`'s list, so the composer adds no live region of its own.
 - Focus: Submit, Stop and Start voice conversation share one place, except with `queueable` while `pending` / `streaming`, when Stop and Submit sit side by side. When the control that has focus is swapped, removed or disabled (the owner clears the prompt after a submit, which hides a queue Submit; a request starts or ends), focus moves to the text area instead of falling to the page.
-- ARIA: the `<textarea>` is named by `aria-label` (no visible label, as Cloudscape allows for an input with an action button), described by the counter (while it shows) and the hint, `aria-invalid` over the limit; Submit, Stop and Start voice conversation are named icon buttons.
-- The placeholder never carries required information (it disappears on typing).
+- ARIA: the `<textarea>` is named by `aria-label` (no visible label, as Cloudscape allows for an input with an action button), described by the disabled reason (while it shows), the counter (while it shows) and the hint, in that order, `aria-invalid` over the limit; Submit, Stop and Start voice conversation are named icon buttons.
+- The placeholder never carries required information (it disappears on typing); why the composer is disabled goes in `disabledReason`, never in the placeholder.
+- Disabled with a reason: one tab stop (the text area, `aria-disabled`, read-only) carries the reason through `aria-describedby`, before the counter and the hint; the reason is visible text, so it also reaches sighted touch and pointer users, and it is not announced when it appears (the app announces a change of availability if it needs to).
 - Touch target: `IconButton` medium (44 px on coarse pointers); the small picker `Button`s get the 44 px hit area on coarse pointers from `Button`.
 - Model picker favorites: each star is a `button` with `aria-pressed`, named with its model (`Add to favorites: Gemini 4 Neon`), reachable by `Tab` and shown while focused. The rail group is `Providers`.
 - Model picker on a phone: the trigger is named `Model: <model>, <mode>`; the `Dialog` starts focus on the chosen model.
@@ -478,11 +482,11 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 ## Performance
 
-- Bundle budget (gzip, entry and its static imports, `.size-limit.json`): `prompt-input` 16.95 KB
-  (the compound; pickers and the "+" menu lazy), `prompt-input-root` 12.7 KB (files, drop and paste wiring, voice,
-  the end and footer rows), `prompt-input-attach-button` 7.45 KB (the "+" menu part loads after mount),
-  `prompt-input-dictate-button` 6.05 KB, `prompt-input-model-picker` 20.35 KB, `prompt-input-context-picker` 21.15 KB,
-  `prompt-input-access-picker` 26.15 KB, `prompt-input-tools` 24.2 KB (each picker includes
+- Bundle budget (gzip, entry and its static imports, `.size-limit.json`): `prompt-input` 17.2 KB
+  (the compound; pickers and the "+" menu lazy), `prompt-input-root` 13 KB (files, drop and paste wiring, voice, the disabled reason,
+  the end and footer rows), `prompt-input-attach-button` 7.7 KB (the "+" menu part loads after mount),
+  `prompt-input-dictate-button` 6.15 KB, `prompt-input-model-picker` 20.7 KB, `prompt-input-context-picker` 21.15 KB,
+  `prompt-input-access-picker` 26.3 KB, `prompt-input-tools` 24.2 KB (each picker includes
   `DropdownMenu` and `Button`, shared when several are used).
 - Runtime budget: one layout read per input event (auto-size); a drag over the box reads `dataTransfer.types` only.
 - Heavy parts: `FileTokenGroup` and the references list load on first use (`defineAsyncComponent`); the pickers pull `DropdownMenu` only when the app imports them; dictation uses the browser's speech recognition, no library.
@@ -545,6 +549,17 @@ model and effort `DropdownMenu`s, send that becomes stop, IME-safe Enter).
   send the next message the same way. The composer only lets the submit through while busy; the
   owner holds the queue and draws it with `PromptQueue`. Off by default, so every v6 composer keeps
   blocking a submit while busy. The name is the capability adjective of `prop-vocabulary.md`.
+- **A reason for the whole composer (`disabledReason`, spec_version 14, R4-AS-1).** Cloudscape's
+  `disabledReason` keeps an action focusable with `aria-disabled` and shows the reason in a tooltip
+  on focus and hover; ChatGPT, when a conversation cannot continue (usage limit, offline), keeps the
+  box and shows a visible line about it. The composer takes both halves: the text area stays
+  focusable and is described by the reason, and the reason is a visible line under the box, not a
+  tooltip, so touch readers see it without focusing. Only the text area stays focusable: one stop
+  explains the whole composer, and the slot controls keep their native `fieldset` disabling, so the
+  attach control still takes no reason of its own and the dictate button's reason stays for a voice
+  conversation. The reason is app text, so it adds no catalog key. This departs from CODE_QUALITY
+  § 3.9's `title` on purpose: the text area is not an action control, and a `title` tooltip on an
+  input does not reach touch users; the action controls keep § 3.9 unchanged.
 - **Names.** `ModelPicker` and `ContextPicker`, not `…Select`: they open a `DropdownMenu`, not the
   `select` listbox, and `ContextMenu` is already the right-click menu's name.
 
@@ -590,9 +605,16 @@ folded in: the Focus bullet now covers Stop and Submit side by side, and Respons
 together at the inline end. Naming, reuse, states, internationalization, right-to-left, tokens and
 performance passed.
 
+spec_version 14 (`disabledReason`), second-agent review 2026-12-05: returned with seven findings,
+all folded in: the `disabled` row says the text area stays focusable with a reason, the States
+line speaks of a `readonly` prop, the ARIA bullet lists the reason first among the descriptions,
+the Tokens table has the reason line, the decision says why it departs from CODE_QUALITY § 3.9,
+and Usage points to the prop. Naming, focus, internationalization, right-to-left and examples
+passed.
+
 ## Examples
 
-_Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Character limit, With attachments and actions, Disabled, Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
+_Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Character limit, With attachments and actions, Disabled (with `disabledReason`), Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
 
 Default also stars two models and fills the model picker's `footer` with a speed `ToggleGroup`, an
 Ultracode toggle `Button` and `PromptInput.AccessPicker`.

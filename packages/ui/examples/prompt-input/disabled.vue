@@ -9,9 +9,9 @@
 <template>
   <div class="w-full max-w-(--container-3xl)">
     <PromptInput
-      placeholder="The AI assistant is unavailable"
       voice
       disabled
+      disabled-reason="The AI assistant is paused for maintenance until 14:00 UTC. Your draft is kept."
     >
       <template #actions>
         <PromptInput.AttachButton />

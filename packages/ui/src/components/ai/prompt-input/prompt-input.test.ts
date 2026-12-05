@@ -197,6 +197,40 @@ describe('PromptInput', () => {
     expect(getByRole('button', { name: 'Attach' })).toBeDisabled()
   })
 
+  it('keeps the text area focusable and describes it with the disabledReason', async () => {
+    const reason = 'You reached the message limit. It resets at 14:00.'
+    const { getByRole, getByTestId, value, submitted } = harness(
+      { initial: 'x', disabled: true, disabledReason: reason },
+      { actions: () => h('button', { type: 'button' }, 'Attach') }
+    )
+    const textarea = getByRole('textbox') as HTMLTextAreaElement
+    const line = getByTestId('prompt-input__disabled-reason')
+    expect(line).toHaveTextContent(reason)
+    expect(textarea).not.toHaveAttribute('disabled')
+    expect(textarea).toHaveAttribute('aria-disabled', 'true')
+    expect(textarea).toHaveAttribute('readonly')
+    expect(textarea.getAttribute('aria-describedby')?.split(' ')[0]).toBe(line.id)
+    expect(getByRole('button', { name: 'Submit' })).toBeDisabled()
+    expect(getByRole('button', { name: 'Attach' })).toBeDisabled()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(textarea)
+    await userEvent.keyboard('more{Enter}')
+    expect(value.value).toBe('x')
+    expect(submitted).toEqual([])
+    await expectNoA11yViolations(getByTestId('prompt-input'))
+  })
+
+  it('shows no reason line and disables natively when not disabled or without a reason', async () => {
+    const { getByRole, queryByTestId, rerender } = render(PromptInput, {
+      props: { disabledReason: 'Unavailable' }
+    })
+    expect(queryByTestId('prompt-input__disabled-reason')).toBeNull()
+    expect(getByRole('textbox')).not.toHaveAttribute('aria-disabled')
+    await rerender({ disabledReason: '', disabled: true })
+    expect(queryByTestId('prompt-input__disabled-reason')).toBeNull()
+    expect(getByRole('textbox')).toBeDisabled()
+  })
+
   it('describes the text area with the hint and renders attachments', () => {
     const { getByRole, getByTestId } = harness(
       {},

@@ -5688,3 +5688,11 @@ Budget-raise: package packed 9,450,000 → 9,520,000 bytes (measured 9,506,787):
 `DataTablePagination` moves to its own `pagination` slot and hands its bar to the table as a render function (R3-PAG-1). The root no longer reads the slot's vnodes (`slot-part-props.ts` removed), so `data-table` falls from 66.63 KB to 66.38 KB and its budget is lowered to 66.45 KB; the part gains the registration of its bar.
 
 Budget-raise: data-table-pagination 5.85 KB → 5.95 KB (measured 5.94 KB): the part registers a render function for its bar, which the table draws under the viewport (R3-PAG-1); the `data-table` budget falls by 0.25 KB.
+
+## Run R4, lane ai-small (2026-12-05)
+
+`PromptInput` takes `disabledReason` for the whole composer (R4-AS-1): the reason line under the box, its id in the text area's description, and the read-only, `aria-disabled` text area that stays in the tab order.
+
+Budget-raise: prompt-input 17 KB → 17.2 KB (measured 17.09 KB): the composer's `disabledReason` line and the focusable read-only text area while disabled (R4-AS-1).
+
+Budget-raise: prompt-input-root 12.85 KB → 13 KB (measured 12.90 KB): the composer's `disabledReason` line and the focusable read-only text area while disabled (R4-AS-1).
