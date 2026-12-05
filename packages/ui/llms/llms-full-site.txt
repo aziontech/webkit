@@ -11787,6 +11787,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
+1 more example(s) in [components/steps-list-section.md](components/steps-list-section.md).
+
 ---
 
 <!-- components/story-index-section.md -->

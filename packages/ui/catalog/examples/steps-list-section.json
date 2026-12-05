@@ -4,6 +4,11 @@
    "name": "Default",
    "summary": "Four onboarding stages under a centred header, each a numbered row with its name and one sentence; with no scene the list runs the full width.",
    "file": "examples/steps-list-section/default.vue"
+  },
+  {
+   "name": "Site JSON",
+   "summary": "The Careers entry of the marketing site's page JSON, rendered by `SitePage` with no code: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.",
+   "file": "examples/steps-list-section/page-entry.vue"
   }
  ]
 }

@@ -97,6 +97,10 @@
   {
    "name": "Default",
    "file": "examples/steps-list-section/default.vue"
+  },
+  {
+   "name": "Site JSON",
+   "file": "examples/steps-list-section/page-entry.vue"
   }
  ],
  "docs": "components/steps-list-section.md"

@@ -120,3 +120,19 @@ No built-in strings: every visible and announced text is a prop from the page JS
   />
 </template>
 ```
+
+### Site JSON
+
+```vue
+<script setup lang="ts">
+  import SitePage, { type SitePageSection } from '@aziontech/ui/site-page'
+
+  import entry from './site-careers.json'
+
+  const sections: SitePageSection[] = [entry]
+</script>
+
+<template>
+  <SitePage :sections="sections" />
+</template>
+```
