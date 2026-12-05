@@ -43,6 +43,11 @@ function baseContent(mergeBase, file) {
   }
 }
 
+export function isText(buffer) {
+  if (buffer.subarray(0, 8000).includes(0)) return false
+  return Buffer.from(buffer.toString('utf8'), 'utf8').equals(buffer)
+}
+
 export function hookInput(file, before, after, transcript) {
   const file_path = join(ROOT, file)
   const tool_input =
@@ -77,7 +82,9 @@ export function replay({ base = DEFAULT_BASE, pipeline = false, files: only = nu
     for (const file of only ?? files) {
       const path = join(ROOT, file)
       if (!existsSync(path)) continue
-      const after = readFileSync(path, 'utf8')
+      const raw = readFileSync(path)
+      if (!isText(raw)) continue
+      const after = raw.toString('utf8')
       const before = baseContent(mergeBase, file)
       if (before === after) continue
       const input = hookInput(file, before, after, transcript)
@@ -89,7 +96,7 @@ export function replay({ base = DEFAULT_BASE, pipeline = false, files: only = nu
           if (result.blocked) blocks.push({ file, command, phase: 'pre', output: result.output })
         }
       } finally {
-        writeFileSync(path, after)
+        writeFileSync(path, raw)
       }
       for (const command of hooks.post) {
         const result = runHook(command, input)

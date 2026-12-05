@@ -13,7 +13,7 @@ import {
   parseIssue,
   plan
 } from '../../../../contributing/scripts/component-new.mjs'
-import { hookInput, writeHooks } from '../../../../contributing/scripts/hooks-on-diff.mjs'
+import { hookInput, isText, writeHooks } from '../../../../contributing/scripts/hooks-on-diff.mjs'
 
 const RUNNER = fileURLToPath(
   new URL('../../../../contributing/scripts/component-new.mjs', import.meta.url)
@@ -130,4 +130,11 @@ test('the write-time gates replay the hooks Claude Code runs, for any agent', ()
   assert.equal(edit.tool_name, 'Edit')
   assert.equal(edit.tool_input.old_string, 'old')
   assert.equal(edit.transcript_path, '/t')
+})
+
+test('the hook replay leaves images and other binary files alone', () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d])
+  assert.equal(isText(png), false)
+  assert.equal(isText(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x41])), false)
+  assert.equal(isText(Buffer.from('const a = "olá"\n', 'utf8')), true)
 })
