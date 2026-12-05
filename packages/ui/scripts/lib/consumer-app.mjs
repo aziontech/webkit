@@ -44,6 +44,7 @@ export function packWorkspace(root, packDir) {
 
 export function packAzionUiMcp(root, packDir) {
   mkdirSync(packDir, { recursive: true })
+  runLogged('pnpm', ['--filter', '@aziontech/ui-mcp', 'run', 'build'], root)
   return pack(join(root, 'packages/ui-mcp'), packDir)
 }
 
