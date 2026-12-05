@@ -103,6 +103,10 @@
     'pointer-events-none absolute inset-x-0 top-0 -z-1 h-24 bg-[radial-gradient(120%_90%_at_50%_0%,var(--primary),transparent_62%)] opacity-10 transition-opacity ' +
     'group-hover/card:opacity-20 motion-reduce:transition-none'
 
+  const LOGO_CLASS =
+    'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised) ' +
+    'data-[wordmark]:w-auto data-[wordmark]:min-w-10 data-[wordmark]:max-w-40 data-[wordmark]:px-(--spacing-xs)'
+
   const TITLE_LINK_CLASS =
     "text-(--text-default) no-underline outline-none after:absolute after:inset-0 after:content-['']"
 
@@ -145,7 +149,7 @@
         class="flex min-w-0 items-start gap-(--spacing-md) group-data-[featured]/card:flex-col group-data-[featured]/card:items-center"
       >
         <span
-          class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised) data-[wordmark]:w-auto data-[wordmark]:min-w-10 data-[wordmark]:max-w-40 data-[wordmark]:px-(--spacing-xs)"
+          :class="LOGO_CLASS"
           :data-wordmark="logoName && !slots['logo'] ? '' : undefined"
           :data-testid="`${testId}__logo`"
         >
