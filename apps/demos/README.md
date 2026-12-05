@@ -96,6 +96,47 @@ right / right to left) and the language (English / Português, through the opt-i
 `@aziontech/ui/locales/pt-BR` catalog on `ConfigProvider`). The settings can also be given in
 the URL: `?theme=light&dir=rtl&lang=pt-BR`.
 
+## Sign-in flow and docs area
+
+Both areas render outside the console shell (`meta: { shell: 'focused' }`); their routes live in
+`src/routes/auth.ts` and `src/routes/docs.ts`.
+
+| Route                             | Screen (block)                             | What it does                                                                                                       |
+| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `/app/auth/sign-in`               | `auth/auth-sign-in`                        | Email, then password; a correct password opens the two-step code                                                   |
+| `/app/auth/forgot-password`       | `auth/auth-sign-in` (reset and sent steps) | Send reset link, Check your inbox, Set a new password                                                              |
+| `/app/auth/reset-password`        | `auth/auth-sign-in` (new-password step)    | Reset password returns to sign in with Password updated; `?token=expired` opens Reset your password with a warning |
+| `/app/auth/sign-up`               | `auth/auth-sign-in` SignUp                 | Work email and password, then Check your inbox; the same answer for an address that already has an account         |
+| `/app/auth/verify?email=`         | `auth/auth-sign-in` CheckInbox             | Where the link went, Resend email, Return to sign in                                                               |
+| `/app/auth/two-step?email=`       | `auth/auth-sign-in` MfaCode                | 6-digit code or a recovery code; an accepted code opens `/resources`                                               |
+| `/app/auth/invite/acme-developer` | `auth/auth-sign-in` parts                  | Join Acme: full name and password, Accept invitation opens `/resources`; `/invite/expired` explains who to ask     |
+| `/docs`                           | `shell/shell-docs` Landing                 | Docs home in `DocLayout`: rail, search (⌘K) and footer                                                             |
+| `/docs/guides/first-deploy`       | `shell/shell-docs` Article                 | The guide, with the outline                                                                                        |
+| `/docs/reference/request-rules`   | `shell/shell-docs` Reference               | One API reference page                                                                                             |
+| `/docs/changelog`                 | `DocChangelogEntry`                        | Releases, each one an outline entry                                                                                |
+
+The sign-in page answers like a server, after 600 ms: the password `wrong-password` is a 401 (on
+the password field), `locked@example.com` a locked account, `limited@example.com` a rate limit,
+`error@example.com` a 500, `unavailable@example.com` a 503 and `timeout@example.com` no answer
+(each in the card notice); any other pair signs in. On the code screen `000000` is rejected and
+`999999` gets no answer. The whole flow follows the demo language (English, Português).
+
+Content changes in the copies (`npx @aziontech/ui diff <file>`):
+
+- `auth-sign-in.sign-in-copy.ts` gains the words of the SignUp, CheckInbox and MfaCode cards and of
+  three outcomes the block does not name (`locked`, `rate-limited`, `link-expired`), in en, pt-BR
+  and es; `auth-sign-in.sign-in-rules.ts` and the unions in `auth-sign-in.vue` list them.
+- `auth-sign-in-sign-up-card.vue` reads the copy table, takes `loading` and emits `submit` instead of
+  answering with its own timer; `auth-sign-in-check-inbox.vue` takes the `email`, and
+  `auth-sign-in-mfa-code-card.vue` the `account`, emitting `verified`; the variants pass the hrefs.
+- `auth-sign-in.vue` clears the password error on Forgot your password?, so a 401 before a reset is
+  gone when the reset returns to the password step.
+- `auth-sign-in-sign-in-frame.vue` stops above the demo bar (`h-(--demo-viewport-height)`).
+- `shell-docs.vue` takes its data as props (the sample is removed), passes a `search` slot and
+  `search-select` through, and binds the theme and language with `v-model`; the Landing, Article
+  and Reference copies point their main links and pagers at the four pages, and Reference reads as
+  the Request rules API page. Any other `/docs` address shows Page not found inside the layout.
+
 ## Agent tasks
 
 `agent-tasks.json` holds one task per flow above, written the way an agent uses a page: steps by

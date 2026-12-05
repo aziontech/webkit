@@ -175,6 +175,32 @@
         "click button \"Next\"",
         "expect heading \"Select your plan\""
       ]
+    },
+    {
+      "id": "auth-sign-in",
+      "flow": "sign in → two-step code → resources",
+      "path": "/app/auth/sign-in",
+      "steps": [
+        "type textbox \"Email\" \"jane.doe@example.com\"",
+        "click button \"Continue with email\"",
+        "type textbox \"Password\" \"wrong-password\"",
+        "click button \"Sign in\"",
+        "expect text \"Incorrect email or password. Check both and try again.\"",
+        "type textbox \"Password\" \"correct-horse\"",
+        "click button \"Sign in\"",
+        "expect heading \"Verify it's you\""
+      ]
+    },
+    {
+      "id": "docs-guide",
+      "flow": "docs home → guide → API reference",
+      "path": "/docs",
+      "steps": [
+        "click link \"Get started\"",
+        "expect heading \"First deploy in a few minutes\"",
+        "click link \"Request rules\"",
+        "expect heading \"Request rules\""
+      ]
     }
   ]
 }
