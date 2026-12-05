@@ -147,7 +147,9 @@ read the issue → research benchmarks and reuse → `spec-create` (draft, `temp
 (`pnpm --filter @aziontech/ui run gates`, the same commands as the `toolkit` CI job) →
 `ui-craft` review → usage check (`packages/ui/scripts/check-usage.mjs`) → PR from
 `.github/pull_request_template.md`. Any failure stops the run. The two commands below are the
-building blocks it calls.
+building blocks it calls. To run it hands-off, or from an agent without slash commands or hooks
+(Codex, Cursor, Copilot, Gemini), use `node contributing/scripts/component-new.mjs <issue> --agent <name>`
+and `node contributing/scripts/hooks-on-diff.mjs` ([`README.md`](README.md), "Contributing with any agent").
 
 **Two-step entry point (building blocks):**
 
@@ -249,7 +251,7 @@ For deeper, package-specific instructions, agents should also read [`packages/ui
 
 ## 12) Active enforcement (write-time hooks)
 
-Nine hooks in [`contributing/hooks/`](hooks/) act as physical guard rails on top of the cultural rules above. They are plain Node scripts; Claude Code runs them through its adapter, [`.claude/settings.json`](../.claude/settings.json), and the agent cannot bypass them. Every check they make also runs in CI, so work from any other agent is held to the same rules at the pull request.
+Nine hooks in [`contributing/hooks/`](hooks/) act as physical guard rails on top of the cultural rules above. They are plain Node scripts; Claude Code runs them through its adapter, [`.claude/settings.json`](../.claude/settings.json), and the agent cannot bypass them. Every check they make also runs in CI, so work from any other agent is held to the same rules at the pull request. Another agent runs the same hooks on its changes with `node contributing/scripts/hooks-on-diff.mjs`, which reads the hook list from `.claude/settings.json`.
 
 ### 12.1) Tokens, references and authoring
 
