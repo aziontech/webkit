@@ -16,6 +16,8 @@ const CARD_INTENTS = 5
 
 export const EXACT_BLOCK_SCORE = 1000
 
+const NAMED_SCREEN_SCORE = 150
+
 export const FRAGMENT_NOTE =
   'A card, not a page: drop this fragment into the page block that needs it; it is never a whole screen.'
 
@@ -27,7 +29,17 @@ export function expandQuery(query) {
   const groups = keys.map((k) => NORMALIZED_GROUPS[k].filter((t) => t !== q))
   const words = contentWords(q)
   const generic = hits.length > 0 && words.every((w) => hits.some((h) => hasPhrase(h.term, w)))
-  return { q, groups, generic, phrases: [q, ...groups.flat()], words }
+  return { q, groups, generic, phrases: [q, ...groups.flat()], words, screen: namedScreen(q) }
+}
+
+function namedScreen(q) {
+  const tokens = q.split(' ')
+  const at = tokens.findIndex((t, i) => i > 0 && NORMALIZED_SCREEN_WORDS.includes(t))
+  if (at < 1 || at === tokens.length - 1) return null
+  const head = tokens[at - 1]
+  return head.length >= 3 && !NORMALIZED_SCREEN_WORDS.includes(head)
+    ? `${head} ${tokens[at]}`
+    : null
 }
 
 export function blockCard(id, p, score) {
@@ -90,7 +102,7 @@ function blockWordScore({ intents, nameText, components, summary }, w) {
   return s
 }
 
-export function scoreBlock(id, p, { q, groups, generic, words }) {
+export function scoreBlock(id, p, { q, groups, generic, words, screen }) {
   const texts = blockTexts(id, p)
   const genericScreen = (phrase) =>
     NORMALIZED_SCREEN_WORDS.some((w) => texts.intents.includes(`${phrase} ${w}`))
@@ -101,5 +113,6 @@ export function scoreBlock(id, p, { q, groups, generic, words }) {
     if (generic && group.some(genericScreen)) score += 15
   }
   for (const w of words) score += blockWordScore(texts, w)
+  if (screen && texts.intents.includes(screen)) score += NAMED_SCREEN_SCORE
   return Math.round(score)
 }

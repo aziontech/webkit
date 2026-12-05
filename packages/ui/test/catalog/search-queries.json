@@ -1482,6 +1482,20 @@
       "query": "lista ranqueada",
       "top1": "bar-list",
       "top3": ["bar-list"]
+    },
+    {
+      "tool": "blocks",
+      "lang": "en",
+      "query": "settings page with a form and a table of api keys",
+      "top1": "settings/settings-form",
+      "top3": ["settings/settings-form", "edit/edit-resource"]
+    },
+    {
+      "tool": "components",
+      "lang": "en",
+      "query": "settings page with a form and a table of api keys",
+      "top1": "data-table",
+      "top3": ["data-table", "table"]
     }
   ]
 }

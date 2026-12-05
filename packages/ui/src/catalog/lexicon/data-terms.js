@@ -176,7 +176,10 @@ export const DATA_TERMS = {
     'table with pagination',
     'table with selection',
     'resource list table',
-    'list of resources'
+    'list of resources',
+    'table of',
+    'tabela de',
+    'tabla de'
   ],
   'card-list': ['card list', 'list of cards', 'grid of cards', 'card grid of resources'],
   'flow-diagram': [
