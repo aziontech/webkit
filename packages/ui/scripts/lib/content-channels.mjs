@@ -823,7 +823,9 @@ export const CHAT_COMPONENTS = {
     part: 'item-actions',
     description: 'The trailing controls of an Item, such as a Button or a CopyButton.',
     props: [],
-    children: { components: ['Button', 'CopyButton', 'Link', 'Tag', 'Badge', 'StatusIndicator'] }
+    children: {
+      components: ['Button', 'CopyButton', 'Link', 'Tag', 'Badge', 'StatusIndicator', 'StatusCode']
+    }
   },
   ItemContent: {
     folder: 'content/item',
@@ -943,6 +945,7 @@ export const CHAT_COMPONENTS = {
     folder: 'content/status-code',
     description: 'An HTTP status, coloured by its class, with the request method when given.',
     props: ['code', 'method', 'size'],
+    limits: { code: { maxLength: 10 } },
     children: 'none'
   },
   ThirdPartyLogo: {

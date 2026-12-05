@@ -3035,7 +3035,8 @@
      "Link",
      "Tag",
      "Badge",
-     "StatusIndicator"
+     "StatusIndicator",
+     "StatusCode"
     ]
    }
   },
@@ -3525,7 +3526,7 @@
        "number",
        "string"
       ],
-      "maxLength": 8000
+      "maxLength": 10
      },
      "method": {
       "type": "string",
