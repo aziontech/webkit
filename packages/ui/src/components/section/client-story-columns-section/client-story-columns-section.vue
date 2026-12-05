@@ -221,7 +221,7 @@
                 :aria-label="`${story}, ${cell.name}: ${cell.story}`"
                 @mouseenter="active = index"
                 @focus="active = index"
-                class="@container relative block h-full overflow-hidden focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:outline-none focus-visible:ring-inset"
+                class="@container relative block h-full overflow-hidden focus-ring-inset"
               >
                 <div
                   aria-hidden="true"

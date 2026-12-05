@@ -148,7 +148,7 @@
       <div
         v-else-if="block.type === 'table'"
         tabindex="0"
-        class="w-full overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+        class="w-full overflow-x-auto focus-ring"
       >
         <table class="w-full border-collapse text-body-sm">
           <thead>

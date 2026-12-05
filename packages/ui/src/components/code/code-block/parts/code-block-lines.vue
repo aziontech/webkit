@@ -93,7 +93,7 @@
     'group-data-[state=added]:hidden group-data-[state=removed]:hidden'
 
   const SIDE_CLASS =
-    'min-w-0 overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset ' +
+    'min-w-0 overflow-x-auto outline-none focus-ring-inset ' +
     'data-[side=start]:border-e data-[side=start]:border-(--border-muted)'
 
   const SPLIT_LINE_CLASS =

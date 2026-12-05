@@ -110,7 +110,7 @@
 
   const OPTION_CLASS =
     'cursor-pointer select-none rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) text-body-md text-(--text-default) ' +
-    'hover:bg-(--bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
+    'hover:bg-(--bg-hover) focus-ring-offset ' +
     'data-[selected]:bg-(--bg-selected) ' +
     'aria-disabled:cursor-not-allowed'
 </script>

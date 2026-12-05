@@ -334,7 +334,7 @@
       :data-preview="previewing ? '' : undefined"
       ref="handleEl"
       :data-testid="`${testId}__handle`"
-      class="group absolute inset-y-0 end-0 z-10 w-(--spacing-xs) cursor-col-resize touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"
+      class="group absolute inset-y-0 end-0 z-10 w-(--spacing-xs) cursor-col-resize touch-none outline-none focus-ring-inset"
       @pointerdown="startResize"
     >
       <span :class="RESIZE_INDICATOR_CLASS" />
@@ -366,7 +366,7 @@
         :aria-valuenow="valueNow"
         :aria-valuemin="valueMin"
         :aria-valuemax="valueMax"
-        class="absolute inset-y-0 start-0 w-full cursor-col-resize touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"
+        class="absolute inset-y-0 start-0 w-full cursor-col-resize touch-none outline-none focus-ring-inset"
         @pointerdown="startResize"
       />
 

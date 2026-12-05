@@ -135,7 +135,7 @@
       v-if="slots.default"
       tabindex="0"
       :data-testid="`${testId}__content`"
-      class="max-h-80 min-w-0 overflow-auto border-t border-(--border-default) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset"
+      class="max-h-80 min-w-0 overflow-auto border-t border-(--border-default) focus-ring-inset"
     >
       <slot />
     </div>

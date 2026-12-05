@@ -136,7 +136,7 @@
     :data-type="shown"
     tabindex="-1"
     ref="rootEl"
-    class="flex w-full flex-col rounded-(--shape-control) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"
+    class="flex w-full flex-col rounded-(--shape-control) outline-none focus-ring-inset"
   >
     <div
       v-if="shown === 'loading'"

@@ -79,13 +79,13 @@
 
   const COPY_LINK_CLASS =
     'absolute z-1 -start-(--size-6) flex size-6 shrink-0 items-center justify-center rounded-(--shape-button) text-(--text-muted) opacity-0 transition-opacity duration-fast-02 ' +
-    'ease-productive-entrance hover:text-(--text-default) focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'ease-productive-entrance hover:text-(--text-default) focus-visible:opacity-100 focus-ring ' +
     'group-hover/heading:opacity-100 group-focus-within/heading:opacity-100 [@media(hover:none)]:hidden ' +
     'motion-reduce:transition-none'
 
   const TRIGGER_CLASS =
     'group/disclosure relative -mx-(--spacing-2xs) flex items-center gap-(--spacing-xs) rounded-(--shape-button) px-(--spacing-2xs) text-start transition-colors duration-fast-02 ' +
-    'ease-productive-entrance hover:text-(--text-muted) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
+    'ease-productive-entrance hover:text-(--text-muted) focus-ring focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-(--bg-canvas) motion-reduce:transition-none'
 
   const CHEVRON_CLASS =

@@ -204,7 +204,7 @@
 
   const ROOT_CLASS =
     '@container/alert relative box-border flex w-full flex-wrap items-center gap-(--spacing-sm) break-words rounded-(--shape-button) border ' +
-    'outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
+    'outline-none focus-ring-offset ' +
     'border-[length:var(--border-width-default,1px)] py-1.5 shadow-(--shadow-xs) ' +
     'data-[size=small]:min-h-8 data-[size=small]:px-(--spacing-xs) data-[size=medium]:min-h-9 data-[size=medium]:px-(--spacing-sm) ' +
     'data-[trailing]:pe-(--spacing-xs) ' +

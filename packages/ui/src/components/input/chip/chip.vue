@@ -109,7 +109,7 @@
 
   const REMOVE_CLASS =
     'relative inline-flex shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none hover:bg-(--bg-hover) hover:text-(--text-default) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'motion-reduce:transition-none hover:bg-(--bg-hover) hover:text-(--text-default) focus-ring ' +
     'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) disabled:pointer-events-none disabled:text-(--text-disabled) ' +
     'data-[size=medium]:size-6 data-[size=small]:size-4'
 </script>

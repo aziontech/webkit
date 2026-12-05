@@ -53,7 +53,7 @@
     "before:ease-productive-entrance motion-reduce:before:transition-none before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-(--bg-active) " +
     'after:opacity-0 after:transition-opacity after:duration-moderate-01 after:ease-productive-entrance ' +
     "motion-reduce:after:transition-none after:content-[''] hover:before:opacity-100 active:before:opacity-0 " +
-    'active:after:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
+    'active:after:opacity-100 focus-ring-offset ' +
     'data-[active]:bg-(--bg-selected) data-[active]:not-first:border-s-(length:--border-width-default) data-[active]:not-last:border-e-(length:--border-width-default) ' +
     'data-[active]:border-solid data-[active]:border-(--border-default) ' +
     'data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed data-[disabled]:before:hidden data-[disabled]:after:hidden ' +

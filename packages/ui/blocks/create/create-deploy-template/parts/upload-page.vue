@@ -79,7 +79,7 @@
 
   const FILE_REGION_CLASS =
     'max-h-56 overflow-auto overscroll-contain border-t border-(--border-muted) ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)'
+    'focus-ring-inset'
 </script>
 
 <template>

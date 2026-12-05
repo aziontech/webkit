@@ -415,7 +415,7 @@
                   </span>
                   <a
                     :href="safeHref(row.href) ?? undefined"
-                    class="min-w-0 whitespace-normal text-pretty text-label-lg text-(--text-default) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+                    class="min-w-0 whitespace-normal text-pretty text-label-lg text-(--text-default) focus-ring"
                   >
                     {{ row.values[column.key] }}
                   </a>

@@ -173,7 +173,7 @@
       <ul
         :aria-label="moreLabel"
         tabindex="0"
-        class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-control) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+        class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-control) focus-ring"
       >
         <li
           v-for="(item, index) in open ? hidden : []"

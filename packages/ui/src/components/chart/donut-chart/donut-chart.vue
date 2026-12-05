@@ -285,7 +285,7 @@
       :aria-describedby="summaryId"
       :data-size="size"
       :data-testid="`${testId}__ring`"
-      class="relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) data-[size=large]:size-60 data-[size=medium]:size-44 data-[size=small]:size-32"
+      class="relative shrink-0 rounded-full outline-none focus-ring data-[size=large]:size-60 data-[size=medium]:size-44 data-[size=small]:size-32"
     >
       <svg
         viewBox="0 0 100 100"

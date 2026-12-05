@@ -5,6 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { animate } from '../../../theme/src/tokens/primitives/animations/animate.js'
+import { expandThemeUtilities } from '../../scripts/lib/theme-utilities.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const REPO = resolve(PKG, '../..')
@@ -27,7 +28,7 @@ const LIBRARY = [
 const APPS = [...sources('apps/docs/src'), ...sources('apps/demos/src')]
 const ALL = [...LIBRARY, ...APPS]
 
-const read = (file) => readFileSync(file, 'utf8')
+const read = (file) => expandThemeUtilities(readFileSync(file, 'utf8'))
 const rel = (file) => relative(REPO, file)
 const USE = /(?<![\w-])animate-([a-z][a-z0-9-]*)(?![\w-])/g
 

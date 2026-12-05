@@ -198,7 +198,7 @@
     'group/media relative flex h-full min-w-0 items-center justify-center overflow-hidden ' +
     'group-data-[media-fill=surface]/split:bg-(--bg-surface) group-data-[media-fill=canvas]/split:bg-(--bg-canvas) ' +
     'group-data-[media-padded]/split:p-(--spacing-xl) ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset'
+    'focus-ring-inset'
 
   const MEDIA_AFFORDANCE_CLASS =
     'pointer-events-none absolute end-(--spacing-xl) bottom-(--spacing-xl) z-20 inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) ' +

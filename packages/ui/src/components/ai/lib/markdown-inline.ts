@@ -13,8 +13,7 @@ const CODE_CLASS =
 const SHORT_CODE = 24
 const EXTERNAL_ICON_CLASS =
   'az az-external-link ms-0.5 inline-block text-body-xs leading-none no-underline'
-const LINK_CLASS =
-  'text-(--text-link) underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+const LINK_CLASS = 'text-(--text-link) underline underline-offset-2 focus-ring'
 
 type ContainerNode = Extract<MarkdownInlineNode, { children: MarkdownInlineNode[] }>
 type LeafNode = Exclude<MarkdownInlineNode, ContainerNode>

@@ -311,7 +311,7 @@
       :aria-describedby="describedBy"
       :data-testid="`${testId}__plot`"
       :style="{ aspectRatio: `${box.width} / ${box.height}` }"
-      class="relative max-h-[60dvh] w-full min-w-0 rounded-(--shape-control) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+      class="relative max-h-[60dvh] w-full min-w-0 rounded-(--shape-control) outline-none focus-ring"
     >
       <svg
         :viewBox="viewBox"

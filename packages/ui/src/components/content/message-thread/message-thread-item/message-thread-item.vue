@@ -115,7 +115,7 @@
     :data-from="isEvent ? undefined : from"
     :data-channel="showChannel ? channel : undefined"
     :tabindex="isEvent ? -1 : undefined"
-    class="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+    class="min-w-0 outline-none focus-ring"
   >
     <p
       v-if="isEvent"

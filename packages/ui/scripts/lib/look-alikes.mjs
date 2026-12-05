@@ -19,7 +19,7 @@ const FEATURES = {
   spinner: /\bSpinner\b/,
   'inert-state': /isInert|data-inert/,
   noopener: /noopener/,
-  'focus-ring': /focus-visible:ring/,
+  'focus-ring': /focus-visible:ring|(?<![\w:-])focus-ring(?![\w:])/,
   'touch-target': /touch-target|pointer-coarse/,
   'directional-icon': /directionalIconClass|isDirectionalIcon/,
   'hover-layer': /hover:before:opacity/

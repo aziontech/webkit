@@ -95,7 +95,7 @@
   const CHIP_CLASS =
     'relative inline-flex h-5 max-w-25 items-center gap-(--spacing-2xs) rounded-(--shape-control) bg-(--bg-selected) ps-(--spacing-2xs) pe-(--spacing-xs) align-middle ' +
     'text-label-sm text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'hover:bg-(--bg-active) data-[state=open]:bg-(--bg-active) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'hover:bg-(--bg-active) data-[state=open]:bg-(--bg-active) focus-ring'
 </script>
 
 <template>

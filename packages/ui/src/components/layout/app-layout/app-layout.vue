@@ -370,7 +370,7 @@
             :tabindex="toolsTabStop"
             role="group"
             :aria-labelledby="toolsTitleId"
-            class="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"
+            class="min-h-0 flex-1 overflow-auto outline-none focus-ring-inset"
           >
             <slot name="tools" />
           </div>

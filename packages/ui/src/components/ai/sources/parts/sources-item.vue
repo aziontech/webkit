@@ -36,7 +36,7 @@
 
   const LINK_CLASS =
     'line-clamp-2 rounded-(--shape-control) text-label-sm text-(--text-default) no-underline ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'focus-ring'
 </script>
 
 <template>

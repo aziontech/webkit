@@ -215,7 +215,7 @@
   const BACK_LINK_CLASS =
     'inline-flex min-h-10 items-center gap-(--spacing-2xs) self-start rounded-(--shape-control) text-body-sm text-(--text-muted) no-underline ' +
     'transition-colors duration-moderate-01 ease-productive-entrance hover:text-(--text-default) motion-reduce:transition-none ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) sm:hidden'
+    'focus-ring sm:hidden'
 
   const ARTICLE_GRID_CLASS =
     'grid gap-(--spacing-xl) p-(--spacing-xl) pb-(--spacing-2xl) lg:grid-cols-[minmax(var(--size-44),1fr)_minmax(0,var(--container-2xl))_minmax(var(--size-44),1fr)] ' +

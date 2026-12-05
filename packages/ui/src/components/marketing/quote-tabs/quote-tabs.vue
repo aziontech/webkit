@@ -197,7 +197,7 @@
   }
 
   const PANEL_CLASS =
-    'group/panel bg-(--bg-canvas) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
+    'group/panel bg-(--bg-canvas) focus-ring focus-visible:ring-inset focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-(--bg-canvas)'
 
   const QUOTE_ENTER_FROM_CLASS =
@@ -213,8 +213,8 @@
   const TAB_CLASS =
     'relative isolate flex aspect-3/2 w-full cursor-pointer items-center justify-center px-(--spacing-md) transition-colors duration-moderate-01 ease-out ' +
     'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-(--bg-hover) before:opacity-0 before:transition-opacity before:duration-fast-02 ' +
-    "before:ease-productive-entrance before:content-[''] hover:before:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset " +
-    'focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
+    "before:ease-productive-entrance before:content-[''] hover:before:opacity-100 focus-ring-inset " +
+    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
     'data-[active]:bg-(--bg-selected) data-[active]:before:hidden ' +
     'motion-reduce:transition-none motion-reduce:before:transition-none'
 </script>

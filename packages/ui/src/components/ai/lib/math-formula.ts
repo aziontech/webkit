@@ -2,8 +2,7 @@ import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch } 
 
 const INLINE_CLASS = 'inline-block max-w-full align-baseline contain-paint'
 const DISPLAY_CLASS =
-  'block w-full overflow-x-auto overflow-y-hidden py-(--spacing-2xs) text-center ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+  'block w-full overflow-x-auto overflow-y-hidden py-(--spacing-2xs) text-center ' + 'focus-ring'
 const SOURCE_CLASS = 'whitespace-pre-wrap text-(--text-muted)'
 
 export default defineComponent({

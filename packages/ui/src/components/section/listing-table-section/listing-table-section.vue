@@ -198,7 +198,7 @@
               <a
                 v-if="index === 0"
                 :href="safeHref(row.href) ?? undefined"
-                class="text-label-lg text-(--text-default) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+                class="text-label-lg text-(--text-default) focus-ring"
                 >{{ row.values[column.key] }}</a
               >
               <span

@@ -31,7 +31,7 @@
   const FLAME_BAR_CLASS =
     'absolute inset-y-0 start-[calc(var(--trace-span-offset)*100%)] flex w-[calc(var(--trace-span-width)*100%)] min-w-1 cursor-pointer items-center overflow-hidden ' +
     'rounded-(--shape-button) border transition-opacity duration-moderate-01 ease-productive-entrance outline-offset-1 ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:outline-none motion-reduce:transition-none ' +
+    'focus-ring motion-reduce:transition-none ' +
     'data-dimmed:opacity-40 ' +
     'data-outside:hidden ' +
     'data-selected:outline-2 data-selected:outline-(--border-selected) ' +

@@ -127,7 +127,7 @@
       :tabindex="tabStop"
       role="group"
       :aria-labelledby="titleId"
-      class="min-h-0 flex-1 overflow-auto p-(--spacing-md) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"
+      class="min-h-0 flex-1 overflow-auto p-(--spacing-md) outline-none focus-ring-inset"
     >
       <slot />
     </div>

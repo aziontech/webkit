@@ -171,7 +171,7 @@
 
   const LOGO_CELL_LINK_CLASS =
     'relative flex h-full min-w-0 flex-col items-center justify-center overflow-hidden p-(--spacing-xl) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) motion-reduce:transition-none ' +
+    'focus-ring-inset motion-reduce:transition-none ' +
     'data-[fill=canvas]:bg-(--bg-canvas) data-[fill=canvas]:hover:bg-(--bg-surface-raised) data-[fill=primary]:bg-(--primary) data-[fill=primary]:hover:brightness-90 ' +
     'data-[fill=surface]:bg-(--bg-surface) data-[fill=white]:bg-(--bg-surface)'
 </script>

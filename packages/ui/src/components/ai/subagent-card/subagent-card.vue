@@ -170,7 +170,7 @@
   const TRIGGER_CLASS =
     'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) ' +
-    'pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'pointer-coarse:min-h-11 focus-ring'
 
   const CHEVRON_CLASS =
     'az az-chevron-down shrink-0 text-body-xs text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance ' +
@@ -187,7 +187,7 @@
     :data-status="status"
     :data-state="expandable() ? (isOpen ? 'open' : 'closed') : undefined"
     :tabindex="expandable() ? undefined : -1"
-    class="flex w-full flex-col gap-(--spacing-2xs) rounded-(--shape-control) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+    class="flex w-full flex-col gap-(--spacing-2xs) rounded-(--shape-control) focus-ring"
   >
     <div class="flex flex-col gap-(--spacing-2xs)">
       <div class="flex min-h-10 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">

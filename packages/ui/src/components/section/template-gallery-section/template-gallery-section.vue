@@ -109,8 +109,7 @@
     'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[linked]:cursor-pointer has-[>a:hover]:bg-(--bg-hover) has-[>a:focus-visible]:bg-(--bg-hover)'
 
-  const CARD_LINK_CLASS =
-    'absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset'
+  const CARD_LINK_CLASS = 'absolute inset-0 focus-ring-inset'
 </script>
 
 <template>
