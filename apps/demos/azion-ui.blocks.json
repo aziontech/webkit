@@ -307,7 +307,7 @@
           "path": "src/blocks/ai-chat.sample.ts",
           "source": "blocks/ai/ai-chat/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:4155be960c82e9b56df07d098d61fe71b101f0438e27a9e992c235d19140f1ff"
+          "checksum": "sha256:58361dc859d78a452a85097b2ea09dfd467cc34344f1e9b06990029b0d06a8bd"
         },
         {
           "path": "src/blocks/ai-chat.use-composer-focus.ts",

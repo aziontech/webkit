@@ -196,6 +196,80 @@ for (const mode of MODES) {
   })
 }
 
+const EVERY_PROMPT = 'Show every component'
+
+const EVERY_ROOTS = [
+  'avatar',
+  'avatar-group',
+  'bento-grid',
+  'card-grid',
+  'chart-card',
+  'contribution-graph',
+  'copy-button',
+  'copy-text',
+  'currency-amount',
+  'eyebrow',
+  'integration-card',
+  'item',
+  'kbd',
+  'link',
+  'log-viewer',
+  'map-chart',
+  'message-thread',
+  'outcome-icon',
+  'payment-brand',
+  'priority-tag',
+  'qr-code',
+  'separator',
+  'status-code',
+  'stepper',
+  'tabs',
+  'third-party-logo',
+  'timestamp'
+]
+
+for (const mode of [
+  { theme: 'light', width: 390 },
+  { theme: 'dark', width: 1280 }
+] satisfies Mode[]) {
+  test(`"Show every component" draws each component that joined in phase 6 ${label(mode)}`, async ({
+    page
+  }) => {
+    test.setTimeout(90_000)
+    const errors = watchErrors(page)
+    const dialogs = watchDialogs(page)
+    await prepare(page, mode)
+    await page.goto(`${DEMOS}/assistant${query(mode)}`)
+    await page.getByRole('button', { name: EVERY_PROMPT }).click()
+    await expect(page.getByText('drawn from one tree').first()).toBeVisible({ timeout: 60_000 })
+    const view = generated(page).first()
+    await expect(view).not.toHaveAttribute('aria-busy', 'true')
+    await expect(view.getByTestId('generative-view__pending')).toHaveCount(0)
+    await expect(view.getByTestId('generative-view__issue')).toHaveCount(0)
+    for (const root of EVERY_ROOTS) {
+      await expect(view.getByTestId(root).first(), root).toBeAttached()
+    }
+    await expect(view.getByRole('tab', { name: 'Logs' })).toHaveAttribute('aria-selected', 'true')
+    await view.getByRole('tab', { name: 'Trace' }).click()
+    await expect(view.getByTestId('trace').first()).toBeVisible()
+    await view.getByRole('tab', { name: 'Files' }).click()
+    await expect(view.getByTestId('tree').first()).toBeVisible()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    )
+    expect(overflow, 'the page never scrolls sideways').toBeLessThanOrEqual(0)
+    await expectNoAxeViolations(page, view)
+    await view.getByRole('button', { name: 'GitHub' }).click()
+    await expect(
+      page
+        .getByTestId('toast-title')
+        .filter({ hasText: '“openUrl” is not allowed here. Nothing ran.' })
+    ).toBeVisible()
+    expect(dialogs).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
 const DRAWER_MODES: Mode[] = [
   { theme: 'light', width: 390 },
   { theme: 'dark', width: 1280 }
