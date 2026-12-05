@@ -4,6 +4,7 @@ import { commands } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../../examples/console-mockup/default.vue'
+import type { Messages } from '../../../../i18n/types'
 import { consoleMockupPtBR } from '../../../../locales/console-mockup/pt-BR'
 import { ptBR } from '../../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../../../test/axe'
@@ -312,7 +313,7 @@ describe('ConsoleMockupShell', () => {
   })
 
   describe('locale', () => {
-    const localized = (catalog: Record<string, unknown>) =>
+    const localized = (catalog: Messages) =>
       defineComponent({
         components: { ConfigProvider, ConsoleMockupShell },
         setup: () => ({ catalogs: { 'pt-BR': catalog } }),
