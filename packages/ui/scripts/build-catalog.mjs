@@ -614,7 +614,6 @@ const ASSET_KINDS = {
   }
 }
 
-/** Product a product visual belongs to, read from the first words of its name. */
 const VISUAL_PRODUCTS = [
   'ai-inference',
   'application-accelerator',
