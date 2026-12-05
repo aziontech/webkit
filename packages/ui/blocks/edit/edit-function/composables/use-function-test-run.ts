@@ -48,6 +48,34 @@ function useSimulatedSave() {
   return { saving: readonly(saving), saveError: readonly(saveError), onSubmit, clearError }
 }
 
+function useEditorRunShortcut(running: Readonly<Ref<boolean>>, runTest: () => void) {
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  let runKey: MonacoEditor.IContextKey<boolean> | null = null
+  watch(shortcutsEnabled, (enabled) => runKey?.set(enabled))
+  let scopeDisposed = false
+  onScopeDispose(() => {
+    scopeDisposed = true
+  })
+  const onEditorReady = async (editor: unknown) => {
+    const sourceEditor = editor as MonacoEditor.IStandaloneCodeEditor
+    let editorDisposed = false
+    sourceEditor.onDidDispose(() => {
+      editorDisposed = true
+    })
+    const { KeyCode, KeyMod } = await import('monaco-editor')
+    if (scopeDisposed || editorDisposed) return
+    runKey = sourceEditor.createContextKey('azionRunTestShortcut', shortcutsEnabled.value)
+    sourceEditor.addCommand(
+      KeyMod.CtrlCmd | KeyCode.Enter,
+      () => {
+        if (shortcutsEnabled.value && !running.value) runTest()
+      },
+      'azionRunTestShortcut'
+    )
+  }
+  return onEditorReady
+}
+
 export function useFunctionTestRun(): UseFunctionTestRunReturn {
   const activeTab = ref<FunctionEditorTab>('code')
   const activeDocument = ref<FunctionEditorDocument>('code')
@@ -78,30 +106,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     when: () => activeTab.value === 'code' && !running.value,
     handler: () => runTest()
   })
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  let runKey: MonacoEditor.IContextKey<boolean> | null = null
-  watch(shortcutsEnabled, (enabled) => runKey?.set(enabled))
-  let scopeDisposed = false
-  onScopeDispose(() => {
-    scopeDisposed = true
-  })
-  const onEditorReady = async (editor: unknown) => {
-    const sourceEditor = editor as MonacoEditor.IStandaloneCodeEditor
-    let editorDisposed = false
-    sourceEditor.onDidDispose(() => {
-      editorDisposed = true
-    })
-    const { KeyCode, KeyMod } = await import('monaco-editor')
-    if (scopeDisposed || editorDisposed) return
-    runKey = sourceEditor.createContextKey('azionRunTestShortcut', shortcutsEnabled.value)
-    sourceEditor.addCommand(
-      KeyMod.CtrlCmd | KeyCode.Enter,
-      () => {
-        if (shortcutsEnabled.value && !running.value) runTest()
-      },
-      'azionRunTestShortcut'
-    )
-  }
+  const onEditorReady = useEditorRunShortcut(running, runTest)
 
   return {
     activeTab: writable(activeTab),
