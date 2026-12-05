@@ -24,6 +24,7 @@ import {
   dependencyVersionsCheck,
   tailwindVersionCheck,
   themeVersionCheck,
+  typescriptCheck,
   vueTscCheck,
   vueVersionCheck
 } from './doctor/version-checks.js'
@@ -54,6 +55,7 @@ const CHECKS = [
   configProviderCheck,
   toastCheck,
   dependencyVersionsCheck,
+  typescriptCheck,
   vueTscCheck,
   themeVersionCheck,
   bundleCheck

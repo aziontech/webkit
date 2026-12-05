@@ -337,3 +337,27 @@ test('doctor fails when a second theme copy is nested under ui or the theme miss
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('doctor warns when @aziontech/ui is installed and TypeScript is not', () => {
+  const dir = makeProject()
+  try {
+    const ui = join(dir, 'node_modules/@aziontech/ui')
+    mkdirSync(ui, { recursive: true })
+    writeFileSync(
+      join(ui, 'package.json'),
+      JSON.stringify({ name: '@aziontech/ui', version: '5.13.0' })
+    )
+    const missing = detailOf(planDoctor(dir), 'typescript')
+    assert.equal(missing.status, 'warn')
+    assert.match(missing.detail, /npm i -D typescript@\^6/)
+    const ts = join(dir, 'node_modules/typescript')
+    mkdirSync(ts, { recursive: true })
+    writeFileSync(
+      join(ts, 'package.json'),
+      JSON.stringify({ name: 'typescript', version: '6.0.3' })
+    )
+    assert.equal(statusOf(planDoctor(dir), 'typescript'), 'ok')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

@@ -1018,3 +1018,19 @@ test('the init ESLint config accepts a label that points at its control with for
     'a label that neither wraps nor points at a control must fail'
   )
 })
+
+test('init adds TypeScript when the app has none and keeps the one it declares', () => {
+  const dir = makeProject()
+  try {
+    const added = planInit(dir, {}).find((a) => a.type === 'add-dep' && a.dep === 'typescript')
+    assert.equal(added.dev, true)
+    assert.match(added.version, /^\^6\./)
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ name: 'demo', devDependencies: { typescript: '~5.9.3' } })
+    )
+    assert.ok(!findAddDeps(planInit(dir, {})).includes('typescript'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

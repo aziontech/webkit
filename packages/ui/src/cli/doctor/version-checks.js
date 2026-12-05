@@ -1,9 +1,16 @@
-import { existsSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
 import { ALL_DEPS } from '../init/deps.js'
 import { read } from '../init/project-files.js'
-import { brokenVueTscIn, VUE_TSC_BROKEN, VUE_TSC_KNOWN_GOOD, vueTscState } from '../toolchain.js'
+import {
+  brokenVueTscIn,
+  TYPESCRIPT_RANGE,
+  VUE_TSC_BROKEN,
+  VUE_TSC_KNOWN_GOOD,
+  vueTscState
+} from '../toolchain.js'
 import { installedVersion } from './project.js'
 
 function vueState(vue) {
@@ -59,6 +66,29 @@ export function dependencyVersionsCheck({ projectDir, pkg, add }) {
     'dependency versions',
     'warn',
     `${floating.length} pinned as "latest" — consider pinning: ${pins}.\n${lines.join('\n')}`
+  )
+}
+
+function reachableVersion(projectDir, dep) {
+  try {
+    const path = createRequire(join(projectDir, 'package.json')).resolve(`${dep}/package.json`)
+    return JSON.parse(readFileSync(path, 'utf8')).version || null
+  } catch {
+    return null
+  }
+}
+
+export function typescriptCheck({ projectDir, add }) {
+  if (!installedVersion(projectDir, '@aziontech/ui')) return
+  const typescript = reachableVersion(projectDir, 'typescript')
+  add(
+    'typescript',
+    typescript ? 'ok' : 'warn',
+    typescript
+      ? `typescript ${typescript}`
+      : 'typescript is not installed: @vue/compiler-sfc needs it to compile the Azion UI ' +
+          'components whose props extend imported types, and `vite build` stops with "Failed to ' +
+          `load TypeScript". Install it: \`npm i -D typescript@${TYPESCRIPT_RANGE}\`.`
   )
 }
 

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import {
   brokenVueTscIn,
   depDecision,
+  TYPESCRIPT_RANGE,
   VUE_TSC_BROKEN,
   VUE_TSC_KNOWN_GOOD,
   vueTscState
@@ -112,6 +113,9 @@ export function depActions(projectDir, pkg, { icons, gitHooks }) {
   for (const { dep, version } of STYLE_DEV_DEPS) {
     if (tailwindVite && dep === '@tailwindcss/postcss') continue
     actions.push(depAction(pkg, dep, version, true))
+  }
+  if (!declaredField(pkg, 'typescript')) {
+    actions.push({ type: 'add-dep', dep: 'typescript', version: TYPESCRIPT_RANGE, dev: true })
   }
   actions.push(...vueTscActions(projectDir))
   actions.push({

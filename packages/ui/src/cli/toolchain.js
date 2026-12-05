@@ -3,6 +3,8 @@ import { join } from 'node:path'
 
 export const VUE_TSC_KNOWN_GOOD = '3.3.11'
 
+export const TYPESCRIPT_RANGE = '^6.0.3'
+
 const DOUBLE_SLASH_SCOPE =
   'a static attribute containing "//" on a component inside a v-for (href="https://…", eyebrow-prefix="//") drops the loop variable from type-checking (TS2304 / TS2552); vuejs/language-tools#6240'
 

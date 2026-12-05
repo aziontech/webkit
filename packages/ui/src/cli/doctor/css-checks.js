@@ -66,7 +66,19 @@ function staleDetail(sources) {
   )
 }
 
-function sourcesState(sources) {
+function neverGenerated(sources) {
+  return !(sources.current ?? '').split('\n').some((line) => line.startsWith('@source'))
+}
+
+function sourcesState(sources, hasPlugin) {
+  if (sources.stale && hasPlugin && neverGenerated(sources)) {
+    return [
+      'warn',
+      `${SOURCES_FILE} is not generated yet (it was written before @aziontech/ui was ` +
+        `installed). The Vite plugin, ${VITE_PLUGIN_SPECIFIER}, writes it on the first dev or ` +
+        `build; run \`npx @aziontech/ui css\` to write it now.`
+    ]
+  }
   if (sources.stale) return ['fail', staleDetail(sources)]
   if (sources.resolved) {
     return [
@@ -83,10 +95,16 @@ function sourcesState(sources) {
   return ['ok', `${SOURCES_FILE} is current (no Azion UI imports yet)`]
 }
 
-function vitePluginCheck(projectDir, add) {
+function viteConfigState(projectDir) {
   const viteCfg = firstExisting(projectDir, VITE_CONFIG_CANDIDATES)
+  const hasPlugin = Boolean(
+    viteCfg && read(join(projectDir, viteCfg))?.includes(VITE_PLUGIN_SPECIFIER)
+  )
+  return { viteCfg, hasPlugin }
+}
+
+function vitePluginCheck({ viteCfg, hasPlugin }, add) {
   if (!viteCfg) return
-  const hasPlugin = Boolean(read(join(projectDir, viteCfg))?.includes(VITE_PLUGIN_SPECIFIER))
   add(
     'ui vite plugin',
     hasPlugin ? 'ok' : 'warn',
@@ -100,8 +118,9 @@ function vitePluginCheck(projectDir, add) {
 
 export function sourcesFileCheck({ projectDir, cssEntry, add }) {
   if (!importsSources(cssEntry)) return
-  add('azion-ui css sources', ...sourcesState(planSources(projectDir)))
-  vitePluginCheck(projectDir, add)
+  const vite = viteConfigState(projectDir)
+  add('azion-ui css sources', ...sourcesState(planSources(projectDir), vite.hasPlugin))
+  vitePluginCheck(vite, add)
 }
 
 function tailwindBuildState(projectDir) {
