@@ -53,6 +53,14 @@
     autocomplete?: string
   }
 
+  /** One paragraph beside the form, plain or opening on a bold lead. */
+  export type HeroFormSectionParagraph = {
+    /** Words set in bold at the start of the paragraph. */
+    lead?: string
+    /** The paragraph's text, after the lead. */
+    text: string
+  }
+
   /** One highlight under the description. */
   export type HeroFormSectionItem = {
     /** Icon class drawn before the heading. */
@@ -108,6 +116,10 @@
     anchor?: string
     /** The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items. */
     items?: HeroFormSectionItem[]
+    /** Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold. */
+    paragraphs?: HeroFormSectionParagraph[]
+    /** Visible heading over the form, an `h2`; empty leaves the form unheaded. */
+    formTitle?: string
     /** Accessible name of the field group, read as its legend. */
     formAriaLabel?: string
     /**
@@ -141,6 +153,8 @@
     secondaryAction: undefined,
     anchor: '',
     items: () => [],
+    paragraphs: () => [],
+    formTitle: '',
     formAriaLabel: '',
     fields: () => [],
     submitLabel: '',
@@ -296,7 +310,7 @@
           :title-highlight="titleHighlight"
           :title="title"
           max-width="lg"
-          :sticky="items.length === 0"
+          :sticky="items.length === 0 && paragraphs.length === 0"
           class="min-w-0 [&_h1]:max-w-(--container-md)"
           size="large"
         >
@@ -351,6 +365,13 @@
             class="flex flex-col gap-(--spacing-md)"
             @submit.prevent="send"
           >
+            <h2
+              v-if="formTitle"
+              :data-testid="`${testId}__form-title`"
+              class="m-0 mb-(--spacing-sm) text-heading-sm text-balance text-(--text-default)"
+            >
+              {{ formTitle }}
+            </h2>
             <fieldset
               :disabled="loading"
               class="m-0 grid min-w-0 grid-cols-1 gap-(--spacing-md) border-0 p-0 sm:grid-cols-2"
@@ -441,22 +462,45 @@
           </form>
         </div>
 
-        <ul
-          v-if="items.length > 0"
-          class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-lg) self-start p-0 lg:col-start-1 lg:row-start-2"
+        <div
+          v-if="paragraphs.length > 0 || items.length > 0"
+          class="flex min-w-0 flex-col gap-(--spacing-xl) self-start lg:col-start-1 lg:row-start-2"
         >
-          <li
-            v-for="item in items"
-            :key="item.title"
+          <div
+            v-if="paragraphs.length > 0"
+            :data-testid="`${testId}__paragraphs`"
+            class="flex max-w-(--container-md) flex-col gap-(--spacing-sm)"
           >
-            <FeatureItem
-              :heading-level="2"
-              :icon="item.icon"
-              :title="item.title"
-              :description="item.description"
-            />
-          </li>
-        </ul>
+            <p
+              v-for="paragraph in paragraphs"
+              :key="paragraph.text"
+              class="m-0 text-body-md text-pretty text-(--text-muted)"
+            >
+              <strong
+                v-if="paragraph.lead"
+                class="font-medium text-(--text-default)"
+                >{{ paragraph.lead }}</strong
+              >
+              {{ paragraph.text }}
+            </p>
+          </div>
+          <ul
+            v-if="items.length > 0"
+            class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-lg) p-0"
+          >
+            <li
+              v-for="item in items"
+              :key="item.title"
+            >
+              <FeatureItem
+                :heading-level="2"
+                :icon="item.icon"
+                :title="item.title"
+                :description="item.description"
+              />
+            </li>
+          </ul>
+        </div>
       </div>
     </Hero>
   </div>
