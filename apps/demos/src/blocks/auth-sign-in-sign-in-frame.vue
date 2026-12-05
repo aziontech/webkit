@@ -25,7 +25,7 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
+  <div class="flex h-(--demo-viewport-height) flex-col overflow-hidden bg-(--bg-canvas)">
     <AppHeader
       :aria-label="labels.console"
       class="shrink-0"

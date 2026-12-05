@@ -5,11 +5,30 @@
   import Link from '@aziontech/ui/link'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
+  import { fillEmail, resolveSignInCopy } from './auth-sign-in.sign-in-copy'
   import { useCodeCheck } from './auth-sign-in.use-code-check'
-  import { mfaAccount as account } from './auth-sign-in.sample'
   import AuthCard from './auth-sign-in-auth-card.vue'
+
+  export interface MfaCodeCardProps {
+    /** The account signing in, named in the code help. */
+    account: string
+    /** Where Sign in with another account leads. */
+    otherAccountHref?: string
+  }
+
+  const props = withDefaults(defineProps<MfaCodeCardProps>(), {
+    otherAccountHref: '/login'
+  })
+
+  const emit = defineEmits<{
+    verified: [code: string]
+  }>()
+
+  const { locale } = useLocale()
+  const copy = computed(() => resolveSignInCopy(locale.value))
 
   const recovery = ref(false)
   const code = ref('')
@@ -18,22 +37,20 @@
   const codeField = computed(() =>
     recovery.value
       ? {
-          label: 'Recovery code',
+          label: copy.value.mfaRecoveryLabel,
           length: 8,
-          description:
-            'One of the 8-character codes you saved when you set up multi-factor authentication. Each works once.',
-          empty: 'Enter one of your recovery codes.',
-          short: 'Enter all 8 characters of the recovery code.',
-          rejected: 'That recovery code is not valid or was already used. Try another one.'
+          description: copy.value.mfaRecoveryHelp,
+          empty: copy.value.mfaRecoveryEmpty,
+          short: copy.value.mfaRecoveryShort,
+          rejected: copy.value.mfaRecoveryRejected
         }
       : {
-          label: 'Authentication code',
+          label: copy.value.mfaAppLabel,
           length: 6,
-          description: `The 6-digit code your authenticator app shows for ${account}.`,
-          empty: 'Enter the 6-digit code from the app.',
-          short: 'Enter all 6 digits of the code.',
-          rejected:
-            'That code is not valid. Enter the current code; the app changes it every 30 seconds.'
+          description: fillEmail(copy.value.mfaAppHelp, props.account),
+          empty: copy.value.mfaAppEmpty,
+          short: copy.value.mfaAppShort,
+          rejected: copy.value.mfaAppRejected
         }
   )
 
@@ -45,8 +62,9 @@
     length: () => codeField.value.length,
     messages: codeField,
     focus: focusCode,
-    onAccepted: () => {
+    onAccepted: (accepted) => {
       signedIn.value = true
+      emit('verified', accepted)
     }
   })
   const { error: codeError, checking: verifying, unreachable, check: verify } = codeCheck
@@ -63,12 +81,8 @@
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
         size="large"
-        title="Verify it's you"
-        :description="
-          recovery
-            ? 'Enter a recovery code to sign in without your authenticator app.'
-            : 'Open your authenticator app and enter the code it shows.'
-        "
+        :title="copy.mfaTitle"
+        :description="recovery ? copy.mfaRecoveryLead : copy.mfaAppLead"
       />
 
       <Alert
@@ -76,7 +90,7 @@
         v-if="signedIn"
         severity="success"
         size="small"
-        label="Signed in."
+        :label="copy.signedIn"
       />
       <Alert
         key="alert-2"
@@ -84,10 +98,10 @@
         severity="warning"
         size="small"
       >
-        We could not check the code. Your entry is kept; try again in a moment.
+        {{ copy.mfaUnreachable }}
         <template #actions>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="secondary"
             size="small"
             :loading="verifying"
@@ -121,7 +135,7 @@
 
         <Button
           type="submit"
-          label="Verify"
+          :label="copy.verify"
           variant="primary"
           size="large"
           class="w-full"
@@ -133,15 +147,15 @@
       <div class="flex flex-col items-start gap-(--spacing-xs)">
         <Button
           type="button"
-          :label="recovery ? 'Use your authenticator app' : 'Use a recovery code'"
+          :label="recovery ? copy.useAuthenticator : copy.useRecoveryCode"
           variant="link"
           @click="switchMethod"
         />
         <span class="text-body-sm">
           <Link
             inline
-            href="/login"
-            >Sign in with another account</Link
+            :href="otherAccountHref"
+            >{{ copy.otherAccount }}</Link
           >
         </span>
       </div>

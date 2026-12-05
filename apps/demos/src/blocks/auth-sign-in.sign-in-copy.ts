@@ -58,7 +58,41 @@ export const SIGN_IN_COPY = {
     agreeStart: 'By continuing, I agree to the',
     terms: 'terms of service',
     and: 'and',
-    privacy: 'privacy policy'
+    privacy: 'privacy policy',
+    locked:
+      'This account is locked after too many failed sign-ins. Reset your password to unlock it now, or wait 30 minutes.',
+    rateLimited: 'Too many sign-in attempts from this browser. Wait a minute and retry.',
+    linkExpired:
+      "This reset link expired or was already used. Enter your email and we'll send a new one.",
+    signUpTitle: 'Sign up for a free account',
+    workEmail: 'Work email',
+    createPassword: 'Create a password',
+    credentials: 'Account credentials',
+    haveAccount: 'Already have an account?',
+    signUpSent:
+      'Check your inbox at {email} to finish. If this address already has an account, the email explains how to sign in instead.',
+    verifyDescription:
+      'We sent a link to {email} to finish signing up. If this address already has an account, the email explains how to sign in instead.',
+    mfaTitle: "Verify it's you",
+    mfaAppLead: 'Open your authenticator app and enter the code it shows.',
+    mfaRecoveryLead: 'Enter a recovery code to sign in without your authenticator app.',
+    mfaAppLabel: 'Authentication code',
+    mfaAppHelp: 'The 6-digit code your authenticator app shows for {email}.',
+    mfaAppEmpty: 'Enter the 6-digit code from the app.',
+    mfaAppShort: 'Enter all 6 digits of the code.',
+    mfaAppRejected:
+      'That code is not valid. Enter the current code; the app changes it every 30 seconds.',
+    mfaRecoveryLabel: 'Recovery code',
+    mfaRecoveryHelp:
+      'One of the 8-character codes you saved when you set up multi-factor authentication. Each works once.',
+    mfaRecoveryEmpty: 'Enter one of your recovery codes.',
+    mfaRecoveryShort: 'Enter all 8 characters of the recovery code.',
+    mfaRecoveryRejected: 'That recovery code is not valid or was already used. Try another one.',
+    mfaUnreachable: 'We could not check the code. Your entry is kept; retry in a moment.',
+    verify: 'Verify',
+    useRecoveryCode: 'Use a recovery code',
+    useAuthenticator: 'Use your authenticator app',
+    otherAccount: 'Sign in with another account'
   },
   'pt-BR': {
     console: 'Console',
@@ -119,7 +153,42 @@ export const SIGN_IN_COPY = {
     agreeStart: 'Ao continuar, concordo com os',
     terms: 'termos de serviço',
     and: 'e a',
-    privacy: 'política de privacidade'
+    privacy: 'política de privacidade',
+    locked:
+      'Esta conta foi bloqueada depois de muitas tentativas de login com falha. Redefina sua senha para desbloquear agora, ou aguarde 30 minutos.',
+    rateLimited: 'Muitas tentativas de login neste navegador. Aguarde um minuto e tente de novo.',
+    linkExpired:
+      'Este link de redefinição expirou ou já foi usado. Digite seu e-mail e enviaremos um novo.',
+    signUpTitle: 'Crie uma conta gratuita',
+    workEmail: 'E-mail corporativo',
+    createPassword: 'Crie uma senha',
+    credentials: 'Credenciais da conta',
+    haveAccount: 'Já tem uma conta?',
+    signUpSent:
+      'Confira sua caixa de entrada em {email} para concluir. Se este endereço já tiver uma conta, o e-mail explica como entrar.',
+    verifyDescription:
+      'Enviamos um link para {email} para concluir o cadastro. Se este endereço já tiver uma conta, o e-mail explica como entrar.',
+    mfaTitle: 'Confirme que é você',
+    mfaAppLead: 'Abra seu app autenticador e digite o código que ele mostra.',
+    mfaRecoveryLead: 'Digite um código de recuperação para entrar sem o app autenticador.',
+    mfaAppLabel: 'Código de autenticação',
+    mfaAppHelp: 'O código de 6 dígitos que seu app autenticador mostra para {email}.',
+    mfaAppEmpty: 'Digite o código de 6 dígitos do app.',
+    mfaAppShort: 'Digite os 6 dígitos do código.',
+    mfaAppRejected:
+      'Este código não é válido. Digite o código atual; o app troca o código a cada 30 segundos.',
+    mfaRecoveryLabel: 'Código de recuperação',
+    mfaRecoveryHelp:
+      'Um dos códigos de 8 caracteres que você guardou ao configurar a autenticação em dois fatores. Cada um funciona uma vez.',
+    mfaRecoveryEmpty: 'Digite um dos seus códigos de recuperação.',
+    mfaRecoveryShort: 'Digite os 8 caracteres do código de recuperação.',
+    mfaRecoveryRejected: 'Este código de recuperação não é válido ou já foi usado. Tente outro.',
+    mfaUnreachable:
+      'Não conseguimos verificar o código. O que você digitou foi mantido; tente de novo em instantes.',
+    verify: 'Verificar',
+    useRecoveryCode: 'Usar um código de recuperação',
+    useAuthenticator: 'Usar o app autenticador',
+    otherAccount: 'Entrar com outra conta'
   },
   es: {
     console: 'Consola',
@@ -180,7 +249,43 @@ export const SIGN_IN_COPY = {
     agreeStart: 'Al continuar, acepto los',
     terms: 'términos del servicio',
     and: 'y la',
-    privacy: 'política de privacidad'
+    privacy: 'política de privacidad',
+    locked:
+      'Esta cuenta está bloqueada tras demasiados intentos fallidos. Restablece tu contraseña para desbloquearla ahora, o espera 30 minutos.',
+    rateLimited:
+      'Demasiados intentos de inicio de sesión desde este navegador. Espera un minuto y vuelve a intentarlo.',
+    linkExpired:
+      'Este enlace de restablecimiento caducó o ya se usó. Introduce tu correo y te enviaremos uno nuevo.',
+    signUpTitle: 'Crea una cuenta gratuita',
+    workEmail: 'Correo de trabajo',
+    createPassword: 'Crea una contraseña',
+    credentials: 'Credenciales de la cuenta',
+    haveAccount: '¿Ya tienes una cuenta?',
+    signUpSent:
+      'Revisa tu bandeja de entrada en {email} para terminar. Si esta dirección ya tiene una cuenta, el correo explica cómo iniciar sesión.',
+    verifyDescription:
+      'Enviamos un enlace a {email} para terminar el registro. Si esta dirección ya tiene una cuenta, el correo explica cómo iniciar sesión.',
+    mfaTitle: 'Confirma que eres tú',
+    mfaAppLead: 'Abre tu app de autenticación e introduce el código que muestra.',
+    mfaRecoveryLead: 'Introduce un código de recuperación para entrar sin la app de autenticación.',
+    mfaAppLabel: 'Código de autenticación',
+    mfaAppHelp: 'El código de 6 dígitos que tu app de autenticación muestra para {email}.',
+    mfaAppEmpty: 'Introduce el código de 6 dígitos de la app.',
+    mfaAppShort: 'Introduce los 6 dígitos del código.',
+    mfaAppRejected:
+      'Ese código no es válido. Introduce el código actual; la app lo cambia cada 30 segundos.',
+    mfaRecoveryLabel: 'Código de recuperación',
+    mfaRecoveryHelp:
+      'Uno de los códigos de 8 caracteres que guardaste al configurar la autenticación multifactor. Cada uno funciona una vez.',
+    mfaRecoveryEmpty: 'Introduce uno de tus códigos de recuperación.',
+    mfaRecoveryShort: 'Introduce los 8 caracteres del código de recuperación.',
+    mfaRecoveryRejected: 'Ese código de recuperación no es válido o ya se usó. Prueba con otro.',
+    mfaUnreachable:
+      'No pudimos comprobar el código. Lo que escribiste se conserva; vuelve a intentarlo en un momento.',
+    verify: 'Verificar',
+    useRecoveryCode: 'Usar un código de recuperación',
+    useAuthenticator: 'Usar la app de autenticación',
+    otherAccount: 'Iniciar sesión con otra cuenta'
   }
 }
 

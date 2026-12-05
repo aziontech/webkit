@@ -3,8 +3,8 @@
   import Separator from '@aziontech/ui/separator'
   import Skeleton from '@aziontech/ui/skeleton'
 
-  import type { SignInMethod, SignInProvider } from './auth-sign-in.vue'
   import type { SignInCopy } from './auth-sign-in.sign-in-copy'
+  import type { SignInMethod, SignInProvider } from './auth-sign-in.vue'
   import LastUsedTag from './auth-sign-in-last-used-tag.vue'
 
   export interface SignInProvidersProps {

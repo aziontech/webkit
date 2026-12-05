@@ -5,7 +5,12 @@
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import { fillEmail, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
-  import { type CardNotice, emailError, newPasswordError, noticeFor } from './auth-sign-in.sign-in-rules'
+  import {
+    type CardNotice,
+    emailError,
+    newPasswordError,
+    noticeFor
+  } from './auth-sign-in.sign-in-rules'
   import { stepHeading, stepPrimaryAction } from './auth-sign-in.sign-in-step'
   import EmailField from './auth-sign-in-email-field.vue'
   import LastUsedTag from './auth-sign-in-last-used-tag.vue'
@@ -29,10 +34,17 @@
   export type SignInMethod = 'email' | SignInProvider
 
   /** A sign-in failure with its own copy, severity and Retry rule. */
-  export type SignInFailure = 'bad-credentials' | 'service-unavailable' | 'server-error' | 'timeout'
+  export type SignInFailure =
+    | 'bad-credentials'
+    | 'service-unavailable'
+    | 'server-error'
+    | 'timeout'
+    | 'locked'
+    | 'rate-limited'
 
   /** A neutral or success outcome with its own copy. */
-  export type SignInNoticeKind = 'session-expired' | 'signed-in' | 'password-updated'
+  export type SignInNoticeKind =
+    'session-expired' | 'signed-in' | 'password-updated' | 'link-expired'
 
   /** The credentials the form sends. */
   export interface SignInValues {
@@ -168,6 +180,7 @@
     returnStep.value = step.value === 'password' ? 'password' : 'email'
     resetEmail.value = email.value
     errors.resetEmail = ''
+    errors.password = ''
     step.value = 'reset'
   }
 

@@ -1,8 +1,8 @@
 import type { AlertSeverity } from '@aziontech/ui/alert'
 import { DEFAULT_PASSWORD_REQUIREMENTS } from '@aziontech/ui/password-requirements'
 
-import type { SignInFailure, SignInNoticeKind } from './auth-sign-in.vue'
 import type { SignInCopy } from './auth-sign-in.sign-in-copy'
+import type { SignInFailure, SignInNoticeKind } from './auth-sign-in.vue'
 
 /** What the card notice shows. */
 export interface CardNotice {
@@ -35,13 +35,16 @@ const failureNotices = (copy: SignInCopy): Record<SignInFailure, CardNotice> => 
   'bad-credentials': { severity: 'danger', label: copy.badCredentials },
   'service-unavailable': { severity: 'warning', label: copy.serviceUnavailable, retry: true },
   'server-error': { severity: 'danger', label: copy.serverError, retry: true },
-  timeout: { severity: 'warning', label: copy.timeout, retry: true }
+  timeout: { severity: 'warning', label: copy.timeout, retry: true },
+  locked: { severity: 'danger', label: copy.locked },
+  'rate-limited': { severity: 'warning', label: copy.rateLimited, retry: true }
 })
 
 const outcomeNotices = (copy: SignInCopy): Record<SignInNoticeKind, CardNotice> => ({
   'session-expired': { severity: 'info', label: copy.sessionExpired },
   'signed-in': { severity: 'success', label: copy.signedIn },
-  'password-updated': { severity: 'success', label: copy.passwordUpdated }
+  'password-updated': { severity: 'success', label: copy.passwordUpdated },
+  'link-expired': { severity: 'warning', label: copy.linkExpired }
 })
 
 export const noticeFor = (error: string, notice: string, copy: SignInCopy): CardNotice | null => {

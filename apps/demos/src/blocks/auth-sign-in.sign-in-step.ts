@@ -1,7 +1,7 @@
 import type { ButtonVariant } from '@aziontech/ui/button'
 
-import type { SignInStep } from './auth-sign-in.vue'
 import { fillEmail, type SignInCopy } from './auth-sign-in.sign-in-copy'
+import type { SignInStep } from './auth-sign-in.vue'
 
 /** The heading of a step. */
 export interface SignInStepHeading {
