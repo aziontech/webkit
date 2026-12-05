@@ -37,6 +37,22 @@ function extractImports(content) {
   return imports
 }
 
+function extractTypeImports(content) {
+  const types = new Set()
+  const re = /(?:^|\n)\s*import\s+type\s+[^'"\n]*?\sfrom\s+['"]([^'"]+)['"]/g
+  let m
+  while ((m = re.exec(content))) types.add(m[1])
+  return types
+}
+
+const BLOCK_DIR = /^(.*\/packages\/ui\/blocks\/[^/]+\/[^/]+)\//
+
+function typeInSameBlock(spec, fromFile) {
+  const block = BLOCK_DIR.exec(resolve(fromFile))?.[1]
+  if (!block || !spec.startsWith('.')) return false
+  return resolve(dirname(resolve(fromFile)), spec).startsWith(`${block}/`)
+}
+
 function readBaselineImports(filePath) {
   try {
     return extractImports(readFileSync(filePath, 'utf-8'))
@@ -130,6 +146,7 @@ async function main() {
   const newContent = collectContent(input).join('\n')
   const newImports = extractImports(newContent)
   if (newImports.size === 0) process.exit(0)
+  const typeImports = extractTypeImports(newContent)
 
   const baselineImports = input.tool_name === 'Write' ? new Set() : readBaselineImports(filePath)
 
@@ -152,7 +169,9 @@ async function main() {
       ok = resolveAziontechWorkspace(spec)
       reason = 'no such workspace under packages/'
     } else if (spec.startsWith('.') || spec.startsWith('/')) {
-      ok = resolveRelativeImport(spec, filePath)
+      ok =
+        resolveRelativeImport(spec, filePath) ||
+        (typeImports.has(spec) && typeInSameBlock(spec, filePath))
       reason = 'relative path does not resolve to any file'
     } else {
       ok = resolveNodeModule(spec)

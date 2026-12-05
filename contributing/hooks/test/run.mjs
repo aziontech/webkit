@@ -747,6 +747,36 @@ group('hook: validate-references.mjs', () => {
     })
     assertEqual(r.code, 0)
   })
+  test('a block sample.ts may import types from its page before the page exists (exit 0)', () => {
+    const r = runHook('contributing/hooks/validate-references.mjs', {
+      tool_name: 'Write',
+      tool_input: {
+        file_path: resolve(ROOT, 'packages/ui/blocks/zz/zz-new/sample.ts'),
+        content: "import type { ZzRow } from './zz-new.vue'\nexport const rows: ZzRow[] = []\n"
+      }
+    })
+    assertEqual(r.code, 0)
+  })
+  test('a missing value import in a block still blocks (exit 2)', () => {
+    const r = runHook('contributing/hooks/validate-references.mjs', {
+      tool_name: 'Write',
+      tool_input: {
+        file_path: resolve(ROOT, 'packages/ui/blocks/zz/zz-new/zz-new.vue'),
+        content: '<script setup lang="ts">\nimport { rows } from \'./sample\'\n</script>\n'
+      }
+    })
+    assertEqual(r.code, 2)
+  })
+  test('a type import that leaves the block folder still blocks (exit 2)', () => {
+    const r = runHook('contributing/hooks/validate-references.mjs', {
+      tool_name: 'Write',
+      tool_input: {
+        file_path: resolve(ROOT, 'packages/ui/blocks/zz/zz-new/sample.ts'),
+        content: "import type { Row } from '../../other/missing.vue'\n"
+      }
+    })
+    assertEqual(r.code, 2)
+  })
   test('the Code Connect runtime blocks outside a .figma.ts template (exit 2)', () => {
     const r = runHook('contributing/hooks/validate-references.mjs', {
       tool_name: 'Write',
