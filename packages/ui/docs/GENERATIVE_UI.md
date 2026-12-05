@@ -144,7 +144,7 @@ treats every tree that way:
 
 ### Actions and the allow-list
 
-Only actionable catalog components (a `Button`) take an `action`. When the reader activates one, the
+Only actionable catalog components (`Button`, `Link`, `IntegrationCard`) take an `action`. When the reader activates one, the
 view emits `action` with the DOM event, the action and the node. Your app decides what happens:
 
 ```ts
@@ -235,15 +235,17 @@ draw it leaves out and lists in `issues`, each with a path that names the A2UI p
 The table is data, `a2uiComponentMap`, and every target in it is a component of the generative
 catalog. A test fails when a target or a prop it sets leaves the catalog.
 
-| A2UI                                                               | Azion UI   | Notes                                                                                                                                                                            |
-| ------------------------------------------------------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Text`                                                             | plain text | Kept where the parent takes text (`Card`, `KeyValueListItem`, `TableCell`…); anywhere else it is left out with an issue. Markdown is reduced to plain text.                      |
-| `Row`, `Column`, `List`                                            | flattened  | The children are kept in order in the parent; the catalog has no layout component.                                                                                               |
-| `Card`                                                             | `Card`     | `child` becomes the children.                                                                                                                                                    |
-| `Button`                                                           | `Button`   | The text of `child` becomes `label`; `variant` `primary` → `primary`, `default` → `secondary`, `borderless` → `ghost`. A button with no event and no safe `openUrl` is left out. |
-| `Divider`, `Image`                                                 | not drawn  | The catalog has no divider and draws data, not pictures.                                                                                                                         |
-| `Icon`, `Video`, `AudioPlayer`, `Tabs`, `Modal`                    | not drawn  | An issue says why.                                                                                                                                                               |
-| `TextField`, `CheckBox`, `ChoicePicker`, `Slider`, `DateTimeInput` | not drawn  | A generated view shows results and actions; it takes no input.                                                                                                                   |
+| A2UI                                                               | Azion UI                                     | Notes                                                                                                                                                                                  |
+| ------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Text`                                                             | plain text                                   | Kept where the parent takes text (`Card`, `KeyValueListItem`, `TableCell`…); anywhere else it is left out with an issue. Markdown is reduced to plain text.                            |
+| `Row`                                                              | `BentoGrid`, `CardGrid`                      | Two to four children that draw a component sit side by side as `BentoGrid` cells, five or more as `CardGrid` cells; a child `Column` fills one cell. A `Row` of text alone stays text. |
+| `Column`, `List`                                                   | flattened                                    | The children are kept in order in the parent, which already stacks them.                                                                                                               |
+| `Card`                                                             | `Card`                                       | `child` becomes the children.                                                                                                                                                          |
+| `Button`                                                           | `Button`                                     | The text of `child` becomes `label`; `variant` `primary` → `primary`, `default` → `secondary`, `borderless` → `ghost`. A button with no event and no safe `openUrl` is left out.       |
+| `Image`, `Video`, `AudioPlayer`                                    | `ImageGallery`, `VideoPlayer`, `AudioPlayer` | `url` becomes `src` (an https URL or a path on the app).                                                                                                                               |
+| `Divider`                                                          | not drawn                                    | Each part keeps its own spacing.                                                                                                                                                       |
+| `Icon`, `Tabs`, `Modal`                                            | not drawn                                    | An issue says why.                                                                                                                                                                     |
+| `TextField`, `CheckBox`, `ChoicePicker`, `Slider`, `DateTimeInput` | not drawn                                    | A generated view shows results and actions; it takes no input.                                                                                                                         |
 
 Any other component is not drawn, with an issue. Run `validateGenerativeTree` on the result, or let
 `GenerativeView` replace an invalid node with its notice.

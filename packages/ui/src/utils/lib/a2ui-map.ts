@@ -13,7 +13,7 @@ const NOT_IN_A_VIEW = 'a generated view shows results and actions; it takes no i
 
 export const a2uiComponentMap: Record<string, A2uiMapping> = {
   Text: { kind: 'text' },
-  Row: { kind: 'layout', childSlots: ['children'] },
+  Row: { kind: 'layout', childSlots: ['children'], grid: true },
   Column: { kind: 'layout', childSlots: ['children'] },
   List: { kind: 'layout', childSlots: ['children'] },
   Card: { kind: 'component', targets: ['Card'], childSlots: ['child'] },
