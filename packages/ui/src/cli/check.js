@@ -3,6 +3,8 @@ import { join, relative, sep } from 'node:path'
 
 import { physicalDirectionClasses } from '../eslint-plugin/lib/direction-classes.js'
 import { blockDrift } from './blocks.js'
+import { rewriteImports } from './blocks/imports.js'
+import { readManifest } from './blocks/manifest.js'
 import { cssScanFindings, stylelintFindings } from './css-check.js'
 import { planDoctor } from './doctor.js'
 import { loadMigration, migrateSource, REVIEW_WARNING } from './migrate.js'
@@ -53,10 +55,20 @@ function lineOf(text, index) {
   return line
 }
 
-function migrationFindings(rel, source, migration) {
-  const { changes, warnings } = migrateSource(source, migration, {
+function migrationWarnings(source, migration) {
+  return migrateSource(source, migration, { declaredMajor: MIGRATION_MAJOR }).warnings
+}
+
+function migrationFindings(rel, source, migration, canonical) {
+  const { changes, warnings: all } = migrateSource(source, migration, {
     declaredMajor: MIGRATION_MAJOR
   })
+  const reviewed = new Set(
+    canonical == null
+      ? []
+      : migrationWarnings(canonical, migration).filter((w) => REVIEW_WARNING.test(w))
+  )
+  const warnings = all.filter((w) => !reviewed.has(w))
   return [
     ...(changes.length
       ? [
@@ -166,15 +178,35 @@ function doctorFindings(projectDir) {
     }))
 }
 
+function canonicalCopies(projectDir, ui) {
+  const copies = new Map()
+  let manifest
+  try {
+    manifest = readManifest(projectDir)
+  } catch {
+    return copies
+  }
+  for (const entry of Object.values(manifest.blocks)) {
+    for (const file of entry.files || []) {
+      const path = join(ui.root, file.source)
+      if (existsSync(path)) {
+        copies.set(file.path, rewriteImports(readFileSync(path, 'utf8'), file.imports))
+      }
+    }
+  }
+  return copies
+}
+
 function fileFindings(projectDir, files, ui, linted) {
   const migration = loadMigration(MIGRATION_MAJOR)
+  const canonical = canonicalCopies(projectDir, ui)
   const renamed = new Set([...Object.keys(migration.components), ...Object.keys(migration.removed)])
   const findings = []
   for (const file of files) {
     const rel = toPosix(relative(projectDir, file))
     const source = readFileSync(file, 'utf8')
     if (!source.includes('@aziontech/ui') && !rel.endsWith('.vue')) continue
-    findings.push(...migrationFindings(rel, source, migration))
+    findings.push(...migrationFindings(rel, source, migration, canonical.get(rel)))
     findings.push(...importFindings(rel, source, ui.exports, renamed))
     if (!linted.ran) findings.push(...styleFindings(rel, source))
   }

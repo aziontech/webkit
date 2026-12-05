@@ -857,13 +857,13 @@
           "path": "src/blocks/resource-detail-application-deployments-tab.vue",
           "source": "blocks/detail/detail-resource/parts/application-deployments-tab.vue",
           "variant": "Data",
-          "checksum": "sha256:64f862c9895499a54b7be4883032c2a24329a3ddfb7a1a8f3fef996c411d54a7"
+          "checksum": "sha256:b342aa58a11c8e0bd09f144b5fecd94d1e0092ffb6c34caa2e87fc4a7636fe92"
         },
         {
           "path": "src/blocks/resource-detail-application-versions-tab.vue",
           "source": "blocks/detail/detail-resource/parts/application-versions-tab.vue",
           "variant": "Data",
-          "checksum": "sha256:7848144cfaac82c87520d1367f797c593ee42c4d08d9c6a9ba790b90af2e52c6"
+          "checksum": "sha256:a70b441a742abd301bd2543026982ea5a29ec052314813b0dc12f51f4c433119"
         },
         {
           "path": "src/blocks/resource-detail-production-progress-tag.vue",
@@ -1293,7 +1293,7 @@
           "imports": {
             "../settings-canned-responses.vue": "./settings-canned-responses.vue"
           },
-          "checksum": "sha256:6b1c947ac0b962bb3c277c054904d8d9e34285392a4731994187de95f1f565b6"
+          "checksum": "sha256:eb0b09202759d60e90eb7e4b60da6b282958bb5def45bdaa019b7c2fdd2c1336"
         },
         {
           "path": "src/blocks/settings-canned-responses.sample.ts",
