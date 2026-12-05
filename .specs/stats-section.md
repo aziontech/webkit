@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-05
-checksum: 8a483e9a2fb95a4b13a11d6aa517fcce94f093af1f4a2c04cbd258fff01c8c7c
+checksum: db98fa737c165f6ce2c1c737758dfd7b8f153d32ccd91ece28bd7ee6bd61b995
 template: 2
 ---
 
@@ -128,7 +128,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Performance
 
-- Bundle budget: 5.15 KB gzip, the `.size-limit.json` entry `stats-section`.
+- Bundle budget: 9.4 KB gzip (the header buttons bring `Button`), the `.size-limit.json` entry `stats-section`.
 - Runtime budget: none: static.
 - Heavy parts: none.
 

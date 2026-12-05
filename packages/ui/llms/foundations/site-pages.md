@@ -86,7 +86,10 @@ layout, content shape or accessibility, and nobody else can find it.
 
 A new page or band is seeded verbatim from the section's site JSON example
 (`examples/<name>/site-*.json`, printed in the component's docs page and its `llms` page), so it
-opens on reviewed Azion copy and bank assets, never on placeholder copy.
+opens on reviewed Azion copy and bank assets, never on placeholder copy. A whole Home, pricing,
+product, blog list or contact page starts from its page block (`page/page-home`, `page/page-pricing`,
+`page/page-product`, `page/page-blog`, `page/page-contact`), whose `sample.ts` is those site JSON
+entries already in the page type's order.
 
 - **Don't:** a new band opens with "Your headline here" and a stock photo, to fill in later.
 - **Do:** the band opens with the title, description, actions and assets of the site JSON

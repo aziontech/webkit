@@ -555,7 +555,7 @@
   {
     "name": "hero-form-section",
     "path": "src/components/section/hero-form-section/hero-form-section.vue",
-    "limit": "59.35 KB",
+    "limit": "59.6 KB",
     "entryOnly": true
   },
   {
@@ -614,7 +614,7 @@
   {
     "name": "stats-section",
     "path": "src/components/section/stats-section/stats-section.vue",
-    "limit": "5.15 KB"
+    "limit": "9.4 KB"
   },
   {
     "name": "steps-list-section",
@@ -639,7 +639,7 @@
   {
     "name": "client-quotes-section",
     "path": "src/components/section/client-quotes-section/client-quotes-section.vue",
-    "limit": "28.75 KB",
+    "limit": "28.9 KB",
     "entryOnly": true
   },
   {

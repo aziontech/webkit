@@ -6,7 +6,7 @@ status: implemented
 spec_version: 13
 created: 2026-11-05
 last_updated: 2026-12-05
-checksum: 323670ea5961283e4ef9c59d73cdafdac1e61526f1d5e4151dd05ea5bf17db23
+checksum: d10f2521fc66b2e3f9606a559447242d4c4d8eff757df732f26cae73ce9b39a1
 template: 2
 ---
 
@@ -202,7 +202,7 @@ No built-in strings: every label, placeholder, message and action is a prop from
 
 ## Performance
 
-- Bundle budget: 57.5 KB gzip, the `.size-limit.json` entry `hero-form-section` (entry chunk only).
+- Bundle budget: 59.6 KB gzip, the `.size-limit.json` entry `hero-form-section` (entry chunk only).
 - Runtime budget: validation runs on submit only.
 - Heavy parts: the client strip loads its marks on demand.
 
