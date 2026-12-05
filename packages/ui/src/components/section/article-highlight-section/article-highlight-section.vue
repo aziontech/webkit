@@ -190,8 +190,7 @@
   const TAB_CLASS =
     'relative isolate flex h-full w-full cursor-pointer flex-col items-start gap-(--spacing-xs) p-(--spacing-lg) text-start transition-colors duration-moderate-01 ease-out ' +
     'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-(--bg-hover) before:opacity-0 before:transition-opacity before:duration-fast-02 ' +
-    "before:ease-productive-entrance before:content-[''] hover:before:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset " +
-    'focus-visible:ring-(--ring-color) ' +
+    "before:ease-productive-entrance before:content-[''] hover:before:opacity-100 focus-ring-inset " +
     'data-[active]:bg-(--bg-selected) data-[active]:before:hidden ' +
     'motion-reduce:transition-none motion-reduce:before:transition-none'
 </script>

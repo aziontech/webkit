@@ -110,8 +110,8 @@
     :disabled="!teleportReady"
   >
     <Transition
-      enter-active-class="animate-popup-scale-in motion-reduce:animate-none"
-      leave-active-class="animate-popup-scale-out motion-reduce:animate-none"
+      enter-active-class="popup-enter"
+      leave-active-class="popup-leave"
     >
       <div
         v-if="ctx.open.value"

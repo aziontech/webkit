@@ -26,6 +26,7 @@ import {
   checkPropVocabulary,
   checkSlotVocabulary
 } from './prop-vocabulary.mjs'
+import { expandThemeUtilities } from '../../../packages/ui/scripts/lib/theme-utilities.mjs'
 
 /** Valid animate-* names from the generated catalog, or null if it can't be read. */
 function loadCatalogAnimations(ROOT) {
@@ -39,7 +40,7 @@ function loadCatalogAnimations(ROOT) {
 }
 
 function animateClasses(vueText) {
-  return extractAnimationClasses(vueText).filter(
+  return extractAnimationClasses(expandThemeUtilities(vueText)).filter(
     (c) => c.startsWith('animate-') && c !== 'animate-none'
   )
 }
@@ -304,7 +305,10 @@ export function collectSpecViolations(abs, ROOT, { requireSpec = false } = {}) {
         violations.push(`Animation classes in .vue but not in spec: ${animDiff.extra.join(', ')}`)
       }
       if (
-        motionTexts.some((text) => animateClasses(text).length > 0 && !hasMotionReduceEscape(text))
+        motionTexts.some(
+          (text) =>
+            animateClasses(text).length > 0 && !hasMotionReduceEscape(expandThemeUtilities(text))
+        )
       ) {
         violations.push(
           `Animations present without motion-reduce:* escape. Add motion-reduce:animate-none on the same class string.`

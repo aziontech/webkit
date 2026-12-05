@@ -44,8 +44,8 @@
   const LEVEL_CLASS =
     'relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-(--spacing-2xs) whitespace-nowrap rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) ' +
     'px-(--spacing-xs) text-label-sm text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
-    "before:absolute before:inset-0 before:content-[''] hover:border-(--border-strong) hover:text-(--text-default) focus-visible:outline-none focus-visible:ring-2 " +
-    'focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) disabled:cursor-not-allowed disabled:opacity-60 ' +
+    "before:absolute before:inset-0 before:content-[''] hover:border-(--border-strong) hover:text-(--text-default) focus-ring-offset " +
+    'disabled:cursor-not-allowed disabled:opacity-60 ' +
     'data-[active]:border-(--border-selected) data-[active]:bg-(--bg-selected) data-[active]:text-(--text-default) ' +
     'motion-reduce:transition-none pointer-coarse:before:-inset-y-2'
 

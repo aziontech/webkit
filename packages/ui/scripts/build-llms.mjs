@@ -1015,7 +1015,15 @@ function foundations(catalog) {
         '### Colours (light and dark)',
         semanticTable(t.values, (v) => v.type === 'color'),
         '### Spacing, layout, shape and layers',
-        semanticTable(t.values, (v) => v.type === 'length' || v.type === 'number')
+        semanticTable(t.values, (v) => v.type === 'length' || v.type === 'number'),
+        '### Utilities',
+        'Theme utility classes that stand for a repeated class list. Write the utility, never the list it replaces.',
+        table(
+          ['Utility', 'Stands for', 'Purpose'],
+          Object.entries(t.values || {})
+            .filter(([, v]) => v.type === 'utility')
+            .map(([name, v]) => [`\`${name}\``, `\`${v.value}\``, v.purpose])
+        )
       ]
     },
     {

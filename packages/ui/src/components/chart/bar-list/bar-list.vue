@@ -138,7 +138,7 @@
     'relative flex w-full min-w-0 items-center gap-(--spacing-md) rounded-(--shape-control) pe-(--spacing-xs) ' +
     "data-[interactive]:before:absolute data-[interactive]:before:inset-x-0 data-[interactive]:before:-inset-y-1 data-[interactive]:before:content-[''] " +
     'text-start text-(--text-default) no-underline transition-colors duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface) ' +
+    'motion-reduce:transition-none focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface) ' +
     'data-[interactive]:cursor-pointer data-[interactive]:hover:bg-(--bg-hover)'
 
   const BAR_CLASS =

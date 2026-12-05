@@ -246,7 +246,7 @@
 
   const TRANSCRIPT_SUMMARY_CLASS =
     'relative inline-flex cursor-pointer list-none items-center gap-(--spacing-2xs) rounded-(--shape-control) text-label-sm text-(--text-default) [&::-webkit-details-marker]:hidden ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
+    'focus-ring-offset'
 </script>
 
 <template>

@@ -70,7 +70,7 @@
   const TRIGGER_CLASS =
     'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'focus-ring'
 </script>
 
 <template>

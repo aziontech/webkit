@@ -222,7 +222,7 @@
 
   const TEXT_CLASS =
     'm-0 min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words p-(--spacing-md) text-start text-body-code-sm text-(--text-default) ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)'
+    'focus-ring-inset'
 </script>
 
 <template>
@@ -358,7 +358,7 @@
         type="application/pdf"
         :title="t('filePreview.document', { name: fileName })"
         :aria-label="t('filePreview.document', { name: fileName })"
-        class="block h-(--container-lg) w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"
+        class="block h-(--container-lg) w-full focus-ring-inset"
       >
         <EmptyState
           :data-testid="`${testId}__unsupported`"

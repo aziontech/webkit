@@ -202,7 +202,7 @@
 
   const VIEWPORT_CLASS =
     'min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none] scroll-pt-[var(--conversation-scroll-top,var(--spacing-md))] ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset'
+    'focus-ring-inset'
 
   const CONTENT_CLASS =
     'mx-auto flex min-h-full w-full max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col gap-[calc(var(--spacing-lg)+var(--spacing-sm))] px-(--spacing-md) pt-(--spacing-md) ' +

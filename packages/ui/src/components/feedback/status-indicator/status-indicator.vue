@@ -46,7 +46,7 @@
 
   const ROOT_CLASS =
     'group inline-flex min-w-0 max-w-full items-center gap-(--spacing-3) rounded-(--shape-control) text-body-sm text-(--text-default) ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
+    'focus-ring-offset'
 
   const DOT_CLASS =
     'size-2 shrink-0 rounded-full ' +

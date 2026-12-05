@@ -282,7 +282,7 @@
     'group-data-[size=small]/toggle-group:text-label-sm group-data-[size=medium]/toggle-group:text-label-sm group-data-[size=large]/toggle-group:text-label-md ' +
     'enabled:data-[state=active]:text-(--text-default) enabled:data-[state=inactive]:text-(--text-muted) ' +
     'data-[locked]:pe-(--spacing-xs) group-not-data-[measured]/toggle-group:data-[state=active]:bg-(--bg-selected) ' +
-    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring ' +
     'disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-(--text-disabled)'
 
   /**

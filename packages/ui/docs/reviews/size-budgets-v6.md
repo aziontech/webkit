@@ -5688,3 +5688,9 @@ Budget-raise: package packed 9,450,000 → 9,520,000 bytes (measured 9,506,787):
 `DataTablePagination` moves to its own `pagination` slot and hands its bar to the table as a render function (R3-PAG-1). The root no longer reads the slot's vnodes (`slot-part-props.ts` removed), so `data-table` falls from 66.63 KB to 66.38 KB and its budget is lowered to 66.45 KB; the part gains the registration of its bar.
 
 Budget-raise: data-table-pagination 5.85 KB → 5.95 KB (measured 5.94 KB): the part registers a render function for its bar, which the table draws under the viewport (R3-PAG-1); the `data-table` budget falls by 0.25 KB.
+
+## Run R4, lane theme (2026-12-05)
+
+The focus ring and popup motion class lists become theme utilities (`focus-ring`, `focus-ring-offset`, `focus-ring-inset`, `popup-enter`, `popup-leave`, R4-TH-2). Each compiles to the same declarations as the list it replaces, so component JS strings get shorter and every JS budget holds. An app stylesheet carries the utility rule next to the single-class rules the files still on the long form keep (the rings without `focus-visible:outline-none`, R4-TH-3), so the console fixture grows until those move too.
+
+Budget-raise: css-console 25.35 KB → 25.45 KB (measured 25.35 KB, over by rounding): the `focus-ring*` and `popup-*` utility rules sit beside the `focus-visible:ring-*` rules the long-form rings still emit (R4-TH-2, R4-TH-3).

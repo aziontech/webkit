@@ -25,7 +25,7 @@
   const BUTTON_CLASS =
     'relative inline-flex h-8 w-fit shrink-0 items-center gap-(--spacing-xs) whitespace-nowrap rounded-(--shape-control) ps-(--spacing-2xs) pe-(--spacing-sm) text-label-md text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:bg-(--bg-hover) hover:text-(--text-default) ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) data-[state=open]:bg-(--bg-hover) data-[state=open]:text-(--text-default)'
+    'focus-ring data-[state=open]:bg-(--bg-hover) data-[state=open]:text-(--text-default)'
 </script>
 
 <template>

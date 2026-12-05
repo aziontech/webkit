@@ -38,7 +38,7 @@
 
   const ROOT_CLASS =
     'relative inline-flex rounded-(--shape-button) transition-opacity duration-fast-02 ease-productive-entrance ' +
-    'hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-surface) ' +
+    'hover:opacity-80 focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-surface) ' +
     'motion-reduce:transition-none'
 </script>
 

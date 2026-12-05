@@ -243,7 +243,7 @@
     :aria-describedby="summary ? summaryId : undefined"
     :data-error="hasError || null"
     tabindex="0"
-    class="relative w-full min-w-0 rounded-(--shape-control) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface)"
+    class="relative w-full min-w-0 rounded-(--shape-control) outline-none focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface)"
   >
     <Skeleton
       v-if="loading"

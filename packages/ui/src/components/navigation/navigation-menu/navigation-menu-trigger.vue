@@ -60,7 +60,7 @@
     'rounded-(--shape-button) bg-transparent px-(--spacing-sm) py-(--spacing-xs) ' +
     'no-underline transition-colors duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'text-label-md text-(--text-default) ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'focus-ring ' +
     'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
     'data-[popup-open]:text-(--text-default) data-[pressed]:text-(--text-default) data-[active]:text-(--text-default)'
 

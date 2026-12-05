@@ -302,7 +302,7 @@
       :data-testid="`${testId}__plot`"
       :data-brush="registry.hasBrush.value || null"
       :style="{ minHeight: `${height}px` }"
-      class="col-start-1 row-start-1 min-h-0 min-w-0 cursor-crosshair rounded-(--shape-control) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) data-[brush]:touch-pan-y"
+      class="col-start-1 row-start-1 min-h-0 min-w-0 cursor-crosshair rounded-(--shape-control) outline-none focus-ring data-[brush]:touch-pan-y"
     />
     <slot />
     <template #twin>

@@ -21,9 +21,7 @@
   const CONTENT_CLASS =
     '@container/panel min-h-24 p-(--spacing-lg) text-body-sm text-(--text-default)'
 
-  const SCROLL_CONTENT_CLASS =
-    CONTENT_CLASS +
-    ' flex-1 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset'
+  const SCROLL_CONTENT_CLASS = CONTENT_CLASS + ' flex-1 overflow-y-auto focus-ring-inset'
 
   const FOCUSABLE =
     'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'

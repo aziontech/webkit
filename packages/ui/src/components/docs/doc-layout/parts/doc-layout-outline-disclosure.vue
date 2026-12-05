@@ -39,7 +39,7 @@
 
   const SUMMARY_CLASS =
     'flex min-h-10 cursor-pointer list-none items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) text-label-md text-(--text-default) ' +
-    'pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) [&::-webkit-details-marker]:hidden'
+    'pointer-coarse:min-h-11 focus-ring [&::-webkit-details-marker]:hidden'
 </script>
 
 <template>

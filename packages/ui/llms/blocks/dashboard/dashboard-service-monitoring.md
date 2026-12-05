@@ -1044,7 +1044,7 @@ export function useDashboardServiceMonitoring(
       />
     </div>
     <div
-      class="min-h-0 flex-1 p-(--spacing-md) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) xl:overflow-y-auto"
+      class="min-h-0 flex-1 p-(--spacing-md) focus-ring-inset xl:overflow-y-auto"
       role="region"
       aria-labelledby="open-alerts-title"
       tabindex="0"

@@ -154,7 +154,7 @@
     'text-label-sm ' +
     'group-data-[size=large]:text-label-md ' +
     'data-[state=active]:text-(--text-default) data-[state=inactive]:text-(--text-muted) ' +
-    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring ' +
     '[&:not([data-state=active])]:hover:bg-(--bg-hover) ' +
     'hover:text-(--text-default) disabled:cursor-not-allowed disabled:text-(--text-disabled)!'
 

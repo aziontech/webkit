@@ -9,6 +9,7 @@ import { specAriaPatterns } from './lib/aria-patterns.mjs'
 import { vocabularySnapshot } from '../../../contributing/hooks/lib/prop-vocabulary.mjs'
 import { missingComponentDocs } from './lib/component-docs.mjs'
 import { kebab, readBlocks, readExamples } from './lib/blocks.mjs'
+import { expandThemeUtilities } from './lib/theme-utilities.mjs'
 import { GUIDELINE_FILE } from './lib/guidelines.mjs'
 import {
   buildLlms,
@@ -744,7 +745,9 @@ function sourceFiles(dir, out = []) {
 
 function animationNames(file) {
   return new Set(
-    [...readFileSync(file, 'utf-8').matchAll(/\banimate-([a-z0-9-]+)/g)].map((m) => m[1])
+    [...expandThemeUtilities(readFileSync(file, 'utf-8')).matchAll(/\banimate-([a-z0-9-]+)/g)].map(
+      (m) => m[1]
+    )
   )
 }
 

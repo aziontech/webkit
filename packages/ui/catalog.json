@@ -810,6 +810,8 @@
    "--text-xl--line-height",
    "--text-xs",
    "--text-xs--line-height",
+   "--tracking-display-phone",
+   "--tracking-display-sm",
    "--tracking-normal",
    "--tracking-tight",
    "--tracking-tighter",
@@ -1720,6 +1722,8 @@
     "--text-xs--line-height"
    ],
    "tracking": [
+    "--tracking-display-phone",
+    "--tracking-display-sm",
     "--tracking-normal",
     "--tracking-tight",
     "--tracking-tighter",
@@ -3504,13 +3508,14 @@
      "font-size": "1.875rem",
      "line-height": "1.25",
      "font-weight": "400",
-     "letter-spacing": "-0.035em",
+     "letter-spacing": "-0.02em",
      "word-spacing": "0.06em"
     },
     "purpose": "The largest page heading, for a marketing hero.",
     "breakpoints": {
      "sm": {
-      "font-size": "3rem"
+      "font-size": "3rem",
+      "letter-spacing": "-0.03em"
      },
      "md": {
       "font-size": "3.5rem",
@@ -3527,13 +3532,14 @@
      "font-size": "1.875rem",
      "line-height": "1",
      "font-weight": "400",
-     "letter-spacing": "-0.035em",
+     "letter-spacing": "-0.02em",
      "word-spacing": "0.06em"
     },
     "purpose": "A marketing section heading.",
     "breakpoints": {
      "sm": {
-      "font-size": "2.25rem"
+      "font-size": "2.25rem",
+      "letter-spacing": "-0.03em"
      },
      "md": {
       "font-size": "3rem",
@@ -3976,6 +3982,36 @@
      "transition": "all 110ms cubic-bezier(0.39, 0.57, 0.56, 1)"
     },
     "purpose": "An inline link inside body or heading copy; inherits the size."
+   },
+   "focus-ring": {
+    "group": "interaction",
+    "type": "utility",
+    "value": "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)",
+    "purpose": "The keyboard focus ring: 2px in --ring-color on :focus-visible, outline off."
+   },
+   "focus-ring-offset": {
+    "group": "interaction",
+    "type": "utility",
+    "value": "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)",
+    "purpose": "The focus ring 2px clear of the control, the gap filled with --bg-canvas."
+   },
+   "focus-ring-inset": {
+    "group": "interaction",
+    "type": "utility",
+    "value": "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset",
+    "purpose": "The focus ring drawn inside the edge, for rows and cells a container would clip."
+   },
+   "popup-enter": {
+    "group": "interaction",
+    "type": "utility",
+    "value": "animate-popup-scale-in motion-reduce:animate-none",
+    "purpose": "The open motion of a popup panel (enter-active-class), off under reduced motion."
+   },
+   "popup-leave": {
+    "group": "interaction",
+    "type": "utility",
+    "value": "animate-popup-scale-out motion-reduce:animate-none",
+    "purpose": "The close motion of a popup panel (leave-active-class), off under reduced motion."
    }
   }
  },

@@ -54,7 +54,7 @@
   const ROW_CLASS =
     'group mx-[calc((var(--spacing-md)+1px)*-1)] flex min-h-(--size-11) items-center gap-[calc(var(--spacing-md)+var(--spacing-2xs))] rounded-(--shape-card) border border-transparent ' +
     'px-(--spacing-md) py-(--spacing-sm) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) focus-visible:outline-none ' +
+    'focus-ring-offset ' +
     'data-[linked]:hover:border-(--border-default) data-[linked]:hover:bg-(--bg-hover) ' +
     'motion-reduce:transition-none'
 

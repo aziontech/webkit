@@ -71,7 +71,7 @@
               tabindex="0"
               role="group"
               aria-label="Source lines"
-              class="h-full overflow-auto p-(--spacing-md) text-body-sm text-(--text-muted) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"
+              class="h-full overflow-auto p-(--spacing-md) text-body-sm text-(--text-muted) outline-none focus-ring-inset"
             >
               <p
                 v-for="(line, index) in lines"
@@ -90,7 +90,7 @@
               tabindex="0"
               role="group"
               aria-label="Preview output"
-              class="h-full overflow-auto p-(--spacing-md) text-body-sm text-(--text-muted) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"
+              class="h-full overflow-auto p-(--spacing-md) text-body-sm text-(--text-muted) outline-none focus-ring-inset"
             >
               GET /products/42 returned 200 in 12 ms.
             </div>

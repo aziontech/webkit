@@ -78,7 +78,7 @@
 
   const ROOT_CLASS =
     'relative z-1 inline-flex h-(--size-8) pointer-coarse:min-h-11 shrink-0 cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-button) px-(--spacing-xs) py-(--spacing-xs) ' +
-    'text-label-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'text-label-md transition-colors motion-reduce:transition-none focus-ring ' +
     'focus-visible:ring-inset bg-transparent text-(--text-muted) ' +
     'hover:bg-(--bg-hover) hover:text-(--text-default) ' +
     'not-data-[disabled]:data-[mode=tab]:data-[state=active]:text-(--text-default) not-data-[disabled]:data-[mode=tab]:data-[state=active]:hover:bg-transparent ' +
@@ -136,7 +136,7 @@
 
   const CLOSE_CLASS =
     'flex size-3.5 shrink-0 items-center justify-center rounded-(--shape-button) text-[inherit] ' +
-    'hover:bg-(--bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'hover:bg-(--bg-hover) focus-ring'
 </script>
 
 <template>

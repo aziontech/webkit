@@ -183,7 +183,7 @@
   )
   const DAY_CLASS =
     'flex items-center justify-center text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-surface-raised) ' +
+    'focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-surface-raised) ' +
     'data-[size=small]:size-8 data-[size=small]:text-body-xs data-[size=medium]:size-9 data-[size=medium]:text-body-sm data-[size=large]:size-10 data-[size=large]:text-body-md ' +
     'data-[band=none]:rounded-(--shape-control) data-[band=none]:hover:bg-(--bg-hover) data-[band=single]:rounded-(--shape-control) data-[band=single]:bg-(--secondary-selected) ' +
     'data-[band=single]:text-(--secondary-foreground) data-[band=start]:rounded-s-(--shape-control) data-[band=start]:bg-(--secondary-selected) ' +

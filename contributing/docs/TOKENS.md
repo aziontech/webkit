@@ -94,7 +94,14 @@ Data values (stat numbers, amounts, the device code) are data, not headings, and
 
 These classes are **mobile-first**: font sizes can change at `sm`, `md`, etc. Do not duplicate breakpoint logic in components.
 
-Heading tracking is in `em`, so it shrinks with the font: `text-heading-3xl` is `-0.046em` (`--tracking-tighter`) and `text-heading-2xl` is `-0.053em`, the old `-0.16rem` at their desktop size (3.5rem and 3rem). A fixed `rem` tracking on a heading that steps down on phones runs the words together. On phones the two display headings also open their word spaces to `0.06em` (`0` from `md`), because the display face's space glyph is narrow and `-0.035em` tracking still closes it. Any heading, amount or big-number role with tracking uses `em` or `0`, never `rem` or `px` (`packages/theme/test/heading-tracking.test.mjs`).
+Heading tracking is in `em`, so it shrinks with the font: `text-heading-3xl` is `-0.046em` (`--tracking-tighter`) and `text-heading-2xl` is `-0.053em`, the old `-0.16rem` at their desktop size (3.5rem and 3rem). A fixed `rem` tracking on a heading that steps down on phones runs the words together. Below `md` the two display headings open their tracking in two steps, and their word spaces to `0.06em` (`0` from `md`), because the display face's space glyph is narrow and a desktop tracking closes it at phone sizes:
+
+| Class              | Phone (below `sm`)                           | `sm` (640px)                              | `md` (768px) and up                     |
+| ------------------ | -------------------------------------------- | ----------------------------------------- | --------------------------------------- |
+| `text-heading-3xl` | 30px, `-0.02em` (`--tracking-display-phone`) | 48px, `-0.03em` (`--tracking-display-sm`) | 56px, `-0.046em` (`--tracking-tighter`) |
+| `text-heading-2xl` | 30px, `-0.02em` (`--tracking-display-phone`) | 36px, `-0.03em` (`--tracking-display-sm`) | 48px, `-0.053em`                        |
+
+Tracking tightens as the size grows, in two-decimal `em` steps between the body's `0` and the desktop display value. Any heading, amount or big-number role with tracking uses `em` or `0`, never `rem` or `px` (`packages/theme/test/heading-tracking.test.mjs`).
 
 ### Do not declare typography primitives in components
 
@@ -537,11 +544,11 @@ export const getDrawerTransitionStyle = (state: 'open' | 'closed', target: 'pane
 
 Use semantic surface tokens from `theme/background.js` — never swap the root `background-color` on hover/active when the base fill must stay (brand buttons, tinted surfaces).
 
-| State             | Token          | How to apply                                       |
-| ----------------- | -------------- | -------------------------------------------------- |
-| **hover**         | `--bg-hover`   | `::before` ghost layer                             |
-| **active**        | `--bg-active`  | `::after` ghost layer                              |
-| **focus-visible** | `--ring-color` | `ring-2` + `ring-offset-1` on the interactive root |
+| State             | Token          | How to apply                                           |
+| ----------------- | -------------- | ------------------------------------------------------ |
+| **hover**         | `--bg-hover`   | `::before` ghost layer                                 |
+| **active**        | `--bg-active`  | `::after` ghost layer                                  |
+| **focus-visible** | `--ring-color` | a `focus-ring` utility on the interactive root (below) |
 
 **Ghost layers** — stack overlays with pseudo-elements so you do not add wrapper `<div>`s only for state fills. Root stays `relative`; both layers are `pointer-events-none`, `absolute`, `inset-0`, `rounded-[inherit]`, start at `opacity-0`, and fade in on state.
 
@@ -549,10 +556,21 @@ Use semantic surface tokens from `theme/background.js` — never swap the root `
 relative before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit]
 before:bg-(--bg-hover) before:opacity-0 before:content-[''] after:pointer-events-none after:absolute
 after:inset-0 after:rounded-[inherit] after:bg-(--bg-active) after:opacity-0 after:content-['']
-hover:before:opacity-100 active:after:opacity-100 focus-visible:outline-none focus-visible:ring-2
-focus-visible:ring-(--ring-color) focus-visible:ring-offset-1
+hover:before:opacity-100 active:after:opacity-100 focus-ring focus-visible:ring-offset-1
 focus-visible:ring-offset-(--bg-canvas) disabled:before:hidden disabled:after:hidden
 ```
+
+**Focus ring and popup utilities** — the theme ships utilities for the class lists every interactive part repeats (`packages/theme/src/tokens/semantic/interaction.js`). Each compiles to exactly the classes it stands for (`packages/theme/test/interaction-utilities.test.mjs`), so swapping one for the other changes no pixel. Write the utility, never the list.
+
+| Utility             | Stands for                                                                           | Use on                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `focus-ring`        | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)`  | Any focusable control; add `focus-visible:ring-offset-*` for another offset |
+| `focus-ring-offset` | `focus-ring` + `focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` | A control on the canvas whose ring stands 2px clear (buttons, cards, links) |
+| `focus-ring-inset`  | `focus-ring` + `focus-visible:ring-inset`                                            | Rows, cells and items inside a scroll container that would clip the ring    |
+| `popup-enter`       | `animate-popup-scale-in motion-reduce:animate-none`                                  | `enter-active-class` of a popup panel's `<Transition>`                      |
+| `popup-leave`       | `animate-popup-scale-out motion-reduce:animate-none`                                 | `leave-active-class` of a popup panel's `<Transition>`                      |
+
+A ring without `focus-visible:outline-none` (the browser's own outline stays) keeps the long form until the owner decides (R4-TH-3).
 
 Set `before:transition-opacity` / `after:transition-opacity` on the pseudo-elements (not a blanket `transition-colors` on the root).
 

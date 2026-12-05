@@ -84,7 +84,7 @@
     'group relative flex h-8 pointer-coarse:min-h-11 w-full shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-sm) ' +
     'data-[icon]:ps-(--spacing-2xs) ' +
-    'text-(--text-default) transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
+    'text-(--text-default) transition-colors motion-reduce:transition-none focus-ring focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-[var(--sidebar-menu-item-ring-offset,var(--bg-canvas))] ' +
     'not-data-[active]:hover:bg-(--bg-hover) not-data-[active]:focus-visible:bg-(--bg-hover) data-[active]:bg-(--bg-selected) ' +
     'data-[disabled]:pointer-events-none data-[disabled]:text-(--text-disabled) data-[disabled]:hover:bg-transparent data-[disabled]:focus-visible:bg-transparent ' +

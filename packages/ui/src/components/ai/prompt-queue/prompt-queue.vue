@@ -141,7 +141,7 @@
 
   const TOGGLE_CLASS =
     'relative self-start rounded-(--shape-control) text-label-sm text-(--text-link) underline-offset-2 transition-colors duration-fast-02 ease-productive-entrance ' +
-    'hover:text-(--text-link-hover) hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) motion-reduce:transition-none ' +
+    'hover:text-(--text-link-hover) hover:underline focus-ring motion-reduce:transition-none ' +
     "pointer-coarse:after:absolute pointer-coarse:after:-inset-y-3 pointer-coarse:after:inset-x-0 pointer-coarse:after:content-['']"
 
   const BOX_CLASS =

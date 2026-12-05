@@ -90,7 +90,7 @@
   const LOGO_LINK_CLASS =
     'group/logo relative isolate flex aspect-square ' +
     'group-data-[variant=rectangle]/logo-wall:aspect-3/2 ' +
-    'items-center justify-center px-(--spacing-md) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset before:pointer-events-none ' +
+    'items-center justify-center px-(--spacing-md) focus-ring-inset before:pointer-events-none ' +
     'before:absolute before:inset-0 before:-z-10 before:bg-(--bg-hover) before:opacity-0 before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance ' +
     'hover:before:opacity-100 motion-reduce:before:transition-none'
 

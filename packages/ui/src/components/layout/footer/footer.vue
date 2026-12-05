@@ -71,7 +71,7 @@
 
   const HOME_LINK_CLASS =
     'relative z-1 inline-flex w-fit items-center rounded-(--shape-control) transition-opacity duration-fast-02 ease-productive-entrance ' +
-    'hover:opacity-80 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
+    'hover:opacity-80 motion-reduce:transition-none focus-ring focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-(--bg-canvas)'
 
   const BANDS_CLASS =

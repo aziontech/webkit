@@ -63,7 +63,11 @@ export const typography = {
     fontSize: { _: fontSize['3xl'], sm: fontSize['5xl'], md: fontSize['6xl'] },
     lineHeight: leading.tight,
     fontWeight: fontWeight.normal,
-    letterSpacing: { _: '-0.035em', md: tracking.tighter },
+    letterSpacing: {
+      _: tracking['display-phone'],
+      sm: tracking['display-sm'],
+      md: tracking.tighter
+    },
     wordSpacing: { _: '0.06em', md: '0' }
   },
   'text-heading-2xl': {
@@ -71,7 +75,11 @@ export const typography = {
     fontSize: { _: fontSize['3xl'], sm: fontSize['4xl'], md: fontSize['5xl'] },
     lineHeight: leading.none,
     fontWeight: fontWeight.normal,
-    letterSpacing: { _: '-0.035em', md: '-0.053em' },
+    letterSpacing: {
+      _: tracking['display-phone'],
+      sm: tracking['display-sm'],
+      md: '-0.053em'
+    },
     wordSpacing: { _: '0.06em', md: '0' }
   },
   'text-heading-xl': {

@@ -37,7 +37,7 @@
     'grid min-h-9 w-full cursor-pointer grid-cols-1 @xl/trace:grid-cols-[var(--trace-name)_minmax(0,1fr)] ' +
     'data-[view=tree]:grid-cols-[minmax(0,1fr)_auto] ' +
     'items-stretch border-b border-(--border-muted) text-start transition-colors duration-moderate-01 ease-productive-entrance ' +
-    'last:border-b-0 hover:bg-(--bg-hover) focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:outline-none focus-visible:ring-inset ' +
+    'last:border-b-0 hover:bg-(--bg-hover) focus-ring-inset ' +
     'data-selected:bg-(--bg-selected) ' +
     'motion-reduce:transition-none pointer-coarse:min-h-11'
   const NAME_CELL_CLASS =

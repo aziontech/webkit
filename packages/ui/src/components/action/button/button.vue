@@ -86,7 +86,7 @@
   const ROOT_CLASS =
     'group/button relative inline-flex items-center justify-center whitespace-nowrap rounded-(--shape-button) ' +
     'forced-colors:border forced-colors:border-[ButtonBorder] forced-colors:data-[disabled]:border-[GrayText] ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
+    'focus-ring-offset ' +
     "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:opacity-0 before:content-[''] before:transition-opacity " +
     'before:duration-fast-02 before:ease-productive-entrance after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 ' +
     "after:content-[''] after:transition-opacity after:duration-fast-02 after:ease-productive-entrance hover:before:opacity-100 active:after:opacity-100 " +

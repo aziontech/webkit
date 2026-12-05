@@ -427,6 +427,8 @@
   --leading-relaxed: 1.625;
   --leading-loose: 2;
   --tracking-tighter: -0.046em;
+  --tracking-display-sm: -0.03em;
+  --tracking-display-phone: -0.02em;
   --tracking-tight: -0.025rem;
   --tracking-normal: 0;
   --tracking-wide: 0.025rem;
@@ -556,13 +558,13 @@
   --text-heading-3xl-font-size: 1.875rem;
   --text-heading-3xl-line-height: 1.25;
   --text-heading-3xl-font-weight: 400;
-  --text-heading-3xl-letter-spacing: -0.035em;
+  --text-heading-3xl-letter-spacing: -0.02em;
   --text-heading-3xl-word-spacing: 0.06em;
   --text-heading-2xl-text-wrap-style: balance;
   --text-heading-2xl-font-size: 1.875rem;
   --text-heading-2xl-line-height: 1;
   --text-heading-2xl-font-weight: 400;
-  --text-heading-2xl-letter-spacing: -0.035em;
+  --text-heading-2xl-letter-spacing: -0.02em;
   --text-heading-2xl-word-spacing: 0.06em;
   --text-heading-xl-text-wrap-style: balance;
   --text-heading-xl-font-size: 1.25rem;
@@ -731,7 +733,9 @@
     --text-big-number-lg-font-size: 2.25rem;
     --text-amount-lg-font-size: 3rem;
     --text-heading-3xl-font-size: 3rem;
+    --text-heading-3xl-letter-spacing: -0.03em;
     --text-heading-2xl-font-size: 2.25rem;
+    --text-heading-2xl-letter-spacing: -0.03em;
     --text-heading-xl-font-size: 1.875rem;
     --text-heading-md-font-size: 1.25rem;
     --text-heading-sm-font-size: 1rem;
@@ -1707,6 +1711,26 @@
 
 @utility layout-field-control {
   &:not(#\#) { display: flex; flex: 1 1 0%; justify-content: flex-end; max-width: var(--layout-measure-control); }
+}
+
+@utility focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color);
+}
+
+@utility focus-ring-offset {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas);
+}
+
+@utility focus-ring-inset {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset;
+}
+
+@utility popup-enter {
+  @apply animate-popup-scale-in motion-reduce:animate-none;
+}
+
+@utility popup-leave {
+  @apply animate-popup-scale-out motion-reduce:animate-none;
 }
 
 @utility bg-primary { background-color: var(--primary); }

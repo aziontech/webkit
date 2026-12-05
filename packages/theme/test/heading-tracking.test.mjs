@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+import { tracking } from '../src/tokens/primitives/typography/tracking.js'
 import { typography } from '../src/tokens/semantic/typography.js'
 
 const DISPLAY = /^text-(heading|amount|big-number)-/
@@ -41,13 +42,15 @@ test('the two display headings keep their desktop tracking of -0.16rem', () => {
   }
 })
 
-test('the two display headings open their tracking to -0.035em on phones, so word spaces stay readable', () => {
+test('the two display headings track at -0.02em on phones and -0.03em from sm, looser than desktop', () => {
   for (const name of ['text-heading-3xl', 'text-heading-2xl']) {
-    const spacing = parseFloat(phoneStep(typography[name].letterSpacing))
-    assert.ok(
-      spacing >= -0.035,
-      `${name} phone tracking is ${spacing}em, expected -0.035em or looser`
-    )
+    const { letterSpacing } = typography[name]
+    assert.equal(letterSpacing._, tracking['display-phone'], `${name} phone tracking`)
+    assert.equal(letterSpacing.sm, tracking['display-sm'], `${name} sm tracking`)
+    assert.equal(tracking['display-phone'], '-0.02em')
+    assert.equal(tracking['display-sm'], '-0.03em')
+    const steps = [letterSpacing._, letterSpacing.sm, letterSpacing.md].map(parseFloat)
+    assert.ok(steps[0] > steps[1] && steps[1] > steps[2], `${name} tracking tightens as the size grows: ${steps}`)
   }
 })
 

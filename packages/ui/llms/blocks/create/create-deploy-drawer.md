@@ -1725,7 +1725,7 @@ export function listFormat(names: string[]): string {
                             >
                               <span
                                 tabindex="0"
-                                class="inline-flex shrink-0 rounded-(--shape-button) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+                                class="inline-flex shrink-0 rounded-(--shape-button) focus-ring"
                                 :aria-label="`Shared, also referenced by ${listFormat(dependency.sharedWith ?? [])}`"
                               >
                                 <Tag

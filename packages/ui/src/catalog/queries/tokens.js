@@ -10,8 +10,17 @@ const CATEGORY_ALIASES = {
   typography: 'typography',
   type: 'typography',
   font: 'typography',
-  fonts: 'typography'
+  fonts: 'typography',
+  utilities: 'utilities',
+  utility: 'utilities',
+  interaction: 'utilities',
+  focus: 'utilities'
 }
+
+const utilityNames = (tokens) =>
+  Object.entries(tokens.values || {})
+    .filter(([, entry]) => entry.type === 'utility')
+    .map(([name]) => name)
 
 const describeToken = (tokens, name) => {
   const entry = tokens.values?.[name]
@@ -44,12 +53,22 @@ const SPECIAL_CATEGORIES = {
       'typography',
       (tokens.typography || []).map((name) => describeToken(tokens, name)),
       'Each entry is a utility class: `value` holds its base declarations and `breakpoints` the sizes it steps to (mobile first). Never restate them in a component.'
+    ),
+  utilities: (tokens) =>
+    found(
+      'utilities',
+      utilityNames(tokens).map((name) => describeToken(tokens, name)),
+      'Each entry is a theme utility class: `value` is the class list it stands for. Write the ' +
+        'utility (`focus-ring`, `popup-enter`) instead of spelling out its classes.'
     )
 }
 
 function tokenCategory(tokens, key) {
   const special = SPECIAL_CATEGORIES[CATEGORY_ALIASES[key]]
   if (special) return special(tokens)
+  if (!key.startsWith('--') && tokens.values?.[key]) {
+    return found(tokens.values[key].group, [describeToken(tokens, key)])
+  }
   const tokenName = key.startsWith('--') ? key : `--${key}`
   if (tokens.values?.[tokenName] && !tokens.groups[key]) {
     return found(tokens.values[tokenName].group, [describeToken(tokens, tokenName)])
@@ -62,8 +81,8 @@ function tokenCategory(tokens, key) {
       available: true,
       found: false,
       category: key,
-      groups: [...groupNames, 'typography', 'animations'],
-      message: `No token group "${key}". Available groups: ${groupNames.join(', ')}, typography, animations.`
+      groups: [...groupNames, 'typography', 'animations', 'utilities'],
+      message: `No token group "${key}". Available groups: ${groupNames.join(', ')}, typography, animations, utilities.`
     }
   }
   return found(
@@ -87,7 +106,8 @@ function tokenOverview(catalog, tokens) {
         semantic: tokens.groups[name].filter((n) => tokens.values?.[n]).length
       })),
       { name: 'typography', count: (tokens.typography || []).length },
-      { name: 'animations', count: (tokens.animations || []).length }
+      { name: 'animations', count: (tokens.animations || []).length },
+      { name: 'utilities', count: utilityNames(tokens).length }
     ],
     semanticCount: Object.keys(tokens.values || {}).length,
     themes: tokens.themes || ['light', 'dark'],
@@ -95,7 +115,7 @@ function tokenOverview(catalog, tokens) {
     vocabulary: catalog.vocabulary || null,
     hint:
       'Call list_tokens with a category (e.g. "primary", "bg", "text", "chart", "spacing", ' +
-      '"shape", "layout", "typography", "animations") for that group, or with one token name (e.g. ' +
+      '"shape", "layout", "typography", "animations", "utilities") for that group, or with one token name (e.g. ' +
       '"--bg-surface"). Semantic tokens come with their light and dark values and a one-line ' +
       'purpose; pick by purpose, never by the value.'
   }
