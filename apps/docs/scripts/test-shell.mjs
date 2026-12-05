@@ -305,7 +305,8 @@ await check('an old address forwards to its new area', DESKTOP, async (page, ope
     ['/assets/icons', '/foundations/icons'],
     ['/foundations/getting-started', '/product-ui'],
     ['/patterns/microcopy', '/brand/interface-text'],
-    ['/assets#illustrations', '/brand/illustration'],
+    ['/assets#illustrations', '/marketing/assets/illustrations'],
+    ['/brand/illustration', '/brand/imagery'],
     ['/brand/colour', '/brand/color'],
     ['/content', '/brand/voice-and-tone'],
     ['/content/messaging', '/brand/messaging'],
@@ -423,9 +424,9 @@ await check(
     await open('/pt-BR/components')
     if ((await page.locator('#main h1').innerText()).trim() === 'Components')
       return 'a Product UI page stopped following the language'
-    await open('/brand/illustration')
-    const photo = page.locator('#photography')
-    if (!/Coming soon/.test(await photo.innerText())) return 'no photography placeholder'
+    await open('/brand/imagery')
+    const photo = page.locator('#main h2', { hasText: 'Photography' })
+    if (!(await photo.count())) return 'no photography placeholder'
   }
 )
 

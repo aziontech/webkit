@@ -65,9 +65,9 @@ test('every moved address forwards to a page that is built, and is no longer bui
     assert.ok(prerendered.has(to), `${from} -> ${to}`)
     assert.ok(!prerendered.has(from), from)
   }
-  assert.equal(assetsTarget(''), '/brand')
+  assert.equal(assetsTarget(''), '/marketing/assets')
   assert.equal(assetsTarget('#brand'), '/brand/logo')
-  assert.equal(assetsTarget('#illustrations'), '/brand/illustration')
+  assert.equal(assetsTarget('#illustrations'), '/marketing/assets/illustrations')
   assert.equal(assetsTarget('#icons'), '/foundations/icons')
   const router = read('src/router.ts')
   assert.match(router, /Object\.entries\(MOVED\)/)
@@ -168,7 +168,7 @@ const PROPOSAL = {
     '/brand/logo',
     '/brand/color',
     '/brand/typography',
-    '/brand/illustration',
+    '/brand/imagery',
     '/brand/partners',
     '/brand/downloads',
     '/brand/voice-and-tone',
@@ -194,6 +194,7 @@ const PROPOSAL = {
     '/marketing/website/frame',
     '/marketing/website/page-files',
     '/marketing/docs',
+    '/marketing/assets',
     '/marketing/slides',
     '/marketing/documents',
     '/marketing/spreadsheets',
@@ -212,7 +213,11 @@ test('every page the areas proposal lists is built, in its area and in its sideb
     }
   }
   assert.ok(prerendered.has('/foundations/icons'))
-  for (const path of ['/foundations/messages', '/foundations/sample-data']) {
+  for (const path of [
+    '/foundations/visual-language',
+    '/foundations/messages',
+    '/foundations/sample-data'
+  ]) {
     assert.ok(prerendered.has(path), `${path} is built`)
     assert.equal(area(path), 'foundations', path)
   }
@@ -317,10 +322,6 @@ test('every Brand Book source is wired into the page its front matter names', ()
   for (const page of ['brand', 'brand-voice'])
     assert.match(read(`src/pages/planned/${page}.vue`), new RegExp(`<SourceDoc route="${page}"`))
   assert.match(read('src/pages/brand-logo-page.vue'), /<SourceDoc route="brand-logo"/)
-  assert.match(
-    read('src/pages/brand-illustration-page.vue'),
-    /<SourceDoc route="brand-illustration"/
-  )
   assert.match(read('src/pages/icons-page.vue'), /<SourceDoc route="icons"/)
   assert.match(read('src/lib/route-data.ts'), /pageSource\(route\.name\)/)
 })
@@ -374,6 +375,7 @@ test('Brand and the English-only pages elsewhere: no translated strings, pages r
     [
       '/foundations/messages',
       '/foundations/sample-data',
+      '/foundations/visual-language',
       '/marketing/documents',
       '/marketing/events',
       '/marketing/slides',
@@ -405,7 +407,6 @@ test('Brand and the English-only pages elsewhere: no translated strings, pages r
   const whole = [
     'src/pages/brand-page.vue',
     'src/pages/brand-logo-page.vue',
-    'src/pages/brand-illustration-page.vue',
     'src/pages/brand-voice-page.vue'
   ]
   for (const file of whole) {
@@ -457,9 +458,9 @@ test('owner answers of 2026-12-01 hold: no uptime figure, no founder bio, a phot
     assert.doesNotMatch(text, /100 ?% (uptime|availability)/i)
     assert.doesNotMatch(text, /founder|biography/i)
   }
-  const imagery = read('src/pages/brand-illustration-page.vue')
-  assert.match(imagery, /id="photography"/)
-  assert.match(imagery, /t\.brandPhotographyNote/)
+  const imagery = read('content/brand/imagery.md')
+  assert.match(imagery, /^## Photography$/m)
+  assert.match(imagery, /\/marketing\/assets/)
   assert.match(read('content/brand/logo.md'), /Roboto Mono/)
 })
 

@@ -5,6 +5,10 @@ import {
   AREA_SECTIONS,
   type AreaId,
   AREAS,
+  ASSET_KIND_COPY,
+  ASSET_KINDS,
+  ASSET_LIBRARY_LEAD,
+  assetKindPath,
   FOUNDATIONS_CONTENT,
   isWebsiteCategory,
   type MenuArea,
@@ -145,7 +149,13 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
     text: t.planned.brandOverview.summary
   }),
   '/brand/logo': (t) => ({ title: t.logo, text: t.brandLead }),
-  '/brand/illustration': (t) => ({ title: t.illustration, text: t.illustrationsLead }),
+  '/marketing/assets': (t) => ({ title: t.assets, text: ASSET_LIBRARY_LEAD }),
+  ...Object.fromEntries(
+    ASSET_KINDS.map((kind) => [
+      assetKindPath(kind),
+      () => ({ title: ASSET_KIND_COPY[kind].title, text: ASSET_KIND_COPY[kind].summary })
+    ])
+  ),
   '/brand/downloads': (t) => ({ title: t.brandDownloads, text: t.brandDownloadsLead }),
   '/brand/voice-and-tone': (t) => ({
     title: t.planned.contentVoice.title,

@@ -122,9 +122,24 @@ export type IconAsset = {
   keywords: string
 }
 
+export type DocsNamedAsset = {
+  name: string
+  label?: string
+  component?: string
+  variant?: string
+  product?: string
+  type?: string
+  wordmark?: boolean
+}
+
 export type DocsAssets = {
   icons: IconAsset[]
   illustrations: string[]
+  productVisuals: DocsNamedAsset[]
+  scenes: DocsNamedAsset[]
+  diagrams: DocsNamedAsset[]
+  backdrops: DocsNamedAsset[]
+  brandMarks: DocsNamedAsset[]
 }
 
 export type DocsTokens = {

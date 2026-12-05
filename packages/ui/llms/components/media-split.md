@@ -82,6 +82,10 @@
 | `media` | — | The band's media; replaces the image built from `src`. |
 | `actions` | — | Optional controls under the copy, floored so consecutive bands align on them. Default-size (40px) buttons: `variant="secondary"` for the action, `variant="outline"` for a second beside it, `icon="az az-chevron-right"` + `icon-position="trailing"` when it leaves the page. |
 
+## Assets
+
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`

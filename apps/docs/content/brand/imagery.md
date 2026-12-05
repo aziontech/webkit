@@ -1,7 +1,7 @@
 ---
 title: Imagery
-description: How Azion shows its product, which patterns sit behind content, and where illustrations fit; the photography style is still to come.
-page: /brand/illustration
+description: How Azion shows its product, which patterns sit behind content, and where the asset library fits; the photography style is still to come.
+page: /brand/imagery
 source: Azion Brand Book v3 (2026-03-17), pages 61 and 62; Azion UI 6.0 texture rule
 ---
 
@@ -26,20 +26,28 @@ The brand uses three quiet patterns behind content: sparse dots, dense dots and 
 - A product screen can sit on a texture only inside an opaque window (a console mock-up, a terminal, a code file), whose own background hides the dots.
 - Never draw a chart, a diagram, a map or a stat on a texture: the dots fight the lines and the labels.
 
-## Illustrations, diagrams and scenes
+## The asset library
 
-The library ships the official product illustrations, the diagrams and the scenes (globe, network map). Use them as they are; the theme repaints them for light and dark.
+Illustrations, product visuals, scenes, diagrams, backdrops and brand marks are one asset system, all built in code to one standard. Only the output differs: an illustration is an SVG, a product visual or a scene is a live component, a diagram is data.
+
+- **The bank:** every asset by name is in [Marketing › Assets](/marketing/assets). Use them as they are; the theme repaints them for light and dark.
+- **The standard:** how they are built (color roles, canvas, motion, content) is in [Foundations › Visual language](/foundations/visual-language).
+- **Which kind:** a picture of a screen is a product visual; a concept with no screen is an illustration; how pieces connect is a diagram; a whole workflow played out is a scene; depth behind words is a backdrop.
+
+## Photography
+
+The photography style and sample photos (what a photo shows, its light and framing, and where photos go) are coming soon from the brand owner. Until they are here, show the product and the asset library, and use no photos.
 
 ## Do
 
 - Show the product with the library's frames and mock-ups.
 - Keep a texture behind words, and the words readable over it.
-- Use the illustrations and diagrams the library already has.
+- Use the assets the library already has, by name.
 
 ## Don't
 
 - Don't paste a raw screenshot without a frame, or with real customer data.
 - Don't put a chart, a diagram or a stat on a texture.
-- Don't redraw or recolor an official illustration.
-- Don't use photos yet: the photography style and samples are coming soon from the brand owner (the Photography section of Brand › Illustration and imagery).
+- Don't redraw or recolor an official asset, or draw console UI as an illustration.
+- Don't use photos yet: the photography style and samples are coming soon from the brand owner.
 - Don't use a stock photo of a server room or a glowing globe to say "the cloud".

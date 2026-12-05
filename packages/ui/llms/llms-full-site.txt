@@ -299,6 +299,10 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Pitch of the tiling — how far apart the cells sit. |
 | `fade` | `'none' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'edges' \| 'vignette'` | `'none'` | false | Fades the layer out along an axis so it meets content without a hard edge. |
 
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`
@@ -562,6 +566,10 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `actions` |  | Replaces the copy button in the left column. |
+
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -1787,6 +1795,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -3386,6 +3396,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | How much vertical air the gap holds, as a multiple of `--spacing-2xl`: `small` is 1× (keeps two related bands close), `medium` 2× (the ordinary break), `large` 3× (opens a new part of the page). The token is responsive, so every step scales with the viewport. |
 | `hatch` | `boolean` | `false` | false | Draw the gap's ruled line texture — fine vertical rules at a fixed pitch. |
 
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`
@@ -3593,6 +3607,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | --- | --- | --- | --- | --- |
 | `variant` | `BackdropVariant` | `'map'` | false | Which backdrop to draw: `globe`, `map` or `network`. |
 | `animated` | `boolean` | `true` | false | Spins the globe or pulses the data centers; a still frame when false or under reduced motion. |
+
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -4159,6 +4177,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Assets
 
 - Brand marks: every valid name is in brand-marks.md (MCP `list_assets({ kind: "brandMarks" })`). An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## Sub-component imports
 
@@ -4780,6 +4799,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `actions` | { item: MediaScrollItem, index: number, active: boolean } | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty. |
 | `backdrop` | — | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty. |
 
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible` on each claim's title control
@@ -4931,6 +4954,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `media` | — | The band's media; replaces the image built from `src`. |
 | `actions` | — | Optional controls under the copy, floored so consecutive bands align on them. Default-size (40px) buttons: `variant="secondary"` for the action, `variant="outline"` for a second beside it, `icon="az az-chevron-right"` + `icon-position="trailing"` when it leaves the page. |
 
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`
@@ -5046,6 +5073,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `media` | { item: MediaTabsItem, index: number, active: boolean } | The tab's media; replaces the image built from `item.src`. In the vertical layout its root fills the media cell's width (never past its height), so a scene sizes to the cell. |
+
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## v-model
 
@@ -5596,6 +5627,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
 - Brand marks: every valid name is in brand-marks.md (MCP `list_assets({ kind: "brandMarks" })`). An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Scenes: every valid name is in scenes.md (MCP `list_assets({ kind: "scenes" })`). An unknown scene name in page data draws nothing.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -5852,6 +5886,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Assets
 
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -6768,6 +6803,11 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `copyAriaLabel` | `string` | `''` | false | Accessible name of the session's copy button; empty keeps the code block's own. |
 | `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Outlined button in the section title; `{ label, href, trailing?, target? }`. Omitted when absent. |
 
+## Assets
+
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`; the copy button and the button own their hover and focus states
@@ -7278,6 +7318,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `audiencesAriaLabel` | `string` | `''` | false | Accessible name of the audience switch. |
 | `lineAriaLabel` | `string` | `''` | false | Accessible name of the read-only field that shows an audience's copyable line. |
 
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`
@@ -7657,6 +7701,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `primaryAction` | `ModuleHeaderAction` | `undefined` | false | The closing "see more" cell; `{ label, href }`. Omitted when absent. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`, `hover` and `focus-visible` on the see-more cell
@@ -7781,6 +7829,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `scene` | `{ tab: string | undefined }` \| The scene the band presents; `tab` is the selected tab value (undefined without tabs). |
+
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -8269,6 +8321,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Scenes: every valid name is in scenes.md (MCP `list_assets({ kind: "scenes" })`). An unknown scene name in page data draws nothing.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -8418,6 +8473,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Scenes: every valid name is in scenes.md (MCP `list_assets({ kind: "scenes" })`). An unknown scene name in page data draws nothing.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -8641,6 +8699,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Scenes: every valid name is in scenes.md (MCP `list_assets({ kind: "scenes" })`). An unknown scene name in page data draws nothing.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -8780,6 +8841,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Assets
 
 - Brand marks: every valid name is in brand-marks.md (MCP `list_assets({ kind: "brandMarks" })`). An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -9070,6 +9132,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Brand marks: every valid name is in brand-marks.md (MCP `list_assets({ kind: "brandMarks" })`). An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -9964,6 +10027,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Scenes: every valid name is in scenes.md (MCP `list_assets({ kind: "scenes" })`). An unknown scene name in page data draws nothing.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -10060,6 +10126,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Scenes: every valid name is in scenes.md (MCP `list_assets({ kind: "scenes" })`). An unknown scene name in page data draws nothing.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -10210,6 +10279,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `benefits` | `NetworkSectionBenefit[]` | `[]` | false | Topics for the `benefits` floor, in order, on up to three columns balanced so every row is full; each is `{ title, description, icon }`, rendered as a topic led by its glyph whose title is an `h3`. |
 | `stats` | `NetworkSectionStat[]` | `[]` | false | Figures for the `stats` floor, in order, rendered by `stats`; each is `{ value, label, prefix?, suffix? }`. |
 
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`
@@ -10345,6 +10418,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `submit` | `(event: SubmitEvent, values: Record<string, string>)` | Fired on a valid submit, not while `loading`; `values` is `{ email }` with the trimmed address. The block never sends it. |
+
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -11051,6 +11128,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `ariaLabel` | `string` | `''` | false | Accessible name of the scrollable card row; defaults to the title. |
 | `pinned` | `boolean` | `false` | false | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it, or under reduced motion, the row scrolls sideways on its own. |
 | `headerOffset` | `string` | `'var(--layout-header-height)'` | false | Height of the sticky site header a pinned band sticks under; defaults to the SiteHeaderSection bar's token, any CSS length. |
+
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -12219,6 +12300,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Assets
 
 - Brand marks: every valid name is in brand-marks.md (MCP `list_assets({ kind: "brandMarks" })`). An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 

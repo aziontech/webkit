@@ -58,6 +58,10 @@
 | --- | --- | --- |
 | `media` | { item: MediaTabsItem, index: number, active: boolean } | The tab's media; replaces the image built from `item.src`. In the vertical layout its root fills the media cell's width (never past its height), so a scene sizes to the cell. |
 
+## Assets
+
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## v-model
 
 | Model     | Type     | Default | Emits               | Notes                                                                                                                                                                                                                         |

@@ -69,6 +69,14 @@
   {
    "kind": "diagrams",
    "page": "foundations/diagrams.md"
+  },
+  {
+   "kind": "productVisuals",
+   "page": "foundations/product-visuals.md"
+  },
+  {
+   "kind": "backdrops",
+   "page": "foundations/backdrops.md"
   }
  ],
  "examples": [

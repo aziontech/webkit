@@ -36,6 +36,10 @@
 | `variant` | `BackdropVariant` | `'map'` | false | Which backdrop to draw: `globe`, `map` or `network`. |
 | `animated` | `boolean` | `true` | false | Spins the globe or pulses the data centers; a still frame when false or under reduced motion. |
 
+## Assets
+
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - `data-variant` mirrors the backdrop drawn.

@@ -1,0 +1,354 @@
+{
+ "items": [
+  {
+   "name": "ai-inference-function",
+   "type": "fragment",
+   "product": "ai-inference"
+  },
+  {
+   "name": "ai-inference-model",
+   "type": "fragment",
+   "product": "ai-inference"
+  },
+  {
+   "name": "ai-inference-template",
+   "type": "fragment",
+   "product": "ai-inference"
+  },
+  {
+   "name": "application-accelerator-cookie",
+   "type": "fragment",
+   "product": "application-accelerator"
+  },
+  {
+   "name": "application-accelerator-method",
+   "type": "fragment",
+   "product": "application-accelerator"
+  },
+  {
+   "name": "application-accelerator-query-string",
+   "type": "fragment",
+   "product": "application-accelerator"
+  },
+  {
+   "name": "application-cache",
+   "type": "fragment",
+   "product": "applications"
+  },
+  {
+   "name": "application-function",
+   "type": "fragment",
+   "product": "applications"
+  },
+  {
+   "name": "application-rule",
+   "type": "fragment",
+   "product": "applications"
+  },
+  {
+   "name": "application-version",
+   "type": "screen",
+   "product": "applications"
+  },
+  {
+   "name": "applications-create-method",
+   "type": "fragment",
+   "product": "applications"
+  },
+  {
+   "name": "applications-device-group",
+   "type": "fragment",
+   "product": "applications"
+  },
+  {
+   "name": "applications-rule-phases",
+   "type": "fragment",
+   "product": "applications"
+  },
+  {
+   "name": "bot-manager-metrics",
+   "type": "fragment",
+   "product": "bot-manager"
+  },
+  {
+   "name": "bot-manager-rule",
+   "type": "fragment",
+   "product": "bot-manager"
+  },
+  {
+   "name": "bot-manager-traffic",
+   "type": "fragment",
+   "product": "bot-manager"
+  },
+  {
+   "name": "cli-terminal-deploy",
+   "type": "screen",
+   "product": "cli"
+  },
+  {
+   "name": "cli-terminal-start",
+   "type": "screen",
+   "product": "cli"
+  },
+  {
+   "name": "data-stream-connector",
+   "type": "fragment",
+   "product": "data-stream"
+  },
+  {
+   "name": "data-stream-sampling",
+   "type": "fragment",
+   "product": "data-stream"
+  },
+  {
+   "name": "data-stream-source",
+   "type": "fragment",
+   "product": "data-stream"
+  },
+  {
+   "name": "ddos-firewall-modules",
+   "type": "fragment",
+   "product": "ddos-protection"
+  },
+  {
+   "name": "ddos-http-events",
+   "type": "fragment",
+   "product": "ddos-protection"
+  },
+  {
+   "name": "ddos-requests-metric",
+   "type": "fragment",
+   "product": "ddos-protection"
+  },
+  {
+   "name": "edge-dns-dnssec",
+   "type": "fragment",
+   "product": "edge-dns"
+  },
+  {
+   "name": "edge-dns-nameserver",
+   "type": "fragment",
+   "product": "edge-dns"
+  },
+  {
+   "name": "edge-dns-record",
+   "type": "fragment",
+   "product": "edge-dns"
+  },
+  {
+   "name": "firewall-function",
+   "type": "fragment",
+   "product": "firewall"
+  },
+  {
+   "name": "firewall-modules",
+   "type": "fragment",
+   "product": "firewall"
+  },
+  {
+   "name": "firewall-rules-order",
+   "type": "fragment",
+   "product": "firewall"
+  },
+  {
+   "name": "function-code",
+   "type": "fragment",
+   "product": "functions"
+  },
+  {
+   "name": "functions-start",
+   "type": "fragment",
+   "product": "functions"
+  },
+  {
+   "name": "image-processor-events",
+   "type": "fragment",
+   "product": "image-processor"
+  },
+  {
+   "name": "image-processor-module",
+   "type": "fragment",
+   "product": "image-processor"
+  },
+  {
+   "name": "image-processor-rule",
+   "type": "fragment",
+   "product": "image-processor"
+  },
+  {
+   "name": "kv-store-function",
+   "type": "fragment",
+   "product": "kv-store"
+  },
+  {
+   "name": "kv-store-key",
+   "type": "fragment",
+   "product": "kv-store"
+  },
+  {
+   "name": "kv-store-security-list",
+   "type": "fragment",
+   "product": "kv-store"
+  },
+  {
+   "name": "load-balancer-address",
+   "type": "fragment",
+   "product": "load-balancer"
+  },
+  {
+   "name": "load-balancer-method",
+   "type": "fragment",
+   "product": "load-balancer"
+  },
+  {
+   "name": "load-balancer-origins",
+   "type": "fragment",
+   "product": "load-balancer"
+  },
+  {
+   "name": "network-shield-ip-list",
+   "type": "fragment",
+   "product": "network-shield"
+  },
+  {
+   "name": "network-shield-lists",
+   "type": "fragment",
+   "product": "network-shield"
+  },
+  {
+   "name": "network-shield-rule",
+   "type": "fragment",
+   "product": "network-shield"
+  },
+  {
+   "name": "object-storage-access",
+   "type": "fragment",
+   "product": "object-storage"
+  },
+  {
+   "name": "object-storage-browser",
+   "type": "fragment",
+   "product": "object-storage"
+  },
+  {
+   "name": "object-storage-buckets",
+   "type": "fragment",
+   "product": "object-storage"
+  },
+  {
+   "name": "real-time-events-filter",
+   "type": "fragment",
+   "product": "real-time-events"
+  },
+  {
+   "name": "real-time-events-log",
+   "type": "fragment",
+   "product": "real-time-events"
+  },
+  {
+   "name": "real-time-events-volume",
+   "type": "fragment",
+   "product": "real-time-events"
+  },
+  {
+   "name": "real-time-metrics-dashboard",
+   "type": "fragment",
+   "product": "real-time-metrics"
+  },
+  {
+   "name": "real-time-metrics-filter",
+   "type": "fragment",
+   "product": "real-time-metrics"
+  },
+  {
+   "name": "real-time-metrics-panel",
+   "type": "fragment",
+   "product": "real-time-metrics"
+  },
+  {
+   "name": "sql-database-query",
+   "type": "fragment",
+   "product": "sql-database"
+  },
+  {
+   "name": "sql-database-row",
+   "type": "fragment",
+   "product": "sql-database"
+  },
+  {
+   "name": "sql-database-table",
+   "type": "fragment",
+   "product": "sql-database"
+  },
+  {
+   "name": "waf-allowed-rule",
+   "type": "fragment",
+   "product": "web-application-firewall"
+  },
+  {
+   "name": "waf-firewall-rule",
+   "type": "fragment",
+   "product": "web-application-firewall"
+  },
+  {
+   "name": "waf-threat",
+   "type": "fragment",
+   "product": "web-application-firewall"
+  },
+  {
+   "name": "workload-deploy",
+   "type": "fragment",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-deploy-logs",
+   "type": "screen",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-deployments",
+   "type": "screen",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-domain",
+   "type": "fragment",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-domains",
+   "type": "screen",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-overview",
+   "type": "screen",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-rollout-rows",
+   "type": "screen",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-topology",
+   "type": "screen",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-topology-chain",
+   "type": "screen",
+   "product": "workloads"
+  },
+  {
+   "name": "workload-topology-flow",
+   "type": "screen",
+   "product": "workloads"
+  },
+  {
+   "name": "workloads-list",
+   "type": "screen",
+   "product": "workloads"
+  }
+ ]
+}

@@ -74,6 +74,18 @@
   {
    "kind": "brandMarks",
    "page": "foundations/brand-marks.md"
+  },
+  {
+   "kind": "productVisuals",
+   "page": "foundations/product-visuals.md"
+  },
+  {
+   "kind": "scenes",
+   "page": "foundations/scenes.md"
+  },
+  {
+   "kind": "backdrops",
+   "page": "foundations/backdrops.md"
   }
  ],
  "examples": [

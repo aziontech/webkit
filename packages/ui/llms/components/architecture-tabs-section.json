@@ -98,6 +98,10 @@
   {
    "kind": "diagrams",
    "page": "foundations/diagrams.md"
+  },
+  {
+   "kind": "backdrops",
+   "page": "foundations/backdrops.md"
   }
  ],
  "examples": [

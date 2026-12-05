@@ -96,7 +96,7 @@
     }))
   )
 
-  const COPY_ROUTES = new Set(['foundation', 'pattern', 'brand-logo', 'brand-illustration'])
+  const COPY_ROUTES = new Set(['foundation', 'pattern', 'brand-logo'])
 
   const hasCopyToasts = computed(
     () => COPY_ROUTES.has(String(route.name)) || typeof route.meta.areaPage === 'string'

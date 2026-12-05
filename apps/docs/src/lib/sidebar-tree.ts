@@ -1,8 +1,17 @@
 import type { SidebarMenuGroupNode, SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
 
-import { type AreaId, pathLang, WEBSITE_INDEXES, websiteIndexPath } from './areas.ts'
+import {
+  type AreaId,
+  ASSET_KINDS,
+  ASSET_LIBRARY,
+  assetKindPath,
+  pathLang,
+  WEBSITE_INDEXES,
+  websiteIndexPath
+} from './areas.ts'
 import type { Messages } from './i18n.ts'
 import {
+  areaCard,
   areaGroups,
   categoryLabel,
   foundationGroups,
@@ -74,6 +83,21 @@ function websiteLevel(
   ])
 }
 
+/** The asset library: one row per kind, then the scene components with their own pages. */
+function assetLevel(t: Messages, nav: Nav): SidebarMenuGroupNode[] {
+  const scenes = nav.componentGroups().find((group) => group.id === 'scenes')?.items ?? []
+  return toGroups(t, [
+    {
+      label: '',
+      items: ASSET_KINDS.map((kind) => ({
+        label: areaCard(t, assetKindPath(kind)).title,
+        to: assetKindPath(kind)
+      }))
+    },
+    ...(scenes.length ? [{ label: categoryLabel('scenes'), items: scenes }] : [])
+  ])
+}
+
 function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, SidebarMenuGroupNode[]> {
   if (area === 'product-ui')
     return new Map([
@@ -82,9 +106,10 @@ function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, Sidebar
       ['/patterns', toGroups(t, patternGroups(t.patternGroups))]
     ])
   if (area === 'marketing')
-    return new Map(
-      WEBSITE_INDEXES.map((view) => [websiteIndexPath(view), websiteLevel(t, nav, view)] as const)
-    )
+    return new Map([
+      ...WEBSITE_INDEXES.map((view) => [websiteIndexPath(view), websiteLevel(t, nav, view)] as const),
+      [ASSET_LIBRARY, assetLevel(t, nav)] as const
+    ])
   return new Map()
 }
 

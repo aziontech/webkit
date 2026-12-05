@@ -577,6 +577,35 @@ const ASSET_KINDS = {
     unknown:
       'An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.'
   },
+  productVisuals: {
+    title: 'Product visuals',
+    summary:
+      'The official product visuals: small, animated mocks of an Azion Console screen or fragment, built from real Azion UI components and sample data, that a marketing band or a feature card shows next to its claim. Pass the name to `ConsoleMockup` (`name`) or to a section that shows one (`widget` on a `FeatureWidgetsSection` item). A `screen` is a full console page; a `fragment` is the one part of a screen a sentence talks about.',
+    markers: [
+      'components/content/console-mockup/registry.ts',
+      'components/content/console-mockup/console-mockup.vue'
+    ],
+    registry: 'src/components/content/console-mockup/registry.ts',
+    unknown: 'An unknown name renders nothing and warns in the console.'
+  },
+  scenes: {
+    title: 'Scenes',
+    summary:
+      'The large, choreographed product compositions: a whole console page, a trace or the runtime hero, playing a scripted sequence of moves. Each scene is its own component under `@aziontech/ui/assets/<name>`; a site section names it in its scene slot or in page data (`component`).',
+    markers: ['assets/scene-registry.ts'],
+    unknown: 'An unknown scene name in page data draws nothing.'
+  },
+  backdrops: {
+    title: 'Backdrops',
+    summary:
+      'The ambient layers that sit behind content: the `Texture` patterns, the dotted world map (`NetworkMap`) and the globe. A backdrop sits behind words only, never behind a chart, a diagram or a stat. Use them through `Backdrop` (`kind`), `Texture` (`variant`) or `NetworkMap`.',
+    markers: [
+      'components/content/texture/texture.vue',
+      'components/content/network-map/network-map.vue',
+      'components/marketing/backdrop/backdrop.vue'
+    ],
+    unknown: 'An unknown variant falls back to the component default.'
+  },
   icons: {
     title: 'Icons',
     summary:
@@ -584,6 +613,82 @@ const ASSET_KINDS = {
     unknown: 'An unknown class renders nothing.'
   }
 }
+
+/** Product a product visual belongs to, read from the first words of its name. */
+const VISUAL_PRODUCTS = [
+  'ai-inference',
+  'application-accelerator',
+  'applications',
+  'application',
+  'bot-manager',
+  'cli-terminal',
+  'data-stream',
+  'ddos',
+  'edge-dns',
+  'firewall',
+  'functions',
+  'function',
+  'image-processor',
+  'kv-store',
+  'load-balancer',
+  'network-shield',
+  'object-storage',
+  'real-time-events',
+  'real-time-metrics',
+  'sql-database',
+  'waf',
+  'workloads',
+  'workload'
+]
+
+const VISUAL_PRODUCT_NAMES = {
+  application: 'applications',
+  function: 'functions',
+  workload: 'workloads',
+  'cli-terminal': 'cli',
+  waf: 'web-application-firewall',
+  ddos: 'ddos-protection'
+}
+
+function visualItem(name, type) {
+  const prefix = VISUAL_PRODUCTS.find((p) => name === p || name.startsWith(`${p}-`))
+  const product = prefix ? (VISUAL_PRODUCT_NAMES[prefix] ?? prefix) : 'platform'
+  return { name, type, product }
+}
+
+const SCENE_ITEMS = [
+  {
+    name: 'console-application-scene',
+    label:
+      'The console Application page for a chosen tab: plays the page, then opens the create drawer on list tabs or raises the save bar on form tabs',
+    component: 'ConsoleApplicationScene'
+  },
+  {
+    name: 'console-trace-scene',
+    label: 'A request trace: the flow diagram, the run trace and its logs, revealed step by step',
+    component: 'ConsoleTraceScene'
+  },
+  {
+    name: 'runtime-api-scene',
+    label: 'The Functions hero: the runtime API cloud drawn on scroll',
+    component: 'FunctionsHeroCanvas'
+  },
+  {
+    name: 'brand-globe-scene',
+    label: 'The brand globe with the network points, for a hero or a closing band',
+    component: 'BrandGlobeScene'
+  }
+]
+
+const BACKDROP_ITEMS = [
+  { name: 'texture-dots', label: 'Sparse or dense dots behind a hero, a call to action or a newsletter band', component: 'Texture', variant: 'dots' },
+  { name: 'texture-grid', label: 'A fine grid behind content', component: 'Texture', variant: 'grid' },
+  { name: 'texture-lines', label: 'Fine parallel lines', component: 'Texture', variant: 'lines' },
+  { name: 'texture-dither', label: 'A dithered field that fades out', component: 'Texture', variant: 'dither' },
+  { name: 'texture-pixelate', label: 'A pixelated field that fades out', component: 'Texture', variant: 'pixelate' },
+  { name: 'network-map', label: 'The dotted world map with the Azion network, full-bleed and decorative', component: 'NetworkMap' },
+  { name: 'spinning-globe', label: 'The spinning globe disc', component: 'SpinningGlobe' }
+]
 
 function objectKeys(file, variable) {
   const src = readFileSync(resolve(PKG_ROOT, file), 'utf-8')
@@ -748,6 +853,16 @@ export function buildAssets(imports) {
         }))
       ].sort((a, b) => a.name.localeCompare(b.name))
     })(),
+    productVisuals: [
+      ...objectKeys(ASSET_KINDS.productVisuals.registry, 'consoleMockupScreens').map(({ name }) =>
+        visualItem(name, 'screen')
+      ),
+      ...objectKeys(ASSET_KINDS.productVisuals.registry, 'consoleMockupFragments').map(({ name }) =>
+        visualItem(name, 'fragment')
+      )
+    ].sort((a, b) => a.name.localeCompare(b.name)),
+    scenes: SCENE_ITEMS,
+    backdrops: BACKDROP_ITEMS,
     icons: iconItems()
   }
   const graph = importGraph()

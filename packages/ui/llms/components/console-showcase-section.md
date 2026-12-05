@@ -55,6 +55,10 @@
 | --- | --- | --- |
 | `scene` | `{ tab: string | undefined }` \| The scene the band presents; `tab` is the selected tab value (undefined without tabs). |
 
+## Assets
+
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - `data-variant` mirrors `variant`.

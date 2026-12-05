@@ -18,7 +18,7 @@ const SPECS_DIR = resolve(REPO_ROOT, '.specs')
 
 export const FULL_BUDGETS = {
   'llms-full.txt': 2_830_000,
-  'llms-full-site.txt': 775_000
+  'llms-full-site.txt': 790_000
 }
 
 const SPEC_SECTIONS = [
@@ -358,6 +358,9 @@ const ASSET_PAGES = {
   illustrations: 'illustrations',
   diagrams: 'diagrams',
   brandMarks: 'brand-marks',
+  productVisuals: 'product-visuals',
+  scenes: 'scenes',
+  backdrops: 'backdrops',
   icons: 'icons'
 }
 
@@ -377,6 +380,18 @@ function assetUsage(kind) {
   if (kind === 'brandMarks')
     return code(
       "<script setup>\n  import Marquee from '@aziontech/ui/marquee'\n</script>\n\n<template>\n  <Marquee :marks=\"['itau', 'magalu', 'netshoes']\" />\n</template>"
+    )
+  if (kind === 'productVisuals')
+    return code(
+      '<script setup>\n  import ConsoleMockup from \'@aziontech/ui/console-mockup\'\n</script>\n\n<template>\n  <ConsoleMockup name="function-code" />\n</template>'
+    )
+  if (kind === 'scenes')
+    return code(
+      '<script setup>\n  import ConsoleApplicationScene from \'@aziontech/ui/assets/console-application-scene\'\n</script>\n\n<template>\n  <ConsoleApplicationScene tab="rules-engine" active />\n</template>'
+    )
+  if (kind === 'backdrops')
+    return code(
+      '<script setup>\n  import Texture from \'@aziontech/ui/texture\'\n  import NetworkMap from \'@aziontech/ui/network-map\'\n</script>\n\n<template>\n  <Texture variant="dots" />\n  <NetworkMap />\n</template>'
     )
   if (kind === 'icons')
     return code(
@@ -422,6 +437,20 @@ function assetRows(kind, items) {
       ])
     )
   if (kind === 'icons') return iconTables(items)
+  if (kind === 'productVisuals')
+    return table(
+      ['Name', 'Product', 'Type'],
+      items.map((i) => [`\`${i.name}\``, i.product ?? '', i.type ?? ''])
+    )
+  if (kind === 'scenes' || kind === 'backdrops')
+    return table(
+      ['Name', 'Component', 'Description'],
+      items.map((i) => [
+        `\`${i.name}\``,
+        `\`${i.component}\`${i.variant ? ` (\`variant="${i.variant}"\`)` : ''}`,
+        i.label ?? ''
+      ])
+    )
   if (kind === 'brandMarks')
     return table(
       ['Name', 'Description', 'Drawn as'],

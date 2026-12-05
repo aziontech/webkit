@@ -2380,6 +2380,66 @@ Descriptions: foundations/brand-marks.md.
 
 ---
 
+<!-- foundations/product-visuals.md -->
+
+# Product visuals
+
+> The official product visuals: small, animated mocks of an Azion Console screen or fragment, built from real Azion UI components and sample data, that a marketing band or a feature card shows next to its claim.
+
+Pass the name to `ConsoleMockup` (`name`) or to a section that shows one (`widget` on a `FeatureWidgetsSection` item). A `screen` is a full console page; a `fragment` is the one part of a screen a sentence talks about.
+
+70 names. These are the only values the components accept. An unknown name renders nothing and warns in the console. The MCP tool `list_assets({ kind: "productVisuals" })` returns the same list (with a `query` to filter), and `catalog.json#assets.productVisuals` points at it as data.
+
+Used by: CliTerminalSection, ConsoleMockup, DocMarkdown, FeatureScrollSection, FeatureTabsSection, FeatureWidgetsSection, GenerativeView, MediaSplitSection, MediaSplitStackSection, SitePage.
+
+## Names
+
+`ai-inference-function` · `ai-inference-model` · `ai-inference-template` · `application-accelerator-cookie` · `application-accelerator-method` · `application-accelerator-query-string` · `application-cache` · `application-function` · `application-rule` · `application-version` · `applications-create-method` · `applications-device-group` · `applications-rule-phases` · `bot-manager-metrics` · `bot-manager-rule` · `bot-manager-traffic` · `cli-terminal-deploy` · `cli-terminal-start` · `data-stream-connector` · `data-stream-sampling` · `data-stream-source` · `ddos-firewall-modules` · `ddos-http-events` · `ddos-requests-metric` · `edge-dns-dnssec` · `edge-dns-nameserver` · `edge-dns-record` · `firewall-function` · `firewall-modules` · `firewall-rules-order` · `function-code` · `functions-start` · `image-processor-events` · `image-processor-module` · `image-processor-rule` · `kv-store-function` · `kv-store-key` · `kv-store-security-list` · `load-balancer-address` · `load-balancer-method` · `load-balancer-origins` · `network-shield-ip-list` · `network-shield-lists` · `network-shield-rule` · `object-storage-access` · `object-storage-browser` · `object-storage-buckets` · `real-time-events-filter` · `real-time-events-log` · `real-time-events-volume` · `real-time-metrics-dashboard` · `real-time-metrics-filter` · `real-time-metrics-panel` · `sql-database-query` · `sql-database-row` · `sql-database-table` · `waf-allowed-rule` · `waf-firewall-rule` · `waf-threat` · `workload-deploy` · `workload-deploy-logs` · `workload-deployments` · `workload-domain` · `workload-domains` · `workload-overview` · `workload-rollout-rows` · `workload-topology` · `workload-topology-chain` · `workload-topology-flow` · `workloads-list`
+
+Descriptions: foundations/product-visuals.md.
+
+---
+
+<!-- foundations/scenes.md -->
+
+# Scenes
+
+> The large, choreographed product compositions: a whole console page, a trace or the runtime hero, playing a scripted sequence of moves.
+
+Each scene is its own component under `@aziontech/ui/assets/<name>`; a site section names it in its scene slot or in page data (`component`).
+
+4 names. These are the only values the components accept. An unknown scene name in page data draws nothing. The MCP tool `list_assets({ kind: "scenes" })` returns the same list (with a `query` to filter), and `catalog.json#assets.scenes` points at it as data.
+
+Used by: FeatureScrollSection, FeatureTabsSection, FeatureWidgetsSection, GenerativeView, MediaSplitSection, MediaSplitStackSection, SitePage.
+
+## Names
+
+`console-application-scene` · `console-trace-scene` · `runtime-api-scene` · `brand-globe-scene`
+
+Descriptions: foundations/scenes.md.
+
+---
+
+<!-- foundations/backdrops.md -->
+
+# Backdrops
+
+> The ambient layers that sit behind content: the `Texture` patterns, the dotted world map (`NetworkMap`) and the globe.
+
+A backdrop sits behind words only, never behind a chart, a diagram or a stat. Use them through `Backdrop` (`kind`), `Texture` (`variant`) or `NetworkMap`.
+
+7 names. These are the only values the components accept. An unknown variant falls back to the component default. The MCP tool `list_assets({ kind: "backdrops" })` returns the same list (with a `query` to filter), and `catalog.json#assets.backdrops` points at it as data.
+
+Used by: ArchitectureTabsSection, Backdrop, CliTerminalSection, ClosingCallToActionSection, ComplianceLogosSection, ConsoleMockup, ConsoleShowcaseSection, DocAgentCard, DocMarkdown, FeatureScrollSection, FeatureTabsSection, FeatureWidgetsSection, GenerativeView, Hero, HeroFormSection, HeroSection, MapChart, MediaScroll, MediaSplit, MediaSplitSection, MediaSplitStackSection, MediaTabs, NetworkMap, NetworkSection, NewsletterSection, ProcessScrollSection, SitePage, Spacer, TemplateGallerySection, Texture.
+
+## Names
+
+`texture-dots` · `texture-grid` · `texture-lines` · `texture-dither` · `texture-pixelate` · `network-map` · `spinning-globe`
+
+Descriptions: foundations/backdrops.md.
+
+---
+
 <!-- foundations/icons.md -->
 
 # Icons
@@ -14521,6 +14581,9 @@ never read as new.
 
 - Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
 - Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Scenes: every valid name is in scenes.md (MCP `list_assets({ kind: "scenes" })`). An unknown scene name in page data draws nothing.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 
@@ -17569,6 +17632,10 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button. |
 | `error` | — | Replaces the label card of the failed placeholder. |
 
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## v-model
 
 | Model | Type | Default | Emits | Notes |
@@ -19819,6 +19886,11 @@ The frame is static apart from its resize handles.
 | `cursor` | `boolean` | `true` | false | Draws the named collaborator cursor a fragment acts its beat with; turn it off for a still console picture. Widgets without a cursor ignore it. |
 | `autoplayInterval` | `number` | `undefined` | false | Milliseconds between revealed log lines in the deploy logs widget; unset keeps its own pace. |
 
+## Assets
+
+- Product visuals: every valid name is in product-visuals.md (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default` only. A widget is decorative: no hover, `focus-visible`, `disabled` or `loading` state of its own. `hovered` and `active` are triggers the host drives, not states the root renders.
@@ -21550,6 +21622,10 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 | `offsetY` | `number` | `0` | false | Vertical shift as a fraction of the map height; negative moves it up, positive down, past the box edge if large enough. |
 | `fade` | `'none' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'edges' \| 'vignette'` | `'none'` | false | Fades the map out along an axis so it meets content without a hard edge. |
 | `traffic` | `boolean` | `false` | false | Draws traffic between lit data centers: faint links and, while `animated`, packets that cross them; the links alone under reduced motion. |
+
+## Assets
+
+- Backdrops: every valid name is in backdrops.md (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
 
 ## States
 

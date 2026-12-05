@@ -65,6 +65,10 @@
 | `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button. |
 | `error` | — | Replaces the label card of the failed placeholder. |
 
+## Assets
+
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## v-model
 
 | Model               | Type             | Default | Emits              | Notes                                                    |

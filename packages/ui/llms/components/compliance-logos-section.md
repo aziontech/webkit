@@ -36,6 +36,10 @@
 | `primaryAction` | `ModuleHeaderAction` | `undefined` | false | The closing "see more" cell; `{ label, href }`. Omitted when absent. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 
+## Assets
+
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
 ## States
 
 - Visual states: `default`, `hover` and `focus-visible` on the see-more cell

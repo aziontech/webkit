@@ -178,7 +178,6 @@ export type PageSource = { route: string; path: string; markdown: string }
 export const PAGE_SOURCES: PageSource[] = [
   { route: 'brand', path: '/brand', source: 'brand/overview' },
   { route: 'brand-logo', path: '/brand/logo', source: 'brand/logo' },
-  { route: 'brand-illustration', path: '/brand/illustration', source: 'brand/imagery' },
   { route: 'icons', path: '/foundations/icons', source: 'brand/iconography' },
   { route: 'brand-voice', path: '/brand/voice-and-tone', source: 'content/voice-and-tone' }
 ].map(({ source, ...page }) => ({ ...page, markdown: `${CONTENT_ROOT}/${source}.md` }))
@@ -238,6 +237,25 @@ export const AREA_PAGES: AreaPage[] = [
   },
   fromPattern('microcopy', '/brand/interface-text', 'brand'),
   {
+    path: '/foundations/visual-language',
+    area: 'foundations',
+    title: 'Visual language',
+    summary:
+      'The one standard every illustration, product visual, scene, diagram and backdrop is built to: kinds, color, canvas, motion and content.',
+    markdown: 'packages/ui/docs/VISUAL_LANGUAGE.md',
+    english: true
+  },
+  {
+    path: '/brand/imagery',
+    area: 'brand',
+    title: 'Imagery',
+    summary:
+      'How Azion shows its product, which patterns sit behind content, and where the asset library fits.',
+    markdown: `${CONTENT_ROOT}/brand/imagery.md`,
+    llms: '/llms/brand/imagery.md',
+    english: true
+  },
+  {
     path: '/foundations/sample-data',
     area: 'foundations',
     title: 'Sample data',
@@ -273,7 +291,7 @@ export const WEBSITE_INDEX_LEAD = {
 
 export const WEBSITE_INDEX_CATEGORIES: Record<WebsiteIndex, string[]> = {
   sections: ['section'],
-  elements: ['marketing', 'scenes'],
+  elements: ['marketing'],
   frame: [],
   docs: ['docs']
 }
@@ -330,6 +348,69 @@ export type MenuArea = 'brand' | 'product-ui' | 'marketing' | 'ai'
 
 export type MenuSection = { label?: 'areaContent' | 'marketingTemplates'; paths: string[] }
 
+/** The asset library: one tab per kind, in the order the docs list them. */
+export const ASSET_KINDS = [
+  'illustrations',
+  'product-visuals',
+  'scenes',
+  'diagrams',
+  'backdrops',
+  'brand-marks'
+] as const
+export type AssetKind = (typeof ASSET_KINDS)[number]
+
+export const ASSET_LIBRARY = '/marketing/assets'
+export const assetKindPath = (kind: AssetKind) => `${ASSET_LIBRARY}/${kind}`
+export const ASSET_PATHS = [ASSET_LIBRARY, ...ASSET_KINDS.map(assetKindPath)]
+
+export const ASSET_LIBRARY_LEAD =
+  'Every illustration, product visual, scene, diagram, backdrop and brand mark Azion UI ships, built in code to one visual language. Pick by name; never draw your own.'
+
+/** Title, lead and catalog kind of each tab of the asset library. */
+export const ASSET_KIND_COPY: Record<
+  AssetKind,
+  { title: string; summary: string; catalog: string; renderer: string }
+> = {
+  illustrations: {
+    title: 'Illustrations',
+    summary: 'Product concepts drawn as inline SVG and repainted from the theme. Static.',
+    catalog: 'illustrations',
+    renderer: 'Illustration'
+  },
+  'product-visuals': {
+    title: 'Product visuals',
+    summary:
+      'Small animated mocks of real console screens and fragments, built from Azion UI components. The visual bank for product pages and feature cards.',
+    catalog: 'productVisuals',
+    renderer: 'ConsoleMockup'
+  },
+  scenes: {
+    title: 'Scenes',
+    summary:
+      'Large, choreographed compositions: a whole console page, a trace, the runtime hero, the globe.',
+    catalog: 'scenes',
+    renderer: 'assets/*-scene'
+  },
+  diagrams: {
+    title: 'Diagrams',
+    summary: 'Product architecture drawn from data: how the client, the platform and the origin connect.',
+    catalog: 'diagrams',
+    renderer: 'Diagram'
+  },
+  backdrops: {
+    title: 'Backdrops',
+    summary: 'Ambient layers behind words: textures, the network map and the globe.',
+    catalog: 'backdrops',
+    renderer: 'Texture, NetworkMap, Backdrop'
+  },
+  'brand-marks': {
+    title: 'Brand marks',
+    summary: 'Client, analyst, framework and certification marks, drawn theme-aware.',
+    catalog: 'brandMarks',
+    renderer: 'Marquee, QuoteTabs, LogoWall'
+  }
+}
+
 const plannedIn = (area: AreaId) =>
   PLANNED_PAGES.filter((page) => page.area === area).map((page) => page.path)
 
@@ -340,7 +421,11 @@ export const BRAND_CONTENT = [
   '/brand/interface-text'
 ]
 
-export const FOUNDATIONS_CONTENT = ['/foundations/messages', '/foundations/sample-data']
+export const FOUNDATIONS_CONTENT = [
+  '/foundations/visual-language',
+  '/foundations/messages',
+  '/foundations/sample-data'
+]
 
 export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
   brand: [
@@ -350,7 +435,7 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
         '/brand/logo',
         '/brand/color',
         '/brand/typography',
-        '/brand/illustration',
+        '/brand/imagery',
         '/brand/partners',
         '/brand/downloads'
       ]
@@ -377,7 +462,8 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
         '/marketing/website/rules',
         ...WEBSITE_INDEX_PATHS.filter((path) => path.startsWith('/marketing/website/')),
         '/marketing/website/page-files',
-        websiteIndexPath('docs')
+        websiteIndexPath('docs'),
+        ASSET_LIBRARY
       ]
     },
     {
@@ -400,17 +486,21 @@ export const plannedBody = (path: string) => `${path.slice(1).replaceAll('/', '-
 export const AREA_ROUTES = [
   '/brand',
   '/brand/logo',
-  '/brand/illustration',
   '/brand/downloads',
   '/brand/voice-and-tone',
   '/foundations/icons',
   '/marketing',
+  ...ASSET_PATHS,
   ...AREA_PAGES.map((page) => page.path),
   ...PLANNED_PAGES.map((page) => page.path),
   ...WEBSITE_INDEX_PATHS
 ]
 
 export const MOVED: Record<string, string> = {
+  '/brand/illustration': '/brand/imagery',
+  '/foundations/illustrations': '/marketing/assets/illustrations',
+  '/foundations/diagrams': '/marketing/assets/diagrams',
+  '/foundations/brand-marks': '/marketing/assets/brand-marks',
   '/foundations/getting-started': '/product-ui',
   '/foundations/site-pages': '/marketing/website/rules',
   '/foundations/icon': '/foundations/icons',
@@ -441,9 +531,9 @@ export const MOVED: Record<string, string> = {
 
 export function assetsTarget(hash: string): string {
   if (hash === '#brand') return '/brand/logo'
-  if (hash === '#illustrations') return '/brand/illustration'
+  if (hash === '#illustrations') return assetKindPath('illustrations')
   if (hash === '#icons') return '/foundations/icons'
-  return '/brand'
+  return ASSET_LIBRARY
 }
 
 function startsWith(path: string, prefix: string) {

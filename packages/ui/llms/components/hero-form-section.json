@@ -178,6 +178,10 @@
   {
    "kind": "brandMarks",
    "page": "foundations/brand-marks.md"
+  },
+  {
+   "kind": "backdrops",
+   "page": "foundations/backdrops.md"
   }
  ],
  "examples": [

@@ -89,7 +89,16 @@
  "events": [],
  "slots": [],
  "styleSeam": false,
- "assets": [],
+ "assets": [
+  {
+   "kind": "productVisuals",
+   "page": "foundations/product-visuals.md"
+  },
+  {
+   "kind": "backdrops",
+   "page": "foundations/backdrops.md"
+  }
+ ],
  "examples": [
   {
    "name": "Default",

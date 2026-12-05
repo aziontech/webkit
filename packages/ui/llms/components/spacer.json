@@ -57,7 +57,12 @@
  "events": [],
  "slots": [],
  "styleSeam": false,
- "assets": [],
+ "assets": [
+  {
+   "kind": "backdrops",
+   "page": "foundations/backdrops.md"
+  }
+ ],
  "examples": [
   {
    "name": "Default",
