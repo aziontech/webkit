@@ -1,0 +1,13 @@
+project_id_env: CROWDIN_PROJECT_ID
+api_token_env: CROWDIN_PERSONAL_TOKEN
+base_path: .
+preserve_hierarchy: true
+files:
+  - source: /packages/ui/messages/en/*.json
+    translation: /packages/ui/messages/%locale%/%original_file_name%
+    type: json
+    update_option: update_as_unapproved
+    languages_mapping:
+      locale:
+        pt-BR: pt-BR
+        es-ES: es
