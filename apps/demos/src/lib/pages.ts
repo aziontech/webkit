@@ -18,7 +18,7 @@ export const announcement = ref('')
 
 export const navigated = ref(false)
 
-export const notFound: RouteRecordRaw = {
+const notFound: RouteRecordRaw = {
   path: '/:path(.*)*',
   name: 'not-found',
   component: () => import('../pages/not-found-page.vue'),

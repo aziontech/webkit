@@ -40,7 +40,7 @@ function project(lat: number, lon: number): [number, number] {
   return [X0 + KX * lon, Y0 - RY * Math.log(Math.tan(Math.PI / 4 + clamped / 2))]
 }
 
-export function parseBox(region: string): MapBox {
+function parseBox(region: string): MapBox {
   const [x, y, width, height] = region.split(' ').map(Number)
   return { x: x ?? 0, y: y ?? 0, width: width ?? 1590, height: height ?? 940 }
 }

@@ -18,7 +18,7 @@ export const DEMOS_FILE = 'catalog/demos.json'
 const DEMOS = 'apps/demos'
 const AGENT_TASKS = 'apps/demos/agent-tasks.json'
 const VISUAL_SPECS = ['apps/visual/tests/demos.spec.ts', 'apps/visual/tests/keyboard.ts']
-export const DEMOS_URL = 'https://design.azion.run/demos'
+const DEMOS_URL = 'https://design.azion.run/demos'
 
 const STARTER = {
   app: 'npx @aziontech/ui create my-app --template app',

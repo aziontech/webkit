@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, normalize, relative } from 'node:path'
+import { dirname, join, normalize } from 'node:path'
 
 export const AREAS = ['app', 'site', 'docs', 'auth']
 
@@ -259,7 +259,7 @@ export function importSpecifiers(text, { types = true } = {}) {
   return [...found]
 }
 
-export function importGraph(root, entries, { types = true, skip = () => false } = {}) {
+function importGraph(root, entries, { types = true, skip = () => false } = {}) {
   const seen = new Set()
   const bare = new Set()
   const outside = []
@@ -316,10 +316,6 @@ export function pathPattern(path) {
     )
     .join('/')
   return new RegExp(`^${source}$`)
-}
-
-export function relativeTo(root, file) {
-  return relative(root, file).split('\\').join('/')
 }
 
 export function pathsIn(text) {

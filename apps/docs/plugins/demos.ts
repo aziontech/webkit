@@ -2,7 +2,7 @@ import { cpSync, existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const DEMOS_PATH = 'demos'
+const DEMOS_PATH = 'demos'
 
 const DEMOS_BUILD = fileURLToPath(new URL('../../demos/dist-docs', import.meta.url))
 const DIST_DIR = fileURLToPath(new URL('../dist', import.meta.url))

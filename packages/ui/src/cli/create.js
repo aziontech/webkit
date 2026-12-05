@@ -81,7 +81,7 @@ function importLines(text) {
     )
 }
 
-export function transformSource(root, file, text, template) {
+function transformSource(root, file, text, template) {
   const areas = TEMPLATES[template]
   const area = AREAS.find((name) => routeFile(name) === file)
   if (area && !areas.includes(area)) return EMPTY_ROUTES
@@ -174,7 +174,7 @@ function pick(declared = {}, names) {
   )
 }
 
-export function starterPackage(root, name, files) {
+function starterPackage(root, name, files) {
   const demos = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const used = bareImports(files)
   return {

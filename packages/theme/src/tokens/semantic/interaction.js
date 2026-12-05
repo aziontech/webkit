@@ -26,5 +26,3 @@ export const interactionUtilities = {
     purpose: 'The close motion of a popup panel (leave-active-class), off under reduced motion.'
   }
 }
-
-export default { interactionUtilities }

@@ -17,6 +17,7 @@
         "test/copyable/fixtures/*.vue",
         "blocks/*/*/*.vue",
         "blocks/*/*/variants/*.vue",
+        "blocks/*/*/sample.ts",
         "examples/*/*.vue"
       ],
       "ignoreDependencies": ["figma", "jscpd"]

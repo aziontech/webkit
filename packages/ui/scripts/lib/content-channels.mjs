@@ -2,7 +2,7 @@ export const MEDIA_URL = { maxLength: 2048, pattern: '^$|^(https://|/[^/])\\S*$'
 
 export const ICON_NAME = { maxLength: 100, pattern: '^$|^az az-[a-z0-9-]+$' }
 
-export const SAFE_LINK = {
+const SAFE_LINK = {
   maxLength: 2048,
   pattern: '^(https://|mailto:|tel:|/[^/])\\S*$'
 }
