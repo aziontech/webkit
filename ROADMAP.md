@@ -1445,6 +1445,16 @@ merge of 6.0.
 **Done when:** the guide is on the docs site, every command and skill points to it, the stale
 documents are gone or link to it, the coverage test passes, and the fresh-agent run passes.
 
+**Status (2026-12-05, run R4 lane guide, R4-GD-1 to R4-GD-7):**
+
+| Item                      | Status                                                                                                                                                                                                    |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. One guide, two doors   | Done: `contributing/docs/BUILD_GUIDE.md`, on the docs site at `/product-ui/build`; every contributor command and skill opens with the step it serves                                                      |
+| 2. Checklist per kind     | Done: component, composition component, content component, page section, docs component, block, page block                                                                                                |
+| 3. Rules stay the source  | Done: `packages/ui/test/standards/guide-coverage.test.mjs` (toolkit) fails when a `standards.mjs` rule is not linked from the guide                                                                       |
+| 4. Cut stale and repeated | Done: `COMPONENT_REQUIREMENTS.md` is a pointer (the specs' Constraints block cites it), `contributing/AGENTS.md` §5, §6, §11 and the CONTRIBUTING steps link the guide; `Portal`, `Overlay`, `Sheet` gone |
+| 5. Prove it               | Open: not run in lane guide; a fresh agent still has to build one component and one block from the guide alone                                                                                            |
+
 ## M2.15 — Generative UI (owner, 2026-12-02)
 
 **Why.** An AI agent or a chat should be able to show Azion UI components, not only text and JSON. Three levels exist on the market: **controlled** (the app picks a component for each tool), **declarative** (the model writes a tree of catalog components and the app draws it) and **open-ended** (a tool server sends HTML that runs in a sandbox, MCP Apps). Azion UI already covers the open-ended level (`McpAppFrame`) and the TanStack AI parts; this milestone adds the other two. Decisions GU-1 to GU-7.
