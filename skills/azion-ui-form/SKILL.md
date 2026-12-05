@@ -91,7 +91,9 @@ a control bare only when no label belongs next to it. Which control a value take
 - **Types come from the binding.** `Select` and `MultiSelect` take their value type from the bound
   model (a `string` model gives `@update:model-value` and `display-value` a `string`, so handlers are
   `(value: string)` with no `typeof` guard), and an options list is `SelectOptionItem[]` from
-  `@aziontech/ui/select`. `Input`, `Textarea` and `PasswordInput` expose `focus()`: type the ref
+  `@aziontech/ui/select` (`import type { SelectOptionItem } from '@aziontech/ui/select'`, a line of its
+  own next to the component import). A `Select` with `:options` still needs `<Select.Trigger />` and an
+  empty `<Select.Content />`: without them it renders no control. `Input`, `Textarea` and `PasswordInput` expose `focus()`: type the ref
   `ref<InstanceType<typeof Input> | null>(null)` and call `field.value?.focus()`, never `$el.querySelector`.
 
 ```vue
@@ -632,23 +634,28 @@ top of the body, the fields, an optional inline note, and the card's **own save 
 link on the left and Save on the right. Canonical pattern:
 
 ```vue
-<script setup>
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'
   import Link from '@aziontech/ui/link'
-  import Alert from '@aziontech/ui/alert'
   import Select from '@aziontech/ui/select'
+  import type { SelectOptionItem } from '@aziontech/ui/select'
   import { reactive, ref } from 'vue'
 
-  const form = reactive({ preprod: 'default', prod: 'default' })
-  const options = [
+  type ToolbarMode = 'default' | 'enabled' | 'disabled'
+
+  const form = reactive<{ preprod: ToolbarMode; prod: ToolbarMode }>({
+    preprod: 'default',
+    prod: 'default'
+  })
+  const options: SelectOptionItem<ToolbarMode>[] = [
     { label: 'Default (controlled at the team level)', value: 'default' },
     { label: 'Enabled', value: 'enabled' },
     { label: 'Disabled', value: 'disabled' }
   ]
-  const displayValue = (v) => options.find((o) => o.value === v)?.label ?? ''
-  const submitting = ref(false) // /azion-ui-states: Save :loading + fields :disabled off one flag
+  const submitting = ref(false)
 </script>
 
 <template>
@@ -657,49 +664,34 @@ link on the left and Save on the right. Canonical pattern:
     class="w-full"
   >
     <template #default>
-      <!-- body rhythm: fields are --spacing-lg apart; each field triad is --spacing-xs -->
       <div class="flex flex-col gap-(--spacing-lg)">
         <p class="text-body-sm text-(--text-muted)">
           Enable the Azion Toolbar on your Deployments.
         </p>
 
         <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
-          <div class="flex flex-col gap-(--spacing-xs)">
-            <Field.Label for="tb-preprod">Pre-Production Deployments</Field.Label>
+          <Field :disabled="submitting">
+            <Field.Label>Pre-Production Deployments</Field.Label>
             <Select
               v-model="form.preprod"
+              :options="options"
               size="large"
-              :display-value="displayValue"
             >
-              <Select.Trigger id="tb-preprod" />
-              <Select.Content>
-                <Select.Item
-                  v-for="o in options"
-                  :key="o.value"
-                  :value="o.value"
-                  >{{ o.label }}</Select.Item
-                >
-              </Select.Content>
+              <Select.Trigger />
+              <Select.Content />
             </Select>
-          </div>
-          <div class="flex flex-col gap-(--spacing-xs)">
-            <Field.Label for="tb-prod">Production Deployments</Field.Label>
+          </Field>
+          <Field :disabled="submitting">
+            <Field.Label>Production Deployments</Field.Label>
             <Select
               v-model="form.prod"
+              :options="options"
               size="large"
-              :display-value="displayValue"
             >
-              <Select.Trigger id="tb-prod" />
-              <Select.Content>
-                <Select.Item
-                  v-for="o in options"
-                  :key="o.value"
-                  :value="o.value"
-                  >{{ o.label }}</Select.Item
-                >
-              </Select.Content>
+              <Select.Trigger />
+              <Select.Content />
             </Select>
-          </div>
+          </Field>
         </div>
 
         <Alert severity="info">
@@ -717,7 +709,7 @@ link on the left and Save on the right. Canonical pattern:
     <template #footer>
       <div class="flex w-full items-center justify-between gap-(--spacing-sm)">
         <Link
-          href="#"
+          href="/docs/toolbar"
           label="Learn more about the Azion Toolbar"
           size="medium"
         />

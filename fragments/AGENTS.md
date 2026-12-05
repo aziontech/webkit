@@ -16,8 +16,10 @@ them is optional:
 
 ### Compose the app layout once, then every screen is a page body
 
-The chrome of an app is one layout component, composed once in the app's root (`App.vue`, around
-`RouterView`) — never copied into a page:
+The chrome of an app is one layout component, composed once — in the app's root (`App.vue`, around
+`RouterView`), or in one parent route component around the routes that share it when other routes
+(sign-in, a focused create) render without it, as the `create --template app` starter does in
+`src/components/console-shell.vue` — never copied into a page:
 
 | Surface                     | Layout                                           | What it gives the pages                                                                                                                                                                                                                                                                                                                              |
 | --------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -61,7 +63,8 @@ product components in one file (`llms-full-site.txt` for the site and docs compo
 
 ### Invariants — always follow
 
-- **One layout, composed once.** `ConsoleLayout`, `SiteLayout` or `DocLayout` in `App.vue`; pages
+- **One layout, composed once.** `ConsoleLayout`, `SiteLayout` or `DocLayout` in `App.vue` or in
+  the one parent route around the routes that share it; pages
   are bodies in its slot, never a second shell, `<main>` or ⌘K palette (above).
 - **The rail navigates; a page has only tabs.** The rail holds two levels at most (a product's
   resources on level 1 when it has 3 or fewer, a drill level when it has more); a page has only its

@@ -1839,7 +1839,9 @@ Each rule in full, with Incorrect, Correct, Why and Exceptions: `foundations/sit
 
 ## Start here: one app layout, then each screen is a page body
 
-The chrome is composed **once**, in `App.vue`, around `RouterView`, from the layout of the surface:
+The chrome is composed **once**, in `App.vue` around `RouterView` (or in the one parent route component
+around the routes that share it, when sign-in or a focused create renders without it, as the
+`create --template app` starter's `console-shell.vue` does), from the layout of the surface:
 
 ```vue
 <script setup>
@@ -9740,7 +9742,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-c
 
 ## Asked as
 
-account settings form; organization or account settings; save all; single save for the page; sticky footer save; save as one unit; cancel and save footer; salvar tudo; rodapé fixo com salvar; formulário de conta; save per group; save per section; preferences page; grouped settings save; section save button; independent groups; salvar por grupo; preferências; salvar por seção; save per card; card with its own save; project settings; configuration cards; independent saves; long settings page; salvar por card; configurações do projeto; salvar cada seção; account settings; account profile; profile page; user profile; my profile; my account; organization settings; company information; login settings; danger zone; configurações da conta; perfil; página de perfil; minha conta; configuración de la cuenta
+account settings form; organization or account settings; save all; single save for the page; sticky footer save; save as one unit; cancel and save footer; salvar tudo; rodapé fixo com salvar; formulário de conta; save per group; save per section; preferences page; grouped settings save; section save button; independent groups; salvar por grupo; preferências; salvar por seção; save per card; card with its own save; project settings; configuration cards; independent saves; long settings page; settings page; settings page with a form; página de configurações; salvar por card; configurações do projeto; salvar cada seção; account settings; account profile; profile page; user profile; my profile; my account; organization settings; company information; login settings; danger zone; configurações da conta; perfil; página de perfil; minha conta; configuración de la cuenta
 
 The place the user goes to change how an account or a project behaves. They scan a few topics, change one or two values, and commit them knowing exactly what the save covers. The block is one layout with three save strategies: one save for a form that is one logical unit, one save per group, or one save per card on a long configuration page. The Profile variant is the full account profile page, the layout every account settings page (billing details, credentials, users, teams) follows. The save model follows how the page is partitioned, not the container. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the breadcrumbs, the ⌘K palette and the `<main>`.
 
@@ -29926,7 +29928,7 @@ packages/ui/src/components/input/radio-group/
 
 - Render `Select.Trigger` and `Select.Content` inside the root; the parts read the root's context and throw outside it.
 - Give each `Select.Item` a stable `value`; pass `displayValue` to control how the trigger renders the selection.
-- Pass a plain list as `:options` (typed `SelectOptionItem<string>[]`, with `group` for headed sections) and leave `Select.Content` empty; write `Select.Item` children by hand only when a row needs the `#leading` or `#tag` slot. Bind a typed model so `displayValue` and `update:modelValue` take that type with no cast.
+- Pass a plain list as `:options` (typed `SelectOptionItem<string>[]`, with `group` for headed sections) and leave `Select.Content` empty, but keep both parts: `<Select :options>` (or `SelectRoot`) with no `Select.Trigger` and `Select.Content` renders no control at all; write `Select.Item` children by hand only when a row needs the `#leading` or `#tag` slot. Bind a typed model so `displayValue` and `update:modelValue` take that type with no cast.
 - Drive `loading`, `error`, `moreRows` and `loadingMore` on `Select.Content` from the request that fetches the options, and fetch again on `retry` and `load-more`; the component fetches nothing.
 - Use `readonly` to show a fixed selection and `disabled` when the field is unavailable; neither opens the panel.
 - A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant="ghost"` with `size="small"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never put a bordered field in the header, and never restyle the trigger with `!` overrides.

@@ -78,7 +78,7 @@ A page picks **exactly one**. The choice is not stylistic — it follows from wh
 
 |                      | **Persistent console shell**                                                                       | **Focused creation shell**                                                                                 |
 | -------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| What it is           | `ConsoleLayout`, composed **once** in `App.vue` around `RouterView`                                | The `top-bar/top-bar-creation` bar: one `AppHeader` (back + brand + breadcrumb + avatar), no rail          |
+| What it is           | `ConsoleLayout`, composed **once** in `App.vue` around `RouterView` or in one parent route         | The `top-bar/top-bar-creation` bar: one `AppHeader` (back + brand + breadcrumb + avatar), no rail          |
 | Use for              | Hubs, lists, dashboards, settings — anywhere the user _browses_ and moves laterally                | Create / import / deploy a template / wizard — a single task with a start and an end                       |
 | Rail                 | **Yes** — the layout's navigation rail, built from your `navigation` data                          | **No** — removed so the task is the only focus                                                             |
 | Header               | The layout's: `breadcrumbs`, `SearchTrigger` (⌘K palette), your `actions` slot, the account avatar | `AppHeader`: back button + Azion brand + breadcrumb + account avatar                                       |
@@ -92,7 +92,9 @@ A page picks **exactly one**. The choice is not stylistic — it follows from wh
 For pages the user **browses**. The layout renders the navigation rail (brand on top, the grouped
 console navigation, the account at its foot), one header (breadcrumbs, search, your actions, the
 avatar), the ⌘K `Command` palette and the single `<main>`. Compose it **once**, in `App.vue`, around
-`RouterView`; every route renders only its page body through the default slot.
+`RouterView`, or in one parent route component whose children are the console routes (the
+`create --template app` starter's `console-shell.vue` on `/app`, so sign-in renders without it);
+every route renders only its page body through the default slot.
 
 ```vue
 <!-- App.vue — the console chrome, composed once. Focused create routes
@@ -995,7 +997,7 @@ With Vue Router, keep the rows real links and let the router do the navigation:
 - **One shell per page.** A page is either a persistent-console page or a focused-creation page —
   never both, never neither.
 - **`ConsoleLayout` is the console shell, composed once.** One `ConsoleLayout` in `App.vue` around
-  `RouterView`; every browse page is only the body of its default slot. Never hand-compose
+  `RouterView` or in the one parent route of the console routes; every browse page is only the body of its default slot. Never hand-compose
   `AppLayout`, `Sidebar`, `SidebarMenu`, `AppHeader`, `SearchTrigger` or `Command` into a shell of your
   own, and never copy the chrome into a page.
 - **A browse page renders no `<main>`.** The layout owns the single `<main>`; the body starts on its
@@ -1048,7 +1050,7 @@ For `/azion-ui-navigation <file>`, list gaps. Each:
 
 ```
 ✗ AppShell.vue:1  composes Sidebar + AppHeader + Command into a shell of its own
-  rule: The console shell is ConsoleLayout, composed once in App.vue.
+  rule: The console shell is ConsoleLayout, composed once in App.vue or in one parent route.
   fix: delete the shell; put ConsoleLayout (navigation data, breadcrumbs, account) around RouterView.
 
 ✗ ApplicationsView.vue:3  <main class="layout-column layout-boundary …">

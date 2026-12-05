@@ -175,17 +175,21 @@ sub-list).
 
 ### Column model
 
-One flat `columns` array. Each column is `{ accessorKey, header }` plus the options it needs:
+One flat `columns` array, typed `TableColumn[]` so `grow: 2` stays the literal the `columns` prop
+takes (untyped, it widens to `number` and `vue-tsc` rejects it). Each column is `{ accessorKey, header }`
+plus the options it needs:
 
-```js
-const columns = [
+```ts
+import type { TableColumn } from '@aziontech/ui/data-table'
+
+const columns: TableColumn[] = [
   { accessorKey: 'name', header: 'Name', sortable: true, principal: true },
   { accessorKey: 'repository', header: 'Repository', grow: 2 },
   { accessorKey: 'id', header: 'ID', sortable: true },
   { accessorKey: 'domainName', header: 'Domain Name', grow: 3 },
   { accessorKey: 'status', header: 'Status', sortable: true },
   { accessorKey: 'lastModified', header: 'Last Modified', sortable: true, grow: 2 },
-  { id: 'actions', type: 'action', hideable: false } // auto-pinned to the right edge
+  { id: 'actions', type: 'action', hideable: false }
 ]
 ```
 

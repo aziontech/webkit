@@ -98,7 +98,8 @@ follows the nearest container.
 - Never use a viewport breakpoint (`md:`, `lg:`) for a layout that lives inside a band; it breaks
   the moment the band moves into a drawer or a split view.
 - Never render a `<main>`, `AppLayout`, `Sidebar` or `AppHeader` in a page: the app layout,
-  composed once in `App.vue`, owns them, and the page is the body of its default slot.
+  composed once in `App.vue` (or in the one parent route around the routes that share it), owns
+  them, and the page is the body of its default slot.
 
 ## Example
 

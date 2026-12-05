@@ -23,7 +23,9 @@ enforced_by:
 
 ## Start here: one app layout, then each screen is a page body
 
-The chrome is composed **once**, in `App.vue`, around `RouterView`, from the layout of the surface:
+The chrome is composed **once**, in `App.vue` around `RouterView` (or in the one parent route component
+around the routes that share it, when sign-in or a focused create renders without it, as the
+`create --template app` starter's `console-shell.vue` does), from the layout of the surface:
 
 ```vue
 <script setup>

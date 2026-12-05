@@ -47,7 +47,8 @@ the boundary on a padded page) · `/azion-ui-quick-cleanup` (tokens, typography,
 ## 0. The app layout owns the chrome; a page is its body
 
 Everything in this pattern is about the page **inside** the app's layout. The chrome around it is one
-component, composed once in `App.vue` around `RouterView`:
+component, composed once in `App.vue` around `RouterView` (or in the one parent route component
+around the routes that share it):
 
 - **Console:** `ConsoleLayout` — rail, header, breadcrumbs, ⌘K palette, account. It renders the
   `<main>` and pads nothing: the page body carries its own boundary and measure
