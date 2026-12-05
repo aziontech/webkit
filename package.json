@@ -40,6 +40,7 @@
     "test:visual": "pnpm --filter @aziontech/ui-visual run test",
     "update:visual": "pnpm --filter @aziontech/ui-visual run update",
     "update:baselines": "gh workflow run visual-baselines.yml -r $(git branch --show-current) -f update_baselines=true",
+    "update:baselines:local": "node apps/visual/scripts/regenerate-baselines.mjs",
     "build:tokens": "pnpm --filter @aziontech/theme run build:tokens",
     "build:theme-types": "pnpm --filter @aziontech/theme run build:types",
     "clean:theme-types": "pnpm --filter @aziontech/theme run clean:types",

@@ -153,8 +153,11 @@ enough to catch a legend swatch.
 rasterization), so baselines are generated only in `mcr.microsoft.com/playwright:v1.65.2-noble`,
 the image the `visual` job in `.github/workflows/governance.yml` runs in. To regenerate them for a
 branch, dispatch `.github/workflows/visual-baselines.yml` (`pnpm update:baselines`) and
-commit the artifact after reviewing it; the `baselines-regenerate` skill describes the flow. Locally,
-run the suite inside the same image:
+commit the artifact after reviewing it; the `baselines-regenerate` skill describes the flow. The
+workflow answers 404 until it is on `main`; until then, and whenever CI is not at hand,
+`pnpm update:baselines:local [--grep <pattern>] [--all]` (`scripts/regenerate-baselines.mjs`) runs
+the same image, with its digest read from the workflow, rewrites the screenshots that differ and
+writes the review page to `baseline-review/`. To only compare, run the suite inside the same image:
 
 ```bash
 docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual \
