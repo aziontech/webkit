@@ -42,6 +42,33 @@ describe('StepsListSection', () => {
     expect(custom.queryByTestId(TESTID)).toBeNull()
   })
 
+  it('marks the root with data-slot steps-list-section and each part with its own data-slot', () => {
+    const { getByTestId, getAllByTestId } = band({}, true)
+
+    expect(getByTestId(TESTID)).toHaveAttribute('data-slot', 'steps-list-section')
+    expect(getByTestId(`${TESTID}__list`)).toHaveAttribute('data-slot', 'steps-list-section-list')
+    expect(getAllByTestId(`${TESTID}__step`)[0]).toHaveAttribute(
+      'data-slot',
+      'steps-list-section-step'
+    )
+    expect(getByTestId(`${TESTID}__scene`)).toHaveAttribute('data-slot', 'steps-list-section-scene')
+  })
+
+  it('centers the header by default and places it with titleAlign', () => {
+    const { container, unmount } = band()
+
+    expect(container.querySelector('[data-slot="module-header"]')).toHaveAttribute(
+      'data-align',
+      'center'
+    )
+    unmount()
+    const split = band({ titleAlign: 'split' })
+    expect(split.container.querySelector('[data-slot="module-header"]')).toHaveAttribute(
+      'data-align',
+      'split'
+    )
+  })
+
   it('names the band region by its title and sets the anchor as its id', () => {
     const { getByRole } = band({ anchor: 'hiring' })
 

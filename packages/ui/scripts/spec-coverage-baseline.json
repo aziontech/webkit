@@ -449,7 +449,6 @@
   "logo-wall::key:Enter",
   "logo-wall::key:Tab",
   "map-chart::prop:emptyTitle",
-  "map-chart::prop:formatValue",
   "map-chart::prop:refetching",
   "map-chart::slot:empty",
   "map-chart::slot:empty-actions",
