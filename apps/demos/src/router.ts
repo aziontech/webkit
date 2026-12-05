@@ -259,6 +259,12 @@ export function focusResourceRow(id: string) {
 
 export const announcement = ref('')
 
+export const navigated = ref(false)
+
+router.beforeEach((_to, from) => {
+  if (from.matched.length > 0) navigated.value = true
+})
+
 router.afterEach(async (to, from, failure) => {
   if (failure) return
   document.title = await pageTitle(to)

@@ -90,6 +90,9 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
 
 - `create-page` names the resource flow (breadcrumb, title, copy), takes the signed-in account and
   stops above the demo bar, like `create-ticket` and `onboarding-form` (`h-(--demo-viewport-height)`).
+- `create-page`, `create-ticket` and `onboarding-form` play their `animate-page-enter` only after an
+  in-app navigation, never on the first load: `<main>` sets `data-navigated` from the router's
+  `navigated` flag (`src/router.ts`), as the docs shell does (R4-BA-6).
 - `settings-form` is the Preferences page: the General band (full name and email) is dropped, since
   `/profile` owns them, the page is titled Preferences and its first band Time and language.
 - `table-view` hands Delete to the page, which opens the shared delete dialog route, so the copy
