@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import NumberInput from '../../../input/number-input/number-input.vue'
@@ -10,6 +12,8 @@
   import MockupScrollColumn from '../parts/mockup-scroll-column.vue'
 
   defineOptions({ name: 'DataStreamSamplingFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -77,7 +81,7 @@
           model-value="all"
           variant="card"
           name="data-stream-workloads"
-          aria-label="Option"
+          :aria-label="t('consoleMockup.option')"
         >
           <RadioGroupItem
             v-for="choice in OPTIONS"
@@ -124,7 +128,7 @@
                 :min="0"
                 :max="100"
                 size="medium"
-                aria-label="Sampling Rate (%)"
+                :aria-label="t('consoleMockup.samplingRate')"
               />
               <FieldDescription
                 >Percentage of data to be collected. A value of 100% collects all data, while lower

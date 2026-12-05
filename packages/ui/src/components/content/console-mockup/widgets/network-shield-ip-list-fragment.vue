@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import Input from '../../../input/input/input.vue'
@@ -12,6 +14,8 @@
   import MockupScrollColumn from '../parts/mockup-scroll-column.vue'
 
   defineOptions({ name: 'NetworkShieldIpListFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -107,7 +111,7 @@
           id="network-list-name"
           model-value="qa-p-nl-ip"
           size="medium"
-          aria-label="Name"
+          :aria-label="t('consoleMockup.name')"
         />
         <FieldDescription
           >Give a unique and descriptive name to identify the network list.</FieldDescription
@@ -121,7 +125,7 @@
           model-value="ip_cidr"
           variant="card"
           name="network-list-type"
-          aria-label="Type"
+          :aria-label="t('consoleMockup.type')"
         >
           <RadioGroupItem
             v-for="type in TYPES"
@@ -153,7 +157,7 @@
             :model-value="listValue"
             rows="7"
             resize="none"
-            aria-label="List"
+            :aria-label="t('consoleMockup.list')"
           />
         </span>
         <FieldDescription

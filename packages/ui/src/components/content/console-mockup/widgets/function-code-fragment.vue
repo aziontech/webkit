@@ -1,11 +1,15 @@
 <script setup lang="ts">
   import { ref } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import CodeBlock from '../../../code/code-block/code-block.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'FunctionCodeFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -79,7 +83,7 @@ addEventListener("fetch", (event) =>
             :tabs="FILES"
             :bordered="false"
             show-line-numbers
-            copy-aria-label="Copy the function code"
+            :copy-aria-label="t('consoleMockup.copyFunctionCode')"
           />
         </div>
       </ConsoleMockupShellItem>

@@ -4,8 +4,16 @@ import { shallowReactive } from 'vue'
 type Catalog = NonNullable<ConfigProviderProps['catalogs']>[string]
 
 const LOADERS: Record<string, () => Promise<Catalog>> = {
-  'pt-BR': () => import('@aziontech/ui/locales/pt-BR').then((module) => module.ptBR),
-  es: () => import('@aziontech/ui/locales/es').then((module) => module.es)
+  'pt-BR': () =>
+    Promise.all([
+      import('@aziontech/ui/locales/pt-BR'),
+      import('@aziontech/ui/locales/pt-BR/console-mockup')
+    ]).then(([base, consoleMockup]) => ({ ...base.ptBR, ...consoleMockup.consoleMockupPtBR })),
+  es: () =>
+    Promise.all([
+      import('@aziontech/ui/locales/es'),
+      import('@aziontech/ui/locales/es/console-mockup')
+    ]).then(([base, consoleMockup]) => ({ ...base.es, ...consoleMockup.consoleMockupEs }))
 }
 
 export const azionUiCatalogs = shallowReactive<Record<string, Catalog>>({})

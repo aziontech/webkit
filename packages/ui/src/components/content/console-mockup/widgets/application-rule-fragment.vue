@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Input from '../../../input/input/input.vue'
@@ -13,6 +15,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'ApplicationRuleFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -144,19 +148,19 @@
             <Input
               model-value="${uri}"
               size="medium"
-              aria-label="Variable"
+              :aria-label="t('consoleMockup.variable')"
             />
             <Select
               model-value="starts with"
               size="medium"
               :display-value="shown"
             >
-              <Select.Trigger aria-label="Operator" />
+              <Select.Trigger :aria-label="t('consoleMockup.operator')" />
             </Select>
             <Input
               model-value="/assets/"
               size="medium"
-              aria-label="Argument"
+              :aria-label="t('consoleMockup.argument')"
             />
           </span>
         </div>
@@ -181,7 +185,7 @@
                 icon="az az-trash"
                 variant="outline"
                 size="small"
-                ariaLabel="Remove condition"
+                :ariaLabel="t('consoleMockup.removeCondition')"
               />
             </span>
             <span class="grid min-w-0 grid-cols-[5fr_4fr_3fr] gap-(--spacing-xs)">
@@ -189,7 +193,7 @@
                 :model-value="variable"
                 data-cursor="variable"
                 size="medium"
-                aria-label="Variable"
+                :aria-label="t('consoleMockup.variable')"
               />
               <MockupSelect
                 :value="frame.operator"
@@ -198,13 +202,13 @@
                 :highlighted-index="frame.highlight"
                 :focused="frame.focused"
                 data-cursor="operator"
-                aria-label="Operator"
+                :aria-label="t('consoleMockup.operator')"
               />
               <Input
                 :model-value="argument"
                 data-cursor="argument"
                 size="medium"
-                aria-label="Argument"
+                :aria-label="t('consoleMockup.argument')"
               />
             </span>
           </div>
@@ -220,14 +224,14 @@
           :class="BUTTON_RING_CLASS"
         >
           <Button
-            label="And"
+            :label="t('consoleMockup.and')"
             variant="outline"
             size="small"
             icon="az az-circle-plus"
           />
         </span>
         <Button
-          label="Or"
+          :label="t('consoleMockup.or')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"
@@ -247,14 +251,14 @@
             size="medium"
             :display-value="shown"
           >
-            <Select.Trigger aria-label="Behavior" />
+            <Select.Trigger :aria-label="t('consoleMockup.behavior')" />
           </Select>
           <Select
             model-value="qa-p-cache"
             size="medium"
             :display-value="shown"
           >
-            <Select.Trigger aria-label="Cache Setting" />
+            <Select.Trigger :aria-label="t('consoleMockup.cacheSetting')" />
           </Select>
         </span>
       </div>
@@ -270,7 +274,7 @@
           size="medium"
           :display-value="shown"
         >
-          <Select.Trigger aria-label="Behavior" />
+          <Select.Trigger :aria-label="t('consoleMockup.behavior')" />
         </Select>
       </span>
     </ConsoleMockupShellItem>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import Tag from '../../tag/tag.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
@@ -8,6 +10,8 @@
   import ModuleSwitchCard from '../parts/module-switch-card.vue'
 
   defineOptions({ name: 'ImageProcessorModuleFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -116,7 +120,7 @@
           class="mt-(--spacing-xs) flex"
         >
           <Tag
-            label="Automatically enabled in all accounts."
+            :label="t('consoleMockup.automaticallyEnabledSentence')"
             icon="az az-lock"
             severity="neutral"
             size="small"
@@ -129,7 +133,7 @@
       <span class="text-label-md text-(--text-default)">Subscription modules</span>
       <span class="flex">
         <Button
-          label="Contact sales"
+          :label="t('consoleMockup.contactSales')"
           variant="outline"
           size="medium"
           icon="az az-shopping-cart"

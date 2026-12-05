@@ -1,3 +1,4 @@
+import type { consoleMockup, consoleMockupShell } from '../locales/console-mockup/en'
 import type { en } from '../locales/en'
 
 /** One message per CLDR plural category; `other` is required, the rest are optional. */
@@ -26,8 +27,16 @@ type Widen<T> = {
       : Widen<T[K]>
 }
 
-/** The shape every locale catalog implements: the keys of the English catalog. */
-export type Messages = Widen<typeof en>
+/** Catalog groups a page registers per locale beside the built-in catalog; their English is built into the components that read them. */
+export interface OptInMessages {
+  /** `ConsoleMockupShell` frame copy, from `@aziontech/ui/locales/<locale>/console-mockup`. */
+  consoleMockupShell?: Widen<typeof consoleMockupShell>
+  /** Console mockup widget copy, from `@aziontech/ui/locales/<locale>/console-mockup`. */
+  consoleMockup?: Widen<typeof consoleMockup>
+}
+
+/** The shape every locale catalog implements: the keys of the English catalog, plus the opt-in groups it registers. */
+export type Messages = Widen<typeof en> & OptInMessages
 
 /** A partial catalog, deep-merged over a built-in locale by `ConfigProvider`. */
 export type PartialMessages = {
@@ -43,7 +52,7 @@ type Leaves<T, P extends string = ''> = {
 }[keyof T & string]
 
 /** A dotted catalog key, e.g. `pagination.previous`. */
-export type MessageKey = Leaves<Messages>
+export type MessageKey = Leaves<Required<Messages>>
 
 /** Values substituted into `{name}` placeholders; numbers are formatted for the locale. */
 export type MessageParams = Record<string, string | number>

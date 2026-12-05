@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
@@ -13,6 +15,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'SqlDatabaseQueryFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -93,7 +97,7 @@
               :class="RUN_BUTTON_RING_CLASS"
             >
               <Button
-                label="Run Query"
+                :label="t('consoleMockup.runQuery')"
                 variant="primary"
                 size="medium"
                 icon="az az-play"
@@ -102,14 +106,14 @@
             </span>
             <span class="ms-auto flex items-center gap-(--spacing-xs)">
               <Button
-                label="Prettify"
+                :label="t('consoleMockup.prettify')"
                 variant="outline"
                 size="medium"
                 icon="az az-align-left"
                 :disabled="running"
               />
               <Button
-                label="Templates"
+                :label="t('consoleMockup.templates')"
                 variant="outline"
                 size="medium"
                 icon="az az-bolt"
@@ -126,8 +130,8 @@
             resize="none"
             monospace
             class="w-full rounded-none! border-0!"
-            aria-label="SQL editor"
-            placeholder="Write your SQL query here"
+            :aria-label="t('consoleMockup.sqlEditor')"
+            :placeholder="t('consoleMockup.sqlQueryPlaceholder')"
           />
         </ConsoleMockupShellItem>
 
@@ -141,8 +145,8 @@
                 <Input
                   model-value=""
                   size="medium"
-                  placeholder="Search"
-                  aria-label="Search results"
+                  :placeholder="t('consoleMockup.search')"
+                  :aria-label="t('consoleMockup.searchResults')"
                   :disabled="!frame.results"
                 >
                   <template #leading>
@@ -157,13 +161,13 @@
                 <ToggleGroup
                   model-value="table"
                   :options="VIEWS"
-                  aria-label="Result view"
+                  :aria-label="t('consoleMockup.resultView')"
                 />
                 <IconButton
                   icon="az az-refresh"
                   variant="outline"
                   size="medium"
-                  ariaLabel="Refresh results"
+                  :ariaLabel="t('consoleMockup.refreshResults')"
                   :loading="running"
                 />
               </span>
@@ -194,8 +198,8 @@
                   class="flex h-full items-center justify-center p-(--spacing-lg)"
                 >
                   <EmptyState
-                    title="Ready to execute"
-                    description="Execute a query to see the results here."
+                    :title="t('consoleMockup.emptyQueryTitle')"
+                    :description="t('consoleMockup.emptyQueryDescription')"
                   />
                 </div>
               </Transition>

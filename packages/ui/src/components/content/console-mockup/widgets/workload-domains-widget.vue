@@ -1,8 +1,11 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import Switch from '../../../input/switch/switch.vue'
   import Card from '../../card/card.vue'
   import Tag from '../../tag/tag.vue'
+  import { SAMPLE_WORKLOAD, TLS_VERSION } from '../lib/sample-values'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade,
     type ConsoleMockupShellVariant
@@ -10,6 +13,8 @@
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
 
   defineOptions({ name: 'WorkloadDomainsWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** How the mockup is plated. */
@@ -68,7 +73,7 @@
     :width="width"
     :fade="fade"
     :active="active"
-    title="Workloads › storefront-prod › Settings"
+    :title="t('consoleMockup.workloadSettingsTitle', { workload: SAMPLE_WORKLOAD })"
   >
     <div class="flex h-full flex-col justify-center p-(--spacing-lg)">
       <ConsoleMockupShellItem :order="0">
@@ -80,7 +85,7 @@
             <h3 class="m-0 truncate text-heading-xs text-(--text-default)">Domains</h3>
             <span class="ms-auto inline-flex shrink-0">
               <Button
-                label="Add Domain"
+                :label="t('consoleMockup.addDomain')"
                 variant="outline"
                 size="medium"
                 icon="az az-plus"
@@ -117,7 +122,7 @@
                     size="small"
                   />
                   <Tag
-                    label="TLS 1.3"
+                    :label="TLS_VERSION"
                     severity="neutral"
                     size="small"
                   />
@@ -138,7 +143,7 @@
                 <span class="ms-auto inline-flex shrink-0">
                   <Switch
                     :model-value="true"
-                    aria-label="Mutual authentication"
+                    :aria-label="t('consoleMockup.mutualAuthentication')"
                   />
                 </span>
               </div>

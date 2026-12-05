@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import Input from '../../../input/input/input.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
@@ -9,6 +11,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'BotManagerRuleFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -97,7 +101,7 @@
         <span class="grid min-w-0 grid-cols-[5fr_4fr_3fr] gap-(--spacing-xs)">
           <MockupSelect
             value="Request Uri"
-            aria-label="Variable"
+            :aria-label="t('consoleMockup.variable')"
           >
             <template #leading>
               <span class="text-body-sm text-(--text-muted)">$</span>
@@ -105,12 +109,12 @@
           </MockupSelect>
           <MockupSelect
             value="starts with"
-            aria-label="Operator"
+            :aria-label="t('consoleMockup.operator')"
           />
           <Input
             model-value="/login"
             size="medium"
-            aria-label="Argument"
+            :aria-label="t('consoleMockup.argument')"
           />
         </span>
       </div>
@@ -119,13 +123,13 @@
     <ConsoleMockupShellItem :order="1">
       <span class="flex gap-(--spacing-xs)">
         <Button
-          label="And"
+          :label="t('consoleMockup.and')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"
         />
         <Button
-          label="Or"
+          :label="t('consoleMockup.or')"
           variant="outline"
           size="small"
           icon="az az-circle-plus"
@@ -147,7 +151,7 @@
         <span class="grid min-w-0 grid-cols-2 gap-(--spacing-xs)">
           <MockupSelect
             value="Run Function"
-            aria-label="Behavior"
+            :aria-label="t('consoleMockup.behavior')"
           />
           <MockupSelect
             :value="frame.instance"
@@ -156,7 +160,7 @@
             :highlighted-index="frame.highlight"
             :focused="frame.focused"
             data-cursor="instance"
-            aria-label="Function"
+            :aria-label="t('consoleMockup.function')"
           />
         </span>
       </div>
@@ -164,7 +168,7 @@
 
     <ConsoleMockupShellItem :order="3">
       <Button
-        label="Add Behavior"
+        :label="t('consoleMockup.addBehavior')"
         variant="outline"
         size="small"
         icon="az az-circle-plus"

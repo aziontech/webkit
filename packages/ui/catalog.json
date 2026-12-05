@@ -13044,6 +13044,18 @@
    "kind": "locale",
    "treeShakeableImport": "@aziontech/ui/locales/es"
   },
+  "locales/pt-BR/console-mockup": {
+   "import": "@aziontech/ui/locales/pt-BR/console-mockup",
+   "target": "./src/locales/console-mockup/pt-BR.ts",
+   "kind": "locale",
+   "treeShakeableImport": "@aziontech/ui/locales/pt-BR/console-mockup"
+  },
+  "locales/es/console-mockup": {
+   "import": "@aziontech/ui/locales/es/console-mockup",
+   "target": "./src/locales/console-mockup/es.ts",
+   "kind": "locale",
+   "treeShakeableImport": "@aziontech/ui/locales/es/console-mockup"
+  },
   "use-collection": {
    "import": "@aziontech/ui/use-collection",
    "target": "./src/composables/use-collection/index.ts",

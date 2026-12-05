@@ -1,16 +1,21 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import Hint from '../../../input/hint/hint.vue'
   import Input from '../../../input/input/input.vue'
   import Textarea from '../../../input/textarea/textarea.vue'
   import { useMockupFrames } from '../composables/use-mockup-frames'
+  import { SAMPLE_DEVICE_GROUP, SAMPLE_DEVICE_PATTERN } from '../lib/sample-values'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'ApplicationsDeviceGroupFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -75,8 +80,8 @@
               size="large"
               monospace
               class="w-full"
-              placeholder="mobiledevices"
-              aria-label="Name"
+              :placeholder="SAMPLE_DEVICE_GROUP"
+              :aria-label="t('consoleMockup.name')"
             />
             <FieldDescription
               >Lowercase letters and numbers only. Spaces, uppercase and special characters are
@@ -105,8 +110,8 @@
                 :model-value="expression"
                 monospace
                 class="w-full"
-                placeholder="(Mobile|iP(hone|od)|BlackBerry|IEMobile)"
-                aria-label="Regular expression"
+                :placeholder="SAMPLE_DEVICE_PATTERN"
+                :aria-label="t('consoleMockup.regularExpression')"
               />
             </span>
             <FieldDescription

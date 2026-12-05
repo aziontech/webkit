@@ -479,7 +479,7 @@
   {
     "name": "console-trace-scene",
     "path": "src/assets/scenes/console-trace/console-trace-scene.vue",
-    "limit": "78.2 KB",
+    "limit": "78.4 KB",
     "entryOnly": true
   },
   {
@@ -1181,6 +1181,16 @@
     "name": "locales-es",
     "path": "src/locales/es.ts",
     "limit": "14.2 KB"
+  },
+  {
+    "name": "locales-console-mockup-pt-BR",
+    "path": "src/locales/console-mockup/pt-BR.ts",
+    "limit": "2.15 KB"
+  },
+  {
+    "name": "locales-console-mockup-es",
+    "path": "src/locales/console-mockup/es.ts",
+    "limit": "2.15 KB"
   },
   {
     "name": "phone-input",

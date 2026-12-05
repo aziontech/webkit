@@ -326,6 +326,31 @@ events out, sample records in `sample.ts` (listed in `block.json` `files`), and 
 import the primary instead of copying it. Blocks not yet on it are frozen in
 `packages/ui/scripts/blocks-data-baseline.json`, which the same `--update` shrinks.
 
+### Translated messages (Crowdin)
+
+Opt-in message catalogs are ICU JSON (MessageFormat 1, Format.js "simple" format: one
+`"<group>.<key>": "message"` per line) in `packages/ui/messages/<locale>/<catalog>.json`, with
+English as the source and pt-BR and es beside it (decisions OD-1201-12, R4-I18N-1). The runtime
+fills only plain `{name}` arguments. You edit `messages/en/*.json` and, until Crowdin is connected,
+the pt-BR and es files too, then run `pnpm --filter @aziontech/ui build:messages`, which writes the
+TypeScript modules in `src/locales/<catalog>/`; `test/standards/i18n-messages.test.mjs` fails when
+they drift, when a locale misses a key or changes a placeholder, or when a message uses ICU syntax
+the runtime cannot fill.
+
+The sync with Crowdin is one command, run from a machine with the project's credentials in the
+environment (`CROWDIN_PROJECT_ID`, `CROWDIN_PERSONAL_TOKEN`; never commit them):
+
+```bash
+pnpm --filter @aziontech/ui sync:messages
+```
+
+It uploads the English sources named in `crowdin.yml`, downloads the pt-BR and es files, and
+regenerates the modules; commit the result. The pt-BR and es text in the repo today is a machine
+first draft that a person still reviews (R4-I18N-3): seed Crowdin once with
+`npx @crowdin/cli@4 upload translations` (without `--auto-approve-imported`, so every string
+arrives unapproved) and approve each string there. A language ships only when it is complete
+(OD-1201-13).
+
 ## Quality gates
 
 Before opening a PR, all of these must pass:

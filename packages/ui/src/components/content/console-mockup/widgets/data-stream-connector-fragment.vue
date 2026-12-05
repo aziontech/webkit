@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import Input from '../../../input/input/input.vue'
@@ -13,6 +15,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'DataStreamConnectorFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -128,7 +132,7 @@
           :highlighted-index="frame.highlight"
           :focused="frame.focused"
           data-cursor="connector"
-          aria-label="Connector"
+          :aria-label="t('consoleMockup.connector')"
         />
         <FieldDescription
           >Each option represents a different platform and requires different
@@ -149,7 +153,7 @@
           model-value=""
           :placeholder="fields.url"
           size="medium"
-          aria-label="URL"
+          :aria-label="t('consoleMockup.url')"
         />
         <FieldDescription>{{ fields.urlHelp }}</FieldDescription>
       </div>
@@ -168,7 +172,7 @@
           :placeholder="fields.key"
           resize="none"
           rows="2"
-          aria-label="API Key"
+          :aria-label="t('consoleMockup.apiKey')"
         />
         <FieldDescription>{{ fields.keyHelp }}</FieldDescription>
       </div>

@@ -1,7 +1,11 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import CodeScrollFragment from '../parts/code-scroll-fragment.vue'
 
   defineOptions({ name: 'ApplicationFunctionFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -59,7 +63,7 @@ addEventListener("fetch", (event) => {
 <template>
   <CodeScrollFragment
     :file="FILE"
-    copy-aria-label="Copy the function code"
+    :copy-aria-label="t('consoleMockup.copyFunctionCode')"
     :active="active"
     :hovered="hovered"
   />

@@ -3,6 +3,8 @@
   import { useElementVisibility } from '@vueuse/core'
   import { computed, onScopeDispose, ref, watch } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
   import Separator from '../../../layout/separator/separator.vue'
   import Card from '../../card/card.vue'
@@ -18,6 +20,8 @@
   import MockupPauseButton from '../parts/mockup-pause-button.vue'
 
   defineOptions({ name: 'WorkloadDeployLogsWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** How the mockup is plated. */
@@ -171,7 +175,7 @@
                         </span>
                         <Tag
                           class="ms-auto shrink-0"
-                          label="Deployed"
+                          :label="t('consoleMockup.deployed')"
                           severity="success"
                           size="small"
                         />
@@ -187,7 +191,7 @@
                     :key="streaming ? run : 'idle'"
                     :live="streaming"
                     active-at="build"
-                    label="Logs"
+                    :label="t('consoleMockup.logs')"
                     :show-controls="false"
                     :show-progress="false"
                     :steps="STEPS"

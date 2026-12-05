@@ -10,6 +10,8 @@
   } from 'vue'
 
   import { useMediaQuery } from '../../../../composables/use-media-query'
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
   import Tag from '../../tag/tag.vue'
@@ -21,6 +23,8 @@
   } from '../lib/functions-start'
 
   defineOptions({ name: 'FunctionsAgent' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this transcript is the one showing; it plays only while it is. */
@@ -255,7 +259,7 @@
         icon="az az-arrow-up"
         variant="primary"
         size="small"
-        ariaLabel="Send"
+        :ariaLabel="t('consoleMockup.send')"
         :disabled="!draft"
       />
     </div>

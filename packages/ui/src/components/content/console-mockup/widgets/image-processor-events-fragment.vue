@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
   import { useMockupFrames } from '../composables/use-mockup-frames'
@@ -8,6 +10,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'ImageProcessorEventsFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -106,7 +110,7 @@
           :class="BUTTON_RING_CLASS"
         >
           <Button
-            label="Refresh"
+            :label="t('consoleMockup.refresh')"
             variant="outline"
             size="small"
             icon="az az-refresh"

@@ -1,6 +1,9 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import Tag, { type TagSeverity } from '../../tag/tag.vue'
+  import { SAMPLE_WORKLOAD } from '../lib/sample-values'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade,
     type ConsoleMockupShellVariant
@@ -8,6 +11,8 @@
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
 
   defineOptions({ name: 'WorkloadTopologyWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** How the mockup is plated. */
@@ -119,20 +124,20 @@
     :width="width"
     :fade="fade"
     :active="active"
-    title="Workloads › storefront-prod"
+    :title="t('consoleMockup.workloadTitle', { workload: SAMPLE_WORKLOAD })"
   >
     <div class="flex h-full flex-col gap-(--spacing-md) p-(--spacing-lg)">
       <ConsoleMockupShellItem :order="0">
         <div class="flex items-center gap-(--spacing-sm)">
           <h3 class="m-0 truncate text-heading-xs text-(--text-default)">storefront-prod</h3>
           <Tag
-            label="Live"
+            :label="t('consoleMockup.live')"
             severity="success"
             size="small"
           />
           <span class="ms-auto inline-flex shrink-0">
             <Button
-              label="Deploy"
+              :label="t('consoleMockup.deploy')"
               variant="outline"
               size="medium"
               icon="az az-cloud-upload"

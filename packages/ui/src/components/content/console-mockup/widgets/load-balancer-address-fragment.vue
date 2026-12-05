@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
@@ -12,6 +14,8 @@
   import MockupScrollColumn from '../parts/mockup-scroll-column.vue'
 
   defineOptions({ name: 'LoadBalancerAddressFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -99,7 +103,7 @@
           icon="az az-trash"
           variant="outline"
           size="small"
-          ariaLabel="Remove address"
+          :ariaLabel="t('consoleMockup.removeAddress')"
         />
       </div>
     </ConsoleMockupShellItem>
@@ -124,7 +128,7 @@
         >
           <Select.Trigger
             id="address-server-role"
-            aria-label="Server Role"
+            :aria-label="t('consoleMockup.serverRole')"
           />
         </Select>
         <FieldDescription
@@ -145,7 +149,7 @@
             :model-value="frame.weight"
             size="medium"
             show-buttons
-            aria-label="Weight"
+            :aria-label="t('consoleMockup.weight')"
           />
         </span>
         <FieldDescription>Higher weights allocate more traffic to this address.</FieldDescription>

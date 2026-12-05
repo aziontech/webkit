@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Checkbox from '../../../input/checkbox/checkbox.vue'
@@ -8,10 +10,13 @@
   import Select from '../../../input/select/index'
   import Card from '../../card/card.vue'
   import { useMockupFrames } from '../composables/use-mockup-frames'
+  import { SAMPLE_COLUMN, SQL_NULL } from '../lib/sample-values'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'SqlDatabaseTableFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -133,8 +138,8 @@
                       size="large"
                       monospace
                       class="w-full min-w-0"
-                      aria-label="Column name"
-                      placeholder="column_name"
+                      :aria-label="t('consoleMockup.columnName')"
+                      :placeholder="SAMPLE_COLUMN"
                     />
                     <Select
                       :model-value="column.type"
@@ -142,7 +147,7 @@
                       class="w-full min-w-0"
                       :display-value="shown"
                     >
-                      <Select.Trigger aria-label="Column type">
+                      <Select.Trigger :aria-label="t('consoleMockup.columnType')">
                         <template #leading>
                           <span
                             class="shrink-0 text-label-code-sm text-(--text-muted)"
@@ -158,20 +163,20 @@
                       size="large"
                       monospace
                       class="w-full min-w-0"
-                      aria-label="Default value"
-                      placeholder="NULL"
+                      :aria-label="t('consoleMockup.defaultValue')"
+                      :placeholder="SQL_NULL"
                     />
                     <span class="flex items-center justify-center">
                       <Checkbox
                         :model-value="column.primaryKey"
-                        aria-label="Primary key"
+                        :aria-label="t('consoleMockup.primaryKey')"
                       />
                     </span>
                     <IconButton
                       icon="az az-x"
                       variant="outline"
                       size="large"
-                      ariaLabel="Remove column"
+                      :ariaLabel="t('consoleMockup.removeColumn')"
                     />
                   </div>
                 </div>
@@ -206,8 +211,8 @@
                           size="large"
                           monospace
                           class="w-full min-w-0"
-                          aria-label="Column name"
-                          placeholder="column_name"
+                          :aria-label="t('consoleMockup.columnName')"
+                          :placeholder="SAMPLE_COLUMN"
                         />
                       </span>
                       <Select
@@ -216,7 +221,7 @@
                         class="w-full min-w-0"
                         :display-value="shown"
                       >
-                        <Select.Trigger aria-label="Column type">
+                        <Select.Trigger :aria-label="t('consoleMockup.columnType')">
                           <template #leading>
                             <span
                               class="shrink-0 text-label-code-sm text-(--text-muted)"
@@ -232,20 +237,20 @@
                         size="large"
                         monospace
                         class="w-full min-w-0"
-                        aria-label="Default value"
-                        placeholder="NULL"
+                        :aria-label="t('consoleMockup.defaultValue')"
+                        :placeholder="SQL_NULL"
                       />
                       <span class="flex items-center justify-center">
                         <Checkbox
                           :model-value="false"
-                          aria-label="Primary key"
+                          :aria-label="t('consoleMockup.primaryKey')"
                         />
                       </span>
                       <IconButton
                         icon="az az-x"
                         variant="outline"
                         size="large"
-                        ariaLabel="Remove column"
+                        :ariaLabel="t('consoleMockup.removeColumn')"
                       />
                     </div>
                   </div>
@@ -257,7 +262,7 @@
                 :class="ADD_COLUMN_RING_CLASS"
               >
                 <Button
-                  label="Add column"
+                  :label="t('consoleMockup.addColumn')"
                   variant="outline"
                   size="medium"
                   icon="az az-plus"

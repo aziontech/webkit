@@ -1,17 +1,22 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import Textarea from '../../../input/textarea/textarea.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
   import { useMockupFrames } from '../composables/use-mockup-frames'
+  import { SAMPLE_CACHE_KEYS } from '../lib/sample-values'
   import CacheVaryHeading from '../parts/cache-vary-heading.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'ApplicationAcceleratorCookieFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -95,7 +100,7 @@
                 <MockupSelect
                   value="Allowlist"
                   control-id="accelerator-cookies-behavior"
-                  aria-label="Behavior"
+                  :aria-label="t('consoleMockup.behavior')"
                 />
                 <FieldDescription>Define how the cache should handle cookies.</FieldDescription>
               </div>
@@ -115,13 +120,11 @@
                   <Textarea
                     id="accelerator-cookies-fields"
                     :model-value="cookies"
-                    placeholder="user_id
-session_token
-product_id"
+                    :placeholder="SAMPLE_CACHE_KEYS"
                     resize="none"
                     rows="3"
                     data-cursor="cookies"
-                    aria-label="Fields"
+                    :aria-label="t('consoleMockup.fields')"
                   />
                 </span>
                 <FieldDescription

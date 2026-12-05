@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Tag from '../../tag/tag.vue'
   import { useMockupScrollFrames } from '../composables/use-mockup-scroll-frames'
   import { FIREWALL_MODULES } from '../lib/firewall-modules'
@@ -8,6 +10,8 @@
   import ModuleSwitchCard from '../parts/module-switch-card.vue'
 
   defineOptions({ name: 'FirewallModulesFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -76,7 +80,7 @@
           class="mt-(--spacing-xs) flex"
         >
           <Tag
-            label="Automatically enabled in all accounts"
+            :label="t('consoleMockup.automaticallyEnabled')"
             icon="az az-lock"
             severity="info"
             size="small"

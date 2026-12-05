@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import Input from '../../../input/input/input.vue'
@@ -17,6 +19,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'EdgeDnsRecordFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -124,8 +128,8 @@
               model-value="www"
               size="medium"
               class="flex-1"
-              placeholder="subdomain"
-              aria-label="Name"
+              :placeholder="t('consoleMockup.subdomainPlaceholder')"
+              :aria-label="t('consoleMockup.name')"
             />
             <InputGroupAddon>.example.com</InputGroupAddon>
           </InputGroupRoot>
@@ -148,12 +152,12 @@
             :focused="frame.focused"
             data-cursor="record-type"
             control-id="edge-dns-record-type"
-            aria-label="Record type"
+            :aria-label="t('consoleMockup.recordType')"
           />
           <span class="isolate flex">
             <FieldDescription>
               <Link
-                label="Read more about record types"
+                :label="t('consoleMockup.recordTypesLink')"
                 size="medium"
                 :href="DOCS_HREF"
                 target="_blank"
@@ -170,7 +174,7 @@
             id="edge-dns-record-ttl"
             :model-value="3600"
             size="medium"
-            aria-label="TTL in seconds"
+            :aria-label="t('consoleMockup.ttlSeconds')"
           />
           <FieldDescription
             >Time-to-live a response can be cached for on a resolver server.</FieldDescription
@@ -185,7 +189,7 @@
             id="edge-dns-record-value"
             class="w-full"
             :placeholder="selected.placeholder"
-            aria-label="Value"
+            :aria-label="t('consoleMockup.value')"
           />
           <FieldDescription>{{ selected.helper }}</FieldDescription>
         </div>

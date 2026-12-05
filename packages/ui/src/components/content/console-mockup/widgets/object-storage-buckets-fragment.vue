@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import DataTable from '../../../data/data-table/data-table.vue'
   import Input from '../../../input/input/input.vue'
   import Card from '../../card/card.vue'
@@ -10,6 +12,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'ObjectStorageBucketsFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -104,8 +108,8 @@
           <Input
             :model-value="frame.search"
             size="medium"
-            placeholder="Search buckets"
-            aria-label="Search buckets"
+            :placeholder="t('consoleMockup.searchBuckets')"
+            :aria-label="t('consoleMockup.searchBuckets')"
             class="w-full"
           >
             <template #leading>

@@ -5736,3 +5736,9 @@ Budget-raise: schema-form 73.45 KB → 73.5 KB (measured 73.47 KB): it renders a
 The missing product and solution art of ROADMAP M2.10 row 57 lands in the asset library (R4-ART-1 to R4-ART-4): ten illustrations drawn in code (about 45 KB of SVG, the illustration folder stays under its own 4.49 MB budget), the `workloads-saas-users-to-database` diagram, the `labels.ts` descriptions and the catalog and llms rows that list them. Nothing in a component bundle grows: the drawings load on demand by name.
 
 Budget-raise: package unpacked 37,830,000 → 37,860,000 bytes (measured 37,842,220): ten new illustrations, one new diagram and their catalog, llms and spec rows (R4-ART-1 to R4-ART-4).
+
+## Run R4, lane i18n (2026-12-05, roadmap 1.9)
+
+The console mockup copy moves into the `consoleMockupShell` and `consoleMockup` catalog groups (R4-I18N-1). English is built into the widgets, which are lazy chunks; `ConsoleMockupShell`, which the console trace scene imports statically, now reads its seven labels through `useTranslate`. The pt-BR and es groups are new opt-in entries, `locales-console-mockup-pt-BR` and `locales-console-mockup-es`, each 2.07 KB, budgeted at 2.15 KB; the built-in `en`, `ConfigProvider` and the `locales-pt-BR` / `locales-es` budgets do not move.
+
+Budget-raise: console-trace-scene 78.2 KB → 78.4 KB (measured 78.33 KB): `ConsoleMockupShell` reads its labels from the `consoleMockupShell` catalog group through `useTranslate` instead of literals (R4-I18N-1, roadmap 1.9).

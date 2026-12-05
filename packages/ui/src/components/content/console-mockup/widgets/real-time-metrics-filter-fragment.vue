@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Chip from '../../../input/chip/chip.vue'
@@ -12,6 +14,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'RealTimeMetricsFilterFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -101,7 +105,7 @@
       >
         <span class="relative inline-flex">
           <Button
-            label="Filter"
+            :label="t('consoleMockup.filter')"
             variant="outline"
             size="medium"
             icon="az az-filter"
@@ -130,7 +134,7 @@
                 icon="az az-chevron-left"
                 variant="outline"
                 size="small"
-                ariaLabel="Back to all filters"
+                :ariaLabel="t('consoleMockup.backToFilters')"
               />
               <span class="truncate text-label-sm text-(--text-default)">Period</span>
             </div>
@@ -139,8 +143,8 @@
               <Input
                 model-value=""
                 size="medium"
-                placeholder="Filter period…"
-                aria-label="Search Period values"
+                :placeholder="t('consoleMockup.filterPeriod')"
+                :aria-label="t('consoleMockup.searchPeriodValues')"
               >
                 <template #leading>
                   <i
@@ -186,7 +190,7 @@
       <ConsoleMockupShellItem :order="1">
         <span class="flex">
           <Chip
-            label="Period"
+            :label="t('consoleMockup.period')"
             variant="filled"
             size="medium"
             clickable

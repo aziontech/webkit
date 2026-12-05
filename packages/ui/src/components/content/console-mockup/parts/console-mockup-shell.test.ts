@@ -4,8 +4,11 @@ import { commands } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../../examples/console-mockup/default.vue'
+import { consoleMockupPtBR } from '../../../../locales/console-mockup/pt-BR'
+import { ptBR } from '../../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../../../test/axe'
 import { useHydrationHost } from '../../../../test/hydration-shared'
+import ConfigProvider from '../../../layout/config-provider/config-provider.vue'
 import ConsoleMockupShell from './console-mockup-shell.vue'
 import ConsoleMockupShellItem from './console-mockup-shell-item.vue'
 
@@ -305,6 +308,32 @@ describe('ConsoleMockupShell', () => {
 
       const interactive = render(host({ interactive: true, shell: 'legacy' }))
       await expectNoA11yViolations(interactive.container)
+    })
+  })
+
+  describe('locale', () => {
+    const localized = (catalog: Record<string, unknown>) =>
+      defineComponent({
+        components: { ConfigProvider, ConsoleMockupShell },
+        setup: () => ({ catalogs: { 'pt-BR': catalog } }),
+        template: `
+          <ConfigProvider locale="pt-BR" :catalogs="catalogs">
+            <ConsoleMockupShell shell="legacy" :animated="false" />
+          </ConfigProvider>
+        `
+      })
+
+    it('reads the console labels from the pt-BR console catalog when the page registers it', () => {
+      const { container } = render(localized({ ...ptBR, ...consoleMockupPtBR }))
+
+      expect(container.querySelector('[aria-label="Abrir navegação"]')).not.toBeNull()
+      expect(container.querySelector('[aria-label="Open navigation"]')).toBeNull()
+    })
+
+    it('falls back to English when the locale catalog has no console groups', () => {
+      const { container } = render(localized(ptBR))
+
+      expect(container.querySelector('[aria-label="Open navigation"]')).not.toBeNull()
     })
   })
 

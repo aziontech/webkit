@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import { useMockupFrames } from '../composables/use-mockup-frames'
@@ -8,6 +10,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'LoadBalancerOriginsFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -97,7 +101,7 @@
                 icon="az az-trash"
                 variant="outline"
                 size="small"
-                ariaLabel="Remove address"
+                :ariaLabel="t('consoleMockup.removeAddress')"
               />
             </div>
           </ConsoleMockupShellItem>
@@ -140,7 +144,7 @@
                   icon="az az-trash"
                   variant="outline"
                   size="small"
-                  ariaLabel="Remove address"
+                  :ariaLabel="t('consoleMockup.removeAddress')"
                 />
               </div>
             </div>
@@ -155,7 +159,7 @@
             :class="BUTTON_RING_CLASS"
           >
             <Button
-              label="Add Address"
+              :label="t('consoleMockup.addAddress')"
               variant="outline"
               size="small"
               icon="az az-circle-plus"

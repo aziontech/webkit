@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { ref } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
   import { useMockupPause } from '../composables/use-mockup-pause'
   import { AGENT_CLIENTS } from '../lib/functions-start'
@@ -11,6 +13,8 @@
   import FunctionCodeFragment from './function-code-fragment.vue'
 
   defineOptions({ name: 'FunctionsStartWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   /** Start path the widget draws. */
   export type ConsoleMockupFunctionsStartTab = 'agents' | 'console' | 'cli'
@@ -82,7 +86,7 @@
         v-model="client"
         :options="AGENTS"
         size="large"
-        aria-label="Coding agent"
+        :aria-label="t('consoleMockup.codingAgent')"
       />
     </span>
     <div class="min-h-0 flex-1">

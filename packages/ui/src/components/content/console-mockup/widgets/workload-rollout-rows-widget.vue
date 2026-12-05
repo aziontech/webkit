@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
   import Card from '../../card/card.vue'
   import Tag from '../../tag/tag.vue'
@@ -9,6 +11,8 @@
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
 
   defineOptions({ name: 'WorkloadRolloutRowsWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** How the mockup is plated. */
@@ -123,7 +127,7 @@
             <h3 class="m-0 truncate text-heading-xs text-(--text-default)">Versions</h3>
             <span class="ms-auto inline-flex shrink-0">
               <Button
-                label="New Version"
+                :label="t('consoleMockup.newVersion')"
                 variant="outline"
                 size="medium"
                 icon="az az-plus"

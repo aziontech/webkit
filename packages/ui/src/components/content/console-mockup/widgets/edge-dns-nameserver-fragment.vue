@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import CopyButton from '../../../action/copy-button/copy-button.vue'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import Input from '../../../input/input/input.vue'
@@ -8,6 +10,8 @@
   import MockupFragment from '../parts/mockup-fragment.vue'
 
   defineOptions({ name: 'EdgeDnsNameserverFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -44,7 +48,7 @@
               model-value="example.com"
               size="medium"
               class="w-full"
-              aria-label="Domain Name"
+              :aria-label="t('consoleMockup.domainName')"
             />
           </Item.Actions>
         </Item>

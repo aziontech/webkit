@@ -1,12 +1,15 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import { consoleMockup } from '../../../../locales/console-mockup/en'
   import FieldDescription from '../../../input/field/field-description/field-description.vue'
   import FieldLabel from '../../../input/field/field-label/field-label.vue'
   import Textarea from '../../../input/textarea/textarea.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
   import { useMockupFrames } from '../composables/use-mockup-frames'
   import { openAndPick, option } from '../lib/pick-frames'
+  import { SAMPLE_CACHE_KEYS } from '../lib/sample-values'
   import CacheVaryHeading from '../parts/cache-vary-heading.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import LegacySwitch from '../parts/legacy-switch.vue'
@@ -14,6 +17,8 @@
   import MockupSelect from '../parts/mockup-select.vue'
 
   defineOptions({ name: 'ApplicationAcceleratorQueryStringFragment' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -139,7 +144,7 @@
                   :focused="frame.focused"
                   control-id="accelerator-query-string-behavior"
                   data-cursor="behavior"
-                  aria-label="Behavior"
+                  :aria-label="t('consoleMockup.behavior')"
                 />
                 <FieldDescription
                   >Specify how the cache should handle query string parameters.</FieldDescription
@@ -170,13 +175,11 @@
                     <Textarea
                       id="accelerator-query-string-fields"
                       :model-value="fields"
-                      placeholder="user_id
-session_token
-product_id"
+                      :placeholder="SAMPLE_CACHE_KEYS"
                       resize="none"
                       rows="3"
                       data-cursor="fields"
-                      aria-label="Fields"
+                      :aria-label="t('consoleMockup.fields')"
                     />
                   </span>
                   <FieldDescription
