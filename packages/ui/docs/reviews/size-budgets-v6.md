@@ -5760,3 +5760,5 @@ Budget-raise: integration-card 13.7 KB → 13.85 KB (measured 13.76 KB): `logoNa
 Budget-raise: package unpacked 37,830,000 → 37,900,000 bytes (measured 37,848,447): the 46 names of M2.15 phase 6 in `catalog/generative.json`, their channel tags in `catalog/` and `llms/`, and the two new examples (R4-GU-1).
 
 Budget-raise: css-console 25.6 KB → 25.7 KB (integration of run R4): the theme lane's `focus-ring*` and `popup-*` utilities (R4-TH-2) and the bugs-a lane's container-query classes and fallback faces (R4-BA-1, R4-BA-5) each raised the same limit from 25.35 KB; together they need both raises. Re-measured in the integration run.
+
+Budget-raise: console-application-scene 125.4 KB → 125.5 KB (measured 125.46 KB, integration of run R4): the scene renders the DataTable of the bugs-a lane (R4-BA-1, raised to 125.4 KB there) and the `ConsoleMockupShell` of the i18n lane, whose labels come through `useTranslate` (R4-I18N-1, raised only on `console-trace-scene` there); together they need both raises (R4-INT-2).
