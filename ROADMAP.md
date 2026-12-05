@@ -142,7 +142,7 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 - 2.1: already done (R2-E3-9): LazyNodes no longer re-patches shown options on the next chunk (49af022b7); select-1k-move runs again with the DataTable and FlowDiagram scenarios and fixes (ce222841f).
 - ROADMAP 2.1 already names azion-ui/require-stable-slot-forwarding (152858d3f; R2-E3-9).
 - SitePage at exactly its 10.6 KB budget. Run R4 (R4-BB-3): 10.63 KB of 10.75 KB; its entry chunk is the section loaders, the specced 6.0 prop translation, Texture and RegistrationFrame, nothing dead to trim, no raise.
-- A6-278 can be profiled now (A6-279 frame patch landed). Run R2 lane D split the docs mounts (R2-D-4); the final run's scroll probe profiles it.
+- A6-278 can be profiled now (A6-279 frame patch landed). Run R2 lane D split the docs mounts (R2-D-4); the final run's scroll probe profiles it. Run R4 (R4-BB-4): measured with the new `apps/visual/scripts/scroll-probe.mjs` on the d3dd45282 build: still over 100 ms (47–55 frames over 100 ms at 4x CPU throttling, 9–19 unthrottled, worst 342–419 ms unthrottled, on a host at load 28–51, so the absolute numbers are high). Every slow frame is one example's own synchronous mount in its mount-queue slot (`virtual-rows`, 10,000 rows, is the worst; then `selected-row`, `infinite-loading`, `column-width-floors`, `with-checkboxes`, `live-tail`); the docs scheduling has nothing left to split. Left: re-run the probe on a quiet integration host, then the DataTable mount cost itself (a spec-first DataTable change).
 - Integration fix: menu command keys now win over menu typeahead (L9 registry + L4 typeahead broke ConversationHistory pin).
 
 #### W2 controls — merged 788d6ec1c

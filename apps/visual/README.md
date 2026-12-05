@@ -86,6 +86,20 @@ node scripts/audit-probe.mjs --write-baseline                # drop entries that
 
 The workflow `audit-sweep.yml` runs the `--all` sweep every night and on the release pull request.
 
+## Scroll probe
+
+`scripts/scroll-probe.mjs` measures the long animation frames while it scrolls a docs page on a
+phone (390 px, 4x CPU throttling by default) and names the example section each slow frame
+mounted (audit finding A6-278, budget 100 ms). It needs a built docs site and a quiet host: on a
+loaded machine every frame grows.
+
+```bash
+pnpm build:docs && node ../docs/scripts/serve.mjs &              # PORT=4173
+node scripts/scroll-probe.mjs                                    # /components/data-table
+node scripts/scroll-probe.mjs --pages /components/data-table,/components/tree --runs 3 --json scroll.json
+node scripts/scroll-probe.mjs --cpu 1 --desktop --fail           # exit 1 on a frame over --budget
+```
+
 ## Keyboard sweep
 
 `tests/keyboard.spec.ts` checks the console keyboard standard (owner decision 2026-11-20) on every
