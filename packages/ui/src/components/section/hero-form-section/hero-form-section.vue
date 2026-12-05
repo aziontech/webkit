@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, useId, watch, watchEffect } from 'vue'
+  import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
   import { safeHref } from '../../../utils/safe-href'
   import Button from '../../action/button/button.vue'
@@ -17,6 +17,7 @@
   import Hero from '../../marketing/hero/hero.vue'
   import HeroTitle from '../../marketing/hero/hero-title/hero-title.vue'
   import { useNewTabName } from '../lib/use-new-tab-name'
+  import { warnUnknownFields } from './lib/warn-unknown-fields'
   import HeroFormSectionSelect from './parts/hero-form-section-select.vue'
 
   defineOptions({
@@ -71,7 +72,7 @@
     description: string
   }
 
-  /** Copy of the form outcomes. */
+  /** Copy of the form: its optional heading and its outcomes. */
   export type HeroFormSectionMessages = {
     /** Message under a required field submitted empty. */
     missing: string
@@ -83,6 +84,8 @@
     successDescription?: string
     /** Alert shown under the form when the site reports the values could not be sent. */
     error: string
+    /** Visible heading over the form, an `h2`; empty leaves the form unheaded. */
+    formTitle?: string
   }
 
   /** A link continuing the description inline. */
@@ -94,7 +97,7 @@
   }
 
   export interface HeroFormSectionProps {
-    /** Copy of the form outcomes: `{ missing, invalidEmail, success, successDescription?, error }`. */
+    /** Copy of the form: `{ missing, invalidEmail, success, successDescription?, error, formTitle? }`. */
     messages: HeroFormSectionMessages
     /** Short overline above the headline. */
     eyebrow?: string
@@ -118,8 +121,6 @@
     items?: HeroFormSectionItem[]
     /** Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold. */
     paragraphs?: HeroFormSectionParagraph[]
-    /** Visible heading over the form, an `h2`; empty leaves the form unheaded. */
-    formTitle?: string
     /** Accessible name of the field group, read as its legend. */
     formAriaLabel?: string
     /**
@@ -154,7 +155,6 @@
     anchor: '',
     items: () => [],
     paragraphs: () => [],
-    formTitle: '',
     formAriaLabel: '',
     fields: () => [],
     submitLabel: '',
@@ -175,18 +175,7 @@
 
   const attrs = useAttrs()
 
-  const FIELD_TYPES: string[] = ['text', 'email', 'select', 'phone', 'textarea']
-  const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
-  if (dev)
-    watchEffect(() => {
-      const unknown = props.fields.filter((field) => !FIELD_TYPES.includes(field.type))
-      if (unknown.length === 0) return
-      console.warn(
-        `[azion-ui] <HeroFormSection>: ${unknown.map((field) => field.name).join(', ')} ` +
-          `${unknown.length > 1 ? 'have' : 'has'} no known type and render${unknown.length > 1 ? '' : 's'} ` +
-          `as a text field; set type to ${FIELD_TYPES.join(', ')} (not variant).`
-      )
-    })
+  warnUnknownFields(() => props.fields)
   const newTabName = useNewTabName()
   const baseId = useId()
 
@@ -381,20 +370,20 @@
             @submit.prevent="send"
           >
             <h2
-              v-if="formTitle"
+              v-if="messages.formTitle"
               :data-testid="`${testId}__form-title`"
               :id="`${baseId}-form-title`"
               class="m-0 text-heading-sm text-balance text-(--text-default)"
             >
-              {{ formTitle }}
+              {{ messages.formTitle }}
             </h2>
             <fieldset
-              :aria-labelledby="formTitle ? `${baseId}-form-title` : undefined"
+              :aria-labelledby="messages.formTitle ? `${baseId}-form-title` : undefined"
               :disabled="loading"
               class="m-0 grid min-w-0 grid-cols-1 gap-(--spacing-md) border-0 p-0 sm:grid-cols-2"
             >
               <legend
-                v-if="formAriaLabel && !formTitle"
+                v-if="formAriaLabel && !messages.formTitle"
                 class="sr-only"
               >
                 {{ formAriaLabel }}

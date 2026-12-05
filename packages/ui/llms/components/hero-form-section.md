@@ -35,7 +35,7 @@
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `messages` | `HeroFormSectionMessages` | `—` | true | Copy of the form outcomes: `{ missing, invalidEmail, success, successDescription?, error }`. |
+| `messages` | `HeroFormSectionMessages` | `—` | true | Copy of the form: `{ missing, invalidEmail, success, successDescription?, error, formTitle? }`; `formTitle` is the visible `h2` over the form. |
 | `eyebrow` | `string` | `''` | false | Short overline above the headline. |
 | `titleHighlight` | `string` | `''` | false | Opening words of the headline, painted in the brand accent. |
 | `title` | `string` | `''` | false | Page headline, rendered as the page `h1`; the band renders nothing when empty. |
@@ -47,7 +47,6 @@
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 | `items` | `HeroFormSectionItem[]` | `[]` | false | The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items. |
 | `paragraphs` | `HeroFormSectionParagraph[]` | `[]` | false | Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold. |
-| `formTitle` | `string` | `''` | false | Visible heading over the form, an `h2`; empty leaves the form unheaded. |
 | `formAriaLabel` | `string` | `''` | false | Accessible name of the field group, read as its legend. |
 | `fields` | `HeroFormSectionField[]` | `[]` | false | The form fields in order; each is `{ name, type, label, placeholder?, required?, half?, options?, country?, visuallyHiddenLabel?, autocomplete? }`; `visuallyHiddenLabel` keeps the label as the accessible name but does not draw it, `autocomplete` is the autofill hint of a text control. |
 | `submitLabel` | `string` | `''` | false | Label of the submit button. |
@@ -80,7 +79,7 @@
 - The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
 - `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order at every width
-- `formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
+- `messages.formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
 - Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted

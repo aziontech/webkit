@@ -106,7 +106,8 @@
     invalidEmail: 'Enter a valid email address.',
     success: 'Thanks, we received your request.',
     successDescription: 'A specialist will reply by email within one business day.',
-    error: 'We could not send your message. Try again.'
+    error: 'We could not send your message. Try again.',
+    formTitle: 'Tell us about your project'
   }
 
   const marqueeMarks = [
@@ -147,7 +148,6 @@
     :primary-action="{ label: 'See pricing', href: '/pricing', trailing: true }"
     :secondary-action="{ label: 'Docs', href: '/docs' }"
     form-aria-label="Contact sales"
-    form-title="Tell us about your project"
     :fields="fields"
     submit-label="Contact sales"
     :messages="messages"

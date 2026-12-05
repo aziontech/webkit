@@ -421,13 +421,14 @@ describe('HeroFormSection', () => {
     ).toBeTruthy()
   })
 
-  it('heads the form with formTitle as an h2 and drops it with the form once submitted', async () => {
-    const { getByRole, queryByRole, rerender } = band({ formTitle: 'Tell us about your project' })
+  it('heads the form with messages.formTitle as an h2 and drops it with the form once submitted', async () => {
+    const headed = { ...messages, formTitle: 'Tell us about your project' }
+    const { getByRole, queryByRole, rerender } = band({ messages: headed })
 
     expect(
       getByRole('heading', { level: 2, name: 'Tell us about your project' })
     ).toBeInTheDocument()
-    await rerender({ formTitle: 'Tell us about your project', submitted: true })
+    await rerender({ messages: headed, submitted: true })
     expect(queryByRole('heading', { level: 2, name: 'Tell us about your project' })).toBeNull()
   })
 
@@ -441,7 +442,7 @@ describe('HeroFormSection', () => {
   it('has no a11y violations with paragraphs and a form title', async () => {
     const { container } = band({
       paragraphs: [{ lead: 'Response time:', text: 'one business day.' }],
-      formTitle: 'Tell us about your project'
+      messages: { ...messages, formTitle: 'Tell us about your project' }
     })
 
     await expectNoA11yViolations(container)
