@@ -617,6 +617,11 @@
     "limit": "5.15 KB"
   },
   {
+    "name": "steps-list-section",
+    "path": "src/components/section/steps-list-section/steps-list-section.vue",
+    "limit": "4.6 KB"
+  },
+  {
     "name": "card-carousel-section",
     "path": "src/components/section/card-carousel-section/card-carousel-section.vue",
     "limit": "10.05 KB"

@@ -1,0 +1,103 @@
+{
+ "name": "steps-list-section",
+ "binding": "StepsListSection",
+ "import": "@aziontech/ui/steps-list-section",
+ "treeShakeableImport": "@aziontech/ui/steps-list-section",
+ "category": "section",
+ "surface": "site",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list. It is a page section: the site places it from a `{ _id: 'steps-list-section', props, scenes? }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks=\"bottom\"`. Unlike `process-scroll-section`, the stages stay in one static column that reads top to bottom, with no horizontal track and no pinning.",
+ "setup": null,
+ "useWhen": [
+  "Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.",
+  "Rendering page JSON, or you need a whole band with no custom content → the section (`steps-list-section`). Building an SFC by hand → compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.",
+  "Three to six stages that each fit one sentence, with an optional scene filling the other half."
+ ],
+ "avoidWhen": [
+  "For stages that each carry a picture or a long text and should scroll sideways as tall cards → use `process-scroll-section`.",
+  "For steps a reader follows in a document, with code under each step → use `doc-steps`.",
+  "For unordered capabilities or benefits → use `capability-grid-section`."
+ ],
+ "related": [
+  "`process-scroll-section` — the stages as tall cards on a horizontal track.",
+  "`capability-grid-section` — a grid of capabilities with no order.",
+  "`doc-steps` — numbered steps in a documentation page."
+ ],
+ "bestPractices": [
+  "Name each stage with a noun phrase and keep its sentence to one line of intent.",
+  "Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.",
+  "`descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.",
+  "Set `ariaLabel` to name the list for screen readers (\"Hiring process stages\")."
+ ],
+ "props": [
+  {
+   "name": "anchor",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "In-page id set on the band so a `#hash` link can scroll to it."
+  },
+  {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow above the headline."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Headline of the band and the name of its region; the band renders nothing without it."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting sentence of the headline."
+  },
+  {
+   "name": "titleAlign",
+   "type": "ModuleHeaderAlign",
+   "default": "'center'",
+   "required": "false",
+   "doc": "Placement of the header: `center`, `start`, or `split` with the description beside the headline."
+  },
+  {
+   "name": "steps",
+   "type": "StepsListSectionStep[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The stages, in order; each is `{ title, description }` and renders as one numbered row. The band renders nothing without steps."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the ordered list; empty leaves the list unnamed inside the named band."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "scene",
+   "scope": "—",
+   "notes": "The scene set beside the list from `lg` up and under it below; without it the list runs the full width."
+  }
+ ],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "file": "examples/steps-list-section/default.vue"
+  }
+ ],
+ "docs": "components/steps-list-section.md"
+}

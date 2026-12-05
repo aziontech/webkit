@@ -450,6 +450,7 @@ describe('SitePage', () => {
       { steps: [{ title: 'Plan' }], pinned: true }
     ],
     ['sticky-scroll-code', { title: 'T' }, 'feature-scroll-section', { title: 'T' }],
+    ['steps-list', { title: 'T' }, 'steps-list-section', { title: 'T' }],
     [
       'compare-support-tiers',
       { tiers: [{ name: 'Pro' }] },

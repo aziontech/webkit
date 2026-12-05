@@ -2567,6 +2567,10 @@
       "types": "./types/components/section/story-index-section/story-index-section.vue.d.ts",
       "default": "./src/components/section/story-index-section/story-index-section.vue"
     },
+    "./steps-list-section": {
+      "types": "./types/components/section/steps-list-section/steps-list-section.vue.d.ts",
+      "default": "./src/components/section/steps-list-section/steps-list-section.vue"
+    },
     "./subject-grid-section": {
       "types": "./types/components/section/subject-grid-section/subject-grid-section.vue.d.ts",
       "default": "./src/components/section/subject-grid-section/subject-grid-section.vue"
@@ -4315,6 +4319,9 @@
       ],
       "story-index-section": [
         "./types/components/section/story-index-section/story-index-section.vue.d.ts"
+      ],
+      "steps-list-section": [
+        "./types/components/section/steps-list-section/steps-list-section.vue.d.ts"
       ],
       "subject-grid-section": [
         "./types/components/section/subject-grid-section/subject-grid-section.vue.d.ts"
