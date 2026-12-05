@@ -108,7 +108,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "66.45 KB"
+    "limit": "66.75 KB"
   },
   {
     "name": "data-table-pagination",
@@ -473,7 +473,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "125.3 KB",
+    "limit": "125.4 KB",
     "entryOnly": true
   },
   {

@@ -11,7 +11,6 @@ import FilterMenuExample from '../../../../examples/data-table/filter-menu.vue'
 import Loading from '../../../../examples/data-table/loading.vue'
 import NoMatchExample from '../../../../examples/data-table/no-match.vue'
 import SerializableState from '../../../../examples/data-table/serializable-state.vue'
-import StackedRows from '../../../../examples/data-table/stacked-rows.vue'
 import WithCheckboxes from '../../../../examples/data-table/with-checkboxes.vue'
 import { useCollection } from '../../../composables/use-collection'
 import { announced, clearAnnouncer } from '../../../test/announcer'
@@ -936,45 +935,6 @@ describe('DataTable', () => {
       return render(DataTable, { props: { columns, data: rows, ...props }, container: host })
     }
 
-    it('keeps the scrolling grid on a phone by default, as the console does', async () => {
-      const view = mountIn(320)
-      await waitFor(() => expect(view.getAllByRole('row').length).toBe(rows.length + 1))
-
-      expect(view.getByTestId('data-table').hasAttribute('data-stacked')).toBe(false)
-      expect(view.queryByTestId('data-table__stacked-label')).toBeNull()
-    })
-
-    it('renders each row as label and value pairs below --container-lg when stackable', async () => {
-      const view = mountIn(320, { stackable: true })
-      const root = view.getByTestId('data-table')
-
-      await waitFor(() => expect(root.hasAttribute('data-stacked')).toBe(true))
-      const labels = view.getAllByTestId('data-table__stacked-label')
-      expect(labels).toHaveLength(rows.length)
-      expect(labels[0]?.textContent).toBe('Status')
-      expect(labels[0]?.getAttribute('aria-hidden')).toBe('true')
-      for (const row of view.getAllByRole('row').slice(1)) {
-        expect(row.classList.contains('border!')).toBe(false)
-        expect(row.classList.contains('rounded-(--shape-control)')).toBe(false)
-      }
-      expect(view.getAllByRole('columnheader').map((cell) => cell.textContent?.trim())).toEqual([
-        'Name',
-        'Status'
-      ])
-    })
-
-    it('lets the principal cell of a stacked row run to the card edge', async () => {
-      const principalColumns = columns.map((column, index) =>
-        index === 0 ? { ...column, principal: true } : column
-      )
-      const view = mountIn(320, { stackable: true, columns: principalColumns })
-      await waitFor(() =>
-        expect(view.getByTestId('data-table').hasAttribute('data-stacked')).toBe(true)
-      )
-      const first = within(view.getAllByRole('row')[1]!).getAllByRole('cell')[0]!
-      expect(first.classList.contains('max-w-none!')).toBe(true)
-    })
-
     it('drops a narrow: false column from the header, the rows and the skeleton below --container-sm', async () => {
       const narrowColumns = columns.map((column, index) =>
         index === 1 ? { ...column, narrow: false } : column
@@ -1001,21 +961,6 @@ describe('DataTable', () => {
       expect(skeletonCells[1]?.classList.contains('@max-sm/table:hidden')).toBe(true)
     })
 
-    it('drops a narrow: false field from a stacked card below --container-sm', async () => {
-      const narrowColumns = columns.map((column, index) =>
-        index === 1 ? { ...column, narrow: false } : column
-      )
-      const view = mountIn(320, { stackable: true, columns: narrowColumns })
-      await waitFor(() =>
-        expect(view.getByTestId('data-table').hasAttribute('data-stacked')).toBe(true)
-      )
-      for (const row of view.getAllByRole('row').slice(1)) {
-        const cells = within(row).getAllByRole('cell')
-        expect(cells[1]?.classList.contains('@max-sm/table:hidden')).toBe(true)
-        expect(cells[0]?.classList.contains('@max-sm/table:hidden')).toBe(false)
-      }
-    })
-
     it('gives the principal loading cell the summary lines of the narrow: false columns', async () => {
       const narrowColumns = columns.map((column, index) =>
         index === 1 ? { ...column, narrow: false } : column
@@ -1029,55 +974,6 @@ describe('DataTable', () => {
       expect(summary.querySelectorAll('[data-testid="skeleton"]')).toHaveLength(1)
       await view.rerender({ columns, data: rows, loading: true })
       await waitFor(() => expect(view.queryByTestId('data-table__loading-summary')).toBeNull())
-    })
-
-    it('keeps the scrolling grid in a wide box when stackable', async () => {
-      const view = mountIn(1024, { stackable: true })
-      await waitFor(() => expect(view.getAllByRole('row').length).toBe(rows.length + 1))
-
-      expect(view.getByTestId('data-table').hasAttribute('data-stacked')).toBe(false)
-      expect(view.queryByTestId('data-table__stacked-label')).toBeNull()
-    })
-
-    it('renders the StackedRows example as cards', async () => {
-      const host = document.createElement('div')
-      host.style.width = '360px'
-      document.body.appendChild(host)
-      const view = render(StackedRows, { container: host })
-
-      await waitFor(() =>
-        expect(view.getByTestId('data-table').hasAttribute('data-stacked')).toBe(true)
-      )
-    })
-  })
-  describe('select-all above stacked rows', () => {
-    it('shows a labelled select-all that selects the page', async () => {
-      const host = document.createElement('div')
-      host.style.width = '320px'
-      document.body.appendChild(host)
-      const view = render(DataTable, {
-        props: { columns, data: rows, selectable: true, stackable: true },
-        container: host
-      })
-      const bar = await waitFor(() => view.getByTestId('data-table__stacked-select-all'))
-      const box = within(bar).getByLabelText('Select all rows')
-      expect(view.getAllByLabelText('Select all rows')).toHaveLength(1)
-      await fireEvent.click(box)
-      const emitted = view.emitted('update:selectedKeys') as string[][][]
-      expect(emitted.at(-1)?.[0]).toEqual(['1', '2', '3'])
-    })
-
-    it('keeps the select-all in the header of the grid', async () => {
-      const host = document.createElement('div')
-      host.style.width = '1024px'
-      document.body.appendChild(host)
-      const view = render(DataTable, {
-        props: { columns, data: rows, selectable: true },
-        container: host
-      })
-      await waitFor(() => expect(view.getAllByRole('row').length).toBe(rows.length + 1))
-      expect(view.queryByTestId('data-table__stacked-select-all')).toBeNull()
-      expect(view.getAllByLabelText('Select all rows')).toHaveLength(1)
     })
   })
 

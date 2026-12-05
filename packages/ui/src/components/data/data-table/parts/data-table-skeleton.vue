@@ -4,6 +4,7 @@
   import TableCell from '../../table/table-cell/table-cell.vue'
   import TableRow from '../../table/table-row/table-row.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
+  import { STACKED_CELL_CLASS, STACKED_ROW_CLASS } from '../lib/data-table-classes'
 
   defineOptions({ name: 'DataTableSkeleton' })
 
@@ -11,7 +12,6 @@
   const {
     testId,
     props,
-    stacked,
     headers,
     skeletonRowCount,
     viewOf,
@@ -27,14 +27,14 @@
     <TableRow
       v-for="n in skeletonRowCount"
       :key="'sk-' + n"
-      :class="stacked ? 'flex-wrap py-(--spacing-2xs) before:hidden' : undefined"
+      :class="props.stackable ? STACKED_ROW_CLASS : undefined"
     >
       <TableCell
         v-if="reorderActive"
         key="reorder"
         type="checkbox"
         :frozen="reorderFrozen ? 'start' : undefined"
-        :class="stacked ? 'static! before:hidden! after:hidden!' : undefined"
+        :class="props.stackable ? STACKED_CELL_CLASS : undefined"
       />
       <TableCell
         v-if="props.selectable"
@@ -42,7 +42,7 @@
         type="checkbox"
         :frozen="selectionFrozen ? 'start' : undefined"
         :style="selectionStyle"
-        :class="stacked ? 'static! before:hidden! after:hidden!' : undefined"
+        :class="props.stackable ? STACKED_CELL_CLASS : undefined"
       >
         <Skeleton
           variant="rectangle"

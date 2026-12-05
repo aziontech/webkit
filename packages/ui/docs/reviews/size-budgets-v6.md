@@ -5688,3 +5688,11 @@ Budget-raise: package packed 9,450,000 → 9,520,000 bytes (measured 9,506,787):
 `DataTablePagination` moves to its own `pagination` slot and hands its bar to the table as a render function (R3-PAG-1). The root no longer reads the slot's vnodes (`slot-part-props.ts` removed), so `data-table` falls from 66.63 KB to 66.38 KB and its budget is lowered to 66.45 KB; the part gains the registration of its bar.
 
 Budget-raise: data-table-pagination 5.85 KB → 5.95 KB (measured 5.94 KB): the part registers a render function for its bar, which the table draws under the viewport (R3-PAG-1); the `data-table` budget falls by 0.25 KB.
+
+## Run R4, lane bugs-a (2026-12-05)
+
+A `stackable` DataTable now draws its stacked layout with a container query instead of a measured switch, so its server markup is already the right layout at any width (R4-BA-1, A6-279). The stacked classes carry the `@max-lg/table:` prefix, the field labels and the select-all bar are always in a stackable table's markup, and a fixed column width moves to a CSS variable applied from `@lg/table` up. That adds about 0.29 KB to `data-table` and to the scene that renders one.
+
+Budget-raise: data-table 66.45 KB → 66.75 KB (measured 66.67 KB): the stacked layout is container-query classes rather than measured ones (R4-BA-1).
+
+Budget-raise: console-application-scene 125.3 KB → 125.4 KB (measured 125.31 KB): it renders a DataTable, which grew by the same container-query classes (R4-BA-1).

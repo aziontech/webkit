@@ -14,7 +14,6 @@
     hasSlot,
     t,
     props,
-    stacked,
     headers,
     pageSelection,
     toggleAllPageRows,
@@ -34,7 +33,7 @@
   <TableHeader
     frozen
     :density="props.density"
-    :class="stacked ? 'sr-only!' : undefined"
+    :class="props.stackable ? '@max-lg/table:sr-only!' : undefined"
   >
     <TableRow>
       <TableHeadCell
@@ -54,7 +53,7 @@
         :style="selectionStyle"
       >
         <Checkbox
-          v-if="!stacked"
+          :class="props.stackable ? '@max-lg/table:hidden' : undefined"
           :model-value="pageSelection === 'all'"
           :indeterminate="pageSelection === 'some'"
           :aria-label="t('table.selectAll')"
