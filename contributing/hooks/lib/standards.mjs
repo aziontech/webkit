@@ -318,11 +318,12 @@ export const STANDARDS = [
       { surface: 'write-time', by: 'enforce-test-exists' },
       { surface: 'write-time', by: 'validate-references' },
       { surface: 'ci', by: 'check-tests' },
+      { surface: 'ci', by: 'check-spec-coverage' },
       { surface: 'ci', by: 'check-complete' },
       { surface: 'ci', by: 'vitest' },
       { surface: 'review', by: 'required-approval' }
     ],
-    note: 'Every component ships a co-located <name>.test.ts — you cannot create or land a component without its test. enforce-test-exists blocks a component .vue write/edit whose <name>.test.ts is missing; check-tests fails CI when any component lacks a test (existence — never grandfathered); the sharded Vitest browser CI job (Playwright Chromium, the component mounted with its examples as fixtures, axe-core on the tree) runs the suite; validate-references blocks a test with unresolved imports (incl. a mistaken alias); package.json#files + check:pack keep tests out of the published tarball. Review confirms the behavioral surface is actually covered and that a behavior change updates the test (style-only changes need no test touch — deliberately no diff-freshness gate). check-complete fails a component whose example group (the test fixtures) is missing or ships fewer examples than its spec lists, or whose first example has no visual baseline, ratcheted by complete-baseline.json.'
+    note: 'Every component ships a co-located <name>.test.ts — you cannot create or land a component without its test. enforce-test-exists blocks a component .vue write/edit whose <name>.test.ts is missing; check-tests fails CI when any component lacks a test (existence — never grandfathered); check-spec-coverage fails a spec row (prop, v-model, event, slot, data-* state, keyboard key) that no test of the component names, unless it is exempt with a reason or in the shrinking spec-coverage-baseline.json; the sharded Vitest browser CI job (Playwright Chromium, the component mounted with its examples as fixtures, axe-core on the tree) runs the suite; validate-references blocks a test with unresolved imports (incl. a mistaken alias); package.json#files + check:pack keep tests out of the published tarball. Review confirms the behavioral surface is actually covered and that a behavior change updates the test (style-only changes need no test touch — deliberately no diff-freshness gate). check-complete fails a component whose example group (the test fixtures) is missing or ships fewer examples than its spec lists, or whose first example has no visual baseline, ratcheted by complete-baseline.json.'
   },
   {
     id: 'blocks',

@@ -160,6 +160,7 @@ describe('PromptInput', () => {
     const textarea = getByRole('textbox')
     expect(getByTestId('prompt-input__counter')).toHaveTextContent('6/4')
     expect(textarea).toHaveAttribute('aria-invalid', 'true')
+    expect(getByTestId('prompt-input')).toHaveAttribute('data-invalid')
     expect(textarea.getAttribute('aria-describedby')).toContain(
       getByTestId('prompt-input__counter').id
     )
@@ -206,6 +207,7 @@ describe('PromptInput', () => {
     const textarea = getByRole('textbox') as HTMLTextAreaElement
     const line = getByTestId('prompt-input__disabled-reason')
     expect(line).toHaveTextContent(reason)
+    expect(getByTestId('prompt-input')).toHaveAttribute('data-disabled')
     expect(textarea).not.toHaveAttribute('disabled')
     expect(textarea).toHaveAttribute('aria-disabled', 'true')
     expect(textarea).toHaveAttribute('readonly')
@@ -239,6 +241,12 @@ describe('PromptInput', () => {
     const hint = getByTestId('prompt-input__hint')
     expect(getByRole('textbox').getAttribute('aria-describedby')).toContain(hint.id)
     expect(getByTestId('prompt-input__attachments')).toHaveTextContent('log.txt')
+  })
+
+  it('starts with minRows rows and stacks the composer above one row', () => {
+    const { getByRole, getByTestId } = harness({ minRows: 3 })
+    expect(getByRole('textbox')).toHaveAttribute('rows', '3')
+    expect(getByTestId('prompt-input')).toHaveAttribute('data-multiline')
   })
 
   it('grows with the text up to maxRows', async () => {
@@ -399,7 +407,7 @@ describe('PromptInput', () => {
       const view = render(ShortcutMenus)
       const input = textbox()
       await typeInto(input, 'Why does @')
-      await keys.keyboard('{ArrowDown}{Enter}')
+      await keys.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}{Enter}')
       await settle()
       expect(input.value).toBe('Why does @image-resize ')
       expect(listbox()).toBeNull()

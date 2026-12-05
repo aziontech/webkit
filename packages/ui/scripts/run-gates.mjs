@@ -107,6 +107,11 @@ export const GATES = [
     steps: [['node', 'scripts/check-tests.mjs']]
   },
   {
+    id: 'spec-coverage',
+    label: 'Every spec row has a matching test (ratcheted by a baseline)',
+    steps: [['node', 'scripts/check-spec-coverage.mjs']]
+  },
+  {
     id: 'size',
     label: 'Bundle budget',
     steps: [
