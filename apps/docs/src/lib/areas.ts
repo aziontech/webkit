@@ -362,7 +362,7 @@ export type AssetKind = (typeof ASSET_KINDS)[number]
 
 export const ASSET_LIBRARY = '/marketing/assets'
 export const assetKindPath = (kind: AssetKind) => `${ASSET_LIBRARY}/${kind}`
-export const ASSET_PATHS = [ASSET_LIBRARY, ...ASSET_KINDS.map(assetKindPath)]
+const ASSET_PATHS = [ASSET_LIBRARY, ...ASSET_KINDS.map(assetKindPath)]
 
 export const ASSET_LIBRARY_LEAD =
   'Every illustration, product visual, scene, diagram, backdrop and brand mark Azion UI ships, built in code to one visual language. Pick by name; never draw your own.'
