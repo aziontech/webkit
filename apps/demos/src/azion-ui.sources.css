@@ -371,6 +371,7 @@
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/functions-start.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/pick-frames.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/sample-values.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/window-widget.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/workload-overview-data.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/workload-topology-data.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/parts/cache-vary-heading.vue";
@@ -1116,6 +1117,7 @@
 @source "../node_modules/@aziontech/ui/src/components/section/feature-tiles-section/feature-tiles-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/feature-widgets-section/feature-widgets-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/hero-form-section/hero-form-section.vue";
+@source "../node_modules/@aziontech/ui/src/components/section/hero-form-section/lib/warn-unknown-fields.ts";
 @source "../node_modules/@aziontech/ui/src/components/section/hero-form-section/parts/hero-form-section-select.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/hero-section/hero-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/hero-section/lib/art-bounds.ts";
