@@ -5,3 +5,13 @@ export declare function heapVerdict(
   budgetMb?: number
 ): { ok: boolean; peakMb: number; message: string }
 export declare function peakTracker(): { record(bytes: number): void; readonly peak: number }
+export declare function liveAfterFullGc(
+  report:
+    | {
+        statistics?: {
+          gcType: string
+          afterGC?: { heapStatistics?: { usedHeapSize?: number } }
+        }[]
+      }
+    | undefined
+): number[]
