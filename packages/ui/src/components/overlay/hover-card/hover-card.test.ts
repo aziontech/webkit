@@ -43,6 +43,7 @@ const Host = defineComponent({
   props: {
     openDelay: { type: Number, default: 0 },
     closeDelay: { type: Number, default: 0 },
+    syntheticPointer: { type: Boolean, default: false },
     'onUpdate:open': { type: Function as PropType<(open: boolean) => void>, default: undefined }
   },
   setup: (props) => () =>
@@ -54,10 +55,13 @@ const Host = defineComponent({
           closeDelay: props.closeDelay,
           'onUpdate:open': props['onUpdate:open']
         },
-        () => [
-          h(HoverCard.Trigger, null, () => h('a', { href: '#jane' }, 'Jane Doe')),
-          h(HoverCard.Content, null, () => h('p', 'Owner of production'))
-        ]
+        () => {
+          const unreachable = props.syntheticPointer ? { style: 'pointer-events: none' } : null
+          return [
+            h(HoverCard.Trigger, unreachable, () => h('a', { href: '#jane' }, 'Jane Doe')),
+            h(HoverCard.Content, unreachable, () => h('p', 'Owner of production'))
+          ]
+        }
       ),
       h('button', { type: 'button', 'data-testid': 'after' }, 'After')
     ])
@@ -132,7 +136,12 @@ describe('HoverCard', () => {
   it('hover opens after the open delay and leaving closes after the close delay', async () => {
     const updates: boolean[] = []
     render(Host, {
-      props: { openDelay: 150, closeDelay: 150, 'onUpdate:open': (v: boolean) => updates.push(v) }
+      props: {
+        openDelay: 150,
+        closeDelay: 150,
+        syntheticPointer: true,
+        'onUpdate:open': (v: boolean) => updates.push(v)
+      }
     })
     fakeTimers()
     pointer(trigger(), 'pointerenter')
@@ -150,7 +159,7 @@ describe('HoverCard', () => {
   })
 
   it('the pointer can move from the trigger onto the card without closing it', async () => {
-    render(Host, { props: { closeDelay: 200 } })
+    render(Host, { props: { closeDelay: 200, syntheticPointer: true } })
     fakeTimers()
     pointer(trigger(), 'pointerenter')
     await advance(0)

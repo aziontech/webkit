@@ -10,13 +10,13 @@ import {
   sweepKeyboard
 } from './keyboard'
 import {
-  blocks,
   DEMOS,
   DOCS,
-  exampleGroups,
   foundationPages,
   type Mode,
   prepare,
+  probedBlocks,
+  probedExampleGroups,
   query,
   settle,
   stem
@@ -56,7 +56,7 @@ for (const { name, path, url } of pages) {
   })
 }
 
-for (const group of exampleGroups()) {
+for (const group of probedExampleGroups()) {
   const [first] = group.examples
   if (!first) continue
   const path = `/frame/example/${group.dir}/${stem(first.file)}`
@@ -69,7 +69,7 @@ for (const group of exampleGroups()) {
   })
 }
 
-for (const block of blocks()) {
+for (const block of probedBlocks()) {
   const [state] = block.states
   if (!state) continue
   const path = `/frame/block/${block.id}/${state.slug}`

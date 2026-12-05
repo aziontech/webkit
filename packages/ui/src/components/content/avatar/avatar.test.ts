@@ -1,5 +1,5 @@
 import { render, waitFor, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/avatar/default.vue'
 import Pattern from '../../../../examples/avatar/pattern.vue'
@@ -14,6 +14,10 @@ const SAMPLE_SRC =
   'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=96&h=96&fit=crop&crop=face'
 
 describe('Avatar', () => {
+  beforeAll(async () => {
+    await import('./avatar-marble.vue')
+  })
+
   it('lets a consumer aria-label name the fallback', () => {
     const { getByTestId } = render(Avatar, {
       props: { label: 'IB' },

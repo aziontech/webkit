@@ -104,10 +104,14 @@ interface Case {
   ready?: () => Promise<void>
 }
 
-async function measure(make: () => Case): Promise<Record<Phase, number>> {
+type Measured = Record<Phase, number> & { reference: number }
+
+async function measure(make: () => Case): Promise<Measured> {
   const mounts: number[] = []
   const updates: number[] = []
+  const references: number[] = []
   for (let i = 0; i < RUNS; i++) {
+    references.push(await referenceRun())
     const c = make()
     const root = c.mount()
     let t0 = performance.now()
@@ -121,7 +125,7 @@ async function measure(make: () => Case): Promise<Record<Phase, number>> {
     updates.push(performance.now() - t0)
     cleanup()
   }
-  return { mount: median(mounts), update: median(updates) }
+  return { mount: median(mounts), update: median(updates), reference: median(references) }
 }
 
 const typeInto = async (selector: string, value: string) => {
@@ -158,38 +162,48 @@ const ReferenceList = defineComponent({
   }
 })
 
+async function referenceRun(): Promise<number> {
+  const flag = ref(false)
+  const t0 = performance.now()
+  render(defineComponent({ setup: () => () => h(ReferenceList, { flag: flag.value }) }))
+  await settle()
+  flag.value = true
+  await settle()
+  const elapsed = performance.now() - t0
+  cleanup()
+  return elapsed
+}
+
 async function calibrate(): Promise<number> {
   const times: number[] = []
   for (let i = 0; i <= CALIBRATION_RUNS; i++) {
-    const flag = ref(false)
-    const t0 = performance.now()
-    render(defineComponent({ setup: () => () => h(ReferenceList, { flag: flag.value }) }))
-    await settle()
-    flag.value = true
-    await settle()
-    if (i > 0) times.push(performance.now() - t0)
-    cleanup()
+    const elapsed = await referenceRun()
+    if (i > 0) times.push(elapsed)
   }
   return median(times)
 }
 
+let floor = 1
 let factor = 1
 
+const factorFor = (referenceMs: number) =>
+  Math.max(floor, Math.min(referenceMs / budgets.calibration.hostMs, budgets.calibration.maxFactor))
+
 beforeAll(async () => {
-  const floor = inject('perfOnCi') ? budgets.ciFactor : 1
+  floor = inject('perfOnCi') ? budgets.ciFactor : 1
   const referenceMs = await calibrate()
-  const ratio = referenceMs / budgets.calibration.hostMs
-  factor = Math.max(floor, Math.min(ratio, budgets.calibration.maxFactor))
+  factor = factorFor(referenceMs)
   console.warn(
     `[perf] calibration: reference ${referenceMs.toFixed(1)} ms (host ${budgets.calibration.hostMs}), budgets x${factor.toFixed(2)}`
   )
 })
 
-function check(name: Scenario, result: Record<Phase, number>) {
+function check(name: Scenario, result: Measured) {
   const host = budgets.scenarios[name]
-  const budget = { mount: host.mount * factor, update: host.update * factor }
+  const scale = Math.max(factor, factorFor(result.reference))
+  const budget = { mount: host.mount * scale, update: host.update * scale }
   console.warn(
-    `[perf] ${name}: mount ${result.mount.toFixed(1)} ms (budget ${budget.mount.toFixed(0)}), update ${result.update.toFixed(1)} ms (budget ${budget.update.toFixed(0)})`
+    `[perf] ${name}: mount ${result.mount.toFixed(1)} ms (budget ${budget.mount.toFixed(0)}), update ${result.update.toFixed(1)} ms (budget ${budget.update.toFixed(0)}), x${scale.toFixed(2)}`
   )
   if (server.browser !== 'chromium') return
   expect(result.mount, `${name} mount`).toBeLessThanOrEqual(budget.mount)

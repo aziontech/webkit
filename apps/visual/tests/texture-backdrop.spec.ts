@@ -4,7 +4,17 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, type Page, test } from '@playwright/test'
 
-import { blocks, DOCS, exampleGroups, label, type Mode, prepare, query, settle, stem } from './lib'
+import {
+  DOCS,
+  label,
+  type Mode,
+  prepare,
+  probedBlocks,
+  probedExampleGroups,
+  query,
+  settle,
+  stem
+} from './lib'
 import { findGraphicsOnTexture } from './texture-backdrop'
 
 const WIDTHS = [390, 1280]
@@ -29,7 +39,7 @@ async function expectNoGraphicOnTexture(page: Page) {
   ).toEqual([])
 }
 
-for (const group of exampleGroups()) {
+for (const group of probedExampleGroups()) {
   for (const example of group.examples) {
     if (!TEXTURED.test(source(group.dir, example.file))) continue
     for (const width of WIDTHS) {
@@ -47,7 +57,7 @@ for (const group of exampleGroups()) {
   }
 }
 
-for (const block of blocks()) {
+for (const block of probedBlocks()) {
   const [state] = block.states
   if (!state) continue
   for (const width of WIDTHS) {

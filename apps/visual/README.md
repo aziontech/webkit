@@ -86,6 +86,32 @@ node scripts/audit-probe.mjs --write-baseline                # drop entries that
 
 The workflow `audit-sweep.yml` runs the `--all` sweep every night and on the release pull request.
 
+**Changed-only probing.** On a pull request the visual job writes the probe scope first:
+`scripts/changed-scope.mjs --base HEAD^1` diffs the merge commit against its base, follows the
+import graph of `packages/ui` (sources, examples and blocks, `@aziontech/ui/<name>` resolved
+through `package.json#exports`) from each changed file to every file that imports it, and lists
+the example groups and blocks it reaches. With `VISUAL_PROBE_SCOPE` pointing at that file, the
+probe specs (audit probe, keyboard, doubled lines, region gaps, text on line, toolbar heights and
+outlines, texture backdrop) visit only those; the screenshots (`examples`, `blocks`, `demos`), the
+docs pages and the demo routes always run in full. A change to the theme, the icons, the shared
+styles, the docs site, the visual tests, the lockfile or a `packages/ui/src` file outside a
+component folder that nothing resolves probes everything. Without the variable (locally, nightly)
+every spec visits every page.
+
+## Scroll probe
+
+`scripts/scroll-probe.mjs` measures the long animation frames while it scrolls a docs page on a
+phone (390 px, 4x CPU throttling by default) and names the example section each slow frame
+mounted (audit finding A6-278, budget 100 ms). It needs a built docs site and a quiet host: on a
+loaded machine every frame grows.
+
+```bash
+pnpm build:docs && node ../docs/scripts/serve.mjs &              # PORT=4173
+node scripts/scroll-probe.mjs                                    # /components/data-table
+node scripts/scroll-probe.mjs --pages /components/data-table,/components/tree --runs 3 --json scroll.json
+node scripts/scroll-probe.mjs --cpu 1 --desktop --fail           # exit 1 on a frame over --budget
+```
+
 ## Keyboard sweep
 
 `tests/keyboard.spec.ts` checks the console keyboard standard (owner decision 2026-11-20) on every
@@ -139,8 +165,11 @@ enough to catch a legend swatch.
 rasterization), so baselines are generated only in `mcr.microsoft.com/playwright:v1.65.2-noble`,
 the image the `visual` job in `.github/workflows/governance.yml` runs in. To regenerate them for a
 branch, dispatch `.github/workflows/visual-baselines.yml` (`pnpm update:baselines`) and
-commit the artifact after reviewing it; the `baselines-regenerate` skill describes the flow. Locally,
-run the suite inside the same image:
+commit the artifact after reviewing it; the `baselines-regenerate` skill describes the flow. The
+workflow answers 404 until it is on `main`; until then, and whenever CI is not at hand,
+`pnpm update:baselines:local [--grep <pattern>] [--all]` (`scripts/regenerate-baselines.mjs`) runs
+the same image, with its digest read from the workflow, rewrites the screenshots that differ and
+writes the review page to `baseline-review/`. To only compare, run the suite inside the same image:
 
 ```bash
 docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual \

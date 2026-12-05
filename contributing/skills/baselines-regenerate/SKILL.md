@@ -2,7 +2,7 @@
 name: baselines-regenerate
 description: Regenerate the styled visual baselines (Playwright over the docs site's examples and blocks and over the demos) for a branch/PR via the CI workflow, download the artifact, mirror it into apps/visual/baselines, and commit it to the branch. Baselines come only from the Playwright container image.
 status: active
-last_updated: 2026-11-13
+last_updated: 2026-12-05
 scope: ui
 enforced_by: [git-workflow, release-types, review]
 ---
@@ -66,10 +66,15 @@ committed by hand. This skill is that end-to-end flow.
    `git commit -m "test(visual): regenerate baselines <context>"`.
 9. **Report** (format below).
 
-Locally, the same container gives the same pixels:
-`docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/playwright:v1.65.2-noble npx playwright test --update-snapshots=all`
-after `pnpm build:docs && pnpm build:demos`. Use it to look at a change before dispatching; the
-committed baselines still come from the workflow or from that exact image.
+**Local path** (no workflow needed): the same container gives the same pixels. After
+`pnpm build:docs && pnpm build:demos`, run `pnpm update:baselines:local [--grep <pattern>] [--all]`
+(`apps/visual/scripts/regenerate-baselines.mjs`). It takes the image and digest from
+`visual-baselines.yml`, runs `playwright test --update-snapshots=changed` (`--all` rewrites every
+screenshot, as the workflow does) with the repository mounted at `/w`, writes the before and after
+page to `apps/visual/baseline-review/index.html` and prints the step 6 list. Steps 1 to 5 are
+replaced by that one command; continue from step 7. Use it whenever the workflow is not on the
+default branch (before the 6.0 merge) or CI is not available; the baselines it writes come from
+that exact image, so they may be committed.
 
 ## Report
 
@@ -101,13 +106,13 @@ A list longer than 50 files per group is cut to 50 lines plus `and <n> more`; th
 
 ## Fallbacks
 
-- `gh workflow run` answers 404 → the workflow is not on that branch yet; merge `main` first.
+- `gh workflow run` answers 404 → GitHub dispatches only workflows on the default branch, so `visual-baselines.yml` answers 404 until 6.0 is on `main`; use the local path (`pnpm update:baselines:local`).
 - Run failed → download the `visual-report` artifact (Playwright HTML report with the diffs).
 - Artifact expired (7 days) → run the workflow again.
 
 ## Definition of Done
 
-- [ ] Workflow run concluded `success` on the intended branch HEAD.
+- [ ] Workflow run (or `pnpm update:baselines:local`) concluded `success` on the intended branch HEAD.
 - [ ] `apps/visual/baselines/` mirrors the artifact.
 - [ ] Every changed image is explained by the branch's scope.
 - [ ] The report lists each added, modified and removed snapshot by file name.

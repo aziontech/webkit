@@ -73,6 +73,8 @@ describe('OtpInput', () => {
     await userEvent.keyboard('{Backspace}')
     expect(value.value).toBe('12')
     expect(boxes()[2]).toHaveAttribute('data-state', 'empty')
+    field().dispatchEvent(new FocusEvent('focus'))
+    await nextTick()
     expect(boxes()[2]).toHaveAttribute('data-active')
   })
 

@@ -81,6 +81,8 @@ const CI_ONLY = {
     'the load-sensitive styled suites one file at a time, part of the browser suite',
   'pnpm --filter @aziontech/ui-visual exec playwright test --shard=${{ matrix.shard }}/4':
     'the styled visual suite, needs the built sites',
+  'node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"':
+    'scopes the visual probes to the pull request merge commit; needs its first parent',
   'printf \'%s\\n\' "$PR_TITLE" | pnpm exec commitlint --verbose': 'needs the PR title'
 }
 
