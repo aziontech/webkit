@@ -109,6 +109,10 @@
    "label": "Requests reach Azion Runtime, which starts a separate isolate for each one, with no cold start"
   },
   {
+   "name": "workloads-saas-users-to-database",
+   "label": "SaaS users from three tenants reach app.example.com on Azion; a function routes each request by tenant and only that tenant’s query reaches the database"
+  },
+  {
    "name": "workloads-security",
    "label": "A user request reaches the workload over TLS, passes the bound firewall, and only then reaches the application"
   }

@@ -5730,3 +5730,9 @@ Budget-raise: site-header-section 63.7 KB → 63.8 KB (measured 63.74 KB): the s
 Budget-raise: attribute-editor 22.4 KB → 22.45 KB (measured 22.41 KB): it renders a `Tooltip`, which gains `lang` (R4-BA-4).
 
 Budget-raise: schema-form 73.45 KB → 73.5 KB (measured 73.47 KB): it renders a `Tooltip`, which gains `lang` (R4-BA-4).
+
+## Run R4, lane ART (2026-12-05)
+
+The missing product and solution art of ROADMAP M2.10 row 57 lands in the asset library (R4-ART-1 to R4-ART-4): ten illustrations drawn in code (about 45 KB of SVG, the illustration folder stays under its own 4.49 MB budget), the `workloads-saas-users-to-database` diagram, the `labels.ts` descriptions and the catalog and llms rows that list them. Nothing in a component bundle grows: the drawings load on demand by name.
+
+Budget-raise: package unpacked 37,830,000 → 37,860,000 bytes (measured 37,842,220): ten new illustrations, one new diagram and their catalog, llms and spec rows (R4-ART-1 to R4-ART-4).

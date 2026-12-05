@@ -31,6 +31,7 @@ export const diagrams: Record<DiagramName, DiagramLoader> = {
   workloads: () => import('./workloads'),
   'workloads-gradual-rollout': () => import('./workloads-gradual-rollout'),
   'workloads-isolate-per-request': () => import('./workloads-isolate-per-request'),
+  'workloads-saas-users-to-database': () => import('./workloads-saas-users-to-database'),
   'workloads-security': () => import('./workloads-security')
 }
 

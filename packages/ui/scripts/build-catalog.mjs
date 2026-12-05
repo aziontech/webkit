@@ -848,12 +848,21 @@ function iconItems() {
 
 export function buildAssets(imports) {
   const items = {
-    illustrations: objectKeys(ASSET_KINDS.illustrations.registry, 'illustrationAssets')
-      .map(({ name }) => ({
-        name,
-        canvas: canvasOf(name)
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
+    illustrations: (() => {
+      const labels = new Map(
+        objectKeys('src/assets/illustrations/labels.ts', 'illustrationLabels').map((e) => [
+          e.name,
+          e.value
+        ])
+      )
+      return objectKeys(ASSET_KINDS.illustrations.registry, 'illustrationAssets').map(
+        ({ name }) => ({
+          name,
+          canvas: canvasOf(name),
+          ...(labels.get(name) ? { label: labels.get(name) } : {})
+        })
+      )
+    })().sort((a, b) => a.name.localeCompare(b.name)),
     diagrams: objectKeys(ASSET_KINDS.diagrams.registry, 'diagrams')
       .map(({ name }) => ({
         name,

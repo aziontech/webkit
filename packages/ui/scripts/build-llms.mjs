@@ -450,10 +450,11 @@ function iconTables(items) {
 function assetRows(kind, items) {
   if (kind === 'illustrations')
     return table(
-      ['Name', 'Canvas', 'Status'],
+      ['Name', 'Canvas', 'Draws', 'Status'],
       items.map((i) => [
         `\`${i.name}\``,
         i.canvas ?? '',
+        i.label ?? '',
         i.deprecated ? `Old name, kept so existing page data renders: use \`${i.replacedBy}\`.` : ''
       ])
     )
