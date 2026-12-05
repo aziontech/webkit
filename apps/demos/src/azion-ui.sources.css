@@ -27,6 +27,7 @@
 @source "../node_modules/@aziontech/ui/src/assets/diagrams/web-application-firewall.ts";
 @source "../node_modules/@aziontech/ui/src/assets/diagrams/workloads-gradual-rollout.ts";
 @source "../node_modules/@aziontech/ui/src/assets/diagrams/workloads-isolate-per-request.ts";
+@source "../node_modules/@aziontech/ui/src/assets/diagrams/workloads-saas-users-to-database.ts";
 @source "../node_modules/@aziontech/ui/src/assets/diagrams/workloads-security.ts";
 @source "../node_modules/@aziontech/ui/src/assets/diagrams/workloads.ts";
 @source "../node_modules/@aziontech/ui/src/assets/globe/brand-globe-scene.vue";

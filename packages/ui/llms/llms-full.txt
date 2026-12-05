@@ -2348,13 +2348,13 @@ Descriptions: foundations/illustrations.md.
 
 Pass the name to `Diagram` (`name`) or to a section that shows one; the label is the diagram’s accessible description.
 
-28 names. These are the only values the components accept. An unknown name draws nothing. The MCP tool `list_assets({ kind: "diagrams" })` returns the same list (with a `query` to filter), and `catalog.json#assets.diagrams` points at it as data.
+29 names. These are the only values the components accept. An unknown name draws nothing. The MCP tool `list_assets({ kind: "diagrams" })` returns the same list (with a `query` to filter), and `catalog.json#assets.diagrams` points at it as data.
 
 Used by: ArchitectureTabsSection, Diagram, DocMarkdown, FeatureScrollSection, FeatureTabsSection, FeatureWidgetsSection, GenerativeView, MediaSplitSection, MediaSplitStackSection, SitePage.
 
 ## Names
 
-`ai-gateway` · `ai-gateway-latency-routing` · `ai-gateway-model-routing` · `ai-gateway-provider-failover` · `ai-gateway-response-cache` · `ai-inference` · `application-accelerator` · `applications` · `bot-manager` · `cache` · `data-stream` · `ddos-protection` · `edge-dns` · `firewall` · `functions` · `image-processor` · `kv-store` · `load-balancer` · `network-shield` · `object-storage` · `real-time-events` · `real-time-metrics` · `sql-database` · `web-application-firewall` · `workloads` · `workloads-gradual-rollout` · `workloads-isolate-per-request` · `workloads-security`
+`ai-gateway` · `ai-gateway-latency-routing` · `ai-gateway-model-routing` · `ai-gateway-provider-failover` · `ai-gateway-response-cache` · `ai-inference` · `application-accelerator` · `applications` · `bot-manager` · `cache` · `data-stream` · `ddos-protection` · `edge-dns` · `firewall` · `functions` · `image-processor` · `kv-store` · `load-balancer` · `network-shield` · `object-storage` · `real-time-events` · `real-time-metrics` · `sql-database` · `web-application-firewall` · `workloads` · `workloads-gradual-rollout` · `workloads-isolate-per-request` · `workloads-saas-users-to-database` · `workloads-security`
 
 Descriptions: foundations/diagrams.md.
 

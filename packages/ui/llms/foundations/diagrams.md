@@ -4,7 +4,7 @@
 
 Pass the name to `Diagram` (`name`) or to a section that shows one; the label is the diagram’s accessible description.
 
-28 names. These are the only values the components accept. An unknown name draws nothing. The MCP tool `list_assets({ kind: "diagrams" })` returns the same list (with a `query` to filter), and `catalog.json#assets.diagrams` points at it as data.
+29 names. These are the only values the components accept. An unknown name draws nothing. The MCP tool `list_assets({ kind: "diagrams" })` returns the same list (with a `query` to filter), and `catalog.json#assets.diagrams` points at it as data.
 
 Used by: [ArchitectureTabsSection](../components/architecture-tabs-section.md), [Diagram](../components/diagram.md), [DocMarkdown](../components/doc-markdown.md), [FeatureScrollSection](../components/feature-scroll-section.md), [FeatureTabsSection](../components/feature-tabs-section.md), [FeatureWidgetsSection](../components/feature-widgets-section.md), [GenerativeView](../components/generative-view.md), [MediaSplitSection](../components/media-split-section.md), [MediaSplitStackSection](../components/media-split-stack-section.md), [SitePage](../components/site-page.md).
 
@@ -51,4 +51,5 @@ Used by: [ArchitectureTabsSection](../components/architecture-tabs-section.md), 
 | `workloads` | A user reaches routing, which sends the request to the shop.example.com workload; a hit is served from cache and a miss goes to the origin |
 | `workloads-gradual-rollout` | A workload splits traffic between two deployments: 10% to the new one, which is being watched, and 90% to the one that was serving |
 | `workloads-isolate-per-request` | Requests reach Azion Runtime, which starts a separate isolate for each one, with no cold start |
+| `workloads-saas-users-to-database` | SaaS users from three tenants reach app.example.com on Azion; a function routes each request by tenant and only that tenant’s query reaches the database |
 | `workloads-security` | A user request reaches the workload over TLS, passes the bound firewall, and only then reaches the application |

@@ -48,6 +48,7 @@
     | 'workloads'
     | 'workloads-gradual-rollout'
     | 'workloads-isolate-per-request'
+    | 'workloads-saas-users-to-database'
     | 'workloads-security'
 
   export interface DiagramProps {
