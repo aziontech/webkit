@@ -232,8 +232,8 @@
 
     indicatorWidth.value = optionRect.width
     indicatorHeight.value = optionRect.height
-    indicatorOffsetX.value = optionRect.left - rootRect.left
-    indicatorOffsetY.value = optionRect.top - rootRect.top
+    indicatorOffsetX.value = optionRect.left - rootRect.left - rootEl.clientLeft
+    indicatorOffsetY.value = optionRect.top - rootRect.top - rootEl.clientTop
     indicatorVisible.value = true
   }
 
