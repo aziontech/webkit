@@ -5349,7 +5349,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-page.
 - Give every control an `aria-label` that repeats its row title.
 - Keep Cancel and the submit in the same bar, submit last, and name the submit after what it does (Save, Purge, Deploy).
 - Lock the whole `fieldset` and every control with one `loading` flag while the request is in flight, and put `:loading` on the submit.
-- On success, show a toast that names the resource and opens it; on failure, an error toast with Retry that keeps the values (`skills/azion-ui-errors`). Every submit in this block models the request: Default, CreateZone, CreatePurge, CreateService and CreateOrganization.
+- On success, show a toast that names the resource and opens it; on failure, show the danger `Alert` of section H with Retry and keep the values (`skills/azion-ui-errors`). Every submit in this block models the request: Default, CreateZone, CreatePurge, CreateService and CreateOrganization.
 
 ## Don't
 
