@@ -265,7 +265,10 @@ the actions hold the control on the right.
       v-model="region"
       :options="regions"
       class="w-full"
-    />
+    >
+      <Select.Trigger />
+      <Select.Content />
+    </Select>
   </div>
 </template>
 ```
