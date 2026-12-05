@@ -8,8 +8,6 @@
   const team = ref<EditTeamRecord>(sampleEditedTeam)
   const saving = ref(false)
   const deleting = ref(false)
-  // The sample request answers after a delay; leaving the page drops it, so no toast is raised for
-  // a page that is gone.
   const pending = new Set<ReturnType<typeof setTimeout>>()
   const later = (run: () => void) => {
     const id = setTimeout(() => {

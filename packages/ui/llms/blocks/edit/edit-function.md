@@ -1086,8 +1086,6 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   })
   const onEditorReady = async (editor: unknown) => {
     const sourceEditor = editor as MonacoEditor.IStandaloneCodeEditor
-    // The block can unmount, or the editor be disposed, while monaco-editor loads; creating a
-    // context key on a disposed editor rejects ("AbstractContextKeyService has been disposed").
     let editorDisposed = false
     sourceEditor.onDidDispose(() => {
       editorDisposed = true

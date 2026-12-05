@@ -5,7 +5,6 @@
   import CreateTeamPage, { type CreateTeamValues } from '../parts/create-team-page.vue'
 
   const saving = ref(false)
-  // The sample request answers after a delay; leaving the page drops it.
   let timer: ReturnType<typeof setTimeout> | undefined
   onBeforeUnmount(() => clearTimeout(timer))
 
