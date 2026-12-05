@@ -737,6 +737,16 @@
     },
     {
       "tool": "suggest",
+      "query": "the exact day and time a token stops working",
+      "top1": "date-picker"
+    },
+    {
+      "tool": "components",
+      "query": "token expiry",
+      "top1": "date-picker"
+    },
+    {
+      "tool": "suggest",
       "query": "datetime input",
       "top1": "date-picker"
     },
