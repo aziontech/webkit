@@ -40,9 +40,16 @@ const isSchema = (value: unknown): value is Schema =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const pathOf = (name: string): string | undefined =>
-  Object.keys(componentFiles).find((file) => file.endsWith(`/${name}/${name}.vue`))
+  Object.keys(componentFiles).find((file) => file.endsWith(`/${name}/${name}.vue`)) ??
+  Object.keys(componentFiles).find(
+    (file) =>
+      file.replace('../components/', '').split('/').length === 3 && file.endsWith(`/${name}.vue`)
+  )
 
-const isPart = (file: string): boolean => file.replace('../components/', '').split('/').length === 4
+const isPart = (file: string): boolean => {
+  const steps = file.replace('../components/', '').split('/')
+  return steps.length === 4 || steps.at(-1) !== `${steps.at(-2)}.vue`
+}
 
 let counter = 0
 const nextKey = (): string => `k${++counter}`

@@ -310,14 +310,36 @@ function tableProps(section) {
 function partBlock(body, part) {
   const section = getSection(body, 'Sub-components') ?? ''
   const lines = section.split('\n')
-  const start = lines.findIndex((line) => line.startsWith(`- \`${part}/${part}.vue\``))
+  const start = lines.findIndex(
+    (line) => line.startsWith(`- \`${part}/${part}.vue\``) || line.startsWith(`- \`${part}.vue\``)
+  )
   if (start < 0) return null
   const block = [lines[start]]
-  for (const line of lines.slice(start + 1)) {
-    if (/^\S/.test(line)) break
-    block.push(line)
+  let end = start + 1
+  for (; end < lines.length; end++) {
+    if (/^\S/.test(lines[end])) break
+    block.push(lines[end])
   }
-  return block.join('\n')
+  return { text: block.join('\n'), after: lines.slice(end).join('\n') }
+}
+
+function tableBelow(after) {
+  const lines = after.split('\n')
+  const start = lines.findIndex((line) => /^\s*\|\s*Prop\s*\|/.test(line))
+  if (start < 0) return []
+  const end = lines.findIndex((line, index) => index > start && !/^\s*\|/.test(line))
+  return tableProps(lines.slice(start, end < 0 ? undefined : end).join('\n'))
+}
+
+function partParagraphProps(after) {
+  const paragraph = after.split('\n').find((line) => /^\w+ props: `/.test(line)) ?? ''
+  const props = []
+  for (const match of paragraph.matchAll(/`(\w+)` \(`([^`]+)`(?:, default [^)]*)?\)/g)) {
+    if (!props.some((prop) => prop.name === match[1])) {
+      props.push({ name: match[1], type: match[2].trim(), required: false })
+    }
+  }
+  return props
 }
 
 function firstSentence(text) {
@@ -338,7 +360,7 @@ function firstSentence(text) {
 function proseProps(block) {
   const props = []
   for (const line of block.split('\n')) {
-    const at = line.search(/\bProps\b/)
+    const at = line.search(/\bProps?\b(?=[\s:])/)
     if (at < 0) continue
     const text = firstSentence(line.slice(at).split(/\b(Emits|Events|Slots?)\b/)[0])
     for (const match of text.matchAll(/`(\w+)(\?)?: ([^`]+)`/g)) {
@@ -357,21 +379,41 @@ export function specProps(entry) {
   if (!entry.part) return tableProps(getSection(body, 'Props') ?? '')
   const block = partBlock(body, entry.part)
   if (block === null) return null
-  return /^\s*\|\s*Prop\s*\|/m.test(block) ? tableProps(block) : proseProps(block)
+  if (/^\s*\|\s*Prop\s*\|/m.test(block.text)) return tableProps(block.text)
+  const prose = proseProps(block.text)
+  if (prose.length) return prose
+  if (/table below/.test(block.text)) return tableBelow(block.after)
+  return partParagraphProps(block.after)
+}
+
+export function specModels(entry) {
+  const body = readSpec(entry.folder.split('/')[1])
+  if (!body || entry.part) return []
+  return parseTable2(getSection(body, 'v-model') ?? '', 'type')
+    .map((row) => {
+      const model = unquote(row.model)
+      const name = model === 'v-model' ? 'modelValue' : model.replace(/^v-model:/, '')
+      return { name, type: specTypeText(row.type), required: false }
+    })
+    .filter((model) => /^\w+$/.test(model.name))
 }
 
 export function buildGenerativeCatalog(registry = CHAT_COMPONENTS) {
   const components = {}
   const problems = []
   for (const [component, entry] of Object.entries(registry)) {
-    const props = specProps(entry)
+    const documented = specProps(entry)
+    const props = documented && [
+      ...documented,
+      ...specModels(entry).filter((model) => (entry.models ?? []).includes(model.name))
+    ]
     if (!props) {
       problems.push(`${component}: no props found in .specs for ${entry.part ?? entry.folder}`)
       continue
     }
     const properties = {}
     const required = []
-    for (const name of entry.props) {
+    for (const name of [...entry.props, ...(entry.models ?? [])]) {
       const prop = props.find((candidate) => candidate.name === name)
       if (!prop) {
         problems.push(`${component}: the spec has no prop "${name}"`)
@@ -413,7 +455,8 @@ export function buildGenerativeCatalog(registry = CHAT_COMPONENTS) {
         additionalProperties: false
       },
       children: entry.children,
-      ...(entry.actionable ? { actionable: true } : {})
+      ...(entry.actionable ? { actionable: true } : {}),
+      ...(entry.capReasons ? { capReasons: entry.capReasons } : {})
     }
   }
   return { catalog: { version: 1, components }, problems }

@@ -28,10 +28,13 @@ function downloadFile(props: Readonly<Record<string, unknown>>): void {
   setTimeout(() => URL.revokeObjectURL(url), BLOB_REVOKE_AFTER_ASYNC_DOWNLOAD_MS)
 }
 
+const keepModel: GenerativeViewHandler = () => undefined
+
 export function generativeViewHandlers(
   name: string,
   props: Readonly<Record<string, unknown>>
 ): Record<string, GenerativeViewHandler> {
   if (name === 'FilePreview') return { onDownload: () => downloadFile(props) }
+  if (name === 'Stepper') return { 'onUpdate:modelValue': keepModel }
   return {}
 }

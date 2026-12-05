@@ -48,5 +48,9 @@
   "`prefix` defaults to `'$'`; set `prefix=\"\"` to drop the symbol. The suffix renders only when `suffix` is set.",
   "Pick `size` by reading distance, not by available space: `small` in tables and lists, `medium` (the default) on cards, `large` only for a headline price.",
   "Don't restyle the parts with classes; each size takes its typography from the `text-amount-*` and `text-label-code-*` tokens."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

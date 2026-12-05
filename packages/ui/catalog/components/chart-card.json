@@ -124,5 +124,9 @@
   "Use `:padded=\"false\"` content for a plot that should run edge to edge, padded (the default) for everything else.",
   "Give the page's grid `--chart-grid-columns` per breakpoint so a 6-column card never overflows a 1-column phone layout.",
   "Persist `span` and `height` with the dashboard layout; they are plain numbers."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

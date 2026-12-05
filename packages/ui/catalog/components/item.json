@@ -62,5 +62,9 @@
   "Set `Item.Media` `type=\"icon\"` for a glyph and `type=\"image\"` for a picture; the frame sizes and clips the content.",
   "Use `size=\"small\"` for dense lists; `medium` is the default.",
   "For the rows of a picker under a search field use `variant=\"option\"` (not `size=\"small\"` plus your own padding): it sets its own density and the selected fill from `aria-pressed` / `aria-selected`, so `size` does not change it. Keep option rows in a plain column, not in `Item.List` or `Item.Group`, which force their own variant."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

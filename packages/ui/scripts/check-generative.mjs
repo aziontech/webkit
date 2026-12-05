@@ -17,6 +17,7 @@ export const ACTIONABLE_DEFAULT = 'Button'
 export const UNSAFE_TYPE = /=>|\bFunction\b|\bComponent\b|\bVNode\b|\bSlots?\b|\bRender\w*\b/
 const UNSAFE_MARKUP = /\bv-html\b|\binnerHTML\b|\bouterHTML\b|insertAdjacentHTML|document\.write/
 const DESCRIPTION_MAX = 300
+const DEFAULT_MAX_ITEMS = 50
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -68,6 +69,31 @@ export function schemaProblems(schema, path) {
     }
     for (const [key, value] of Object.entries(schema.properties ?? {})) {
       problems.push(...schemaProblems(value, `${path}.${key}`))
+    }
+  }
+  return problems
+}
+
+function schemaAt(schema, path) {
+  let node = schema
+  for (const key of path.split('.')) {
+    while (isObject(node) && node.type === 'array') node = node.items
+    node = isObject(node) && isObject(node.properties) ? node.properties[key] : undefined
+  }
+  return node
+}
+
+export function capProblems(name, registered, entry) {
+  const problems = []
+  for (const [path, cap] of Object.entries(registered.caps ?? {})) {
+    const schema = schemaAt(entry.props, path)
+    if (!isObject(schema) || !typesOf(schema).includes('array') || cap <= DEFAULT_MAX_ITEMS) {
+      continue
+    }
+    if (!registered.capReasons?.[path]) {
+      problems.push(
+        `${name}.${path}: a cap of ${cap} items, above ${DEFAULT_MAX_ITEMS}, without a capReason`
+      )
     }
   }
   return problems
@@ -127,6 +153,7 @@ export function checkGenerative({
       problems.push(`${name}: description longer than ${DESCRIPTION_MAX} characters`)
     }
     problems.push(...schemaProblems(entry.props, `${name}.props`))
+    problems.push(...capProblems(name, registered, entry))
     if (entry.actionable && name !== ACTIONABLE_DEFAULT && !registered.actionableReason) {
       problems.push(`${name}: actionable without an actionableReason in the chat channel`)
     }

@@ -48,5 +48,9 @@
   "Pass the brand as the payment API returns it; the plate normalizes `American Express`, `american_express`, `Diners Club` and casing.",
   "When the row text already says the brand (`Visa •••• 4242`), set `decorative` so the name is not read twice; when the text says only `Ending in 4242`, leave the plate named.",
   "Keep the plate at `medium` in rows and forms, `small` inside dense tables."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

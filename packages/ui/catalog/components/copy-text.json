@@ -61,5 +61,9 @@
   "Pass `ariaLabel` when the value alone does not say what it is (`Copy CNAME`); the default reads `Copy {value}`.",
   "Listen to `copy` for analytics or a toast; it fires only after the clipboard write succeeds.",
   "Use `size=\"small\"` in dense tables and lists."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

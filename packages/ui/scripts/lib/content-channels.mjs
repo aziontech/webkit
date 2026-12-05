@@ -2,6 +2,11 @@ export const MEDIA_URL = { maxLength: 2048, pattern: '^$|^(https://|/[^/])\\S*$'
 
 export const ICON_NAME = { maxLength: 100, pattern: '^$|^az az-[a-z0-9-]+$' }
 
+export const SAFE_LINK = {
+  maxLength: 2048,
+  pattern: '^(https://|mailto:|tel:|/[^/])\\S*$'
+}
+
 export const isIconField = (name) => name === 'icon' || /[a-z0-9]Icon$/.test(name)
 
 export const CHANNELS = {
@@ -144,7 +149,23 @@ export function channelsOf(target) {
   ]
 }
 
-const INLINE = ['text', 'Tag', 'Badge', 'SeverityTag', 'StatusIndicator']
+const INLINE = [
+  'text',
+  'Tag',
+  'Badge',
+  'SeverityTag',
+  'StatusIndicator',
+  'Avatar',
+  'CopyText',
+  'CurrencyAmount',
+  'Kbd',
+  'Link',
+  'OutcomeIcon',
+  'PaymentBrand',
+  'PriorityTag',
+  'StatusCode',
+  'Timestamp'
+]
 
 const CONTENT = [
   'text',
@@ -172,8 +193,69 @@ const CONTENT = [
   'Tag',
   'Timeline',
   'Tracker',
-  'VideoPlayer'
+  'VideoPlayer',
+  'Avatar',
+  'AvatarGroup',
+  'BentoGrid',
+  'CardGrid',
+  'ChartCard',
+  'ContributionGraph',
+  'CopyButton',
+  'CopyText',
+  'CurrencyAmount',
+  'Eyebrow',
+  'IntegrationCard',
+  'ItemGroup',
+  'ItemList',
+  'Kbd',
+  'Link',
+  'LogViewer',
+  'MapChart',
+  'MessageThread',
+  'OutcomeIcon',
+  'PaymentBrand',
+  'PriorityTag',
+  'QrCode',
+  'Separator',
+  'StatusCode',
+  'Stepper',
+  'Tabs',
+  'ThirdPartyLogo',
+  'Timestamp',
+  'Trace',
+  'Tree'
 ]
+
+const IN_A_CELL = [...CONTENT, 'Card']
+
+const FRAMED_CHARTS = [
+  'Chart',
+  'BarList',
+  'ContributionGraph',
+  'DonutChart',
+  'GaugeChart',
+  'MapChart',
+  'SparkChart',
+  'StatTile',
+  'Tracker'
+]
+
+const treeNode = (depth) => ({
+  type: 'object',
+  properties: {
+    id: { type: 'string', maxLength: 100 },
+    label: { type: 'string', maxLength: 300 },
+    icon: { type: 'string', ...ICON_NAME },
+    description: { type: 'string', maxLength: 300 },
+    disabled: { type: 'boolean' },
+    ...(depth > 1 ? { children: { type: 'array', maxItems: 20, items: treeNode(depth - 1) } } : {})
+  },
+  required: ['id', 'label'],
+  additionalProperties: false
+})
+
+const LIVE_ACTION =
+  'it asks the app to open a page; the app checks the openUrl action against its allow-list like a Button, so a model never sets an href'
 
 const CHART_MARKS = [
   'ChartGrid',
@@ -189,6 +271,10 @@ const CHART_MARKS = [
 ]
 
 const SERIES_CAPS = { series: 8, 'series.values': 366, labels: 366 }
+
+const A_YEAR_OF_DAYS = 'a year of daily points is 366 values'
+
+const SERIES_CAP_REASONS = { 'series.values': A_YEAR_OF_DAYS, labels: A_YEAR_OF_DAYS }
 
 export const CHAT_COMPONENTS = {
   Accordion: {
@@ -291,6 +377,7 @@ export const CHAT_COMPONENTS = {
       'ariaLabel'
     ],
     caps: SERIES_CAPS,
+    capReasons: SERIES_CAP_REASONS,
     limits: { cap: { minimum: 1, maximum: 8 }, height: { minimum: 120, maximum: 640 } },
     children: { components: CHART_MARKS }
   },
@@ -401,6 +488,7 @@ export const CHAT_COMPONENTS = {
       'ariaLabel'
     ],
     caps: { series: 12, 'series.values': 366 },
+    capReasons: { 'series.values': A_YEAR_OF_DAYS },
     limits: { cap: { minimum: 1, maximum: 12 } },
     children: 'none'
   },
@@ -524,6 +612,7 @@ export const CHAT_COMPONENTS = {
     description: 'A small trend line inline with text or in a table cell, with no axes.',
     props: ['values', 'type', 'color', 'size', 'fromZero', 'ariaLabel'],
     caps: { values: 366 },
+    capReasons: { values: A_YEAR_OF_DAYS },
     children: 'none'
   },
   StatTile: {
@@ -541,6 +630,7 @@ export const CHAT_COMPONENTS = {
       'error'
     ],
     caps: { trend: 366 },
+    capReasons: { trend: A_YEAR_OF_DAYS },
     children: 'none'
   },
   StatTileGroup: {
@@ -644,7 +734,386 @@ export const CHAT_COMPONENTS = {
     description: 'A strip of blocks, one per period, coloured by state, such as daily uptime.',
     props: ['items', 'error', 'ariaLabel'],
     caps: { items: 90 },
+    capReasons: { items: 'a quarter of daily blocks is 90 periods' },
     children: 'none'
+  },
+  Avatar: {
+    folder: 'content/avatar',
+    description:
+      'A person or a team as a picture, initials or an icon, such as who did something; src is an https URL or a path on the app.',
+    props: ['src', 'alt', 'label', 'icon', 'variant', 'size', 'pattern', 'presence'],
+    children: 'none'
+  },
+  AvatarGroup: {
+    folder: 'content/avatar-group',
+    description:
+      'A stack of avatars with a count of the rest, such as who is on a team or who joined a ticket.',
+    props: ['items', 'max', 'size', 'orientation', 'ariaLabel'],
+    caps: { items: 24 },
+    limits: { max: { minimum: 1, maximum: 12 } },
+    children: 'none'
+  },
+  BentoGrid: {
+    folder: 'layout/bento-grid',
+    description:
+      'Lays tiles out as a mosaic of 2 to 4 columns whose cells can span columns and rows; its children are BentoGridCells.',
+    props: ['ariaLabel', 'columns', 'mobileColumns'],
+    children: { components: ['BentoGridCell'] }
+  },
+  BentoGridCell: {
+    folder: 'layout/bento-grid',
+    part: 'bento-grid-cell',
+    description: 'One tile of a BentoGrid, spanning the columns and rows it asks for.',
+    props: ['span', 'rows', 'variant', 'padded'],
+    children: { components: IN_A_CELL }
+  },
+  CardGrid: {
+    folder: 'layout/card-grid',
+    description:
+      'Lays cards side by side in 2 to 5 even columns that fold to one on a phone, such as a few integrations or plans.',
+    props: ['variant', 'columns', 'mobileColumns', 'dividerColor', 'layout'],
+    children: { components: ['CardGridCell', ...IN_A_CELL] }
+  },
+  CardGridCell: {
+    folder: 'layout/card-grid',
+    part: 'card-grid-cell',
+    description: 'One framed cell of a CardGrid in the frame variant.',
+    props: ['variant', 'padded'],
+    children: { components: IN_A_CELL }
+  },
+  CopyButton: {
+    folder: 'action/copy-button',
+    description:
+      'Copies a value from the answer, such as a key or a command, to the clipboard in the browser; it sends no action.',
+    props: ['value', 'ariaLabel', 'copiedLabel', 'variant', 'size', 'disabled', 'icon'],
+    limits: { value: { maxLength: 2000 } },
+    children: 'none'
+  },
+  CopyText: {
+    folder: 'content/copy-text',
+    description:
+      'A value shown in mono with a copy button beside it, such as an ID or a domain; the copy stays in the browser.',
+    props: ['value', 'ariaLabel', 'size', 'wrapLines'],
+    limits: { value: { maxLength: 2000 } },
+    children: 'none'
+  },
+  CurrencyAmount: {
+    folder: 'content/currency-amount',
+    description: 'A price or a bill total, already formatted, with an optional prefix and suffix.',
+    props: ['value', 'prefix', 'suffix', 'size'],
+    children: 'none'
+  },
+  Eyebrow: {
+    folder: 'content/eyebrow',
+    description: 'A short uppercase label above a group; its text children are the label.',
+    props: ['singleLine', 'prefix'],
+    children: 'text'
+  },
+  Item: {
+    folder: 'content/item',
+    description:
+      'One row of a list of resources: media, a title and a description, and trailing actions.',
+    props: ['variant', 'size'],
+    children: {
+      components: ['ItemHeader', 'ItemMedia', 'ItemContent', 'ItemActions', 'ItemFooter']
+    }
+  },
+  ItemActions: {
+    folder: 'content/item',
+    part: 'item-actions',
+    description: 'The trailing controls of an Item, such as a Button or a CopyButton.',
+    props: [],
+    children: { components: ['Button', 'CopyButton', 'Link', 'Tag', 'Badge', 'StatusIndicator'] }
+  },
+  ItemContent: {
+    folder: 'content/item',
+    part: 'item-content',
+    description: 'The text column of an Item: its title and description.',
+    props: [],
+    children: { components: ['ItemTitle', 'ItemDescription'] }
+  },
+  ItemDescription: {
+    folder: 'content/item',
+    part: 'item-description',
+    description: 'The muted line under an ItemTitle; its children are the text.',
+    props: [],
+    children: { components: INLINE }
+  },
+  ItemFooter: {
+    folder: 'content/item',
+    part: 'item-footer',
+    description: 'An optional band at the bottom of an Item.',
+    props: [],
+    children: { components: INLINE }
+  },
+  ItemGroup: {
+    folder: 'content/item',
+    part: 'item-group',
+    description: 'A list of Items with a gap between rows, for a list outside a card.',
+    props: [],
+    children: { components: ['Item'] }
+  },
+  ItemHeader: {
+    folder: 'content/item',
+    part: 'item-header',
+    description: 'An optional band at the top of an Item.',
+    props: [],
+    children: { components: INLINE }
+  },
+  ItemList: {
+    folder: 'content/item',
+    part: 'item-list',
+    description: 'A list of Items divided by rules, for a list inside a Card.',
+    props: [],
+    children: { components: ['Item'] }
+  },
+  ItemMedia: {
+    folder: 'content/item',
+    part: 'item-media',
+    description: 'The leading media of an Item: an Avatar, a ThirdPartyLogo or a PaymentBrand.',
+    props: [],
+    children: { components: ['Avatar', 'ThirdPartyLogo', 'PaymentBrand', 'OutcomeIcon'] }
+  },
+  ItemTitle: {
+    folder: 'content/item',
+    part: 'item-title',
+    description: 'The title line of an Item; its children are the text.',
+    props: [],
+    children: { components: INLINE }
+  },
+  Kbd: {
+    folder: 'content/kbd',
+    description:
+      'A keyboard shortcut in a how-to answer, from modifier flags and keys or its text children.',
+    props: ['meta', 'ctrl', 'shift', 'alt', 'size', 'keyName', 'keys', 'variant'],
+    caps: { keys: 6 },
+    children: 'text'
+  },
+  MessageThread: {
+    folder: 'content/message-thread',
+    description:
+      'A support ticket or a comment thread, oldest first: replies, internal notes and event lines.',
+    props: ['timestampFormat', 'loading', 'ariaLabel'],
+    children: { components: ['MessageThreadItem', 'MessageThreadGroup'] }
+  },
+  MessageThreadGroup: {
+    folder: 'content/message-thread',
+    part: 'message-thread-group',
+    description:
+      'Earlier MessageThreadItems folded behind one button the reader opens; count is how many it holds.',
+    props: ['count'],
+    limits: { count: { minimum: 0, maximum: 999 } },
+    children: { components: ['MessageThreadItem'] }
+  },
+  MessageThreadItem: {
+    folder: 'content/message-thread',
+    part: 'message-thread-item',
+    description:
+      'One reply, internal note or event of a MessageThread; its text children are the body.',
+    props: ['type', 'author', 'avatarSrc', 'from', 'channel', 'timestamp', 'to', 'cc'],
+    caps: { to: 10, cc: 10 },
+    limits: { avatarSrc: MEDIA_URL },
+    children: 'text'
+  },
+  OutcomeIcon: {
+    folder: 'feedback/outcome-icon',
+    description: 'A passed, failed or warning mark beside a check, with its spoken name.',
+    props: ['severity', 'size', 'ariaLabel'],
+    children: 'none'
+  },
+  PaymentBrand: {
+    folder: 'content/payment-brand',
+    description: 'The brand mark of a payment card, such as the card on file.',
+    props: ['brand', 'size', 'ariaLabel', 'decorative'],
+    children: 'none'
+  },
+  PriorityTag: {
+    folder: 'content/priority-tag',
+    description: 'The priority of a ticket or a task, from urgent to none.',
+    props: ['priority', 'label', 'size'],
+    children: 'none'
+  },
+  Separator: {
+    folder: 'layout/separator',
+    description: 'A rule that divides two parts of one answer, with an optional label.',
+    props: ['orientation', 'label', 'decorative'],
+    children: 'none'
+  },
+  StatusCode: {
+    folder: 'content/status-code',
+    description: 'An HTTP status, coloured by its class, with the request method when given.',
+    props: ['code', 'method', 'size'],
+    children: 'none'
+  },
+  ThirdPartyLogo: {
+    folder: 'content/third-party-logo',
+    description:
+      'The mark of a vendor or an integration, drawn as a wordmark of its name, such as GitHub or Stripe.',
+    props: ['name', 'artwork', 'variant', 'ariaLabel', 'size', 'decorative'],
+    limits: { name: { maxLength: 60 } },
+    children: 'none'
+  },
+  Timestamp: {
+    folder: 'content/timestamp',
+    description:
+      'When something happened, in the reader locale: relative, local, UTC or a clock time.',
+    props: ['value', 'format', 'timeZone'],
+    limits: { timeZone: { maxLength: 60 } },
+    children: 'none'
+  },
+  Tabs: {
+    folder: 'navigation/tabs',
+    description:
+      'Peer views of one answer, one shown at a time; defaultValue opens a tab and the reader switches tabs in the view.',
+    props: ['defaultValue'],
+    children: { components: ['TabsList', 'TabsContent'] }
+  },
+  TabsList: {
+    folder: 'navigation/tabs',
+    part: 'tabs-list',
+    description: 'The row of TabsTriggers of a Tabs.',
+    props: ['align'],
+    children: { components: ['TabsTrigger'] }
+  },
+  TabsTrigger: {
+    folder: 'navigation/tabs',
+    part: 'tabs-trigger',
+    description: 'One tab of a TabsList; its value names the TabsContent it opens.',
+    props: ['value', 'label', 'disabled'],
+    require: ['value', 'label'],
+    children: 'none'
+  },
+  TabsContent: {
+    folder: 'navigation/tabs',
+    part: 'tabs-content',
+    description: 'The panel a TabsTrigger with the same value opens.',
+    props: ['value'],
+    children: { components: IN_A_CELL }
+  },
+  Stepper: {
+    folder: 'navigation/stepper',
+    description:
+      'The steps of a process with the status of each, such as a deploy; modelValue names the current step, and the view only shows it.',
+    props: ['ariaLabel'],
+    models: ['modelValue'],
+    children: { components: ['StepperStep'] }
+  },
+  StepperStep: {
+    folder: 'navigation/stepper',
+    part: 'stepper-step',
+    description: 'One step of a Stepper: a title, a description and a status.',
+    props: ['value', 'title', 'description', 'status', 'disabled'],
+    children: 'none'
+  },
+  Tree: {
+    folder: 'data/tree',
+    description:
+      'A read-only outline of nested items the reader expands, such as the files of a build.',
+    props: ['items', 'loading', 'error', 'size', 'emptyTitle', 'emptyDescription', 'ariaLabel'],
+    schemas: { items: { type: 'array', maxItems: 50, items: treeNode(4) } },
+    children: 'none'
+  },
+  Trace: {
+    folder: 'code/trace',
+    description:
+      'Where the time of one request went: spans on a timeline by start and duration; the reader selects and zooms in the view.',
+    props: [
+      'spans',
+      'ariaLabel',
+      'bordered',
+      'loading',
+      'error',
+      'highlightSlowest',
+      'highlightCriticalPath'
+    ],
+    caps: { spans: 50 },
+    children: 'none'
+  },
+  LogViewer: {
+    folder: 'code/log-viewer',
+    description:
+      'The lines of a build or a run log; the reader searches and filters levels in the view.',
+    props: ['lines', 'bordered', 'loading', 'error'],
+    caps: { lines: 500, 'lines.message': 2000 },
+    capReasons: {
+      lines:
+        'a log answers only when it holds the lines around the failure; 500 lines is a short build log'
+    },
+    children: 'none'
+  },
+  ContributionGraph: {
+    folder: 'chart/contribution-graph',
+    description:
+      'Activity per day over a year as a calendar of shaded cells, such as deploys per day.',
+    props: ['items', 'year', 'endDate', 'showLegend', 'loading', 'error', 'ariaLabel'],
+    caps: { items: 371 },
+    capReasons: { items: 'a year is up to 371 days across 53 calendar weeks' },
+    limits: { year: { minimum: 1970, maximum: 2100 } },
+    children: 'none'
+  },
+  MapChart: {
+    folder: 'chart/map-chart',
+    description:
+      'Values by country on a world or region map, with points for cities; valueFormat says how values read.',
+    props: [
+      'regions',
+      'points',
+      'view',
+      'valueFormat',
+      'loading',
+      'error',
+      'emptyTitle',
+      'emptyDescription',
+      'tableView',
+      'ariaLabel'
+    ],
+    children: 'none'
+  },
+  ChartCard: {
+    folder: 'chart/chart-card',
+    description: 'A framed chart with its title; it holds one chart and never moves or resizes.',
+    props: ['ariaLabel'],
+    children: { components: FRAMED_CHARTS }
+  },
+  Link: {
+    folder: 'navigation/link',
+    description:
+      'A text link that asks the app to open a page through the node action, such as openUrl { url }; the app decides whether it opens.',
+    props: ['label', 'size', 'disabled', 'icon', 'inline'],
+    require: ['label'],
+    children: 'none',
+    actionable: true,
+    actionableReason: LIVE_ACTION
+  },
+  QrCode: {
+    folder: 'content/qr-code',
+    description:
+      'A QR code of a link the reader scans with a phone; the value is an https, mailto or tel link, or a path on the app.',
+    props: ['value', 'ariaLabel', 'errorCorrection', 'size'],
+    limits: { value: SAFE_LINK },
+    children: 'none'
+  },
+  IntegrationCard: {
+    folder: 'content/integration-card',
+    description:
+      'An integration or a template as a tile: logoName draws the vendor mark by name; pressing the title runs the node action.',
+    props: [
+      'title',
+      'logo',
+      'logoName',
+      'vendor',
+      'description',
+      'badges',
+      'installed',
+      'featured'
+    ],
+    require: ['title'],
+    caps: { badges: 4 },
+    limits: { logo: ICON_NAME, logoName: { maxLength: 60 } },
+    children: 'none',
+    actionable: true,
+    actionableReason:
+      'its select becomes the node action, which the app checks against its allow-list; the card never opens a page itself'
   },
   VideoPlayer: {
     folder: 'content/video-player',

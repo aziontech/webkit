@@ -32,6 +32,13 @@
    "doc": "Formats values in the tooltip, legend and table."
   },
   {
+   "name": "valueFormat",
+   "type": "'number' | 'percent' | 'bytes'",
+   "default": "'number'",
+   "required": "false",
+   "doc": "How values read while `formatValue` is the default: compact numbers, a percentage (`42` reads `42%`), or bytes in the largest unit that keeps the number at or above 1 (`1.2 GB`). A custom `formatValue` wins."
+  },
+  {
    "name": "loading",
    "type": "boolean",
    "default": "false",
@@ -147,6 +154,7 @@
  "channels": [
   "app",
   "docs",
-  "site"
+  "site",
+  "chat"
  ]
 }

@@ -51,5 +51,9 @@
   "Show `none` for an untriaged item instead of leaving the cell empty, so the column reads the same on every row.",
   "Use one PriorityTag per row, in its own column, so the glyphs line up and the scale reads down the column.",
   "Do not add a toned `tag` beside it for the same level; the glyph and the label already carry it."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

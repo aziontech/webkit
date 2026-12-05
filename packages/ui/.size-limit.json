@@ -149,7 +149,8 @@
   {
     "name": "integration-card",
     "path": "src/components/content/integration-card/integration-card.vue",
-    "limit": "13.7 KB"
+    "limit": "13.85 KB",
+    "entryOnly": true
   },
   {
     "name": "card-list",
@@ -1265,7 +1266,7 @@
   {
     "name": "generative-view",
     "path": "src/components/ai/generative-view/generative-view.vue",
-    "limit": "18.3 KB",
+    "limit": "20 KB",
     "entryOnly": true
   },
   {

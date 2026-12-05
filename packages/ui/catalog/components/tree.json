@@ -187,5 +187,9 @@
   "For children loaded on demand, mark the node `lazy`, listen to `update:openKeys`, set `loading` on the node while the request runs, then patch `children` in (an empty array when it has none) and clear `loading`.",
   "With `editable`, apply the new label from the `rename` event yourself (the tree does not mutate `items`); offer a `Rename` entry in the row actions that calls the exposed `startRename(id)` so the feature is discoverable beyond F2.",
   "Use `item-double-click` for a secondary \"open\" action only; single click and Enter stay `item-click`, so nothing requires a double-click."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

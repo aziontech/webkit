@@ -50,5 +50,9 @@
   "Set `status=\"error\"` only after the reader tried to advance — a step is not wrong while it is unanswered.",
   "One `Stepper` per surface. Two rails on one screen ask the reader which task they are in.",
   "The rail is navigation, not the form. Put the fields in the content column, never inside a step's slot."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }
