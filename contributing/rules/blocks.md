@@ -36,12 +36,42 @@ blocks/detail/detail-version/
 - **What three blocks repeat becomes a component** in `src/components`, with its spec, test and
   examples. Two blocks may repeat each other (decision CQ-E2).
 
+## The data contract
+
+A block is a screen an app feeds, not a demo. The page SFC:
+
+- declares `withDefaults(defineProps<<Name>Props>(), …)` with exported record types
+  (`export interface <Name><Thing>`), each member with a one-line JSDoc;
+- takes its records, `loading?: boolean` and `error?: string` (the message the error state shows)
+  as props; empty is the data prop set to `[]`;
+- reads each data prop as `props.x ?? (props.loading || props.error ? [] : sampleX)`, so a
+  left-out prop renders `sample.ts` and the sample never shows while loading or failed;
+- emits every action with the typed tuple form (`create`, `refresh`, `retry`, `delete`,
+  `row-action`, `submit`…; activation events put the DOM event first) and owns two-way state
+  the parent must control through `defineModel` (time range, open folder, active tab);
+- fakes no backend: no `setTimeout` refresh, save or upload; the parent sets `loading`.
+
+`sample.ts` holds every record, series and fixed clock (`Date.UTC`), typed with
+`import type { … } from './<name>.vue'` (the `validate-references` hook lets that type import
+through before the page exists, so write `sample.ts`, then `parts/`, then the page); UI config
+(columns, filter properties, menus, a sort state) stays in the SFC. A variant imports the page
+(`import X from '../<name>.vue'`) and passes it other props or slots. `npx @aziontech/ui add`
+copies the `files` beside the SFC (a part SFC as kebab `<stem>-<part>.vue`, or `<part>.vue` when
+its name already starts with `<stem>-`; data and helpers as `<stem>.<file>`) and rewrites the
+local imports, and `get_block` returns them under `files`.
+
+Every block has a test, `src/test/blocks/<group>/<block>.test.ts`
+([`testing`](testing.md) § Conventions). A variant is a wrapper, so the test renders the page
+with the variant's props to assert its events.
+
 ## Hard prohibitions
 
 - Do not write a variant that imports nothing from its block (no page, part, sample or module).
 - Do not copy the page's template into a variant, or one variant's screen into another.
 - Do not let a page, part or variant cross the size limits of § 3.1.
 - Do not keep sample records inline in the page.
+- Do not put anything but layout utilities on an Azion UI tag (`azion-ui/no-style-override`: no
+  `gap-*` on `Field.Set`, no `text-*` on `Field.Legend`); the component owns its look.
 
 ## Enforcement
 
@@ -49,7 +79,11 @@ blocks/detail/detail-version/
   [`block-data.mjs`](../../packages/ui/scripts/lib/block-data.mjs)) fails a variant that copies
   90 % of the page (`variant-copy`), forks 60 % of it (`variant-fork`), repeats another variant
   (`variant-sibling-copy`) or imports nothing from its block (`standalone-variant`), a page with no
-  props, and inline records.
+  props, inline records (three or more `{ id: … }` objects that are not a column (`header`,
+  `accessorKey`, `cell`) or a sort state (`desc`), or a `Date.UTC` clock), and a block no test
+  under `src/test/blocks/` imports (`no-test`); `scripts/blocks-data-baseline.json` freezes the
+  legacy findings and only shrinks. Its consumer lint runs the app ESLint rules on every block
+  file, `azion-ui/no-style-override` among them.
 - **`check:maintainability`** fails a page, part or variant over its line limit;
   **`check:duplication`** fails code cloned inside a block.
 - Using the component contracts (options, list states, disabled reasons) is held in review

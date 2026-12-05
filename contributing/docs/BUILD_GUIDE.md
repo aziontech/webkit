@@ -37,6 +37,12 @@ Open an issue from **New component** or **New block** (`.github/ISSUE_TEMPLATE/n
 English, the shadcn and Radix word when one exists, modifier first and noun last, `doc-` first for
 a docs piece, `-section` last for a page section, `<group>-<what>` for a block.
 
+A request that arrives outside an issue (a chat, a task text) gets its issue first: open it from
+the template with `gh issue create`. When that is not possible, write the same fields as an issue
+JSON (`{ "number": 0, "title", "body", "url": null }`, the body under the template's `### `
+headings) and run `component-new.mjs --issue-file <file>`; the brief or spec carries the fields,
+and the pull request names where the request came from instead of `Closes #<n>`.
+
 - **Do:** name the job in plain words and link the Cloudscape and shadcn pages it resembles.
 - **Don't:** use a market alias or a retired name (`modal`, `sheet`, `divider`, `kind`).
 
@@ -49,6 +55,10 @@ Read the benchmarks for anatomy, props, states and the keyboard map (Cloudscape
 `index.html.md`, shadcn, the UI SDK behaviour notes in `packages/ui/docs/reviews/ui-sdk-behavior.md`).
 Then look for what already does the job: the [`reuse-audit`](../skills/reuse-audit/SKILL.md) skill,
 the MCP `search_components`, `suggest_component` and `search_blocks`, and `catalog.json#aliases`.
+From a shell with no MCP client the CLI reads the same catalog:
+`node packages/ui/src/cli/cli.js search "<words>"` (blocks, components and examples) and
+`node packages/ui/src/cli/cli.js view <id>` (a block or a component, as `get_block` and
+`get_component` return it).
 Benchmarks inform and are never copied ([`migration`](../rules/migration.md)); nothing new depends
 on an outside positioning or animation library ([`dependencies`](../rules/dependencies.md)).
 
@@ -65,8 +75,11 @@ A component starts as `.specs/<name>.md` in `status: draft` and `stability: prev
 (template 2: Internationalization, Right-to-left, Responsive and Performance are required). The
 spec is the contract ([`no-invention`](../rules/no-invention.md)): its Props, Events, Slots, States
 and Accessibility tables are what the code and the tests must match. Its Purpose, When to use and
-When not to use feed the catalog. A block starts as a brief instead: the draft `block.json`, one
-line per region naming its components, the variant list and the draft `guidelines.md`.
+When not to use feed the catalog. A block starts as a brief instead, written to
+`contributing/logs/<block-id>-brief.md` (gitignored; [`/block-new`](../commands/block-new.md)
+step 3): the draft `block.json`, one line per region naming its components, the variant list, the
+data props it takes under the data contract of [`blocks`](../rules/blocks.md), and the draft
+`guidelines.md`.
 
 - **Do:** write `BLOCKED:` on a section nobody can answer yet, and ask on the issue.
 - **Don't:** leave `TBD`, or plan a prop, event, slot or import the spec does not list.
@@ -79,7 +92,8 @@ component file is written before the spec is approved).
 A second agent, [`spec-reviewer`](../agents/spec-reviewer.md), runs its fixed checklist on the
 spec, the issue and the research notes, never on the author's conversation (block mode for a
 brief). On `approve`, [`spec-validate`](../skills/spec-validate/SKILL.md) writes the checksum and
-moves the spec to `approved`. Three returns on the same spec stop the run.
+moves the spec to `approved`; a brief has no checksum, so `spec-validate` does not run on it. The
+third `return` on the same spec or brief stops the run; an `approve` on the third review passes.
 
 - **Do:** spawn a fresh reviewer after each revision.
 - **Don't:** approve your own spec, or edit it after approval without bumping `spec_version`.
@@ -90,8 +104,11 @@ pull request.
 ### 5. Build
 
 [`/component-create`](../commands/component-create.md) writes the component from the approved
-spec, phase by phase, through isolated sub-agents; for a block, write `block.json`, the page SFC,
-`sample.ts`, `variants/` and `guidelines.md` ([`blocks`](../rules/blocks.md)). The code follows the
+spec, phase by phase, through isolated sub-agents; for a block, write `block.json`, `sample.ts`
+(it may import its record types from the page before the page exists), `parts/`, the page SFC,
+`variants/` and `guidelines.md`, in that order ([`blocks`](../rules/blocks.md)). The write-time
+hooks do not type-check a prop value (`<Input type="url">` passes them), so run
+`pnpm typecheck:ui:tests` (the `types-tests` gate) on a block before step 8. The code follows the
 checklist of its kind below. Tokens come from [`TOKENS.md`](./TOKENS.md) and
 [`azion-ui-tokens`](../../rules/azion-ui-tokens.md); a focus ring is the `focus-ring` utility
 (`focus-ring-offset`, `focus-ring-inset`) and a popup entrance is `popup-enter` / `popup-leave`
@@ -109,7 +126,10 @@ the piece needs is an asset built with the [`asset-create`](../skills/asset-crea
 
 ### 6. Tests
 
-One `<name>.test.ts` next to the root `.vue` ([`testing`](../rules/testing.md)): Vitest in the
+One `<name>.test.ts` next to the root `.vue` ([`testing`](../rules/testing.md)); a block's test
+is `src/test/blocks/<group>/<block>.test.ts` and every block has one (`check:blocks`). A variant
+is a wrapper, so `emitted()` on it sees nothing: render the page with the variant's props to
+assert its events. Vitest in the
 browser, every state, the keyboard map, axe, focus trap and return for an overlay, and the
 `dir="rtl"` case. Every row of the spec's Props, v-model, Events, Slots, the `data-*` attributes of
 its States and the keys of its Accessibility section is named by a test.
@@ -146,7 +166,12 @@ Regenerate what the files feed (`pnpm --filter @aziontech/ui build:exports` and 
 which writes `catalog.json`, `catalog/` and `llms/`), add the `.size-limit.json` entry
 ([`bundle-budget`](../rules/bundle-budget.md)) and run every gate:
 `pnpm --filter @aziontech/ui run gates`, with lint, types, format, size, the server render and the
-Vitest browser run of the new files. The full list and what runs only in CI are in
+Vitest browser run of the new files. To replay the write-time hooks on this change only, pass the
+base: `node contributing/scripts/hooks-on-diff.mjs --base HEAD` (uncommitted work) or
+`--base <first commit>^`; the default diffs the whole branch against `main`. A new block adds
+about 100 KB to the npm package (its files, `llms/blocks/` and the catalog), which the `toolkit`
+gate holds to `scripts/package-size-budget.json`; raise it only with a `Budget-raise:` line in
+`packages/ui/docs/reviews/size-budgets-v6.md` ([`bundle-budget`](../rules/bundle-budget.md)). The full list and what runs only in CI are in
 [CONTRIBUTING, Machine gates](../../CONTRIBUTING.md#machine-gates).
 
 - **Do:** paste the table the runner prints into the pull request.
@@ -159,8 +184,9 @@ job of `governance.yml`.
 ### 9. `ui-craft` review
 
 Run [`ui-craft`](../skills/ui-craft/SKILL.md) on the component, each example and every block that
-imports it (on a block: the page SFC and every variant). It routes through the consumer skills,
-from structure and states to polish and verify, and each skill's findings go under its own heading.
+imports it (on a block: the page SFC and every variant). It routes through the consumer skills in
+`skills/` at the repo root (not `contributing/skills/`), from structure and states to polish and
+verify, and each skill's findings go under its own heading.
 
 - **Do:** fix every finding you can, then run steps 5 to 8 again.
 - **Don't:** open the pull request with an open blocker, or drop a finding without its reason.
@@ -175,7 +201,8 @@ built by role and name (`azion-ui page`), and pass `azion-ui doctor`:
 **Usage check** workflow. The prompt is the product task, never the name.
 
 - **Do:** fix the catalog text, intents or name when the check fails.
-- **Don't:** rewrite the prompt until it passes.
+- **Don't:** rewrite the prompt, or raise `--max-turns` above its default of 40, until it passes:
+  a session that runs out of turns is a failed check.
 
 **Checked by:** `check-usage.mjs`; the pull request stays draft until it passes.
 
@@ -302,14 +329,22 @@ A screen an agent copies with `azion-ui add` ([`blocks`](../rules/blocks.md)).
 - The page takes its data through typed props, a left-out prop renders `sample.ts`, and it fakes
   no backend; a variant imports the page and passes props (`blocks`, `duplication`).
 - Built only from `@aziontech/ui` components, which own every native control (`quality-lint`), and
-  inside [`CODE_QUALITY.md`](./CODE_QUALITY.md) § 3.12 (`maintainability`).
+  inside [`CODE_QUALITY.md`](./CODE_QUALITY.md) § 3.12 (`maintainability`); only layout utilities on
+  an Azion UI tag, never `gap-*` on `Field.Set` or `text-*` on `Field.Legend`
+  (`azion-ui/no-style-override`, the consumer lint of `blocks`).
 - Sample data from [`example-data`](../rules/example-data.md); overlays start closed; a task screen
   declares its keyboard entry in `block.json`
   ([`azion-ui-keyboard`](../../rules/azion-ui-keyboard.md)).
 - The page layout and navigation levels ([`azion-ui-page-layout`](../../rules/azion-ui-page-layout.md),
   [`azion-ui-navigation-levels`](../../rules/azion-ui-navigation-levels.md),
   [`azion-ui-header-search`](../../rules/azion-ui-header-search.md)).
-- A docs thumbnail in both themes (`docs-tests`) and every SFC mounted by `copyable-sfcs` in CI.
+- A test at `src/test/blocks/<group>/<block>.test.ts` ([`testing`](../rules/testing.md); `blocks`).
+- A docs thumbnail in both themes (`docs-tests`), made from the block's visual baselines: a new
+  block has none until the Visual baselines workflow runs on the branch
+  ([`/baselines-regenerate`](../commands/baselines-regenerate.md)), so `docs-tests` stays red until
+  then; and every SFC mounted by `copyable-sfcs` in CI.
+- The npm package budget (`toolkit`, `scripts/package-size-budget.json`): a raise needs its
+  `Budget-raise:` line.
 
 ### Page block
 

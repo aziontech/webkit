@@ -130,7 +130,7 @@ checklist. Run the same thirteen items, read as:
   `rules/azion-ui-overlays-closed-on-load.md`; a task screen declares `keyboard.entry`);
 - code quality → the page stays under 400 lines and each variant under 120, a variant wraps the
   primary through props and slots, and data comes in through typed props with `sample.ts` beside
-  it (`CODE_QUALITY.md` § 3.12, `/block-new` "The data contract");
+  it (`CODE_QUALITY.md` § 3.12, `rules/blocks.md` "The data contract");
 - events and slots → actions are typed emits, activation events DOM event first;
 - examples → `variants` cover every state listed in the issue, each with its States line.
 

@@ -32,6 +32,9 @@ Current main workspaces:
 
 - Node.js: `>= 24` (`.nvmrc`, `engines.node`)
 - Package manager: `pnpm` (workspace-first)
+- Spell check: the `spelling` gate runs [`typos`](https://github.com/crate-ci/typos) 1.52.2 (the
+  version `governance.yml` pins); install its release binary on your `PATH` before running the
+  gates
 - Install dependencies from root only:
 
 ```bash

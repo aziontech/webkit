@@ -46,32 +46,9 @@ docs sidebar lists its full title ("Dashboard Alerts" under Dashboard); see
 
 ### The data contract
 
-A block is a screen an app feeds, not a demo. The primary SFC:
-
-- declares `withDefaults(defineProps<<Name>Props>(), …)` with exported record types
-  (`export interface <Name><Thing>`), each member with a one-line JSDoc;
-- takes its records, `loading?: boolean` and `error?: string` (the message the error state shows)
-  as props; empty is the data prop set to `[]`;
-- reads each data prop as `props.x ?? (props.loading || props.error ? [] : sampleX)`, so a
-  left-out prop renders `sample.ts` and the sample never shows while loading or failed;
-- emits every action with the typed tuple form (`create`, `refresh`, `retry`, `delete`,
-  `row-action`, `submit`…; activation events put the DOM event first) and owns two-way state
-  the parent must control through `defineModel` (time range, open folder, active tab);
-- fakes no backend: no `setTimeout` refresh, save or upload; the parent sets `loading`.
-
-`sample.ts` holds every record, series and fixed clock (`Date.UTC`), typed with
-`import type { … } from './<name>.vue'`; UI config (columns, filter properties, menus) stays in
-the SFC. A variant imports the primary (`import X from '../<name>.vue'`) and passes it other props
-or slots; only a genuinely different screen may stay a full SFC. `npx @aziontech/ui add`
-copies the `files` beside the SFC (a part SFC as kebab `<stem>-<part>.vue`, or `<part>.vue` when
-its name already starts with `<stem>-`; data and helpers as `<stem>.<file>`) and rewrites the
-local imports, and
-`get_block` returns them under `files`. `check:blocks` fails on a primary without props, a
-primary that holds records, a variant that repeats 90 % or more of the primary, and a variant
-of 60 lines or more that copies 60 % or more of the primary and adds its own code (a fork, which
-misses every later fix to the primary) (`scripts/blocks-data-baseline.json` freezes the legacy
-findings and only shrinks). The exemplar is
-`view/view-table`.
+The rule is [`blocks`](../rules/blocks.md) § "The data contract": props in (records, `loading`,
+`error`, a left-out prop renders `sample.ts`), typed events out, no fake backend, and what
+`check:blocks` fails. The exemplar is `view/view-table`.
 
 ### What else the gates hold a block to
 
@@ -105,7 +82,7 @@ present. Create the branch with `/branch-create new block <name> #<n>`.
 
 ## Step 3 — Block brief (draft)
 
-Write the brief to the run log: the draft `block.json` (no files in `blocks/` yet), one line per
+Write the brief to `contributing/logs/<block-id>-brief.md` (gitignored, beside the run log): the draft `block.json` (no files in `blocks/` yet), one line per
 region naming the components that render it, the variant list from the issue's states, the sample
 content, and the draft `guidelines.md` in the shared format (see any
 `packages/ui/blocks/view/view-table/guidelines.md`: `# <Block name>`, the purpose
