@@ -3,9 +3,12 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { applyPlan } from './apply.js'
+import { rewriteImports } from './blocks/imports.js'
+import { checksum } from './blocks/manifest.js'
 import { AREAS, importSpecifiers, resolveImport, routeFile } from './demos.js'
 import { DEP_VERSIONS } from './init/deps.js'
 import { planInit } from './plan.js'
+import { TYPESCRIPT_RANGE } from './toolchain.js'
 
 const PACKAGE_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const OWN = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'))
@@ -43,12 +46,20 @@ const TSCONFIG = {
     skipLibCheck: true,
     noEmit: true,
     allowImportingTsExtensions: true,
-    types: ['vite/client']
+    types: ['vite/client', 'node']
   },
   include: ['src/**/*', 'vite.config.ts']
 }
 
 const GITIGNORE = 'node_modules\ndist\n*.local\n'
+
+const DEMOS_STORAGE = 'azion-ui-demos:'
+
+const TOOLCHAIN = {
+  '@types/node': '^24.0.0',
+  typescript: TYPESCRIPT_RANGE,
+  'vue-tsc': OWN.devDependencies['vue-tsc']
+}
 
 export function starterSource(packageRoot = PACKAGE_ROOT) {
   const packaged = join(packageRoot, STARTERS_DIR)
@@ -101,7 +112,7 @@ function transformSource(root, file, text, template) {
     out = out.replace(/^[ \t]*base:\s*process\.env\.DEMOS_BASE[^\n]*\n/m, '')
   }
   if (file === 'src/styles/main.css')
-    out = out.replace(/--demo-bar-height:\s*[^;]+;/, '--demo-bar-height: 0px;')
+    out = out.replace(/--demo-bar-height:\s*[^;]+;/, '--demo-bar-height: 0;')
   return out
 }
 
@@ -186,23 +197,46 @@ function starterPackage(root, name, files) {
       dev: 'vite',
       build: 'vite build',
       preview: 'vite preview',
-      lint: 'eslint . --max-warnings 0'
+      typecheck: 'vue-tsc --noEmit',
+      lint: 'eslint . --max-warnings 0',
+      postinstall: 'azion-ui css'
     },
     dependencies: pick(demos.dependencies, used),
-    devDependencies: pick(demos.devDependencies, new Set(Object.keys(demos.devDependencies ?? {})))
+    devDependencies: sorted({
+      ...pick(demos.devDependencies, new Set(Object.keys(demos.devDependencies ?? {}))),
+      ...TOOLCHAIN
+    })
   }
 }
 
-function starterManifest(root, files) {
+function sorted(deps) {
+  return Object.fromEntries(Object.entries(deps).sort(([a], [b]) => a.localeCompare(b)))
+}
+
+function canonicalChecksum(packageRoot, copied) {
+  const path = join(packageRoot, copied.source)
+  if (!existsSync(path)) return copied.checksum
+  return checksum(rewriteImports(readFileSync(path, 'utf8'), copied.imports))
+}
+
+export function starterManifest(root, files, packageRoot = PACKAGE_ROOT) {
   const file = join(root, 'azion-ui.blocks.json')
   if (!existsSync(file)) return null
   const manifest = JSON.parse(readFileSync(file, 'utf8'))
   const blocks = {}
   for (const [id, entry] of Object.entries(manifest.blocks ?? {})) {
-    const kept = (entry.files ?? []).filter((copied) => files.has(copied.path))
-    if (kept.length) blocks[id] = { ...entry, files: kept }
+    const kept = (entry.files ?? [])
+      .filter((copied) => files.has(copied.path))
+      .map((copied) => ({ ...copied, checksum: canonicalChecksum(packageRoot, copied) }))
+    if (kept.length) blocks[id] = { ...entry, version: OWN.version, files: kept }
   }
   return { ...manifest, blocks }
+}
+
+function renameStorage(files, name) {
+  for (const [rel, text] of files) {
+    if (text.includes(DEMOS_STORAGE)) files.set(rel, text.split(DEMOS_STORAGE).join(`${name}:`))
+  }
 }
 
 function retitle(html, name) {
@@ -226,6 +260,7 @@ export function createStarter(target, template, { source = starterSource(), init
   const name = basename(target)
   const files = starterFiles(source, template)
   files.set('index.html', retitle(files.get('index.html') ?? '', name))
+  renameStorage(files, name)
   const written = []
   const write = (rel, content) => {
     mkdirSync(dirname(join(target, rel)), { recursive: true })

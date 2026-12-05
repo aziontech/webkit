@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,12 +15,44 @@ import { join, resolve } from 'node:path'
 import test from 'node:test'
 
 import { copyStarters } from '../../scripts/copy-starters.mjs'
+import { blockDrift } from '../../src/cli/blocks.js'
+import { runCheck } from '../../src/cli/check.js'
 import { createStarter, DEMO_ONLY, starterSource, TEMPLATES } from '../../src/cli/create.js'
 import { importSpecifiers, resolveImport } from '../../src/cli/demos.js'
+import { planDoctor } from '../../src/cli/doctor.js'
 import { MCP_PACKAGE, MCP_SERVER_NAME } from '../../src/cli/init/mcp.js'
+import { resolveAzionUi } from '../../src/cli/source.js'
+import { rangeAdmits } from '../../src/cli/toolchain.js'
 import { CLI, PKG_ROOT } from './lib/cli-project.mjs'
 
 const DEMOS = resolve(PKG_ROOT, '../../apps/demos')
+const REPO = resolve(PKG_ROOT, '../..')
+
+function installedManifest(dep) {
+  for (const dir of [DEMOS, PKG_ROOT, REPO]) {
+    const path = join(dir, 'node_modules', dep, 'package.json')
+    if (existsSync(path)) return JSON.parse(readFileSync(path, 'utf8'))
+  }
+  return null
+}
+
+function fullRange(range) {
+  return range
+    .split('||')
+    .map((alt) =>
+      alt
+        .trim()
+        .replace(
+          /^(\^|~)?(\d+)(\.\d+)?$/,
+          (_, op = '', major, minor = '.0') => `${op}${major}${minor}.0`
+        )
+    )
+    .join(' || ')
+}
+
+function rangeFloor(range) {
+  return /(\d+\.\d+\.\d+)/.exec(range)?.[1] ?? null
+}
 
 function tempDir(t) {
   const dir = mkdtempSync(join(tmpdir(), 'azion-ui-create-'))
@@ -200,4 +233,90 @@ test('npx @aziontech/ui create <name> --template site runs from the CLI', (t) =>
   })
   assert.equal(bad.status, 1)
   assert.match(bad.stderr, /not a valid app name/)
+})
+
+test('every peer range of the created app admits the version the app declares', (t) => {
+  const target = join(tempDir(t), 'peers')
+  createStarter(target, 'app', { init: false })
+  const pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8'))
+  const declared = { ...pkg.dependencies, ...pkg.devDependencies }
+  const checked = []
+  for (const [dep, range] of Object.entries(declared)) {
+    if (dep.startsWith('@aziontech/')) continue
+    const manifest = installedManifest(dep)
+    if (!manifest) continue
+    assert.ok(rangeAdmits(range, manifest.version), `${dep} ${range} admits ${manifest.version}`)
+    for (const [peer, peerRange] of Object.entries(manifest.peerDependencies ?? {})) {
+      if (!declared[peer]) continue
+      const floor = rangeFloor(declared[peer])
+      assert.ok(
+        floor && rangeAdmits(fullRange(peerRange), floor),
+        `${dep}@${manifest.version} wants ${peer} ${peerRange}; the app declares ${declared[peer]}, which npm install refuses`
+      )
+      checked.push(`${dep} > ${peer}`)
+    }
+  }
+  assert.ok(checked.includes('@vitejs/plugin-vue > vite'), checked.join(', '))
+})
+
+test('the created app type-checks and builds with its own toolchain', (t) => {
+  const target = join(tempDir(t), 'toolchain')
+  createStarter(target, 'app')
+  const pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8'))
+  for (const dep of ['typescript', 'vue-tsc', '@types/node']) {
+    assert.ok(pkg.devDependencies[dep], `devDependencies.${dep}`)
+  }
+  assert.match(pkg.devDependencies.typescript, /^\^6\./)
+  assert.equal(pkg.scripts.typecheck, 'vue-tsc --noEmit')
+  assert.equal(pkg.scripts.postinstall, 'azion-ui css')
+  const tsconfig = JSON.parse(readFileSync(join(target, 'tsconfig.json'), 'utf8'))
+  assert.ok(tsconfig.compilerOptions.types.includes('node'))
+  assert.match(readFileSync(join(target, 'src/styles/main.css'), 'utf8'), /--demo-bar-height: 0;/)
+})
+
+test('the created app keeps its settings under its own name, not the demos key', (t) => {
+  const target = join(tempDir(t), 'acme-console')
+  createStarter(target, 'app', { init: false })
+  for (const file of walk(target)) {
+    assert.doesNotMatch(readFileSync(join(target, file), 'utf8'), /azion-ui-demos:/, file)
+  }
+  assert.match(readFileSync(join(target, 'index.html'), 'utf8'), /'acme-console:theme'/)
+  assert.match(readFileSync(join(target, 'src/lib/settings.ts'), 'utf8'), /'acme-console:'/)
+})
+
+test('the created app records its blocks at the canonical copy: no drift, no review warnings', (t) => {
+  const target = join(tempDir(t), 'records')
+  createStarter(target, 'app', { init: false })
+  const ui = resolveAzionUi(target)
+  assert.deepEqual(blockDrift(target, ui), [])
+  const manifest = JSON.parse(readFileSync(join(target, 'azion-ui.blocks.json'), 'utf8'))
+  for (const entry of Object.values(manifest.blocks)) assert.equal(entry.version, ui.version)
+  const findings = runCheck(target, ui, { lint: false }).findings
+  assert.deepEqual(
+    findings.filter((f) => f.source === 'migration' || f.source === 'blocks'),
+    []
+  )
+  const edited = join(target, 'src/blocks/detail-ticket.vue')
+  writeFileSync(
+    edited,
+    readFileSync(edited, 'utf8').replace(
+      ':severity="statusSeverity[current.status]"',
+      ':severity="ticketSeverity"'
+    )
+  )
+  const review = runCheck(target, ui, { lint: false }).findings.filter(
+    (f) => f.source === 'migration'
+  )
+  assert.equal(review.length, 1)
+  assert.match(review[0].message, /v5 value to review: .*ticketSeverity/)
+})
+
+test('doctor right after create and install warns that the css sources are not generated yet', (t) => {
+  const target = join(tempDir(t), 'before-install')
+  createStarter(target, 'app')
+  mkdirSync(join(target, 'node_modules/@aziontech'), { recursive: true })
+  symlinkSync(PKG_ROOT, join(target, 'node_modules/@aziontech/ui'), 'dir')
+  const sources = planDoctor(target).find((c) => c.check === 'azion-ui css sources')
+  assert.equal(sources.status, 'warn')
+  assert.match(sources.detail, /not generated yet/)
 })
