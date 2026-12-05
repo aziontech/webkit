@@ -2,7 +2,7 @@
 name: azion-ui-tables
 description: Data tables on @aziontech/ui — one data-driven <DataTable> bound to `useCollection` (`v-bind="tableProps"`, client or server mode) or given :data :columns row-key directly, with virtual rows for thousands of records, reorderable rows (drag or keyboard, `v-model:data`) when the order is the data, and the density / wrap / stripe preferences, with a column model (principal, grow, sortable, type:'action', hideable), a fixed toolbar (Filter · Search · RefreshButton · Export · CollectionPreferences) + FilterMenu.ChipGroup and the refresh pattern (keep rows while refreshing, an Updated time, auto-refresh rules), scrolling its body internally via the h-full/min-h-0 chain. Ships the cell presets every table shares — TableCellLink (cross-resource link with its destination tooltip; the domain cell with `+N` OverflowCount and an end-pinned copy button), TableCellId, TableCellStatus (one chip per row), TableCellTags, TableCellTime (avatar + relative time) and TableCellActions (row menu named after the row). The tabular companion to /azion-ui-form and /azion-ui-states.
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-05
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-tokens, ui-verify]
 ---
@@ -441,6 +441,22 @@ colour _is_ the information.
 ```
 
 A status cell is `TableCellStatus` (below).
+
+**A boolean column is not a Yes / No chip.** A flag the API returns as `true` / `false` (`active`,
+`is_default`, `secret`, `debug`) becomes one of three things:
+
+- **The row's status**, when the flag is what the reader scans for: `active` renders as the Status
+  column, `Active` / `Inactive` through `TableCellStatus`, never as a second chip.
+- **A marker on the rows where it is true**, when it is true on few rows: a `Default` or `Current`
+  tag beside the name, and nothing on the others.
+- **Nothing in the table**, when it is false (or true) on almost every row: it stays in the detail
+  page, and in the filter as a property when someone searches by it.
+
+Never a column of `Yes` and `No`, a `true` / `false` text, or a chip per value.
+
+**A code is not a label.** A cell never prints an API code (`azion_js`, `read_only`): one typed map
+per code set gives the label, and the same map feeds the filter options and the form (rule
+`azion-ui-api-data`).
 
 ### Cross-resource link — `TableCellLink`
 

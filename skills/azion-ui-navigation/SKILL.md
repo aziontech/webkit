@@ -2,7 +2,7 @@
 name: azion-ui-navigation
 description: Two navigation shells for UI on @aziontech/ui — the persistent console shell is `ConsoleLayout` (@aziontech/ui/console-layout), composed ONCE in App.vue around RouterView (navigation rail from `navigation` data with an href per row, header breadcrumbs, the ⌘K search palette, the account and its menu, the `actions` slot, `useConsoleLayout().openSearch()` from a page), and every browse page is only a body in its default slot with no `<main>` or chrome of its own; the focused creation shell (no rail, one AppHeader with back + brand + breadcrumb + avatar — the `top-bar/top-bar-creation` block every create block carries) heads create flows (`create/*`: a new resource, an import, deploying a template) routed outside the layout; editing a resource and a resource's deploy progress are page bodies inside it. A page picks exactly ONE shell, renders exactly ONE AppHeader, and the signed-in user stays visible in both. Also fixes the page body inside the console: `layout-boundary` + a column class, a first-level list opening on its PageHeader (the create action primary, medium like every heading action) over one band of controls and a flush borderless Card table, tabbed detail pages opening flush on PageTabs with the primary button on the TAB ROW (medium), and the breadcrumb levels — no trail at first level, `module › resource name` at second level, never a tab. Fixes the navigation levels too: page navigation lives in the rail, two levels at most (a product's resources on level 1 when it has 3 or fewer, a drill level when it has more), a page has only its PageTabs (at most 7) and no in-page menu, a destination offered once per screen, no rail row that routes into a resource, and active rows that agree with the route. Fixes where drawers sit in that path: a drawer opens only over the screen that owns its item (a tab of a resource), never as the first surface of a product or resource — Configure, Settings and Edit navigate to the resource's page — and the stack is one `large` drawer plus at most one `medium` nested drawer, never a third.
 status: active
-last_updated: 2026-12-01
+last_updated: 2026-12-05
 scope: general
 enforced_by: [azion-ui-navigation-levels, azion-ui-accessibility, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -483,7 +483,7 @@ narrow the list and the table they narrow.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│  Applications                                Documentation  + Create App…   │  ← PageHeader (create = large)
+│  Applications                                Documentation  + Create App…   │  ← PageHeader (create = medium)
 │  Build, deploy, and manage your applications.                               │
 │                                                                              │
 │  [ property filter …                                    ]  ⟳  ⤓  ⚙          │  ← controls row (medium)
@@ -573,7 +573,7 @@ answer per page shape:**
 | The page…                                     | Second-level nav   | The primary action sits…                                     | Size     |
 | --------------------------------------------- | ------------------ | ------------------------------------------------------------ | -------- |
 | **Has tabs** (detail page, or a split module) | full-bleed tab bar | **on the tab row**, trailing the tabs, at the end of the row | `medium` |
-| **Has no tabs** (a plain first-level list)    | none               | **in the `PageHeader`'s actions**, above the controls row    | `large`  |
+| **Has no tabs** (a plain first-level list)    | none               | **in the `PageHeader`'s actions**, above the controls row    | `medium` |
 
 The reason is positional, not stylistic: on a tabbed page the action belongs to the **page**, so its
 position must never move as tabs change — only its **label** does. On a page with no tabs the heading
@@ -642,7 +642,8 @@ opens flush on the tab bar:
 ### No tabs → the button rides the `PageHeader`
 
 The first-level list above: the module's create action is in the heading's `#actions`
-(`size="large"`), and the controls row below it only narrows the table.
+(`size="medium"`, lint `azion-ui/consistent-header-action-size`), and the controls row below it only
+narrows the table.
 
 ### A tabbed page renders no `PageHeader`
 
@@ -1022,10 +1023,10 @@ With Vue Router, keep the rows real links and let the router do the navigation:
   `Table :bordered="false"`; the card is the only border. Never ship a bare bordered table, never wrap
   the table in a padded card, never bury the `PageHeader` in the card's `#header`.
 - **A first-level module list opens on its `PageHeader`.** Title, one line of purpose, Documentation
-  and the create action (`large`); the controls row (`medium`) and the table follow as one band.
+  and the create action (`medium`); the controls row (`medium`) and the table follow as one band.
 - **One place for the page's primary button, decided by whether the page has tabs.** Tabs → the tab
   row (`size="medium"`, `items-center`, height reserved). No tabs → the `PageHeader`'s actions
-  (`size="large"`). Never both: a tab's own list must not re-render the create button its tab row
+  (`size="medium"` too). Never both: a tab's own list must not re-render the create button its tab row
   already carries.
 - **A tabbed page renders no `PageHeader`.** The tab bar is navigation; each tab's heading lives
   inside that tab's view. The active tab travels in `?tab=`.
@@ -1138,10 +1139,10 @@ End with: `navigation sound` or `N gaps — fix before polish`.
 - The body carries `layout-boundary` + its column (or opens flush on `PageTabs`); no bespoke
   `p-(--spacing-*)` inset; a table sits in a flush borderless `Card`, and the `PageHeader` is out
   of the card.
-- A first-level module list opens on its `PageHeader` (the create action `large`) over one band:
+- A first-level module list opens on its `PageHeader` (the create action `medium`) over one band:
   the controls row (`medium`) and the table.
 - The page's primary button is in exactly one place: the tab row (`medium`) if the page has tabs,
-  the `PageHeader` (`large`) if it doesn't — never duplicated inside a tab's own list.
+  the `PageHeader` (`medium`) if it doesn't — never duplicated inside a tab's own list.
 - A tabbed page renders no `PageHeader`, keeps the tab row `items-center` with the action's height
   reserved, and carries the active tab in `?tab=`.
 - The breadcrumb matches the level (no trail at first level; `module › resource name` at second
