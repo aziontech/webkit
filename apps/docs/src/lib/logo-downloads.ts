@@ -16,6 +16,8 @@ export type LogoLockup = { lockup: string; label: string; files: LogoDownload[] 
 
 const LOCKUPS = ['default', 'reduced', 'extended', 'tagline']
 
+const DOWNLOAD_LOCKUPS = ['default', 'reduced', 'extended']
+
 const GROUND: Record<string, LogoGround> = {
   dark: 'light',
   light: 'dark',
@@ -50,7 +52,7 @@ export function logoDownload(file: DocsLogoFile): LogoDownload | null {
 
 export function logoLockups(files: DocsLogoFile[]): LogoLockup[] {
   const downloads = files.flatMap((file) => logoDownload(file) ?? [])
-  return LOCKUPS.map((lockup) => ({
+  return DOWNLOAD_LOCKUPS.map((lockup) => ({
     lockup,
     label: sentence(lockup),
     files: downloads.filter((file) => file.lockup === lockup)

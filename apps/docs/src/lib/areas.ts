@@ -363,33 +363,89 @@ export type MenuSection = { label?: 'areaContent' | 'marketingTemplates'; paths:
 
 /** The asset library: one tab per kind, in the order the docs list them. */
 export const ASSET_KINDS = [
-  'illustrations',
   'product-visuals',
   'scenes',
   'diagrams',
   'backdrops',
-  'brand-marks'
+  'brand-marks',
+  'illustrations'
 ] as const
 export type AssetKind = (typeof ASSET_KINDS)[number]
 
 export const ASSET_LIBRARY = '/marketing/assets'
 export const assetKindPath = (kind: AssetKind) => `${ASSET_LIBRARY}/${kind}`
-const ASSET_PATHS = [ASSET_LIBRARY, ...ASSET_KINDS.map(assetKindPath)]
+
+export const VISUAL_CATEGORIES = [
+  {
+    id: 'workloads',
+    title: 'Workloads',
+    summary: 'Workloads, their deployments and domains, and the topology behind them.'
+  },
+  {
+    id: 'applications',
+    title: 'Applications',
+    summary:
+      'Applications and their modules: rules engine, cache, device groups, Application Accelerator, Image Processor and Load Balancer.'
+  },
+  {
+    id: 'functions',
+    title: 'Functions',
+    summary: 'Functions: the code, the editor and the agent-assisted start.'
+  },
+  {
+    id: 'firewall',
+    title: 'Firewall and WAF',
+    summary:
+      'Firewalls and their modules: WAF, DDoS Protection, Bot Manager and Network Shield lists.'
+  },
+  {
+    id: 'metrics',
+    title: 'Metrics',
+    summary: 'Real-Time Metrics: dashboards, panels, filters, error rates and scores.'
+  },
+  {
+    id: 'events',
+    title: 'Events',
+    summary: 'Real-Time Events logs, filters and volume, and Data Stream sources and connectors.'
+  },
+  {
+    id: 'storage',
+    title: 'Storage',
+    summary: 'Object Storage, SQL Database and KV Store.'
+  },
+  { id: 'dns', title: 'Edge DNS', summary: 'Edge DNS records, nameservers and DNSSEC.' },
+  { id: 'ai', title: 'AI Inference', summary: 'AI Inference models, templates and functions.' },
+  {
+    id: 'platform',
+    title: 'Platform',
+    summary:
+      'The account and its tools: the CLI, environments, variables, and access (personal tokens, teams and permissions, SSO).',
+    planned: ['environments', 'variables', 'personal-tokens', 'teams-and-permissions', 'sso']
+  }
+] as const satisfies readonly {
+  id: string
+  title: string
+  summary: string
+  planned?: readonly string[]
+}[]
+export type VisualCategory = (typeof VISUAL_CATEGORIES)[number]['id']
+export const visualCategoryPath = (category: VisualCategory) =>
+  `${assetKindPath('product-visuals')}/${category}`
+
+const ASSET_PATHS = [
+  ASSET_LIBRARY,
+  ...ASSET_KINDS.map(assetKindPath),
+  ...VISUAL_CATEGORIES.map(({ id }) => visualCategoryPath(id))
+]
 
 export const ASSET_LIBRARY_LEAD =
-  'Every illustration, product visual, scene, diagram, backdrop and brand mark Azion UI ships, built in code to one visual language. Pick by name; never draw your own.'
+  'Every product visual, scene, diagram, backdrop and brand mark Azion UI ships, built in code to one visual language. Pick by name; never draw your own.'
 
 /** Title, lead and catalog kind of each tab of the asset library. */
 export const ASSET_KIND_COPY: Record<
   AssetKind,
-  { title: string; summary: string; catalog: string; renderer: string }
+  { title: string; summary: string; catalog: string; renderer: string; deprecated?: true }
 > = {
-  illustrations: {
-    title: 'Illustrations',
-    summary: 'Product concepts drawn as inline SVG and repainted from the theme. Static.',
-    catalog: 'illustrations',
-    renderer: 'Illustration'
-  },
   'product-visuals': {
     title: 'Product visuals',
     summary:
@@ -422,6 +478,14 @@ export const ASSET_KIND_COPY: Record<
     summary: 'Client, analyst, framework and certification marks, drawn theme-aware.',
     catalog: 'brandMarks',
     renderer: 'Marquee, QuoteTabs, LogoWall'
+  },
+  illustrations: {
+    title: 'Illustrations',
+    summary:
+      'Deprecated. The old SVG scenes, kept only so live pages keep rendering. Use a product visual for a screen and a diagram for a concept.',
+    catalog: 'illustrations',
+    renderer: 'Illustration',
+    deprecated: true
   }
 }
 
@@ -450,8 +514,7 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
         '/brand/color',
         '/brand/typography',
         '/brand/imagery',
-        '/brand/partners',
-        '/brand/downloads'
+        '/brand/partners'
       ]
     },
     { label: 'areaContent', paths: BRAND_CONTENT }
@@ -501,7 +564,6 @@ export const plannedBody = (path: string) => `${path.slice(1).replaceAll('/', '-
 export const AREA_ROUTES = [
   '/brand',
   '/brand/logo',
-  '/brand/downloads',
   '/brand/voice-and-tone',
   '/foundations/icons',
   '/marketing',
@@ -513,6 +575,7 @@ export const AREA_ROUTES = [
 
 export const MOVED: Record<string, string> = {
   '/brand/illustration': '/brand/imagery',
+  '/brand/downloads': '/brand/logo',
   '/foundations/illustrations': '/marketing/assets/illustrations',
   '/foundations/diagrams': '/marketing/assets/diagrams',
   '/foundations/brand-marks': '/marketing/assets/brand-marks',

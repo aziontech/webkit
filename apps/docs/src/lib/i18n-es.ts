@@ -101,6 +101,7 @@ export const es: Messages = {
   install: 'Añadir al proyecto',
   states: 'Estados',
   stabilityPreview: 'Vista previa',
+  deprecated: 'Obsoleto',
   waysIn: 'Formas de uso',
   waysInApp: 'App (Vue)',
   waysInDocs: 'Docs (Markdown)',

@@ -14,6 +14,8 @@ import {
   type MenuArea,
   PAGE_FRAME_COMPONENTS,
   PLANNED_PAGES,
+  VISUAL_CATEGORIES,
+  visualCategoryPath,
   WEBSITE_BLOCKS,
   WEBSITE_INDEX_CATEGORIES,
   WEBSITE_INDEX_LABEL,
@@ -156,7 +158,12 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
       () => ({ title: ASSET_KIND_COPY[kind].title, text: ASSET_KIND_COPY[kind].summary })
     ])
   ),
-  '/brand/downloads': (t) => ({ title: t.brandDownloads, text: t.brandDownloadsLead }),
+  ...Object.fromEntries(
+    VISUAL_CATEGORIES.map(({ id, title, summary }) => [
+      visualCategoryPath(id),
+      () => ({ title, text: summary })
+    ])
+  ),
   '/brand/voice-and-tone': (t) => ({
     title: t.planned.contentVoice.title,
     text: t.planned.contentVoice.summary

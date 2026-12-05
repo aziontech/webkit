@@ -6,6 +6,8 @@ import {
   ASSET_LIBRARY,
   assetKindPath,
   pathLang,
+  VISUAL_CATEGORIES,
+  visualCategoryPath,
   WEBSITE_INDEXES,
   websiteIndexPath
 } from './areas.ts'
@@ -83,19 +85,23 @@ function websiteLevel(
   ])
 }
 
-/** The asset library: one row per kind, then the scene components with their own pages. */
+/** The asset library: one row per kind, the product visual categories, then the scene components with their own pages. */
 function assetLevel(t: Messages, nav: Nav): SidebarMenuGroupNode[] {
   const scenes = nav.componentGroups().find((group) => group.id === 'scenes')?.items ?? []
-  return toGroups(t, [
-    {
-      label: '',
-      items: ASSET_KINDS.map((kind) => ({
-        label: areaCard(t, assetKindPath(kind)).title,
-        to: assetKindPath(kind)
-      }))
-    },
-    ...(scenes.length ? [{ label: categoryLabel('scenes'), items: scenes }] : [])
-  ])
+  const kinds = ASSET_KINDS.map((kind) => {
+    const row = leaf(t, { label: areaCard(t, assetKindPath(kind)).title, to: assetKindPath(kind) })
+    return kind === 'illustrations' ? { ...row, tagValue: t.deprecated } : row
+  })
+  return [
+    { items: kinds },
+    ...toGroups(t, [
+      {
+        label: areaCard(t, assetKindPath('product-visuals')).title,
+        items: VISUAL_CATEGORIES.map(({ id, title }) => ({ label: title, to: visualCategoryPath(id) }))
+      },
+      ...(scenes.length ? [{ label: categoryLabel('scenes'), items: scenes }] : [])
+    ])
+  ]
 }
 
 function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, SidebarMenuGroupNode[]> {

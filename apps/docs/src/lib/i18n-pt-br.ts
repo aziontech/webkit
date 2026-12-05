@@ -101,6 +101,7 @@ export const ptBR: Messages = {
   install: 'Adicionar ao projeto',
   states: 'Estados',
   stabilityPreview: 'Prévia',
+  deprecated: 'Obsoleto',
   waysIn: 'Formas de usar',
   waysInApp: 'App (Vue)',
   waysInDocs: 'Docs (Markdown)',

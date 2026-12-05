@@ -129,13 +129,15 @@ export type DocsNamedAsset = {
   component?: string
   variant?: string
   product?: string
+  category?: string
   type?: string
   wordmark?: boolean
+  replacedBy?: string
 }
 
 export type DocsAssets = {
   icons: IconAsset[]
-  illustrations: string[]
+  illustrations: DocsNamedAsset[]
   productVisuals: DocsNamedAsset[]
   scenes: DocsNamedAsset[]
   diagrams: DocsNamedAsset[]

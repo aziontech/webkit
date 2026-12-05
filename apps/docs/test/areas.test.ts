@@ -171,7 +171,6 @@ const PROPOSAL = {
     '/brand/typography',
     '/brand/imagery',
     '/brand/partners',
-    '/brand/downloads',
     '/brand/voice-and-tone',
     '/brand/messaging',
     '/brand/writing-style',

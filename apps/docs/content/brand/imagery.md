@@ -7,7 +7,7 @@ source: Azion Brand Book v3 (2026-03-17), pages 61 and 62; Azion UI 6.0 texture 
 
 # Imagery
 
-Azion shows the real product. Screens sit in plain frames, patterns stay quiet behind the words, and the illustrations come from the library, so every page, slide and post draws from the same set.
+Azion shows the real product. Screens sit in plain frames, patterns stay quiet behind the words, and every picture comes from the asset library, so every page, slide and post draws from the same set.
 
 ## Product images
 
@@ -28,11 +28,11 @@ The brand uses three quiet patterns behind content: sparse dots, dense dots and 
 
 ## The asset library
 
-Illustrations, product visuals, scenes, diagrams, backdrops and brand marks are one asset system, all built in code to one standard. Only the output differs: an illustration is an SVG, a product visual or a scene is a live component, a diagram is data.
+Product visuals, scenes, diagrams, backdrops and brand marks are one asset system, all built in code to one standard. Only the output differs: a product visual or a scene is a live component, a diagram is data. Illustrations are deprecated: no new page takes one.
 
 - **The bank:** every asset by name is in [Marketing › Assets](/marketing/assets). Use them as they are; the theme repaints them for light and dark.
 - **The standard:** how they are built (color roles, canvas, motion, content) is in [Foundations › Visual language](/foundations/visual-language).
-- **Which kind:** a picture of a screen is a product visual; a concept with no screen is an illustration; how pieces connect is a diagram; a whole workflow played out is a scene; depth behind words is a backdrop.
+- **Which kind:** a picture of a screen is a product visual; a concept or how pieces connect is a diagram; a whole workflow played out is a scene; depth behind words is a backdrop.
 
 ## Photography
 
@@ -48,6 +48,6 @@ The photography style and sample photos (what a photo shows, its light and frami
 
 - Don't paste a raw screenshot without a frame, or with real customer data.
 - Don't put a chart, a diagram or a stat on a texture.
-- Don't redraw or recolor an official asset, or draw console UI as an illustration.
+- Don't redraw or recolor an official asset, or add an illustration.
 - Don't use photos yet: the photography style and samples are coming soon from the brand owner.
 - Don't use a stock photo of a server room or a glowing globe to say "the cloud".
