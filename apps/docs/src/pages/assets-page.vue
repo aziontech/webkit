@@ -167,8 +167,8 @@
           output differs: an illustration is an SVG, a product visual or a scene is a component, a
           diagram is data. The rules they share are in
           <Link href="/foundations/visual-language">Foundations › Visual language</Link>; how they
-          are added is the <code class="text-code-sm">asset-create</code> skill. Pages take an
-          asset only by its registered name.
+          are added is the <code class="text-code-sm">asset-create</code> skill. Pages take an asset
+          only by its registered name.
         </p>
       </section>
       <ul class="grid grid-cols-1 gap-(--spacing-sm) sm:grid-cols-2 xl:grid-cols-3">

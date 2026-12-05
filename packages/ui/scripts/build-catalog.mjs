@@ -680,12 +680,36 @@ const SCENE_ITEMS = [
 ]
 
 const BACKDROP_ITEMS = [
-  { name: 'texture-dots', label: 'Sparse or dense dots behind a hero, a call to action or a newsletter band', component: 'Texture', variant: 'dots' },
-  { name: 'texture-grid', label: 'A fine grid behind content', component: 'Texture', variant: 'grid' },
+  {
+    name: 'texture-dots',
+    label: 'Sparse or dense dots behind a hero, a call to action or a newsletter band',
+    component: 'Texture',
+    variant: 'dots'
+  },
+  {
+    name: 'texture-grid',
+    label: 'A fine grid behind content',
+    component: 'Texture',
+    variant: 'grid'
+  },
   { name: 'texture-lines', label: 'Fine parallel lines', component: 'Texture', variant: 'lines' },
-  { name: 'texture-dither', label: 'A dithered field that fades out', component: 'Texture', variant: 'dither' },
-  { name: 'texture-pixelate', label: 'A pixelated field that fades out', component: 'Texture', variant: 'pixelate' },
-  { name: 'network-map', label: 'The dotted world map with the Azion network, full-bleed and decorative', component: 'NetworkMap' },
+  {
+    name: 'texture-dither',
+    label: 'A dithered field that fades out',
+    component: 'Texture',
+    variant: 'dither'
+  },
+  {
+    name: 'texture-pixelate',
+    label: 'A pixelated field that fades out',
+    component: 'Texture',
+    variant: 'pixelate'
+  },
+  {
+    name: 'network-map',
+    label: 'The dotted world map with the Azion network, full-bleed and decorative',
+    component: 'NetworkMap'
+  },
   { name: 'spinning-globe', label: 'The spinning globe disc', component: 'SpinningGlobe' }
 ]
 

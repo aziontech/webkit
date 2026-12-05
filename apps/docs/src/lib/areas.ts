@@ -220,7 +220,8 @@ export const AREA_PAGES: AreaPage[] = [
     path: '/ai/generative-ui',
     area: 'ai',
     title: 'Generative UI',
-    summary: 'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
+    summary:
+      'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
     markdown: 'packages/ui/docs/GENERATIVE_UI.md',
     llms: '/llms/foundations/generative-ui.md',
     copy: 'aiGenerativeUi'
@@ -393,7 +394,8 @@ export const ASSET_KIND_COPY: Record<
   },
   diagrams: {
     title: 'Diagrams',
-    summary: 'Product architecture drawn from data: how the client, the platform and the origin connect.',
+    summary:
+      'Product architecture drawn from data: how the client, the platform and the origin connect.',
     catalog: 'diagrams',
     renderer: 'Diagram'
   },

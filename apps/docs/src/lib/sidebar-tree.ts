@@ -107,7 +107,9 @@ function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, Sidebar
     ])
   if (area === 'marketing')
     return new Map([
-      ...WEBSITE_INDEXES.map((view) => [websiteIndexPath(view), websiteLevel(t, nav, view)] as const),
+      ...WEBSITE_INDEXES.map(
+        (view) => [websiteIndexPath(view), websiteLevel(t, nav, view)] as const
+      ),
       [ASSET_LIBRARY, assetLevel(t, nav)] as const
     ])
   return new Map()

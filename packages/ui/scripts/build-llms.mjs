@@ -391,7 +391,7 @@ function assetUsage(kind) {
     )
   if (kind === 'backdrops')
     return code(
-      '<script setup>\n  import Texture from \'@aziontech/ui/texture\'\n  import NetworkMap from \'@aziontech/ui/network-map\'\n</script>\n\n<template>\n  <Texture variant="dots" />\n  <NetworkMap />\n</template>'
+      "<script setup>\n  import Texture from '@aziontech/ui/texture'\n  import NetworkMap from '@aziontech/ui/network-map'\n</script>\n\n<template>\n  <Texture variant=\"dots\" />\n  <NetworkMap />\n</template>"
     )
   if (kind === 'icons')
     return code(

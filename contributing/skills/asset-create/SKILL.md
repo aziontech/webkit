@@ -29,19 +29,19 @@ product visual and a scene come out as one family.
    product visual, never an illustration.
 3. **Build from the shared parts.**
 
-   | Kind | Where | Registry | Built from |
-   | --- | --- | --- | --- |
-   | Illustration | `packages/ui/src/assets/illustrations/<name>.svg` | `illustrations/registry.ts` (+ canvas in `frames.ts`) | `--illustration-*` roles only, 592×300 or the tile's canvas |
+   | Kind           | Where                                                                                                     | Registry                                                                                                          | Built from                                                                                |
+   | -------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+   | Illustration   | `packages/ui/src/assets/illustrations/<name>.svg`                                                         | `illustrations/registry.ts` (+ canvas in `frames.ts`)                                                             | `--illustration-*` roles only, 592×300 or the tile's canvas                               |
    | Product visual | `packages/ui/src/components/content/console-mockup/widgets/<name>-widget.vue` (screen) or `-fragment.vue` | `console-mockup/registry.ts` (`consoleMockupScreens` / `consoleMockupFragments`) and the `ConsoleMockupName` type | Real Azion UI components inside the mockup shell, `active` / `hovered` beats, sample data |
-   | Scene | `packages/ui/src/assets/scenes/<name>/` | `assets/scene-registry.ts`, the `./assets/<name>` export, `SCENE_ITEMS` in `scripts/build-catalog.mjs` | Product visuals and components, scripted moves, `active` replay |
-   | Diagram | `packages/ui/src/assets/diagrams/<name>.ts` | `diagrams/registry.ts` | Node and edge data with an `ariaLabel` |
-   | Backdrop | `Texture` variant, `NetworkMap`, globe | `BACKDROP_ITEMS` in `scripts/build-catalog.mjs` | Theme ink, ambient motion only |
-   | Brand mark | `packages/ui/src/assets/logos/<group>/` and `brands/` | `brands/registry.ts` | The owner's artwork, theme-aware variants |
-
+   | Scene          | `packages/ui/src/assets/scenes/<name>/`                                                                   | `assets/scene-registry.ts`, the `./assets/<name>` export, `SCENE_ITEMS` in `scripts/build-catalog.mjs`            | Product visuals and components, scripted moves, `active` replay                           |
+   | Diagram        | `packages/ui/src/assets/diagrams/<name>.ts`                                                               | `diagrams/registry.ts`                                                                                            | Node and edge data with an `ariaLabel`                                                    |
+   | Backdrop       | `Texture` variant, `NetworkMap`, globe                                                                    | `BACKDROP_ITEMS` in `scripts/build-catalog.mjs`                                                                   | Theme ink, ambient motion only                                                            |
+   | Brand mark     | `packages/ui/src/assets/logos/<group>/` and `brands/`                                                     | `brands/registry.ts`                                                                                              | The owner's artwork, theme-aware variants                                                 |
    - Colors from theme roles only; no hex, no `rgb()`.
    - Motion from `animate-*` and the `duration-*` / `ease-*` tokens, `transform` and `opacity` only,
      with a `motion-reduce:*` escape that lands on the final beat.
    - Sample data from `rules/azion-ui-example-data.md`.
+
 4. **Register and regenerate.** Add the name to the registry, then run
    `pnpm --filter @aziontech/ui build:catalog`. Commit `catalog.json`, `catalog/` and `llms/`.
 5. **Check.** Render it in light, dark and `prefers-reduced-motion: reduce`, at the smallest size a

@@ -1090,9 +1090,7 @@ export function buildAssets() {
     illustrations: assetItems<{ name: string; canvas?: string }>('illustrations').map(
       (item) => item.name
     ),
-    productVisuals: assetItems<{ name: string; product: string; type: string }>(
-      'product-visuals'
-    ),
+    productVisuals: assetItems<{ name: string; product: string; type: string }>('product-visuals'),
     scenes: assetItems<{ name: string; label: string; component: string }>('scenes'),
     diagrams: assetItems<{ name: string; label: string }>('diagrams'),
     backdrops: assetItems<{ name: string; label: string; component: string; variant?: string }>(
