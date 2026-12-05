@@ -34,6 +34,10 @@
   export interface ClientQuotesSectionProps {
     /** In-page id set on the band so a hash link can target it. */
     anchor?: string
+    /** Eyebrow above the headline; shown only with a title. */
+    eyebrow?: string
+    /** Headline over the client cards; the band draws no header when empty. */
+    title?: string
     /** Accessible name of the quote carousel. */
     ariaLabel?: string
     /** The quotes, in order. */
@@ -48,6 +52,8 @@
 
   const props = withDefaults(defineProps<ClientQuotesSectionProps>(), {
     anchor: '',
+    eyebrow: '',
+    title: '',
     ariaLabel: '',
     items: () => [],
     primaryAction: undefined,
@@ -76,6 +82,9 @@
     :data-testid="testId"
     data-slot="client-quotes-section"
     :filled="hasItems"
+    :eyebrow="eyebrow"
+    :title="title"
+    header-padding="small"
   >
     <QuoteTabs
       :aria-label="ariaLabel || undefined"

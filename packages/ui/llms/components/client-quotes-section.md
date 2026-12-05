@@ -35,6 +35,8 @@
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a hash link can target it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the headline; shown only with a title. |
+| `title` | `string` | `''` | false | Headline over the client cards; the band draws no header when empty. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the quote carousel. |
 | `items` | `ClientQuotesSectionItem[]` | `[]` | false | The quotes, in order; each is `{ text, name?, jobTitle?, mark?, logo?, clientName?, photo? }` where `mark` is a registry mark name and `logo` a mark URL named by `clientName`. |
 | `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Button under the quotes; `{ label, href, trailing? }`. Omitted when absent. |
@@ -55,6 +57,7 @@
 ## States
 
 - Visual states: `default`
+- Header: with a `title` the band opens on the shared section header (eyebrow and headline) above the client cards; without one the cards open the band
 - Empty: when no item carries `text` the band renders nothing; an item without `text` is skipped, and the `v-model` index counts the quotes that remain
 - The active quote, its progress and the tab keyboard model belong to `quote-tabs`; `autoplay`, `autoplayInterval` and `v-model` are passed straight through to it
 

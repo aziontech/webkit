@@ -3,10 +3,10 @@ name: client-quotes-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 created: 2026-11-04
-last_updated: 2026-11-18
-checksum: fb5ea27b09dedb703ea799a1d21a3a55dc05461bf7cf24c6d0b949572e22d563
+last_updated: 2026-12-05
+checksum: 9c135fcc63fdf5ca6dde9fbe6edc7e5536f1fee0af4c331184b9c9f96ae6e013
 ---
 
 # ClientQuotesSection — Component Spec
@@ -76,6 +76,8 @@ The client-stories band: a framed `quote-tabs` carousel of customer quotes, each
 | Prop               | Type                        | Default     | Required | JSDoc                                                                                                                                                                           |
 | ------------------ | --------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `anchor`           | `string`                    | `''`        | false    | In-page id set on the band so a hash link can target it.                                                                                                                        |
+| `eyebrow`          | `string`                    | `''`        | false    | Eyebrow above the headline; shown only with a title.                                                                                                                            |
+| `title`            | `string`                    | `''`        | false    | Headline over the client cards; the band draws no header when empty.                                                                                                            |
 | `ariaLabel`        | `string`                    | `''`        | false    | Accessible name of the quote carousel.                                                                                                                                          |
 | `items`            | `ClientQuotesSectionItem[]` | `[]`        | false    | The quotes, in order; each is `{ text, name?, jobTitle?, mark?, logo?, clientName?, photo? }` where `mark` is a registry mark name and `logo` a mark URL named by `clientName`. |
 | `primaryAction`    | `ModuleHeaderAction`        | `undefined` | false    | Button under the quotes; `{ label, href, trailing? }`. Omitted when absent.                                                                                                     |
@@ -99,6 +101,7 @@ The client-stories band: a framed `quote-tabs` carousel of customer quotes, each
 ## States
 
 - Visual states: `default`
+- Header: with a `title` the band opens on the shared section header (eyebrow and headline) above the client cards; without one the cards open the band
 - Empty: when no item carries `text` the band renders nothing; an item without `text` is skipped, and the `v-model` index counts the quotes that remain
 - The active quote, its progress and the tab keyboard model belong to `quote-tabs`; `autoplay`, `autoplayInterval` and `v-model` are passed straight through to it
 
@@ -131,6 +134,7 @@ _none_
 
 - Default
 - Still — `autoplay` off, opening on the second quote through `v-model`.
+- Site JSON `site-default.json` carries the optional header (`eyebrow`, `title`).
 
 ## Constraints — DO NOT
 

@@ -18,6 +18,7 @@ Example: [`site-default.vue`](./site-default.vue)
 
 Add this entry to the `sections` array of the page JSON. `_id` picks the block and `props` are bound straight onto the component:
 
+- `eyebrow` and `title` open the band on a section header; leave `title` out to open on the client cards.
 - `items` lists the clients in row order, one card each; six fill the row.
 - `items[].text`, `name` and `jobTitle` make the quote.
 - `items[].logo` is a color logo file and wins over `mark`, a registered logo name drawn in the theme's ink.
