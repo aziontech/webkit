@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: fc90665d557cf442dcec59c91b27fa6d7620d8091dc4ff471c84d41f0c5be510
+checksum: 54c5417ea1417cd037d9438a00054cc36bf8e4ffb459732ff906697c9e1b9229
 created: 2026-10-23
 last_updated: 2026-12-05
 ---
@@ -162,7 +162,7 @@ The root's own tokens are the padding and fade color of the window it draws arou
 ## Internationalization
 
 - No built-in strings in the root. The pause control of the looping widgets (`workload-deploy-logs`, `cli-terminal-start`, `cli-terminal-deploy`, and `functions-start` on its `agents` and `cli` tabs) reads `common.pauseAnimation` / `common.playAnimation` from the locale catalogs. Widget text is console UI copy drawn as part of the picture (hidden from assistive technology), and the collaborator names on the cursors are mock data.
-- The console copy the widgets and parts pass to Azion UI components as labels, placeholders, titles and accessible names reads two catalog groups: `consoleMockupShell` (the `ConsoleMockupShell` frame) and `consoleMockup` (every widget and the other parts). English is built into the widgets; the pt-BR and es groups are opt-in, from `@aziontech/ui/locales/console-mockup/pt-BR` and `@aziontech/ui/locales/console-mockup/es`, merged into the locale's catalog given to `ConfigProvider` (`{ 'pt-BR': { ...ptBR, ...consoleMockupPtBR } }`); a locale without them falls back to English. The source of the three groups is the ICU JSON in `packages/ui/messages/<locale>/console-mockup.json`.
+- The console copy the widgets and parts pass to Azion UI components as labels, placeholders, titles and accessible names reads two catalog groups: `consoleMockupShell` (the `ConsoleMockupShell` frame) and `consoleMockup` (every widget and the other parts). English is built into the widgets; the pt-BR and es groups are opt-in, from `@aziontech/ui/locales/pt-BR/console-mockup` and `@aziontech/ui/locales/es/console-mockup`, merged into the locale's catalog given to `ConfigProvider` (`{ 'pt-BR': { ...ptBR, ...consoleMockupPtBR } }`); a locale without them falls back to English. The source of the three groups is the ICU JSON in `packages/ui/messages/<locale>/console-mockup.json`.
 - Sample values in the picture (an e-mail address, a model, repository and workload name, a device regex, cache key names, `column_name`, `NULL`, `TLS 1.3`) are mock data, the same in every language, and come from `lib/sample-values.ts`.
 - `DeploymentLogs`' `label` defaults to empty and falls back to `consoleMockup.deploymentLogs`.
 - Formatting: none.
