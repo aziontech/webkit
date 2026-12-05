@@ -307,6 +307,7 @@ await check('an old address forwards to its new area', DESKTOP, async (page, ope
     ['/patterns/microcopy', '/brand/interface-text'],
     ['/assets#illustrations', '/marketing/assets/illustrations'],
     ['/brand/illustration', '/brand/imagery'],
+    ['/brand/downloads', '/brand/logo'],
     ['/brand/colour', '/brand/color'],
     ['/content', '/brand/voice-and-tone'],
     ['/content/messaging', '/brand/messaging'],
@@ -380,30 +381,25 @@ await check(
   }
 )
 
-await check('Brand › Downloads offers every served logo file', DESKTOP, async (page, open) => {
-  await open('/brand/downloads')
-  if ((await page.locator('#main h1').innerText()).trim() !== 'Downloads')
-    return 'no Downloads title'
-  if (await page.locator('[data-docs-planned]').count()) return 'still Coming soon'
-  const links = await page
-    .locator('#main a[download]')
-    .evaluateAll((items) => items.map((item) => item.getAttribute('href') ?? ''))
-  if (links.length < 14) return `only ${links.length} download links`
-  for (const href of links) {
-    if (!/^\/logos\/azion-logo-[a-z-]+\.svg$/.test(href)) return `unexpected link ${href}`
-    const response = await page.request.get(origin + href)
-    if (!response.ok()) return `${href} answered ${response.status()}`
-    if (!/image\/svg\+xml/.test(response.headers()['content-type'] ?? ''))
-      return `${href} is not served as SVG`
+await check(
+  'Brand › Logo offers every lockup file but the tagline for download',
+  DESKTOP,
+  async (page, open) => {
+    await open('/brand/logo')
+    const links = await page
+      .locator('#main a[download]')
+      .evaluateAll((items) => items.map((item) => item.getAttribute('href') ?? ''))
+    if (links.length < 10) return `only ${links.length} download links`
+    for (const href of links) {
+      if (!/^\/logos\/azion-logo-(default|reduced|extended)-[a-z-]+\.svg$/.test(href))
+        return `unexpected link ${href}`
+      const response = await page.request.get(origin + href)
+      if (!response.ok()) return `${href} answered ${response.status()}`
+      if (!/image\/svg\+xml/.test(response.headers()['content-type'] ?? ''))
+        return `${href} is not served as SVG`
+    }
   }
-  const images = page.locator('#main [data-docs-logo-lockup] img')
-  for (const image of await images.all()) await image.scrollIntoViewIfNeeded()
-  await page.waitForTimeout(500)
-  const previews = await images.evaluateAll(
-    (items) => items.filter((item) => !item.naturalWidth).length
-  )
-  if (previews) return `${previews} previews did not load`
-})
+)
 
 await check(
   'Brand and the English-only pages stay in English under another language, with a photography placeholder',

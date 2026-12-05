@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { animate } from '../../../packages/theme/src/tokens/primitives/animations/animate.js'
 import {
   DOCS_SOURCES,
   frameGroups,
@@ -11,7 +12,6 @@ import {
   writeDocsSources,
   writeFrameStyles
 } from '../plugins/css-sources.ts'
-import { animate } from '../../../packages/theme/src/tokens/primitives/animations/animate.js'
 import { AZION_UI } from '../plugins/paths.ts'
 import { ROUTE_SHEET_SELECTOR, routeSheetMarker } from '../src/lib/route-sheet.ts'
 
