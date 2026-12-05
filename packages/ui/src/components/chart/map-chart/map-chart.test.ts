@@ -65,7 +65,9 @@ describe('MapChart', () => {
     plot.focus()
     await fireEvent.keyDown(plot, { key: 'ArrowRight' })
     expect(announced()).toBe('Brazil: 48.2K')
-    expect(view.getByTestId('map-chart__tooltip').textContent).toContain('Brazil')
+    await vi.waitFor(() =>
+      expect(view.getByTestId('map-chart__tooltip').textContent).toContain('Brazil')
+    )
     await fireEvent.keyDown(plot, { key: 'Enter' })
     expect(onRegion.mock.calls[0]?.[1]).toEqual(regions[0])
     await fireEvent.keyDown(plot, { key: 'End' })
@@ -117,7 +119,9 @@ describe('MapChart', () => {
     })
     await ready(view)
     const plot = view.getByTestId('map-chart__plot')
-    expect(view.getByTestId('map-chart__tooltip').textContent).toContain('Frankfurt')
+    await vi.waitFor(() =>
+      expect(view.getByTestId('map-chart__tooltip').textContent).toContain('Frankfurt')
+    )
     plot.focus()
     await fireEvent.keyDown(plot, { key: 'Enter' })
     expect(onPoint.mock.calls[0]?.[0]).toBeInstanceOf(KeyboardEvent)

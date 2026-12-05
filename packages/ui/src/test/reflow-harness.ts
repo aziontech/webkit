@@ -50,10 +50,19 @@ export async function mountInBox(component: Component, width: number): Promise<H
   await page.viewport(width, 900)
   // Azion UI applies the new frame size after the command resolves and re-evaluates
   // media queries later still; `max-lg:` folding must see the width before measuring.
+  const probe = document.createElement('div')
+  const rule = document.createElement('style')
+  rule.textContent = `@media (width: ${width}px) { [data-reflow-probe] { --reflow-width: ${width}; } }`
+  probe.dataset['reflowProbe'] = ''
+  document.head.append(rule)
+  document.body.append(probe)
   await vi.waitFor(() => {
     expect(window.innerWidth).toBe(width)
     expect(window.matchMedia(`(width: ${width}px)`).matches).toBe(true)
+    expect(getComputedStyle(probe).getPropertyValue('--reflow-width').trim()).toBe(String(width))
   })
+  probe.remove()
+  rule.remove()
   await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
   const host = document.createElement('div')
   host.style.width = `${width}px`

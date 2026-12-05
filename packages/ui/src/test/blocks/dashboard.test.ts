@@ -33,6 +33,8 @@ const pickMenuOption = async (trigger: HTMLElement, label: string) => {
       (node) => node.textContent?.trim() === label
     )
     if (!found) throw new Error(`no ${label}`)
+    const { left, top } = found.getBoundingClientRect()
+    if (left < 0 || top < 0) throw new Error(`${label} is not placed yet`)
     return found as HTMLElement
   })
   await userEvent.click(option)
