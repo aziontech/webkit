@@ -11,6 +11,20 @@
    "doc": "In-page id set on the band so a hash link can target it."
   },
   {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow above the headline; shown only with a title."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Headline over the client cards; the band draws no header when empty."
+  },
+  {
    "name": "ariaLabel",
    "type": "string",
    "default": "''",

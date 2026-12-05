@@ -129,6 +129,14 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [EditSchema (edit/edit-schema)](blocks/edit/edit-schema.md): The table schema of a SQL database: the definition of one table and the drawers and dialogs that change it.
 - [EditVariables (edit/edit-variables)](blocks/edit/edit-variables.md): A list of key and value pairs and the drawer that edits them, here environment variables.
 
+## Blocks: Page
+
+- [PageBlog (page/page-blog)](blocks/page/page-blog.md): The blog list: the featured articles, the full index with filters, and the newsletter.
+- [PageContact (page/page-contact)](blocks/page/page-contact.md): The contact page: the sales form, the other channels and the questions before getting in touch.
+- [PageHome (page/page-home)](blocks/page/page-home.md): The site's home page: what Azion is, the solutions, proof and the closing call to action.
+- [PagePricing (page/page-pricing)](blocks/page/page-pricing.md): The pricing page: the plans, how they compare, and the billing questions.
+- [PageProduct (page/page-product)](blocks/page/page-product.md): A product page, in the eight-band product pattern of rule `azion-ui-site-pages` (SD-22).
+
 ## Blocks: Settings
 
 - [SettingsApiKey (settings/settings-api-key)](blocks/settings/settings-api-key.md): The place a reader connects an external service or platform integration with an API key — such as GitHub, an AI model provider (bring your own key), an observability tool, or any future third-party integration.
@@ -474,6 +482,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [SiteFooterSection](components/site-footer-section.md): The footer under every marketing page: the link columns, then the social row beside the status indicator and the language select.
 - [SiteHeaderSection](components/site-header-section.md): The marketing site's own navigation: a sticky bar with the Azion mark, the mega-menu triggers and plain links, and the contact, login and sign-up actions, plus the sheet that carries the same tree below `xl`.
 - [StatsSection](components/stats-section.md): The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit.
+- [StepsListSection](components/steps-list-section.md): Preview. The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list.
 - [StoryIndexSection](components/story-index-section.md): Every success story of a company as one filterable library.
 - [SubjectGridSection](components/subject-grid-section.md): A library of learning subjects in a divider grid: each subject is one framed card with its name, what it covers and a list of its article links, and an optional closing call to action spans every cell left in the grid…
 - [TemplateGallerySection](components/template-gallery-section.md): The templates band of a solution page: a framed media split whose copy side invites the reader to start from a template and whose media side is a two-column wall, scrolling once the band splits, of deployable template…

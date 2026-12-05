@@ -23,7 +23,7 @@
   export type MediaSplitSectionOrientation = 'horizontal' | 'vertical'
 
   /** Name of an Azion UI scene asset a media band may draw, every one except the request-flow diagram. */
-  export type MediaSplitSectionSceneName = Exclude<SceneName, 'Diagram'>
+  export type MediaSplitSectionSceneName = Exclude<SceneName, 'Diagram' | 'DiagramSet'>
 
   /** A scene drawn in the media cell. */
   export type MediaSplitSectionScene = {

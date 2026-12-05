@@ -1,0 +1,9 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "Four onboarding stages under a centred header, each a numbered row with its name and one sentence; with no scene the list runs the full width.",
+   "file": "examples/steps-list-section/default.vue"
+  }
+ ]
+}

@@ -137,4 +137,26 @@ describe('ClientQuotesSection', () => {
 
     await expectNoA11yViolations(container)
   })
+
+  it('opens on a header with the eyebrow and the title only when a title is set', () => {
+    const titled = render(ClientQuotesSection, {
+      props: { items: items, eyebrow: 'Clients', title: 'Teams that run on Azion' }
+    })
+
+    expect(
+      titled.getByRole('heading', { level: 2, name: 'Teams that run on Azion' })
+    ).toBeInTheDocument()
+    expect(titled.getByText('Clients')).toBeInTheDocument()
+    titled.unmount()
+    const bare = render(ClientQuotesSection, { props: { items: items, eyebrow: 'Clients' } })
+    expect(bare.queryByRole('heading', { level: 2 })).toBeNull()
+  })
+
+  it('has no a11y violations with a header', async () => {
+    const { container } = render(ClientQuotesSection, {
+      props: { items: items, eyebrow: 'Clients', title: 'Teams that run on Azion' }
+    })
+
+    await expectNoA11yViolations(container)
+  })
 })

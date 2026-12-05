@@ -22,6 +22,7 @@ export const BACKDROP_SCENES = [
   'ConsoleMockup',
   'ConsoleTraceScene',
   'Diagram',
+  'DiagramSet',
   'FunctionsHeroCanvas',
   'Illustration',
   'RuntimeApiCloud',

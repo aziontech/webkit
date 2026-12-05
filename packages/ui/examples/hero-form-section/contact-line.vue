@@ -140,9 +140,14 @@
     description="Get a custom demo and explore plans built for your company. Prefer to talk now? Call"
     :description-link="{ label: '+1 555-0100', href: 'tel:+15550100' }"
     description-after="."
+    :paragraphs="[
+      { lead: 'Response time:', text: 'a specialist replies within one business day.' },
+      { text: 'Already a customer? Open a ticket from Console for technical support.' }
+    ]"
     :primary-action="{ label: 'See pricing', href: '/pricing', trailing: true }"
     :secondary-action="{ label: 'Docs', href: '/docs' }"
     form-aria-label="Contact sales"
+    form-title="Tell us about your project"
     :fields="fields"
     submit-label="Contact sales"
     :messages="messages"

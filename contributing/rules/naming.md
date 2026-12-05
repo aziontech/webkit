@@ -121,7 +121,8 @@ retired, because old agents would expect a block from them).
 - **Path:** `blocks/<group>/<block>/` — two levels, no surface level. The surface (`app`,
   `docs`, `site`) is a `surface` field in `block.json` and the catalog.
 - **Groups are singular job words, from a closed list:** `account`, `ai`, `auth`, `create`,
-  `dashboard`, `detail`, `edit`, `settings`, `state`, `view`, `shell`, `top-bar`.
+  `dashboard`, `detail`, `edit`, `settings`, `state`, `view`, `shell`, `top-bar`, `page` (a whole
+  marketing page composed from page sections, surface `site`).
 - **The block id is its folder path** (`create/create-hub`), kebab, English.
 - **The block name starts with its group word, once** (WN07): `<group>/<group>-<what>`
   (`dashboard/dashboard-alerts`, `view/view-table`, `top-bar/top-bar-auth`). The `<what>` drops

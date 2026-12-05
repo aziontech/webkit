@@ -104,8 +104,12 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: the track and both controls carry `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
 - Keyboard map: `Tab` reaches the controls and the track itself; with the track focused the arrow keys scroll it natively, and `Enter` / `Space` on a control steps one slide. No custom key handler replaces native scrolling. A slide less than half in view is `inert` (the root measures the slides on scroll and resize), so `Tab` and screen readers reach only the slides that show; scrolling it into view makes it reachable again. Pointer dragging is an addition for mice, never the only way to move the track — the keyboard, the wheel, touch and the step controls all still reach every slide.
 - ARIA: the root is a `<section>` with `aria-roledescription="carousel"` named by `ariaLabel`; the track is a `<ul>` of `<li>` slides carrying `tabindex="0"` so the scrollable region is keyboard-reachable (WCAG 2.1.1); each slide keeps its list item role and names its place, `aria-roledescription="slide"` with `aria-label="N of M"` (catalog keys `carousel.slideRoleDescription` and `carousel.slideLabel`, counted in reading order through the shared item registry, so the server HTML has them too; a `group` role is not allowed on `<li>` in ARIA in HTML, so the list stays a list). Tests: `carousel.test.ts` › names each slide N of M; each control is a real `<button>` with its own `ariaLabel`, and `aria-disabled="true"` (never the native `disabled`, which would drop it from the tab order) at its end of the track.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the control glyph is `var(--text-muted)` on `var(--bg-surface)` and darkens to `var(--text-default)` on hover; slide content carries its own colours.
+- `motion-reduce:scroll-auto` on the track and `motion-reduce:transition-none` on the controls. The track never auto-advances, so WCAG 2.2.2 (pause, stop, hide) does not apply by construction.
+- Touch target ≥40×40 px — each step control is a 40×40 button.
 - WAI-ARIA patterns: `carousel`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
@@ -219,8 +223,12 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: the embedded document manages focus inside itself; the frame adds no focusable element of its own.
 - Keyboard map: `Tab` moves into the embedded document, which owns its own keyboard model. The frame intercepts nothing.
 - ARIA: `title` is required and renders as the `iframe`'s `title` attribute — an `iframe` without one is announced as an unnamed frame, which is why the prop is not optional here.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the embedded document carries its own contrast; the frame contributes only its border.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the frame is static.
+- Touch target ≥40×40 px — not applicable; any control belongs to the embedded document.
 - Only an absolute `https` `src` is framed, always with a fixed `sandbox` (no top-level navigation); any other `src`, `http:` included, shows the `title` as text.
 - The frame is rendered once the component is mounted in the browser, where the page origin is known: a `src` of another origin gets `allow-same-origin` so the embedded page keeps its own storage, while a `src` of the embedding page's own origin is framed without it, because `allow-scripts` with `allow-same-origin` would let a same-origin page remove its own sandbox. On the server the reserved box renders empty.
 
@@ -307,9 +315,13 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: not applicable — the layer is decorative and holds no interactive control.
 - Keyboard map: none; the layer is `pointer-events-none` and is never in the tab order.
 - ARIA: the root carries `aria-hidden="true"`, so no texture is announced and the layer adds no role.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the ink is mixed down from `var(--text-default)` to a surface step, deliberately below text contrast — content above the layer keeps its own colours and its own contrast against the page canvas.
+- `motion-reduce:animate-none` on both pixelate waves; every other variant is static.
 - Pause, Stop, Hide (WCAG 2.2.2): the pixelate waves run once and stop by themselves within 5 seconds, so the layer needs no pause control.
+- Touch target ≥40×40 px — not applicable, no interactive target.
 
 ## Examples
 
@@ -463,6 +475,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Each trigger is a button inside an `h3`, with `aria-expanded` and `aria-controls` from `Accordion`.
 - Keyboard: `Tab` between triggers, `Enter`/`Space` toggles (from `Accordion`).
 - The focus ring is drawn inside the button (`ring-inset`) so the card clipping does not cut it.
+- Contrast: `--text-default` on `--bg-surface` in both themes.
 
 ## Examples
 
@@ -731,10 +744,13 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: the callout is not focusable; a link inside it inherits the prose focus ring, and a command chip draws `var(--ring-color)`.
 - Keyboard map: `Tab` reaches a link or a command chip (`<code data-command>`) in the copy; `Enter` / `Space` on a command chip copies it. A plain chip is not a stop.
 - Copy feedback: the tooltip is `role="tooltip"`; the result is announced through the page announcer (`useAnnouncer`, one polite live region per page).
 - ARIA (OD-1129-2): a static note, not a live region: `role="note"` on `Alert` (a consumer `role` wins). The glyph is `aria-hidden`; a hidden type word (`<testid>__type`) from the `docCallout` catalog is read before the copy (`Warning: …`).
+- Contrast ≥4.5:1: the copy is `--text-default` in every variant, on `--bg-surface` in every variant, so it keeps the surface's body-text contrast in both themes; the glyph is the `-mark` token, which passes the icon target on a surface. The inline-code chip keeps `--text-default` too, measured 10.05:1–14.43:1 — the severity ink on that chip drops to 4.03:1 in dark danger, which is why it is not used.
 - `tip` deliberately does **not** speak in `--text-muted` (3.95:1 light, under AA).
+- Touch target: the callout itself is not interactive; a chip is an inline text control (WCAG 2.5.8 inline exception).
 
 ## Examples
 
@@ -819,9 +835,12 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: a linked card takes `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the anchor root.
 - Keyboard map: `Tab` reaches a linked card; `Enter` follows it. A card with no `href` is not focusable and not announced as interactive.
 - ARIA: the accessible name is the card's own title text — the anchor wraps the content, so nothing is duplicated into an `aria-label`. The glyph is decorative (`aria-hidden`).
 - A card that leaves the documentation (absolute URL, `mailto:`, or explicit `target="_blank"`) carries `rel="noreferrer"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
+- Touch target: the whole tile is the hit area, comfortably over 40×40 px.
 - A link that opens a new tab (`target="_blank"`) carries a visually hidden ` (opens in a new tab)` (`common.newTab`) inside its accessible name, the same words `DocMarkdown` adds to external prose links.
 
 ## Examples
@@ -902,8 +921,11 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: the group is not focusable; a linked `DocCard` inside it carries its own inset focus ring.
 - Keyboard map: none of its own — `Tab` moves through the linked cards in DOM order, which follows the grid's reading order.
 - ARIA: no role is added; the group is pure layout, so assistive tech reads the cards as a plain sequence of links.
+- Contrast: the frame and the hairline rules are decorative; every readable surface belongs to the cells, which own their contrast.
+- Touch target: not applicable; the component itself is not interactive.
 
 ## Examples
 
@@ -1002,7 +1024,10 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - The label is a real `h2` inside a `section` whose `aria-labelledby` points at it, so every entry is a named region and joins the page outline; inside `DocLayout` it registers itself (through `useHeadingOutline`) as a level 2 entry of the "On this page" rail, named by its title, or its label without one. With a `title`, the title is that `h2` and the date is plain text, so the region is named by what shipped.
 - The titled node on the rule is decorative (`aria-hidden`).
 - Keyboard map: `Tab` reaches the heading anchor (the label, or the title when set); `Enter` follows it — through the page's provided heading-navigation handler, or native hash navigation without one. Nothing else in the entry's chrome is interactive.
+- Visible focus: the anchor takes `focus-visible:outline-2 focus-visible:outline-offset-2` in the ring token.
 - The chain glyph is decorative (`aria-hidden`) and revealed on `focus-visible` as well as hover, so the self-link affordance is not pointer-only.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
+- Touch target: the label anchor is a text link on its own line in the label column, with nothing else competing for the hit area.
 
 ## Examples
 
@@ -1176,10 +1201,13 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: the zoom trigger is a real button with `focus-visible:outline-2 focus-visible:outline-(--ring-color)`; the close control carries the same ring. The full-screen badge fades in on keyboard focus as well as hover, so the zoom affordance is never pointer-only.
 - Keyboard map: `Tab` reaches the zoom trigger of a still; `Enter` / `Space` opens the lightbox. On an autoplaying clip `Tab` reaches the pause control; `Enter` / `Space` pauses or plays the clip. While open, focus moves to the close control, `Tab` / `Shift+Tab` are trapped inside the dialog, and `Escape` closes it. On close — by any path — focus returns to the thumbnail trigger.
 - ARIA: the trigger's `aria-label` names the picture ("View full screen: {alt}"). The lightbox is `role="dialog"` with `aria-modal="true"`, labelled from `alt`. The backdrop is `aria-hidden` — the pointer shortcut whose keyboard equivalents are `Escape` and the real close button. The badge is `aria-hidden` (the trigger already carries the name). A clip takes `aria-label` from `alt`; an autoplaying clip is muted so it never seizes a screen reader's audio. The pause control is a real button whose label switches between "Pause animation" and "Play animation", followed by the clip's text when it has one ("Pause animation: {alt}"), so two frames on a page never share a name (no `aria-pressed`, so the name and the state never contradict).
 - Moving content (WCAG 2.2.2 Pause, Stop, Hide): an autoplaying clip loops for longer than five seconds, so it always ships the visible, keyboard-reachable pause control, and it does not start at all under a reduced-motion preference.
 - The lightbox Teleports to `body` and locks body scroll while open, so assistive tech and the pointer agree on what is interactive.
+- Contrast ≥4.5:1 (text) / ≥3:1 (icons) on all frame chrome tokens.
+- Touch target: the zoom trigger is the whole picture; the close control is a padded button at the viewport corner. On a coarse pointer there is no zoom trigger (see the lightbox contract).
 - Teleported content: the teleported zoom dialog binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 
 ## Examples
@@ -1348,6 +1376,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 - A `<header>` holding the page's single `h1`; the deck and note are paragraphs.
 - No interactive parts of its own; the actions bring their own roles and focus.
+- Contrast: muted deck and note ≥ 4.5:1 on the canvas in both themes.
 
 ## Examples
 
@@ -1451,9 +1480,12 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: the shell draws `has-[a:focus-visible]:ring-2` with `var(--ring-color)`, inset, so the whole row lights when its one anchor is focused; the anchor itself suppresses its own outline.
 - Keyboard map: `Tab` reaches a linked row's title anchor — one stop per row; `Enter` follows it. A row with no `href` is not focusable and not announced as interactive.
 - ARIA: `role="listitem"` lives on the shell, never on the anchor (axe `aria-allowed-role` forbids it there), so rows inside an `ItemList` with `role="list"` form a valid list. The anchor wraps only the title text, so the accessible name is the row's name with no duplicated `aria-label`; the stretched after-pseudo makes the whole row the pointer hit area without changing the accessible structure. Both glyphs are decorative (`aria-hidden`).
 - A row that leaves the documentation carries `rel="noreferrer"` on `target="_blank"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
+- Touch target: the full row is the hit area, comfortably over 40×40 px.
 - A link that opens a new tab (`target="_blank"`) carries a visually hidden ` (opens in a new tab)` (`common.newTab`) inside its accessible name, the same words `DocMarkdown` adds to external prose links.
 
 ## Examples
@@ -1596,6 +1628,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the header and the rail.
 - Keyboard map: `Tab` runs skip link → header → rail → article → end rail → footer; the rail's resize handle is a focusable `separator` (`Resize navigation`) moved with `ArrowLeft` / `ArrowRight`, its collapse button (`Collapse navigation`) folds the rail and the edge affordance's button (`Expand navigation`) brings it back, all owned by `Sidebar`; `⌘K` / `Ctrl K` opens the palette (`Command`); the compact menu button opens the drawer, `Escape` closes it and returns focus. Choosing an outline entry moves focus to its heading (made focusable with `tabindex="-1"`).
 - Names: the mark link (`Azion Docs home`), the compact menu button (`Open documentation navigation`) and the search (`Search docs`) come from the locale catalog.
+- Visible focus: composed controls own their rings; the mark link uses `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 
 ## Examples
 
@@ -1779,6 +1812,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Semantics: headings are real `h1`–`h4` (`DocHeading`) in source order with unique ids; lists are `ul` / `ol`; a pipe table renders as the Azion UI `Table` (decision RV-K2-1: `role="table"`, `columnheader` and `cell` roles, bordered, lines wrapping, its own focusable horizontal scroll region), so a docs table looks like an app table; a rule is `hr`; a quote is `blockquote`.
 - Keyboard map: no keyboard handling of its own; links, heading anchors, tabs, accordions and code copy buttons are the mounted components' and follow their maps.
 - Links: an external link announces `(opens in a new tab)` through a visually hidden suffix; link text is the author's.
+- Visible focus: owned by `DocProse` (links) and the mounted components.
+- Contrast: table header text `var(--text-muted)` and body text `var(--text-default)` on `var(--bg-surface)` meet 4.5:1 in both themes; no disabled state.
 - Pattern: native document semantics; no WAI-ARIA APG widget of its own.
 - Maths: KaTeX's MathML is what a screen reader reads (its HTML is `aria-hidden`); a display formula is a focusable horizontal scroller.
 - Inside a callout, an item row or a prompt, paragraphs render as block spans so no `p` nests inside the component's own paragraph.
@@ -1922,9 +1957,12 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: inherited from `Breadcrumb`, `Button` and `Tooltip`; the masthead adds no focusable element of its own.
 - Keyboard map: `Tab` reaches the breadcrumb links and then each meta-line entry in reading order; a `tip` opens on focus, not on hover alone, so a definition is never pointer-only. The separators are `aria-hidden` — three announced separators on the way to three controls is noise.
 - ARIA: the root is a `header`. The title is the page's single `h1`, so authored content must start at `h2`. The "last updated" glyph is decorative (`aria-hidden`) because the words "Last updated" sit beside it, and an ISO date is wrapped in `<time datetime>` after the words "Last updated" so the machine-readable value survives formatting; a ready-made string ("Updated this morning") renders alone, with neither the prefix nor a `time` element.
 - The ISO date is parsed and rendered in **UTC** on purpose: read as local time, a bare `2026-06-30` becomes the 29th for every reader west of Greenwich.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
+- Touch target: each meta-line entry is a standard `small` button (28px) with its own hover surface; nothing else is interactive.
 - An action with `target: '_blank'` gets an `aria-label` of its label plus ` (opens in a new tab)` (`common.newTab`), so it announces that it opens a new tab.
 
 ## Examples
@@ -2025,8 +2063,11 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)` on each link.
 - Keyboard map: `Tab` reaches each present side; `Enter` follows it. Nothing else — the component owns no keyboard model of its own.
 - ARIA: the root is a `nav` labelled "Page navigation", so a screen reader announces it as a landmark distinct from the page's own nav. That name is **overridable** by passing `aria-label` — two nav landmarks may not share an accessible name (axe `landmark-unique`), so a page carrying two paginations must distinguish them. Each link's accessible name is its eyebrow plus the destination title; the chevrons are decorative (`aria-hidden`).
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
+- Touch target: each side is a padded block, comfortably over 40×40 px.
 
 ## Examples
 
@@ -2119,8 +2160,12 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)` on the `line` shape
 - Keyboard map: the `line` shape takes a tab stop because it is a scroll container — a scroll container holding no focusable child is unreachable by keyboard (and an axe `scrollable-region-focusable` violation); arrow keys then scroll it. The `block` shape scrolls nothing, so it takes no tab stop. `Tab` reaches the copy control, then the disclosure control, which sits in a full-width row under the prompt and the copy control, so focus order matches reading order; `Enter` / `Space` activate them.
 - ARIA: the full prompt text is in the DOM in every state, so the cap hides nothing from a screen reader — the disclosure is a visual convenience and the state it reports is the change in its own label (`Show more` / `Show less`). Every fade gradient is `aria-hidden="true"`; the title glyph is `aria-hidden="true"`. The copy control carries its own accessible name.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the prompt is `--text-default`, not the muted body ink, because the prompt IS the payload and everything around it is chrome
+- `motion-reduce:transition-none` on the cap fade; the disclosure itself does not move
+- Touch target ≥40×40 px on both controls (both are `size="small"` Azion UI controls, which meet the floor)
 
 ## Examples
 
@@ -2198,9 +2243,13 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: descendant links take `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)`.
 - Keyboard map: `Tab` moves through descendant links, command chips and prose tables; `Enter` / `Space` on a command chip copies it; arrow keys scroll a focused table that is wider than the page; the container itself is not focusable. After mount (and when the slot content changes) `DocProse` gives every prose table outside `[data-doc-chrome]` `tabindex="0"` unless it already has one, the same as the docs markdown renderer, so a table that scrolls sideways is reachable from the keyboard (axe `scrollable-region-focusable`).
 - ARIA: none — the container adds no role. The semantics are the author's HTML (`h2`, `ul`, `blockquote`), which is the point of the contract.
+- Contrast: headings, `strong` and inline `code` are `--text-default` (≥14.7:1). **Body copy and list items are `--text-muted`, which is 3.78:1 on canvas and 3.95:1 on surface in light mode — under the 4.5:1 AA needs for body text** (dark is fine at 5.32:1 / 5.01:1). The contract carries that gap knowingly and in one place; closing it means a documentation body ink one step darker (`#737373` reads the same and clears AA at 4.54:1), not a per-page override.
 - A plain chip copy adds **no tab stops**: it is a pointer shortcut over text that stays selectable the ordinary way, so a page of thirty chips does not become thirty stops. A command chip (`data-command`) is the exception, a `role="button"` stop that `Enter` / `Space` copies, because a reader runs a command and should reach it from the keyboard. The tooltip is `role="tooltip"` and `pointer-events-none`; the result is announced in a polite live region.
+- `motion-reduce:transition-none` on the descendant link transition.
+- Touch target: not applicable; the container is not interactive.
 - Teleported content: the teleported copy tip binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 
 ## Examples
@@ -2308,8 +2357,11 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: the column is not focusable; `Tab` reaches only interactive content nested inside a step's body.
 - Keyboard map: none of its own.
 - ARIA: the column is an ordered list (`ol`, its markers removed) and each `DocSteps.Step` a list item (`li`), so assistive tech announces the step count and each step's position ("2 of 5"). The circled indices and the rail are decorative (`aria-hidden`, owned by `DocSteps.Step`): the list position already says the number, so it is not read twice. Each step title is a heading (OD-1129-4): `h3` by default, set for every step with the root's `headingLevel`; it keeps `text-heading-xs` and `data-doc-chrome`, and its test id is `<testid>__title`.
+- Contrast: inherited from `DocSteps.Step`; the column paints nothing.
+- Touch target: not applicable; the component is not interactive.
 
 ## Examples
 
@@ -2391,9 +2443,12 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
+- Visible focus: each entry takes the focus ring on `focus-visible`.
 - Keyboard map: `Tab` moves through the entries and then through each group's links; `Enter` activates. The rail owns no arrow-key model — it is a list of links, not a widget.
 - ARIA: the outline is a `nav` named by `title`, and **each complementary group is its own named `nav`**, so the three read as three landmarks rather than one long list. Entries are `li` children of a `ul` (the axe `list` rule requires that), and the active entry carries `aria-current="location"`. The rail path and the group glyphs are decorative (`aria-hidden`). Under `dir="rtl"` the rail svg is mirrored (`rtl:-scale-x-100`), so its depth bends step toward the inline end like the entries they follow.
 - The marker is never the only signal: the active entry also changes ink and carries `aria-current`, so the state does not depend on seeing the dash.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
+- Touch target: entries are padded rows; the rail itself is not interactive.
 - A link that opens a new tab (every external `href` in a link group) carries a visually hidden ` (opens in a new tab)` (`common.newTab`) inside its accessible name, the same words `DocMarkdown` adds to external prose links.
 
 ## Examples
@@ -2512,8 +2567,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: a cell with `href` is a native anchor with an inset `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring, drawn inside the cell so the shared rules stay one line. Otherwise the grid and its cells are containers and are not focusable; controls composed inside a cell keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: none of its own — `Tab` follows DOM order through whatever the cells contain. The grid is not a composite widget, so it declares no arrow-key model.
 - ARIA: the grid is a plain container named by `ariaLabel` when set; cells add no role, so headings composed inside them keep the document outline the page intends.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the cells provide `var(--bg-surface)` or `var(--bg-canvas)`; a `variant="none"` cell hands both the fill and its contrast to the composed content.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the grid is static.
+- Touch target ≥40×40 px: a linked cell is the whole tile; otherwise the grid holds no interactive target of its own.
 - A linked cell's name is its text, so put the claim first.
 
 ## Examples
@@ -2659,8 +2718,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable — the grid and its cells are containers; controls composed into a cell keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
 - Keyboard map: none — the grid is not focusable; `Tab` order follows the cells in DOM order, which is reading order at every breakpoint.
 - ARIA: the root adds no role, so a list composed into it keeps its own semantics and the cells reach the accessibility tree unchanged; a cell adds no role either, so headings composed inside it keep the document outline the page intends.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the rules are non-informational decoration; a `frame` cell provides `var(--bg-surface)` or `var(--bg-canvas)`, and a `variant="none"` cell hands both the fill and its contrast to the composed content.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — not applicable, no interactive control of its own.
 
 ## Examples
 
@@ -2763,8 +2826,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable — the column is a container and holds no interactive surface of its own.
 - Keyboard map: none — the column is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root adds no role, so the slotted content's semantics reach the accessibility tree unchanged.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the rules are non-informational decoration and the slotted content owns its own contrast.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — not applicable, no interactive control.
 
 ## Examples
 
@@ -2862,8 +2929,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable — the module is a container; controls composed into it keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
 - Keyboard map: none — the module is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root renders a `section` and adds no role; the header's heading level comes from `module-header`, so a page's headings stay in order.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the rules are non-informational decoration and the header and body own their own contrast.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — not applicable, no interactive control of its own.
 
 ## Examples
 
@@ -2965,8 +3036,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable to the header itself; controls composed into the `actions` slot keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: none of its own — `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
 - ARIA: the headline is a real `h2` (the page's `h1` belongs to `Hero.Title`), so no `role` or `aria-label` is added; the frame's rules and corner marks stay `aria-hidden="true"`. In `split` the headline precedes its description in DOM order, so the reading order matches the visual one.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline on `var(--text-default)`, description on `var(--text-muted)`, both over the page canvas.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — the `actions` row stretches its children to full width below `sm`, so slotted buttons keep their own target size.
 
 ## Examples
 
@@ -3053,8 +3128,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable — the frame is a container and holds no interactive surface of its own; focusable content composed into it keeps its own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
 - Keyboard map: none — the frame is not focusable and traps nothing; `Tab` order is decided entirely by the slotted content.
 - ARIA: the hatch texture and the four corner squares are decorative and carry `aria-hidden="true"`; the root adds no role, so the slotted content's semantics reach the accessibility tree unchanged.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the rules and marks are non-informational decoration, and the slotted content owns its own contrast.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — not applicable, no interactive control.
 
 ## Examples
 
@@ -3154,6 +3233,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Landmarks: the bar is the `SiteHeaderSection` banner named "Azion"; the sections are inside the layout's single `<main>`; the footer is the `SiteFooterSection` `contentinfo`. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the bar.
 - Keyboard map: `Tab` runs skip link → bar → page → footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. The bar's menus and sheet own their keyboard models.
+- Visible focus and contrast: owned by the composed components; the canvas tokens keep text ≥ 4.5:1 in light and dark.
 
 ## Examples
 
@@ -3328,8 +3408,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable — the gap holds no content and no interactive surface.
 - Keyboard map: none — the gap is not focusable and is skipped by `Tab`.
 - ARIA: no role and no accessible name; the frame's rules and corner marks are decoration inherited from `registration-frame`, which marks them `aria-hidden="true"`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — no text; the rules are non-informational decoration.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — not applicable, no interactive control.
 
 ## Examples
 
@@ -3425,8 +3509,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable to the stack; controls inside each band keep their own `focus-visible` ring.
 - Keyboard map: none of its own — `Tab` moves through each band's controls in DOM order, band by band.
 - ARIA: the stack is a plain `div` with no role; each band keeps its own semantics (`media-split` is a `section` named by its heading).
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): not applicable — the stack draws only rules; each band owns its text contrast.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the stack declares no motion. Pinning is scroll position, not animation.
+- Touch target — not applicable; the stack composes no control of its own.
 
 ## Examples
 
@@ -3653,8 +3741,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable to the panel itself; controls composed into `actions` keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: none of its own — `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
 - ARIA: the headline is a real `h2` — rendered by the composed `module-header` in `panel`, and by the band itself in `split` and `lead`, where `title` and `title-muted` are two spans of that one heading so it is announced as a single string. The band is a `<section>` named by its `title`, reachable as a landmark with a name; no `role` is added.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): in `primary` the copy is ordinary ink on `var(--bg-canvas)`, so the pair is the same as `panel`'s. The headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the panel is static.
+- Touch target ≥40×40 px — both action slots stretch their children to full width below the breakpoint, so slotted buttons keep their own target size.
 
 ## Examples
 
@@ -3690,7 +3782,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Diagram
 
-> A node-and-connector diagram for marketing pages: the request path of an architecture, a routing policy, a product's place in the platform. The consumer names one of the official diagrams with `name` — the closed library of 29 drawings in Azion UI's assets, one starter architecture per Azion product plus the page diagrams the product pages tab through — or passes a one-off `spec`: the nodes, how they are arranged, and the edges between them. The component lays the nodes out with real CSS (rows, branches, grids and framed groups), then measures the laid-out nodes and draws every connector, port and edge label on top. Nothing is drawn on a fixed canvas: the layout reflows below its container breakpoint into a stacked column — centred on one axis, or an indented tree where the row branches — and the connectors are re-measured, so a diagram stays legible from a phone to a wide band.
+> A node-and-connector diagram for marketing pages: the request path of an architecture, a routing policy, a product's place in the platform. The consumer names one of the official diagrams with `name` — the closed library of 28 drawings in Azion UI's assets, one starter architecture per Azion product plus the page diagrams the product pages tab through — or passes a one-off `spec`: the nodes, how they are arranged, and the edges between them. The component lays the nodes out with real CSS (rows, branches, grids and framed groups), then measures the laid-out nodes and draws every connector, port and edge label on top. Nothing is drawn on a fixed canvas: the layout reflows below its container breakpoint into a stacked column — centred on one axis, or an indented tree where the row branches — and the connectors are re-measured, so a diagram stays legible from a phone to a wide band.
 
 - Import: `import Diagram from '@aziontech/ui/diagram'`
 - Category: marketing · Surface: site · Structure: monolithic
@@ -3731,7 +3823,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `name` | `'ai-gateway' \| 'ai-gateway-latency-routing' \| 'ai-gateway-model-routing' \| 'ai-gateway-provider-failover' \| 'ai-gateway-response-cache' \| 'ai-inference' \| 'application-accelerator' \| 'applications' \| 'bot-manager' \| 'cache' \| 'data-stream' \| 'ddos-protection' \| 'edge-dns' \| 'firewall' \| 'functions' \| 'image-processor' \| 'kv-store' \| 'load-balancer' \| 'network-shield' \| 'object-storage' \| 'real-time-events' \| 'real-time-metrics' \| 'sql-database' \| 'web-application-firewall' \| 'workloads' \| 'workloads-gradual-rollout' \| 'workloads-isolate-per-request' \| 'workloads-saas-users-to-database' \| 'workloads-security'` | `undefined` | false | Name of an official diagram in the asset library; ignored when spec is set. |
+| `name` | `'ai-gateway' \| 'ai-gateway-latency-routing' \| 'ai-gateway-model-routing' \| 'ai-gateway-provider-failover' \| 'ai-gateway-response-cache' \| 'ai-inference' \| 'application-accelerator' \| 'applications' \| 'bot-manager' \| 'cache' \| 'data-stream' \| 'ddos-protection' \| 'edge-dns' \| 'firewall' \| 'functions' \| 'image-processor' \| 'kv-store' \| 'load-balancer' \| 'network-shield' \| 'object-storage' \| 'real-time-events' \| 'real-time-metrics' \| 'sql-database' \| 'web-application-firewall' \| 'workloads' \| 'workloads-gradual-rollout' \| 'workloads-isolate-per-request' \| 'workloads-security'` | `undefined` | false | Name of an official diagram in the asset library; ignored when spec is set. |
 | `spec` | `DiagramSpec` | `undefined` | false | The nodes, their layout and the edges between them, for a diagram the library does not have. |
 | `ariaLabel` | `string` | `''` | false | Accessible description of the whole diagram; empty uses the description the spec carries. |
 
@@ -3754,8 +3846,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the diagram has no focusable parts.
 - Keyboard map: none — the diagram is a figure and takes no input.
 - ARIA: the root is a `figure`; with `ariaLabel` set it is `role="img"` named by it. The canvas is `aria-hidden="true"`, so the nodes, connectors and chips are never read one by one — the label carries the meaning.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): node and chip text use `var(--text-default)` / `var(--text-muted)` on `var(--bg-surface)`; connectors meet 3:1 as non-text graphics against `var(--bg-canvas)`.
+- `motion-reduce:transition-none` on the canvas fade and `motion-reduce:animate-none` on the highlighted connectors' dash march, which also stops by itself after about four seconds.
+- Touch target: not applicable — nothing in the diagram is interactive.
 
 ## Examples
 
@@ -3835,8 +3931,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `accordion`, whose triggers carry the `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: delegated to `accordion` — `Tab` moves between questions, `Enter` / `Space` opens and closes the focused one.
 - ARIA: the headline is a real `h2` and the band is a `<section>` labelled by it; the disclosure semantics (`aria-expanded`, the trigger/panel association) belong to `accordion` and are not re-declared here.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the headline is `var(--text-default)`; the question and answer colours are the composed `accordion`'s.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the open/close transition belongs to `accordion`, which carries its own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px — the accordion trigger spans the column width and keeps its own target height.
 
 ## Examples
 
@@ -3962,8 +4062,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the linked root draws a 2px `focus-visible` outline in `var(--ring-color)`, offset by `var(--spacing-xs)`, so the ring outlines the claim with air on every side; an outline adds no scrollable width. Without an `href` the topic holds no interactive control of its own.
 - Keyboard map: `Tab` reaches the linked claim and `Enter` follows it — the anchor's own behaviour, no handler of our own. Unlinked, the topic is static content and `Tab` passes through whatever the description slot contains.
 - ARIA: both glyphs are decorative and carry `aria-hidden="true"` — the leading icon and the trailing arrow — so the link's accessible name is the headline and the sentence, the copy a reader sees. `headingLevel` is what keeps the document outline in order (axe `heading-order`); the heading stays a heading inside the anchor. A link given `target="_blank"` ends on a visually hidden `common.newTab` text from the locale catalog ("(opens in a new tab)"), so its name says it opens a new tab, and gets `rel="noopener noreferrer"` unless a `rel` is passed.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): `var(--text-default)` for the heading, `var(--text-muted)` for the description, `var(--primary)` for the glyph and for the underline of the hovered headline (a decorative mark) — all against the fill the surrounding cell provides.
+- `motion-reduce:transition-none` on both transitions a linked claim carries.
+- Touch target ≥40×40 px — the whole claim is the target, so it is the cell's own height; a topic is never smaller than its heading plus its sentence.
 
 ## Examples
 
@@ -4111,8 +4215,12 @@ The root `Hero` owns the band — the full-bleed section, the capped column, the
 
 ## Accessibility
 
+- Visible focus: not applicable to the band — it is a container; controls composed into it keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
 - Keyboard map: none — the band is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root renders a `section` and adds no role; the backdrop and the top asset window are wrapped `aria-hidden="true"` so decoration never reaches the accessibility tree. `Hero.Title` renders a `header` holding the page's single `h1`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the backdrop is decoration and the slotted copy owns its own contrast against the canvas.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — not applicable to the band; the actions row in `Hero.Title` stacks full-width below `@2xs` (300 px) so each control clears the target.
 
 ## Examples
 
@@ -4236,8 +4344,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: a row with an `href` carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`; a row with nowhere to go is not a link and is not focusable.
 - Keyboard map: `Tab` moves through the rows in DOM order and `Enter` follows one. The block is a set of links, not a composite widget, so it declares no arrow-key model and traps nothing.
 - ARIA: the block is a `nav` landmark named by `ariaLabel`; each column's rows are a list named by that column's heading through `aria-labelledby` (id from `useId`), so the group and its length are announced before the rows; the glyph is `aria-hidden`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the row's title is `var(--text-default)` and its description `var(--text-muted)` on `var(--bg-canvas)`, and the hover plate keeps both on `var(--bg-hover)`.
+- `motion-reduce:transition-none` on the row's hover transition, on the same class string.
+- Touch target ≥40×40 px: a row is at least 44 px tall and spans the column's full width, and its hover plate is pulled past the text on both sides so the target is the row, not the words.
 
 ## Examples
 
@@ -4421,9 +4533,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: a linked cell carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`, inset so the ring stays inside the cell's rules; focus also lifts the mark and reveals the label, exactly as hover does. An unlinked cell is not focusable.
 - Keyboard map: `Tab` reaches each linked cell in DOM order; `Enter` follows it. Unlinked cells are skipped. No arrow-key model — this is a list, not a composite widget.
 - ARIA: the grid is `role="list"` of `role="listitem"` cells so the count is announced, inside a `section` named by `ariaLabel` when set. A linked cell's name is `"<linkLabel>, <alt>"`; the visible label is `aria-hidden` so it is not read twice. An unlinked cell's `alt` carries the company name. A mark supplied through the `mark` slot owns that name itself on an unlinked cell — the component cannot add it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the label is `--text-default` on `--bg-hover` over `--bg-surface`. The marks are consumer-supplied images; WCAG 1.4.11 exempts logotypes from the contrast minimum, and the component adds no colour filter, so a mark must carry its own legibility against `var(--bg-surface)`. Anything in `aside` is ordinary content and is bound by the minimum in full.
+- `motion-reduce:transition-none` / `motion-reduce:before:transition-none` on every hover transition. The band never auto-scrolls, so WCAG 2.2.2 (pause, stop, hide) does not apply.
+- Touch target ≥40×40 px — a linked cell's anchor is its whole square.
 
 ## Examples
 
@@ -4580,6 +4695,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Keyboard map: no arrow-key model — this is a list, not a composite widget; `Tab` reaches the pause control and `Enter` / `Space` toggles it.
 - ARIA: the row is a `<ul>` of `<li>` named by `ariaLabel` when set, or else by the eyebrow (`label`) through `aria-labelledby`; every copy after the first carries `aria-hidden="true"` so a screen reader hears each mark once. Each drawn mark carries its name as visually hidden text next to its `aria-hidden` artwork (a `title` alone is not read in browse mode), and keeps the `title` as its tooltip. In `items` mode the labels are the row's text and each icon is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): marks are drawn in `var(--text-default)` at 70%, which WCAG 1.4.11 exempts as a logotype; the typographic fallback is real text and clears the minimum in both themes at that strength. Item labels are real text drawn at full `var(--text-default)`, so their contrast is the ground's to meet, and a strip placed on anything but the canvas or a surface must keep the labels at body size or larger.
+- `motion-reduce:animate-none` on the track and `motion-reduce:transition-none` on the mark hover. WCAG 2.2.2 applies — the loop is longer than five seconds, so a visible outlined `IconButton` at the strip's end pauses it ("Pause scrolling") and resumes it ("Resume scrolling") for touch and screen-reader users (`data-paused` on the track holds `animation-play-state`); it also pauses on hover and on focus-within, and stops outright under `prefers-reduced-motion`, where the control is hidden.
+- Touch target ≥40×40 px: marks are not interactive targets; the pause control is the composed `IconButton`.
 
 ## Examples
 
@@ -4702,9 +4819,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on every claim's title control
 - Keyboard map: `Tab` reaches each claim's title control in reading order; focusing or activating one opens that claim at once and scrolls the band to its share of the scroll, so a keyboard reader moves the band exactly as a pointer reader does, and the next `Tab` reaches the claim's actions without waiting for the scroll to settle. There is no key that scrolls the page other than the reader's own — the band never takes the scroll it is given. Below `lg` the claims stack open and nothing pins, so each title renders as plain heading text with no control, and `Tab` skips it.
 - ARIA: the claim list is an `<ol>` (the run is ordered); the open claim's control carries `aria-current="true"`; the progress hairline is `aria-hidden="true"`
 - Every claim's description stays in the accessibility tree while collapsed (clipped, never `display: none`), so the whole run is readable without scrolling through it
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted tone a read claim rests at
+- `motion-reduce:transition-none` / `motion-reduce:animate-none` on every animated state; the pin itself is not motion and stays
+- Touch target ≥40×40 px: each claim's control spans its whole row
 
 ## Examples
 
@@ -4859,8 +4980,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable to the band; controls composed into `actions` keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: none of its own — `Tab` reaches the controls placed in the `actions` slot, in DOM order, which is the copy column first at every width, then the media cell's link when `mediaHref` is set. When a link in the `actions` slot already points at `mediaHref`, the media cell's link takes `tabindex="-1"`, so one destination is one tab stop. The band-wide click is a pointer convenience over that link, not a second tab stop.
 - ARIA: the headline is a real `h2` and the band is a `<section>` labelled by it; the image carries `alt`, and an image given no `alt` is marked `aria-hidden` rather than announced as an unnamed graphic.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the band is static.
+- Touch target — the band composes no control of its own; the buttons its `actions` pattern calls for are the default 40 px size, the package's touch floor (never `small`, 28 px, in a marketing band).
 
 ## Examples
 
@@ -4981,10 +5106,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: each row's title is a real `<button>` carrying `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
 - Keyboard map: from the large breakpoint `Tab` enters the tab set on the selected tab, the arrow keys move and select (wrapping), `Home` / `End` jump to the ends, and `Tab` leaves for the medium; below it `Tab` moves between the row buttons and `Enter` / `Space` opens one. The rows are buttons, not clickable containers, so no key handler is bolted onto a `div`.
 - ARIA: from the large breakpoint, where the media sit beside the rows, the rows follow the tab pattern: the `<ul>` is a `tablist` (`aria-orientation` follows the tabs side), each `<li>` and its `<h3>` are presentational, each button is a `tab` with `aria-selected`, a roving `tabindex` and `aria-controls` naming its medium, and each medium is a `tabpanel` labelled by its tab. Arrow keys move the selection (wrapping, mirrored under right-to-left), Home and End jump to the first and last tab. Below the large breakpoint, where each row holds its own medium, every button is a disclosure: `aria-expanded` and `aria-controls` naming the medium inside its row. Each medium carries its tab's `alt` text, and the inactive media are `aria-hidden` and `inert` so the frame announces one picture rather than all of them, and a control inside a hidden scene (a play button, a code tab, a copy button) is out of the tab order.
 - **A tab set beside the media, disclosures when stacked.** Each row switches the medium a sighted reader sees beside it, so a screen-reader user must learn that a medium changed and where it is: the tab pattern ties each title to its medium (`aria-controls`, `aria-labelledby`) and honours its keyboard contract. The row's description stays a paragraph next to its tab, read as the tab's neighbour. Below `lg` the medium opens inside the row, which is a disclosure, not a tab set (decision A5-F08-1).
 - **WCAG 2.2.2 (pause, stop, hide):** autoplay is moving content, so it must be stoppable. While the timer can run, a visible outlined `IconButton` at the band's top end pauses it ("Pause rotation") and resumes it ("Resume rotation"), for touch and screen-reader users alike; the rotation also pauses while the band has hover or keyboard focus, resumes when they leave, and does not start at all under `prefers-reduced-motion` or below `lg` (the pause control renders only while the timer can run). A click selects a tab and restarts the count from that tab; it does not end the rotation.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the description is `var(--text-muted)`, a known theme-level shortfall on the light canvas (see `stats`); every other text region is `var(--text-default)`.
+- Touch target ≥40×40 px — each row's button spans the whole row, well past the minimum.
 - WAI-ARIA patterns: `tabs` (from the large breakpoint, with automatic activation). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render. The component test also hydrates a real server render (rendered with no `matchMedia`, as on a server) at 1280px and checks that the rows become `role="tab"` and that the arrow keys keep focus on them.
 
 ## Examples
@@ -5108,8 +5236,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable — the tile carries no control of its own; anything composed into its media keeps its own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
 - Keyboard map: none — the tile is static content and takes no focus, so `Tab` order runs through whatever a band composes around it.
 - ARIA: the caption is one paragraph whose lead is a `strong`, so the lead is read in flow rather than announced as a heading — the band's `module-header` carries the outline. An image given no `alt` is marked `aria-hidden="true"` and stays decorative.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the lead takes `var(--text-default)` and the body `var(--text-muted)`, both measured against the page canvas the band sits on.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — not applicable, the tile declares no interactive control.
 
 ## Examples
 
@@ -5213,8 +5345,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable — the quote is static copy and holds no interactive control.
 - Keyboard map: none of its own; the block contains no focusable element and is skipped by `Tab`.
 - ARIA: the quotation is a real `blockquote` inside a `figure`, and the attribution is its `figcaption`, so the statement and its source are announced as one unit; the mark carries `logoAlt`, falling back to `jobTitle`, and is never left with an empty accessible name while it conveys the company.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the quotation is `var(--text-default)` — or, with `highlights`, `var(--text-muted)` around phrases in `var(--text-default)`; the attribution name is `var(--text-default)`, marked by a decorative start bar in the logo orange (`--primary`); the job title uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the block is static.
+- Touch target ≥40×40 px — not applicable, no interactive target.
 
 ## Examples
 
@@ -5338,10 +5474,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: each card and the panel carry `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`, inset so the grid's hairlines never clip the ring.
 - Keyboard map: `Tab` reaches the selected card only (roving tabindex); `ArrowRight` / `ArrowLeft` move to the next / previous card in wall order and select it, wrapping at either end; `Home` / `End` select the first / last card; `Shift+Tab` from the wall moves back to the panel.
 - ARIA: only the selected quotation is exposed; the others in the panel's cell are `inert` (so never focusable or reachable) and `aria-hidden` (so never announced). The wall is a `role="tablist"` named by `ariaLabel`; each card is a native `<button role="tab">` named by the client's name through `aria-label`, with `aria-selected` and `aria-controls` pointing at the panel; the card's artwork is decorative (`alt=""` or `aria-hidden`), since the name is its label. The panel is `role="tabpanel"` with `tabindex="0"` and `aria-labelledby` pointing at the selected card; its colour logo carries the client name as its alternative text, and a one-ink mark is `aria-hidden` with the quotation's attribution naming the company. Ids come from `useId()`. The leaving quotation stays `aria-hidden` while it travels out, so a screen reader reads one quotation.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): colour logos are logotypes, exempt under WCAG 1.4.11, and are drawn as the consumer supplies them; the name fallback is `var(--text-default)` on both card surfaces.
+- `motion-reduce:transition-none motion-reduce:duration-0 motion-reduce:translate-x-0` on the travelling quotation (the zero duration is what lets the out-in swap finish at once instead of waiting out the leave), `motion-reduce:transition-none` on the card surface and `motion-reduce:before:transition-none` on its ghost layer; under reduced motion the band never advances on its own.
 - Pause (WCAG 2.2.2): while the timer can run, a visible outlined `IconButton` at the band's top end pauses it ("Pause rotation") and resumes it ("Resume rotation"), for touch and screen-reader users alike. The timer also stops while the pointer rests on the band or keyboard focus is inside it, so a reader holds a quotation by pointing at it or reaching the band with `Tab`; `autoplay` off removes the movement entirely. The panel is not a live region, so a change the timer makes is never announced over the reader.
+- Touch target ≥40×40 px: each card is a full 3:2 cell of the wall, well above 40px on every breakpoint.
 - WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
@@ -5667,8 +5806,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: not applicable — the band is static copy and holds no interactive control.
 - Keyboard map: none of its own; the band contains no focusable element and is skipped by `Tab`.
 - ARIA: each cell is a `<figure>` whose `<figcaption>` carries the caption, so the figure and what it measures are one unit for a screen reader; `prefix` and `suffix` are plain spans inside the figure's text, so the announced value is the whole expression.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the figure is `var(--text-default)` (17.65:1 light, 20.12:1 dark) and so is the prefix (the logo orange is never a text colour, owner decision 2026-11-22). The caption is `var(--text-muted)` at overline scale — 5.32:1 on the dark canvas, but **3.78:1 on the light canvas, under AA for normal text**. This is a system-wide property of `--text-muted`, not of this component; it is carried as a theme-level follow-up and is not worked around here with an off-token colour.
+- `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the component is static.
+- Touch target ≥40×40 px — not applicable, no interactive target.
 - Right-to-left: the figure (prefix, value, suffix) is a left-to-right token in every locale, so it sits in an isolated `dir="ltr"` run: `< 15 ms` keeps its order and its `<` is never mirrored into `>`, which would invert the claim. The figure still starts on the page's start side, and the caption follows the page direction.
 - Reflow: a figure never breaks across lines; its prefix, value and suffix stay on one line, and the figure shrinks to fit its cell instead (see Best practices), so there is no horizontal scroll at 320 px or at 200% zoom.
 
@@ -5754,8 +5897,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by `media-tabs` (the tabs) and `button`.
 - Keyboard map: `Tab` reaches the button and the tab row; the tab row's keys are owned by `media-tabs`.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; each diagram carries the description its spec ships, or the tab's `diagramAriaLabel` when one is set. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `media-tabs` and `diagram`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the timer never runs under reduced motion (owned by `media-tabs`).
+- Touch target ≥40×40 px: the large button and the tab rows.
 
 ## Examples
 
@@ -5883,9 +6030,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: every link and button shows a `focus-visible` ring.
 - Feedback: copy results are announced by the `Toaster`'s live region; the outline's active entry carries `aria-current` (owned by `doc-table-of-contents`).
 - Keyboard map: `Tab` moves through the breadcrumb, the rails and the prose links; the split button owns its menu keyboard map.
 - ARIA: the root is a plain `div` so the page keeps its own landmarks; the headline is the page `h1` (from `hero-title`); the prose is an `article`; the two rails are `aside` landmarks (below `lg` the outline is a native `details`/`summary` disclosure whose summary is the outline's title), the left one named by the share title, the right one by the outline's own navigation; the share and community groups are named `section`s; icon-only share buttons are named by their labels and carry a tooltip; the banner is decorative (`aria-hidden`, `alt=""`); heading ids are slugged from their text.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
+- `motion-reduce:transition-none` on every transition.
+- Touch target ≥40×40 px — owned by `icon-button` and `split-button`; each community link grows to a 44 px tall row on a coarse pointer.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): shows the link label as plain text.
 
 ## Examples
@@ -6012,8 +6163,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: each card is one link with an inset `focus-visible` ring.
 - Keyboard map: `Tab` moves card to card; `Enter` follows the link.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the grid is a `group` named by `ariaLabel` when set; the headline is the section title's `h2` and each card's headline an `h3`; a cover is decorative (`alt=""`), a client mark is named by the client; a `_blank` card appends the visually hidden `(opens in a new tab)` to its name.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted` on the canvas.
+- `motion-reduce:transition-none` on every transition.
+- Touch target ≥40×40 px — the whole card is the target.
 
 ## Examples
 
@@ -6130,8 +6285,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Accessibility
 
 - Autoplay (WCAG 2.2.2): off by default; when on, a visible pause control ("Pause rotation" / "Resume rotation") stops and resumes it for touch and screen-reader users, and it also pauses while the pointer is over the band or keyboard focus is inside it, never runs under `prefers-reduced-motion: reduce`, and the panel is not a live region, so an advance is never announced.
+- Visible focus: the panel headline link and every wall title show an inset `focus-visible` ring.
 - Keyboard map: on the wall, `ArrowRight` / `ArrowDown` select the next title, `ArrowLeft` / `ArrowUp` the previous one (wrapping), `Home` the first and `End` the last; selection follows focus and only the selected title is in the tab order (roving `tabindex`).
 - ARIA: the wall is a `tablist` named by `ariaLabel`, each title a `tab` with `aria-selected` and `aria-controls`; the panel is a `tabpanel` labelled by the selected tab; the panel headline is an `h2` whose link covers the article; the invisible sizer is `aria-hidden` and `inert`; covers are decorative (`alt=""`). Ids come from `useId`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted` on the canvas.
+- `motion-reduce:transition-none` on every transition.
+- Touch target ≥40×40 px — every wall title is a full-cell button.
 
 ## Examples
 
@@ -6277,8 +6436,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the headline link draws an inset ring over the whole row; the picker, field, dropdowns and button own theirs.
 - Keyboard map: `Tab` moves through the filter controls, each row and the load-more button; the category picker owns its arrow-key map and each dropdown owns its keyboard map.
 - ARIA: the band is a `<section>` named by `title` (`aria-label`) when one is set, with the title as its `h2`; the filter controls (category picker, field, dropdowns) are a `search` landmark, rendered only when there is a control, and the title `h2` sits outside it; the category picker is a radio group named by `categoryAriaLabel`, the field named by `searchAriaLabel`, each dropdown trigger named by its facet `label`; the list is named by `ariaLabel`; each row is an `article` whose headline (`h3`) link covers it; the cover is decorative (`alt=""`), a client mark is named by the client, and the read cue `aria-hidden`; a `_blank` row appends the visually hidden `(opens in a new tab)` to its link; the empty state is a `status`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
+- `motion-reduce:transition-none` on every transition.
+- Touch target ≥40×40 px — every row is a full-row link.
 
 ## Examples
 
@@ -6519,6 +6682,10 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Outline: the title is the section title's `h2`; each card heading is an `h3`.
 - Links: on a linked card the `h3` holds the anchor, so the link's name is the card title; a stretched `::after` makes the whole card its hit area. The link label and its arrow are `aria-hidden` decoration.
 - Keyboard map: `Tab` reaches the previous control, the next control, the track (arrow keys scroll it natively) and each card link in order; `Enter` / `Space` on a control steps one card; `Enter` on a card link follows it. A card that scrolls into focus is brought into view by the browser.
+- Visible focus: card links draw `focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--ring-color)` around the whole card; the controls and track carry the carousel's ring.
+- Contrast ≥4.5:1: copy is `var(--text-muted)` on `var(--bg-surface)`; the link label is `var(--text-muted)` at rest; the arrow is `var(--primary)`, the logo orange as a decorative glyph.
+- `motion-reduce:transition-none` on every transition; the track never auto-advances (WCAG 2.2.2 does not apply).
+- Touch target ≥40×40 px: the controls are 40×40; a card link spans its whole card.
 
 ## Examples
 
@@ -6651,8 +6818,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by `code-block` (copy button) and `button`; the `script` terminal has no focusable parts.
 - Keyboard map: `Tab` reaches the button and the copy button; `Enter` follows the button.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; the copy button is named by `copyAriaLabel`; the `script` terminal is an `aria-hidden` picture of the console (owned by `console-mockup`), so the headline carries the meaning. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `code-block` and `button`.
+- `motion-reduce:transition-none` — the `script` stage's entrance is skipped under reduced motion and the stage is drawn at rest; the session's line entrance is owned by `code-block` and draws at once under reduced motion.
+- Touch target ≥40×40 px: the large button.
 
 ## Examples
 
@@ -6740,8 +6911,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: every mark cell is a link with `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`; the story link is a `link` with its own ring.
 - Keyboard map: `Tab` moves between mark links and story links; `Enter` follows.
 - ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named `<linkLabel>, <logoAlt>` ("Read story, Netshoes"), so the story links on one page do not share one name. A story cell is not itself a link: only its `link` is interactive, so the cell takes no hover fill or focus ring.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; marks are inked to their fill through `logoTreatment`.
+- `motion-reduce:transition-none` on the fill transition.
+- Touch target ≥40×40 px — each mark cell is a full grid cell.
 
 ## Examples
 
@@ -6875,6 +7050,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a hash link can target it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the headline; shown only with a title. |
+| `title` | `string` | `''` | false | Headline over the client cards; the band draws no header when empty. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the quote carousel. |
 | `items` | `ClientQuotesSectionItem[]` | `[]` | false | The quotes, in order; each is `{ text, name?, jobTitle?, mark?, logo?, clientName?, photo? }` where `mark` is a registry mark name and `logo` a mark URL named by `clientName`. |
 | `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Button under the quotes; `{ label, href, trailing? }`. Omitted when absent. |
@@ -6895,13 +7072,18 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## States
 
 - Visual states: `default`
+- Header: with a `title` the band opens on the shared section header (eyebrow and headline) above the client cards; without one the cards open the band
 - Empty: when no item carries `text` the band renders nothing; an item without `text` is skipped, and the `v-model` index counts the quotes that remain
 - The active quote, its progress and the tab keyboard model belong to `quote-tabs`; `autoplay`, `autoplayInterval` and `v-model` are passed straight through to it
 
 ## Accessibility
 
+- Visible focus: owned by the composed components.
 - Keyboard map: `Tab` reaches each link or button; `Enter` follows it.
-- ARIA: the band is a plain `div`; the carousel is `quote-tabs`' own labelled region (`ariaLabel`), so no second landmark is added.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
+- Touch target ≥40×40 px — every affordance is a large `button` or spans its cell.
+- ARIA: without a title the band is an unnamed `section`; `ariaLabel` names `quote-tabs`' tablist, which is not a landmark. With a `title` the band root is a region named by it (`SectionBand` `label`), its one landmark, with the headline as its `h2`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the tab transition belongs to `quote-tabs`; this band adds no motion.
 
 ## Examples
 
@@ -7023,8 +7205,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the mark link is `logo-wall`'s, with its ring; the story panel is a duplicate link hidden from the tab order and from assistive technology.
 - Keyboard map: `Tab` moves between the three mark links; `Enter` follows.
 - ARIA: the band is a `<section>`; the grid is a list named by `ariaLabel` whose items are the columns; each mark carries the client `name` as `alt`, and the one focusable link per column is named "<link label>, <client>: <story>" so the story is read with it; the story panel is `aria-hidden` with `tabindex="-1"` so the case is reachable once.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the link line ink follows `brand.ink`; the story text is `var(--text-default)` on `var(--bg-canvas)`.
+- `motion-reduce:before:transition-none` on the hover fill.
+- Touch target ≥40×40 px — each mark face spans its column.
 - `reveal="hover"`: the list carries the one accessible name (`ariaLabel`, else the built-in "Customer stories"); each card is one link named "<link label>, <client>: <story>", so its logo is decorative (`alt=""`); focus opens the card the same way hover does and the ring is drawn inside the card; `az-arrow-up-right` mirrors under right-to-left.
 
 ## Examples
@@ -7152,10 +7338,14 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed buttons.
 - Keyboard map: `Tab` reaches the command line and its copy button, then the primary and the secondary action; `Enter` follows an action. With `audiences`, `Tab` reaches the switch (arrow keys move it, owned by `toggle-group`), the copy button, each action and, with `typedWords`, the pause control; `Enter` / `Space` pauses or plays the typed line.
 - With `audiences`: the switch is a `radiogroup` named by `audiencesAriaLabel`; a swap announces the new line and action labels through `useAnnouncer`; the read-only field is named by `lineAriaLabel` and the copy button by the audience's `copy.label`. The typed line reads its whole sentence from a visually hidden copy while the animated letters are `aria-hidden`. The pause control is a real button whose label switches between "Pause animation" and "Play animation" (no `aria-pressed`).
 - Moving content (WCAG 2.2.2 Pause, Stop, Hide): the typed line loops for longer than five seconds, so it always ships the visible, keyboard-reachable pause control, and it does not start under a reduced-motion preference. The `primary` texture's waves are owned by `texture`.
 - ARIA: the `call-to-action` renders the band's `<section>` named by its title; the root is a plain `div` so the band has one landmark. The closing frame is decorative.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `call-to-action` and `button`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — see the Motion table; under reduced motion nothing types or blinks, and the texture and the buttons carry their own fallback.
+- Touch target ≥40×40 px — the actions are large buttons.
 
 ## Examples
 
@@ -7261,9 +7451,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `hint` and `tooltip` triggers.
 - Keyboard map: `Tab` reaches each definition's hint glyph; `Enter` / `Space` opens its note and `Esc` closes it (owned by `hint`).
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the table carries a `caption`, `scope="col"` heads, a `scope="colgroup"` head per category and a `scope="row"` head per capability, so each value is announced with its row and column. The glyphs are `aria-hidden` and every cell carries its level as `sr-only` text; the competitor logo is a `ThirdPartyLogo` named by the platform, inside a head cell that carries the same name.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text and glyph colours are the tokens above. The glyphs on `--bg-canvas`: `--success-mark` Lc 67.0 / 4.43:1 (light) and Lc 49.6 / 7.69:1 (dark); `--text-muted` Lc 80.8 / 7.06:1 (light) and Lc 60.7 / 9.90:1 (dark). The category heads are `--text-default` with a decorative bar in the logo orange (`--primary`); every part passes WCAG 2 AA with no exception (owner decision 2026-11-22).
 - Never colour alone: each level has its own glyph and its label as tooltip and `sr-only` text, and the legend above the table pairs each glyph with its label for every reader.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the hint and tooltip carry their own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px — the hint glyph is small and extends its touch target to the pointer size, a secondary affordance next to the capability name.
 
 ## Examples
 
@@ -7521,8 +7715,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the see-more cell carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`.
 - Keyboard map: `Tab` reaches the see-more link; `Enter` follows it.
 - ARIA: the band is a plain `div`; the named landmark is `media-split`'s own section (labelled by `title`), so no second landmark is added; the badge grid is a list (`role="list"` named by `ariaLabel`) of list items; each badge image carries its `alt`; the check bubble and chevron are `aria-hidden`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): pill `var(--text-default)` on `var(--bg-surface-raised)`; see-more `var(--text-muted)` rising to `var(--text-default)` on hover.
+- `motion-reduce:transition-none motion-reduce:transform-none` on both transitions above.
+- Touch target ≥40×40 px — the see-more cell is a full grid cell.
 
 ## Examples
 
@@ -7742,8 +7940,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the status link carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`; buttons and topics own theirs.
 - Keyboard map: `Tab` reaches each lane action, its secondary action, the status link and each channel; `Enter` follows it.
 - ARIA: the band is an unnamed `<section>`; each lane heading and each channel is an `h2`, so the outline reads one entry per route. Glyphs are `aria-hidden`; the status pill's dot belongs to `status-indicator`, which hides it and keeps the label as the link's name; a new-tab status link is named by `aria-label`: its label followed by the shared `common.newTab` text. A link with `target: '_blank'` carries `rel="noopener noreferrer"`. A new-tab channel takes its `common.newTab` words from `FeatureItem`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): lane heading `var(--text-muted)`, description `var(--text-default)`.
+- `motion-reduce:transition-none` on the status link's colour transition.
+- Touch target ≥40×40 px — the status link is at least `h-10` (`min-h-10`), buttons are large, channels are whole-cell links.
 - Reflow: the status link has `min-h-10` and `max-w-full`, and the lane floor wraps its buttons and the status link onto new lines, so nothing overflows a narrow column or a 200% zoom.
 
 ## Examples
@@ -7929,8 +8131,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `button`, whose anchor carries the `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: `Tab` reaches the action link; `Enter` follows it. Nothing else in the band is interactive.
 - ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band → use cases. The overline is decorative text.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline `var(--text-default)`, lead `var(--text-muted)`; icon colours are `feature-item`'s.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the overline cursor and the button's hover belong to `eyebrow` and `button`, which carry their own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px — the action is a large `button`.
 
 ## Examples
 
@@ -8024,8 +8230,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed accordion triggers and the answer links.
 - Keyboard map: `Tab` moves between the questions and the links of an open answer; `Enter` / `Space` toggles a question.
 - ARIA: the `faq` renders the band's `<section>` labelled by its `h2`; the root is a plain `div` so the band has one landmark. A link that opens a new tab carries `rel="noopener noreferrer"`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `faq`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the accordion carries its own fallback.
+- Touch target ≥40×40 px — owned by the accordion triggers.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): shows the link label as plain text.
 
 ## Examples
@@ -8129,8 +8339,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `button`.
 - Keyboard map: `Tab` reaches each step's action and a code sample's copy button; `Enter` follows it; the stack's own progression is scroll-driven and never traps focus.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the step headings are `media-scroll`'s and `media-tile`'s; the texture layer and the pinned illustration are decorative; a scene carries its own semantics (a `ConsoleMockup` is a decorative console picture). A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the step transition belongs to `media-scroll`, which carries its own fallback; this band adds no motion.
+- Touch target ≥40×40 px — the per-step action shows in both layouts: a small `button` under the step copy on the large layout, where pointer precision is available, and a large `button` under each tile of the small-screen grid.
 
 ## Examples
 
@@ -8276,8 +8490,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by `media-tabs` (the tabs), `code-block` (the copy button), `button` and `link`.
 - Keyboard map: `Tab` reaches the action, the tabs and the open file's copy button; the tabs' keys are owned by `media-tabs`.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; each illustration is named by its tab's `illustrationLabel`, or decorative when empty; a code file is real text a screen reader reads, with a named copy button. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `media-tabs`, `code-block`, `button` and `link`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the timer never runs under reduced motion (owned by `media-tabs`).
+- Touch target ≥40×40 px: the tab rows and the large header button; the under-frame link is supplementary to them.
 
 ## Examples
 
@@ -8390,8 +8608,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: nothing in the band is interactive.
 - Keyboard map: none.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2` and each tile's heading is `media-tile`'s; illustrations are decorative and named by the tile's heading.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header` and `media-tile`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
+- Touch target ≥40×40 px — not applicable, nothing is interactive.
 
 ## Examples
 
@@ -8497,8 +8719,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `button` and `highlight-button`, which carry the `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: `Tab` moves between the header actions and each cell's buttons; `Enter` / `Space` activates. The scene's hover beat is decorative, so keyboard users lose nothing without it.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the grid is an unnamed `bento-grid` inside that landmark, so the name is not duplicated; the cell lead is a `strong` inside the sentence, not a heading, so the outline stays the band's `h2`; a copy announces its "Copied" label through the page's one polite live region (`useAnnouncer`). A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): lead `var(--text-default)`, copy `var(--text-muted)`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the buttons' motion carries its own fallback; this band adds no motion.
+- Touch target ≥40×40 px — the cell buttons are medium `button` / `highlight-button`.
 
 ## Examples
 
@@ -8600,6 +8826,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 | `items` | `HeroFormSectionItem[]` | `[]` | false | The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items. |
+| `paragraphs` | `HeroFormSectionParagraph[]` | `[]` | false | Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold. |
+| `formTitle` | `string` | `''` | false | Visible heading over the form, an `h2`; empty leaves the form unheaded. |
 | `formAriaLabel` | `string` | `''` | false | Accessible name of the field group, read as its legend. |
 | `fields` | `HeroFormSectionField[]` | `[]` | false | The form fields in order; each is `{ name, type, label, placeholder?, required?, half?, options?, country?, visuallyHiddenLabel?, autocomplete? }`; `visuallyHiddenLabel` keeps the label as the accessible name but does not draw it, `autocomplete` is the autofill hint of a text control. |
 | `submitLabel` | `string` | `''` | false | Label of the submit button. |
@@ -8631,14 +8859,20 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
 - The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
-- Without `items`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with `items` it scrolls with the highlights
+- `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order at every width
+- `formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
+- Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted
 
 ## Accessibility
 
+- Visible focus: owned by the field controls and `button`.
 - Keyboard map: `Tab` reaches the inline description link and the actions under the copy, then walks the fields in order and the button; `Enter` in a text field or on the button submits.
 - ARIA: the band is the `hero` `<section>` named by the title (`aria-label`); the root is a plain `div`. The fields sit in a `fieldset` whose visually hidden `legend` is `formAriaLabel`; each control is labelled through its own `Field.Label` with an id from `useId`; each label is a `Field.Label` rendered by the band, carrying the persistent Required tag of a `required` field from first render. An `email` field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`; a text field takes its `autocomplete` hint (`given-name`, `family-name`, `organization`, `url`) so phone autofill fills the form. Validation runs on submit only: a required field carries `required` and `aria-required` from the first render, and a submit that finds it empty or malformed sets the red `invalid` state (`aria-invalid`); the message is the field's helper text, and editing the field clears it. The success message is a `status` region and the failure message an `alert`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
+- `motion-reduce:transition-none` on the inline description link's colour transition; the composed components carry their own fallback.
+- Touch target ≥40×40 px — the text fields and the button are large.
 
 ## Examples
 
@@ -8923,8 +9157,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by `button`.
 - Keyboard map: `Tab` moves through the actions; the client strip is not focusable.
 - ARIA: the hero `<section>` is named by the full headline (`aria-label`); the headline is the page `h1`; the illustration is named by `illustrationAriaLabel`, decorative when empty; an `image` carries its `alt`. The topology cards are static text (eyebrow, title, status tag), not focusable; each argument heading is an `h2` under the page `h1`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `hero-title` and `button`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the client strip stops under reduced motion in `marquee`.
+- Touch target ≥40×40 px — the large buttons meet it.
 
 ## Examples
 
@@ -8999,8 +9237,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: each cell link carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` and shows the same reveal as hover.
 - Keyboard map: `Tab` moves between investor links; `Enter` follows one (opens in a new tab).
 - ARIA: the band is a `<section>` named by its title (`aria-label`); each link's accessible name is "`linkLabel`, `name` (opens in a new tab)"; the revealed line is `aria-hidden` since the name already carries it; the two theme marks share the investor's name as `alt`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): link line `var(--text-default)` on `var(--bg-hover)`.
+- `motion-reduce:transition-none motion-reduce:transform-none` on every transition above.
+- Touch target ≥40×40 px — each link is a full 12rem-tall cell.
 
 ## Examples
 
@@ -9111,8 +9353,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `button`, `input`, `phone-input`, `file-token-group` and `dialog` controls.
 - Keyboard map: `Tab` walks the rail's apply link, then the fields in order (the file field's browse button, or its remove button once a file is picked), then the submit button; `Enter` in a text field or on the submit button submits; `Enter` or `Space` on the browse button opens the file picker. In the confirmation dialog `Tab` cycles the secondary action, Done and the close button (focus is trapped), and `Escape` closes it and returns focus (`dialog`'s Dialog (Modal) pattern).
 - ARIA: the root is a plain `div` (the posting's title is the title band's heading); each description section heads with an `h2` through `module-header`; the rail restates the title as a paragraph, not a heading, so the outline lists the posting once. The fields sit in a `fieldset` whose visually hidden `legend` is `form.ariaLabel`, or `form.title`; each control is labelled through its own `Field.Label` with an id from `useId`, carrying the persistent Required tag of a `required` field from first render. An `email` field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`, a `url` field a text input with `inputmode="url"`. The file field's dropzone is a named `group`; its browse button is named `messages.browse` followed by the field label. Validation runs on submit only: a required field carries `required` and `aria-required` from the first render, and a submit that finds it empty or malformed sets the red `invalid` state (`aria-invalid`); the message is the field's helper text. The failure message is an `alert`; the confirmation is a modal `dialog` named by its title and described by its description.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components; copy uses the text tokens above.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the composed button, dropzone and dialog carry their own fallback.
+- Touch target ≥40×40 px — the text fields, the buttons and the dialog actions are large or medium controls at least 40 px tall.
 
 ## Examples
 
@@ -9354,8 +9600,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `input`, `select` and `button`; each row link draws `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 - Keyboard map: `Tab` moves through the filter button (below the large breakpoint), the search field, the selects, the applied-filter chips and the row links in reading order; a select opens on `Enter`, `Space` or `ArrowDown`, moves with the arrows and closes on `Escape` (all `select`'s own); `Enter` follows a row link.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `role="search"` region; the search field is named by `searchAriaLabel`, each facet select by its `label` and the order select by `sortAriaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; a client mark is named by the client; each group is an `h3`; the table is `table`'s `role="table"`, and the phone list is `item`'s `role="list"` of `role="listitem"` rows; after a filter, a sort or a search a visually hidden polite `status` announces the match count, `No results` at zero.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): row links and group headings `var(--text-default)`, headers and meta `var(--text-muted)`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the field, select and button transitions belong to the composed components, which carry their own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px — the search field, selects and empty-state button are large; each phone row link stretches over its whole item and each table row is a whole-row target.
 
 ## Examples
 
@@ -9484,8 +9734,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the row links and the composed `button`.
 - Keyboard map: `Tab` reaches each row's link and then the button; `Enter` follows it.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the table keeps its native column headers; the phone list is the same rows as list items.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): row titles `var(--text-default)`, values `var(--text-muted)`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the button carries its own fallback.
+- Touch target ≥40×40 px — each phone row is a whole-item link; the button is large.
 
 ## Examples
 
@@ -9617,8 +9871,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by `logo-wall` (each mark link) and `button`.
 - Keyboard map: `Tab` moves between mark links and the action; `Enter` follows.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the wall is `logo-wall`'s own list named by `ariaLabel`; every mark is a `ThirdPartyLogo` (`role="img"`) named by the client `name`, announced once even when a light/dark pair renders; the quote is a `blockquote` signed by its author. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components; marks follow the theme through their treatment.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
+- Touch target ≥40×40 px — each mark link spans its wall cell.
 
 ## Examples
 
@@ -9795,8 +10053,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by `button` and `media-split`.
 - Keyboard map: `Tab` moves through the actions, and through the media link when the band links.
 - ARIA: the media split's `<section>` is the band's named region (`aria-label` from `title`), so the root is a plain `div`; the headline is its `h2`; an illustration is named by `illustrationAriaLabel`, and is decorative when empty; a widget is an inert, `aria-hidden` picture of the console, so the copy carries its meaning. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `media-split` and `button`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the scenes stop under reduced motion on their own.
+- Touch target ≥40×40 px — the actions are `large` (40 px) buttons.
 
 ## Examples
 
@@ -9887,8 +10149,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by `button` and `media-split`'s media link.
 - Keyboard map: `Tab` reaches each band's media link and button; `Enter` follows them.
 - ARIA: the run is a `<section>` named by its title (`aria-label`) when one is set; each band is `media-split`'s own section named by the band's title, with its headline as an `h3` under the run's `h2` (an `h2` when the run has no title); each band's action is named by its label and the band's title (`Learn more, Functions`), so five "Learn more" links read apart, and the band's media link, which repeats the action's destination, leaves the tab order; illustrations are named by `illustrationLabel`, or decorative when empty; a widget is an inert, `aria-hidden` picture of the console, so the band's copy carries its meaning.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `media-split` and `button`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the run adds no motion.
+- Touch target ≥40×40 px: the medium buttons and the band links.
 
 ## Examples
 
@@ -10038,8 +10304,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: nothing in the band is interactive.
 - Keyboard map: none.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the headline is the section title's `h2`; the claims are a real list; the maps are decorative and hidden from assistive technology by `network-map`; each outcome's mark carries the client name as `alt`; benefit topics are `h3`s; the `stats` floor is `stats`, one `figure` per stat with its label as the caption. A claim hidden below the medium breakpoint is `display: none` there, so assistive technology skips it too.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): claims eyebrow `var(--text-muted)`, claims `var(--text-default)` on a tinted canvas; the map sits at low opacity behind the copy and never under the text column on large screens.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the map animation belongs to `network-map`, which carries its own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px — not applicable, nothing is interactive.
 
 ## Examples
 
@@ -10172,8 +10442,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by `input` and `button`.
 - Keyboard map: `Tab` reaches the field then the button; `Enter` in the field or on the button submits.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the ask is a `<label for>` bound to the field with `useId`, and without a title a visually hidden label ("Email address") keeps the field named; the field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`; the validation message is the field's helper text, the field carries `aria-required` from the first render, and an empty or malformed submit sets `aria-invalid`. The success message is a `status` region and the failure message an `alert`. The texture strip is `aria-hidden`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline and ask `var(--text-default)`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the texture and the button carry their own fallback.
+- Touch target ≥40×40 px — the field and the button are large.
 
 ## Examples
 
@@ -10264,8 +10538,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the photographs and the edge fade never cover it.
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; every photo carries its `alt` once — the duplicate copy is `aria-hidden` with empty `alt`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`.
+- `motion-reduce:animate-none` on the strip; the duplicate list is hidden so nothing moves and nothing repeats.
+- Touch target ≥40×40 px — not applicable beyond the focusable region.
 
 ## Examples
 
@@ -10394,8 +10672,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `select`, `input`, `button`, `hint` and `link`.
 - Keyboard map: `Tab` reaches the picker (below `lg`), each plan button, each hint glyph and the closing link; the picker's keyboard map is `select`'s and its search field takes typing while the list is open; `Enter` or `Space` on a hint glyph opens its note and `Escape` closes it, returning focus to the glyph (`hint`'s map).
 - ARIA: the table carries a `caption`, `scope="col"` plan heads, a `scope="rowgroup"` head opening each band `tbody` and each category `tbody`, and a `scope="row"` head per feature, so each value is announced with its row and plan. The included and not-included marks are `aria-hidden` and carry their label as `sr-only` text (the tooltip repeats it for pointer users); each hint glyph is named `About <label>` from the locale catalog; the picker's search field is named `Search <picker name>` and its no-match line is a `status`; the accent bar is decorative; the plan names stay readable to screen readers below `lg`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text colours are the tokens above.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the composed controls carry their own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px — the plan buttons and the picker are `large`.
 - Reflow: below `lg` (one plan column beside the row labels) the header cells, the section headings and the row labels use `var(--spacing-sm)` side padding instead of `var(--spacing-lg)`, so the two columns fit a 640px box at 200% zoom; from `lg` the padding is unchanged.
 
 ## Examples
@@ -10519,8 +10801,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `link-directory` item links.
 - Keyboard map: `Tab` moves through the product links in reading order; `Enter` follows one. Nothing else in the band is interactive.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the directory is `link-directory`'s `nav`, named by `ariaLabel` (or the title when `ariaLabel` is empty), and each column's overline heading names its list of rows.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the row hover belongs to `link-directory`, which carries its own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px — each row is a full-width link taller than 40 px.
 
 ## Examples
 
@@ -10646,8 +10932,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `toggle-group` and `button`.
 - Keyboard map: `Tab` reaches the toggle and each card's button; the toggle's arrow-key map is `toggle-group`'s.
 - ARIA: the toggle is named by `periodsAriaLabel`; each plan is a `pricing-card` article with its name as `h3`; the features are a list and their glyphs are `aria-hidden`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text colours are the tokens above.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the toggle indicator belongs to `toggle-group` and the price fade to `pricing-card`, each with its own reduced-motion fallback; this band adds no motion of its own.
+- Touch target ≥40×40 px — the toggle and the buttons are `large`.
 
 ## Examples
 
@@ -10943,8 +11233,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the quote cards and the edge fade never cover it.
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `aria-hidden`; each firm mark carries `firmName` as `alt`; each recognition is a `blockquote` signed by its report and date.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `quote` on `var(--bg-surface)`.
+- `motion-reduce:animate-none` on the strip; the duplicate list is hidden so nothing moves and nothing repeats.
+- Touch target ≥40×40 px — not applicable beyond the focusable region.
 
 ## Examples
 
@@ -11101,8 +11395,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the mark link carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`; links, icon buttons and the select own theirs.
 - Keyboard map: `Tab` moves through the column links, the mark, the social buttons and the language select; the select opens with `Enter` / `Space` and moves with the arrows, owned by `language-select`.
 - ARIA: the `footer` is the `contentinfo` landmark named by `ariaLabel`; each column is titled; the mark link is named by `homeAriaLabel`, each social button by its `label`, the select by `languageAriaLabel`; an external link's name ends with “(opens in a new tab)” from the locale catalog.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
+- `motion-reduce:transition-none` on the mark link's opacity transition.
+- Touch target ≥24×24 px — the social buttons are small `icon-button`s (28 px, above the 24 px WCAG 2.5.8 minimum; the design keeps the social row quiet), the language select follows `language-select` (32 px, `medium`); the column links and the Azion mark link rely on the WCAG 2.5.8 spacing exception (see Responsive).
 
 ## Examples
 
@@ -11363,8 +11661,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: the mark link draws the ring token; triggers, items and buttons own theirs.
 - Keyboard map: `Tab` moves through the bar; ⌘K / Ctrl K fires `search` (a mounted `Command` claims the shortcut first); the mega-menu and the sheet own their keyboard models (arrows, `Enter`, `Esc` closes and restores focus to the trigger).
 - ARIA: the bar is the `app-header` landmark named "Azion", so the root is a plain `div`; the mark link is named "Azion home"; the bar's mega-menu navigation is named "Main" and the sheet's tree "Main menu", so no landmark repeats the banner's name; the menu button "Open navigation" is an icon button with a name that declares `aria-haspopup="dialog"` and mirrors the sheet in `aria-expanded`; the search trigger is named "Search" and announces `aria-keyshortcuts` (`Meta+K Control+K`); the sheet is titled "Menu".
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
+- `motion-reduce:transition-none` on the mark link; the sheet and the panels own their reduced-motion fallbacks.
+- Touch target ≥40×40 px — the medium buttons and icon buttons meet it.
 
 ## Examples
 
@@ -11643,16 +11945,25 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | --- | --- | --- | --- | --- |
 | `items` | `StatsSectionItem[]` | `[]` | false | The figures rendered as cells, in order; each item is `{ value, label, prefix?, suffix? }` where `value` is the figure, `label` its caption, and `prefix` / `suffix` the qualifier and unit set beside it. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the headline; shown only with a title. |
+| `title` | `string` | `''` | false | Headline over the figures; the band draws no header when empty. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Large button in the header; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. |
 
 ## States
 
 - Visual states: `default`
+- Header: with a `title` the band opens on the shared section header (eyebrow, headline, and the primary and outlined secondary buttons at its end); without one it is the bare figure row
 - Empty: when `items` is empty the band renders nothing — a proof band with nothing to prove is absent from the page
 
 ## Accessibility
 
-- Keyboard map: none.
-- ARIA: the band is a plain `div`; the figures' semantics (each figure paired with its caption) belong to `stats`.
+- Visible focus: only the header buttons are interactive, with the `Button` focus ring.
+- Keyboard map: Tab reaches the header buttons in order.
+- ARIA: without a title the band is an unnamed `section`, and the figures' semantics (each figure paired with its caption) belong to `stats`; with a `title` the band is a region named by it, its one landmark, with the headline as its `h2`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `stats`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
+- Touch target ≥40×40 px — the header buttons are large `Button`s.
 
 ## Examples
 
@@ -11669,6 +11980,111 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
       { value: '100', suffix: 'ms', label: 'Median response, worldwide' },
       { value: '24', suffix: '/7', label: 'Support on every plan' },
       { value: '99.99', suffix: '%', label: 'Availability, contractual' }
+    ]"
+  />
+</template>
+```
+
+---
+
+<!-- components/steps-list-section.md -->
+
+# Steps List Section
+
+> The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list. It is a page section: the site places it from a `{ _id: 'steps-list-section', props, scenes? }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks="bottom"`. Unlike `process-scroll-section`, the stages stay in one static column that reads top to bottom, with no horizontal track and no pinning.
+
+- Import: `import StepsListSection from '@aziontech/ui/steps-list-section'`
+- Category: section · Surface: site · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.
+- Rendering page JSON, or you need a whole band with no custom content → the section (`steps-list-section`). Building an SFC by hand → compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.
+- Three to six stages that each fit one sentence, with an optional scene filling the other half.
+
+## Do
+
+- Name each stage with a noun phrase and keep its sentence to one line of intent.
+- Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.
+- `descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.
+- Set `ariaLabel` to name the list for screen readers ("Hiring process stages").
+
+## Don’t
+
+- For stages that each carry a picture or a long text and should scroll sideways as tall cards → use `process-scroll-section`.
+- For steps a reader follows in a document, with code under each step → use `doc-steps`.
+- For unordered capabilities or benefits → use `capability-grid-section`.
+
+## Related
+
+- `process-scroll-section` — the stages as tall cards on a horizontal track.
+- `capability-grid-section` — a grid of capabilities with no order.
+- `doc-steps` — numbered steps in a documentation page.
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the headline. |
+| `title` | `string` | `''` | false | Headline of the band and the name of its region; the band renders nothing without it. |
+| `description` | `string` | `''` | false | Supporting sentence of the headline. |
+| `titleAlign` | `ModuleHeaderAlign` | `'center'` | false | Placement of the header: `center`, `start`, or `split` with the description beside the headline. |
+| `steps` | `StepsListSectionStep[]` | `[]` | false | The stages, in order; each is `{ title, description }` and renders as one numbered row. The band renders nothing without steps. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the ordered list; empty leaves the list unnamed inside the named band. |
+
+## Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `scene` | — | The scene set beside the list from `lg` up and under it below; without it the list runs the full width. |
+
+## States
+
+- Extension points: `StepsListSectionProps` and `StepsListSectionStep` are exported; the consumer `class` merges onto the root; the root `data-testid` falls back to `steps-list-section` and the parts are `${testId}__list`, `__step`, `__scene`; the root carries `data-slot="steps-list-section"` (passed through `SectionBand`'s `$attrs`) and every part carries `data-slot` (`steps-list-section-list`, `-step`, `-number`, `-scene`).
+
+- Visual states: `default`, `with-scene` (`data-scene` on the root when the `scene` slot is filled)
+- Empty: with no `title` or no `steps` the band renders nothing, so a page entry with nothing to list leaves no empty frame
+
+## Accessibility
+
+- Visible focus: nothing in the band is interactive; a scene brings its own focus styles.
+- Keyboard map: none.
+- ARIA: the root `<section>` (from `SectionBand`) is the band's one region, named by `title` through `SectionBand`'s `label`; the stages are an `<ol>` (named by `ariaLabel` when set), each stage an `<li>` with its name as an `h3`. The two-digit number is `aria-hidden`, since the list already announces the position.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): muted text on canvas and default text on canvas meet AA in both themes.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
+- Touch target ≥40×40 px — not applicable, nothing is interactive.
+
+## Examples
+
+### Default
+
+```vue
+<script setup>
+  import StepsListSection from '@aziontech/ui/steps-list-section'
+</script>
+
+<template>
+  <StepsListSection
+    eyebrow="Onboarding"
+    title="From sign-up to production"
+    description="Four stages take a new account from the first deploy to live traffic."
+    aria-label="Onboarding stages"
+    :steps="[
+      { title: 'Create the account', description: 'Sign up and create the Acme Inc. workspace.' },
+      {
+        title: 'Deploy an application',
+        description: 'Start from a template and deploy acme-store to a preview domain.'
+      },
+      {
+        title: 'Protect it',
+        description: 'Turn on Firewall rules and Network Shield for the application.'
+      },
+      {
+        title: 'Point the domain',
+        description: 'Move www.example.com to the workload and watch the traffic arrive.'
+      }
     ]"
   />
 </template>
@@ -11744,8 +12160,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: every card shows an inset `focus-visible` ring; the field, selects and buttons own theirs.
 - Keyboard map: `Tab` moves through the filter button (below `lg`), the search field, each select, the applied-filter chips, the cards and the load-more button; the selects own their keyboard map.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `search` landmark; the field is named by `searchAriaLabel` and each select trigger by its facet `label`; the list is named by `ariaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; each card link is named `linkLabel: client name`, followed by `(opens in a new tab)` when its `target` is `_blank`, its mark decorative (`alt=""`) and its read cue `aria-hidden`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
+- `motion-reduce:transition-none` on every transition.
+- Touch target ≥40×40 px — every card is a full-cell link.
 
 ## Examples
 
@@ -11877,8 +12297,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: each article link draws `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)`; the closing buttons own theirs.
 - Keyboard map: `Tab` moves through the article links in reading order, then the closing actions; `Enter` follows one. Nothing else in the band is interactive.
 - ARIA: the band is a `<section>` carrying `anchor` as its `id` and named by `ariaLabel` when set, so it becomes a region landmark; each subject is an `h3` over a `role="list"` of links; the closing cell is `call-to-action`'s own section, named by its title. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): titles `var(--text-default)`, descriptions and links `var(--text-muted)`.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the article link colour transition carries `motion-reduce:transition-none`.
+- Touch target ≥40×40 px — the closing actions are large `button`s; article links are text links inside a list that grow to a 44 px tall row on a coarse pointer.
 
 ## Examples
 
@@ -12007,8 +12431,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
+- Visible focus: owned by the composed `button`s and the `scroll-area`; a card-wide link that is a card's only tab stop draws `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` over the card.
 - Keyboard map: `Tab` reaches the copy's actions, the scrolling wall and each card's one link (its deploy button, or the card itself when it has none) in reading order; `Enter` follows a link. Nothing else in the band is interactive.
 - ARIA: the band's root is a plain `div`, because `media-split` already renders the band's region named by its title; the wall is `scroll-area`'s region named by `templatesAriaLabel`; the template marks and the closing frame are decorative (`aria-hidden`, or no content); a card-wide link duplicated by a deploy button is `aria-hidden` with `tabindex="-1"`, so each card is announced once. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): card titles `var(--text-default)`, card lines `var(--text-muted)`; marks flagged `invertInDark` invert under the dark theme.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the button hover and the marquee scroll belong to `button` and `marquee`, which carry their own reduced-motion fallback; this band adds no motion.
+- Touch target ≥40×40 px — the deploy buttons are medium `button`s, the copy's actions are large.
 
 ## Examples
 

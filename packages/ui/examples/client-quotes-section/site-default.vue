@@ -68,6 +68,8 @@
     <Spacer hatch />
 
     <ClientQuotesSection
+      eyebrow="Clients"
+      title="Teams that run on Azion"
       aria-label="Client stories"
       :items="items"
       :primary-action="primaryAction"

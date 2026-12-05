@@ -702,9 +702,15 @@ test('get_component points a consuming component at its asset list', () => {
   assert.deepEqual(getComponent(catalog, 'divider').assets, [])
 })
 
-test('a marketing page query ranks the website shell and the page sections first', () => {
-  for (const q of ['product page', 'solution page', 'landing page', 'página de produto']) {
-    assert.equal(searchBlocks(catalog, q).matches[0].id, 'shell/shell-site', q)
+test('a marketing page query ranks the page block or the website shell, and the page sections first', () => {
+  const first = {
+    'product page': 'page/page-product',
+    'solution page': 'shell/shell-site',
+    'landing page': 'shell/shell-site',
+    'página de produto': 'page/page-product'
+  }
+  for (const [q, id] of Object.entries(first)) {
+    assert.equal(searchBlocks(catalog, q).matches[0].id, id, q)
     const sections = searchComponents(catalog, q).matches
     assert.ok(sections.length > 0, q)
     assert.ok(

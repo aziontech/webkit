@@ -20,13 +20,24 @@
       label: 'Availability, contractual'
     }
   ]
+
+  const primaryAction = {
+    label: 'See the network',
+    href: 'https://www.azion.com/en/network/',
+    trailing: true
+  }
 </script>
 
 <template>
   <Container max-width="site">
     <Spacer hatch />
 
-    <StatsSection :items="items" />
+    <StatsSection
+      eyebrow="Network"
+      title="Measured on every request"
+      :items="items"
+      :primary-action="primaryAction"
+    />
 
     <Spacer hatch />
   </Container>

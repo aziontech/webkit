@@ -7,7 +7,7 @@ const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const INVENTORY_PATH = resolve(PKG, 'scripts/marketing-inventory.json')
 const CATALOG_PATH = resolve(PKG, 'catalog.json')
 
-const SITE_BLOCK = /^(shell\/(site|docs)|marketing\/)/
+const SITE_BLOCK = /^(shell\/(site|docs)|marketing\/|page\/)/
 
 export function currentItems(catalog) {
   const exports = Object.entries(catalog.imports || {})

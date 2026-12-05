@@ -905,6 +905,106 @@
         }
       ]
     },
+    "page/page-blog": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/page-blog.sample.ts",
+          "source": "blocks/page/page-blog/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:7626377ca7195c802a9633d4006124cb5989fac973e4170d391c27bddb1a458f"
+        },
+        {
+          "path": "src/blocks/page-blog.vue",
+          "source": "blocks/page/page-blog/page-blog.vue",
+          "variant": "Default",
+          "imports": {
+            "./sample": "./page-blog.sample"
+          },
+          "checksum": "sha256:bb4796db2277a6118fe4aac92c99ac4b8441e9501dea286771b8049bc7b149b5"
+        }
+      ]
+    },
+    "page/page-contact": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/page-contact.sample.ts",
+          "source": "blocks/page/page-contact/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:c00c988c1f2db542945385b53f6911f60737a4c77831128e55b27cbb40a593d0"
+        },
+        {
+          "path": "src/blocks/page-contact.vue",
+          "source": "blocks/page/page-contact/page-contact.vue",
+          "variant": "Default",
+          "imports": {
+            "./sample": "./page-contact.sample"
+          },
+          "checksum": "sha256:6a30cb4955c92fce3d915b41d75ba93db9a31c89b52f5118060d33bc6a6968a9"
+        }
+      ]
+    },
+    "page/page-home": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/page-home.sample.ts",
+          "source": "blocks/page/page-home/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:c13ac25856ea59e3dd0eaf734cb06b97c8822ad674058b5462eab016b99642b0"
+        },
+        {
+          "path": "src/blocks/page-home.vue",
+          "source": "blocks/page/page-home/page-home.vue",
+          "variant": "Default",
+          "imports": {
+            "./sample": "./page-home.sample"
+          },
+          "checksum": "sha256:e84184826b2bf3dbc4b1e56d96d838d9185197233eb8d7429e2df18493753b2b"
+        }
+      ]
+    },
+    "page/page-pricing": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/page-pricing.sample.ts",
+          "source": "blocks/page/page-pricing/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:a57afd726788ebba2ad8d5e5671a16d878c86f53b85cd61b8635ddcd0cd34d65"
+        },
+        {
+          "path": "src/blocks/page-pricing.vue",
+          "source": "blocks/page/page-pricing/page-pricing.vue",
+          "variant": "Default",
+          "imports": {
+            "./sample": "./page-pricing.sample"
+          },
+          "checksum": "sha256:8e19484718b12d456ae3959bcbb1eba66efd89143d1646033fe1bdeb9ce50ad8"
+        }
+      ]
+    },
+    "page/page-product": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/page-product.sample.ts",
+          "source": "blocks/page/page-product/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:0ca01ee5c374c6382f686ea3ad6450f5d2af651979ccbab9a697055699952562"
+        },
+        {
+          "path": "src/blocks/page-product.vue",
+          "source": "blocks/page/page-product/page-product.vue",
+          "variant": "Default",
+          "imports": {
+            "./sample": "./page-product.sample"
+          },
+          "checksum": "sha256:94164675cd85d36ea65088cfd66389a6dd059b1197b676bd08005d0f220e8a2d"
+        }
+      ]
+    },
     "settings/settings-api-key": {
       "version": "5.13.0",
       "files": [
@@ -1013,6 +1113,26 @@
             "./sample": "./app.sample"
           },
           "checksum": "sha256:85fda9bfd9ecd2f4b51c71d84d5b6fa3064611b35e604315175600f967d59b8b"
+        }
+      ]
+    },
+    "shell/shell-site": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/shell-site.sample.ts",
+          "source": "blocks/shell/shell-site/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:d0cb350913a26f12a0f4b15b1f6240859bc6c43136ecb90b327065c135270022"
+        },
+        {
+          "path": "src/blocks/shell-site.vue",
+          "source": "blocks/shell/shell-site/shell-site.vue",
+          "variant": "Default",
+          "imports": {
+            "./sample": "./shell-site.sample"
+          },
+          "checksum": "sha256:50a03e09ec583eec2f88e3c5106d1f24a58e6c04c77864f75e0ffc96a6aabab5"
         }
       ]
     },

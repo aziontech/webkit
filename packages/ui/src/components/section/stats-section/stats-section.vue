@@ -1,13 +1,18 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import Stats from '../../marketing/stats/stats.vue'
+  import { sectionActions } from '../lib/section-actions'
+  import SectionActions from '../parts/section-actions.vue'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
     name: 'StatsSection',
     inheritAttrs: false
   })
+
+  export type { ModuleHeaderAction }
 
   /** One headline figure and the caption naming what it measures. */
   export type StatsSectionItem = {
@@ -30,11 +35,23 @@
     items?: StatsSectionItem[]
     /** In-page id set on the band so a `#hash` link can scroll to it. */
     anchor?: string
+    /** Eyebrow above the headline; shown only with a title. */
+    eyebrow?: string
+    /** Headline over the figures; the band draws no header when empty. */
+    title?: string
+    /** Large button in the header; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. */
+    primaryAction?: ModuleHeaderAction
+    /** Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. */
+    secondaryAction?: ModuleHeaderAction
   }
 
   const props = withDefaults(defineProps<StatsSectionProps>(), {
     items: () => [],
-    anchor: ''
+    anchor: '',
+    eyebrow: '',
+    title: '',
+    primaryAction: undefined,
+    secondaryAction: undefined
   })
 
   const attrs = useAttrs()
@@ -42,6 +59,10 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'stats-section')
 
   const hasItems = computed(() => props.items.length > 0)
+
+  const headerActions = computed(() =>
+    props.title ? sectionActions(props.primaryAction, props.secondaryAction) : []
+  )
 </script>
 
 <template>
@@ -51,8 +72,18 @@
     :data-testid="testId"
     data-slot="stats-section"
     :filled="hasItems"
+    :label="title"
+    :eyebrow="eyebrow"
+    :title="title"
+    header-padding="small"
     marks="bottom"
   >
+    <template
+      v-if="headerActions.length"
+      #header-actions
+    >
+      <SectionActions :actions="headerActions" />
+    </template>
     <Stats :items="items" />
   </SectionBand>
 </template>

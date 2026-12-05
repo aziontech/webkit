@@ -1,0 +1,27 @@
+{
+  "id": "page/page-pricing",
+  "name": "PagePricing",
+  "title": "Blocks/Page/PagePricing",
+  "surface": "site",
+  "summary": "The pricing page as data: `SitePage` renders the page JSON in `sample.ts`. A title-band hero with Start for free and Talk to sales, the plan cards on the hero's rule, the plan matrix under them, the billing FAQ and the primary closing band. The block takes the page JSON through `page`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "pricing page",
+    "plans page",
+    "pricing table page",
+    "site pricing",
+    "página de preços",
+    "planos",
+    "compare plans page"
+  ],
+  "skills": ["azion-ui-site-pages"],
+  "primary": {
+    "name": "Default",
+    "file": "page-pricing.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": []
+}

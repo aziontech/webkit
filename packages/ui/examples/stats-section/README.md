@@ -16,6 +16,8 @@ Example: [`site-reach.vue`](./site-reach.vue)
 
 Add this entry to the `sections` array of the page JSON. `_id` picks the block and `props` are bound straight onto the component:
 
+- `eyebrow` and `title` open the band on a section header; leave `title` out for a bare figure row.
+- `primaryAction` (and `secondaryAction`) are buttons at the end of the header, shown only with a `title`.
 - `items[].value` is the figure itself.
 - `items[].suffix` is the unit after the figure.
 - `items[].label` says what the figure measures.

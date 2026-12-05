@@ -401,4 +401,49 @@ describe('HeroFormSection', () => {
     const failed = band({ failed: true })
     await expectNoA11yViolations(failed.container)
   })
+
+  it('renders the paragraphs under the copy, in order, with the bold lead first', () => {
+    const { getAllByTestId, getByRole } = band({
+      paragraphs: [
+        { lead: 'Response time:', text: 'a specialist replies within one business day.' },
+        { text: 'Already a customer? Open a ticket from Console.' }
+      ]
+    })
+
+    const lines = getAllByTestId(`${TESTID}__paragraph`)
+    expect(lines).toHaveLength(2)
+    expect(lines[0].querySelector('strong')?.textContent).toBe('Response time:')
+    expect(lines[0].textContent).toContain('a specialist replies within one business day.')
+    expect(lines[1].querySelector('strong')).toBeNull()
+    expect(
+      lines[1].compareDocumentPosition(getByRole('button', { name: SUBMIT })) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
+  it('heads the form with formTitle as an h2 and drops it with the form once submitted', async () => {
+    const { getByRole, queryByRole, rerender } = band({ formTitle: 'Tell us about your project' })
+
+    expect(
+      getByRole('heading', { level: 2, name: 'Tell us about your project' })
+    ).toBeInTheDocument()
+    await rerender({ formTitle: 'Tell us about your project', submitted: true })
+    expect(queryByRole('heading', { level: 2, name: 'Tell us about your project' })).toBeNull()
+  })
+
+  it('renders no paragraphs and no form heading by default', () => {
+    const { queryByTestId } = band()
+
+    expect(queryByTestId(`${TESTID}__paragraph`)).toBeNull()
+    expect(queryByTestId(`${TESTID}__form-title`)).toBeNull()
+  })
+
+  it('has no a11y violations with paragraphs and a form title', async () => {
+    const { container } = band({
+      paragraphs: [{ lead: 'Response time:', text: 'one business day.' }],
+      formTitle: 'Tell us about your project'
+    })
+
+    await expectNoA11yViolations(container)
+  })
 })

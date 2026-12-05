@@ -30,7 +30,7 @@
     "sample:site/ui/RuntimeApiCloud": "assets/runtime-api-cloud",
     "sample:site/ui/SpinningGlobe": "assets/spinning-globe",
     "sample:site/ui/WorkloadTopologyScene": "console-mockup (name=\"workload-topology-flow\") in hero-section #bottom",
-    "sample:site/ui/diagram/DiagramSet": "diagram in console-showcase-section kind=\"diagram\", picked by the #scene slot tab",
+    "sample:site/ui/diagram/DiagramSet": "scene DiagramSet (src/assets/scenes/diagram-set, one diagram per tab) in console-showcase-section #scene; architecture-tabs-section tabs carry their own diagram",
     "sample:site/ui/sections/ArticleIndex": "article-index-section (filters=\"category-search\" or \"facets\")",
     "sample:site/ui/sections/CapabilityGrid": "capability-grid-section",
     "sample:site/ui/sections/CompareCompetitors": "competitor-comparison-section",
@@ -134,7 +134,8 @@
     "subject-grid": "subject-grid-section",
     "template-gallery": "template-gallery-section",
     "block:shell/docs": "block:shell/shell-docs",
-    "block:shell/site": "block:shell/shell-site"
+    "block:shell/site": "block:shell/shell-site",
+    "sample:site/ui/sections/StepsList": "steps-list-section"
   },
   "removed": {
     "block:headers/docs-header": "DocLayout already renders the documentation bar; the shell/shell-docs block shows it (dup plan BL-8)",
@@ -1653,6 +1654,26 @@
       "surface": "site"
     },
     {
+      "id": "block:page/page-blog",
+      "surface": "site"
+    },
+    {
+      "id": "block:page/page-contact",
+      "surface": "site"
+    },
+    {
+      "id": "block:page/page-home",
+      "surface": "site"
+    },
+    {
+      "id": "block:page/page-pricing",
+      "surface": "site"
+    },
+    {
+      "id": "block:page/page-product",
+      "surface": "site"
+    },
+    {
       "id": "split-stack",
       "surface": "site"
     },
@@ -2082,6 +2103,10 @@
     },
     {
       "id": "stats-section",
+      "surface": "site"
+    },
+    {
+      "id": "steps-list-section",
       "surface": "site"
     },
     {

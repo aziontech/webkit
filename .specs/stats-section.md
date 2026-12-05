@@ -3,10 +3,10 @@ name: stats-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 created: 2026-11-04
-last_updated: 2026-12-04
-checksum: 11e3170ae2b56e8dfc8ee48524df6c8854026f0efa007e0b9a72ca45ffb8d8d4
+last_updated: 2026-12-05
+checksum: db98fa737c165f6ce2c1c737758dfd7b8f153d32ccd91ece28bd7ee6bd61b995
 template: 2
 ---
 
@@ -57,10 +57,14 @@ The proof-by-numbers band of a marketing page: a framed row of big figures, each
 
 ## Props
 
-| Prop     | Type                 | Default | Required | JSDoc                                                                                                                                                                                                      |
-| -------- | -------------------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`  | `StatsSectionItem[]` | `[]`    | false    | The figures rendered as cells, in order; each item is `{ value, label, prefix?, suffix? }` where `value` is the figure, `label` its caption, and `prefix` / `suffix` the qualifier and unit set beside it. |
-| `anchor` | `string`             | `''`    | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                                             |
+| Prop              | Type                 | Default     | Required | JSDoc                                                                                                                                                                                                      |
+| ----------------- | -------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`           | `StatsSectionItem[]` | `[]`        | false    | The figures rendered as cells, in order; each item is `{ value, label, prefix?, suffix? }` where `value` is the figure, `label` its caption, and `prefix` / `suffix` the qualifier and unit set beside it. |
+| `anchor`          | `string`             | `''`        | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                                             |
+| `eyebrow`         | `string`             | `''`        | false    | Eyebrow above the headline; shown only with a title.                                                                                                                                                       |
+| `title`           | `string`             | `''`        | false    | Headline over the figures; the band draws no header when empty.                                                                                                                                            |
+| `primaryAction`   | `ModuleHeaderAction` | `undefined` | false    | Large button in the header; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link.                                                                                            |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false    | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link.                                                                              |
 
 ## Events
 
@@ -73,6 +77,7 @@ The proof-by-numbers band of a marketing page: a framed row of big figures, each
 ## States
 
 - Visual states: `default`
+- Header: with a `title` the band opens on the shared section header (eyebrow, headline, and the primary and outlined secondary buttons at its end); without one it is the bare figure row
 - Empty: when `items` is empty the band renders nothing — a proof band with nothing to prove is absent from the page
 
 ## Motion & Animations
@@ -94,12 +99,12 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: nothing in the band is interactive.
-- Keyboard map: none.
-- ARIA: the band is a plain `div`; the figures' semantics (each figure paired with its caption) belong to `stats`.
+- Visible focus: only the header buttons are interactive, with the `Button` focus ring.
+- Keyboard map: Tab reaches the header buttons in order.
+- ARIA: without a title the band is an unnamed `section`, and the figures' semantics (each figure paired with its caption) belong to `stats`; with a `title` the band is a region named by it, its one landmark, with the headline as its `h2`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `stats`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
-- Touch target ≥40×40 px — not applicable, nothing is interactive.
+- Touch target ≥40×40 px — the header buttons are large `Button`s.
 
 ## Internationalization
 
@@ -111,25 +116,26 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 - Layout: logical utilities only; the figure row follows the direction as `stats` lays it out.
 - Icons: none.
-- Keyboard: nothing is interactive.
+- Keyboard: the header buttons follow the reading order.
 - User data: none.
 
 ## Responsive
 
 - Container queries: none of its own; `stats` makes each cell a size container and shrinks its figures to fit, so a figure never wraps.
 - Narrow (below `md`): the figures stack as `stats` stacks them; the frame rules stay full width.
-- Touch: nothing is interactive.
+- Touch: the header buttons are large buttons.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance
 
-- Bundle budget: 5.15 KB gzip, the `.size-limit.json` entry `stats-section`.
+- Bundle budget: 9.4 KB gzip (the header buttons bring `Button`), the `.size-limit.json` entry `stats-section`.
 - Runtime budget: none: static.
 - Heavy parts: none.
 
 ## Examples
 
 - Default
+- Site JSON `site-reach.json` carries the optional header (eyebrow, title and one action).
 
 ## Constraints — DO NOT
 

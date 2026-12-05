@@ -109,6 +109,20 @@
    "doc": "The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items."
   },
   {
+   "name": "paragraphs",
+   "type": "HeroFormSectionParagraph[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold."
+  },
+  {
+   "name": "formTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible heading over the form, an `h2`; empty leaves the form unheaded."
+  },
+  {
    "name": "formAriaLabel",
    "type": "string",
    "default": "''",

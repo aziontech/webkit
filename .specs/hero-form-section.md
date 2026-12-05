@@ -3,10 +3,10 @@ name: hero-form-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: 1d5b2185574cda8ac50fca6ee5a2020d659f7a0caea0191eba42942406ef21b7
+last_updated: 2026-12-05
+checksum: d10f2521fc66b2e3f9606a559447242d4c4d8eff757df732f26cae73ce9b39a1
 template: 2
 ---
 
@@ -99,27 +99,29 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 
 ## Props
 
-| Prop               | Type                      | Default     | Required | JSDoc                                                                                                                                                                                                                   |
-| ------------------ | ------------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `messages`         | `HeroFormSectionMessages` | `—`         | true     | Copy of the form outcomes: `{ missing, invalidEmail, success, successDescription?, error }`. |
-| `eyebrow`          | `string`                  | `''`        | false    | Short overline above the headline.                                                                                                                                                                                      |
-| `titleHighlight`   | `string`                  | `''`        | false    | Opening words of the headline, painted in the brand accent.                                                                                                                                                             |
-| `title`            | `string`                  | `''`        | false    | Page headline, rendered as the page `h1`; the band renders nothing when empty.                                                                                                                                          |
-| `description`      | `string`                  | `''`        | false    | Sentence under the headline.                                                                                                                                                                                            |
-| `descriptionLink`  | `HeroFormSectionLink`     | `undefined` | false    | A link continuing the description inline, such as a phone line; `{ label, href }`. Omitted when absent.                                                                                                                 |
-| `descriptionAfter` | `string`                  | `''`        | false    | Copy after the inline link, closing the description's sentence.                                                                                                                                                         |
-| `primaryAction`    | `ModuleHeaderAction`      | `undefined` | false    | First button under the copy; `{ label, href, trailing?, target? }`. Shown only with a label and a link.                                                                                                                 |
-| `secondaryAction`  | `ModuleHeaderAction`      | `undefined` | false    | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a label and a link.                                                                                                    |
-| `anchor`           | `string`                  | `''`        | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                                                          |
-| `items`            | `HeroFormSectionItem[]`   | `[]`        | false    | The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items.                                                                                     |
-| `formAriaLabel`    | `string`                  | `''`        | false    | Accessible name of the field group, read as its legend.                                                                                                                                                                 |
-| `fields`           | `HeroFormSectionField[]`  | `[]`        | false    | The form fields in order; each is `{ name, type, label, placeholder?, required?, half?, options?, country?, visuallyHiddenLabel?, autocomplete? }`; `visuallyHiddenLabel` keeps the label as the accessible name but does not draw it, `autocomplete` is the autofill hint of a text control. |
-| `submitLabel`      | `string`                  | `''`        | false    | Label of the submit button.                                                                                                                                                                                             |
-| `marqueeLabel`     | `string`                  | `''`        | false    | Eyebrow above the client marquee.                                                                                                                                                                                       |
-| `marqueeMarks`     | `string[]`                | `[]`        | false    | Registry names of the client marks, in order; the marquee renders only when there are marks.                                                                                                                            |
-| `loading`          | `boolean`                 | `false`     | false    | The site is sending the values: the button shows its loading state and a submit is ignored.                                                                                                                             |
-| `submitted`        | `boolean`                 | `false`     | false    | The site sent the values: the form gives way to a confirmation of `messages.success`, in the form's footprint. |
-| `failed`           | `boolean`                 | `false`     | false    | The site could not send the values: `messages.error` shows under the form.                                                                                                                                              |
+| Prop               | Type                         | Default     | Required | JSDoc                                                                                                                                                                                                                                                                                         |
+| ------------------ | ---------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `messages`         | `HeroFormSectionMessages`    | `—`         | true     | Copy of the form outcomes: `{ missing, invalidEmail, success, successDescription?, error }`.                                                                                                                                                                                                  |
+| `eyebrow`          | `string`                     | `''`        | false    | Short overline above the headline.                                                                                                                                                                                                                                                            |
+| `titleHighlight`   | `string`                     | `''`        | false    | Opening words of the headline, painted in the brand accent.                                                                                                                                                                                                                                   |
+| `title`            | `string`                     | `''`        | false    | Page headline, rendered as the page `h1`; the band renders nothing when empty.                                                                                                                                                                                                                |
+| `description`      | `string`                     | `''`        | false    | Sentence under the headline.                                                                                                                                                                                                                                                                  |
+| `descriptionLink`  | `HeroFormSectionLink`        | `undefined` | false    | A link continuing the description inline, such as a phone line; `{ label, href }`. Omitted when absent.                                                                                                                                                                                       |
+| `descriptionAfter` | `string`                     | `''`        | false    | Copy after the inline link, closing the description's sentence.                                                                                                                                                                                                                               |
+| `primaryAction`    | `ModuleHeaderAction`         | `undefined` | false    | First button under the copy; `{ label, href, trailing?, target? }`. Shown only with a label and a link.                                                                                                                                                                                       |
+| `secondaryAction`  | `ModuleHeaderAction`         | `undefined` | false    | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a label and a link.                                                                                                                                                                          |
+| `anchor`           | `string`                     | `''`        | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                                                                                                                                |
+| `items`            | `HeroFormSectionItem[]`      | `[]`        | false    | The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items.                                                                                                                                                           |
+| `paragraphs`       | `HeroFormSectionParagraph[]` | `[]`        | false    | Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold.                                                                                                                                                                              |
+| `formTitle`        | `string`                     | `''`        | false    | Visible heading over the form, an `h2`; empty leaves the form unheaded.                                                                                                                                                                                                                       |
+| `formAriaLabel`    | `string`                     | `''`        | false    | Accessible name of the field group, read as its legend.                                                                                                                                                                                                                                       |
+| `fields`           | `HeroFormSectionField[]`     | `[]`        | false    | The form fields in order; each is `{ name, type, label, placeholder?, required?, half?, options?, country?, visuallyHiddenLabel?, autocomplete? }`; `visuallyHiddenLabel` keeps the label as the accessible name but does not draw it, `autocomplete` is the autofill hint of a text control. |
+| `submitLabel`      | `string`                     | `''`        | false    | Label of the submit button.                                                                                                                                                                                                                                                                   |
+| `marqueeLabel`     | `string`                     | `''`        | false    | Eyebrow above the client marquee.                                                                                                                                                                                                                                                             |
+| `marqueeMarks`     | `string[]`                   | `[]`        | false    | Registry names of the client marks, in order; the marquee renders only when there are marks.                                                                                                                                                                                                  |
+| `loading`          | `boolean`                    | `false`     | false    | The site is sending the values: the button shows its loading state and a submit is ignored.                                                                                                                                                                                                   |
+| `submitted`        | `boolean`                    | `false`     | false    | The site sent the values: the form gives way to a confirmation of `messages.success`, in the form's footprint.                                                                                                                                                                                |
+| `failed`           | `boolean`                    | `false`     | false    | The site could not send the values: `messages.error` shows under the form.                                                                                                                                                                                                                    |
 
 ## Events
 
@@ -142,15 +144,17 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
 - The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
-- Without `items`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with `items` it scrolls with the highlights
+- `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order at every width
+- `formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
+- Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted
 
 ## Motion & Animations
 
 | Trigger                       | Animation / Transition                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------------------- | ------------------------------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| inline description link hover | `transition-colors duration-fast-02 ease-productive-entrance` | inline (matches catalog)                          | `motion-reduce:transition-none` |
+| ----------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| inline description link hover | `transition-colors duration-fast-02 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -198,7 +202,7 @@ No built-in strings: every label, placeholder, message and action is a prop from
 
 ## Performance
 
-- Bundle budget: 57.5 KB gzip, the `.size-limit.json` entry `hero-form-section` (entry chunk only).
+- Bundle budget: 59.6 KB gzip, the `.size-limit.json` entry `hero-form-section` (entry chunk only).
 - Runtime budget: validation runs on submit only.
 - Heavy parts: the client strip loads its marks on demand.
 
@@ -210,7 +214,7 @@ No built-in strings: every label, placeholder, message and action is a prop from
 - Loading
 - Submitted
 - Error
-- Contact line — justification: `descriptionLink`, `descriptionAfter` and the two actions are parts no other example shows (a phone line inline in the description, actions under the copy, no highlights so the copy stays sticky).
+- Contact line — justification: `descriptionLink`, `descriptionAfter` and the two actions are parts no other example shows (a phone line inline in the description, actions under the copy, no highlights so the copy stays sticky); it also carries `paragraphs` and `formTitle`, the sample's contact-landing copy.
 
 ## Constraints — DO NOT
 

@@ -1,0 +1,113 @@
+import { render } from '@testing-library/vue'
+import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
+
+import { expectNoA11yViolations } from '../../../test/axe'
+import StepsListSection from './steps-list-section.vue'
+
+const TESTID = 'steps-list-section'
+
+const steps = [
+  { title: 'Application', description: 'Send your profile for the role you want.' },
+  { title: 'Screening call', description: 'Talk with a recruiter about the role and your goals.' },
+  { title: 'Interviews', description: 'Meet the team you would work with.' },
+  { title: 'Offer', description: 'Get an offer and agree on a start date.' }
+]
+
+const base = {
+  eyebrow: 'Hiring process',
+  title: 'From application to offer',
+  description: 'Four stages, usually within three weeks.',
+  ariaLabel: 'Hiring process stages',
+  steps
+}
+
+const band = (props: Record<string, unknown> = {}, withScene = false) =>
+  render(StepsListSection, {
+    props: { ...base, ...props },
+    slots: withScene ? { scene: () => h('div', { 'data-testid': 'scene-art' }, 'scene') } : {}
+  })
+
+describe('StepsListSection', () => {
+  it('renders the band under the default testid and lets a consumer testid win', () => {
+    const { getByTestId, unmount } = band()
+
+    expect(getByTestId(TESTID)).toBeInTheDocument()
+    unmount()
+    const custom = render(StepsListSection, {
+      props: base,
+      attrs: { 'data-testid': 'careers-steps' }
+    })
+    expect(custom.getByTestId('careers-steps')).toBeInTheDocument()
+    expect(custom.queryByTestId(TESTID)).toBeNull()
+  })
+
+  it('names the band region by its title and sets the anchor as its id', () => {
+    const { getByRole } = band({ anchor: 'hiring' })
+
+    const region = getByRole('region', { name: base.title })
+    expect(region).toHaveAttribute('id', 'hiring')
+    expect(getByRole('heading', { level: 2, name: base.title })).toBeInTheDocument()
+  })
+
+  it('renders one numbered row per step, in order, with its name as a level-3 heading', () => {
+    const { getByRole, getAllByTestId } = band()
+
+    const list = getByRole('list', { name: base.ariaLabel })
+    expect(list.tagName).toBe('OL')
+    const rows = getAllByTestId(`${TESTID}__step`)
+    expect(rows).toHaveLength(steps.length)
+    rows.forEach((row, index) => {
+      const number = row.querySelector('[aria-hidden="true"]')
+      expect(number?.textContent?.trim()).toBe(String(index + 1).padStart(2, '0'))
+      expect(row.querySelector('h3')?.textContent?.trim()).toBe(steps[index].title)
+      expect(row.querySelector('p')?.textContent?.trim()).toBe(steps[index].description)
+    })
+  })
+
+  it('leaves the list unnamed when ariaLabel is empty', () => {
+    const { getByTestId } = band({ ariaLabel: '' })
+
+    expect(getByTestId(`${TESTID}__list`)).not.toHaveAttribute('aria-label')
+  })
+
+  it('draws the scene cell beside the list only when the scene slot is filled', () => {
+    const { getByTestId, queryByTestId, unmount } = band({}, true)
+
+    expect(getByTestId(`${TESTID}__scene`)).toContainElement(getByTestId('scene-art'))
+    expect(getByTestId(TESTID)).toHaveAttribute('data-scene')
+    unmount()
+    const bare = band()
+    expect(bare.queryByTestId(`${TESTID}__scene`)).toBeNull()
+    expect(bare.getByTestId(TESTID)).not.toHaveAttribute('data-scene')
+    expect(queryByTestId('scene-art')).toBeNull()
+  })
+
+  it('renders only the root without steps or without a title', () => {
+    const empty = band({ steps: [] })
+
+    expect(empty.getByTestId(TESTID)).toBeInTheDocument()
+    expect(empty.queryByRole('list')).toBeNull()
+    empty.unmount()
+    const untitled = band({ title: '' })
+    expect(untitled.queryByRole('list')).toBeNull()
+    expect(untitled.queryByRole('heading')).toBeNull()
+  })
+
+  it('keeps the rows under dir="rtl"', () => {
+    const { getAllByTestId } = render(
+      { render: () => h('div', { dir: 'rtl' }, [h(StepsListSection, base)]) },
+      {}
+    )
+
+    expect(getAllByTestId(`${TESTID}__step`)).toHaveLength(steps.length)
+  })
+
+  it('has no a11y violations without and with a scene', async () => {
+    const bare = band()
+    await expectNoA11yViolations(bare.container)
+    bare.unmount()
+    const withScene = band({}, true)
+    await expectNoA11yViolations(withScene.container)
+  })
+})

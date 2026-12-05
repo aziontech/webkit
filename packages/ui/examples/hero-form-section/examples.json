@@ -34,7 +34,7 @@
     },
     {
       "name": "Contact line",
-      "summary": "The copy carries a phone line inline (`descriptionLink` + `descriptionAfter`) and two actions under it; with no highlights the copy stays in view while the form scrolls past.",
+      "summary": "The copy carries a phone line inline (`descriptionLink` + `descriptionAfter`) and two actions under it, then two `paragraphs` (the first opening on a bold lead); `formTitle` heads the form.",
       "file": "contact-line.vue"
     }
   ],

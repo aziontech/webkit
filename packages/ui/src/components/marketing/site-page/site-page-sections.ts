@@ -76,6 +76,7 @@ export const sitePageSections = {
     import('../../section/copy-command-section/copy-command-section.vue'),
   'stats-section': () => import('../../section/stats-section/stats-section.vue'),
   'story-index-section': () => import('../../section/story-index-section/story-index-section.vue'),
+  'steps-list-section': () => import('../../section/steps-list-section/steps-list-section.vue'),
   'subject-grid-section': () =>
     import('../../section/subject-grid-section/subject-grid-section.vue'),
   'template-gallery-section': () =>
@@ -189,6 +190,7 @@ export const sitePageSectionAliases: Record<string, SitePageSectionAlias> = {
   'media-split-stack': { target: 'media-split-stack-section' },
   'section-command': { target: 'copy-command-section' },
   'stats-band': { target: 'stats-section' },
+  'steps-list': { target: 'steps-list-section' },
   'story-library': { target: 'story-index-section' },
   'subject-library': { target: 'subject-grid-section' },
   'use-cases': { target: 'customer-use-cases-section' },

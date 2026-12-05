@@ -452,7 +452,7 @@ test('the catalog carries one pattern per block, each under one job group', () =
   assert.ok(ids.length >= 58)
   assert.ok(
     ids.every((id) =>
-      /^(account|ai|auth|create|dashboard|detail|edit|settings|state|view|shell|top-bar)\/[a-z0-9-]+$/.test(
+      /^(account|ai|auth|create|dashboard|detail|edit|settings|state|view|shell|top-bar|page)\/[a-z0-9-]+$/.test(
         id
       )
     )

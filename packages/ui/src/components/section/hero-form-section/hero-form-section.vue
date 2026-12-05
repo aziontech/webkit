@@ -53,6 +53,14 @@
     autocomplete?: string
   }
 
+  /** One paragraph beside the form, plain or opening on a bold lead. */
+  export type HeroFormSectionParagraph = {
+    /** Words set in bold at the start of the paragraph. */
+    lead?: string
+    /** The paragraph's text, after the lead. */
+    text: string
+  }
+
   /** One highlight under the description. */
   export type HeroFormSectionItem = {
     /** Icon class drawn before the heading. */
@@ -108,6 +116,10 @@
     anchor?: string
     /** The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items. */
     items?: HeroFormSectionItem[]
+    /** Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold. */
+    paragraphs?: HeroFormSectionParagraph[]
+    /** Visible heading over the form, an `h2`; empty leaves the form unheaded. */
+    formTitle?: string
     /** Accessible name of the field group, read as its legend. */
     formAriaLabel?: string
     /**
@@ -141,6 +153,8 @@
     secondaryAction: undefined,
     anchor: '',
     items: () => [],
+    paragraphs: () => [],
+    formTitle: '',
     formAriaLabel: '',
     fields: () => [],
     submitLabel: '',
@@ -296,11 +310,13 @@
           :title-highlight="titleHighlight"
           :title="title"
           max-width="lg"
-          :sticky="items.length === 0"
+          :sticky="items.length === 0 && paragraphs.length === 0"
           class="min-w-0 [&_h1]:max-w-(--container-md)"
           size="large"
         >
-          <template v-if="description || descriptionLink || descriptionAfter">
+          <template
+            v-if="description || descriptionLink || descriptionAfter || paragraphs.length > 0"
+          >
             {{ description }}
             <a
               v-if="descriptionLink"
@@ -308,6 +324,19 @@
               class="text-link"
               >{{ descriptionLink.label }}</a
             >{{ descriptionAfter }}
+            <span
+              v-for="paragraph in paragraphs"
+              :key="paragraph.text"
+              :data-testid="`${testId}__paragraph`"
+              class="mt-(--spacing-sm) block text-body-md"
+            >
+              <strong
+                v-if="paragraph.lead"
+                class="text-(--text-default)"
+                >{{ paragraph.lead }}</strong
+              >
+              {{ paragraph.text }}
+            </span>
           </template>
           <template
             v-if="actions.length > 0"
@@ -351,12 +380,21 @@
             class="flex flex-col gap-(--spacing-md)"
             @submit.prevent="send"
           >
+            <h2
+              v-if="formTitle"
+              :data-testid="`${testId}__form-title`"
+              :id="`${baseId}-form-title`"
+              class="m-0 text-heading-sm text-balance text-(--text-default)"
+            >
+              {{ formTitle }}
+            </h2>
             <fieldset
+              :aria-labelledby="formTitle ? `${baseId}-form-title` : undefined"
               :disabled="loading"
               class="m-0 grid min-w-0 grid-cols-1 gap-(--spacing-md) border-0 p-0 sm:grid-cols-2"
             >
               <legend
-                v-if="formAriaLabel"
+                v-if="formAriaLabel && !formTitle"
                 class="sr-only"
               >
                 {{ formAriaLabel }}

@@ -1,6 +1,8 @@
 {
   "_id": "client-quotes-section",
   "props": {
+    "eyebrow": "Clients",
+    "title": "Teams that run on Azion",
     "ariaLabel": "Client stories",
     "items": [
       {

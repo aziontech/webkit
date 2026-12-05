@@ -77,6 +77,46 @@ describe('StatsSection', () => {
     expect(container.querySelectorAll('figure')).toHaveLength(0)
   })
 
+  it('opens on a header with the eyebrow, the title and the actions when a title is set', () => {
+    const { getByRole, getByText } = band({
+      eyebrow: 'Network',
+      title: 'Measured on every request',
+      primaryAction: { label: 'See the network', href: 'https://www.azion.com/en/network/' },
+      secondaryAction: { label: 'Talk to sales', href: 'https://www.azion.com/en/contact-sales/' }
+    })
+
+    expect(
+      getByRole('heading', { level: 2, name: 'Measured on every request' })
+    ).toBeInTheDocument()
+    expect(getByText('Network')).toBeInTheDocument()
+    const links = [
+      getByRole('link', { name: 'See the network' }),
+      getByRole('link', { name: 'Talk to sales' })
+    ]
+    expect(links[0]).toHaveAttribute('href', 'https://www.azion.com/en/network/')
+    expect(links[1]).toHaveAttribute('href', 'https://www.azion.com/en/contact-sales/')
+  })
+
+  it('draws no header and no actions without a title', () => {
+    const { queryByRole } = band({
+      eyebrow: 'Network',
+      primaryAction: { label: 'See the network', href: 'https://www.azion.com/en/network/' }
+    })
+
+    expect(queryByRole('heading')).toBeNull()
+    expect(queryByRole('link')).toBeNull()
+  })
+
+  it('has no a11y violations with a header', async () => {
+    const { container } = band({
+      eyebrow: 'Network',
+      title: 'Measured on every request',
+      primaryAction: { label: 'See the network', href: 'https://www.azion.com/en/network/' }
+    })
+
+    await expectNoA11yViolations(container)
+  })
+
   it('has no a11y violations with a full band', async () => {
     const { container } = band()
 
