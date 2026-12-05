@@ -7050,6 +7050,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a hash link can target it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the headline; shown only with a title. |
+| `title` | `string` | `''` | false | Headline over the client cards; the band draws no header when empty. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the quote carousel. |
 | `items` | `ClientQuotesSectionItem[]` | `[]` | false | The quotes, in order; each is `{ text, name?, jobTitle?, mark?, logo?, clientName?, photo? }` where `mark` is a registry mark name and `logo` a mark URL named by `clientName`. |
 | `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Button under the quotes; `{ label, href, trailing? }`. Omitted when absent. |
@@ -7070,6 +7072,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## States
 
 - Visual states: `default`
+- Header: with a `title` the band opens on the shared section header (eyebrow and headline) above the client cards; without one the cards open the band
 - Empty: when no item carries `text` the band renders nothing; an item without `text` is skipped, and the `v-model` index counts the quotes that remain
 - The active quote, its progress and the tab keyboard model belong to `quote-tabs`; `autoplay`, `autoplayInterval` and `v-model` are passed straight through to it
 
@@ -8823,6 +8826,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 | `items` | `HeroFormSectionItem[]` | `[]` | false | The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items. |
+| `paragraphs` | `HeroFormSectionParagraph[]` | `[]` | false | Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold. |
+| `formTitle` | `string` | `''` | false | Visible heading over the form, an `h2`; empty leaves the form unheaded. |
 | `formAriaLabel` | `string` | `''` | false | Accessible name of the field group, read as its legend. |
 | `fields` | `HeroFormSectionField[]` | `[]` | false | The form fields in order; each is `{ name, type, label, placeholder?, required?, half?, options?, country?, visuallyHiddenLabel?, autocomplete? }`; `visuallyHiddenLabel` keeps the label as the accessible name but does not draw it, `autocomplete` is the autofill hint of a text control. |
 | `submitLabel` | `string` | `''` | false | Label of the submit button. |
@@ -8854,7 +8859,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
 - The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
-- Without `items`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with `items` it scrolls with the highlights
+- `paragraphs` render under the description in the copy column, each a muted line opening on its bold `lead` when set; the highlights follow them
+- `formTitle` renders as an `h2` above the fields and goes away with the form when `submitted` replaces it
+- Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted
 
@@ -11938,20 +11945,25 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | --- | --- | --- | --- | --- |
 | `items` | `StatsSectionItem[]` | `[]` | false | The figures rendered as cells, in order; each item is `{ value, label, prefix?, suffix? }` where `value` is the figure, `label` its caption, and `prefix` / `suffix` the qualifier and unit set beside it. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the headline; shown only with a title. |
+| `title` | `string` | `''` | false | Headline over the figures; the band draws no header when empty. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Large button in the header; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. |
 
 ## States
 
 - Visual states: `default`
+- Header: with a `title` the band opens on the shared section header (eyebrow, headline, and the primary and outlined secondary buttons at its end); without one it is the bare figure row
 - Empty: when `items` is empty the band renders nothing — a proof band with nothing to prove is absent from the page
 
 ## Accessibility
 
-- Visible focus: nothing in the band is interactive.
-- Keyboard map: none.
+- Visible focus: only the header buttons are interactive, with the `Button` focus ring.
+- Keyboard map: Tab reaches the header buttons in order.
 - ARIA: the band is a plain `div`; the figures' semantics (each figure paired with its caption) belong to `stats`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `stats`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
-- Touch target ≥40×40 px — not applicable, nothing is interactive.
+- Touch target ≥40×40 px — the header buttons are large `Button`s.
 
 ## Examples
 
@@ -11968,6 +11980,111 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
       { value: '100', suffix: 'ms', label: 'Median response, worldwide' },
       { value: '24', suffix: '/7', label: 'Support on every plan' },
       { value: '99.99', suffix: '%', label: 'Availability, contractual' }
+    ]"
+  />
+</template>
+```
+
+---
+
+<!-- components/steps-list-section.md -->
+
+# Steps List Section
+
+> The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list. It is a page section: the site places it from a `{ _id: 'steps-list-section', props, scenes? }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks="bottom"`. Unlike `process-scroll-section`, the stages stay in one static column that reads top to bottom, with no horizontal track and no pinning.
+
+- Import: `import StepsListSection from '@aziontech/ui/steps-list-section'`
+- Category: section · Surface: site · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.
+- Rendering page JSON, or you need a whole band with no custom content → the section (`steps-list-section`). Building an SFC by hand → compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.
+- Three to six stages that each fit one sentence, with an optional scene filling the other half.
+
+## Do
+
+- Name each stage with a noun phrase and keep its sentence to one line of intent.
+- Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.
+- `descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.
+- Set `ariaLabel` to name the list for screen readers ("Hiring process stages").
+
+## Don’t
+
+- For stages that each carry a picture or a long text and should scroll sideways as tall cards → use `process-scroll-section`.
+- For steps a reader follows in a document, with code under each step → use `doc-steps`.
+- For unordered capabilities or benefits → use `capability-grid-section`.
+
+## Related
+
+- `process-scroll-section` — the stages as tall cards on a horizontal track.
+- `capability-grid-section` — a grid of capabilities with no order.
+- `doc-steps` — numbered steps in a documentation page.
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the headline. |
+| `title` | `string` | `''` | false | Headline of the band and the name of its region; the band renders nothing without it. |
+| `description` | `string` | `''` | false | Supporting sentence of the headline. |
+| `titleAlign` | `ModuleHeaderAlign` | `'center'` | false | Placement of the header: `center`, `start`, or `split` with the description beside the headline. |
+| `steps` | `StepsListSectionStep[]` | `[]` | false | The stages, in order; each is `{ title, description }` and renders as one numbered row. The band renders nothing without steps. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the ordered list; empty leaves the list unnamed inside the named band. |
+
+## Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `scene` | — | The scene set beside the list from `lg` up and under it below; without it the list runs the full width. |
+
+## States
+
+- Extension points: `StepsListSectionProps` and `StepsListSectionStep` are exported; the consumer `class` merges onto the root; the root `data-testid` falls back to `steps-list-section` and the parts are `${testId}__list`, `__step`, `__scene`; the root carries `data-slot="steps-list-section"` (passed through `SectionBand`'s `$attrs`) and every part carries `data-slot` (`steps-list-section-list`, `-step`, `-number`, `-scene`).
+
+- Visual states: `default`, `with-scene` (`data-scene` on the root when the `scene` slot is filled)
+- Empty: with no `title` or no `steps` the band renders nothing, so a page entry with nothing to list leaves no empty frame
+
+## Accessibility
+
+- Visible focus: nothing in the band is interactive; a scene brings its own focus styles.
+- Keyboard map: none.
+- ARIA: the root `<section>` (from `SectionBand`) is the band's one region, named by `title` through `SectionBand`'s `label`; the stages are an `<ol>` (named by `ariaLabel` when set), each stage an `<li>` with its name as an `h3`. The two-digit number is `aria-hidden`, since the list already announces the position.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): muted text on canvas and default text on canvas meet AA in both themes.
+- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
+- Touch target ≥40×40 px — not applicable, nothing is interactive.
+
+## Examples
+
+### Default
+
+```vue
+<script setup>
+  import StepsListSection from '@aziontech/ui/steps-list-section'
+</script>
+
+<template>
+  <StepsListSection
+    eyebrow="Onboarding"
+    title="From sign-up to production"
+    description="Four stages take a new account from the first deploy to live traffic."
+    aria-label="Onboarding stages"
+    :steps="[
+      { title: 'Create the account', description: 'Sign up and create the Acme Inc. workspace.' },
+      {
+        title: 'Deploy an application',
+        description: 'Start from a template and deploy acme-store to a preview domain.'
+      },
+      {
+        title: 'Protect it',
+        description: 'Turn on Firewall rules and Network Shield for the application.'
+      },
+      {
+        title: 'Point the domain',
+        description: 'Move www.example.com to the workload and watch the traffic arrive.'
+      }
     ]"
   />
 </template>

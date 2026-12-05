@@ -12843,6 +12843,18 @@
    "examplesFile": "catalog/examples/story-index-section.json",
    "docsFile": "catalog/components/story-index-section.json"
   },
+  "steps-list-section": {
+   "import": "@aziontech/ui/steps-list-section",
+   "target": "./src/components/section/steps-list-section/steps-list-section.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/steps-list-section",
+   "category": "section",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "site",
+   "examplesFile": "catalog/examples/steps-list-section.json",
+   "docsFile": "catalog/components/steps-list-section.json"
+  },
   "subject-grid-section": {
    "import": "@aziontech/ui/subject-grid-section",
    "target": "./src/components/section/subject-grid-section/subject-grid-section.vue",
