@@ -57,5 +57,9 @@
   "Put the text of earlier messages that an email quotes in the `quoted` slot, not in the body, so the reader sees only what is new.",
   "Keep the `actions` slot short: Reply as an `IconButton`, Forward and the rest as items of a More `DropdownMenu`.",
   "Write an event line as one short sentence that names who did what (\"Jane Doe changed status to Pending\")."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

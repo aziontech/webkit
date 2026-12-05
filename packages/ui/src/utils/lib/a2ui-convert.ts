@@ -104,6 +104,54 @@ function addLabel(
   }
 }
 
+const BENTO_MAX = 4
+
+const CARD_GRID_MAX = 5
+
+function childGroups(
+  ctx: Context,
+  component: A2uiComponent,
+  scope: Scope,
+  depth: number,
+  ancestors: Set<string>
+): Piece[][] {
+  const inner = new Set(ancestors).add(component.id)
+  const ids = component['children']
+  if (!Array.isArray(ids))
+    return [childrenOf(ctx, component, ['children'], scope, depth, ancestors)]
+  return ids.flatMap((id) =>
+    typeof id === 'string' ? [build(ctx, id, scope, depth + 1, inner)] : []
+  )
+}
+
+function buildGrid(
+  ctx: Context,
+  component: A2uiComponent,
+  scope: Scope,
+  depth: number,
+  ancestors: Set<string>
+): Piece[] {
+  const groups = childGroups(ctx, component, scope, depth, ancestors).filter(
+    (group) => group.length
+  )
+  const drawn = groups.filter((group) => group.some((piece) => typeof piece !== 'string'))
+  if (drawn.length < 2) return groups.flat()
+  const bento = groups.length <= BENTO_MAX && pickTarget(ctx, ['BentoGrid']) === 'BentoGrid'
+  const grid = bento ? 'BentoGrid' : pickTarget(ctx, ['CardGrid'])
+  const cell = bento ? 'BentoGridCell' : 'CardGridCell'
+  if (!grid || (ctx.catalog && !entryOf(ctx, cell))) return groups.flat()
+  const key = component.id + scope.keySuffix
+  const where = `components.${component.id}`
+  const cellProps = bento ? { variant: 'none', padded: false } : { variant: 'none' }
+  const cells = groups.map((group, index) =>
+    nodeOf(cell, `${key}/${index}`, cellProps, place(ctx, group, cell, where))
+  )
+  const props = bento
+    ? { columns: Math.max(2, groups.length), mobileColumns: 1 }
+    : { variant: 'frame', columns: Math.min(CARD_GRID_MAX, groups.length), mobileColumns: 1 }
+  return [nodeOf(grid, key, props, cells)]
+}
+
 function buildMapped(
   ctx: Context,
   component: A2uiComponent,
@@ -121,6 +169,7 @@ function buildMapped(
     return []
   }
   if (mapping.kind === 'text') return mappedText(ctx, component, scope, where)
+  if (mapping.grid) return buildGrid(ctx, component, scope, depth, ancestors)
   const children = mapping.childSlots
     ? childrenOf(ctx, component, mapping.childSlots, scope, depth, ancestors)
     : []

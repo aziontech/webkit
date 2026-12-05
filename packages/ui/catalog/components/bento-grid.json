@@ -63,5 +63,9 @@
   "Give a cell `variant=\"none\"` + `padded=\"false\"` when its own content paints the cell — a media layer or a brand fill.",
   "Set `href` on a cell when the whole tile is one link, instead of composing a hand-made anchor inside it; the cell then owns the link's focus ring.",
   "Inside a framed page column, set `flush` so the column's rules stay one hairline each."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

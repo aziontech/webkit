@@ -18,6 +18,11 @@
       "file": "featured.vue"
     },
     {
+      "name": "Vendor logo",
+      "summary": "`logoName` draws the vendor mark through `ThirdPartyLogo` in place of the icon, and the mark widens to fit the wordmark. A generated view uses it, since it takes no slot.",
+      "file": "vendor-logo.vue"
+    },
+    {
       "name": "Markdown",
       "summary": "The same content written in a docs page: `DocMarkdown` turns a `<IntegrationCard>` tag into a real `IntegrationCard`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component. The `actions` slot and the `select` event stay Vue.",
       "file": "markdown.vue"

@@ -40,6 +40,7 @@
 | `points` | `MapChartPoint[]` | `[]` | false | Locations drawn as bubbles sized by value. |
 | `view` | `'world' \| 'americas' \| 'north-america' \| 'south-america' \| 'europe' \| 'africa' \| 'asia' \| 'oceania'` | `'world'` | false | Part of the world the map frames. |
 | `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats values in the tooltip, legend and table. |
+| `valueFormat` | `'number' \| 'percent' \| 'bytes'` | `'number'` | false | How values read while `formatValue` is the default: compact numbers, a percentage (`42` reads `42%`), or bytes in the largest unit that keeps the number at or above 1 (`1.2 GB`). A custom `formatValue` wins. |
 | `loading` | `boolean` | `false` | false | Renders a Skeleton sized to the map and suppresses interaction. |
 | `refetching` | `boolean` | `false` | false | Holds the previous render at reduced opacity while new data loads. |
 | `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the map. |

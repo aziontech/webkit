@@ -14,6 +14,7 @@ import {
 import {
   buildGenerativeCatalog,
   GENERATIVE_FILE,
+  specModels,
   specProps,
   specUnion
 } from '../../scripts/lib/generative-catalog.mjs'
@@ -50,8 +51,12 @@ for (const [name, entry] of Object.entries(generative.components)) {
   test(`${name}: its schema names only spec props, keeps the required ones and the spec unions`, () => {
     const registry = CHAT_COMPONENTS[name]
     assert.ok(registry, `${name} is not in CHAT_COMPONENTS`)
-    const props = specProps(registry)
-    assert.ok(props, `no spec props for ${name}`)
+    const documented = specProps(registry)
+    assert.ok(documented, `no spec props for ${name}`)
+    const props = [
+      ...documented,
+      ...specModels(registry).filter((model) => registry.models?.includes(model.name))
+    ]
     const schema = entry.props
     assert.equal(schema.type, 'object')
     assert.equal(schema.additionalProperties, false)
@@ -106,11 +111,30 @@ for (const [name, entry] of Object.entries(generative.components)) {
   })
 }
 
-test('only Button is actionable', () => {
+test('Button is actionable, and every other actionable entry gives its reason', () => {
   const actionable = Object.entries(generative.components)
     .filter(([, entry]) => entry.actionable)
     .map(([name]) => name)
-  assert.deepEqual(actionable, ['Button'])
+  assert.deepEqual(actionable.sort(), ['Button', 'IntegrationCard', 'Link'])
+  for (const name of actionable.filter((entry) => entry !== 'Button')) {
+    assert.ok(CHAT_COMPONENTS[name].actionableReason, `${name} has no actionableReason`)
+  }
+})
+
+test('a list capped above the 50-item default carries its reason into the catalog', () => {
+  assert.deepEqual(generative.components.LogViewer.capReasons, CHAT_COMPONENTS.LogViewer.capReasons)
+  assert.equal(generative.components.LogViewer.props.properties.lines.maxItems, 500)
+  assert.equal(generative.components.ContributionGraph.props.properties.items.maxItems, 371)
+})
+
+test('a part documented in a table below its line, or in a cell paragraph, has its props', () => {
+  assert.ok(specProps(CHAT_COMPONENTS.MessageThreadItem).some((prop) => prop.name === 'author'))
+  assert.ok(specProps(CHAT_COMPONENTS.BentoGridCell).some((prop) => prop.name === 'span'))
+  assert.ok(specProps(CHAT_COMPONENTS.ItemTitle))
+  assert.deepEqual(
+    specModels(CHAT_COMPONENTS.Stepper).map((model) => model.name),
+    ['modelValue']
+  )
 })
 
 test('require adds a prop to the required list that the spec leaves optional', () => {

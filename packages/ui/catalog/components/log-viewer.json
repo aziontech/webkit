@@ -133,6 +133,7 @@
   "Use the header's `start` / `end` / `search` slots and the footer's default slot to add actions, rather than rebuilding the toolbar."
  ],
  "channels": [
-  "app"
+  "app",
+  "chat"
  ]
 }

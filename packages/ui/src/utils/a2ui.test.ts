@@ -367,6 +367,73 @@ describe('fromA2ui', () => {
     expect(wide.issues).toHaveLength(1)
   })
 
+  it('lays a Row of drawn parts side by side in a BentoGrid, a Column filling one cell', () => {
+    const card = (id: string, title: string) => [
+      { id, component: 'Card', child: `${id}_text` },
+      { id: `${id}_text`, component: 'Text', text: title }
+    ]
+    const { tree, issues } = fromA2ui(
+      surface([
+        { id: 'root', component: 'Row', children: ['left', 'right'] },
+        ...card('left', 'Requests'),
+        { id: 'right', component: 'Column', children: ['right_card', 'go'] },
+        ...card('right_card', 'Errors'),
+        { id: 'go_label', component: 'Text', text: 'Open logs' },
+        {
+          id: 'go',
+          component: 'Button',
+          child: 'go_label',
+          action: { event: { name: 'open_logs' } }
+        }
+      ]),
+      { catalog }
+    )
+    expect(issues).toEqual([])
+    expect(validateGenerativeTree(tree, catalog)).toEqual([])
+    expect(tree).toHaveLength(1)
+    expect(tree[0]).toMatchObject({
+      component: 'BentoGrid',
+      key: 'root',
+      props: { columns: 2, mobileColumns: 1 }
+    })
+    expect(tree[0].children?.map((cell) => typeof cell !== 'string' && cell.component)).toEqual([
+      'BentoGridCell',
+      'BentoGridCell'
+    ])
+    const right = tree[0].children?.[1]
+    expect(
+      typeof right !== 'string' &&
+        right?.children?.map((piece) => typeof piece !== 'string' && piece.component)
+    ).toEqual(['Card', 'Button'])
+  })
+
+  it('lays five or more drawn parts in a framed CardGrid and keeps a Row of text as text', () => {
+    const cards = ['a', 'b', 'c', 'd', 'e'].flatMap((id) => [
+      { id, component: 'Card', child: `${id}_text` },
+      { id: `${id}_text`, component: 'Text', text: id.toUpperCase() }
+    ])
+    const wide = fromA2ui(
+      surface([{ id: 'root', component: 'Row', children: ['a', 'b', 'c', 'd', 'e'] }, ...cards]),
+      { catalog }
+    )
+    expect(validateGenerativeTree(wide.tree, catalog)).toEqual([])
+    expect(wide.tree[0]).toMatchObject({
+      component: 'CardGrid',
+      props: { variant: 'frame', columns: 5, mobileColumns: 1 }
+    })
+    expect(wide.tree[0].children).toHaveLength(5)
+    const line = fromA2ui(
+      surface([
+        { id: 'root', component: 'Card', child: 'row' },
+        { id: 'row', component: 'Row', children: ['one', 'two'] },
+        { id: 'one', component: 'Text', text: 'Name' },
+        { id: 'two', component: 'Text', text: 'Owner' }
+      ]),
+      { catalog }
+    )
+    expect(line.tree).toEqual([{ component: 'Card', key: 'root', children: ['Name', 'Owner'] }])
+  })
+
   it('waits for root and for bindings while the stream is still arriving', () => {
     expect(fromA2ui(statsCard.slice(0, 1)).issues[0].path).toBe('components.root')
     const early = fromA2ui(statsCard.slice(0, 2), { catalog })
@@ -577,6 +644,11 @@ describe('a2uiComponentMap', () => {
 
   it('targets only components and props the shipped catalog holds', () => {
     for (const [source, mapping] of Object.entries(a2uiComponentMap)) {
+      if (mapping.grid) {
+        for (const grid of ['BentoGrid', 'BentoGridCell', 'CardGrid', 'CardGridCell']) {
+          expect(catalog.components[grid], `${source} → ${grid}`).toBeDefined()
+        }
+      }
       if (mapping.kind !== 'component') {
         expect(mapping.targets, source).toBeUndefined()
         continue

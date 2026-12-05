@@ -41,5 +41,9 @@
   "Pass the status as it comes from the log (`404` or `'404'`); the component derives the colour, so do not pick a colour per row.",
   "Pass `method` only when the list mixes methods; a list of `GET` requests reads better with the code alone.",
   "Keep the column narrow: the pill never wraps and is at most `GET` plus three digits wide for real traffic."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

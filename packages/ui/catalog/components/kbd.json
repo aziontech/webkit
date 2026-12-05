@@ -84,5 +84,9 @@
   "Place surrounding punctuation outside the element, not inside the keycap.",
   "Use `keys` when the shortcut comes from data (a command list, a settings table); use the boolean props when you write it by hand. Pick `variant=\"separate\"` for a sequence pressed key by key or for arrow pairs (`↑` `↓` to navigate), `combined` for a chord pressed at once.",
   "Name the Return key `return` (`↵`) in compact hints (a footer \"↵ to select\"); keep `enter` (`Enter`) where the word reads better."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

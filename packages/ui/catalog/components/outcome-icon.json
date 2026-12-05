@@ -50,5 +50,9 @@
   "Pair the mark with words that say the same thing; the mark is not the only cue.",
   "Animate only the mark that just changed; a list of animated marks on load is noise.",
   "Give a specific `ariaLabel` (`Deployed`, `Done`) when the catalog name is too generic."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

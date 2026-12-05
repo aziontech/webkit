@@ -124,6 +124,7 @@
   "Name the waterfall after the run (`aria-label=\"Trace of inv_7f21\"`)."
  ],
  "channels": [
-  "app"
+  "app",
+  "chat"
  ]
 }

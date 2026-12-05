@@ -82,5 +82,9 @@
   "Let the grid draw the rules. Do not add borders inside a `frame` cell, or the shared edges double.",
   "Give a cell `variant=\"none\"` and `:padded=\"false\"` when its own content paints the cell — a media layer, a brand fill, or a link that must be the whole tile.",
   "Reach for `mobileColumns` of `2` only for short, glyph-led cells; a cell carrying a description reads better one-up on a phone."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

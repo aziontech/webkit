@@ -611,7 +611,7 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
 
 const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00']
 
-const cacheOverview: GenerativeTree = [
+export const sampleCacheOverview: GenerativeTree = [
   {
     component: 'StatTileGroup',
     key: 'cache',
@@ -747,8 +747,8 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
         type: 'tool-call',
         id: 'render-cache',
         name: 'render_ui',
-        arguments: JSON.stringify({ tree: cacheOverview }),
-        input: { tree: cacheOverview },
+        arguments: JSON.stringify({ tree: sampleCacheOverview }),
+        input: { tree: sampleCacheOverview },
         state: 'complete',
         output: { drawn: true }
       },

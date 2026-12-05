@@ -24,6 +24,7 @@
  "related": [
   "`card` — the content box this tile was split from; shares its surface tokens.",
   "`tag` — renders the badges and the Installed state.",
+  "`third-party-logo` — draws the vendor logo when `logoName` is set, loaded as an async chunk only then.",
   "`card-list` — the resource list in card form, with selection.",
   "`view/view-marketplace` — the block that lays these tiles out in a filtered grid."
  ],
@@ -48,6 +49,13 @@
    "default": "''",
    "required": "false",
    "doc": "Icon class for the logo mark. The `logo` slot takes an image instead."
+  },
+  {
+   "name": "logoName",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Registered name of a vendor logo, drawn by `ThirdPartyLogo` (`small`, decorative) in the logo mark in place of the `logo` icon, such as `GitHub`; the mark widens to fit a wordmark (`data-wordmark`). The `logo` slot still wins."
   },
   {
    "name": "vendor",

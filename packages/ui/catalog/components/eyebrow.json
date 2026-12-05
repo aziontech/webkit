@@ -56,5 +56,9 @@
   "No colour mark (dash, bar) before the eyebrow (EB-1).",
   "Use `cursor` for one eyebrow per view at most; it blinks four times and then stays solid, and never blinks under reduced motion.",
   "Keep the semantic heading in the element after the Eyebrow; the Eyebrow itself carries no heading role."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

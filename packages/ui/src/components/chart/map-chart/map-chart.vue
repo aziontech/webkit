@@ -15,7 +15,9 @@
   import ChartTooltipPanel from '../chart/parts/chart-tooltip-panel.vue'
   import {
     CHART_STATE_SLOTS,
+    formatBytes,
     formatCompact,
+    formatPercent,
     isFiniteNumber,
     STEP_BACKWARD,
     STEP_FORWARD,
@@ -41,6 +43,9 @@
 
   export type { MapChartPoint, MapChartRegion, MapChartView } from './types'
 
+  /** How values read while `formatValue` is the default. */
+  export type MapChartValueFormat = 'number' | 'percent' | 'bytes'
+
   export interface MapChartProps {
     /** Countries shaded by value on a five-step sequential scale. */
     regions?: MapChartRegion[]
@@ -50,6 +55,8 @@
     view?: MapChartView
     /** Formats values in the tooltip, legend and table. */
     formatValue?: (value: number) => string
+    /** How values read while `formatValue` is the default: compact numbers, a percentage, or bytes. */
+    valueFormat?: MapChartValueFormat
     /** Renders a Skeleton sized to the map and suppresses interaction. */
     loading?: boolean
     /** Holds the previous render at reduced opacity while new data loads. */
@@ -71,6 +78,7 @@
     points: () => [],
     view: 'world',
     formatValue: formatCompact,
+    valueFormat: 'number',
     loading: false,
     refetching: false,
     error: '',
@@ -112,14 +120,16 @@
   const summaryId = `${uid}-summary`
   const patternId = `${uid}-cell`
 
+  const WORD_FORMATS = { number: formatCompact, percent: formatPercent, bytes: formatBytes }
+
   const valueText = (value: number): string =>
     props.formatValue === formatCompact
-      ? formatCompact(value, locale.value)
+      ? (WORD_FORMATS[props.valueFormat] ?? formatCompact)(value, locale.value)
       : props.formatValue(value)
 
   const regionName = computed(() => regionNamer(locale.value))
 
-  const box = computed(() => parseBox(NETWORK_MAP_REGIONS[props.view]))
+  const box = computed(() => parseBox(NETWORK_MAP_REGIONS[props.view] ?? NETWORK_MAP_REGIONS.world))
   const viewBox = computed(
     () => `${box.value.x} ${box.value.y} ${box.value.width} ${box.value.height}`
   )

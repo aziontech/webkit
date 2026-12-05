@@ -87,5 +87,9 @@
   "Match `size` to the controls around it; heights follow `button` (40 / 32 / 28 px).",
   "Inside running prose set `inline`: the link inherits the font size and line height of its sentence, wraps with it and keeps a quiet underline at rest (color alone fails WCAG 1.4.1); `size` does not apply.",
   "`disabled` drops it from the tab order and suppresses `click`; hide a link that can never be followed instead."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

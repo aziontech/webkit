@@ -59,5 +59,9 @@
   "Use `size=\"small\"` in table cells, `medium` in cards and headers.",
   "Use `orientation=\"vertical\"` only in a narrow side rail; the horizontal row is the default.",
   "Give the group an `aria-label` when \"5 people\" says less than the context (\"Owners\", \"Viewing now\")."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

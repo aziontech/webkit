@@ -85,6 +85,7 @@
   function onActivate(event: MouseEvent | KeyboardEvent): void {
     const item = props.item
     if (item.kind !== 'component' || !item.node.action) return
+    if (event.cancelable) event.preventDefault()
     if (item.props['disabled'] === true || item.props['loading'] === true) return
     const node = toRaw(item.node)
     if (node.action) emit('action', event, toRaw(node.action), node)

@@ -112,6 +112,8 @@ export interface A2uiMapping {
   labelSlot?: string
   /** The node takes the A2UI `action`. */
   actionable?: boolean
+  /** Its children sit side by side: two to four become `BentoGrid` cells, five or more `CardGrid` cells; each child, a `Column` included, fills one cell. */
+  grid?: boolean
   /** Why the component is not drawn. */
   reason?: string
 }

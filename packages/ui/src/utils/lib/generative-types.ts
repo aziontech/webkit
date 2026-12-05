@@ -38,6 +38,8 @@ export interface GenerativeCatalogEntry {
   children: GenerativeChildren
   /** It takes an `action` (a button). */
   actionable?: boolean
+  /** Why a list prop holds more than the 50-item default, by prop path such as `lines`. */
+  capReasons?: Record<string, string>
 }
 
 /** The generative catalog: every component a model may draw, by PascalCase name. */

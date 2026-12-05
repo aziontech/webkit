@@ -58,6 +58,7 @@
       label: 'Show me the cache overview for acme-store',
       icon: 'az az-gauge'
     },
+    { id: 'every-component', label: 'Show every component', icon: 'az az-layout-grid' },
     ...sampleSuggestions
   ]
 
