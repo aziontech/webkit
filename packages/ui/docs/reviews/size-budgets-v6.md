@@ -5762,3 +5762,17 @@ Budget-raise: package unpacked 37,830,000 → 37,900,000 bytes (measured 37,848,
 Budget-raise: css-console 25.6 KB → 25.7 KB (integration of run R4): the theme lane's `focus-ring*` and `popup-*` utilities (R4-TH-2) and the bugs-a lane's container-query classes and fallback faces (R4-BA-1, R4-BA-5) each raised the same limit from 25.35 KB; together they need both raises. Re-measured in the integration run.
 
 Budget-raise: console-application-scene 125.4 KB → 125.5 KB (measured 125.46 KB, integration of run R4): the scene renders the DataTable of the bugs-a lane (R4-BA-1, raised to 125.4 KB there) and the `ConsoleMockupShell` of the i18n lane, whose labels come through `useTranslate` (R4-I18N-1, raised only on `console-trace-scene` there); together they need both raises (R4-INT-2).
+
+Budget-raise: console-mockup 2.5 KB → 3.55 KB (measured 3.51 KB): the root drives motion itself (ASSET-7: the `motion` prop, an in-view autoplay pulse so fragments play on touch screens, and `still` for PDF and slides), which brings `useMediaQuery` and an IntersectionObserver into the entry.
+
+Budget-raise: console-application-scene 125.5 KB → 125.8 KB (measured 125.76 KB): the console mockup shell reads the `motion` context (`useMockupMotion`, ASSET-7) so a still mockup holds its last beat.
+
+Budget-raise: console-trace-scene 78.4 KB → 78.6 KB (measured 78.57 KB): the console mockup shell reads the `motion` context (`useMockupMotion`, ASSET-7) so a still mockup holds its last beat.
+
+Budget-raise: feature-scroll-section 25.65 KB → 25.75 KB (measured 25.71 KB): the console mockup shell reads the `motion` context (`useMockupMotion`, ASSET-7) so a still mockup holds its last beat.
+
+Budget-raise: feature-widgets-section 21.5 KB → 21.55 KB (measured 21.52 KB): the console mockup shell reads the `motion` context (`useMockupMotion`, ASSET-7) so a still mockup holds its last beat.
+
+Budget-raise: locales-console-mockup-pt-BR 2.15 KB → 2.2 KB (measured 2.16 KB): five new console-mockup strings (changeVersion, environment, lastFiveMinutes, readOnly, recordsFound) for the widgets that now draw a real Button, Select and Tag instead of hand-built look-alikes.
+
+Budget-raise: locales-console-mockup-es 2.15 KB → 2.2 KB (measured 2.15 KB): five new console-mockup strings (changeVersion, environment, lastFiveMinutes, readOnly, recordsFound) for the widgets that now draw a real Button, Select and Tag instead of hand-built look-alikes.

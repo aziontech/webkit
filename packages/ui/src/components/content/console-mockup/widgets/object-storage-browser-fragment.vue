@@ -214,7 +214,7 @@
                 <i
                   :data-type="cellRow(cell).kind"
                   :class="cellRow(cell).icon"
-                  class="shrink-0 text-body-lg text-(--text-muted) data-[kind=folder]:text-(--text-link)"
+                  class="shrink-0 text-body-lg text-(--text-muted) data-[type=folder]:text-(--text-link)"
                   aria-hidden="true"
                 />
                 <span class="truncate">{{ cellValue(cell) }}</span>

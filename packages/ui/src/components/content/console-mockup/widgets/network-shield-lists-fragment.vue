@@ -1,8 +1,5 @@
 <script setup lang="ts">
-  import Tag from '../../tag/tag.vue'
-  import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
-  import MockupElevator from '../parts/mockup-elevator.vue'
-  import MockupFragment from '../parts/mockup-fragment.vue'
+  import ElevatorList, { type ConsoleMockupElevatorListRow } from '../parts/elevator-list.vue'
 
   defineOptions({ name: 'NetworkShieldListsFragment' })
 
@@ -15,7 +12,7 @@
 
   withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const ROWS = [
+  const ENTRIES = [
     { name: 'qa-p-nl-ip', id: '56585', type: 'IP/CIDR' },
     { name: 'qa-nl-countries', id: '56398', type: 'Countries' },
     { name: 'qa-rt-nl-draft', id: '56530', type: 'IP/CIDR' },
@@ -25,49 +22,20 @@
     { name: 'qa-qd-nl', id: '56778', type: 'IP/CIDR' },
     { name: 'qa-ld-nl', id: '56726', type: 'IP/CIDR' }
   ]
+
+  const ROWS: ConsoleMockupElevatorListRow[] = ENTRIES.map((entry) => ({
+    title: entry.name,
+    description: entry.id,
+    tags: [{ label: entry.type, severity: 'neutral' }]
+  }))
 </script>
 
 <template>
-  <MockupFragment
-    shell="legacy"
-    fade="none"
+  <ElevatorList
+    :rows="ROWS"
+    icon="az-network-lists"
     :active="active"
+    :running="hovered"
     :mobile-width="360"
-  >
-    <div class="flex h-full flex-col py-(--spacing-xs)">
-      <ConsoleMockupShellItem
-        :order="0"
-        class="min-h-0 flex-1"
-      >
-        <MockupElevator
-          :count="ROWS.length"
-          :active="hovered"
-        >
-          <template #default="{ index }">
-            <div
-              class="flex items-center gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
-            >
-              <i
-                class="az az-network-lists shrink-0 text-body-md leading-none text-(--text-muted)"
-                aria-hidden="true"
-              />
-              <span class="flex min-w-0 flex-col">
-                <span class="truncate text-body-sm text-(--text-default)">
-                  {{ ROWS[index].name }}
-                </span>
-                <span class="text-body-xs text-(--text-muted)">{{ ROWS[index].id }}</span>
-              </span>
-              <span class="ms-auto flex shrink-0 items-center">
-                <Tag
-                  :label="ROWS[index].type"
-                  severity="neutral"
-                  size="small"
-                />
-              </span>
-            </div>
-          </template>
-        </MockupElevator>
-      </ConsoleMockupShellItem>
-    </div>
-  </MockupFragment>
+  />
 </template>

@@ -4,6 +4,7 @@
   import Button from '../../../action/button/button.vue'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Input from '../../../input/input/input.vue'
+  import Tag from '../../tag/tag.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupElevator from '../parts/mockup-elevator.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
@@ -113,26 +114,24 @@
             </span>
           </span>
           <span class="flex items-center gap-(--spacing-xs)">
-            <span
-              class="flex h-7 items-center gap-(--spacing-xs) rounded-(--shape-button) border border-(--border-default) px-(--spacing-sm)"
-            >
-              <i
-                class="az az-calendar text-body-xs text-(--text-muted)"
-                aria-hidden="true"
-              />
-              <span class="text-body-xs text-(--text-default)">Last 5 minutes</span>
-            </span>
+            <Button
+              :label="t('consoleMockup.lastFiveMinutes')"
+              icon="az az-calendar"
+              variant="outline"
+              size="small"
+            />
             <Button
               :label="t('consoleMockup.refresh')"
               icon="az az-refresh"
               variant="outline"
               size="small"
             />
-            <span
-              class="ms-auto flex h-7 items-center rounded-(--shape-button) border border-(--border-default) px-(--spacing-sm) text-body-xs text-(--text-default)"
-            >
-              1000 records found
-            </span>
+            <Tag
+              class="ms-auto"
+              :label="t('consoleMockup.recordsFound', { count: 1000 })"
+              severity="neutral"
+              size="medium"
+            />
           </span>
         </div>
       </ConsoleMockupShellItem>

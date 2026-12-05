@@ -179,8 +179,9 @@ async function main() {
       title: 'List ui named assets',
       description:
         'The names a component accepts for its artwork, which live in registries and nowhere else: ' +
-        'illustrations (Illustration name, section illustration), product visuals (ConsoleMockup name, ' +
-        'section widget), scenes (the assets/*-scene components), Diagram names, backdrops (Texture, ' +
+        'illustrations (Illustration name, section illustration; deprecated: never pick one for a new page), ' +
+        'product visuals (ConsoleMockup name, section widget; each has a category: workloads, applications, ' +
+        'functions, firewall, metrics, events, storage, dns, ai, platform), scenes (the assets/*-scene components), Diagram names, backdrops (Texture, ' +
         'NetworkMap, globe), brand marks (Marquee marks, QuoteTabs / ClientQuotesSection mark) and icon classes with ' +
         'keywords. Without a kind, returns each kind with its count and the components that use it; ' +
         'with a kind, every valid name (filtered by query over name, label and keywords).',

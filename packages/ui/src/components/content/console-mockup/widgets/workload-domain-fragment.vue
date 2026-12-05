@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Item from '../../item/index'
   import Tag from '../../tag/tag.vue'
   import { TLS_VERSION } from '../lib/sample-values'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
@@ -45,17 +46,22 @@
           :active="hovered"
         >
           <template #default="{ index }">
-            <div
-              class="flex items-center gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
+            <Item
+              variant="outline"
+              size="small"
             >
-              <i
-                class="az az-domains shrink-0 text-body-md leading-none text-(--text-muted)"
-                aria-hidden="true"
-              />
-              <span class="truncate text-body-sm text-(--text-default)">
-                {{ ROWS[index].domain }}
-              </span>
-              <span class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
+              <Item.Media>
+                <i
+                  class="az az-domains text-body-md leading-none text-(--text-muted)"
+                  aria-hidden="true"
+                />
+              </Item.Media>
+              <Item.Content>
+                <Item.Title>
+                  <span class="truncate">{{ ROWS[index].domain }}</span>
+                </Item.Title>
+              </Item.Content>
+              <Item.Actions>
                 <Tag
                   :label="ROWS[index].certificate"
                   severity="success"
@@ -66,8 +72,8 @@
                   severity="neutral"
                   size="small"
                 />
-              </span>
-            </div>
+              </Item.Actions>
+            </Item>
           </template>
         </MockupElevator>
       </ConsoleMockupShellItem>

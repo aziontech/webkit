@@ -8,6 +8,7 @@
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import type { TextureVariant } from '../../../content/texture/texture.vue'
   import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
+  import Select from '../../../input/select/index'
   import Tabs from '../../../navigation/tabs'
   import Avatar from '../../avatar/avatar.vue'
   import Card from '../../card/card.vue'
@@ -69,8 +70,7 @@
     () => nextTick(measure)
   )
 
-  const ENVIRONMENT_SELECT_CLASS =
-    'flex h-8 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-label-sm text-(--text-default)'
+  const shown = (value: unknown) => String(value)
 
   const NODE_CLASS =
     'min-w-0 self-start rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) shadow-sm ' +
@@ -148,16 +148,21 @@
                       size="medium"
                       icon="az az-external-link"
                     />
-                    <span :class="ENVIRONMENT_SELECT_CLASS">
-                      <i
-                        class="az az-layers shrink-0 text-(--text-muted)"
-                        aria-hidden="true"
-                      />
-                      Production
-                      <i
-                        class="az az-chevron-down shrink-0 text-(--text-muted)"
-                        aria-hidden="true"
-                      />
+                    <span class="flex w-40">
+                      <Select
+                        model-value="Production"
+                        size="medium"
+                        :display-value="shown"
+                      >
+                        <Select.Trigger :aria-label="t('consoleMockup.environment')">
+                          <template #leading>
+                            <i
+                              class="az az-layers shrink-0 text-(--text-muted)"
+                              aria-hidden="true"
+                            />
+                          </template>
+                        </Select.Trigger>
+                      </Select>
                     </span>
                     <IconButton
                       icon="az az-ellipsis"

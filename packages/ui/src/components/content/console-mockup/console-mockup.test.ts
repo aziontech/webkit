@@ -171,7 +171,7 @@ describe('ConsoleMockup', () => {
     })
 
     it('draws a fragment the registry plates bare without a window', async () => {
-      const view = render(host({ name: 'waf-threat' }))
+      const view = render(host({ name: 'workloads-list' }))
       await frameOf(view)
 
       expect(view.getByTestId(TESTID).getAttribute('data-variant')).toBe('bare')
@@ -231,6 +231,20 @@ describe('ConsoleMockup', () => {
       expect(frame.hasAttribute('hovered')).toBe(false)
       expect(frame.hasAttribute('autoplay-interval')).toBe(false)
       expect(frame.hasAttribute('tab')).toBe(false)
+    })
+
+    it('plays on its own by default and holds the last beat when motion is still', async () => {
+      const playing = render(host({ name: 'workloads-list' }))
+      await frameOf(playing)
+      expect(playing.container.querySelector('[data-motion]')?.getAttribute('data-motion')).toBe(
+        'play'
+      )
+
+      const still = render(host({ name: 'workloads-list', motion: 'still' }))
+      await frameOf(still)
+      expect(still.container.querySelector('[data-motion]')?.getAttribute('data-motion')).toBe(
+        'still'
+      )
     })
 
     it('swaps the widget when name changes', async () => {
@@ -423,7 +437,8 @@ describe('ConsoleMockup', () => {
       setup() {
         provide(ConsoleMockupInjectionKey, {
           cursor: computed(() => false),
-          testId: computed(() => TESTID)
+          testId: computed(() => TESTID),
+          motion: computed(() => 'hover' as const)
         })
         return () => h(ObjectStorageBrowser)
       }
@@ -464,7 +479,8 @@ describe('ConsoleMockup', () => {
         setup() {
           provide(ConsoleMockupInjectionKey, {
             cursor: computed(() => false),
-            testId: computed(() => TESTID)
+            testId: computed(() => TESTID),
+            motion: computed(() => 'hover' as const)
           })
           return () =>
             h('div', { style: 'width: 420px; height: 320px' }, [h(WorkloadDeployFragment)])

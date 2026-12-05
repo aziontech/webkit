@@ -2,8 +2,8 @@
   import { duration } from '@aziontech/theme/animations'
   import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 
-  import { useMediaQuery } from '../../../../composables/use-media-query'
   import CodeBlock, { type CodeBlockTab } from '../../../code/code-block/code-block.vue'
+  import { useMockupMotion } from '../composables/use-mockup-motion'
   import ConsoleMockupShell from './console-mockup-shell.vue'
   import ConsoleMockupShellItem from './console-mockup-shell-item.vue'
 
@@ -22,11 +22,10 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const canHover = useMediaQuery('(hover: hover)', true)
+  const { still: reduced, hoverable: canHover } = useMockupMotion()
 
   const hostEl = ref<globalThis.HTMLElement | null>(null)
 
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const GLIDE = globalThis.parseFloat(duration['slow-04'])
 
   const scrolled = computed(() => props.active && (props.hovered || !canHover.value))

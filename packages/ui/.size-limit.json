@@ -431,7 +431,7 @@
   {
     "name": "console-mockup",
     "path": "src/components/content/console-mockup/console-mockup.vue",
-    "limit": "2.5 KB",
+    "limit": "3.55 KB",
     "entryOnly": true
   },
   {
@@ -474,13 +474,13 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "125.5 KB",
+    "limit": "125.8 KB",
     "entryOnly": true
   },
   {
     "name": "console-trace-scene",
     "path": "src/assets/scenes/console-trace/console-trace-scene.vue",
-    "limit": "78.4 KB",
+    "limit": "78.6 KB",
     "entryOnly": true
   },
   {
@@ -591,7 +591,7 @@
   {
     "name": "feature-scroll-section",
     "path": "src/components/section/feature-scroll-section/feature-scroll-section.vue",
-    "limit": "25.65 KB",
+    "limit": "25.75 KB",
     "entryOnly": true
   },
   {
@@ -603,7 +603,7 @@
   {
     "name": "feature-widgets-section",
     "path": "src/components/section/feature-widgets-section/feature-widgets-section.vue",
-    "limit": "21.5 KB",
+    "limit": "21.55 KB",
     "entryOnly": true
   },
   {
@@ -1191,12 +1191,12 @@
   {
     "name": "locales-console-mockup-pt-BR",
     "path": "src/locales/console-mockup/pt-BR.ts",
-    "limit": "2.15 KB"
+    "limit": "2.2 KB"
   },
   {
     "name": "locales-console-mockup-es",
     "path": "src/locales/console-mockup/es.ts",
-    "limit": "2.15 KB"
+    "limit": "2.2 KB"
   },
   {
     "name": "phone-input",

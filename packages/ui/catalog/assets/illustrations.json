@@ -2,293 +2,366 @@
  "items": [
   {
    "name": "ai-applications",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "ai-gateway",
-   "canvas": "272x295"
+   "canvas": "272x295",
+   "deprecated": true
   },
   {
    "name": "ai-gateway-horizontal-hub",
    "canvas": "592x300",
-   "label": "Three apps call one AI Gateway, which routes to a primary provider and keeps two fallbacks and a self-hosted model ready"
+   "label": "Three apps call one AI Gateway, which routes to a primary provider and keeps two fallbacks and a self-hosted model ready",
+   "deprecated": true
   },
   {
    "name": "api-endpoints",
-   "canvas": "960x487"
+   "canvas": "960x487",
+   "deprecated": true
   },
   {
    "name": "automate-threat-mitigation",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "azion-highlight",
-   "canvas": "170x128"
+   "canvas": "170x128",
+   "deprecated": true
   },
   {
    "name": "azion-rest-api",
-   "canvas": "366x176"
+   "canvas": "366x176",
+   "deprecated": true
   },
   {
    "name": "azion-to-akamai",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "azion-to-aws",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "azion-to-cloudflare",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "azion-to-commerce-tiles",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "azion-to-fastly",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "azion-to-vercel",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "branches",
-   "canvas": "170x128"
+   "canvas": "170x128",
+   "deprecated": true
   },
   {
    "name": "build-applications",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "chat-and-headset-tiles",
-   "canvas": "230x154"
+   "canvas": "230x154",
+   "deprecated": true
   },
   {
    "name": "combine-data-and-vector-search",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "content-and-media-delivery",
-   "canvas": "583x296"
+   "canvas": "583x296",
+   "deprecated": true
   },
   {
    "name": "content-and-media-delivery-globe",
-   "canvas": "625x317"
+   "canvas": "625x317",
+   "deprecated": true
   },
   {
    "name": "custom-allowed-rules",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "custom-rules-mitigation",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "data-stream-destinations-map",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "ddos-protection",
-   "canvas": "186x286"
+   "canvas": "186x286",
+   "deprecated": true
   },
   {
    "name": "deploy-secure-mcp-server",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "detect-and-classify",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "distributed-apis",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "distributed-apis-tile",
-   "canvas": "414x148"
+   "canvas": "414x148",
+   "deprecated": true
   },
   {
    "name": "dns-protection",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "edge-dns-nearest-answer",
    "canvas": "592x300",
-   "label": "A resolver asks for shop.example.com and the nearest Edge DNS location answers with the A record in 4 ms"
+   "label": "A resolver asks for shop.example.com and the nearest Edge DNS location answers with the A record in 4 ms",
+   "deprecated": true
   },
   {
    "name": "edge-pulse-latency-beacons",
    "canvas": "592x300",
-   "label": "Edge Pulse in a browser measures three locations, picks the fastest at 18 ms and charts p95 latency falling"
+   "label": "Edge Pulse in a browser measures three locations, picks the fastest at 18 ms and charts p95 latency falling",
+   "deprecated": true
   },
   {
    "name": "fastest-path-to-live-website",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "global-network",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "globe-with-durable-object-home",
    "canvas": "592x300",
-   "label": "Clients around the globe reach one durable object, room-42, which keeps its state in a single home location"
+   "label": "Clients around the globe reach one durable object, room-42, which keeps its state in a single home location",
+   "deprecated": true
   },
   {
    "name": "globe-with-sql-nodes",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "implement-api-gateway-security",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "improve-application-performance-and-reliability",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true,
+   "replacedBy": "real-time-metrics-performance-score"
   },
   {
    "name": "infrastructure-as-code",
-   "canvas": "667x338"
+   "canvas": "667x338",
+   "deprecated": true
   },
   {
    "name": "intent-to-policy",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "kv-store-replicated-keys",
    "canvas": "592x300",
-   "label": "A KV Store of session keys with one write copied to four regions"
+   "label": "A KV Store of session keys with one write copied to four regions",
+   "deprecated": true
   },
   {
    "name": "live-debugging",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "load-balancer-weighted-origins",
    "canvas": "592x300",
-   "label": "Load Balancer sends 60% of traffic to origin-a, 40% to origin-b and none to the unhealthy origin-c"
+   "label": "Load Balancer sends 60% of traffic to origin-a, 40% to origin-b and none to the unhealthy origin-c",
+   "deprecated": true
   },
   {
    "name": "low-latency",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "media-streaming-viewer-dot-map",
    "canvas": "592x300",
-   "label": "One live stream fans out across the world map to viewers on every continent"
+   "label": "One live stream fans out across the world map to viewers on every continent",
+   "deprecated": true
   },
   {
    "name": "mitigation-actions",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "modern-frontends",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "multi-format-optimization-with-automatic-detection",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "network-lists-rules-engine",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "network-shield-allow-deny-lists",
    "canvas": "592x300",
-   "label": "Network Shield lets addresses on the allow list through to the workload and stops the ones on the deny list"
+   "label": "Network Shield lets addresses on the allow list through to the workload and stops the ones on the deny list",
+   "deprecated": true
   },
   {
    "name": "no-idle-no-waste",
-   "canvas": "230x154"
+   "canvas": "230x154",
+   "deprecated": true
   },
   {
    "name": "object-storage-bucket-objects",
    "canvas": "592x300",
-   "label": "A file is uploaded into the site-assets bucket and its objects are served nearby"
+   "label": "A file is uploaded into the site-assets bucket and its objects are served nearby",
+   "deprecated": true
   },
   {
    "name": "personal-tokens",
-   "canvas": "170x128"
+   "canvas": "170x128",
+   "deprecated": true
   },
   {
    "name": "preview",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "profiles-per-application",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "programmable-security",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "protect-financial-applications",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "quick-start-with-templates",
-   "canvas": "360x165"
+   "canvas": "360x165",
+   "deprecated": true
   },
   {
    "name": "read-at-the-edge",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "real-time-metrics-error-rate",
-   "canvas": "366x193"
+   "canvas": "366x193",
+   "deprecated": true,
+   "replacedBy": "real-time-metrics-error-rate"
   },
   {
    "name": "real-time-metrics-status-codes",
-   "canvas": "366x250"
+   "canvas": "366x250",
+   "deprecated": true,
+   "replacedBy": "real-time-metrics-status-codes"
   },
   {
    "name": "replicated-reads",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "reputation-rings-hub",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "request-inspection",
-   "canvas": "754x382"
+   "canvas": "754x382",
+   "deprecated": true
   },
   {
    "name": "retail-application-modernization",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "runtime",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "secure-internet-access-allow-and-block",
    "canvas": "592x300",
-   "label": "Office, remote and branch users reach the web through Secure Internet Access, which allows two sites and blocks malware"
+   "label": "Office, remote and branch users reach the web through Secure Internet Access, which allows two sites and blocks malware",
+   "deprecated": true
   },
   {
    "name": "sql-sdk-code-cards",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "traffic-and-cost-bar-chart",
-   "canvas": "230x154"
+   "canvas": "230x154",
+   "deprecated": true
   },
   {
    "name": "url-based-transformations-without-api-complexity",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   },
   {
    "name": "usage-chart",
-   "canvas": "170x128"
+   "canvas": "170x128",
+   "deprecated": true
   },
   {
    "name": "waf-threat-families-panel",
-   "canvas": "592x300"
+   "canvas": "592x300",
+   "deprecated": true
   }
  ]
 }

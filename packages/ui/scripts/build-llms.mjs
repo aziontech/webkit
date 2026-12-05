@@ -404,7 +404,7 @@ function assetUsage(kind) {
     )
   if (kind === 'productVisuals')
     return code(
-      '<script setup>\n  import ConsoleMockup from \'@aziontech/ui/console-mockup\'\n</script>\n\n<template>\n  <ConsoleMockup name="function-code" />\n</template>'
+      '<script setup>\n  import ConsoleMockup from \'@aziontech/ui/console-mockup\'\n</script>\n\n<template>\n  <ConsoleMockup name="waf-threat" />\n  <ConsoleMockup name="waf-threat" motion="still" />\n</template>'
     )
   if (kind === 'scenes')
     return code(
@@ -455,14 +455,14 @@ function assetRows(kind, items) {
         `\`${i.name}\``,
         i.canvas ?? '',
         i.label ?? '',
-        i.deprecated ? `Old name, kept so existing page data renders: use \`${i.replacedBy}\`.` : ''
+        i.replacedBy ? `Deprecated: use the product visual \`${i.replacedBy}\`.` : 'Deprecated.'
       ])
     )
   if (kind === 'icons') return iconTables(items)
   if (kind === 'productVisuals')
     return table(
-      ['Name', 'Product', 'Type'],
-      items.map((i) => [`\`${i.name}\``, i.product ?? '', i.type ?? ''])
+      ['Name', 'Category', 'Product', 'Type'],
+      items.map((i) => [`\`${i.name}\``, i.category ?? '', i.product ?? '', i.type ?? ''])
     )
   if (kind === 'scenes' || kind === 'backdrops')
     return table(
@@ -503,7 +503,7 @@ function assetPages(catalog) {
       summary: firstSentence(meta.summary),
       compact: [
         ...intro,
-        `## Names\n\n${items.map((i) => `\`${i.class ?? i.name}\`${i.deprecated ? ` (deprecated, use \`${i.replacedBy}\`)` : ''}`).join(' · ')}\n\nDescriptions${kind === 'icons' ? ', groups and keywords' : ''}: [${path}](${path.split('/').pop()}).`
+        `## Names\n\n${items.map((i) => `\`${i.class ?? i.name}\`${i.deprecated ? (i.replacedBy ? ` (deprecated, use \`${i.replacedBy}\`)` : ' (deprecated)') : ''}`).join(' · ')}\n\nDescriptions${kind === 'icons' ? ', groups and keywords' : ''}: [${path}](${path.split('/').pop()}).`
       ],
       body: [...intro, '## Usage', assetUsage(kind), '## Names', assetRows(kind, items)]
     }

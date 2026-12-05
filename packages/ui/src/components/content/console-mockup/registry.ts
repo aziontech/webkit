@@ -71,8 +71,14 @@ const consoleMockupFragments = {
   'real-time-events-log': () => import('./widgets/real-time-events-log-fragment.vue'),
   'real-time-events-volume': () => import('./widgets/real-time-events-volume-fragment.vue'),
   'real-time-metrics-dashboard': () => import('./widgets/real-time-metrics-dashboard-fragment.vue'),
+  'real-time-metrics-error-rate': () =>
+    import('./widgets/real-time-metrics-error-rate-fragment.vue'),
   'real-time-metrics-filter': () => import('./widgets/real-time-metrics-filter-fragment.vue'),
   'real-time-metrics-panel': () => import('./widgets/real-time-metrics-panel-fragment.vue'),
+  'real-time-metrics-performance-score': () =>
+    import('./widgets/real-time-metrics-performance-score-fragment.vue'),
+  'real-time-metrics-status-codes': () =>
+    import('./widgets/real-time-metrics-status-codes-fragment.vue'),
   'sql-database-query': () => import('./widgets/sql-database-query-fragment.vue'),
   'sql-database-row': () => import('./widgets/sql-database-row-fragment.vue'),
   'sql-database-table': () => import('./widgets/sql-database-table-fragment.vue'),

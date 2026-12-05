@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import { type Component, computed, markRaw, provide, shallowRef, useAttrs, watch } from 'vue'
+  import { type Component, computed, markRaw, provide, ref, shallowRef, useAttrs, watch } from 'vue'
 
   import type { TextureVariant } from '../../content/texture/texture.vue'
+  import { useMockupAutoplay } from './composables/use-mockup-autoplay'
   import { ConsoleMockupInjectionKey } from './injection-key'
   import type {
     ConsoleMockupShellFade,
@@ -64,8 +65,11 @@
     | 'real-time-events-log'
     | 'real-time-events-volume'
     | 'real-time-metrics-dashboard'
+    | 'real-time-metrics-error-rate'
     | 'real-time-metrics-filter'
     | 'real-time-metrics-panel'
+    | 'real-time-metrics-performance-score'
+    | 'real-time-metrics-status-codes'
     | 'sql-database-query'
     | 'sql-database-row'
     | 'sql-database-table'
@@ -83,6 +87,8 @@
     | 'workload-topology'
     | 'workload-topology-flow'
     | 'workloads-list'
+
+  export type ConsoleMockupMotion = 'play' | 'hover' | 'still'
 
   export type ConsoleMockupTab =
     | 'agents'
@@ -102,8 +108,10 @@
     name: ConsoleMockupName
     /** Whether this widget is the one showing; it replays its entrance each time it becomes active. */
     active?: boolean
-    /** Whether the pointer is over the host; a fragment plays its beat while it is. */
+    /** Whether the pointer is over the host; a fragment plays its beat while it is, when motion is hover. */
     hovered?: boolean
+    /** How the widget moves: play loops its beat while in view, hover plays it while hovered (play on touch screens), still holds the last beat for print, PDF and slides. */
+    motion?: ConsoleMockupMotion
     /** How the widget is plated (window or bare): a workload screen re-plates its own frame, a fragment is drawn bare or framed in a console window, and unset keeps the widget's own plating. */
     variant?: ConsoleMockupShellVariant
     /** Draws the console bar on a workload screen or on the window a framed fragment is drawn in; unset keeps the widget's own bar, and a bare fragment ignores it. */
@@ -125,6 +133,7 @@
   const props = withDefaults(defineProps<ConsoleMockupProps>(), {
     active: true,
     hovered: false,
+    motion: 'play',
     variant: undefined,
     chrome: undefined,
     width: undefined,
@@ -154,7 +163,15 @@
 
   const plating = computed(() => plate.value && (props.variant ?? plate.value.variant))
 
-  provide(ConsoleMockupInjectionKey, { cursor: computed(() => props.cursor), testId })
+  const rootEl = ref<globalThis.HTMLElement | null>(null)
+  const { motion, hovered } = useMockupAutoplay(rootEl, props)
+  const values = computed(() => ({ ...props, hovered: hovered.value }))
+
+  provide(ConsoleMockupInjectionKey, {
+    cursor: computed(() => props.cursor),
+    testId,
+    motion
+  })
 
   function warnIgnored(name: ConsoleMockupName, keys: string[]) {
     if (!dev) return
@@ -209,17 +226,19 @@
 
 <template>
   <div
+    ref="rootEl"
     data-slot="console-mockup"
     v-bind="$attrs"
     :data-testid="testId"
     :data-name="name"
     :data-variant="plating"
-    class="h-full w-full min-w-0"
+    :data-motion="motion"
+    class="h-full w-full min-w-0 data-[motion=still]:**:animate-none data-[motion=still]:**:transition-none"
   >
     <component
       :is="plates.ConsoleMockupPlate"
       v-if="widget && plates"
-      v-bind="{ testId, variant: plating, plate, widget, declared, values: props }"
+      v-bind="{ testId, variant: plating, plate, widget, declared, values }"
     />
   </div>
 </template>

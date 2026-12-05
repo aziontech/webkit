@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { useLocale } from '../../../../composables/use-locale'
+  import SparkChart from '../../../chart/spark-chart/spark-chart.vue'
   import Card from '../../card/card.vue'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupElevator from '../parts/mockup-elevator.vue'
@@ -17,9 +18,6 @@
   withDefaults(defineProps<Props>(), { active: true, hover: false })
 
   const { formatNumber } = useLocale()
-
-  const WIDTH = 100
-  const HEIGHT = 32
 
   const PANELS = [
     {
@@ -55,20 +53,6 @@
       ]
     }
   ]
-
-  const linePoints = (series: number[]) => {
-    const min = Math.min(...series)
-    const max = Math.max(...series)
-    const step = WIDTH / (series.length - 1)
-    return series
-      .map((value, index) => {
-        const y = HEIGHT - ((value - min) / (max - min)) * HEIGHT
-        return `${(index * step).toFixed(2)},${y.toFixed(2)}`
-      })
-      .join(' ')
-  }
-
-  const areaPoints = (series: number[]) => `0,${HEIGHT} ${linePoints(series)} ${WIDTH},${HEIGHT}`
 
   const latest = (series: number[]) => {
     const value = series[series.length - 1]
@@ -110,27 +94,11 @@
                     <span class="text-body-sm text-(--text-muted)">{{ PANELS[index].unit }}</span>
                   </p>
 
-                  <svg
-                    :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
-                    preserveAspectRatio="none"
-                    class="h-16 w-full text-(--chart-series-1)"
-                    aria-hidden="true"
-                  >
-                    <polygon
-                      :points="areaPoints(PANELS[index].series)"
-                      fill="currentColor"
-                      opacity="0.12"
-                    />
-                    <polyline
-                      :points="linePoints(PANELS[index].series)"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      vector-effect="non-scaling-stroke"
-                    />
-                  </svg>
+                  <SparkChart
+                    :values="PANELS[index].series"
+                    type="area"
+                    size="large"
+                  />
                 </div>
               </template>
             </Card>

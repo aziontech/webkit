@@ -180,13 +180,14 @@
                       <span class="text-body-sm text-(--text-muted)">{{ module.description }}</span>
                       <span
                         v-if="module.locked"
-                        class="mt-1 inline-flex w-fit items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) px-2 py-1 text-body-xs text-(--text-default)"
+                        class="mt-1 flex"
                       >
-                        <i
-                          class="az az-lock text-body-xs"
-                          aria-hidden="true"
+                        <Tag
+                          :label="module.locked"
+                          icon="az az-lock"
+                          severity="neutral"
+                          size="small"
                         />
-                        {{ module.locked }}
                       </span>
                     </span>
                   </div>
@@ -364,15 +365,12 @@
                 size="small"
                 icon="az az-circle-fill"
               />
-              <span
-                class="inline-flex items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) px-2 py-0.5 text-body-xs text-(--text-muted)"
-              >
-                <i
-                  class="az az-lock text-body-xs"
-                  aria-hidden="true"
-                />
-                Read Only
-              </span>
+              <Tag
+                :label="t('consoleMockup.readOnly')"
+                icon="az az-lock"
+                severity="neutral"
+                size="small"
+              />
             </span>
             <span class="text-body-xs text-(--text-muted)">
               This version is read-only. Create a new version to make changes, or deploy it to go
