@@ -39,10 +39,10 @@ alone, such as `StatTile`, `StatTileGroup`, `Chart` and its marks, `BarList`, `D
 
 - **Do:** lay tiles side by side with `BentoGrid` (cells that span) or `CardGrid` (even columns);
   both fold to one column on a phone. Seed the open tab with `Tabs` `defaultValue` and the current
-  step with `Stepper` `modelValue`; the reader switches tabs, and the step only shows.
-- **Do:** give a `Link` an `openUrl { url }` action and a `QrCode` an `https`, `mailto` or `tel`
-  link; a model never sets an `href`. Name a value format with `MapChart` `valueFormat`
-  (`number`, `percent`, `bytes`) and a vendor mark with `IntegrationCard` `logoName`.
+  step with `Stepper` `modelValue`; the reader switches tabs, and the step only shows. Give a `Link`
+  an `openUrl { url }` action and a `QrCode` an `https`, `mailto` or `tel` link; a model never sets
+  an `href`. Name a value format with `MapChart` `valueFormat` (`number`, `percent`, `bytes`) and a
+  vendor mark with `IntegrationCard` `logoName`.
 - **Don't:** expect selection, editing, moving or loading more: the chat entries leave those props
   out. A list above 50 items exists only where the entry says why (`capReasons`): 500 log lines,
   371 days of a year.
