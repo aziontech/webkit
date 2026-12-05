@@ -16,7 +16,8 @@ const BLOCK_ROOTS = [
   'state',
   'view',
   'shell',
-  'top-bar'
+  'top-bar',
+  'page'
 ]
 
 export function retiredReferenceNames(migration, blockAliases = {}) {

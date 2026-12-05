@@ -1654,6 +1654,26 @@
       "surface": "site"
     },
     {
+      "id": "block:page/page-blog",
+      "surface": "site"
+    },
+    {
+      "id": "block:page/page-contact",
+      "surface": "site"
+    },
+    {
+      "id": "block:page/page-home",
+      "surface": "site"
+    },
+    {
+      "id": "block:page/page-pricing",
+      "surface": "site"
+    },
+    {
+      "id": "block:page/page-product",
+      "surface": "site"
+    },
+    {
       "id": "split-stack",
       "surface": "site"
     },

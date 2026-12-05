@@ -1,0 +1,27 @@
+{
+  "id": "page/page-contact",
+  "name": "PageContact",
+  "title": "Blocks/Page/PageContact",
+  "surface": "site",
+  "summary": "The contact page as data: `SitePage` renders the page JSON in `sample.ts`: the sales form opening, the contact channels and the FAQ. The form never posts: the block re-emits `SitePage`'s `submit` (the entry with its `submission` and the values), and the page hands the outcome back through `loading`, `submitted` and `failed`, which it binds onto the form entry.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "contact page",
+    "contact sales page",
+    "talk to sales page",
+    "página de contato",
+    "fale conosco",
+    "lead form page",
+    "contact us"
+  ],
+  "skills": ["azion-ui-site-pages"],
+  "primary": {
+    "name": "Default",
+    "file": "page-contact.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": []
+}

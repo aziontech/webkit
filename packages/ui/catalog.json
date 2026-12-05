@@ -19719,6 +19719,177 @@
    ],
    "file": "catalog/blocks/edit/edit-variables.json"
   },
+  "page/page-blog": {
+   "name": "PageBlog",
+   "title": "Blocks/Page/PageBlog",
+   "source": "blocks/page/page-blog/page-blog.vue",
+   "surface": "site",
+   "summary": "The blog list as data: `SitePage` renders the page JSON in `sample.ts`: a medium title-band hero, the featured articles after a small gap, the article index with its category filter, search and Load more, and the newsletter sign-up that closes the page. The block takes the page JSON through `page` and re-emits the newsletter `submit`.",
+   "intents": [
+    "blog page",
+    "blog list",
+    "articles list page",
+    "blog index",
+    "página do blog",
+    "lista de artigos",
+    "news page"
+   ],
+   "skills": [
+    "azion-ui-site-pages"
+   ],
+   "components": [
+    "placeholderImage",
+    "SitePage"
+   ],
+   "imports": [
+    "@aziontech/ui/assets/placeholder-image.svg",
+    "@aziontech/ui/site-page"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The blog list: the featured articles, the full index with filters, and the newsletter. The whole page is data: one `SitePage` renders the page JSON the Azion site writes, `{ hero, sections }`, where each entry is `{ _id, props }` and `_id` is the section's name. Compose it as a route inside the `shell/shell-site` layout, which owns the bar, the footer and the single `<main>`.",
+   "variants": [],
+   "file": "catalog/blocks/page/page-blog.json"
+  },
+  "page/page-contact": {
+   "name": "PageContact",
+   "title": "Blocks/Page/PageContact",
+   "source": "blocks/page/page-contact/page-contact.vue",
+   "surface": "site",
+   "summary": "The contact page as data: `SitePage` renders the page JSON in `sample.ts`: the sales form opening, the contact channels and the FAQ. The form never posts: the block re-emits `SitePage`'s `submit` (the entry with its `submission` and the values), and the page hands the outcome back through `loading`, `submitted` and `failed`, which it binds onto the form entry.",
+   "intents": [
+    "contact page",
+    "contact sales page",
+    "talk to sales page",
+    "página de contato",
+    "fale conosco",
+    "lead form page",
+    "contact us"
+   ],
+   "skills": [
+    "azion-ui-site-pages"
+   ],
+   "components": [
+    "SitePage"
+   ],
+   "imports": [
+    "@aziontech/ui/site-page"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The contact page: the sales form, the other channels and the questions before getting in touch. The whole page is data: one `SitePage` renders the page JSON the Azion site writes, `{ hero, sections }`, where each entry is `{ _id, props }` and `_id` is the section's name. Compose it as a route inside the `shell/shell-site` layout, which owns the bar, the footer and the single `<main>`.",
+   "variants": [],
+   "file": "catalog/blocks/page/page-contact.json"
+  },
+  "page/page-home": {
+   "name": "PageHome",
+   "title": "Blocks/Page/PageHome",
+   "source": "blocks/page/page-home/page-home.vue",
+   "surface": "site",
+   "summary": "The site home page as data: `SitePage` renders the page JSON `{ hero, sections }` in `sample.ts`, each entry `{ _id, props }` seeded from its section's site JSON. The opening is the centred screen hero with the client marquee; the column runs the platform grid, the solutions stack, the console showcase, the reach figures, the client quotes and the primary closing band. Compose it inside the `shell/shell-site` layout; the block takes the page JSON through `page`.",
+   "intents": [
+    "home page",
+    "site home",
+    "marketing home page",
+    "landing home",
+    "página inicial",
+    "home do site",
+    "azion.com home",
+    "homepage"
+   ],
+   "skills": [
+    "azion-ui-site-pages"
+   ],
+   "components": [
+    "axurExtendedReversed",
+    "dafitiExtendedReversed",
+    "herosparkExtendedColor",
+    "magaluExtendedColor",
+    "placeholderImage",
+    "zoopExtendedColor",
+    "SitePage"
+   ],
+   "imports": [
+    "@aziontech/ui/assets/axur-extended-reversed.svg",
+    "@aziontech/ui/assets/dafiti-extended-reversed.svg",
+    "@aziontech/ui/assets/herospark-extended-color.svg",
+    "@aziontech/ui/assets/magalu-extended-color.svg",
+    "@aziontech/ui/assets/placeholder-image.svg",
+    "@aziontech/ui/assets/zoop-extended-color.svg",
+    "@aziontech/ui/site-page"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The site's home page: what Azion is, the solutions, proof and the closing call to action. The whole page is data: one `SitePage` renders the page JSON the Azion site writes, `{ hero, sections }`, where each entry is `{ _id, props }` and `_id` is the section's name. Compose it as a route inside the `shell/shell-site` layout, which owns the bar, the footer and the single `<main>`.",
+   "variants": [],
+   "file": "catalog/blocks/page/page-home.json"
+  },
+  "page/page-pricing": {
+   "name": "PagePricing",
+   "title": "Blocks/Page/PagePricing",
+   "source": "blocks/page/page-pricing/page-pricing.vue",
+   "surface": "site",
+   "summary": "The pricing page as data: `SitePage` renders the page JSON in `sample.ts`. A title-band hero with Start for free and Talk to sales, the plan cards on the hero's rule, the plan matrix under them, the billing FAQ and the primary closing band. The block takes the page JSON through `page`.",
+   "intents": [
+    "pricing page",
+    "plans page",
+    "pricing table page",
+    "site pricing",
+    "página de preços",
+    "planos",
+    "compare plans page"
+   ],
+   "skills": [
+    "azion-ui-site-pages"
+   ],
+   "components": [
+    "SitePage"
+   ],
+   "imports": [
+    "@aziontech/ui/site-page"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The pricing page: the plans, how they compare, and the billing questions. The whole page is data: one `SitePage` renders the page JSON the Azion site writes, `{ hero, sections }`, where each entry is `{ _id, props }` and `_id` is the section's name. Compose it as a route inside the `shell/shell-site` layout, which owns the bar, the footer and the single `<main>`.",
+   "variants": [],
+   "file": "catalog/blocks/page/page-pricing.json"
+  },
+  "page/page-product": {
+   "name": "PageProduct",
+   "title": "Blocks/Page/PageProduct",
+   "source": "blocks/page/page-product/page-product.vue",
+   "surface": "site",
+   "summary": "A product page as data, in the product pattern (SD-22): `SitePage` renders the page JSON in `sample.ts`: a large title-band hero, highlights on its rule, three features, four use cases, the integrations with code, the client quotes, the FAQ and the primary closing band. The block takes the page JSON through `page`.",
+   "intents": [
+    "product page",
+    "product landing page",
+    "página de produto",
+    "feature page",
+    "product marketing page",
+    "SD-22 product pattern"
+   ],
+   "skills": [
+    "azion-ui-site-pages"
+   ],
+   "components": [
+    "axurExtendedReversed",
+    "dafitiExtendedReversed",
+    "herosparkExtendedColor",
+    "magaluExtendedColor",
+    "placeholderImage",
+    "zoopExtendedColor",
+    "SitePage"
+   ],
+   "imports": [
+    "@aziontech/ui/assets/axur-extended-reversed.svg",
+    "@aziontech/ui/assets/dafiti-extended-reversed.svg",
+    "@aziontech/ui/assets/herospark-extended-color.svg",
+    "@aziontech/ui/assets/magalu-extended-color.svg",
+    "@aziontech/ui/assets/placeholder-image.svg",
+    "@aziontech/ui/assets/zoop-extended-color.svg",
+    "@aziontech/ui/site-page"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "A product page, in the eight-band product pattern of rule `azion-ui-site-pages` (SD-22). The whole page is data: one `SitePage` renders the page JSON the Azion site writes, `{ hero, sections }`, where each entry is `{ _id, props }` and `_id` is the section's name. Compose it as a route inside the `shell/shell-site` layout, which owns the bar, the footer and the single `<main>`.",
+   "variants": [],
+   "file": "catalog/blocks/page/page-product.json"
+  },
   "settings/settings-api-key": {
    "name": "SettingsApiKey",
    "title": "Blocks/Settings/SettingsApiKey",

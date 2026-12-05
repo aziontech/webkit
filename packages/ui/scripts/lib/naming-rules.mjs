@@ -128,7 +128,8 @@ const BLOCK_GROUPS = [
   'state',
   'view',
   'shell',
-  'top-bar'
+  'top-bar',
+  'page'
 ]
 
 const BLOCK_GROUP_RENAMES = {
