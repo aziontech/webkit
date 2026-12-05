@@ -151,6 +151,20 @@ test('evaluateUsage fails when the expected component is not imported', () => {
   })
 })
 
+test('evaluateUsage counts the tree-shakeable root import as the component', () => {
+  withDir((app) => {
+    writeVue(app, 'src/App.vue', ['date-picker-root', 'field-root'])
+    const verdict = evaluateUsage({
+      target: resolveTarget('date-picker'),
+      scan: collectAzionUiImports(app),
+      doctorExitCode: 0,
+      also: ['field']
+    })
+    assert.equal(verdict.pass, true)
+    assert.equal(verdict.checks[1].detail, 'src/App.vue')
+  })
+})
+
 test('evaluateUsage measures block use by the share of its imports', () => {
   const target = { kind: 'block', id: 'x/y', expected: ['a', 'b', 'c', 'd', 'e'] }
   withDir((app) => {
@@ -172,6 +186,7 @@ test('claudeArgs and parseClaudeResult match the documented session', () => {
   assert.equal(args[args.indexOf('--permission-mode') + 1], 'acceptEdits')
   const allowed = args[args.indexOf('--allowedTools') + 1].split(',')
   assert.ok(allowed.includes('mcp__azion-ui'))
+  assert.ok(allowed.includes('Bash(npx eslint:*)'))
   assert.ok(
     allowed.every((tool) => !/^Bash$|^Bash\(\*|WebFetch|WebSearch/.test(tool)),
     allowed.join(',')

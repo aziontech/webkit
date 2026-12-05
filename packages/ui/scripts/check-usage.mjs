@@ -151,6 +151,11 @@ export function collectAzionUiImports(appDir) {
   return { files: files.map((f) => relative(appDir, f).split('\\').join('/')), imports }
 }
 
+export function importedAs(scan, id) {
+  const where = [...(scan.imports.get(id) ?? []), ...(scan.imports.get(`${id}-root`) ?? [])]
+  return where.length ? [...new Set(where)] : null
+}
+
 export function evaluateUsage({
   target,
   scan,
@@ -167,7 +172,7 @@ export function evaluateUsage({
     }
   ]
   if (target.kind === 'component') {
-    const where = scan.imports.get(target.id)
+    const where = importedAs(scan, target.id)
     checks.push({
       name: `imports @aziontech/ui/${target.id}`,
       pass: Boolean(where),
@@ -184,7 +189,7 @@ export function evaluateUsage({
     })
   }
   for (const subpath of also) {
-    const where = scan.imports.get(subpath)
+    const where = importedAs(scan, subpath)
     checks.push({
       name: `imports @aziontech/ui/${subpath}`,
       pass: Boolean(where),
@@ -208,7 +213,7 @@ export function pagePrompt(url) {
     '',
     `When the page is built, check that it works the way a person uses it. The app is running at ${url} (Vite reloads on save; render your page from src/App.vue).`,
     `Drive it with \`npx @aziontech/ui page ${url} <step>...\` (or the check_page tool of the azion-ui MCP server): read the accessibility tree it prints, then fill the form or use the controls, submit, and expect the success state, addressing every control by role and accessible name (type textbox "Name" "shop-api", select combobox "Region" "Europe", click button "Save", expect text "was created"). Fix the page until every step passes.`,
-    `Then write the passing steps to ${PAGE_CHECK_FILE} at the project root, one step per line, ending with at least one expect step.`
+    `Then write the passing steps to ${PAGE_CHECK_FILE} at the project root with your file-writing tool, one step per line, ending with at least one expect step.`
   ].join('\n')
 }
 
@@ -320,7 +325,8 @@ export const USAGE_ALLOWED_TOOLS = [
   'Grep',
   'LS',
   'mcp__azion-ui',
-  'Bash(npx @aziontech/ui:*)'
+  'Bash(npx @aziontech/ui:*)',
+  'Bash(npx eslint:*)'
 ]
 
 export function claudeArgs(prompt, maxTurns) {
