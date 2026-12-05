@@ -46,20 +46,13 @@ Remove the row and the skip in the commit that fixes it.
 Pass alone, fail now and then in a full or sharded run on a busy host. Re-run the file alone before
 treating one of these as a regression.
 
-| Test                                                                                                                                  | Symptom in the failing run                                                                                                                                                                                                         | Status (checked 2026-11-16)                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `apps/visual/tests/engines.spec.ts` › `engines example console-mockup/library` (phone-chromium, tablet-chromium)                      | `sideways: 260px wider than 640px` or `480px wider than 412px`: the mock-up's wide fragments overflow the page for more than a second while the host is loaded; 12 of 12 pass alone. Watch it on CI before treating it as a defect | Seen 2026-12-01 (lane GXB)                                                         |
-| `src/components/overlay/hover-card/hover-card.test.ts` › `hover opens after the open delay and leaving closes after the close delay`  | The card is still open after the close delay (`expected <div id="v-0-hover-card"> to be null`): timer-based, slips when the host is loaded.                                                                                        | Open. 2026-12-05: 24 runs of 12 parallel copies passed under load; not reproduced. |
-| `src/components/content/avatar/avatar.test.ts` › `draws the marble pattern in place of the initials and names it with the full label` | `Unable to find an element by: [data-testid="avatar__pattern"]`.                                                                                                                                                                   | Open. Passes alone.                                                                |
-| `src/test/performance.test.ts` › `Tracker with 1k items: mount and move`                                                              | Over its mount or update budget in a full run. Alone, three runs measured mount 65.5–68.9 ms (budget 110) and update 12.0–15.8 ms (budget 30).                                                                                     | Open. Passes alone.                                                                |
+| Test                                                                                                      | Symptom in the failing run                                                                                                                                         | Status (checked 2026-12-05)                                                                                                                            |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/components/overlay/hover-card/hover-card.test.ts` › `mounts 1,000 closed triggers quickly` (Firefox) | `expected 1543 to be less than 1500`: a fixed 1.5 s wall-clock budget, read twice on Firefox in the Playwright container while the host load average was 25 to 35. | Open. Seen by run R4 lane bugs-b; not changed there (out of its list). Scale it by the calibration in `src/test/performance.test.ts` or move it there. |
 
-Other engines (Firefox and WebKit runs only) and the styled visual suite: see `ROADMAP.md`, M2.10
-rows 52, 74 and 83 (OtpInput Backspace in Firefox, MapChart keyboard walk and a 320 px reflow in
-Azion UI, the console account-switch geometry check). Those rows were not re-checked for this register.
-
-### Styled visual suite (`apps/visual`), seen 2026-11-23 in the Playwright container
-
-| Test                                               | Symptom in the failing run                                    | Alone  |
-| -------------------------------------------------- | ------------------------------------------------------------- | ------ |
-| `blocks ai/ai-chat agent light-320` and `dark-320` | Whole page 3 px lower (scroll position)                       | passes |
-| `keyboard example card-carousel-section/default`   | `Tab never reaches button carousel-previous "Previous slide"` | passes |
+Before this row, run R4 lane bugs-b (2026-12-05, decisions R4-BB-7 to R4-BB-9) made the last ten
+deterministic or found them already fixed (none of them is listed any more): HoverCard close delay, Avatar marble, Tracker 1k budget,
+Firefox OtpInput Backspace, WebKit MapChart walk, the WebKit 320 px reflow of
+`doc-changelog-entry/releases`, the dashboard DropdownMenu click on the Safari engine, the engines
+`console-mockup/library` sideways check, and the visual `ai/ai-chat agent` 320 shift and
+`card-carousel-section` keyboard reach (fixed in 00cb484c4 and 321024ef9).
