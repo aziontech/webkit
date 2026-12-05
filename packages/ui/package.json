@@ -174,7 +174,8 @@
     "catalog",
     "llms",
     "package.json",
-    "MIGRATION_V6.md"
+    "MIGRATION_V6.md",
+    "starters"
   ],
   "sideEffects": [
     "**/*.css"

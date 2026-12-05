@@ -168,25 +168,31 @@ function componentImports(props, constants) {
   return [...new Set(found)]
 }
 
+function isPage(props, path, page) {
+  return page.length > 0 && !props.redirect && !path.includes('(.*)')
+}
+
+function pageRecord(props, path, imports, strings) {
+  const meta = objectProps(props.meta ?? '') ?? {}
+  return {
+    path,
+    name: stringValue(props.name, strings),
+    title: stringValue(meta.title, strings),
+    example: stringValue(meta.example, strings),
+    home: meta.home === 'true',
+    imports
+  }
+}
+
 function routeRecords(body, constants, parent = { path: '', imports: [] }) {
   const records = []
   for (const element of splitTopLevel(body)) {
     const props = objectProps(element)
     if (!props?.path) continue
     const path = joinPath(parent.path, stringValue(props.path, constants.strings) ?? '')
-    const imports = [...parent.imports, ...componentImports(props, constants)]
-    const meta = objectProps(props.meta ?? '') ?? {}
     const page = componentImports(props, constants)
-    if (page.length && !props.redirect && !path.includes('(.*)')) {
-      records.push({
-        path,
-        name: stringValue(props.name, constants.strings),
-        title: stringValue(meta.title, constants.strings),
-        example: stringValue(meta.example, constants.strings),
-        home: meta.home === 'true',
-        imports
-      })
-    }
+    const imports = [...parent.imports, ...page]
+    if (isPage(props, path, page)) records.push(pageRecord(props, path, imports, constants.strings))
     if (props.children?.startsWith('[')) {
       records.push(...routeRecords(groupBody(props.children, 0), constants, { path, imports }))
     }

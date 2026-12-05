@@ -15,7 +15,7 @@
     <div class="layout-column flex flex-col">
       <PageHeader
         title="Page not found"
-        description="This address does not match a page of the demos."
+        description="This address does not match a page."
       />
       <section class="layout-section-start pb-(--layout-section-gap)">
         <EmptyState

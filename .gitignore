@@ -123,6 +123,7 @@ apps/visual/baseline-review/
 
 # AI bundle copies made by packages/ui's prepack (sources live in skills/, rules/, agents/, fragments/)
 packages/ui/skills/
+packages/ui/starters/
 packages/ui/rules/
 packages/ui/agents/
 packages/ui/fragments/
