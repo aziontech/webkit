@@ -3,17 +3,15 @@ import { join, relative, sep } from 'node:path'
 
 import { physicalDirectionClasses } from '../eslint-plugin/lib/direction-classes.js'
 import { blockDrift } from './blocks.js'
-import { rewriteImports } from './blocks/imports.js'
-import { readManifest } from './blocks/manifest.js'
+import { canonicalCopies, MIGRATION_MAJOR, migrationFindings } from './check-migration.js'
 import { cssScanFindings, stylelintFindings } from './css-check.js'
 import { planDoctor } from './doctor.js'
-import { loadMigration, migrateSource, REVIEW_WARNING } from './migrate.js'
+import { loadMigration } from './migrate.js'
 import { runNavigationCheck } from './navigation-check.js'
 import { ESLINT_CONFIG_CANDIDATES, firstExisting } from './plan.js'
 import { resolveEslintBin, runESLint } from './report.js'
 import { PACKAGE_NAME } from './source.js'
 
-const MIGRATION_MAJOR = 6
 const SOURCE_EXT = /\.(vue|ts|tsx|js|jsx|mjs|cjs)$/
 const SKIP_DIRS = new Set([
   'node_modules',
@@ -53,43 +51,6 @@ function lineOf(text, index) {
   let line = 1
   for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 10) line++
   return line
-}
-
-function migrationWarnings(source, migration) {
-  return migrateSource(source, migration, { declaredMajor: MIGRATION_MAJOR }).warnings
-}
-
-function migrationFindings(rel, source, migration, canonical) {
-  const { changes, warnings: all } = migrateSource(source, migration, {
-    declaredMajor: MIGRATION_MAJOR
-  })
-  const reviewed = new Set(
-    canonical == null
-      ? []
-      : migrationWarnings(canonical, migration).filter((w) => REVIEW_WARNING.test(w))
-  )
-  const warnings = all.filter((w) => !reviewed.has(w))
-  return [
-    ...(changes.length
-      ? [
-          {
-            source: 'migration',
-            severity: 'error',
-            file: rel,
-            message: `v5 names: ${changes.join('; ')} — run \`npx ${PACKAGE_NAME} migrate v6\`.`
-          }
-        ]
-      : []),
-    ...warnings
-      .filter((w) => !/is not an export of v\d/.test(w))
-      .map((w) => ({
-        source: 'migration',
-        severity:
-          /^(PrimeIcons class|Azion icon)/.test(w) || REVIEW_WARNING.test(w) ? 'warn' : 'error',
-        file: rel,
-        message: `${REVIEW_WARNING.test(w) ? 'v5 value to review' : 'v5 API to replace by hand'}: ${w} (MIGRATION_V6.md).`
-      }))
-  ]
 }
 
 function importFindings(rel, source, exportsSet, renamed) {
@@ -176,25 +137,6 @@ function doctorFindings(projectDir) {
       check: c.check,
       message: c.detail
     }))
-}
-
-function canonicalCopies(projectDir, ui) {
-  const copies = new Map()
-  let manifest
-  try {
-    manifest = readManifest(projectDir)
-  } catch {
-    return copies
-  }
-  for (const entry of Object.values(manifest.blocks)) {
-    for (const file of entry.files || []) {
-      const path = join(ui.root, file.source)
-      if (existsSync(path)) {
-        copies.set(file.path, rewriteImports(readFileSync(path, 'utf8'), file.imports))
-      }
-    }
-  }
-  return copies
 }
 
 function fileFindings(projectDir, files, ui, linted) {

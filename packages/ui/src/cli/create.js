@@ -219,7 +219,7 @@ function canonicalChecksum(packageRoot, copied) {
   return checksum(rewriteImports(readFileSync(path, 'utf8'), copied.imports))
 }
 
-export function starterManifest(root, files, packageRoot = PACKAGE_ROOT) {
+function starterManifest(root, files, packageRoot = PACKAGE_ROOT) {
   const file = join(root, 'azion-ui.blocks.json')
   if (!existsSync(file)) return null
   const manifest = JSON.parse(readFileSync(file, 'utf8'))
