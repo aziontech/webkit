@@ -6,6 +6,7 @@ import Default from '../../../../examples/illustration/default.vue'
 import Labeled from '../../../../examples/illustration/labeled.vue'
 import Placeholder from '../../../../examples/illustration/placeholder.vue'
 import { illustrationFrame } from '../../../assets/illustrations/frames'
+import { illustrationLabels } from '../../../assets/illustrations/labels'
 import {
   illustrationPalette,
   normalizeIllustrationColor
@@ -195,12 +196,15 @@ describe('Illustration', () => {
     expect(masks).not.toContain('rgb(7, 8, 9)')
   })
 
-  it.each(['dns-protection', 'global-network', 'preview'])(
-    'keeps the dotted scene %s under 400 drawn nodes',
-    async (name) => {
-      expect(await sceneOf(name)).toBeLessThan(400)
-    }
-  )
+  it.each([
+    'dns-protection',
+    'edge-dns-nearest-answer',
+    'global-network',
+    'media-streaming-viewer-dot-map',
+    'preview'
+  ])('keeps the dotted scene %s under 400 drawn nodes', async (name) => {
+    expect(await sceneOf(name)).toBeLessThan(400)
+  })
 
   it.each(illustrationAssetNames)('draws the scene %s to fill its frame', async (name) => {
     const scene = await loadIllustrationScene(await urlOf(name))
@@ -272,6 +276,25 @@ describe('Illustration', () => {
     expect(frame.width / frame.height).toBeCloseTo(width / height, 2)
     expect(boxWidth / boxHeight).toBeCloseTo(width / height, 2)
   })
+
+  it('labels only drawings that are registered', () => {
+    expect(
+      Object.keys(illustrationLabels).filter((name) => !resolveIllustrationAssetName(name))
+    ).toEqual([])
+  })
+
+  it.each(Object.keys(illustrationLabels))(
+    'draws the labelled scene %s flat, with no gradient, filter or outlined text',
+    async (name) => {
+      const markup = await (await globalThis.fetch(await urlOf(name))).text()
+      const svg = new globalThis.DOMParser().parseFromString(markup, 'image/svg+xml')
+      expect(svg.querySelectorAll('linearGradient, radialGradient, filter, image')).toHaveLength(0)
+      expect(svg.querySelectorAll('text').length).toBeGreaterThan(0)
+      expect(illustrationLabels[name as keyof typeof illustrationLabels]?.length).toBeGreaterThan(
+        20
+      )
+    }
+  )
 
   it('registers every drawing that ships in the illustration folder, and nothing else', () => {
     expect([...illustrationAssetNames]).toEqual(shippedDrawings)

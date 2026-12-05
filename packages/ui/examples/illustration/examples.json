@@ -9,7 +9,7 @@
     },
     {
       "name": "Assets",
-      "summary": "Every registered scene: one per drawing in the illustration folder. These are the only values `name` accepts (the same list is in `llms/foundations/illustrations.md` and the MCP tool `list_assets`); a drawing that is not here has to be exported from Figma first.",
+      "summary": "Every registered scene: one per drawing in the illustration folder. These are the only values `name` accepts (the same list is in `llms/foundations/illustrations.md` and the MCP tool `list_assets`); a drawing that is not here is drawn in code and registered first (contributor skill `asset-create`).",
       "file": "assets.vue"
     },
     {

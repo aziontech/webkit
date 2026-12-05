@@ -9,6 +9,11 @@
    "canvas": "272x295"
   },
   {
+   "name": "ai-gateway-horizontal-hub",
+   "canvas": "592x300",
+   "label": "Three apps call one AI Gateway, which routes to a primary provider and keeps two fallbacks and a self-hosted model ready"
+  },
+  {
    "name": "api-endpoints",
    "canvas": "960x487"
   },
@@ -109,12 +114,27 @@
    "canvas": "592x300"
   },
   {
+   "name": "edge-dns-nearest-answer",
+   "canvas": "592x300",
+   "label": "A resolver asks for shop.example.com and the nearest Edge DNS location answers with the A record in 4 ms"
+  },
+  {
+   "name": "edge-pulse-latency-beacons",
+   "canvas": "592x300",
+   "label": "Edge Pulse in a browser measures three locations, picks the fastest at 18 ms and charts p95 latency falling"
+  },
+  {
    "name": "fastest-path-to-live-website",
    "canvas": "592x300"
   },
   {
    "name": "global-network",
    "canvas": "592x300"
+  },
+  {
+   "name": "globe-with-durable-object-home",
+   "canvas": "592x300",
+   "label": "Clients around the globe reach one durable object, room-42, which keeps its state in a single home location"
   },
   {
    "name": "globe-with-sql-nodes",
@@ -137,12 +157,27 @@
    "canvas": "592x300"
   },
   {
+   "name": "kv-store-replicated-keys",
+   "canvas": "592x300",
+   "label": "A KV Store of session keys with one write copied to four regions"
+  },
+  {
    "name": "live-debugging",
    "canvas": "592x300"
   },
   {
+   "name": "load-balancer-weighted-origins",
+   "canvas": "592x300",
+   "label": "Load Balancer sends 60% of traffic to origin-a, 40% to origin-b and none to the unhealthy origin-c"
+  },
+  {
    "name": "low-latency",
    "canvas": "592x300"
+  },
+  {
+   "name": "media-streaming-viewer-dot-map",
+   "canvas": "592x300",
+   "label": "One live stream fans out across the world map to viewers on every continent"
   },
   {
    "name": "mitigation-actions",
@@ -161,8 +196,18 @@
    "canvas": "592x300"
   },
   {
+   "name": "network-shield-allow-deny-lists",
+   "canvas": "592x300",
+   "label": "Network Shield lets addresses on the allow list through to the workload and stops the ones on the deny list"
+  },
+  {
    "name": "no-idle-no-waste",
    "canvas": "230x154"
+  },
+  {
+   "name": "object-storage-bucket-objects",
+   "canvas": "592x300",
+   "label": "A file is uploaded into the site-assets bucket and its objects are served nearby"
   },
   {
    "name": "personal-tokens",
@@ -219,6 +264,11 @@
   {
    "name": "runtime",
    "canvas": "592x300"
+  },
+  {
+   "name": "secure-internet-access-allow-and-block",
+   "canvas": "592x300",
+   "label": "Office, remote and branch users reach the web through Secure Internet Access, which allows two sites and blocks malware"
   },
   {
    "name": "sql-sdk-code-cards",

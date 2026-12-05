@@ -5688,3 +5688,9 @@ Budget-raise: package packed 9,450,000 → 9,520,000 bytes (measured 9,506,787):
 `DataTablePagination` moves to its own `pagination` slot and hands its bar to the table as a render function (R3-PAG-1). The root no longer reads the slot's vnodes (`slot-part-props.ts` removed), so `data-table` falls from 66.63 KB to 66.38 KB and its budget is lowered to 66.45 KB; the part gains the registration of its bar.
 
 Budget-raise: data-table-pagination 5.85 KB → 5.95 KB (measured 5.94 KB): the part registers a render function for its bar, which the table draws under the viewport (R3-PAG-1); the `data-table` budget falls by 0.25 KB.
+
+## Run R4, lane ART (2026-12-05)
+
+The missing product and solution art of ROADMAP M2.10 row 57 lands in the asset library (R4-ART-1 to R4-ART-4): ten illustrations drawn in code (about 45 KB of SVG, the illustration folder stays under its own 4.49 MB budget), the `workloads-saas-users-to-database` diagram, the `labels.ts` descriptions and the catalog and llms rows that list them. Nothing in a component bundle grows: the drawings load on demand by name.
+
+Budget-raise: package unpacked 37,830,000 → 37,860,000 bytes (measured 37,842,220): ten new illustrations, one new diagram and their catalog, llms and spec rows (R4-ART-1 to R4-ART-4).
