@@ -304,6 +304,27 @@ function firstSentences(md) {
     .join('\n')
 }
 
+const BUILT_IN_GUARANTEE = /^- (?:Visible focus|Contrast|Touch target|`motion-reduce:)/
+const HANDS_TO_APP = /consumer|the app|should|must/i
+
+function withoutBuiltInGuarantees(md) {
+  const lines = String(md).split('\n')
+  const out = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (!BUILT_IN_GUARANTEE.test(line)) {
+      out.push(line)
+      continue
+    }
+    let end = i + 1
+    while (end < lines.length && /^\s+\S/.test(lines[end])) end++
+    const bullet = lines.slice(i, end).join('\n')
+    if (HANDS_TO_APP.test(bullet)) out.push(bullet)
+    i = end - 1
+  }
+  return out.join('\n')
+}
+
 function loadCatalog() {
   return catalogView(JSON.parse(readFileSync(CATALOG_PATH, 'utf-8')), (file) =>
     JSON.parse(readFileSync(resolve(PKG_ROOT, file), 'utf-8'))
@@ -655,8 +676,13 @@ function componentPage(catalog, name, { full = true } = {}) {
   }
   for (const heading of SPEC_SECTIONS) {
     if (!spec[heading] || (!full && PAGE_ONLY_SECTIONS.includes(heading))) continue
-    const text =
-      !full && heading === 'Sub-components' ? firstSentences(spec[heading]) : spec[heading]
+    const text = full
+      ? spec[heading]
+      : heading === 'Sub-components'
+        ? firstSentences(spec[heading])
+        : heading === 'Accessibility (WCAG 2.1 AA)'
+          ? withoutBuiltInGuarantees(spec[heading])
+          : spec[heading]
     out.push(
       `## ${heading === 'Accessibility (WCAG 2.1 AA)' ? 'Accessibility' : heading}`,
       '',

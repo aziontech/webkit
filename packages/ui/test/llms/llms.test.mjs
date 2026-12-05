@@ -190,6 +190,15 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
   assert.match(files['blocks/account/account-activity-history.md'], /^Then delete `sample\.ts`/m)
   assert.doesNotMatch(activity, /^Then delete `sample\.ts`/m, 'the step after cut code goes too')
 
+  const builtIn = /^- (?:Visible focus|Contrast|Touch target|`motion-reduce:)/m
+  assert.match(files['components/button.md'], builtIn)
+  assert.doesNotMatch(entry('components/button.md'), builtIn, 'built-in guarantees stay per page')
+  assert.match(
+    entry('components/checkbox.md'),
+    /^- Touch target — .*consumers should wrap it/m,
+    'a guarantee that hands work to the app stays'
+  )
+
   for (const m of full.matchAll(/\]\(([^)\s]+\.(?:md|json))\)/g)) {
     if (/^https?:/.test(m[1])) continue
     assert.ok(m[1] in files, `llms-full.txt links ${m[1]}, which is not a file under llms/`)

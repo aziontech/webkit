@@ -141,14 +141,14 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 
 - 2.1: already done (R2-E3-9): LazyNodes no longer re-patches shown options on the next chunk (49af022b7); select-1k-move runs again with the DataTable and FlowDiagram scenarios and fixes (ce222841f).
 - ROADMAP 2.1 already names azion-ui/require-stable-slot-forwarding (152858d3f; R2-E3-9).
-- SitePage at exactly its 10.6 KB budget.
+- SitePage at exactly its 10.6 KB budget. Run R4 (R4-BB-3): 10.63 KB of 10.75 KB; its entry chunk is the section loaders, the specced 6.0 prop translation, Texture and RegistrationFrame, nothing dead to trim, no raise.
 - A6-278 can be profiled now (A6-279 frame patch landed). Run R2 lane D split the docs mounts (R2-D-4); the final run's scroll probe profiles it.
 - Integration fix: menu command keys now win over menu typeahead (L9 registry + L4 typeahead broke ConversationHistory pin).
 
 #### W2 controls — merged 788d6ec1c
 
 - Done in run R2 (R2-E3-6, d0c13ad45): `src/test/context-composables.test.ts` covers the eight context composables.
-- toast.vue (197) and tooltip-content.vue (199) within the 200-line script limit, nothing to trim (R2-E3-9); Toast no size headroom.
+- toast.vue (197) and tooltip-content.vue (199) within the 200-line script limit, nothing to trim (R2-E3-9); Toast no size headroom. Run R4 (R4-BB-3): `presets/transitions.ts` keeps only the exit duration it uses, toast 13.22 → 13.08 KB and toast-root 12.93 → 12.77 KB under unchanged budgets; `llms-full.txt` 2,815,915 → 2,751,308 bytes and `llms-full-site.txt` 780,708 → 740,312 under unchanged caps.
 - Already done (R2-E3-9): disabledReason on DropdownMenu.Item and Command.Item (1b9273282), the table export/refresh/live buttons (e6c493d50) and PromptInput.DictateButton (588fe1675); AttachButton none by design (R1-W2-AI-3).
 - IconButton reason in title, not Tooltip (R1-W2C-1, CODE_QUALITY 3.9 updated). Toast keeps own live regions (CQ-09).
 - Baselines: new disabled-reason examples (IconButton, SplitButton, HighlightButton); every Chip example (now native button).
