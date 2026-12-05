@@ -504,7 +504,7 @@ Canonical pattern for **`data-state`** / open-close motion. Read values **only**
 4. **Keep transform/opacity in classes** — only timing goes inline; always add `motion-reduce:transition-none` (and `motion-reduce:transform-none` when transforming).
 5. **Defer unmount** — export the longest **close** duration in ms (see `DRAWER_EXIT_MS`) so the portal waits for exit motion to finish.
 
-**Drawer preset map** (copy the shape for Dialog, Sheet, etc.):
+**Drawer preset map** (copy the shape for Dialog and the other overlays):
 
 | Target    | Phase | Duration  | Curve                 |
 | --------- | ----- | --------- | --------------------- |
@@ -637,7 +637,7 @@ The `validate-tokens.mjs` PreToolUse hook enforces these at write time. If a hoo
 
 - Token architecture: `packages/theme/src/tokens/README.md`
 - Token values and purposes: the token export (`packages/theme/src/tokens/token-export.js`, purposes in `token-purpose.js`), shipped as `catalog.json#tokens.values` and the MCP `list_tokens`; every new semantic token needs a purpose
-- Component structure and API: [`COMPONENT_REQUIREMENTS.md`](./COMPONENT_REQUIREMENTS.md)
+- Building a component or a block: [`BUILD_GUIDE.md`](./BUILD_GUIDE.md)
 - Docs foundations (typography catalog, parsed from the theme): `apps/docs/src/lib/foundations.ts`
 - Monorepo agent guide: [`../AGENTS.md`](../AGENTS.md)
 - Agent rules (discipline layer): [`../rules/`](../rules/)

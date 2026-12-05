@@ -5,6 +5,10 @@ coding agent reads it (`.agents/skills` links to its skills); `.claude/` only li
 other door: see the root [`AGENTS.md`](../AGENTS.md). The standards here apply by construction and
 block off-standard code; this is the map, and each area links to its own index.
 
+To add a component or a block, start with the one guide,
+[Build a component or a block](./docs/BUILD_GUIDE.md) (`/product-ui/build` on the docs site): the
+steps from the request to the pull request, the gate behind each and a checklist per kind of piece.
+
 ## Contributing with any agent (no vendor lock)
 
 Claude Code, Codex, Cursor, Copilot and Gemini follow the same flow; only how the agent is started
@@ -70,7 +74,7 @@ contributing/
 ├── skills/                # executable playbooks (spec-create, component-scaffold, …)
 ├── agents/                # isolated sub-agents that run the skills — see agents/_README.md
 ├── commands/              # orchestrators (/component-create, /pr-open, …)
-├── docs/                  # internal sources of truth: TOKENS.md, COMPONENT_REQUIREMENTS.md
+├── docs/                  # internal sources of truth: BUILD_GUIDE.md (the guide), TOKENS.md
 (../.claude/settings.json: hook registration + permissions for Claude Code)
 
 packages/ui/           # the parts of the system that live in the package

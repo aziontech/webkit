@@ -62,23 +62,17 @@ visual test of the first example follow from the files; refresh baselines with `
 
 Changed a block in `packages/ui/blocks/` (its `.vue`, `variants/`, `block.json` or `guidelines.md`) or an example in `packages/ui/examples/`? They are what the AI copies: keep `block.json` intents and skills and `guidelines.md` current, run `pnpm --filter @aziontech/ui build:catalog`, then commit `catalog.json` and `catalog/` (`check:catalog` compares them). The docs pages and visual tests follow from the files. Consumer skills and rules live at the repo root in `skills/` and `rules/` (agents in `agents/`, the `AGENTS.md` block in `fragments/AGENTS.md`); `contributing/` is for people who maintain Azion UI. The full table is in CONTRIBUTING, "What to update when Azion UI changes".
 
-## 5) Component and styling standards
+## 5) Components, blocks and examples
 
-For `@aziontech/ui`, its examples and blocks:
+How to build a component, a block or an example, and which rule and gate hold each part:
+[Build a component or a block](docs/BUILD_GUIDE.md) (`/product-ui/build` on the docs site). It is
+the one guide; the rules in [`rules/`](rules/README.md) stay the source and the guide links them.
 
-- Reuse established component patterns and naming conventions.
-- Keep props semantic and explicit (avoid cryptic booleans when possible).
-- Maintain backward-compatible defaults unless a breaking change is intentional.
-- Use `@aziontech/theme` tokens/classes for colors, text, and surfaces.
-- Avoid hardcoded hex colors in components when semantic tokens exist.
-- Keep accessibility in mind (labels, states, disabled/readability, keyboard behavior).
-
-## 6) Examples and docs standards
+## 6) Docs standards
 
 - The spec is the source of truth for component behavior; examples show it.
-- Add clear examples for new states/props (`packages/ui/examples/<name>/`).
-- Keep the `title` in `examples.json` consistent with the docs taxonomy (`Components/<Category>/<Name>`).
-- For foundations docs, keep content practical and copy-paste friendly.
+- For foundations docs, keep content practical and copy-paste friendly; guidance pairs are Do and
+  Don't ([`authoring-docs`](rules/authoring-docs.md)).
 
 ## 7) Git workflow and commits
 
@@ -125,133 +119,49 @@ For onboarding content, prioritize the docs site's `Foundations` pages.
 
 ## 11) Azion UI Layer Components (mandatory for agents)
 
-**Scope:** any file under `packages/ui/src/components/<category>/<name>/` (categories `action`, `ai`, `chart`, `code`, `content`, `data`, `docs`, `feedback`, `input`, `layout`, `marketing`, `navigation`, `overlay`, `section` — the registry is [`contributing/hooks/lib/component-categories.mjs`](./hooks/lib/component-categories.mjs)).
+**Scope:** any file under `packages/ui/src/components/<category>/<name>/` (categories `action`, `ai`, `chart`, `code`, `content`, `data`, `docs`, `feedback`, `input`, `layout`, `marketing`, `navigation`, `overlay`, `section` — the registry is [`contributing/hooks/lib/component-categories.mjs`](./hooks/lib/component-categories.mjs)), any block under `packages/ui/blocks/` and any example under `packages/ui/examples/`.
 
-### 11.1) Sources of truth (read first)
+### 11.1) The guide
 
-- `contributing/docs/TOKENS.md` — typography (generated classes such as `text-heading-md`, `text-body-sm`, `text-button-lg`), spacing (`var(--spacing-*)` from `spacing.js` only), max-width (`var(--container-*)`), shape (`var(--shape-*)`), semantic colors. In any visual conflict, **TOKENS.md wins**.
-- `contributing/docs/COMPONENT_REQUIREMENTS.md` § "Azion UI Layer Pattern (in-depth)" — TypeScript pattern, JSDoc on props, naming conventions, controlled/uncontrolled states, typed slots, Composition Pattern criteria, `data-testid` BEM-style, class structure, ARIA, usability, light/dark, Code Connect, examples.
-- Canonical components: `packages/ui/src/components/action/button/button.vue`, `packages/ui/src/components/action/icon-button/icon-button.vue`, `packages/ui/src/components/content/pricing-card/pricing-card.vue`.
-- External reference for Composition Pattern: [shadcn-vue.com/docs/components](https://www.shadcn-vue.com/docs/components).
+Every new or changed component, block and example follows
+[Build a component or a block](docs/BUILD_GUIDE.md): the eleven steps from the request to the pull
+request (request, research and reuse, spec, review, build, tests, examples, gates, `ui-craft`
+review, usage check, pull request), each with its Do, its Don't and the gate that checks it, and a
+checklist per kind of piece. The hard rules are the rules it links; nothing under
+`packages/ui/src/components/` is written without an approved `.specs/<name>.md`.
 
-### 11.2) Spec-driven workflow (mandatory)
-
-The legacy monolithic skill `skills/component-create.md` has been **removed**. New components follow a spec-first pipeline with isolated sub-agents per phase.
-
-**Entry point — the AI flow (M1.3).** A new component or block starts from a GitHub issue
-(`.github/ISSUE_TEMPLATE/new-component.yml`, `new-block.yml`) and is built end to end by
-[`/component-new`](commands/component-new.md) or [`/block-new`](commands/block-new.md):
-read the issue → research benchmarks and reuse → `spec-create` (draft, `template: 2`) →
-`spec-reviewer` (second agent, fixed checklist) → `spec-validate` (approved + checksum) →
-`/component-create` (component, test, examples) → machine gates
-(`pnpm --filter @aziontech/ui run gates`, the same commands as the `toolkit` CI job) →
-`ui-craft` review → usage check (`packages/ui/scripts/check-usage.mjs`) → PR from
-`.github/pull_request_template.md`. Any failure stops the run. The two commands below are the
-building blocks it calls. To run it hands-off, or from an agent without slash commands or hooks
-(Codex, Cursor, Copilot, Gemini), use `node contributing/scripts/component-new.mjs <issue> --agent <name>`
-and `node contributing/scripts/hooks-on-diff.mjs` ([`README.md`](README.md), "Contributing with any agent").
-
-**Two-step entry point (building blocks):**
-
-```text
-/spec-create <name> [--category <category>] [--figma <url>]
-# review .specs/<name>.md, mark status: approved (or let spec-validator do it)
-/component-create <name> [--dry-run]
-```
+The flow runs as [`/component-new`](commands/component-new.md) or [`/block-new`](commands/block-new.md)
+from a request issue, with [`/spec-create`](commands/spec-create.md) and
+[`/component-create`](commands/component-create.md) as its building blocks. To run it hands-off, or
+from an agent without slash commands or hooks (Codex, Cursor, Copilot, Gemini), use
+`node contributing/scripts/component-new.mjs <issue> --agent <name>` and
+`node contributing/scripts/hooks-on-diff.mjs` ([`README.md`](README.md), "Contributing with any agent").
 
 **What lives where:**
 
-| Concern                                    | Location                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Per-component contract                     | [`.specs/<name>.md`](../.specs/) (one file per component, reviewed BEFORE code)                                                                                                                                                                                                                           |
-| Frontmatter schema                         | [`.specs/_schema.json`](../.specs/_schema.json)                                                                                                                                                                                                                                                           |
-| Spec template                              | [`.specs/_template.md`](../.specs/_template.md)                                                                                                                                                                                                                                                           |
-| Slash commands                             | [`contributing/commands/`](commands/) (`component-new`, `block-new`, `spec-create`, `component-create`, `component-verify`, `animation-add`, `branch-create`, `pr-open`, `icons-add`, `baselines-regenerate`)                                                                                             |
-| Focused skills (one per phase)             | [`contributing/skills/`](skills/) — `spec-create`, `spec-validate`, `figma-extract`, `token-map`, `reuse-audit`, `structure-decide`, `component-scaffold`, `code-connect-write`, `component-validate`, `echo-report`, plus `ui-craft` (review gate), `animation-add`, `audit-fix`, `baselines-regenerate` |
-| Isolated sub-agent prompts                 | [`contributing/agents/`](agents/) — one per skill, plus `spec-reviewer` (second-agent spec review); no chat history, no cross-talk                                                                                                                                                                        |
-| Construction standards (injected verbatim) | [`contributing/rules/`](rules/) — 28 rules, indexed in [`rules/README.md`](rules/README.md) and registered in [`standards.mjs`](hooks/lib/standards.mjs)                                                                                                                                                  |
-| Centralized design docs (sources of truth) | [`contributing/docs/`](docs/) — `TOKENS.md` (tokens + animations + forbidden list), `COMPONENT_REQUIREMENTS.md` (component pattern + examples discipline)                                                                                                                                                 |
-| Owner decisions                            | [`contributing/docs/DECISIONS.md`](docs/DECISIONS.md) — one row per owner decision (date, decision, status, where it lives); a change that records or implements one updates its row                                                                                                                      |
-| Run logs (audit trail)                     | `contributing/logs/<run-id>.jsonl` (gitignored, written per run)                                                                                                                                                                                                                                          |
+| Concern                        | Location                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Per-component contract         | [`.specs/<name>.md`](../.specs/) (one file per component, reviewed before code), schema [`.specs/_schema.json`](../.specs/_schema.json), template [`.specs/_template.md`](../.specs/_template.md)                                                                                                                         |
+| Slash commands                 | [`contributing/commands/`](commands/) (`component-new`, `block-new`, `spec-create`, `component-create`, `component-verify`, `animation-add`, `branch-create`, `pr-open`, `icons-add`, `baselines-regenerate`)                                                                                                             |
+| Focused skills (one per phase) | [`contributing/skills/`](skills/) — `spec-create`, `spec-validate`, `figma-extract`, `token-map`, `reuse-audit`, `structure-decide`, `component-scaffold`, `code-connect-write`, `component-validate`, `echo-report`, plus `ui-craft` (review gate), `animation-add`, `asset-create`, `audit-fix`, `baselines-regenerate` |
+| Isolated sub-agent prompts     | [`contributing/agents/`](agents/) — one per skill, plus `spec-reviewer` (second-agent spec review); no chat history, no cross-talk                                                                                                                                                                                        |
+| Construction standards         | [`contributing/rules/`](rules/) — 28 rules, indexed in [`rules/README.md`](rules/README.md) and registered in [`standards.mjs`](hooks/lib/standards.mjs)                                                                                                                                                                  |
+| Design sources of truth        | [`contributing/docs/`](docs/) — `BUILD_GUIDE.md` (the guide), `TOKENS.md` (tokens, animations, forbidden list), `CODE_QUALITY.md` (size, extension points)                                                                                                                                                                |
+| Owner decisions                | [`contributing/docs/DECISIONS.md`](docs/DECISIONS.md) — one row per owner decision (date, decision, status, where it lives); a change that records or implements one updates its row                                                                                                                                      |
+| Run logs (audit trail)         | `contributing/logs/<run-id>.jsonl` (gitignored, written per run)                                                                                                                                                                                                                                                          |
 
-**How `/component-create` runs:**
+### 11.2) When to start the flow (do not wait for the user to name it)
 
-1. **Preflight** — resolves `.specs/<name>.md`, validates checksum (tamper detection).
-2. **spec-validator** (blocking) — schema, body, Constraints block, animation table.
-3. **Parallel discovery** — `figma-extractor`, `reuse-auditor`, then `token-mapper`.
-4. **Reconciliation** (blocking) — every token in spec exists in TOKENS.md; every Figma region is covered by the spec.
-5. **component-scaffolder** — writes the `.vue` (plus `index.ts` and the `-root` export for composition) and the flat entry in `packages/ui/package.json#exports`; components ship no `package.json` of their own. Hooks fire on each Write.
-6. **test + examples** — the co-located `<name>.test.ts` and `examples/<name>/` with the examples the spec lists (Default + per variant + per size + Disabled).
-7. **code-connect-writer** — skips if `@figma/code-connect` missing.
-8. **echo-reporter** (cross-check) — independent parser; disagreement with the hook marks the run degraded.
-9. **component-validate** — `pnpm lint:ui && type-check && type-coverage && test:ssr`.
-10. **Finalize** — `status: approved → implemented`, refresh checksum, close log.
+- **Intent:** the request combines a creation verb (`criar`, `gerar`, `adicionar`, `novo`, `create`, `add`, `make`, `build`) with a UI noun (`componente`, `component`, `block`, `bloco`, a component name such as `dialog` or `tabs`, or a category), or carries a Figma reference (`figma.com/design/...`, `figma.com/proto/...`).
+- **Files:** the agent is about to write `packages/ui/src/components/**/*.vue`, a new flat `./<name>` entry in `packages/ui/package.json#exports`, or a new folder under `packages/ui/examples/` or `packages/ui/blocks/`.
 
-**Why this is mandatory:** the previous workflow gave a single 749-line skill creative latitude — it sometimes added props, variants, or imports the user did not request. The new pipeline removes that latitude structurally: sub-agents see only the spec + their narrow rules; two hooks (`enforce-spec-exists`, `validate-spec-compliance`) verify the `.vue` matches the spec 1-to-1.
-
-### 11.3) Auto-invoke triggers (mandatory — do not wait for the user to mention the skill)
-
-- **Intent triggers (textual):** the user's request combines a creation verb (`criar`/`crie`/`gerar`/`adicionar`/`novo`/`create`/`add`/`make`/`build`) with a UI noun (`componente`/`component`/`button`/`botao`/`dialog`/`modal`/`drawer`/`sheet`/`tooltip`/`tabs`/`accordion`/`card`/`tag`/`badge`/`chip`/`input`/`select`/`dropdown`/`checkbox`/`radio`/`switch`/`spinner`/`toast`/`alert`/`message`/`breadcrumb`/`menu`/`popover`/`avatar`/`progress`/`skeleton`/`divider`) — or one of the categories (`action`/`content`/`data`/`feedback`/`input`/`layout`/`navigation`/`overlay`) — or any Figma reference (`figma.com/design/...`, `figma.com/proto/...`, "design", "frame", "mockup").
-- **File triggers (context):** the agent is about to `Write`/`Edit` any of:
-  - `packages/ui/src/components/**/*.vue`
-  - new entries in `packages/ui/package.json#exports` (flat `./<name>` keys pointing into `src/components/<category>/<name>/`)
-  - new examples under `packages/ui/examples/<name>/`
-
-When any trigger matches, the agent must (a) announce that the trigger fired and which skill will run; (b) collect missing inputs (name, category, Figma URL, monolithic vs composition) before writing any file; (c) execute the skill's workflow from the top.
-
-The trigger logic now lives in the orchestrator command [`contributing/commands/component-create.md`](commands/component-create.md) and the focused skill prompts under [`contributing/skills/`](skills/). Auto-invocation happens whenever the agent detects intent (creation verb + UI noun, Figma URL) or is about to `Write` under `packages/ui/src/components/**`.
-
-### 11.4) Hard rules (non-negotiable)
-
-- **No hallucination — only reference things that exist.** Before importing any module, calling any function, mentioning any file path, or referencing any package/export in generated code, **verify it exists**:
-  - `@aziontech/ui/<subpath>` → must be present in [`packages/ui/package.json#exports`](../packages/ui/package.json).
-  - Relative imports → the target file (with `.vue`/`.ts`/`.js`/`/index.*` fallbacks) must exist on disk.
-  - npm packages → must be installed in some `node_modules/` of the monorepo.
-  - Workspaces → `packages/<name>/package.json` must exist.
-  - If a needed module does **not** exist yet, do not import it speculatively. Either (1) install it first (`pnpm --filter <ws> add ...`), (2) create the file and its `package.json` entry first, or (3) annotate the gap explicitly in the report as `TODO: create <path>` or `TODO: install <pkg>` and skip the dependent code. The `validate-references.mjs` hook physically blocks imports that resolve to nothing — see § 12.
-- New components use `<script setup lang="ts">` with `defineProps<...>()`, `defineEmits<...>()`, `defineSlots<...>()` and `defineModel<...>()` where applicable. JSDoc on every public prop. Zero `any`. Zero `// @ts-ignore`.
-- The look is exposed as `variant` (the sort of part as `type`). Sizes as `size` (`'small' | 'medium' | 'large'`). Boolean state props have no `is`/`has` prefix.
-- Typography is **always** applied via the generated class from TOKENS.md (`text-heading-md`, `text-body-sm`, etc.). Never `text-(length:--text-*)`, `leading-*`, `tracking-*`, or `font-family` directly.
-- Colors, spacing, max-width, and shape come from semantic `var(--*)` tokens. No hex, no Tailwind palette names (`bg-gray-*`), no external/legacy color utilities (`text-color`, `surface-*`).
-- `defineOptions({ name, inheritAttrs: false })` + `useAttrs()`; the root merges the consumer `class` with `cn()` over a flat literal (no `rootClasses` computed, no class presets — see [`rules/styling.md`](rules/styling.md)). Never declare `class` in `defineProps`.
-- `data-testid`: the root falls back to the component's own kebab name (`'button'`, a sub-component its own name, `'dialog-header'`); inner parts are `${testId}__<part>` (two underscores). No category in a test id.
-- Composition Pattern only when the consumer needs to swap the order or omit parts (Dialog, a composed Card, Tabs, Accordion, DropdownMenu, Drawer, Form). When in doubt, stay monolithic. When applying it, ship the complete shadcn-vue anatomy (e.g. Dialog = Root + Trigger + Content + Header + Title + Description + Body + Footer + Close; Content renders the overlay and the teleport, so there is no Portal or Overlay part).
-- **shadcn-vue patterns** (see COMPONENT_REQUIREMENTS § 2.5-2.9):
-  - **Available today** (use immediately): `data-state`/`data-disabled`/`data-orientation` on root and stateful sub-components; variant unions exported as named types (`export type ButtonVariant = ...`); `cn` helper from `@aziontech/ui/utils/cn` for class merging; `<name>.figma.ts` Code Connect mappings (config at `packages/ui/figma.config.json`; publishing requires `FIGMA_ACCESS_TOKEN`); `userEvent` from `@testing-library/user-event` in browser tests.
-  - **No `asChild` / `as`** (`contributing/rules/root-element.md`; `azion-ui/no-polymorphic-as-prop` blocks it): link-or-button switches on `href`, and overlay Trigger parts forward onto the control in their slot. No Slot helper exists or is planned.
-- WCAG 2.1 AA: visible focus, full keyboard navigation, minimum ARIA, contrast >=4.5:1 / >=3:1 and APCA (Lc 75 body text, 60 other text, 45 icons, 30 marks, 15 borders; exceptions in `rules/azion-ui-tokens.md`), `motion-reduce:*` on animated components, touch target >=44x44px on a coarse pointer (decision TT01: an invisible `data-slot="touch-target"` hit area, or the row grows with `pointer-coarse:min-h-11`).
-- Light/dark validated by the styled visual suite (`apps/visual`) and the docs site's theme switch.
-- Each new public component (including each Composition Pattern sub-component) receives its own flat entry in `packages/ui/package.json#exports` (`./<name>`, never `./<category>/<name>`), a `.size-limit.json` budget for the root, and appears in an example.
-
-### 11.5) Examples
-
-`packages/ui/examples/<name>/examples.json` lists the examples (`name`, `summary`, `file`) and
-each `.vue` is a copyable SFC with real `@aziontech/ui/*` imports: Default + per `variant` + per
-`size` + Disabled + Loading + composition / controlled when the spec lists them. The docs site
-renders each beside its source; the first is screenshotted in light and dark by `apps/visual`.
-
-### 11.6) Validation gate (must pass before reporting done)
-
-```bash
-pnpm lint:ui
-pnpm typecheck:ui
-pnpm check:ui:type-coverage
-pnpm --filter @aziontech/ui test:ssr
-```
-
-### 11.7) Forbidden shortcuts
-
-- Skipping the `component-create` skill "because it is a small change".
-- Adding hex colors, raw typography classes, or Tailwind palette names "until the theme catches up". Register a theme gap with `TODO: tokenize` instead.
-- Applying Composition Pattern reflexively. Use the decision rule: "does the consumer need to swap order or omit parts?"
-- Removing `focus-visible`, `aria-*`, `data-testid`, `disabled` HTML, or `<a>`/`<button>` polymorphism to simplify code.
-- Editing `contributing/docs/TOKENS.md` or `COMPONENT_REQUIREMENTS.md` without explicit human approval (these are sources of truth).
+When either matches, say so, collect what is missing (name, category, Figma URL, one component or a composition) before writing any file, and start the guide at step 1.
 
 For deeper, package-specific instructions, agents should also read [`packages/ui/AGENTS.md`](../packages/ui/AGENTS.md) when working inside `packages/ui/`.
 
 ## 12) Active enforcement (write-time hooks)
 
-Nine hooks in [`contributing/hooks/`](hooks/) act as physical guard rails on top of the cultural rules above. They are plain Node scripts; Claude Code runs them through its adapter, [`.claude/settings.json`](../.claude/settings.json), and the agent cannot bypass them. Every check they make also runs in CI, so work from any other agent is held to the same rules at the pull request. Another agent runs the same hooks on its changes with `node contributing/scripts/hooks-on-diff.mjs`, which reads the hook list from `.claude/settings.json`.
+Nine hooks in [`contributing/hooks/`](hooks/) act as physical guard rails on top of the rules the guide links. They are plain Node scripts; Claude Code runs them through its adapter, [`.claude/settings.json`](../.claude/settings.json), and the agent cannot bypass them. Every check they make also runs in CI, so work from any other agent is held to the same rules at the pull request. Another agent runs the same hooks on its changes with `node contributing/scripts/hooks-on-diff.mjs`, which reads the hook list from `.claude/settings.json`.
 
 ### 12.1) Tokens, references and authoring
 
@@ -272,7 +182,7 @@ Shared parser library: [`contributing/hooks/lib/spec.mjs`](hooks/lib/spec.mjs). 
 
 When a hook blocks a Write, the stderr message states the rule that fired and how to fix it — replace the offending tokens, install the missing dep, create the missing file, fix the spec or the `.vue` so they match, or invoke the skill. The hooks **fail open** on unexpected errors (e.g. invalid JSON input) — they never silently break workflows.
 
-These hooks make § 11.2 and § 11.4 enforceable in practice, not just by convention.
+These hooks make the guide enforceable in practice, not just by convention.
 
 ---
 

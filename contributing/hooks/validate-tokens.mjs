@@ -2,7 +2,7 @@
 // PreToolUse hook: blocks Write/Edit/MultiEdit on packages/ui/src/components/**
 // (excluding test files — the same tokenChecksApply scope the CI ratchet uses)
 // when the content violates TOKENS.md /
-// COMPONENT_REQUIREMENTS.md rules: hex/rgb/hsl colors, Tailwind palette, raw
+// contributing/rules/styling.md rules: hex/rgb/hsl colors, Tailwind palette, raw
 // typography, legacy color utils, `class` in defineProps, `any`, `@ts-ignore`.
 
 import { readFileSync } from 'node:fs'
@@ -104,7 +104,7 @@ async function main() {
   }
   lines.push('')
   lines.push(
-    'Sources of truth: contributing/docs/TOKENS.md and contributing/docs/COMPONENT_REQUIREMENTS.md § "Azion UI Layer Pattern (in-depth)".'
+    'Sources of truth: contributing/docs/TOKENS.md and contributing/rules/styling.md (contributing/docs/BUILD_GUIDE.md, step 5).'
   )
   lines.push(
     'Workflow: /spec-create then /component-create. The orchestrator runs token-mapper which resolves Figma variables to TOKENS.md classes / var(--*) tokens; the catalog mirror lives at contributing/docs/TOKENS.md.'

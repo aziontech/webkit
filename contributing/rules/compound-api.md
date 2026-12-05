@@ -73,7 +73,7 @@ The members of the compound mirror **that component's** real anatomy. Do not cop
 | A control that toggles state but opens nothing                            | `SortButton` (says what it does) | `Trigger` (it opens no `Content`)         |
 | A part that opens a paired overlay with `open`/`closed` + `aria-expanded` | `Trigger` + `Content`            | naming it after the table/list it sits in |
 
-`Trigger` / `Content` / `Portal` belong to **overlay / disclosure** components (dropdown, dialog, popover) — anything with `data-state="open|closed"`. A component with no open/close state has **no** `Trigger`. When a non-overlay component needs an overlay (row-action menu, filter popover), it **composes** the overlay component; the trigger comes from that overlay, not from the host's compound.
+`Trigger` / `Content` belong to **overlay / disclosure** components (dropdown, dialog, popover) — anything with `data-state="open|closed"`. A component with no open/close state has **no** `Trigger`. When a non-overlay component needs an overlay (row-action menu, filter popover), it **composes** the overlay component; the trigger comes from that overlay, not from the host's compound.
 
 ## Elements vs props — the anti-pattern
 

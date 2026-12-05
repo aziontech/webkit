@@ -18,11 +18,11 @@ packages/ui/src/
 ├── svg/, images/, styles/, vite/
 ```
 
-Component creation under `components/**` is **always** driven by the pipeline at [`../../contributing/`](../../contributing/) — see [`../../contributing/commands/component-create.md`](../../contributing/commands/component-create.md). The end-to-end process (creation → release, adoption → enforcement) is mapped in [`contributing/docs/PROCESS.md`](../../contributing/docs/PROCESS.md).
+Component creation under `components/**` is **always** driven by the pipeline at [`../../contributing/`](../../contributing/) — the steps and checklists are the guide, [`../../contributing/docs/BUILD_GUIDE.md`](../../contributing/docs/BUILD_GUIDE.md); the orchestrator is [`../../contributing/commands/component-create.md`](../../contributing/commands/component-create.md). The end-to-end process (creation → release, adoption → enforcement) is mapped in [`contributing/docs/PROCESS.md`](../../contributing/docs/PROCESS.md).
 
 ## 2) Files agents must NOT edit without explicit human approval
 
-- [`../../contributing/docs/COMPONENT_REQUIREMENTS.md`](../../contributing/docs/COMPONENT_REQUIREMENTS.md)
+- [`../../contributing/docs/BUILD_GUIDE.md`](../../contributing/docs/BUILD_GUIDE.md) and [`../../contributing/docs/COMPONENT_REQUIREMENTS.md`](../../contributing/docs/COMPONENT_REQUIREMENTS.md)
 - `package.json` outside of the `exports` block (structural changes only with approval)
 - `.github/workflows/governance.yml` (CI config)
 

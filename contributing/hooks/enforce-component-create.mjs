@@ -110,9 +110,8 @@ async function main() {
     `  contributing/rules/*.md                     (immutable rules)`,
     `  .specs/<name>.md                       (per-component contract)`,
     '',
-    `See also: contributing/AGENTS.md § 11.2, packages/ui/AGENTS.md,`,
-    `         contributing/docs/TOKENS.md (authoritative tokens),`,
-    `         contributing/docs/COMPONENT_REQUIREMENTS.md § "Azion UI Layer Pattern (in-depth)".`
+    `See also: contributing/docs/BUILD_GUIDE.md (the guide), packages/ui/AGENTS.md,`,
+    `         contributing/docs/TOKENS.md (authoritative tokens).`
   ].join('\n')
 
   process.stderr.write(msg + '\n')

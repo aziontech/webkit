@@ -47,31 +47,15 @@ fails the build when the two mix.
 ## Start here
 
 1. Read [`contributing/AGENTS.md`](./contributing/AGENTS.md) — monorepo rules, commands, conventions.
-2. New component or block: the AI flow, from a request issue to a PR —
-   [`/component-new`](./contributing/commands/component-new.md) (component) or
-   [`/block-new`](./contributing/commands/block-new.md) (block). It runs these steps in
-   order and stops on the first failure:
-   1. read the issue (`.github/ISSUE_TEMPLATE/new-component.yml` / `new-block.yml`);
-   2. research the benchmarks (Cloudscape `index.html.md`, shadcn) and the catalog for reuse
-      (`reuse-audit`, MCP `search_components` / `search_blocks`, `catalog.json#aliases`);
-   3. write the spec as `draft` (`spec-create`, template 2) or the block brief;
-   4. spec review by a second agent ([`spec-reviewer`](./contributing/agents/spec-reviewer.md)); on
-      approval `spec-validate` flips it to `approved` with a checksum;
-   5. build (`/component-create`: component, test, examples — or `block.json`, `.vue`,
-      `variants/`);
-   6. machine gates (`pnpm --filter @aziontech/ui run gates`, lint, types, size, Vitest);
-   7. `ui-craft` review ([`contributing/skills/ui-craft/SKILL.md`](./contributing/skills/ui-craft/SKILL.md)),
-      findings fixed or listed;
-   8. usage check (`packages/ui/scripts/check-usage.mjs`): a fresh agent must pick the new
-      piece through the MCP, use the page it built by role and name (`azion-ui page`), and pass
-      `azion-ui doctor`;
-   9. PR from [`.github/pull_request_template.md`](./.github/pull_request_template.md).
-
-   Nothing under `packages/ui/src/components/` is written without an approved
+2. New component or block: [Build a component or a block](./contributing/docs/BUILD_GUIDE.md), the one
+   guide (`/product-ui/build` on the docs site). Its eleven steps run from a request issue to a PR,
+   each naming the gate that checks it, with a checklist per kind of piece.
+   [`/component-new`](./contributing/commands/component-new.md) (component) and
+   [`/block-new`](./contributing/commands/block-new.md) (block) run them and stop on the first
+   failure. Nothing under `packages/ui/src/components/` is written without an approved
    `.specs/<name>.md`; the hooks block it.
-
 3. A change to an existing component runs the same flow from step 2 with its spec; every new or
    changed component, example or block goes through the `ui-craft` review before its PR opens.
    Add, Change, Deprecate and Remove: [component lifecycle](./CONTRIBUTING.md#component-lifecycle).
-4. What to regenerate when Azion UI changes, and the AI flow in detail: [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+4. What to regenerate when Azion UI changes, the gates and the lifecycle: [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 5. The plan: [`ROADMAP.md`](./ROADMAP.md).

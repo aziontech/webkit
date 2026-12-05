@@ -43,12 +43,11 @@ spec at `.specs/<name>.md` is the contract at every stage: it changes first, and
 
 ### Add
 
-An issue from **New component** (`.github/ISSUE_TEMPLATE/new-component.yml`) → `/component-new <issue>`
-→ spec as `draft` → review by a second agent (`spec-reviewer`), which flips it to `approved` with a
-checksum → build (component, test, examples) → machine gates → `ui-craft` review → usage check →
-PR. Each step stops the run on failure. The steps, owners and commands are in
-[Adding a component or block (AI flow)](#adding-a-component-or-block-ai-flow). When the PR is
-built, the spec moves to `implemented`.
+An issue from **New component** or **New block** runs the eleven steps of
+[Build a component or a block](./contributing/docs/BUILD_GUIDE.md): request, research and reuse,
+spec, review, build, tests, examples, gates, `ui-craft` review, usage check and PR. Each step names
+the gate that checks it and stops the run on failure. When the PR is built, the spec moves to
+`implemented`.
 
 ### Preview and GA
 
@@ -120,19 +119,9 @@ or the migration note that moves consumers to the replacement.
 
 ### What must ship with a component
 
-| Ships with the component                                                                                                                            | Checked by                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Spec `.specs/<name>.md`, `approved` then `implemented`, checksum matching the body                                                                  | `spec-integrity` (checksum and status, in CI), `spec-status` (no draft), `spec-template`, `complete` (status) |
-| The `.vue`, matching the spec 1-to-1                                                                                                                | hooks (`enforce-spec-exists`, `validate-spec-compliance`), `authoring`                                        |
-| `<name>.test.ts` next to the root `.vue`                                                                                                            | `tests` (`check:tests`) and the `enforce-test-exists` hook                                                    |
-| Examples in `packages/ui/examples/<name>/`, at least one per example the spec lists, the first `default.vue`                                        | `complete`, `naming` (`example-file`)                                                                         |
-| `package.json#exports` entry in the typed shape (`pnpm --filter @aziontech/ui build:exports`), plus `<name>-root` for a compound                    | `exports`, `complete`                                                                                         |
-| `.size-limit.json` entry with the spec's `## Performance` budget                                                                                    | `complete`; `size` measures it                                                                                |
-| Every built-in string of the spec's `## Internationalization` as a key in `src/locales/en.ts`, `pt-BR.ts` and `es.ts`                               | `toolkit` (`test/standards/i18n-catalogs.test.mjs`)                                                           |
-| An owner in `src/eslint-plugin/owners.json` for each native control or ARIA widget role it renders                                                  | `quality-lint` (`azion-ui/no-unowned-element`)                                                                |
-| Files, functions and props within the [`CODE_QUALITY.md`](./contributing/docs/CODE_QUALITY.md) § 3.1 limits; no new look-alike pair at 35 % or more | `maintainability`, `look-alikes`, `duplication`, `assertions`                                                 |
-| Regenerated `catalog.json`, `catalog/` and `llms/` (`build:catalog` writes all three)                                                               | `catalog`, `llms`                                                                                             |
-| The visual baseline of the first example (`apps/visual/baselines/examples/<name>/<stem>--light-1280.png`, from `/baselines-regenerate`)             | `complete`; the `visual` job compares light and dark                                                          |
+The checklist of each kind of piece (component, composition component, content component, page
+section, docs component, block and page block), each item with its rule and gate, is in
+[Build a component or a block](./contributing/docs/BUILD_GUIDE.md#checklists).
 
 Two more gates hold the Change and Remove stages to their rules:
 
@@ -178,35 +167,18 @@ You do not need to write code or run anything. You file an issue, and you review
 
 ## Adding a component or block (AI flow)
 
-Every component and block made from now on is built by agents through one flow, from a request to
-a pull request. The machine gates make a correct component the only path through CI; the head of
-design opens the request and approves the merge, and nobody edits the code by hand in between.
+Every component and block is built by agents through one flow, from a request to a pull request:
+[Build a component or a block](./contributing/docs/BUILD_GUIDE.md). The steps, their Do and Don't,
+the gate behind each and the checklist per kind of piece live there and nowhere else. An agent
+runs it with `/component-new <issue>` or `/block-new <issue>`, or hands-off with
+`node contributing/scripts/component-new.mjs <issue> --agent <name>`
+([`contributing/README.md`](./contributing/README.md), "Contributing with any agent"). The head of
+design opens the request and approves the merge; nobody edits the code by hand in between. This
+section is the reference for the tools the steps call.
 
-1. **Request.** Open an issue from **New component** or **New block**
-   (`.github/ISSUE_TEMPLATE/`): intent, benchmark links (Cloudscape `index.html.md`, shadcn page),
-   where it is used, surface (`app` / `site` / `docs`), acceptance criteria.
-2. **Run the flow.** An agent runs `/component-new <issue>` (`contributing/commands/component-new.md`) or
-   `/block-new <issue>` (`contributing/commands/block-new.md`). Any agent can run it, and
-   `node contributing/scripts/component-new.mjs <issue> --agent <name>` runs it hands-off to a draft
-   pull request (`contributing/README.md`, "Contributing with any agent"). Each step stops the run on
-   failure:
+### Fixed usage tasks
 
-   | Step | What happens                                                                                                                            | Owner                             |
-   | ---- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-   | 1    | Read the issue                                                                                                                          | orchestrator                      |
-   | 2    | Research the benchmarks; check the catalog for reuse (`reuse-audit`, MCP `search_components` / `search_blocks`, `catalog.json#aliases`) | orchestrator, `reuse-auditor`     |
-   | 3    | Spec as `draft` (`spec-create`, template 2) or, for a block, the block brief                                                            | `spec-creator`                    |
-   | 4    | Review by a second agent with a fixed checklist; approval flips the spec to `approved` with a checksum                                  | `spec-reviewer`, `spec-validator` |
-   | 5    | Build: component, test, examples (`packages/ui/examples/<name>/`) — or `block.json` + `.vue` + `variants/`                              | `/component-create` sub-agents    |
-   | 6    | Machine gates (below)                                                                                                                   | orchestrator                      |
-   | 7    | `ui-craft` review on the component, its examples and every block that uses it                                                           | orchestrator                      |
-   | 8    | Usage check: a fresh agent session must pick the new piece through the MCP and use the page it built (`azion-ui page`)                  | `check-usage.mjs`                 |
-   | 9    | PR from `.github/pull_request_template.md`: gate table, `ui-craft` report, usage report, screenshots                                    | `/pr-open`                        |
-
-3. **Review.** The head of design approves the PR; a rejection goes back to step 3 or 5 with the
-   comments, never to a human fix.
-
-**Fixed usage tasks.** `packages/ui/scripts/usage-tasks.json` holds intent-only tasks a product
+`packages/ui/scripts/usage-tasks.json` holds intent-only tasks a product
 team would write (a token with an expiry time, a maintenance window, a phone number, cache settings,
 resource tags, a deployments list, a sign-in code) and the component a fresh agent must reach for.
 Run each before a release with `node scripts/check-usage.mjs --task <id>` (or the Usage check
@@ -214,7 +186,9 @@ workflow with `task`); `--list-tasks` prints them. Each run is a paid agent sess
 not part of CI. A task that fails means a skill, the search or a block does not lead to the
 component: fix that, not the prompt.
 
-**Machine gates.** One local runner prints the table the PR pastes:
+### Machine gates
+
+One local runner prints the table the PR pastes:
 
 ```bash
 pnpm --filter @aziontech/ui run gates            # all fast gates, in order, pass/fail table
@@ -247,12 +221,9 @@ What runs only in CI is listed, with the reason, in `CI_ONLY` in
 demos builds, the consumer-app checks, and the browser and visual suites. That test fails when CI
 gains a step that is neither a gate nor listed there.
 
-**Spec template 2.** New specs carry `template: 2` and four more sections: `Internationalization`,
-`Right-to-left`, `Responsive` and `Performance`. `check:spec-template`, `spec-validate` and the
-`enforce-spec-exists` hook require them on template-2 specs and on every spec created on or after
-2026-11-12; the specs that predate it stay valid.
+### Usage check
 
-**Usage check (opt-in, paid).** Step 8 proves an agent that knows nothing about the new piece
+Opt-in and paid. Step 10 of the guide proves an agent that knows nothing about the new piece
 finds it:
 
 ```bash
@@ -282,13 +253,10 @@ only resolves the target and prints the plan.
 
 ## The spec-driven pipeline
 
-Every new component starts as a spec at `.specs/<name>.md`. The spec is the contract; the `.vue`, examples, and exports are derived from it. These are the commands the AI flow above calls in steps 3 to 5.
-
-1. **Draft the spec** — `/spec-create <name>` writes `.specs/<name>.md` with `status: draft`. Review and flip to `status: approved`.
-2. **Scaffold** — `/component-create <name>` writes the `.vue`, the `packages/ui/package.json#exports` entry, and the examples in `packages/ui/examples/<name>/`. It will refuse to add props, events, or slots that are not in the spec.
-3. **Verify** — `/component-verify <name>` re-runs spec compliance and validators without touching files.
-
-The spec template lives at [`.specs/_template.md`](./.specs/_template.md). The Constraints block is verbatim by design — do not edit it.
+Every component starts as a spec at `.specs/<name>.md` from [`.specs/_template.md`](./.specs/_template.md);
+the `.vue`, examples and exports follow from it. `/spec-create`, `/component-create` and
+`/component-verify` are the commands steps 3 to 5 of the guide call. The Constraints block of the
+template is verbatim by design: do not edit it.
 
 ### Editing an existing component
 
