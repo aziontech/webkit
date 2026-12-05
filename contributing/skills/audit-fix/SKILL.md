@@ -9,6 +9,8 @@ enforced_by: [release-types, git-workflow]
 
 # Skill: audit-fix
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 8 (gates): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 `pnpm audit --audit-level=high` is a required gate in CI — the **Security Scans** job in [`.github/workflows/governance.yml`](../../../.github/workflows/governance.yml) (and the local `pnpm run check:audit`). When it exits non-zero, at least one **high** or **critical** advisory matched a package in the workspace dependency graph.

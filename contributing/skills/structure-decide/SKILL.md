@@ -9,6 +9,8 @@ enforced_by: [compound-api, component-structure]
 
 # Skill: structure-decide
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 3 (spec): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Apply the shadcn-vue rule consistently:

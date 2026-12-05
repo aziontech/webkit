@@ -1,5 +1,7 @@
 # /baselines-regenerate <branch | pr-number | pr-url> [grep]
 
+Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 7 (examples): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 Regenerate the **styled visual baselines** (`apps/visual/baselines/`) for a branch and land
 them on it, in CI or in the same container locally. Baselines are valid only when rendered in
 `mcr.microsoft.com/playwright:v1.65.2-noble`, the image the `governance.yml` `visual` job runs in.

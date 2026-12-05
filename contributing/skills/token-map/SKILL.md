@@ -9,6 +9,8 @@ enforced_by: [styling, migration]
 
 # Skill: token-map
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Transform the structured JSON from `figma-extract` into a deterministic mapping of `figma_variable → TOKENS.md token` rows. Flag any Figma variable that has no equivalent as a theme gap.

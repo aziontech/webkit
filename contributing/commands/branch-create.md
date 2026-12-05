@@ -3,6 +3,8 @@ description: Create a new working branch from `main`. Infers the branch type fro
 argument-hint: [short description] [ENG-1234]
 ---
 
+Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 1 (request): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 You are running `/branch-create`. Cut a fresh branch off the latest `main`, named from the change **type** + related **issue** + a short **slug**.
 
 **User input:** $ARGUMENTS
@@ -22,6 +24,7 @@ You are running `/branch-create`. Cut a fresh branch off the latest `main`, name
    - Without: `git checkout -b <type>/<slug> origin/main`
 
    If uncommitted changes would block the checkout, **stop** and tell the user to commit or stash first — never discard their work.
+
 6. **Confirm.** Report the new branch name and that it is based on `origin/main`.
 
 ## Rules

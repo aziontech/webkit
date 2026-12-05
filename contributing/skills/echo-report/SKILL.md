@@ -9,6 +9,8 @@ enforced_by: [no-invention, props, emits, slots]
 
 # Skill: echo-report
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 After scaffolding + examples + code-connect have written files, this skill re-reads them from disk, re-parses `defineProps` / `defineEmits` / `defineSlots` / example files / `.figma.ts` mappings, and produces a diff against the spec. If `validate-spec-compliance.mjs` (the PostToolUse hook) and this skill **disagree** on any artifact, the run is marked degraded and a human is asked to review.

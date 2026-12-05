@@ -3,6 +3,8 @@ description: Open a PR to `main`. Analyzes the diff to pick the Conventional Com
 argument-hint: [PR title or focus]
 ---
 
+Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 11 (pull request): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 You are running `/pr-open`. Land the current working changes as a pull request against `main`, following the repo's commit + versioning conventions end to end.
 
 **User input:** $ARGUMENTS

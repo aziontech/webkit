@@ -9,6 +9,8 @@ enforced_by: [prop-vocabulary, props, styling, migration]
 
 # Skill: spec-validate
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 4 (review): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Decide whether a spec is good enough to drive code generation. The `spec-validator` sub-agent runs this skill at step 4 of `/component-new` (after `spec-reviewer` approves) and at Step 1 of `/component-create`. Validation must be **deterministic** — same spec, same verdict.

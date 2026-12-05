@@ -3,6 +3,8 @@ description: Draft a `.specs/<name>.md` for a new Azion UI component interactive
 argument-hint: [<name>] [--category <category>] [--figma <url>]
 ---
 
+Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 3 (spec): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 You are creating a new component spec for `.specs/<name>.md`. Follow the `spec-create` skill in `contributing/skills/spec-create/SKILL.md` exactly.
 
 **User input:** $ARGUMENTS

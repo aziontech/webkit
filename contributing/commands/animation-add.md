@@ -1,5 +1,7 @@
 # /animation-add <name> [component]
 
+Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 Scaffold a **new** Azion UI animation in the one correct place — the semantic animation
 catalog — so components never ship a component-local `@keyframes` or an off-catalog
 `animate-[…]`. Triggered by hand, or pointed at by `validate-spec-compliance` when a

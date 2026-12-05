@@ -9,6 +9,8 @@ enforced_by: [no-invention, imports, composables]
 
 # Skill: reuse-audit
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 2 (research and reuse): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Before scaffolding, prove whatever logic the new component needs does not already exist somewhere. Duplicating `useToast`, `Spinner`, or `CurrencyAmount` causes drift; this skill catches that.

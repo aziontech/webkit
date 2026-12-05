@@ -9,6 +9,8 @@ enforced_by: [dependencies, migration]
 
 # Skill: figma-extract
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 3 (spec): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Convert a Figma URL or `nodeId` into a structured JSON blob: colors, typography, spacing, radius, shadows, states (default/hover/active/focus/disabled), and identified regions (header/body/footer/actions). The downstream `token-map` skill consumes that JSON; this skill never decides anything beyond what Figma reports.

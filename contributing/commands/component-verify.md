@@ -3,6 +3,8 @@ description: Re-run spec compliance + validators on an existing component withou
 argument-hint: <name>
 ---
 
+Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 You are running `/component-verify <name>`. **You do not write anything.** You re-execute the read-only phases of `/component-create` against an existing component.
 
 **User input:** $ARGUMENTS

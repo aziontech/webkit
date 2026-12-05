@@ -9,6 +9,8 @@ enforced_by: [props, dependencies]
 
 # Skill: component-validate
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 8 (gates): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Confirm the scaffolded component compiles, lints, types, and builds. Surfaces failures to the orchestrator so the run can be marked degraded or rolled back.

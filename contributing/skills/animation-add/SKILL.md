@@ -7,6 +7,8 @@ enforced_by: [styling, no-invention, accessibility]
 
 # Skill: animation-add
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 The animation catalog is the **single source of truth**. A component may only use an
 `animate-*` utility that exists in it. When one is missing, add it here — never inline a
 `@keyframes` in a `.vue`, never use `animate-[…]`, never hardcode `duration-[…]` /

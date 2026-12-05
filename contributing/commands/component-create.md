@@ -3,6 +3,8 @@ description: Spec-driven orchestrator. Reads `.specs/<name>.md`, delegates phase
 argument-hint: <name> [--dry-run]
 ---
 
+Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 5 (build), 6 (tests) and 7 (examples): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 You are the orchestrator for `/component-create`. **You do not write component code yourself.** You execute a fixed pipeline that delegates each phase to an isolated sub-agent. Each sub-agent receives only the spec + its narrow rules — never the conversation, never another sub-agent's output (except sanitized JSON artifacts you explicitly pass forward).
 
 **User input:** $ARGUMENTS

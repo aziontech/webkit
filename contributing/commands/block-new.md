@@ -3,6 +3,8 @@ description: AI-only flow for a new Azion UI block (a screen agents copy), from 
 argument-hint: <issue number or URL>
 ---
 
+The steps, their Do and Don't, the gate behind each and the checklist per kind of piece are in [Build a component or a block](../docs/BUILD_GUIDE.md); this command runs them and holds only how. Its numbering follows `/component-new`.
+
 You are the orchestrator of `/block-new`. You turn one **New block** issue
 (`.github/ISSUE_TEMPLATE/new-block.yml`) into one pull request, with no human edit in between.
 It mirrors `/component-new` (`contributing/commands/component-new.md`): same ground rules, same stop rule
@@ -73,20 +75,8 @@ findings and only shrinks). The exemplar is
 
 ### What else the gates hold a block to
 
-- **Size** (`contributing/docs/CODE_QUALITY.md` § 3.1, § 3.12): the page file stays under 400 lines and
-  each variant under 120; logic two blocks share moves to the package (`check:duplication`), and
-  blocks and examples own no raw native control or ARIA widget role (`azion-ui/no-unowned-element`).
-- **Copy**: the block's PascalCase name appears only in code, `name`, `title` and the guidelines
-  H1, never in text a person reads (`check:blocks`, `scripts/lib/block-code-names.mjs`).
-- **Sample data** follows `rules/azion-ui-example-data.md` (`example.com`, Acme, no national
-  formats, blank forms start empty).
-- **Overlays** start closed; only a variant whose job is to show the overlay renders it open
-  (`rules/azion-ui-overlays-closed-on-load.md`).
-- **Keyboard**: a task screen declares `"keyboard": { "entry": "field" }` in `block.json` (plus
-  `"escape": "cancel"` for a full-page create) and every control is reachable with a visible ring
-  (`apps/visual/tests/keyboard.spec.ts`).
-- **Textures and regions** follow `contributing/rules/styling.md` (text only on a `Texture`, one
-  hairline between surfaces, the group gap between regions).
+The Block checklist of the guide (and Page block, for `blocks/page/`): size, copy, sample data,
+overlays closed on load, the keyboard entry, textures and regions, each with its rule and gate.
 
 The catalog (`build:catalog`), the MCP (`get_block` returns `guidelines.md` with the SFC),
 `check:blocks` (consumer lint on every SFC, and `guidelines.md` against the SFC), the

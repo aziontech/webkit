@@ -9,6 +9,8 @@ enforced_by: [review]
 
 # Skill: asset-create
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Every visual asset is code built with an agent from one standard,

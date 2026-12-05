@@ -9,6 +9,8 @@ enforced_by: [no-invention, compound-api, styling, testing]
 
 # Skill: component-scaffold
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Convert an approved `.specs/<name>.md` into:

@@ -3,6 +3,8 @@ description: AI-only flow for a new Azion UI component, from a "New component" i
 argument-hint: <issue number or URL>
 ---
 
+The steps, their Do and Don't, the gate behind each and the checklist per kind of piece are in [Build a component or a block](../docs/BUILD_GUIDE.md); this command runs them and holds only how. Its nine steps are the guide's eleven with build, tests and examples joined in step 5 (guide steps 5 to 7), so step 6 here is the guide's step 8 and so on.
+
 You are the orchestrator of `/component-new`. You turn one **New component** issue
 (`.github/ISSUE_TEMPLATE/new-component.yml`) into one pull request, with no human edit in
 between. You run the nine steps below **in order**. Each step has an exit condition; when it is
@@ -93,25 +95,17 @@ same on the issue (`gh issue comment`), and do nothing else.
 2. Exports: after the scaffold adds the flat `./<name>` entries, run
    `pnpm --filter @aziontech/ui build:exports` (the `exports` gate wants the typed
    `{ types, default }` shape and `typesVersions`).
-3. Co-located test `<name>.test.ts` (Vitest browser; `contributing/rules/testing.md`): every state,
-   the keyboard map, axe, and the `dir="rtl"` case.
-4. Strings: every key of the spec's `## Internationalization` goes into the component's camelCase
-   namespace in all three catalogs, `packages/ui/src/locales/en.ts`, `pt-BR.ts` and `es.ts`
-   (`naming.md` § 13; `test/standards/i18n-catalogs.test.mjs` fails a missing key or placeholder).
-5. Examples in `packages/ui/examples/<name>/`: `examples.json` (`component`, `title`
-   `Components/<Category>/<Pascal>`, `examples[]` with `name`, `summary`, `file`) and one copyable
-   `.vue` per example of the spec's `## Examples`, no fewer (`check:complete`). The first is
-   `default.vue`; file names follow `naming.md` § 4; sample data follows
-   `rules/azion-ui-example-data.md`; a floating overlay starts closed
-   (`rules/azion-ui-overlays-closed-on-load.md`).
-6. Budget: an entry in `packages/ui/.size-limit.json` with the spec's `## Performance` budget.
-7. Regenerate: `pnpm --filter @aziontech/ui build:catalog` (it writes `catalog.json`,
+3. Tests and examples: the guide's steps 6 and 7 and its component checklist (the test with
+   every state, the keyboard map, axe and `dir="rtl"`; every built-in string in the three
+   catalogs; the example set the spec lists, `default.vue` first, closed on load).
+4. Budget: an entry in `packages/ui/.size-limit.json` with the spec's `## Performance` budget.
+5. Regenerate: `pnpm --filter @aziontech/ui build:catalog` (it writes `catalog.json`,
    `catalog/` and `llms/`; commit all three). The docs page
    (`/components/<name>`, `/frame/example/<name>/<file>`) and the visual test of the first example follow
    from the files; its baseline comes from the `Visual baselines` workflow (`/baselines-regenerate`).
    `check:complete` fails until `apps/visual/baselines/examples/<name>/default--light-1280.png`
    is committed, so dispatch it as soon as the examples are final.
-8. Exit condition: `/component-create` finished with `status: implemented` and the echo verdict
+6. Exit condition: `/component-create` finished with `status: implemented` and the echo verdict
    is `parity`.
 
 ## Step 6 — Machine gates

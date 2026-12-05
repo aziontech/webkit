@@ -9,6 +9,8 @@ enforced_by: [no-invention, props, styling]
 
 # Skill: spec-create
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 3 (spec): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Produce a `.specs/<name>.md` that is complete enough for `spec-validator` to flip to `status: approved`. The user runs `/spec-create <name>` (optionally with `--figma <url>`); this skill drives the interaction.

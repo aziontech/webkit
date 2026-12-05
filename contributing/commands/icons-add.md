@@ -3,6 +3,8 @@ description: Add one or more icons to `@aziontech/icons` — decides monochrome 
 argument-hint: [svg file(s) / pasted svg / names]
 ---
 
+Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 You are running `/icons-add`. Bring new icon SVGs into the `@aziontech/icons` package the right way, then prove they render. **Never** open a PR here — that is `/pr-open`'s job.
 
 **User input:** $ARGUMENTS

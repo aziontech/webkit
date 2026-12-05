@@ -9,6 +9,8 @@ enforced_by: [git-workflow, release-types, review]
 
 # Skill: baselines-regenerate
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 7 (examples): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Refresh the baselines that the `governance.yml` `visual` job compares every PR against. The

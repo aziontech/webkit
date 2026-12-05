@@ -9,6 +9,8 @@ enforced_by: [review]
 
 # Skill: ui-craft
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 9 (`ui-craft` review): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Make what Azion UI ships — components, their examples, and the blocks (screens) agents copy — look and

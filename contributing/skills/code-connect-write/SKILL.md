@@ -9,6 +9,8 @@ enforced_by: [no-invention, prop-vocabulary, naming]
 
 # Skill: code-connect-write
 
+Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 5 (build): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
+
 ## Purpose
 
 Map Figma variants (variant / size / state) → Vue props, Figma slots → Vue children, and emit the snippet Dev Mode shows in the Figma file. The file lives next to the `.vue` at `packages/ui/src/components/<category>/<name>/<name>.figma.ts`.
