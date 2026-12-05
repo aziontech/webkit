@@ -180,10 +180,7 @@
   }
 
   function onFocusout(event: globalThis.FocusEvent) {
-    const trigger = triggerEl.value
-    const next = event.relatedTarget as Node | null
-    if (trigger?.contains(next)) return
-    closeTooltip()
+    if (!triggerEl.value?.contains(event.relatedTarget as Node | null)) closeTooltip()
   }
 
   watch(

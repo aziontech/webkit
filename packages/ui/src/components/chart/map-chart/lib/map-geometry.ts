@@ -1,5 +1,14 @@
-import { colorToken, isFiniteNumber, maxOf, minOf } from '../../lib'
-import type { MapChartPoint, MapChartRegion } from '../types'
+import { NETWORK_MAP_REGIONS } from '../../../content/network-map/network-map-data'
+import {
+  colorToken,
+  formatBytes,
+  formatCompact,
+  formatPercent,
+  isFiniteNumber,
+  maxOf,
+  minOf
+} from '../../lib'
+import type { MapChartPoint, MapChartRegion, MapChartView } from '../types'
 
 const X0 = 741
 const KX = 4.83
@@ -35,6 +44,21 @@ export function parseBox(region: string): MapBox {
   const [x, y, width, height] = region.split(' ').map(Number)
   return { x: x ?? 0, y: y ?? 0, width: width ?? 1590, height: height ?? 940 }
 }
+
+export const viewBoxOf = (view: MapChartView): MapBox =>
+  parseBox(NETWORK_MAP_REGIONS[view] ?? NETWORK_MAP_REGIONS.world)
+
+const WORD_FORMATS = { number: formatCompact, percent: formatPercent, bytes: formatBytes }
+
+export const formatMapValue = (
+  value: number,
+  formatValue: (value: number) => string,
+  format: keyof typeof WORD_FORMATS,
+  locale: string
+): string =>
+  formatValue === formatCompact
+    ? (WORD_FORMATS[format] ?? formatCompact)(value, locale)
+    : formatValue(value)
 
 function binOf(value: number, min: number, max: number): number {
   if (max <= min) return BINS - 1

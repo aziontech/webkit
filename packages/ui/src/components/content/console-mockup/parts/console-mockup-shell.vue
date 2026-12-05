@@ -16,6 +16,7 @@
   import Kbd from '../../kbd/kbd.vue'
   import { ConsoleMockupShellInjectionKey } from '../injection-key'
   import {
+    CONSOLE_MOCKUP_SHELL_FADE_CLASS,
     CONSOLE_MOCKUP_SHELL_LEGACY_TOKENS,
     CONSOLE_MOCKUP_SHELL_RAIL
   } from '../lib/console-mockup-shell-data'
@@ -211,14 +212,6 @@
     'data-[variant=window]:[background-image:linear-gradient(var(--bg-canvas),var(--bg-canvas)),var(--illustration-rim,linear-gradient(135deg,var(--border-default)_0%,var(--border-default)_18%,transparent_45%,transparent_55%,var(--border-default)_82%,var(--border-default)_100%)),linear-gradient(var(--bg-canvas),var(--bg-canvas))] ' +
     'data-[variant=window]:[background-origin:var(--illustration-rim-boxes,padding-box,border-box,border-box)] ' +
     'data-[variant=window]:[border:var(--illustration-rim-width-hairline,var(--border-width-default))_solid_transparent]'
-
-  const FADE_CLASS =
-    'pointer-events-none absolute inset-0 z-20 ' +
-    'data-[fade=bottom]:[background-image:linear-gradient(to_bottom,transparent_var(--console-mockup-fade-start,55%),var(--console-mockup-fade-color,var(--bg-canvas))_var(--console-mockup-fade-end,100%))] ' +
-    'data-[fade=left]:[background-image:linear-gradient(to_left,transparent_var(--console-mockup-fade-start,55%),var(--console-mockup-fade-color,var(--bg-canvas))_var(--console-mockup-fade-end,100%))] ' +
-    'data-[fade=right]:[background-image:linear-gradient(to_right,transparent_var(--console-mockup-fade-start,55%),var(--console-mockup-fade-color,var(--bg-canvas))_var(--console-mockup-fade-end,100%))] ' +
-    'data-[fade=top]:[background-image:linear-gradient(to_top,transparent_var(--console-mockup-fade-start,55%),var(--console-mockup-fade-color,var(--bg-canvas))_var(--console-mockup-fade-end,100%))] ' +
-    'data-[fade=y]:[background-image:linear-gradient(to_bottom,var(--console-mockup-fade-color,var(--bg-canvas))_0%,transparent_var(--console-mockup-fade-edge,22%),transparent_calc(100%-var(--console-mockup-fade-edge,22%)),var(--console-mockup-fade-color,var(--bg-canvas))_100%)]'
 </script>
 
 <template>
@@ -451,7 +444,7 @@
     <div
       v-if="fade !== 'none'"
       :data-fade="fade"
-      :class="FADE_CLASS"
+      :class="CONSOLE_MOCKUP_SHELL_FADE_CLASS"
     />
   </figure>
 </template>

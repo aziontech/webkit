@@ -15,6 +15,7 @@
     type DeploymentLogView,
     type DeploymentPhase,
     type DeploymentStep,
+    flatLines,
     formatDuration,
     indexOfKey,
     LOG_VIEWS,
@@ -141,11 +142,7 @@
     stepList.value.map((step, i) => step.logs.slice(0, revealed.value[i]).map(toLine))
   )
 
-  const allLines = computed(() =>
-    linesByStep.value.flatMap((lines, step) =>
-      lines.map((line) => ({ ...line, id: `${step}-${line.id}` }))
-    )
-  )
+  const allLines = computed(() => flatLines(linesByStep.value))
 
   const totalLines = computed(() => stepList.value.reduce((n, step) => n + step.logs.length, 0))
   const progress = computed(() => {

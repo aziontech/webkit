@@ -117,11 +117,10 @@ function childGroups(
 ): Piece[][] {
   const inner = new Set(ancestors).add(component.id)
   const ids = component['children']
-  if (!Array.isArray(ids))
-    return [childrenOf(ctx, component, ['children'], scope, depth, ancestors)]
-  return ids.flatMap((id) =>
-    typeof id === 'string' ? [build(ctx, id, scope, depth + 1, inner)] : []
-  )
+  const groups = Array.isArray(ids)
+    ? ids.flatMap((id) => (typeof id === 'string' ? [build(ctx, id, scope, depth + 1, inner)] : []))
+    : [childrenOf(ctx, component, ['children'], scope, depth, ancestors)]
+  return groups.filter((group) => group.length)
 }
 
 function buildGrid(
@@ -131,9 +130,7 @@ function buildGrid(
   depth: number,
   ancestors: Set<string>
 ): Piece[] {
-  const groups = childGroups(ctx, component, scope, depth, ancestors).filter(
-    (group) => group.length
-  )
+  const groups = childGroups(ctx, component, scope, depth, ancestors)
   const drawn = groups.filter((group) => group.some((piece) => typeof piece !== 'string'))
   if (drawn.length < 2) return groups.flat()
   const bento = groups.length <= BENTO_MAX && pickTarget(ctx, ['BentoGrid']) === 'BentoGrid'

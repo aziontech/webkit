@@ -8,16 +8,14 @@
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import { NETWORK_MAP_LAND, NETWORK_MAP_REGIONS } from '../../content/network-map/network-map-data'
+  import { NETWORK_MAP_LAND } from '../../content/network-map/network-map-data'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import ChartDataTable, { type ChartDataTableRow } from '../chart/parts/chart-data-table.vue'
   import ChartFrame from '../chart/parts/chart-frame.vue'
   import ChartTooltipPanel from '../chart/parts/chart-tooltip-panel.vue'
   import {
     CHART_STATE_SLOTS,
-    formatBytes,
     formatCompact,
-    formatPercent,
     isFiniteNumber,
     STEP_BACKWARD,
     STEP_FORWARD,
@@ -26,16 +24,17 @@
   import {
     binColor,
     BINS,
+    formatMapValue,
     mapBubbles,
     type MapItem,
     mapItems,
     mapShapes,
     markId,
-    parseBox,
     regionNamer,
     stagePosition,
     sumOf,
-    valueDomain
+    valueDomain,
+    viewBoxOf
   } from './lib/map-geometry'
   import type { MapChartPoint, MapChartRegion, MapChartView } from './types'
 
@@ -120,19 +119,13 @@
   const summaryId = `${uid}-summary`
   const patternId = `${uid}-cell`
 
-  const WORD_FORMATS = { number: formatCompact, percent: formatPercent, bytes: formatBytes }
-
-  const valueText = (value: number): string =>
-    props.formatValue === formatCompact
-      ? (WORD_FORMATS[props.valueFormat] ?? formatCompact)(value, locale.value)
-      : props.formatValue(value)
+  const valueText = (value: number) =>
+    formatMapValue(value, props.formatValue, props.valueFormat, locale.value)
 
   const regionName = computed(() => regionNamer(locale.value))
 
-  const box = computed(() => parseBox(NETWORK_MAP_REGIONS[props.view] ?? NETWORK_MAP_REGIONS.world))
-  const viewBox = computed(
-    () => `${box.value.x} ${box.value.y} ${box.value.width} ${box.value.height}`
-  )
+  const box = computed(() => viewBoxOf(props.view))
+  const viewBox = computed(() => Object.values(box.value).join(' '))
 
   const shaded = computed(() =>
     props.regions.filter((region): region is MapChartRegion & { value: number } =>

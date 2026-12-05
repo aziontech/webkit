@@ -208,6 +208,9 @@ export const stepStatusOf = (
 export const formatDuration = (s: number): string =>
   s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`
 
+export const flatLines = (byStep: LogViewerLine[][]): LogViewerLine[] =>
+  byStep.flatMap((lines, step) => lines.map((line) => ({ ...line, id: `${step}-${line.id}` })))
+
 export const toLine = ([time, message, type]: DeploymentLogTuple, i: number): LogViewerLine => {
   const kind =
     type ??
