@@ -21,7 +21,7 @@
   /** A live scene drawn in a band's media cell, every Azion UI scene asset except the request-flow diagram. */
   export type MediaSplitStackSectionScene = {
     /** Registry name of the scene. */
-    component: Exclude<SceneName, 'Diagram'>
+    component: Exclude<SceneName, 'Diagram' | 'DiagramSet'>
     /** Props bound onto the scene, such as the `name` of a `ConsoleMockup`. */
     props?: Record<string, unknown>
   }

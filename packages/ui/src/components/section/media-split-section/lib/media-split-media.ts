@@ -28,7 +28,7 @@ export type MediaSplitMedia = {
 
 export function resolveMedia(source: MediaSplitMediaSource): MediaSplitMedia {
   const scene =
-    source.scene && source.scene.component !== 'Diagram'
+    source.scene && !['Diagram', 'DiagramSet'].includes(source.scene.component)
       ? resolveScene(source.scene.component)
       : null
   if (scene) return { kind: 'scene', scene, mockup: source.scene?.component === 'ConsoleMockup' }
