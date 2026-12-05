@@ -69,7 +69,6 @@
     labelledBy,
     invalid: isInvalid,
     disabled: isDisabled,
-    required: isRequired,
     field
   } = useFieldControl({
     id: () => attrs['id'] as string | undefined,
@@ -181,7 +180,7 @@
     role="group"
     :aria-labelledby="labelledBy"
     :aria-describedby="
-      [describedBy, isRequired && field?.requiredId].filter(Boolean).join(' ') || undefined
+      [describedBy, field?.requiredTextId?.value].filter(Boolean).join(' ') || undefined
     "
     :aria-invalid="isInvalid || undefined"
     :data-invalid="isInvalid || null"

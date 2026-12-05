@@ -16,6 +16,9 @@ import Validation from '../../../../examples/field/validation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import Checkbox from '../checkbox/checkbox.vue'
+import DatePicker from '../date-picker/date-picker.vue'
+import DateRangePicker from '../date-range-picker/date-range-picker.vue'
+import FileDropzone from '../file-dropzone/file-dropzone.vue'
 import Input from '../input/input.vue'
 import InputGroup from '../input-group/input-group.vue'
 import InputGroupInput from '../input-group/input-group-input/input-group-input.vue'
@@ -26,6 +29,7 @@ import SelectItem from '../select/select-item/select-item.vue'
 import SelectTrigger from '../select/select-trigger/select-trigger.vue'
 import Slider from '../slider/slider.vue'
 import Switch from '../switch/switch.vue'
+import TagEditor from '../tag-editor/tag-editor.vue'
 import Textarea from '../textarea/textarea.vue'
 import Field, {
   FieldContent,
@@ -63,7 +67,11 @@ const components = {
   Select,
   SelectTrigger,
   SelectContent,
-  SelectItem
+  SelectItem,
+  DatePicker,
+  DateRangePicker,
+  FileDropzone,
+  TagEditor
 }
 
 const mount = (template: string, setup: () => Record<string, unknown> = () => ({})) =>
@@ -455,6 +463,54 @@ describe('Field', () => {
     it('has no axe violations', async () => {
       const view = render(RequiredAndDisabled)
       await expectNoA11yViolations(view.container)
+    })
+  })
+
+  describe('the hidden Required text of controls that cannot take aria-required', () => {
+    const controls = ['DatePicker', 'DateRangePicker', 'FileDropzone', 'TagEditor']
+
+    const describedIds = (): string[] =>
+      [...document.body.querySelectorAll('[aria-describedby]')].flatMap((el) =>
+        (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
+      )
+
+    const requiredTextOf = (view: ReturnType<typeof mount>): HTMLElement | null =>
+      view.queryByTestId('field-label__required-text')
+
+    for (const control of controls) {
+      it(`describes ${control} by the Required text a Field.Label renders`, async () => {
+        const view = mount(`<Field required><FieldLabel>Name</FieldLabel><${control} /></Field>`)
+        await nextTick()
+        const text = requiredTextOf(view)!
+        expect(text.textContent).toBe('Required')
+        expect(describedIds()).toContain(text.id)
+      })
+
+      it(`points ${control} at no missing id when a required Field has no Field.Label`, async () => {
+        mount(`<Field required><FieldTitle>Name</FieldTitle><${control} /></Field>`)
+        await nextTick()
+        for (const id of describedIds()) expect(document.getElementById(id)).not.toBeNull()
+      })
+    }
+
+    it('adds and drops the Required text from the description as required changes', async () => {
+      const required = ref(false)
+      const view = mount(
+        '<Field :required="required"><FieldLabel>Name</FieldLabel><TagEditor /></Field>',
+        () => ({ required })
+      )
+      const editor = (): HTMLElement => view.getByTestId('tag-editor')
+      await nextTick()
+      expect(requiredTextOf(view)).toBeNull()
+      expect(editor().hasAttribute('aria-describedby')).toBe(false)
+      required.value = true
+      await nextTick()
+      await nextTick()
+      expect(editor().getAttribute('aria-describedby')).toBe(requiredTextOf(view)!.id)
+      required.value = false
+      await nextTick()
+      await nextTick()
+      expect(editor().hasAttribute('aria-describedby')).toBe(false)
     })
   })
 

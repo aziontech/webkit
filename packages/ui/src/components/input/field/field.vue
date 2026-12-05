@@ -41,9 +41,16 @@
   const errors = ref<string[]>([])
   const titles = ref<string[]>([])
   const labels = ref<string[]>([])
+  const requiredTexts = ref<string[]>([])
 
   const register = (kind: FieldPartType, id: string) => {
-    const list = { description: descriptions, error: errors, label: labels, title: titles }[kind]
+    const list = {
+      description: descriptions,
+      error: errors,
+      label: labels,
+      required: requiredTexts,
+      title: titles
+    }[kind]
     list.value = [...list.value, id]
     return () => {
       list.value = list.value.filter((entry) => entry !== id)
@@ -62,6 +69,9 @@
     required: computed(() => props.required),
     readonly: computed(() => props.readonly),
     requiredId,
+    requiredTextId: computed(() =>
+      props.required && requiredTexts.value.length > 0 ? requiredId : undefined
+    ),
     hasError: computed(() => errors.value.length > 0),
     register
   })

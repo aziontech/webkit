@@ -5696,3 +5696,13 @@ A `stackable` DataTable now draws its stacked layout with a container query inst
 Budget-raise: data-table 66.45 KB → 66.75 KB (measured 66.67 KB): the stacked layout is container-query classes rather than measured ones (R4-BA-1).
 
 Budget-raise: console-application-scene 125.3 KB → 125.4 KB (measured 125.31 KB): it renders a DataTable, which grew by the same container-query classes (R4-BA-1).
+
+`Field.Label` registers its hidden "Required" text with the Field, and the Field exposes `requiredTextId`, so the four controls that describe themselves with it never point at a missing id (R4-BA-2). Three entries that carry `Field` pass their budget by a few bytes.
+
+Budget-raise: field 4.7 KB → 4.75 KB (measured 4.72 KB): the `required` registration list and `requiredTextId` (R4-BA-2).
+
+Budget-raise: newsletter-section 14.95 KB → 15 KB (measured 14.95 KB, at its limit): it renders a `Field` (R4-BA-2).
+
+Budget-raise: feedback-reason-dialog 36.1 KB → 36.15 KB (measured 36.11 KB): it renders a `Field` (R4-BA-2).
+
+Budget-raise: css-console 25.35 KB → 25.45 KB (measured 25.36 KB gzip): the `@max-lg/table:` and `@lg/table:` container-query classes of the stacked DataTable layout (R4-BA-1).

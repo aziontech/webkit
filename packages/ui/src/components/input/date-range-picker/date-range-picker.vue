@@ -279,9 +279,8 @@
         data-slot="date-range-picker-trigger"
         :aria-label="ariaLabel || !field.field ? triggerLabel : undefined"
         :aria-describedby="
-          [field.describedBy.value, field.required.value && field.field?.requiredId]
-            .filter(Boolean)
-            .join(' ') || undefined
+          [field.describedBy.value, field.field?.requiredTextId?.value].filter(Boolean).join(' ') ||
+          undefined
         "
         :aria-invalid="field.invalid.value || undefined"
         class="focus-visible:ring-inset"

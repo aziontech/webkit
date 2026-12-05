@@ -747,7 +747,7 @@
   {
     "name": "newsletter-section",
     "path": "src/components/section/newsletter-section/newsletter-section.vue",
-    "limit": "14.95 KB"
+    "limit": "15 KB"
   },
   {
     "name": "stepper",
@@ -1069,7 +1069,7 @@
   {
     "name": "field",
     "path": "src/components/input/field/index.ts",
-    "limit": "4.7 KB",
+    "limit": "4.75 KB",
     "entryOnly": true
   },
   {
@@ -1385,7 +1385,7 @@
   {
     "name": "feedback-reason-dialog",
     "path": "src/components/ai/feedback-reason-dialog/feedback-reason-dialog.vue",
-    "limit": "36.1 KB",
+    "limit": "36.15 KB",
     "entryOnly": true
   },
   {
