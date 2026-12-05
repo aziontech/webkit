@@ -57,6 +57,7 @@ Read the whole owning file before deciding. **Enforced by** is the owning skill'
 | The Azion API from the browser; a Metrics or Events explorer                    | [Calling the Azion API](../azion-ui-azion-api/SKILL.md), [Query explorer](../azion-ui-query-explorer/SKILL.md) | example-data, component-states, prefer-over-custom, review                    |
 | API data: references by name, remote pickers, fresh lookups, typed records      | [Showing API data](../azion-ui-api-data/SKILL.md), rule [Showing API data](../azion-ui-api-data/SKILL.md)      | api-data, component-states, ui-verify, review                                 |
 | A console's first run: sign-up, organization, agent onboarding, first Home      | [First run of a console](#first-run-of-a-console) below                                                        | review, ui-verify                                                             |
+| Which block and variant draws an Azion console screen; many resources at once   | [Console screens to blocks](../azion-ui-azion-resources/SKILL.md)                                              | prefer-over-custom, api-data, review                                          |
 
 Which component exists, its API and import: the MCP (`suggest_component`, `get_component`) or
 `catalog.json`. A component that is not there does not exist.
@@ -106,10 +107,15 @@ Run the stages in order; ask the person at every fork the owning files leave ope
 1. **Classify** the request: new screen, a block inside a screen, a multi-screen flow, a state or
    error fix, a copy change, a layout someone sent, or a review. Name the shell: signed in,
    focused creation, or signed out ([Navigation](../azion-ui-navigation/SKILL.md) confirms it).
-2. **Start from a block.** For each screen, `npx @aziontech/ui search` (or MCP `search_blocks`),
-   read the best with `view` (`get_block`), and copy it with `add`. Map a sent layout region by
-   region onto blocks; where it differs from the block, follow the block and list each difference
-   for the person. A region no block draws is reported as a block for Azion UI to add.
+2. **Start from a block.** For an Azion console screen, take its block and variant from
+   [Console screens to blocks](../azion-ui-azion-resources/SKILL.md) first; the block names are
+   generic (`Service`, `Policy`) and the map says which Azion product each draws. For any other
+   screen, `npx @aziontech/ui search` (or MCP `search_blocks`). Read the block with `view`
+   (`get_block`), and copy it with `add`. A detail page is several blocks, one per tab. Search each
+   tab. Map a sent layout region by region onto blocks; where it differs from the block, follow the
+   block and list each difference for the person. A region no block draws is reported as a block
+   for Azion UI to add. A request that covers many resources at once is planned under "One engine,
+   many resources" in the same pattern, and its order is the person's decision.
 3. **Decide the structure** from the routing table: states, forms, the create surface, errors,
    tables and lists, navigation, layout. Each decision cites the file it rests on. Structure comes
    before any polish.
@@ -132,4 +138,6 @@ Run the stages in order; ask the person at every fork the owning files leave ope
   its file.
 - Never raise a lint baseline or disable an Azion UI rule to make a gate pass.
 - Never compose a screen from primitives when a block draws it.
+- Never generate a screen or a form from an API contract: an OpenAPI schema is not a form design
+  ([Forms](../azion-ui-form/SKILL.md), "From an API schema to controls").
 - Do not commit or push unless the person asks.

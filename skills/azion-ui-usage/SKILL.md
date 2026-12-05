@@ -3,7 +3,7 @@ name: azion-ui-usage
 description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — compose the app layout once (ConsoleLayout, SiteLayout, DocLayout) and start each screen from a block, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-12-02
+last_updated: 2026-12-05
 enforced_by:
   [
     azion-ui-imports,
@@ -150,6 +150,7 @@ on the docs site:
 | Every interface string                                                                                                                                                   | `azion-ui-microcopy`         | `/patterns/microcopy`         |
 | AI chat, streamed answers and actions the reader approves                                                                                                                | `azion-ui-ai-surfaces`       | `/patterns/ai-surfaces`       |
 | A model that answers with Azion UI components (generative UI)                                                                                                            | `azion-ui-generative-ui`     | `/patterns/generative-ui`     |
+| Which block and variant draws each Azion console screen; many resources on one engine                                                                                    | `azion-ui-azion-resources`   | `/patterns/azion-resources`   |
 | Calling the Azion API: CORS, the dev and edge proxy, the token                                                                                                           | `azion-ui-azion-api`         | `/patterns/azion-api`         |
 | A Metrics or Events GraphQL explorer                                                                                                                                     | `azion-ui-query-explorer`    | `/patterns/query-explorer`    |
 

@@ -121,6 +121,13 @@
       "skill": "azion-ui-generative-ui"
     },
     {
+      "slug": "azion-resources",
+      "title": "Console screens to blocks",
+      "summary": "Which block and variant draws each Azion console screen, and how many resources share one engine.",
+      "group": "azion",
+      "skill": "azion-ui-azion-resources"
+    },
+    {
       "slug": "azion-api",
       "title": "Calling the Azion API",
       "summary": "CORS, a dev proxy and an edge proxy, and where the personal token lives.",

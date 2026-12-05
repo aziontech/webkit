@@ -135,6 +135,7 @@ on the docs site:
 | Every interface string                                                                                                                                                   | `azion-ui-microcopy`         | `/patterns/microcopy`         |
 | AI chat, streamed answers and actions the reader approves                                                                                                                | `azion-ui-ai-surfaces`       | `/patterns/ai-surfaces`       |
 | A model that answers with Azion UI components (generative UI)                                                                                                            | `azion-ui-generative-ui`     | `/patterns/generative-ui`     |
+| Which block and variant draws each Azion console screen; many resources on one engine                                                                                    | `azion-ui-azion-resources`   | `/patterns/azion-resources`   |
 | Calling the Azion API: CORS, the dev and edge proxy, the token                                                                                                           | `azion-ui-azion-api`         | `/patterns/azion-api`         |
 | A Metrics or Events GraphQL explorer                                                                                                                                     | `azion-ui-query-explorer`    | `/patterns/query-explorer`    |
 
