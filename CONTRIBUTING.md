@@ -186,7 +186,9 @@ design opens the request and approves the merge, and nobody edits the code by ha
    (`.github/ISSUE_TEMPLATE/`): intent, benchmark links (Cloudscape `index.html.md`, shadcn page),
    where it is used, surface (`app` / `site` / `docs`), acceptance criteria.
 2. **Run the flow.** An agent runs `/component-new <issue>` (`contributing/commands/component-new.md`) or
-   `/block-new <issue>` (`contributing/commands/block-new.md`). Each step stops the run on
+   `/block-new <issue>` (`contributing/commands/block-new.md`). Any agent can run it, and
+   `node contributing/scripts/component-new.mjs <issue> --agent <name>` runs it hands-off to a draft
+   pull request (`contributing/README.md`, "Contributing with any agent"). Each step stops the run on
    failure:
 
    | Step | What happens                                                                                                                            | Owner                             |
@@ -411,12 +413,12 @@ step is the baseline. Baselines are committed and are valid only when taken in
 Every browser test in this repo runs on **one Playwright version**, written in one place:
 [`playwright-version.json`](./playwright-version.json) at the repo root.
 
-| What                | Today                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------ |
-| npm packages        | `playwright` and `@playwright/test` `1.65.2`, exact (no `^`)                                           |
-| Container image     | `mcr.microsoft.com/playwright:v1.65.2-noble`                                                           |
-| Image digest        | `sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5` (the multi-arch index)       |
-| Where it is checked | `pnpm check:playwright` (also in the `toolkit` job and the `toolkit` gate)                             |
+| What                | Today                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| npm packages        | `playwright` and `@playwright/test` `1.65.2`, exact (no `^`)                                     |
+| Container image     | `mcr.microsoft.com/playwright:v1.65.2-noble`                                                     |
+| Image digest        | `sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5` (the multi-arch index) |
+| Where it is checked | `pnpm check:playwright` (also in the `toolkit` job and the `toolkit` gate)                       |
 
 - **Why the image matters.** A screenshot depends on the browser build, the fonts and the
   rasterizer, so the visual baselines are valid only when taken in that exact image. The CI

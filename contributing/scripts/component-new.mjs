@@ -1,0 +1,316 @@
+#!/usr/bin/env node
+
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { replay, ROOT } from './hooks-on-diff.mjs'
+
+export const STEPS = ['read', 'branch', 'agent', 'hooks', 'gates', 'usage', 'pr']
+
+export const AGENTS = {
+  claude: (prompt) => ['claude', '-p', prompt, '--permission-mode', 'acceptEdits'],
+  codex: (prompt) => ['codex', 'exec', '--full-auto', prompt],
+  gemini: (prompt) => ['gemini', '--yolo', '-p', prompt],
+  cursor: (prompt) => ['cursor-agent', '-p', '--force', prompt],
+  copilot: (prompt) => ['copilot', '-p', prompt, '--allow-all-tools'],
+  print: null
+}
+
+export const GATES = [
+  ['pnpm', '--filter', '@aziontech/ui', 'run', 'gates'],
+  ['pnpm', '--filter', '@aziontech/ui', 'lint'],
+  ['pnpm', '--filter', '@aziontech/ui', 'lint:style'],
+  ['pnpm', '--filter', '@aziontech/ui', 'typecheck'],
+  ['pnpm', '--filter', '@aziontech/ui', 'check:type-coverage'],
+  ['pnpm', '--filter', '@aziontech/ui', 'check:format'],
+  ['pnpm', '--filter', '@aziontech/ui', 'run', 'check:size'],
+  ['pnpm', '--filter', '@aziontech/ui', 'test:ssr']
+]
+
+const FIELDS = {
+  'Proposed name': 'name',
+  'Figma URL': 'figma',
+  Intent: 'intent',
+  'Benchmark links': 'benchmarks',
+  'Where it is used': 'usage',
+  Surface: 'surface',
+  'Acceptance criteria': 'acceptance',
+  Notes: 'notes'
+}
+const REQUIRED = ['name', 'intent', 'benchmarks', 'usage', 'surface', 'acceptance']
+
+export function parseIssue(issue) {
+  const fields = {}
+  const sections = `\n${issue.body ?? ''}`.split(/\n###\s+/).slice(1)
+  for (const section of sections) {
+    const [label, ...rest] = section.split('\n')
+    const key = FIELDS[label.trim()]
+    const value = rest.join('\n').trim()
+    if (key && value && value !== '_No response_') fields[key] = value
+  }
+  const missing = REQUIRED.filter((key) => !fields[key])
+  const errors = missing.map((key) => `missing field: ${key}`)
+  if (fields.name && !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(fields.name)) {
+    errors.push(`name "${fields.name}" is not kebab-case (contributing/rules/naming.md)`)
+  }
+  return { number: issue.number, url: issue.url, fields, errors }
+}
+
+export function agentPrompt(request, runId) {
+  const lines = Object.entries(request.fields).map(([key, value]) => `- ${key}: ${value}`)
+  return [
+    `Run contributing/commands/component-new.md for issue #${request.number} (${request.url ?? 'local file'}), with no human in the loop.`,
+    'Read AGENTS.md and contributing/AGENTS.md first; they apply to every agent.',
+    'Do steps 2, 3, 4, 5 and 7 of the command. Spawn the spec-reviewer as a separate agent or session when your tool can; otherwise review the spec in a fresh context with only the spec, the issue and the research notes.',
+    'Skip step 1 (the runner read the issue and made the branch), step 6 (the runner runs the gates after you), step 8 (write only the intent-only usage prompt, one line, to',
+    `contributing/logs/${runId}.usage-prompt.txt) and step 9 (the runner commits, pushes and opens the pull request).`,
+    'Do not commit, push, change branch or open a pull request. Do not weaken a gate, baseline, budget or test.',
+    `Log one JSON line per step to contributing/logs/${runId}.jsonl. On a failure you cannot fix, print "STOPPED at step <n>: <reason>" and end.`,
+    '',
+    'Issue fields:',
+    ...lines
+  ].join('\n')
+}
+
+export function fixPrompt(runId, failures) {
+  return [
+    `You are continuing run ${runId} of contributing/commands/component-new.md. The runner's checks failed:`,
+    '',
+    ...failures.map((failure) => `$ ${failure.command}\n${failure.output.slice(-4000)}`),
+    '',
+    'Fix the defect at the step that owns it (spec → step 3, code → step 5), keeping every rule of the command. Do not commit, push or weaken a gate.'
+  ].join('\n')
+}
+
+export function prBody(request, gates, usage) {
+  return [
+    `Closes #${request.number}`,
+    '',
+    `Spec: \`.specs/${request.fields.name}.md\`. Opened by \`contributing/scripts/component-new.mjs\` (hands-off run).`,
+    '',
+    '## Gates',
+    '',
+    '| Command | Result |',
+    '| --- | --- |',
+    ...gates.map((gate) => `| \`${gate.command}\` | ${gate.ok ? 'pass' : 'fail'} |`),
+    '',
+    '## Usage check',
+    '',
+    usage,
+    '',
+    'Draft until the usage check passes (component-new.md step 8). The spec-review verdict, the ui-craft report and the screenshots are in the run log and follow from the agent run.'
+  ].join('\n')
+}
+
+export function plan(request, options) {
+  const name = request.fields.name ?? '<name>'
+  const branch = `feat/${request.number}-${name}`
+  const runId = options.runId
+  const prompt = agentPrompt(request, runId)
+  const agent = AGENTS[options.agent]
+  return {
+    runId,
+    branch,
+    steps: [
+      {
+        id: 'read',
+        commands: [`gh issue view ${request.number} --json number,title,body,labels,url`]
+      },
+      { id: 'branch', commands: [`git switch -c ${branch}`] },
+      {
+        id: 'agent',
+        prompt,
+        commands: [
+          agent
+            ? `${agent('<prompt>').join(' ')}`
+            : `(print) hand contributing/logs/${runId}.prompt.md to your agent, then run again with --from hooks`
+        ]
+      },
+      { id: 'hooks', commands: ['node contributing/scripts/hooks-on-diff.mjs --pipeline'] },
+      { id: 'gates', commands: GATES.map((gate) => gate.join(' ')) },
+      {
+        id: 'usage',
+        commands: [
+          `gh workflow run usage-check.yml --ref ${branch} -f target=${name} -f prompt=<contributing/logs/${runId}.usage-prompt.txt>`
+        ]
+      },
+      {
+        id: 'pr',
+        commands: [
+          'git add -A',
+          `git commit -m "feat(ui): ${name}"`,
+          `git push -u origin ${branch}`,
+          `gh pr create --draft --title "feat(ui): ${name}" --body-file contributing/logs/${runId}.pr.md`
+        ]
+      }
+    ].filter((step) => STEPS.indexOf(step.id) >= STEPS.indexOf(options.from))
+  }
+}
+
+function run(command, args, opts = {}) {
+  const result = spawnSync(command, args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    ...opts
+  })
+  return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+}
+
+function readIssue(options) {
+  if (options.issueFile) return JSON.parse(readFileSync(options.issueFile, 'utf8'))
+  const out = execFileSync(
+    'gh',
+    ['issue', 'view', options.issue, '--json', 'number,title,body,labels,url'],
+    {
+      cwd: ROOT,
+      encoding: 'utf8'
+    }
+  )
+  return JSON.parse(out)
+}
+
+function stop(request, options, step, reason) {
+  const text = `STOPPED at step ${step}: ${reason}`
+  console.error(text)
+  if (!options.dryRun && !options.issueFile)
+    run('gh', ['issue', 'comment', String(request.number), '--body', text])
+  return 1
+}
+
+function runGates() {
+  return GATES.map((gate) => ({ command: gate.join(' '), ...run(gate[0], gate.slice(1)) }))
+}
+
+function execute(request, options, steps, logs) {
+  const ids = steps.steps.map((step) => step.id)
+  const agent = AGENTS[options.agent]
+  if (ids.includes('branch') && !run('git', ['switch', '-c', steps.branch]).ok) {
+    return stop(request, options, 'branch', `could not create ${steps.branch}`)
+  }
+  if (ids.includes('agent')) {
+    if (!agent) {
+      console.log(
+        `Prompt written to ${join(logs, `${options.runId}.prompt.md`)}. Run your agent on it, then: --from hooks --run-id ${options.runId}`
+      )
+      return 0
+    }
+    const [bin, ...args] = agent(agentPrompt(request, options.runId))
+    const result = run(bin, args, { stdio: 'inherit' })
+    if (!result.ok) return stop(request, options, 'agent', `${bin} exited with an error`)
+  }
+  let gates = []
+  for (let attempt = 0; attempt <= options.retries; attempt++) {
+    const hooks = ids.includes('hooks') ? replay({ pipeline: true }) : { blocks: [] }
+    gates = ids.includes('gates') ? runGates() : []
+    const failures = [
+      ...hooks.blocks.map((block) => ({
+        command: `${block.command} (${block.file})`,
+        output: block.output
+      })),
+      ...gates.filter((gate) => !gate.ok)
+    ]
+    if (!failures.length) break
+    if (attempt === options.retries || !agent)
+      return stop(request, options, 'gates', failures.map((f) => f.command).join('; '))
+    const [bin, ...args] = agent(fixPrompt(options.runId, failures))
+    run(bin, args, { stdio: 'inherit' })
+  }
+  let usage = 'Not dispatched.'
+  const usagePrompt = join(logs, `${options.runId}.usage-prompt.txt`)
+  if (ids.includes('usage') && existsSync(usagePrompt)) {
+    const prompt = readFileSync(usagePrompt, 'utf8').trim()
+    const dispatched = run('gh', [
+      'workflow',
+      'run',
+      'usage-check.yml',
+      '--ref',
+      steps.branch,
+      '-f',
+      `target=${request.fields.name}`,
+      '-f',
+      `prompt=${prompt}`
+    ])
+    usage = dispatched.ok
+      ? `Dispatched \`usage-check.yml\` with the prompt: "${prompt}".`
+      : 'Dispatch failed; run it by hand.'
+  }
+  if (ids.includes('pr')) {
+    const body = join(logs, `${options.runId}.pr.md`)
+    writeFileSync(body, prBody(request, gates, usage))
+    for (const [bin, ...args] of [
+      ['git', 'add', '-A'],
+      [
+        'git',
+        'commit',
+        '-m',
+        `feat(ui): ${request.fields.name}`,
+        '-m',
+        `Closes #${request.number}`
+      ],
+      ['git', 'push', '-u', 'origin', steps.branch],
+      [
+        'gh',
+        'pr',
+        'create',
+        '--draft',
+        '--title',
+        `feat(ui): ${request.fields.name}`,
+        '--body-file',
+        body
+      ]
+    ]) {
+      if (!run(bin, args).ok) return stop(request, options, 'pr', `${bin} ${args[0]} failed`)
+    }
+  }
+  return 0
+}
+
+export function parseArgs(argv) {
+  const value = (flag, fallback) => {
+    const index = argv.indexOf(flag)
+    return index >= 0 ? argv[index + 1] : fallback
+  }
+  const issue = argv.find(
+    (arg, index) => /^\d+$|^https?:/.test(arg) && !argv[index - 1]?.startsWith('--')
+  )
+  return {
+    issue: issue?.replace(/.*\/issues\//, ''),
+    issueFile: value('--issue-file'),
+    agent: value('--agent', 'claude'),
+    from: value('--from', 'read'),
+    retries: Number(value('--retries', 2)),
+    runId: value('--run-id', `component-new-${new Date().toISOString().replace(/[:.]/g, '-')}`),
+    dryRun: argv.includes('--dry-run'),
+    json: argv.includes('--json')
+  }
+}
+
+export function main(argv) {
+  const options = parseArgs(argv)
+  if (!options.issue && !options.issueFile) {
+    console.error(
+      'Usage: node contributing/scripts/component-new.mjs <issue> [--agent claude|codex|gemini|cursor|copilot|print] [--dry-run] [--from <step>] [--issue-file f.json]'
+    )
+    return 1
+  }
+  if (!(options.agent in AGENTS)) return (console.error(`Unknown agent "${options.agent}"`), 1)
+  if (!STEPS.includes(options.from)) return (console.error(`Unknown step "${options.from}"`), 1)
+  const request = parseIssue(readIssue(options))
+  if (request.errors.length) return stop(request, options, 1, request.errors.join('; '))
+  const steps = plan(request, options)
+  const logs = join(ROOT, 'contributing/logs')
+  mkdirSync(logs, { recursive: true })
+  writeFileSync(join(logs, `${options.runId}.prompt.md`), agentPrompt(request, options.runId))
+  if (options.dryRun) {
+    if (options.json) console.log(JSON.stringify(steps, null, 2))
+    else
+      for (const step of steps.steps) console.log(`[${step.id}]\n  ${step.commands.join('\n  ')}`)
+    return 0
+  }
+  return execute(request, options, steps, logs)
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)))
