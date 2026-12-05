@@ -810,6 +810,8 @@
    "--text-xl--line-height",
    "--text-xs",
    "--text-xs--line-height",
+   "--tracking-display-phone",
+   "--tracking-display-sm",
    "--tracking-normal",
    "--tracking-tight",
    "--tracking-tighter",
@@ -1720,6 +1722,8 @@
     "--text-xs--line-height"
    ],
    "tracking": [
+    "--tracking-display-phone",
+    "--tracking-display-sm",
     "--tracking-normal",
     "--tracking-tight",
     "--tracking-tighter",
@@ -3504,13 +3508,14 @@
      "font-size": "1.875rem",
      "line-height": "1.25",
      "font-weight": "400",
-     "letter-spacing": "-0.035em",
+     "letter-spacing": "-0.02em",
      "word-spacing": "0.06em"
     },
     "purpose": "The largest page heading, for a marketing hero.",
     "breakpoints": {
      "sm": {
-      "font-size": "3rem"
+      "font-size": "3rem",
+      "letter-spacing": "-0.03em"
      },
      "md": {
       "font-size": "3.5rem",
@@ -3527,13 +3532,14 @@
      "font-size": "1.875rem",
      "line-height": "1",
      "font-weight": "400",
-     "letter-spacing": "-0.035em",
+     "letter-spacing": "-0.02em",
      "word-spacing": "0.06em"
     },
     "purpose": "A marketing section heading.",
     "breakpoints": {
      "sm": {
-      "font-size": "2.25rem"
+      "font-size": "2.25rem",
+      "letter-spacing": "-0.03em"
      },
      "md": {
       "font-size": "3rem",

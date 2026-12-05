@@ -94,7 +94,14 @@ Data values (stat numbers, amounts, the device code) are data, not headings, and
 
 These classes are **mobile-first**: font sizes can change at `sm`, `md`, etc. Do not duplicate breakpoint logic in components.
 
-Heading tracking is in `em`, so it shrinks with the font: `text-heading-3xl` is `-0.046em` (`--tracking-tighter`) and `text-heading-2xl` is `-0.053em`, the old `-0.16rem` at their desktop size (3.5rem and 3rem). A fixed `rem` tracking on a heading that steps down on phones runs the words together. On phones the two display headings also open their word spaces to `0.06em` (`0` from `md`), because the display face's space glyph is narrow and `-0.035em` tracking still closes it. Any heading, amount or big-number role with tracking uses `em` or `0`, never `rem` or `px` (`packages/theme/test/heading-tracking.test.mjs`).
+Heading tracking is in `em`, so it shrinks with the font: `text-heading-3xl` is `-0.046em` (`--tracking-tighter`) and `text-heading-2xl` is `-0.053em`, the old `-0.16rem` at their desktop size (3.5rem and 3rem). A fixed `rem` tracking on a heading that steps down on phones runs the words together. Below `md` the two display headings open their tracking in two steps, and their word spaces to `0.06em` (`0` from `md`), because the display face's space glyph is narrow and a desktop tracking closes it at phone sizes:
+
+| Class              | Phone (below `sm`)                           | `sm` (640px)                              | `md` (768px) and up                     |
+| ------------------ | -------------------------------------------- | ----------------------------------------- | --------------------------------------- |
+| `text-heading-3xl` | 30px, `-0.02em` (`--tracking-display-phone`) | 48px, `-0.03em` (`--tracking-display-sm`) | 56px, `-0.046em` (`--tracking-tighter`) |
+| `text-heading-2xl` | 30px, `-0.02em` (`--tracking-display-phone`) | 36px, `-0.03em` (`--tracking-display-sm`) | 48px, `-0.053em`                        |
+
+Tracking tightens as the size grows, in two-decimal `em` steps between the body's `0` and the desktop display value. Any heading, amount or big-number role with tracking uses `em` or `0`, never `rem` or `px` (`packages/theme/test/heading-tracking.test.mjs`).
 
 ### Do not declare typography primitives in components
 

@@ -25,9 +25,9 @@ Text uses the generated classes from `@aziontech/theme`. Each one bundles font f
 | `text-body-xs` | `0.75rem` |  | Captions and helper text. |
 | `text-button-lg` | `0.875rem` |  | The label of a large button. |
 | `text-button-md` | `0.75rem` |  | The label of a medium or small button. |
-| `text-heading-2xl` | `1.875rem` | sm: 2.25rem, md: 3rem -0.053em 0 | A marketing section heading. |
+| `text-heading-2xl` | `1.875rem` | sm: 2.25rem -0.03em, md: 3rem -0.053em 0 | A marketing section heading. |
 | `text-heading-2xs` | `0.875rem` |  | A small title or a wordmark written in type, a flat 14px. |
-| `text-heading-3xl` | `1.875rem` | sm: 3rem, md: 3.5rem -0.046em 0 | The largest page heading, for a marketing hero. |
+| `text-heading-3xl` | `1.875rem` | sm: 3rem -0.03em, md: 3.5rem -0.046em 0 | The largest page heading, for a marketing hero. |
 | `text-heading-code-md` | `1.5rem` |  | A 24px monospace code the reader compares or copies by eye, such as a device code. |
 | `text-heading-lg` | `1.125rem` | md: 1.875rem | A large section heading. |
 | `text-heading-md` | `1rem` | sm: 1.25rem, md: 1.5rem | A section heading. |
@@ -57,4 +57,4 @@ Text uses the generated classes from `@aziontech/theme`. Each one bundles font f
 | --- | --- | --- |
 | font | 12 | `--font-code` · `--font-display` · `--font-sans` · `--font-weight-black` · `--font-weight-bold` · `--font-weight-extrabold` · `--font-weight-extralight` · `--font-weight-light` · `--font-weight-medium` · `--font-weight-normal` · `--font-weight-semibold` · `--font-weight-thin` |
 | leading | 6 | `--leading-loose` · `--leading-none` · `--leading-normal` · `--leading-relaxed` · `--leading-snug` · `--leading-tight` |
-| tracking | 6 | `--tracking-normal` · `--tracking-tight` · `--tracking-tighter` · `--tracking-wide` · `--tracking-wider` · `--tracking-widest` |
+| tracking | 8 | `--tracking-display-phone` · `--tracking-display-sm` · `--tracking-normal` · `--tracking-tight` · `--tracking-tighter` · `--tracking-wide` · `--tracking-wider` · `--tracking-widest` |
