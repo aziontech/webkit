@@ -22,8 +22,19 @@
       "kind": "component",
       "treeShakeableImport": "@aziontech/ui/button",
       "structure": "monolithic",
-      "props": [{ "name": "label" }, { "name": "kind" }],
-      "slots": [{ "name": "prefix" }]
+      "props": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "kind"
+        }
+      ],
+      "slots": [
+        {
+          "name": "prefix"
+        }
+      ]
     },
     "card": {
       "import": "@aziontech/ui/card",
@@ -31,15 +42,30 @@
       "treeShakeableImport": "@aziontech/ui/card",
       "styleSeam": true,
       "structure": "monolithic",
-      "props": [{ "name": "title" }],
-      "slots": [{ "name": "header" }, { "name": "content" }]
+      "props": [
+        {
+          "name": "title"
+        }
+      ],
+      "slots": [
+        {
+          "name": "header"
+        },
+        {
+          "name": "content"
+        }
+      ]
     },
     "chip": {
       "import": "@aziontech/ui/chip",
       "kind": "component",
       "treeShakeableImport": "@aziontech/ui/chip",
       "structure": "monolithic",
-      "props": [{ "name": "removable" }]
+      "props": [
+        {
+          "name": "removable"
+        }
+      ]
     },
     "chips": {
       "import": "@aziontech/ui/chips",
@@ -53,7 +79,7 @@
       "kind": "other",
       "treeShakeableImport": "@aziontech/ui/vite",
       "deprecated": true,
-      "deprecation": "since 6.1 — nothing to pre-bundle. Removed in 7.0."
+      "deprecation": "since 6.1 \u2014 nothing to pre-bundle. Removed in 7.0."
     },
     "table": {
       "import": "@aziontech/ui/table",
@@ -62,7 +88,11 @@
       "treeShakeableImport": "@aziontech/ui/table-root",
       "subcomponents": ["@aziontech/ui/table-row"],
       "structure": "composition",
-      "slots": [{ "name": "default" }]
+      "slots": [
+        {
+          "name": "default"
+        }
+      ]
     },
     "table-root": {
       "import": "@aziontech/ui/table-root",
@@ -75,6 +105,47 @@
       "kind": "subcomponent",
       "parent": "table",
       "treeShakeableImport": "@aziontech/ui/table-row"
+    },
+    "select": {
+      "import": "@aziontech/ui/select",
+      "kind": "component",
+      "compoundRoot": true,
+      "treeShakeableImport": "@aziontech/ui/select-root",
+      "subcomponents": [
+        "@aziontech/ui/select-trigger",
+        "@aziontech/ui/select-content",
+        "@aziontech/ui/select-item"
+      ],
+      "structure": "composition",
+      "slots": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "select-root": {
+      "import": "@aziontech/ui/select-root",
+      "kind": "root",
+      "rootOf": "select",
+      "treeShakeableImport": "@aziontech/ui/select-root"
+    },
+    "select-trigger": {
+      "import": "@aziontech/ui/select-trigger",
+      "kind": "subcomponent",
+      "parent": "select",
+      "treeShakeableImport": "@aziontech/ui/select-trigger"
+    },
+    "select-content": {
+      "import": "@aziontech/ui/select-content",
+      "kind": "subcomponent",
+      "parent": "select",
+      "treeShakeableImport": "@aziontech/ui/select-content"
+    },
+    "select-item": {
+      "import": "@aziontech/ui/select-item",
+      "kind": "subcomponent",
+      "parent": "select",
+      "treeShakeableImport": "@aziontech/ui/select-item"
     }
   },
   "tokens": {

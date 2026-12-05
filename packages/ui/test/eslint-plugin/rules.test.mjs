@@ -751,9 +751,39 @@ test('prefer-tree-shakeable-root', () => {
       {
         code: '<script setup lang="ts">import Table, { type TableColumn } from \'@aziontech/ui/table\'\nconst columns: TableColumn[] = []</script><template><Table :columns="columns"/></template>',
         filename: 'g.vue',
-        errors: [{ messageId: 'preferRootNamed', suggestions: [] }]
+        errors: [
+          {
+            messageId: 'preferRoot',
+            suggestions: [
+              {
+                messageId: 'useRoot',
+                output:
+                  '<script setup lang="ts">import Table from "@aziontech/ui/table-root"\n                        import type { TableColumn } from "@aziontech/ui/table"\nconst columns: TableColumn[] = []</script><template><Table :columns="columns"/></template>'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        code: '<script setup lang="ts">import Select, { type SelectOptionItem } from \'@aziontech/ui/select\'\nconst options: SelectOptionItem[] = []</script><template><Select :options="options"/></template>',
+        filename: 'h.vue',
+        errors: [{ messageId: 'needsParts' }]
+      },
+      {
+        code: '<script setup lang="ts">import SelectRoot from \'@aziontech/ui/select-root\'\nconst options = []</script><template><SelectRoot :options="options"></SelectRoot></template>',
+        filename: 'i.vue',
+        errors: [{ messageId: 'needsParts' }]
       }
     ]
+  })
+  vueTs.run('prefer-tree-shakeable-root (Select with its parts)', preferTreeShakeableRoot, {
+    valid: [
+      {
+        code: '<script setup lang="ts">import Select, { type SelectOptionItem } from \'@aziontech/ui/select\'\nconst options: SelectOptionItem[] = []</script><template><Select :options="options"><Select.Trigger /><Select.Content /></Select></template>',
+        filename: 'j.vue'
+      }
+    ],
+    invalid: []
   })
 })
 
