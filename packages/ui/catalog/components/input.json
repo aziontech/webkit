@@ -12,10 +12,10 @@
   },
   {
    "name": "type",
-   "type": "'text' | 'email'",
+   "type": "'text' | 'email' | 'url'",
    "default": "'text'",
    "required": "false",
-   "doc": "Native input type. Restricted to single-line text variants the field treats identically; a number is `number-input`, a secret `password-input`, a phone `phone-input`, a date `date-picker`."
+   "doc": "Native input type. Restricted to single-line text variants the field treats identically (`url` brings the phone keyboard with `/` and `.com` for an endpoint or a webhook address); a number is `number-input`, a secret `password-input`, a phone `phone-input`, a date `date-picker`."
   },
   {
    "name": "maxLength",

@@ -41,6 +41,11 @@ describe('Input', () => {
       expect(input.getAttribute('maxlength')).toBe('10')
     })
 
+    it('passes type url through for an endpoint address', () => {
+      const { getByTestId } = render(Input, { props: { type: 'url' } })
+      expect(getByTestId('input').getAttribute('type')).toBe('url')
+    })
+
     it('honors a consumer-provided data-testid over the fallback', () => {
       const { getByTestId } = render(Input, {
         attrs: { 'data-testid': 'email-field' }

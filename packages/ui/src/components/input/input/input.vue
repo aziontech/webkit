@@ -6,7 +6,7 @@
   import InputFrame from './parts/input-frame'
 
   export type InputSize = 'small' | 'medium' | 'large'
-  export type InputType = 'text' | 'email'
+  export type InputType = 'text' | 'email' | 'url'
 
   defineOptions({
     name: 'Input',

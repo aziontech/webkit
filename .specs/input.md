@@ -3,10 +3,10 @@ name: input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 13
-checksum: 6436b0be8e63ed28620d79552a44bfe8c137c45eea588138f0d3f05225c40f81
+spec_version: 14
+checksum: 209c7222b51ac0c00a8d41e1ac90b2dc9c9d810dff9a54a2e986cc558f9c0eca
 created: 2026-05-22
-last_updated: 2026-11-25
+last_updated: 2026-12-05
 ---
 
 # Input Text — Component Spec
@@ -72,7 +72,7 @@ Aligned with Figma frame `562:6774` (Azion UI / Input).
 | Prop           | Type                             | Default     | Required | JSDoc                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------- | -------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `placeholder`  | `string`                         | `''`        | false    | Placeholder shown when the field is empty.                                                                                                                                                                                                                                                                                                                                                                |
-| `type`         | `'text' \| 'email'`              | `'text'`    | false    | Native input type. Restricted to single-line text variants the field treats identically; a number is `number-input`, a secret `password-input`, a phone `phone-input`, a date `date-picker`.                                                                                                                                                                                                              |
+| `type`         | `'text' \| 'email' \| 'url'`     | `'text'`    | false    | Native input type. Restricted to single-line text variants the field treats identically (`url` brings the phone keyboard with `/` and `.com` for an endpoint or a webhook address); a number is `number-input`, a secret `password-input`, a phone `phone-input`, a date `date-picker`.                                                                                                                   |
 | `maxLength`    | `number \| undefined`            | `undefined` | false    | Native `maxlength` — maximum number of characters allowed.                                                                                                                                                                                                                                                                                                                                                |
 | `autocomplete` | `string \| undefined`            | `undefined` | false    | Native `autocomplete` token on the `<input>` (e.g. `email`, `username`, `off`). Omitted when unset.                                                                                                                                                                                                                                                                                                       |
 | `spellcheck`   | `boolean \| undefined`           | `undefined` | false    | Native `spellcheck` on the `<input>`. Set `false` for slugs, IDs and domains; `false` also sets `autocapitalize="none"` and `autocorrect="off"`, so a phone does not capitalize a case-sensitive key (a passed attribute wins). Omitted when unset: the default is an explicit `undefined`, because Vue would otherwise cast an absent boolean to `false` and render `spellcheck="false"` on every field. |
@@ -180,7 +180,7 @@ _none_
 - Icons — composite story showing the `leading` slot, the `trailing` slot, and both combined. Justification: documents the slot API surface from the Figma component (`hasIconLeft`/`iconLeft`, `hasIconRight`/`iconRight` in Figma) in a single browsable view.
 - Filled — justification: pre-populated `modelValue` shows the filled visual state, which is implicit (no prop) and not visible from the Default story.
 - Invalid — justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
-- Email — justification: documents `type="email"` (native browser keyboard / validation surface) since the `type` prop is restricted and only two values matter visually.
+- Email — justification: documents `type="email"` (native browser keyboard / validation surface) since the `type` prop is restricted and its values look the same; `url` differs only in the phone keyboard.
 - MaxLength — justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
 - Disabled
 - Readonly — justification: the `readonly` look (filled, non-editable) is a top-level prop and not visible from the other stories; shown with `monospace` as a copyable CLI command beside a read-only ID.

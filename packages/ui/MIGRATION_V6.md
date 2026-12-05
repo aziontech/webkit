@@ -2250,7 +2250,7 @@ The codemod rewrites the renamed paths and bindings and prints `MANUAL` for a re
 6.0 removes the second names the input controls carried. The codemod rewrites the imports and
 bindings and prints `MANUAL` for everything below that it cannot rewrite.
 
-- **`Input` is text only.** `type="number"` is gone from `Input` (`InputType` is `'text' | 'email'`): a
+- **`Input` is text only.** `type="number"` is gone from `Input` (`InputType` is `'text' | 'email' | 'url'`): a
   number is `NumberInput`, bound to a number with `min`, `max` and `step`. The lint rule
   `azion-ui/prefer-value-control` reports every `Input` left with a native `type` of `number`, `date`,
   `time`, `tel` or `password`.
