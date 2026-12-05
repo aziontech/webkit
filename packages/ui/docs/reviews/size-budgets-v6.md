@@ -5688,3 +5688,9 @@ Budget-raise: package packed 9,450,000 → 9,520,000 bytes (measured 9,506,787):
 `DataTablePagination` moves to its own `pagination` slot and hands its bar to the table as a render function (R3-PAG-1). The root no longer reads the slot's vnodes (`slot-part-props.ts` removed), so `data-table` falls from 66.63 KB to 66.38 KB and its budget is lowered to 66.45 KB; the part gains the registration of its bar.
 
 Budget-raise: data-table-pagination 5.85 KB → 5.95 KB (measured 5.94 KB): the part registers a render function for its bar, which the table draws under the viewport (R3-PAG-1); the `data-table` budget falls by 0.25 KB.
+
+## Run R4, lane i18n (2026-12-05, roadmap 1.9)
+
+The console mockup copy moves into the `consoleMockupShell` and `consoleMockup` catalog groups (R4-I18N-1). English is built into the widgets, which are lazy chunks; `ConsoleMockupShell`, which the console trace scene imports statically, now reads its seven labels through `useTranslate`. The pt-BR and es groups are new opt-in entries, `locales-console-mockup-pt-BR` and `locales-console-mockup-es`, each 2.07 KB, budgeted at 2.15 KB; the built-in `en`, `ConfigProvider` and the `locales-pt-BR` / `locales-es` budgets do not move.
+
+Budget-raise: console-trace-scene 78.2 KB → 78.4 KB (measured 78.33 KB): `ConsoleMockupShell` reads its labels from the `consoleMockupShell` catalog group through `useTranslate` instead of literals (R4-I18N-1, roadmap 1.9).

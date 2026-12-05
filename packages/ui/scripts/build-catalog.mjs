@@ -473,7 +473,10 @@ export async function build() {
       }
     }
 
-    const spec = loadSpec(subpath) || (entry.kind === 'root' ? loadSpec(entry.rootOf) : null)
+    const spec =
+      entry.kind === 'locale'
+        ? null
+        : loadSpec(subpath) || (entry.kind === 'root' ? loadSpec(entry.rootOf) : null)
     if (['component', 'root', 'subcomponent'].includes(entry.kind)) {
       const modelNames = modelProps(target).map((m) => m.name)
       if (modelNames.length) entry.models = modelNames

@@ -84,7 +84,7 @@ type Direction = 'ltr' | 'rtl'
 A dotted catalog key, e.g. `pagination.previous`.
 
 ```ts
-type MessageKey = Leaves<Messages>
+type MessageKey = Leaves<Required<Messages>>
 ```
 
 ## `MessageParams`
@@ -97,10 +97,10 @@ type MessageParams = Record<string, string | number>
 
 ## `Messages`
 
-The shape every locale catalog implements: the keys of the English catalog.
+The shape every locale catalog implements: the keys of the English catalog, plus the opt-in groups it registers.
 
 ```ts
-type Messages = Widen<typeof en>
+type Messages = Widen<typeof en> & OptInMessages
 ```
 
 ## `PartialMessages`

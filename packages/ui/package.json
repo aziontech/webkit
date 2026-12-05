@@ -66,6 +66,9 @@
     "build:js-dts": "node scripts/build-js-dts.mjs",
     "check:exports": "node scripts/build-exports.mjs --check",
     "build:exports": "node scripts/build-exports.mjs",
+    "build:messages": "node scripts/build-messages.mjs",
+    "check:messages": "node scripts/build-messages.mjs --check",
+    "sync:messages": "cd ../.. && npx --yes @crowdin/cli@4 upload sources && npx --yes @crowdin/cli@4 download && cd packages/ui && node scripts/build-messages.mjs",
     "build:types": "node scripts/build-types.mjs",
     "check:migrations": "node scripts/check-migrations.mjs",
     "check:api-diff": "node scripts/check-api-diff.mjs",
@@ -2667,6 +2670,14 @@
       "types": "./types/locales/es.d.ts",
       "default": "./src/locales/es.ts"
     },
+    "./locales/pt-BR/console-mockup": {
+      "types": "./types/locales/console-mockup/pt-BR.d.ts",
+      "default": "./src/locales/console-mockup/pt-BR.ts"
+    },
+    "./locales/es/console-mockup": {
+      "types": "./types/locales/console-mockup/es.d.ts",
+      "default": "./src/locales/console-mockup/es.ts"
+    },
     "./use-collection": {
       "types": "./types/composables/use-collection/index.d.ts",
       "default": "./src/composables/use-collection/index.ts"
@@ -4390,6 +4401,12 @@
       ],
       "locales/es": [
         "./types/locales/es.d.ts"
+      ],
+      "locales/pt-BR/console-mockup": [
+        "./types/locales/console-mockup/pt-BR.d.ts"
+      ],
+      "locales/es/console-mockup": [
+        "./types/locales/console-mockup/es.d.ts"
       ],
       "use-collection": [
         "./types/composables/use-collection/index.d.ts"
