@@ -12,7 +12,7 @@ import {
   readAuditBaseline
 } from './audit-probe'
 import { DEMO_ROUTES } from './keyboard'
-import { blocks, DEMOS, DOCS, exampleGroups, foundationPages, stem } from './lib'
+import { DEMOS, DOCS, foundationPages, probedBlocks, probedExampleGroups, stem } from './lib'
 
 const BASELINE = readAuditBaseline()
 const PASSES = Object.keys(AUDIT_PASSES) as AuditPass[]
@@ -59,7 +59,7 @@ for (const path of docsPages)
       await expectAudit(browser, path, `${DOCS}${path}`, pass)
     })
 
-for (const group of exampleGroups()) {
+for (const group of probedExampleGroups()) {
   const [first] = group.examples
   if (!first) continue
   const path = `/frame/example/${group.dir}/${stem(first.file)}`
@@ -69,7 +69,7 @@ for (const group of exampleGroups()) {
     })
 }
 
-for (const block of blocks()) {
+for (const block of probedBlocks()) {
   const [state] = block.states
   if (!state) continue
   const path = `/frame/block/${block.id}/${state.slug}`

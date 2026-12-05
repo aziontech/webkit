@@ -166,6 +166,27 @@ export function blocks(): Block[] {
   })
 }
 
+type ProbeScope = { all: boolean; examples: string[]; blocks: string[] }
+
+function probeScope(): ProbeScope | null {
+  const file = process.env.VISUAL_PROBE_SCOPE
+  if (!file || !existsSync(file)) return null
+  const scope = JSON.parse(readFileSync(file, 'utf8')) as ProbeScope
+  return scope.all ? null : scope
+}
+
+export function probedExampleGroups(): ExampleGroup[] {
+  const scope = probeScope()
+  const groups = exampleGroups()
+  return scope ? groups.filter((group) => scope.examples.includes(group.dir)) : groups
+}
+
+export function probedBlocks(): Block[] {
+  const scope = probeScope()
+  const all = blocks()
+  return scope ? all.filter((block) => scope.blocks.includes(block.id)) : all
+}
+
 export const stem = (file: string) => file.replace(/\.vue$/, '')
 
 export const shot = (path: string) => path.split('/')

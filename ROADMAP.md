@@ -63,7 +63,7 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 - Arm audit-probe: done in 952f29d46 (2026-11-28, `"armed": true`); re-record with `--write-baseline` after the next full visual run (lead).
 - Watch visual shard time (+~1,450 page loads, 30-min timeout).
 - 105 proposed checks in packages/ui/docs/reviews/audit-in-ci.md: the cheap static ones are built (run R1 N5 and G1; run R2 `example-data:required-suffix`, R2-E1-2, 369c00886); the rest is not a static scan (probe rows need the running page, budgets a measured build) or the owner's (repository settings, host headers), listed there with the reason.
-- Not built: changed-only probing (needs the catalog's dependency graph wired into the visual shards, not a script change), AI review on PRs (owner budget/scope).
+- Changed-only probing: done in run R4 (R4-BB-5): on a pull request the visual shards run the probe-type checks (audit probe, keyboard, doubled lines, region gaps, text on line, toolbar heights and outlines, texture backdrop) only on the example groups and blocks the change reaches (`apps/visual/scripts/changed-scope.mjs`, `VISUAL_PROBE_SCOPE`); screenshots, the docs pages and the demos still run in full, and the nightly `audit-sweep.yml` still sweeps everything. Not built: AI review on PRs (owner budget/scope).
 - 30 `href="#"` links: done (cleared 2026-11-28; the 74 left in link props and link data fixed and gated in run R2, R2-E1-1, 4ad4b7072).
 
 #### L5 (1.15) — merged

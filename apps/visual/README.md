@@ -86,6 +86,18 @@ node scripts/audit-probe.mjs --write-baseline                # drop entries that
 
 The workflow `audit-sweep.yml` runs the `--all` sweep every night and on the release pull request.
 
+**Changed-only probing.** On a pull request the visual job writes the probe scope first:
+`scripts/changed-scope.mjs --base HEAD^1` diffs the merge commit against its base, follows the
+import graph of `packages/ui` (sources, examples and blocks, `@aziontech/ui/<name>` resolved
+through `package.json#exports`) from each changed file to every file that imports it, and lists
+the example groups and blocks it reaches. With `VISUAL_PROBE_SCOPE` pointing at that file, the
+probe specs (audit probe, keyboard, doubled lines, region gaps, text on line, toolbar heights and
+outlines, texture backdrop) visit only those; the screenshots (`examples`, `blocks`, `demos`), the
+docs pages and the demo routes always run in full. A change to the theme, the icons, the shared
+styles, the docs site, the visual tests, the lockfile or a `packages/ui/src` file outside a
+component folder that nothing resolves probes everything. Without the variable (locally, nightly)
+every spec visits every page.
+
 ## Scroll probe
 
 `scripts/scroll-probe.mjs` measures the long animation frames while it scrolls a docs page on a

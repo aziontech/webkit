@@ -1,13 +1,13 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import {
-  blocks,
   DOCS,
-  exampleGroups,
   foundationPages,
   label,
   type Mode,
   prepare,
+  probedBlocks,
+  probedExampleGroups,
   query,
   settle,
   stem
@@ -60,7 +60,7 @@ for (const { name, path, modes } of pages) {
   }
 }
 
-for (const group of exampleGroups()) {
+for (const group of probedExampleGroups()) {
   const [first] = group.examples
   if (!first) continue
   for (const width of WIDTHS) {
@@ -77,7 +77,7 @@ for (const group of exampleGroups()) {
   }
 }
 
-for (const block of blocks()) {
+for (const block of probedBlocks()) {
   const [state] = block.states
   if (!state) continue
   for (const width of WIDTHS) {
