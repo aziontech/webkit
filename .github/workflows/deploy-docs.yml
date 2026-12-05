@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'apps/docs/**'
+      - 'apps/demos/**'
       - 'packages/**'
 
 permissions: {}
@@ -67,7 +68,10 @@ jobs:
       - name: Build the icons
         run: pnpm build:icons
 
-      - name: Build the docs site
+      - name: Build the demos for /demos/
+        run: pnpm build:demos:docs
+
+      - name: Build the docs site (copies the demos into dist/demos)
         run: pnpm build:docs
 
       - name: Deploy the docs site to design.azion.run

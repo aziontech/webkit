@@ -11,6 +11,7 @@ import {
 } from './plugins/chunk-graph.ts'
 import { buildIndex, exampleFrameRoutes } from './plugins/content.ts'
 import { cssSourcesPlugin, writeDocsSources } from './plugins/css-sources.ts'
+import { copyDemos } from './plugins/demos.ts'
 import { docsPlugin } from './plugins/docs-plugin.ts'
 import { fontPreloadPlugin } from './plugins/font-preload.ts'
 import { tailwindPerSheet } from './plugins/tailwind-per-sheet.ts'
@@ -59,7 +60,10 @@ const ssgOptions: Partial<ViteSSGOptions> = {
     const page = html.replace(/<link\b[^>]*rel="modulepreload"[^>]*>/g, '')
     return body ? page.replace(/<body([^>]*)>\s*/, (open) => `${open.trimEnd()}${body}`) : page
   },
-  onFinished: () => moveBuildManifests(),
+  onFinished: () => {
+    moveBuildManifests()
+    copyDemos()
+  },
   includedRoutes: () => {
     const only = process.env.DOCS_ROUTES?.split(',').filter(Boolean)
     return only?.length ? only : staticRoutes()

@@ -1006,7 +1006,7 @@
       "version": "5.13.0",
       "files": [
         {
-          "path": "src/app.vue",
+          "path": "src/components/console-shell.vue",
           "source": "blocks/shell/shell-console/shell-console.vue",
           "variant": "ListPage",
           "imports": {

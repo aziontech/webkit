@@ -74,6 +74,7 @@ export type BlockIndexItem = {
   layout: string
   shell: string | null
   llms: string | null
+  demo: string | null
 }
 
 export type NavIndex = {

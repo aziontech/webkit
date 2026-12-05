@@ -15,22 +15,22 @@
     <div class="layout-column flex flex-col">
       <PageHeader
         title="Page not found"
-        description="This address does not match a page in the console."
+        description="This address does not match a page."
       />
       <section class="layout-section-start pb-(--layout-section-gap)">
         <EmptyState
           bordered
           icon="az az-search"
           title="Nothing lives at this address"
-          :description="`No page answers ${path}. Check the address, or go back to your resources.`"
+          :description="`No page answers ${path}. Check the address, or go back to the home page.`"
         >
           <template #actions>
             <Button
-              label="Back to resources"
+              label="Back to the home page"
               variant="primary"
               size="medium"
               icon="az az-arrow-left"
-              @click="router.push('/resources')"
+              @click="router.push('/')"
             />
           </template>
         </EmptyState>

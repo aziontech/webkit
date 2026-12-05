@@ -4787,6 +4787,12 @@
    "kind": "other",
    "treeShakeableImport": "@aziontech/ui/catalog/generative.json"
   },
+  "catalog/demos.json": {
+   "import": "@aziontech/ui/catalog/demos.json",
+   "target": "./catalog/demos.json",
+   "kind": "other",
+   "treeShakeableImport": "@aziontech/ui/catalog/demos.json"
+  },
   "catalog-queries": {
    "import": "@aziontech/ui/catalog-queries",
    "target": "./src/catalog/index.js",

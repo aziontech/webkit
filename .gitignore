@@ -12,6 +12,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+apps/demos/dist-docs
 # Theme dist is generated but tracked — `@aziontech/theme`'s package.json#exports
 # points at ./dist/v3/{tailwind-preset.js,globals.css,…}. Without these checked in,
 # consumers (and CI) hit "Package subpath not defined" before they get a chance
@@ -122,6 +123,7 @@ apps/visual/baseline-review/
 
 # AI bundle copies made by packages/ui's prepack (sources live in skills/, rules/, agents/, fragments/)
 packages/ui/skills/
+packages/ui/starters/
 packages/ui/rules/
 packages/ui/agents/
 packages/ui/fragments/

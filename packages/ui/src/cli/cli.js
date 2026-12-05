@@ -2,6 +2,7 @@
 
 import { parseArgs } from './commands/args.js'
 import { runAdd, runDiff, runRemove } from './commands/blocks.js'
+import { runCreate } from './commands/create.js'
 import {
   runCanaryCommand,
   runCheckCommand,
@@ -17,6 +18,7 @@ import { runSync } from './commands/sync.js'
 import { PAGE_HELP, runPageCommand } from './page.js'
 
 const COMMANDS = new Set([
+  'create',
   'init',
   'add',
   'remove',
@@ -36,6 +38,7 @@ const COMMANDS = new Set([
 const HELP = `@aziontech/ui — adopt the design system in one command
 
 Usage:
+  npx @aziontech/ui create <name> [--template app|site|docs]
   npx @aziontech/ui init [options]
   npx @aziontech/ui add <block-id> [--variant <name>] [--dest <dir|file.vue>] [options]
   npx @aziontech/ui remove <block-id|path> [--dry-run] [--json]
@@ -52,6 +55,10 @@ Usage:
   npx @aziontech/ui migrate v6 [--dry-run] [--from <major>]
 
 Commands:
+  create          Start a new app in ./<name> from the demo pages of this release:
+                   --template app (console screens and the sign-in flow, the default),
+                   site (marketing pages) or docs (documentation pages). Then runs init,
+                   so the app has the agent files, the MCP server and the lint setup.
   init            Wire @aziontech/ui into the current project.
   add             Start a screen: copy a block (the reviewed SFC) into the project, check
                    its imports against the installed ui, record it in azion-ui.blocks.json
@@ -135,6 +142,7 @@ icons, entry wiring — before writing anything.
 `
 
 const HANDLERS = {
+  create: runCreate,
   init: runInit,
   doctor: (projectDir) => runDoctor(projectDir),
   css: runCss,

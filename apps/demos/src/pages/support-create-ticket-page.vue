@@ -30,8 +30,8 @@
 
   const back = () =>
     route.query.requester
-      ? router.push(`/support/customers/${String(route.query.requester)}`)
-      : router.push('/support')
+      ? router.push(`/app/support/customers/${String(route.query.requester)}`)
+      : router.push('/app/support')
 
   const onCreate = (_event: Event, payload: CreateTicketPayload) => {
     submitting.value = true
@@ -42,7 +42,7 @@
       created.value = { id: ticket.id, subject: ticket.subject }
       if (payload.addAnother) return
       await nextTick()
-      router.push(`/support/tickets/${ticket.id}`)
+      router.push(`/app/support/tickets/${ticket.id}`)
     }, 600)
   }
 </script>
@@ -57,6 +57,6 @@
     :created="created"
     @create="onCreate"
     @cancel="back"
-    @open="(_event: MouseEvent, id: string) => router.push(`/support/tickets/${id}`)"
+    @open="(_event: MouseEvent, id: string) => router.push(`/app/support/tickets/${id}`)"
   />
 </template>

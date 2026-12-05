@@ -59,7 +59,7 @@ async function appFrame(page: Page): Promise<Frame> {
 }
 
 async function askForTheView(page: Page, mode: Mode) {
-  await page.goto(`${DEMOS}/assistant/mcp-app${query(mode)}`)
+  await page.goto(`${DEMOS}/app/assistant/mcp-app${query(mode)}`)
   await page.getByRole('textbox', { name: 'Prompt' }).focus()
   await page.keyboard.type('Show the traffic of acme-store')
   await page.keyboard.press('Enter')

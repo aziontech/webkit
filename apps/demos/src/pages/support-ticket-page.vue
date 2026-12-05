@@ -47,7 +47,7 @@
   )
 
   const breadcrumb = computed(() => [
-    { label: 'Tickets', href: '/support' },
+    { label: 'Tickets', href: '/app/support' },
     { label: record.value ? `#${record.value.id}` : 'Not found' }
   ])
 
@@ -69,7 +69,7 @@
 
   const onOpenCustomer = () => {
     const customer = record.value && customerOf(record.value)
-    if (customer) router.push(`/support/customers/${customer.id}`)
+    if (customer) router.push(`/app/support/customers/${customer.id}`)
   }
 
   const onAction = async (_event: Event, action: DetailTicketAction) => {
@@ -113,7 +113,7 @@
       action === 'spam' ? `Ticket #${id} was marked as spam.` : `Ticket #${id} was deleted.`,
       { closable: true }
     )
-    router.push('/support')
+    router.push('/app/support')
   }
 
   const onMerge = () =>

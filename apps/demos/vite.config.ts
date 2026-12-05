@@ -6,6 +6,7 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  base: process.env.DEMOS_BASE ?? '/',
   plugins: [
     azionUi(),
     vue({ template: { transformAssetUrls: { includeAbsolute: false } } }),

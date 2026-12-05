@@ -70,7 +70,7 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const breadcrumb = [{ label: 'Resources', href: '/resources' }, { label: 'Create resource' }]
+  const breadcrumb = [{ label: 'Resources', href: '/app/resources' }, { label: 'Create resource' }]
 
   const form = reactive<Omit<CreatePageValues, 'tags'> & { tags: TagEditorTag[] }>({
     name: '',
@@ -173,7 +173,7 @@
           @click="onCancel"
         />
         <AppHeader.Brand
-          href="/resources"
+          href="/app/resources"
           aria-label="Azion home"
         >
           <Brand

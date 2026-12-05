@@ -84,6 +84,7 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
     'get_import',
     'search_blocks',
     'search_components',
+    'search_demos',
     'suggest_component',
     'validate_usage',
     'get_generative_catalog',
@@ -126,6 +127,21 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   const validate = list.result.tools.find((tool) => tool.name === 'validate_usage')
   const componentDoc = validate.inputSchema.properties.component.description
   assert.match(componentDoc, /layout utilities \(w-full, [^)]+\)/)
+
+  const demos = JSON.parse(
+    (
+      await server.request('tools/call', {
+        name: 'search_demos',
+        arguments: { query: 'delete dialog', area: 'app' }
+      })
+    ).result.content[0].text
+  )
+  assert.equal(demos.ok, true)
+  assert.equal(demos.base, 'https://design.azion.run/demos')
+  assert.equal(demos.matches[0].path, '/app/resources/:id/delete')
+  assert.ok(demos.matches[0].blocks.some((block) => block.id === 'edit/edit-delete-dialog'))
+  assert.match(demos.matches[0].starter, /^npx @aziontech\/ui create \S+ --template app$/)
+  assert.ok(demos.matches[0].tests.some((entry) => entry.kind === 'visual'))
 
   const call = await server.request('tools/call', {
     name: 'get_import',

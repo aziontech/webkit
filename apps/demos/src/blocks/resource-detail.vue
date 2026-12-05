@@ -136,7 +136,7 @@
       >
         <TabRouteEmpty
           :label="tabLabel"
-          :href="`/resources/${resource.name}/${activeTab}`"
+          :href="`/app/resources/${resource.name}/${activeTab}`"
         />
       </div>
     </Transition>

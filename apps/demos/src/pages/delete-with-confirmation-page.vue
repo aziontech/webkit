@@ -3,8 +3,8 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import DeleteDialog from '../blocks/delete-dialog.vue'
+  import { focusLink } from '../lib/pages'
   import { deleteResource, findResource, resources } from '../lib/store'
-  import { focusResourceRow } from '../router'
 
   const route = useRoute()
   const router = useRouter()
@@ -17,14 +17,14 @@
 
   watch(open, async (isOpen) => {
     if (isOpen || route.name !== 'resource-delete') return
-    await router.push('/resources')
+    await router.push('/app/resources')
     await nextTick()
-    focusResourceRow(focusAfter)
+    focusLink(focusAfter ? router.resolve(`/app/resources/${focusAfter}`).href : '')
   })
 
   onMounted(() => {
     if (resource) open.value = true
-    else router.replace('/resources')
+    else router.replace('/app/resources')
   })
 
   const onDelete = () => {

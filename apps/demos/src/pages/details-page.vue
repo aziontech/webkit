@@ -22,7 +22,8 @@
   const tab = computed({
     get: () => selected.value,
     set: (value: ResourceDetailTab) => {
-      if (value === 'settings' && record.value) router.push(`/resources/${record.value.id}/edit`)
+      if (value === 'settings' && record.value)
+        router.push(`/app/resources/${record.value.id}/edit`)
       else selected.value = value
     }
   })
@@ -45,12 +46,12 @@
   })
 
   const breadcrumb = computed(() => [
-    { label: 'Resources', href: '/resources' },
+    { label: 'Resources', href: '/app/resources' },
     { label: resource.value?.name ?? 'Not found' }
   ])
 
   const onResourceAction = async (_event: Event, value: unknown) => {
-    if (value === 'settings' && record.value) router.push(`/resources/${record.value.id}/edit`)
+    if (value === 'settings' && record.value) router.push(`/app/resources/${record.value.id}/edit`)
     if (value === 'copy-url' && resource.value) {
       if (await copyText(`https://${resource.value.domain}`))
         toast.success('URL copied.', { closable: true })

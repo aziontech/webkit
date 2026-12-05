@@ -238,7 +238,7 @@ export const serviceTopology: Record<string, FlowDiagramNodeData> = {
     title: 'web-app',
     status: 'Active',
     severity: 'success',
-    href: '/resources/1170472732',
+    href: '/app/resources/1170472732',
     fields: [
       { label: 'ID', value: '1170472732' },
       { label: 'Repository', value: 'acme/web-app' },

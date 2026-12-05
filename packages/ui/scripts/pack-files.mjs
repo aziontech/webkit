@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 import { buildTypes, cleanTypes } from './build-types.mjs'
 import { cleanAiBundle, copyAiBundle } from './copy-ai-bundle.mjs'
+import { cleanStarters, copyStarters } from './copy-starters.mjs'
 
 const SCRIPT = fileURLToPath(import.meta.url)
 const CLEAN_DEADLINE_MS = 10 * 60 * 1000
@@ -13,12 +14,14 @@ const CLEAN_DEADLINE_MS = 10 * 60 * 1000
 export function preparePack() {
   const bundle = copyAiBundle()
   const types = buildTypes()
-  return { bundle, types }
+  const starters = copyStarters()
+  return { bundle, types, starters }
 }
 
 export function cleanPack() {
   cleanAiBundle()
   cleanTypes()
+  cleanStarters()
 }
 
 export function isPnpmCommand(command) {
@@ -86,16 +89,21 @@ if (invoked) {
         detached: true,
         stdio: 'ignore'
       }).unref()
-      process.stdout.write('Pack files (AI bundle, types/) are removed once pnpm exits\n')
+      process.stdout.write(
+        'Pack files (AI bundle, types/, starters/) are removed once pnpm exits\n'
+      )
     } else {
       cleanPack()
-      process.stdout.write('Pack files (AI bundle, types/) removed from the package directory\n')
+      process.stdout.write(
+        'Pack files (AI bundle, types/, starters/) removed from the package directory\n'
+      )
     }
   } else {
     try {
-      const { bundle, types } = preparePack()
+      const { bundle, types, starters } = preparePack()
       process.stdout.write(`AI bundle copied into the package: ${bundle.join(', ')}\n`)
       process.stdout.write(`types/: ${types.count} declarations\n`)
+      process.stdout.write(`starters/: ${starters} demo files\n`)
     } catch (error) {
       process.stderr.write(`pack-files: ${error.message}\n`)
       process.exit(1)

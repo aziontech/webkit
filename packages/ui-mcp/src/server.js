@@ -19,6 +19,7 @@ import {
   loadCatalog,
   searchBlocks,
   searchComponents,
+  searchDemos,
   suggestComponent,
   validateUsage
 } from '@aziontech/ui/catalog-queries'
@@ -76,7 +77,10 @@ async function main() {
       instructions:
         'Azion UI design system. For a whole screen (login, signup, settings, list, create, ' +
         'detail), call search_blocks, then get_block, and start from that SFC — never build ' +
-        'the screen from scratch. For a single piece, use suggest_component and get_component. ' +
+        'the screen from scratch. To see a whole flow working (a console list with its create, ' +
+        'detail and edit pages, a marketing page, a docs page), search_demos returns the demo ' +
+        'page with the blocks it uses and the starter that creates an app from it. ' +
+        'For a single piece, use suggest_component and get_component. ' +
         'For a marketing band, suggest_component returns the page section to import. ' +
         'Once a page runs, check_page uses it by role and name to prove it works. ' +
         'To answer a chat with Azion UI components (generative UI), read get_generative_catalog ' +
@@ -344,6 +348,29 @@ async function main() {
       }
     },
     async ({ id, variant, sections }) => json(getBlock(catalog, id, { variant, sections }))
+  )
+
+  tool(
+    'search_demos',
+    {
+      title: 'Search the Azion UI demo pages',
+      description:
+        'Find a working page of the Azion UI demos for a request ("resource list with delete", ' +
+        '"ticket inbox", "pricing page", "tela de configuracoes"). Each match is a route of the ' +
+        'demos (`base` + `url` opens it) with the blocks it is built from and their guidelines, ' +
+        'its page sources (`files`), the tests that cover it (agent task, visual specs) and the ' +
+        '`starter` command (`npx @aziontech/ui create <name> --template app|site|docs`) that ' +
+        'creates an app from the same pages. An empty query lists every route. Ranked by the ' +
+        'block intents of search_blocks plus the route title and path.',
+      inputSchema: {
+        query: z.string().describe('The page or flow you need, in plain words (en, pt-BR or es).'),
+        area: z
+          .enum(['app', 'site', 'docs'])
+          .optional()
+          .describe('Restrict to one demo area: "app" (console), "site" or "docs".')
+      }
+    },
+    async ({ query, area }) => json(searchDemos(catalog, query, { area }))
   )
 
   tool(

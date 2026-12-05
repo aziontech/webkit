@@ -29,6 +29,13 @@ npx @aziontech/ui init
 `init` reads your project first and never clobbers existing files — run with `--dry-run`
 to preview the plan. Every command is described in `node_modules/@aziontech/ui/docs/toolkit/CLI.md`.
 
+Starting a new app instead? `create` writes one from the demo pages of this release and runs
+`init` in it, so it starts with the agent files and the MCP server:
+
+```bash
+npx @aziontech/ui create my-app --template app   # or site, docs
+```
+
 ### 2 · Add the theme CSS
 
 `init` does this step for you. By hand: create `src/azion-ui.css` with the theme, the Azion UI base

@@ -23,6 +23,7 @@
       show: 'Show demo controls',
       hide: 'Hide demo controls',
       flows: 'Flows',
+      index: 'All demos',
       list: 'Resources: list',
       create: 'Create a resource',
       detail: 'Resource detail',
@@ -51,6 +52,7 @@
       show: 'Mostrar controles da demo',
       hide: 'Ocultar controles da demo',
       flows: 'Fluxos',
+      index: 'Todas as demos',
       list: 'Recursos: lista',
       create: 'Criar um recurso',
       detail: 'Detalhe do recurso',
@@ -81,36 +83,41 @@
   const first = computed(() => resources.value[0]?.id ?? '')
 
   const flows = computed(() => [
-    { value: '/resources', label: t.value.list, icon: 'az az-list' },
-    { value: '/resources/new', label: t.value.create, icon: 'az az-plus' },
-    { value: `/resources/${first.value}`, label: t.value.detail, icon: 'az az-eye' },
-    { value: `/resources/${first.value}/edit`, label: t.value.edit, icon: 'az az-pencil' },
-    { value: `/resources/${first.value}/delete`, label: t.value.remove, icon: 'az az-trash' },
+    { value: '/', label: t.value.index, icon: 'az az-layout-grid' },
+    { value: '/app/resources', label: t.value.list, icon: 'az az-list' },
+    { value: '/app/resources/new', label: t.value.create, icon: 'az az-plus' },
+    { value: `/app/resources/${first.value}`, label: t.value.detail, icon: 'az az-eye' },
+    { value: `/app/resources/${first.value}/edit`, label: t.value.edit, icon: 'az az-pencil' },
+    { value: `/app/resources/${first.value}/delete`, label: t.value.remove, icon: 'az az-trash' },
     {
-      value: `/resources/${first.value}/deploy`,
+      value: `/app/resources/${first.value}/deploy`,
       label: t.value.deploy,
       icon: 'az az-cloud-upload'
     },
-    { value: '/network-lists', label: t.value.networkLists, icon: 'az az-network-lists' },
-    { value: '/settings', label: t.value.settings, icon: 'az az-settings' },
-    { value: '/profile', label: t.value.profile, icon: 'az az-user' },
-    { value: '/onboarding', label: t.value.onboarding, icon: 'az az-flag' },
-    { value: '/assistant', label: t.value.assistant, icon: 'az az-ask-azion' },
+    { value: '/app/network-lists', label: t.value.networkLists, icon: 'az az-network-lists' },
+    { value: '/app/settings', label: t.value.settings, icon: 'az az-settings' },
+    { value: '/app/profile', label: t.value.profile, icon: 'az az-user' },
+    { value: '/app/onboarding', label: t.value.onboarding, icon: 'az az-flag' },
+    { value: '/app/assistant', label: t.value.assistant, icon: 'az az-ask-azion' },
     {
-      value: `/assistant/c/${AGENT_CHAT}`,
+      value: `/app/assistant/c/${AGENT_CHAT}`,
       label: t.value.conversation,
       icon: 'az az-comments'
     },
-    { value: '/support', label: t.value.inbox, icon: 'az az-ticket' },
-    { value: '/support/tickets/new', label: t.value.newTicket, icon: 'az az-plus' },
-    { value: `/support/tickets/${SUPPORT_TICKET}`, label: t.value.ticket, icon: 'az az-comments' },
+    { value: '/app/support', label: t.value.inbox, icon: 'az az-ticket' },
+    { value: '/app/support/tickets/new', label: t.value.newTicket, icon: 'az az-plus' },
     {
-      value: `/support/customers/${SUPPORT_CUSTOMER}`,
+      value: `/app/support/tickets/${SUPPORT_TICKET}`,
+      label: t.value.ticket,
+      icon: 'az az-comments'
+    },
+    {
+      value: `/app/support/customers/${SUPPORT_CUSTOMER}`,
       label: t.value.customer,
       icon: 'az az-user'
     },
     {
-      value: '/support/settings/canned-responses',
+      value: '/app/support/settings/canned-responses',
       label: t.value.cannedResponses,
       icon: 'az az-reply'
     }

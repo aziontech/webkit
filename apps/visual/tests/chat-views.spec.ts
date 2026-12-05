@@ -100,7 +100,7 @@ for (const mode of MODES) {
 
     test('a suggestion draws get_metrics as stat tiles under its row', async ({ page }) => {
       const errors = watchErrors(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page.getByRole('button', { name: 'How is shop.example.com doing?' }).click()
       await expectLoadingThenTiles(page)
       await expectNoAxeViolations(page, metricsView(page))
@@ -109,7 +109,7 @@ for (const mode of MODES) {
 
     test('a typed prompt sent with Enter draws the same tiles', async ({ page }) => {
       const errors = watchErrors(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page.getByRole('textbox', { name: 'Prompt' }).focus()
       await page.keyboard.type('How is shop.example.com doing?')
       await page.keyboard.press('Enter')
@@ -119,7 +119,7 @@ for (const mode of MODES) {
 
     test('a prompt the model answers in text draws no tiles', async ({ page }) => {
       const errors = watchErrors(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page.getByRole('textbox', { name: 'Prompt' }).fill('How do I purge one URL?')
       await page.keyboard.press('Enter')
       await expect(page.getByText('from the products menu').first()).toBeVisible(ANSWER)
@@ -131,7 +131,7 @@ for (const mode of MODES) {
 
     test('the deploy approval keeps only its row', async ({ page }) => {
       const errors = watchErrors(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page.getByRole('textbox', { name: 'Prompt' }).fill('Deploy storefront to production')
       await page.keyboard.press('Enter')
       const deploy = page.getByRole('button', { name: 'Deploy', exact: true })
@@ -150,7 +150,7 @@ for (const mode of MODES) {
     test('a structured answer streams into a key-value list, never as JSON', async ({ page }) => {
       const errors = watchErrors(page)
       await watchStructured(page)
-      await page.goto(`${DEMOS}/assistant${query(mode)}`)
+      await page.goto(`${DEMOS}/app/assistant${query(mode)}`)
       await page.getByRole('button', { name: 'Diagnose acme-store' }).click()
       const list = await expectDiagnosis(page)
       await expect(page.getByTestId('code-block')).toHaveCount(0)
@@ -174,7 +174,7 @@ for (const mode of DRAWER_MODES) {
     })
 
     async function openDrawer(page: Page) {
-      await page.goto(`${DEMOS}/workloads/storefront${query(mode)}`)
+      await page.goto(`${DEMOS}/app/workloads/storefront${query(mode)}`)
       const agent = page.getByTestId('page-header').getByRole('button', { name: 'Agent' })
       await expect(agent).toHaveAttribute('aria-expanded', 'false')
       await agent.focus()

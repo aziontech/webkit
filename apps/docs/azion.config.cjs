@@ -132,6 +132,35 @@ module.exports = {
             ]
           },
           {
+            name: 'Serve the demos app',
+            description:
+              'The demos are a single-page app under /demos/ (apps/demos, built with base /demos/): every route that is not a file loads its index.html',
+            criteria: [
+              [
+                {
+                  variable: '${uri}',
+                  conditional: 'if',
+                  operator: 'matches',
+                  argument: '^/demos(/(?![\\s\\S]*\\.[a-zA-Z0-9]+$).*)?$'
+                }
+              ]
+            ],
+            behaviors: [
+              {
+                type: 'set_connector',
+                attributes: {
+                  value: 'azion-design-docs'
+                }
+              },
+              {
+                type: 'rewrite_request',
+                attributes: {
+                  value: '/demos/index.html'
+                }
+              }
+            ]
+          },
+          {
             name: 'Redirect to index.html',
             description: 'Handle directory requests by rewriting to index.html',
             criteria: [
@@ -141,6 +170,12 @@ module.exports = {
                   conditional: 'if',
                   operator: 'matches',
                   argument: '.*/$'
+                },
+                {
+                  variable: '${uri}',
+                  conditional: 'and',
+                  operator: 'does_not_match',
+                  argument: '^/demos(/|$)'
                 }
               ]
             ],
@@ -169,6 +204,12 @@ module.exports = {
                   conditional: 'if',
                   operator: 'matches',
                   argument: '^(?!.*\/$)(?![\s\S]*\.[a-zA-Z0-9]+$).*'
+                },
+                {
+                  variable: '${uri}',
+                  conditional: 'and',
+                  operator: 'does_not_match',
+                  argument: '^/demos(/|$)'
                 }
               ]
             ],

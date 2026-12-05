@@ -24,7 +24,7 @@
   const active = computed<string | null>({
     get: () => (route.params.chatId as string | undefined) ?? null,
     set: (id) => {
-      router.push(id ? `/assistant/c/${id}` : '/assistant')
+      router.push(id ? `/app/assistant/c/${id}` : '/app/assistant')
     }
   })
 
@@ -47,7 +47,7 @@
   }
 
   function newChat() {
-    router.push('/assistant')
+    router.push('/app/assistant')
   }
 </script>
 

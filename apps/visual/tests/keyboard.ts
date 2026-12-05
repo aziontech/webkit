@@ -47,24 +47,24 @@ export const KEYBOARD_BASELINE = resolve(
 const MAX_STOPS = 200
 
 export const DEMO_ROUTES: { name: string; path: string; target: KeyboardTarget }[] = [
-  { name: 'resources', path: '/resources', target: { entry: 'page' } },
+  { name: 'resources', path: '/app/resources', target: { entry: 'page' } },
   {
     name: 'resource-create',
-    path: '/resources/new',
+    path: '/app/resources/new',
     target: { entry: 'field', escape: 'cancel', navigates: true }
   },
-  { name: 'resource-detail', path: '/resources/1020655', target: { entry: 'page' } },
-  { name: 'resource-edit', path: '/resources/1020655/edit', target: { entry: 'page' } },
-  { name: 'resource-delete', path: '/resources/1020655/delete', target: { entry: 'field' } },
-  { name: 'resource-deploy', path: '/resources/1020655/deploy', target: { entry: 'field' } },
-  { name: 'settings', path: '/settings', target: { entry: 'page' } },
-  { name: 'onboarding', path: '/onboarding', target: { entry: 'field' } },
-  { name: 'onboarding-plan', path: '/onboarding/plan', target: { entry: 'field' } },
-  { name: 'onboarding-profile', path: '/onboarding/profile', target: { entry: 'field' } },
-  { name: 'assistant', path: '/assistant', target: { entry: 'prompt' } },
-  { name: 'workload', path: '/workloads/storefront', target: { entry: 'page' } },
-  { name: 'api-keys', path: '/settings/api-keys', target: { entry: 'page' } },
-  { name: 'profile', path: '/profile', target: { entry: 'page' } }
+  { name: 'resource-detail', path: '/app/resources/1020655', target: { entry: 'page' } },
+  { name: 'resource-edit', path: '/app/resources/1020655/edit', target: { entry: 'page' } },
+  { name: 'resource-delete', path: '/app/resources/1020655/delete', target: { entry: 'field' } },
+  { name: 'resource-deploy', path: '/app/resources/1020655/deploy', target: { entry: 'field' } },
+  { name: 'settings', path: '/app/settings', target: { entry: 'page' } },
+  { name: 'onboarding', path: '/app/onboarding', target: { entry: 'field' } },
+  { name: 'onboarding-plan', path: '/app/onboarding/plan', target: { entry: 'field' } },
+  { name: 'onboarding-profile', path: '/app/onboarding/profile', target: { entry: 'field' } },
+  { name: 'assistant', path: '/app/assistant', target: { entry: 'prompt' } },
+  { name: 'workload', path: '/app/workloads/storefront', target: { entry: 'page' } },
+  { name: 'api-keys', path: '/app/settings/api-keys', target: { entry: 'page' } },
+  { name: 'profile', path: '/app/profile', target: { entry: 'page' } }
 ]
 
 type BlockKeyboard = { entry?: KeyboardEntry; escape?: 'cancel' }

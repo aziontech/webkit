@@ -8,6 +8,7 @@ export {
   listCategories,
   listComponents
 } from './queries/components.js'
+export { searchDemos } from './queries/demos.js'
 export { searchComponents } from './queries/search.js'
 export { suggestComponent } from './queries/suggest.js'
 export { listTokens } from './queries/tokens.js'

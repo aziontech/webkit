@@ -36,6 +36,23 @@ On a TTY (and without `--yes`), `init` first asks about the optional pieces — 
 
 Feature-scoped setup is deliberately **not** part of `init`. A component that needs one-time app wiring (e.g. toast: `.use(ToastPlugin)` on `createApp()` — the plugin mounts the region automatically) declares it in its catalog entry's `setup` field, surfaced by the MCP's `get_component` / `get_best_practices` — so it is wired **just-in-time at first use**, by you or your AI, instead of preloading unused code for everyone. `doctor` backstops it mechanically (see below).
 
+## `create` — start an app from the demo pages
+
+```bash
+npx @aziontech/ui create my-app --template app
+```
+
+`create <name>` writes a new Vite + Vue app in `./<name>` from the pages of the Azion UI demos that
+ship with this release, so a starter changes with each version. `--template app` (the default)
+gives the console screens and the sign-in flow, `site` the marketing pages and `docs` the
+documentation pages; the routes of the other areas are empty files. The app gets the pages, the
+blocks they copy (recorded in `azion-ui.blocks.json`, so `check` and `diff` follow them), the
+route files, `package.json`, `tsconfig.json`, `vite.config.ts` and `index.html`. Then `create`
+runs `init` in the new folder: the dependencies, the lint presets, `src/azion-ui.css`, the
+`azion-ui` MCP server in `.mcp.json` and the agent files (`AGENTS.md`, `.agents/`). The folder
+must be empty or new. Run `npm install` and `npm run dev` in it. The MCP tool `search_demos`
+names the template of each demo page.
+
 ## Options
 
 | Flag            | Effect                                                          |
