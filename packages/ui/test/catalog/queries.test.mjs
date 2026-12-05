@@ -142,6 +142,24 @@ test('listTokens returns the value, breakpoints and purpose of a spacing token a
   assert.ok(heading.purpose)
 })
 
+test('listTokens lists the theme utilities with the classes each stands for', () => {
+  const res = listTokens(catalog, { category: 'utilities' })
+  assert.equal(res.found, true)
+  const ring = res.tokens.find((t) => t.name === 'focus-ring')
+  assert.equal(ring.type, 'utility')
+  assert.equal(
+    ring.value,
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+  )
+  assert.ok(ring.purpose)
+  assert.ok(res.tokens.some((t) => t.name === 'popup-enter'))
+  assert.equal(
+    listTokens(catalog, { category: 'focus-ring-offset' }).tokens[0].group,
+    'interaction'
+  )
+  assert.ok(listTokens(catalog).groups.some((g) => g.name === 'utilities' && g.count >= 5))
+})
+
 test('listTokens looks up a single token by name', () => {
   const res = listTokens(catalog, { category: '--text-muted' })
   assert.equal(res.ok, true)

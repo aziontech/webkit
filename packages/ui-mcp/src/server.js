@@ -152,15 +152,17 @@ async function main() {
         'returns the token group index + typography classes + the canonical prop/event vocabulary ' +
         '(variant over kind or appearance, severity over tone for colour meaning, status for job ' +
         'state, …); with a category ("primary", "bg", "text", "chart", "spacing", "shape", ' +
-        '"typography", "animations", …) returns that group, and with a token name ("--bg-surface") ' +
-        'that one token. Every semantic token carries its light and dark value (colours) or its ' +
-        'value and breakpoints (lengths, type classes), and a one-line purpose: pick by purpose.',
+        '"typography", "animations", "utilities", …) returns that group, and with a token name ' +
+        '("--bg-surface", "focus-ring") that one token. Every semantic token carries its light and ' +
+        'dark value (colours) or its value and breakpoints (lengths, type classes), and a one-line ' +
+        'purpose: pick by purpose. "utilities" lists the theme classes (focus-ring, popup-enter) ' +
+        'that replace a repeated class list.',
       inputSchema: {
         category: z
           .string()
           .optional()
           .describe(
-            'Token group to expand (e.g. "primary", "bg", "chart", "spacing", "typography") or one token name (e.g. "--bg-surface"). Omit for the index.'
+            'Token group to expand (e.g. "primary", "bg", "chart", "spacing", "typography", "utilities") or one token name (e.g. "--bg-surface", "focus-ring"). Omit for the index.'
           )
       }
     },

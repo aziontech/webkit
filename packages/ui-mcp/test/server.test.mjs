@@ -160,6 +160,18 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   assert.match(step.dark, /^#[0-9A-F]{6}$/i)
   assert.ok(step.purpose)
 
+  const utilities = JSON.parse(
+    (
+      await server.request('tools/call', {
+        name: 'list_tokens',
+        arguments: { category: 'utilities' }
+      })
+    ).result.content[0].text
+  )
+  const ring = utilities.tokens.find((t) => t.name === 'focus-ring')
+  assert.match(ring.value, /focus-visible:ring-2/)
+  assert.ok(ring.purpose)
+
   const block = JSON.parse(
     (
       await server.request('tools/call', {

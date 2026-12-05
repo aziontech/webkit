@@ -474,6 +474,18 @@ one that is.
 | `--shape-cell` | `2px` |  | The corner radius of tiny grid cells, such as contribution-graph squares, which a control radius turns round. |
 | `--border-width-default` | `0.8px` |  | The hairline width of every border and divider. |
 
+### Utilities
+
+Theme utility classes that stand for a repeated class list. Write the utility, never the list it replaces.
+
+| Utility | Stands for | Purpose |
+| --- | --- | --- |
+| `focus-ring` | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)` | The keyboard focus ring: 2px in --ring-color on :focus-visible, outline off. |
+| `focus-ring-offset` | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` | The focus ring 2px clear of the control, the gap filled with --bg-canvas. |
+| `focus-ring-inset` | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` | The focus ring drawn inside the edge, for rows and cells a container would clip. |
+| `popup-enter` | `animate-popup-scale-in motion-reduce:animate-none` | The open motion of a popup panel (enter-active-class), off under reduced motion. |
+| `popup-leave` | `animate-popup-scale-out motion-reduce:animate-none` | The close motion of a popup panel (leave-active-class), off under reduced motion. |
+
 ---
 
 <!-- foundations/color.md -->

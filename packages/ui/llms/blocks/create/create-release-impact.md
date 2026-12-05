@@ -1443,7 +1443,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                       >
                         <span
                           tabindex="0"
-                          class="inline-flex shrink-0 rounded-(--shape-control) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+                          class="inline-flex shrink-0 rounded-(--shape-control) focus-ring"
                         >
                           <Tag
                             label="Shared"
