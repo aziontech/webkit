@@ -25,6 +25,7 @@ import {
 } from '../../scripts/check-blocks.mjs'
 import {
   checkDataContract,
+  blockTestKeys,
   dataContractKeys,
   recordCount,
   sharedLineRatio
@@ -669,6 +670,13 @@ test('checkGuidelines counts named component imports, ignores lowercase tokens a
     variants: []
   })
   assert.deepEqual(plain, [])
+})
+
+test('a block no test file names has a no-test key', () => {
+  const tests = ["import Page from '../../../../blocks/view/view-table/view-table.vue'"]
+  assert.deepEqual(blockTestKeys(['view/view-table', 'view/view-new'], tests), [
+    'view/view-new:no-test'
+  ])
 })
 
 test('columns and a sort state are UI config, not sample records', () => {

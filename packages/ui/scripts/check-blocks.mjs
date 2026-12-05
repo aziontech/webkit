@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { checkBlockCodeNames } from './lib/block-code-names.mjs'
-import { checkDataContract } from './lib/block-data.mjs'
+import { blockTestKeys, checkDataContract } from './lib/block-data.mjs'
 import { readBlocks } from './lib/blocks.mjs'
 import {
   checkGuidelines,
@@ -20,6 +20,7 @@ const CATALOG_PATH = resolve(SCRIPT_DIR, '../catalog.json')
 const BASELINE_PATH = resolve(SCRIPT_DIR, 'blocks-baseline.json')
 const PENDING_PATH = resolve(SCRIPT_DIR, 'guidelines-baseline.json')
 const DATA_BASELINE_PATH = resolve(SCRIPT_DIR, 'blocks-data-baseline.json')
+const BLOCK_TESTS_DIR = resolve(SCRIPT_DIR, '../src/test/blocks')
 const DATA_MESSAGES = {
   'variant-copy':
     'the VARIANT variant repeats 90 % or more of the primary SFC. Import the primary and pass it other props or slots.',
@@ -32,10 +33,19 @@ const DATA_MESSAGES = {
     'the VARIANT variant repeats 80 % or more of another variant of the block. Move the shared screen into a part or the primary and render it with props.',
   'no-props':
     'the primary SFC declares no props. Take the records, loading and error through typed props and emit the actions.',
+  'no-test':
+    "has no test. Add src/test/blocks/<group>/<block>.test.ts (contributing/rules/testing.md § Conventions): render the page, and each variant through the page with that variant's props, and assert the events.",
   'inline-records':
     'the primary SFC holds sample records (three or more `{ id: … }` objects, or a `Date.UTC` clock; a column (`header`, `accessorKey`, `cell`) or a sort state (`desc`) is UI config and does not count). Move them to a sample file listed in block.json "files" and pass them in as props.'
 }
 const SKILL_DIRS = [resolve(REPO_ROOT, 'skills')]
+
+function blockTestSources(dir = BLOCK_TESTS_DIR) {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { recursive: true })
+    .filter((name) => String(name).endsWith('.test.ts'))
+    .map((name) => readFileSync(join(dir, String(name)), 'utf-8'))
+}
 
 export function skillExists(name, dirs = SKILL_DIRS) {
   return dirs.some((dir) => existsSync(join(dir, name, 'SKILL.md')))
@@ -219,7 +229,8 @@ async function main() {
   const dataBaseline = existsSync(DATA_BASELINE_PATH)
     ? JSON.parse(readFileSync(DATA_BASELINE_PATH, 'utf-8'))
     : []
-  const data = checkDataContract(blocks, update ? [] : dataBaseline)
+  const testKeys = blockTestKeys(Object.keys(blocks), blockTestSources())
+  const data = checkDataContract(blocks, update ? [] : dataBaseline, testKeys)
   if (update) {
     writeFileSync(DATA_BASELINE_PATH, JSON.stringify(data.keys.sort(), null, 2) + '\n', 'utf-8')
     process.stdout.write(`blocks-data-baseline.json updated (${data.keys.length} keys)\n`)

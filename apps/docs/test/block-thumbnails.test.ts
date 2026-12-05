@@ -9,6 +9,7 @@ import { BLOCK_THUMBNAIL, blockThumbnailFile } from '../src/lib/block-thumbnails
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PUBLIC = resolve(HERE, '../public')
 const CATALOG = resolve(HERE, '../../../packages/ui/catalog.json')
+const BASELINES = resolve(HERE, '../../visual/baselines/blocks')
 const MAX_BYTES = 24 * 1024
 
 const ids = Object.keys(JSON.parse(readFileSync(CATALOG, 'utf8')).blocks)
@@ -35,7 +36,9 @@ test('every block in the catalog has a small static thumbnail in both themes', (
       const file = join(PUBLIC, blockThumbnailFile(id, theme))
       if (!existsSync(file)) {
         problems.push(
-          `${id} (${theme}): missing; run node apps/docs/scripts/generate-block-thumbnails.mjs`
+          existsSync(join(BASELINES, id))
+            ? `${id} (${theme}): missing; run node apps/docs/scripts/generate-block-thumbnails.mjs`
+            : `${id} (${theme}): missing, and the block has no visual baseline yet: run the Visual baselines workflow on the branch (/baselines-regenerate), then node apps/docs/scripts/generate-block-thumbnails.mjs`
         )
         continue
       }

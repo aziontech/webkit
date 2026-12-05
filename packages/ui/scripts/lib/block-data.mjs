@@ -90,9 +90,18 @@ function siblingCopyKeys(id, variants) {
   return keys
 }
 
-export function checkDataContract(blocks, baseline = []) {
+export function blockTestKeys(ids, testSources) {
+  return ids
+    .filter((id) => !testSources.some((text) => text.includes(`blocks/${id}/`)))
+    .map((id) => `${id}:no-test`)
+}
+
+export function checkDataContract(blocks, baseline = [], extraKeys = []) {
   const allowed = new Set(baseline)
-  const keys = Object.entries(blocks).flatMap(([id, block]) => dataContractKeys(id, block))
+  const keys = [
+    ...Object.entries(blocks).flatMap(([id, block]) => dataContractKeys(id, block)),
+    ...extraKeys
+  ]
   const found = new Set(keys)
   return {
     keys,
