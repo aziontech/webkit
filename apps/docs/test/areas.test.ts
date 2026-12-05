@@ -12,6 +12,7 @@ import {
   areaOf,
   AREAS,
   assetsTarget,
+  bodyLang,
   BRAND_CONTENT,
   CONTENT_ROOT,
   ENGLISH_ONLY_AREAS,
@@ -546,4 +547,14 @@ test('every translated place that names Brand marks it lang="en"', () => {
     read('src/pages/not-found-page.vue'),
     /:lang="'lang' in section \? section\.lang : undefined"/
   )
+})
+
+test('marks the untranslated Markdown body as English on a translated page (R1-ILANG)', () => {
+  assert.equal(bodyLang('en'), undefined)
+  assert.equal(bodyLang('pt-BR'), 'en')
+  assert.equal(bodyLang('es'), 'en')
+  const parts = read('src/components/markdown-parts.vue')
+  assert.match(parts, /<DocProse\s+v-else\s+:lang="bodyLang\(settings\.locale\)"/)
+  assert.match(parts, /:body-lang="bodyLang\(settings\.locale\)"/)
+  assert.match(read('src/components/do-dont.vue'), /v-if="column\.html"\s+:lang="bodyLang"/)
 })

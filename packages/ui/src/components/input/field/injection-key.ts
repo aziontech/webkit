@@ -2,7 +2,7 @@ import type { ComputedRef, InjectionKey } from 'vue'
 
 export type FieldOrientation = 'vertical' | 'horizontal' | 'responsive'
 
-export type FieldPartType = 'description' | 'error' | 'label' | 'title'
+export type FieldPartType = 'description' | 'error' | 'label' | 'required' | 'title'
 
 export interface FieldContext {
   /** Id the wrapped control renders and FieldLabel targets with `for`. */
@@ -21,11 +21,13 @@ export interface FieldContext {
   readonly?: ComputedRef<boolean>
   /** Whether the field is required; FieldLabel shows the marker and the control sets required. */
   required: ComputedRef<boolean>
-  /** Id of the hidden Required text FieldLabel renders; a control whose role cannot take aria-required adds it to its description. */
+  /** Id FieldLabel gives its hidden Required text. */
   requiredId?: string
+  /** `requiredId` while the field is required and a FieldLabel renders the hidden Required text; a control whose role cannot take aria-required adds it to its description. */
+  requiredTextId?: ComputedRef<string | undefined>
   /** Whether a FieldError is mounted; FieldDescription then keeps its neutral tone. */
   hasError: ComputedRef<boolean>
-  /** Registers a description, error or title id; returns the function that unregisters it. */
+  /** Registers a description, error, label, required text or title id; returns the function that unregisters it. */
   register: (kind: FieldPartType, id: string) => () => void
 }
 

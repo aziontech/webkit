@@ -91,6 +91,7 @@
 | `siteHeaderSection.menuNavigation` | Main menu       | —             |
 
 - Formatting: none; menu, link and action labels are the page's own text.
+- Mixed languages: a menu, entry, link, contact or action may carry `lang` (a BCP 47 tag) when its `label` is in another language than the page (an English-only area named on a translated site). The bar sets it on the menu trigger, the link trigger, the entry label and the buttons, and the sheet passes it to the `SidebarMenuNode`, so the drawer row and its rail tooltip carry it too (R4-BA-4).
 
 ## Responsive
 

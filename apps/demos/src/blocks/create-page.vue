@@ -28,6 +28,7 @@
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { navigated } from '../router'
   import { type CreatePageDomainErrors, validateDomainForm } from './create-page.domain-validation'
 
   /** The values of the Create Resource form. */
@@ -194,7 +195,10 @@
       </AppHeader.End>
     </AppHeader>
 
-    <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
+    <main
+      :data-navigated="navigated || null"
+      class="data-[navigated]:animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col"
+    >
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"

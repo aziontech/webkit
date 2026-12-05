@@ -310,6 +310,15 @@ describe('Tooltip', () => {
         expect(onUpdate).toHaveBeenCalledWith(true)
       })
 
+      it('sets lang on the panel when the content is in another language', async () => {
+        const { getByTestId } = render(Tooltip, {
+          props: { content: 'Brand', lang: 'en', defaultOpen: true },
+          slots: { default: () => h('button', { type: 'button' }, 'Trigger') }
+        })
+        await settle()
+        expect(getByTestId('tooltip__panel').getAttribute('lang')).toBe('en')
+      })
+
       it('emits no show or hide echo, only update:open', async () => {
         const { getByTestId, emitted } = render(Tooltip, {
           props: { content: 'Hint', defaultOpen: true },

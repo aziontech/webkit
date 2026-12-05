@@ -7,7 +7,11 @@
   import TableRow from '../../table/table-row/table-row.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
   import { principalIndexOf } from '../lib/column-meta'
-  import { EXPAND_TOGGLE_CLASS } from '../lib/data-table-classes'
+  import {
+    EXPAND_TOGGLE_CLASS,
+    STACKED_CELL_CLASS,
+    STACKED_ROW_CLASS
+  } from '../lib/data-table-classes'
   import DataTableRowCheckbox from './data-table-row-checkbox.vue'
 
   defineOptions({ name: 'DataTableRows' })
@@ -19,8 +23,6 @@
     'data-[drop=before]:after:shadow-[inset_0_2px_0_var(--accent)] data-[drop=after]:after:shadow-[inset_0_-2px_0_var(--accent)] ' +
     'data-[live-boundary]:shadow-[inset_0_2px_0_var(--success)] ' +
     'outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-(--ring-color)'
-  const STACKED_ROW_CLASS = 'flex-wrap py-(--spacing-2xs) before:hidden'
-  const STACKED_CELL_CLASS = 'static! before:hidden! after:hidden!'
   const STRIPE_CLASS = '[--table-row-bg:var(--bg-surface-raised)]'
 
   const { view } = useDataTableContext()
@@ -31,7 +33,6 @@
     hasSlot,
     t,
     props,
-    stacked,
     treeActive,
     rowTotal,
     renderedRows,
@@ -114,6 +115,7 @@
           row.original,
           columnViews,
           props.striped,
+          props.stackable,
           windowed,
           virtualActive,
           windowStart + index,
@@ -145,7 +147,7 @@
         :data-drop="dropOf(row.id)"
         :data-live-boundary="row.id === liveBoundaryId || undefined"
         :class="[
-          stacked ? STACKED_ROW_CLASS : undefined,
+          props.stackable ? STACKED_ROW_CLASS : undefined,
           props.striped && (windowStart + index) % 2 === 1 ? STRIPE_CLASS : undefined,
           DATA_ROW_CLASS
         ]"
@@ -159,7 +161,7 @@
           type="checkbox"
           :frozen="reorderFrozen ? 'start' : undefined"
           data-slot="reorder-cell"
-          :class="stacked ? STACKED_CELL_CLASS : undefined"
+          :class="props.stackable ? STACKED_CELL_CLASS : undefined"
         >
           <IconButton
             icon="az az-menu"
@@ -185,7 +187,7 @@
           type="checkbox"
           :frozen="selectionFrozen ? 'start' : undefined"
           :style="selectionStyle"
-          :class="stacked ? STACKED_CELL_CLASS : undefined"
+          :class="props.stackable ? STACKED_CELL_CLASS : undefined"
         >
           <DataTableRowCheckbox
             v-if="row.getCanSelect()"
@@ -208,7 +210,7 @@
             v-if="viewOf(cell.column.id).stackedField"
             aria-hidden="true"
             :data-testid="`${testId}__stacked-label`"
-            class="w-2/5 shrink-0 truncate text-label-sm text-(--text-muted)"
+            class="hidden w-2/5 shrink-0 truncate text-label-sm text-(--text-muted) @max-lg/table:block"
             >{{ stackedLabelOf(cell.column) }}</span
           >
           <span

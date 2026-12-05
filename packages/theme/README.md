@@ -39,7 +39,9 @@ import '@aziontech/theme/fonts.css'
 the package (`fonts/`, each family with its SIL Open Font License), so your bundler copies them next
 to your app and nothing loads from another host. Rubik and Roboto Mono are variable fonts subset to
 Latin and Latin Extended; each face carries a `unicode-range`, so a page downloads only the files its
-text needs. Leave the import out when your app hosts its own font files; the font stacks then fall
+text needs. Rubik's ranges list exactly the characters its files draw; anything else (arrows, ‰, ′,
+most of Latin Extended-B) goes to `Rubik Fallback`, a local Arial-class face tuned to Rubik's width
+and line box at each weight from 300 to 900. Leave the import out when your app hosts its own font files; the font stacks then fall
 back to your faces or the system ones.
 
 The display stack starts with Proto Mono, a commercial typeface the package cannot redistribute. An

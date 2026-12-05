@@ -48,6 +48,7 @@
 | `delay` | `number` | `200` | false | Hover-open delay in milliseconds. |
 | `disabled` | `boolean` | `false` | false | Disables tooltip activation. |
 | `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled. |
+| `lang` | `string` | `''` | false | BCP 47 language tag of `content` when it differs from the page; set as the panel's `lang` attribute (a sidebar rail names an English-only row on a translated page this way). Empty takes the page language. |
 | `open` | `boolean` | `undefined` | false | Two-way value (`v-model:open`). |
 
 ## Slots

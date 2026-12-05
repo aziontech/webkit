@@ -2,10 +2,12 @@ import '../../../test/reflow.css'
 
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
 import { safeHref } from '../../../utils/safe-href'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import {
   type MarkdownParse,
   parseInline,
@@ -268,6 +270,22 @@ describe('StreamingResponse', () => {
     await rerender({ content: 'First block settled.\n\nPurge the cache.', streaming: false })
     expect(root.querySelector('.animate-fade-in')).toBeNull()
     expect(root.querySelectorAll('p')[1]!.textContent).toBe('Purge the cache.')
+  })
+
+  it.each([
+    ['en-US', 'Text'],
+    ['pt-BR', 'Texto'],
+    ['es', 'Texto']
+  ])('names an unclosed plain fence in the reader language (%s)', (locale, name) => {
+    const { getByTestId } = render(() =>
+      h(
+        ConfigProvider,
+        { locale, catalogs: LOCALES },
+        { default: () => h(StreamingResponse, { content: '```\nplain words', streaming: true }) }
+      )
+    )
+    const header = getByTestId('streaming-response__pending-code').querySelector('.truncate')
+    expect(header?.textContent?.trim()).toBe(name)
   })
 
   it('keeps an unclosed fence plain while streaming, then hands it to CodeBlock', async () => {

@@ -51,6 +51,8 @@
   export type SiteHeaderSectionLink = {
     /** Visible label of the link. */
     label: string
+    /** BCP 47 language tag of `label` when it differs from the page language. */
+    lang?: string
     /** Destination of the link. */
     href: string
   }
@@ -59,6 +61,8 @@
   export type SiteHeaderSectionItem = {
     /** Visible label of the entry. */
     label: string
+    /** BCP 47 language tag of `label` when it differs from the page language. */
+    lang?: string
     /** One line under the label. */
     description?: string
     /** Destination of the entry; an entry without it is shown as plain, non-interactive text. */
@@ -83,6 +87,8 @@
     value: string
     /** Label of the menu's trigger. */
     label: string
+    /** BCP 47 language tag of `label` when it differs from the page language. */
+    lang?: string
     /** The panel's columns, each holding one or more groups. */
     columns: SiteHeaderSectionGroup[][]
   }
@@ -141,12 +147,14 @@
       return {
         id: menu.value,
         label: menu.label,
+        lang: menu.lang,
         type: 'drill',
         groups: groups.map((group, groupIndex) => ({
           label: groups.length > 1 ? group.label : undefined,
           items: group.items.map((item, index) => ({
             id: `${menu.value}-${groupIndex}-${index}`,
             label: item.label,
+            lang: item.lang,
             href: item.href,
             disabled: !item.href
           }))
@@ -156,10 +164,18 @@
     const linkNodes: SidebarMenuNode[] = props.links.map((link, index) => ({
       id: `link-${index}`,
       label: link.label,
+      lang: link.lang,
       href: link.href
     }))
     const contactNodes: SidebarMenuNode[] = props.contact
-      ? [{ id: 'contact', label: props.contact.label, href: props.contact.href }]
+      ? [
+          {
+            id: 'contact',
+            label: props.contact.label,
+            lang: props.contact.lang,
+            href: props.contact.href
+          }
+        ]
       : []
     return [{ items: [...menuNodes, ...linkNodes, ...contactNodes] }]
   })
@@ -270,7 +286,7 @@
               :key="menu.value"
               :value="menu.value"
             >
-              <NavigationMenuTrigger>
+              <NavigationMenuTrigger :lang="menu.lang">
                 {{ menu.label }}
               </NavigationMenuTrigger>
               <NavigationMenuContent class="w-full">
@@ -303,7 +319,7 @@
                         >
                           <i :class="item.icon" />
                         </template>
-                        {{ item.label }}
+                        <span :lang="item.lang">{{ item.label }}</span>
                       </NavigationMenuItem>
                     </NavigationMenuList>
                   </div>
@@ -315,7 +331,11 @@
               v-for="link in links"
               :key="link.label"
             >
-              <NavigationMenuTrigger :href="link.href">{{ link.label }}</NavigationMenuTrigger>
+              <NavigationMenuTrigger
+                :href="link.href"
+                :lang="link.lang"
+                >{{ link.label }}</NavigationMenuTrigger
+              >
             </NavigationMenuItem>
           </NavigationMenuList>
 
@@ -342,6 +362,7 @@
         >
           <Button
             :label="contact.label"
+            :lang="contact.lang"
             variant="ghost"
             size="medium"
             :href="contact.href"
@@ -355,6 +376,7 @@
         >
           <Button
             :label="secondaryAction.label"
+            :lang="secondaryAction.lang"
             variant="outline"
             size="medium"
             :href="secondaryAction.href"
@@ -364,6 +386,7 @@
           key="button-2"
           v-if="primaryAction"
           :label="primaryAction.label"
+          :lang="primaryAction.lang"
           variant="primary"
           size="medium"
           class="shrink-0"
@@ -401,6 +424,7 @@
           <Button
             v-if="secondaryAction"
             :label="secondaryAction.label"
+            :lang="secondaryAction.lang"
             variant="outline"
             size="medium"
             class="w-full"
@@ -410,6 +434,7 @@
             key="button-2"
             v-if="primaryAction"
             :label="primaryAction.label"
+            :lang="primaryAction.lang"
             variant="primary"
             size="medium"
             class="w-full"

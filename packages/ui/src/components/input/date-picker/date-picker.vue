@@ -291,7 +291,7 @@
             :show-chevron="!split && !(clearable && hasCommitted)"
             :aria-label="ariaLabel ? `${ariaLabel}: ${triggerText}` : undefined"
             :aria-describedby="
-              [field.describedBy.value, field.required.value && field.field?.requiredId]
+              [field.describedBy.value, field.field?.requiredTextId?.value]
                 .filter(Boolean)
                 .join(' ') || undefined
             "

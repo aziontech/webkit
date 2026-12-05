@@ -5694,3 +5694,39 @@ Budget-raise: data-table-pagination 5.85 KB → 5.95 KB (measured 5.94 KB): the 
 The focus ring and popup motion class lists become theme utilities (`focus-ring`, `focus-ring-offset`, `focus-ring-inset`, `popup-enter`, `popup-leave`, R4-TH-2). Each compiles to the same declarations as the list it replaces, so component JS strings get shorter and every JS budget holds. An app stylesheet carries the utility rule next to the single-class rules the files still on the long form keep (the rings without `focus-visible:outline-none`, R4-TH-3), so the console fixture grows until those move too.
 
 Budget-raise: css-console 25.35 KB → 25.45 KB (measured 25.35 KB, over by rounding): the `focus-ring*` and `popup-*` utility rules sit beside the `focus-visible:ring-*` rules the long-form rings still emit (R4-TH-2, R4-TH-3).
+
+## Run R4, lane bugs-a (2026-12-05)
+
+A `stackable` DataTable now draws its stacked layout with a container query instead of a measured switch, so its server markup is already the right layout at any width (R4-BA-1, A6-279). The stacked classes carry the `@max-lg/table:` prefix, the field labels and the select-all bar are always in a stackable table's markup, and a fixed column width moves to a CSS variable applied from `@lg/table` up. That adds about 0.29 KB to `data-table` and to the scene that renders one.
+
+Budget-raise: data-table 66.45 KB → 66.75 KB (measured 66.67 KB): the stacked layout is container-query classes rather than measured ones (R4-BA-1).
+
+Budget-raise: console-application-scene 125.3 KB → 125.4 KB (measured 125.31 KB): it renders a DataTable, which grew by the same container-query classes (R4-BA-1).
+
+`Field.Label` registers its hidden "Required" text with the Field, and the Field exposes `requiredTextId`, so the four controls that describe themselves with it never point at a missing id (R4-BA-2). Three entries that carry `Field` pass their budget by a few bytes.
+
+Budget-raise: field 4.7 KB → 4.75 KB (measured 4.72 KB): the `required` registration list and `requiredTextId` (R4-BA-2).
+
+Budget-raise: newsletter-section 14.95 KB → 15 KB (measured 14.95 KB, at its limit): it renders a `Field` (R4-BA-2).
+
+Budget-raise: feedback-reason-dialog 36.1 KB → 36.15 KB (measured 36.11 KB): it renders a `Field` (R4-BA-2).
+
+Budget-raise: css-console 25.35 KB → 25.45 KB (measured 25.36 KB gzip): the `@max-lg/table:` and `@lg/table:` container-query classes of the stacked DataTable layout (R4-BA-1).
+
+`Rubik Fallback` gains tuned faces for 300, 800 and 900 (seven faces, one per weight Rubik ships), and the Rubik faces claim only the characters their files draw (R4-BA-5). Every fixture that loads `fonts.css` grows by about 0.13 KB gzip.
+
+Budget-raise: css-button 11.45 KB → 11.6 KB (measured 11.54 KB gzip): the three new `Rubik Fallback` faces (R4-BA-5).
+
+Budget-raise: css-console 25.45 KB → 25.6 KB (measured 25.57 KB gzip): the same three faces (R4-BA-5).
+
+Budget-raise: css-icons 15.95 KB → 16.1 KB (measured 16.07 KB gzip): the same three faces (R4-BA-5).
+
+`Tooltip` takes `lang` for its panel, the sidebar rail passes a row's `lang` to it, and `SiteHeaderSection` and `useAppNavigation` carry `lang` on their rows (R4-BA-4). Four entries pass their budget by a few bytes.
+
+Budget-raise: site-layout 95.25 KB → 95.35 KB (measured 95.30 KB): `SiteHeaderSection` passes `lang` in the bar and the sheet (R4-BA-4).
+
+Budget-raise: site-header-section 63.7 KB → 63.8 KB (measured 63.74 KB): the same `lang` bindings (R4-BA-4).
+
+Budget-raise: attribute-editor 22.4 KB → 22.45 KB (measured 22.41 KB): it renders a `Tooltip`, which gains `lang` (R4-BA-4).
+
+Budget-raise: schema-form 73.45 KB → 73.5 KB (measured 73.47 KB): it renders a `Tooltip`, which gains `lang` (R4-BA-4).

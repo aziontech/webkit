@@ -11,11 +11,16 @@ import {
   SELECTION_WIDTH,
   type TableColumnMeta
 } from '../lib/column-meta'
+import { STACKED_CELL_CLASS } from '../lib/data-table-classes'
 
 const STACKED_FIELD_CLASS =
-  'order-1 basis-full! min-h-8! justify-start! text-start! whitespace-normal static! before:hidden! after:hidden!'
-const STACKED_CELL_CLASS = 'static! before:hidden! after:hidden!'
-const STACKED_PRINCIPAL_CLASS = `${STACKED_CELL_CLASS} max-w-none!`
+  '@max-lg/table:order-1 @max-lg/table:basis-full! @max-lg/table:min-h-8! @max-lg/table:justify-start! ' +
+  '@max-lg/table:text-start! @max-lg/table:whitespace-normal @max-lg/table:static! ' +
+  '@max-lg/table:before:hidden! @max-lg/table:after:hidden!'
+const STACKED_PRINCIPAL_CLASS = `${STACKED_CELL_CLASS} @max-lg/table:max-w-none!`
+const GRID_WIDTH_CLASS =
+  '@lg/table:flex-[0_0_var(--data-table-cell-width)]! @lg/table:w-(--data-table-cell-width)!'
+const GRID_FLOOR_CLASS = '@lg/table:min-w-(--data-table-cell-min-width)!'
 const NARROW_HIDDEN_CLASS = '@max-sm/table:hidden'
 const NARROW_SOLE_CLASS = '@max-sm/table:max-w-none!'
 
@@ -24,7 +29,7 @@ export interface DataTableLayoutOptions {
   selectable: () => boolean
   reorderable: () => boolean
   reorderActive: () => boolean
-  stacked: () => boolean
+  stackable: () => boolean
   headers: ComputedRef<DataTableHeader[]>
   resizeWidths: Ref<Record<string, number>>
   autoWidths: Readonly<Ref<Record<string, number>>>
@@ -81,12 +86,15 @@ const widthStyleOf = (
   if (meta.type === 'action') return
   const width = resolvedWidthOf(o, column.id)
   const floorWidth = o.floorWidths.value[column.id]
-  if (width) {
+  const stackable = o.stackable()
+  if (width && stackable) {
+    style['--data-table-cell-width'] = `${width}px`
+  } else if (width) {
     style['flex'] = `0 0 ${width}px !important`
     style['width'] = `${width}px !important`
   } else if (floorWidth) {
-    style['minWidth'] =
-      (meta.grow ?? 1) > 1 ? `max(${floorWidth}px, var(--size-44))` : `${floorWidth}px`
+    const floor = (meta.grow ?? 1) > 1 ? `max(${floorWidth}px, var(--size-44))` : `${floorWidth}px`
+    style[stackable ? '--data-table-cell-min-width' : 'minWidth'] = floor
   }
 }
 
@@ -109,14 +117,23 @@ const narrowSoleColumnOf = (headers: DataTableHeader[]): string | null => {
   return hidesTheRest ? headers[index]!.column.id : null
 }
 
-const stackedClassOf = (stackedField: boolean, meta: TableColumnMeta): string => {
+const stackedClassOf = (
+  stackedField: boolean,
+  meta: TableColumnMeta,
+  style: Record<string, string> | undefined
+): string => {
   const base = stackedField
     ? STACKED_FIELD_CLASS
     : meta.principal
       ? STACKED_PRINCIPAL_CLASS
       : STACKED_CELL_CLASS
-  return meta.narrow === false ? `${base} ${NARROW_HIDDEN_CLASS}` : base
+  const width = style?.['--data-table-cell-width'] ? ` ${GRID_WIDTH_CLASS}` : ''
+  const floor = style?.['--data-table-cell-min-width'] ? ` ${GRID_FLOOR_CLASS}` : ''
+  return `${base}${width}${floor}`
 }
+
+const gridClassOf = (meta: TableColumnMeta, sole: boolean): string | undefined =>
+  meta.narrow === false ? NARROW_HIDDEN_CLASS : sole ? NARROW_SOLE_CLASS : undefined
 
 export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayoutReturn {
   const { leftFrozen, startOf, endOf } = frozenOffsets(o)
@@ -126,7 +143,6 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     (selectionFrozen.value ? SELECTION_WIDTH : 0) +
     (o.reorderable() && leftFrozen.value.length > 0 ? SELECTION_WIDTH : 0)
   const cellStyleOf = (column: ColumnLike): Record<string, string> | undefined => {
-    if (o.stacked()) return undefined
     const style: Record<string, string> = {}
     const meta = metaOf(column)
     widthStyleOf(o, column, style)
@@ -137,21 +153,19 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
   const narrowSole = computed(() => narrowSoleColumnOf(o.headers.value))
   const viewOf = (column: ColumnLike): DataTableColumnView => {
     const meta = metaOf(column)
-    const stacked = o.stacked()
-    const stackedField = stacked && isStackedField(column)
+    const stackable = o.stackable()
+    const stackedField = stackable && isStackedField(column)
+    const style = cellStyleOf(column)
+    const grid = gridClassOf(meta, narrowSole.value === column.id)
     return {
       type: meta.type ?? 'default',
       grow: meta.grow ?? 1,
       align: meta.align ?? 'start',
       frozen: meta.frozen,
-      style: cellStyleOf(column),
-      cellClass: stacked
-        ? stackedClassOf(stackedField, meta)
-        : meta.narrow === false
-          ? NARROW_HIDDEN_CLASS
-          : narrowSole.value === column.id
-            ? NARROW_SOLE_CLASS
-            : undefined,
+      style,
+      cellClass: stackable
+        ? [grid, stackedClassOf(stackedField, meta, style)].filter(Boolean).join(' ')
+        : grid,
       stackedField,
       principal: Boolean(meta.principal)
     }
@@ -160,7 +174,7 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     selectionFrozen,
     reorderHandleFrozen,
     selectionStyle: computed(() =>
-      reorderHandleFrozen.value && selectionFrozen.value && !o.stacked()
+      reorderHandleFrozen.value && selectionFrozen.value
         ? { insetInlineStart: `${SELECTION_WIDTH}px` }
         : undefined
     ),

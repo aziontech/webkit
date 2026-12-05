@@ -68,7 +68,6 @@
     labelledBy: fieldLabelledBy,
     invalid: isInvalid,
     disabled: isDisabled,
-    required: isRequired,
     field
   } = useFieldControl({
     id: () => attrs['id'] as string | undefined,
@@ -95,11 +94,7 @@
   const labelIds = computed(() => [fieldLabelledBy.value, titleId].filter(Boolean).join(' '))
   const descriptionIds = computed(
     () =>
-      [
-        props.description ? descriptionId : '',
-        fieldDescribedBy.value,
-        isRequired.value && field?.requiredId
-      ]
+      [props.description ? descriptionId : '', fieldDescribedBy.value, field?.requiredTextId?.value]
         .filter(Boolean)
         .join(' ') || undefined
   )

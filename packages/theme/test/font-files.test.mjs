@@ -78,7 +78,7 @@ test('Rubik swaps in over a metric-matched local fallback, listed right after it
     assert.match(fallback, /unicode-range:/, 'Rubik Fallback must not claim the Arabic range of the next face');
   }
   const weightOf = (face) => /font-weight:\s*([^;]+);/.exec(face)?.[1].trim();
-  assert.deepEqual(fallbacks.map(weightOf), ['400', '500', '600', '700 900'], 'one tuned fallback face per weight in use');
+  assert.deepEqual(fallbacks.map(weightOf), ['300', '400', '500', '600', '700', '800', '900'], 'one tuned fallback face per weight Rubik ships');
   const sizeAdjust = (face) => Number(/size-adjust:\s*([\d.]+)%/.exec(face)[1]);
   for (const fallback of fallbacks) {
     const over = (name) => Number(new RegExp(`${name}:\\s*([\\d.]+)%`).exec(fallback)[1]);
@@ -91,4 +91,33 @@ test('Rubik swaps in over a metric-matched local fallback, listed right after it
   }
   const stack = fontFamily.sans.split(',').map((name) => name.trim().replace(/^'|'$/g, ''));
   assert.deepEqual(stack.slice(0, 2), ['Rubik', 'Rubik Fallback']);
+});
+
+const rangesOf = (face) =>
+  (/unicode-range:\s*([^;]+);/.exec(face)?.[1] ?? '').split(',').map((part) => {
+    const [from, to = from] = part.trim().replace(/^U\+/, '').split('-');
+    return [Number.parseInt(from, 16), Number.parseInt(to, 16)];
+  });
+const covers = (face, codePoint) => rangesOf(face).some(([from, to]) => codePoint >= from && codePoint <= to);
+
+test('the Rubik faces claim only characters Rubik draws, so the rest reach the tuned fallback', () => {
+  const rubik = faces.filter((face) => familyOf(face) === 'Rubik');
+  const fallbacks = faces.filter((face) => familyOf(face) === 'Rubik Fallback');
+  const missing = { '↑': 0x2191, '↓': 0x2193, '‰': 0x2030, '′': 0x2032, 'ƀ': 0x0180, 'ǎ': 0x01ce };
+  for (const [char, codePoint] of Object.entries(missing)) {
+    for (const face of rubik) assert.ok(!covers(face, codePoint), `a Rubik face claims ${char}, which Rubik does not draw`);
+    for (const face of fallbacks) assert.ok(covers(face, codePoint), `Rubik Fallback does not take ${char}`);
+  }
+  for (const char of 'AzÇãŞșẞ€–’…') {
+    const codePoint = char.codePointAt(0);
+    assert.ok(rubik.some((face) => covers(face, codePoint)), `no Rubik face claims ${char}`);
+  }
+});
+
+test('the two Rubik subsets do not overlap, so a page of plain Latin never loads the extended file', () => {
+  const normal = faces.filter((face) => familyOf(face) === 'Rubik' && /font-style:\s*normal/.test(face));
+  const [latin, ext] = normal.map(rangesOf);
+  for (const [from, to] of ext) {
+    for (const [a, b] of latin) assert.ok(to < a || from > b, `U+${from.toString(16)} is in both subsets`);
+  }
 });

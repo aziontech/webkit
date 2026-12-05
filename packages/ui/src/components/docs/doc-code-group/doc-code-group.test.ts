@@ -7,6 +7,8 @@ import Default from '../../../../examples/doc-code-group/default.vue'
 import Group from '../../../../examples/doc-code-group/group.vue'
 import WithOutput from '../../../../examples/doc-code-group/with-output.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import DocCodeGroup from './doc-code-group.vue'
 
 describe('DocCodeGroup', () => {
@@ -28,6 +30,21 @@ describe('DocCodeGroup', () => {
   it('titles a single sample with the readable language name by default', () => {
     const { getByTestId } = render(Default)
     expect(getByTestId('doc-code-group__code__label-text').textContent?.trim()).toBe('Shell')
+  })
+
+  it.each([
+    ['en-US', 'Text'],
+    ['pt-BR', 'Texto'],
+    ['es', 'Texto']
+  ])('names a plain fence in the reader language (%s)', (locale, name) => {
+    const { getByTestId } = render(() =>
+      h(
+        ConfigProvider,
+        { locale, catalogs: LOCALES },
+        { default: () => h(DocCodeGroup, { samples: [{ language: 'text', code: 'a' }] }) }
+      )
+    )
+    expect(getByTestId('doc-code-group__code__label-text').textContent?.trim()).toBe(name)
   })
 
   it('drops the label header when showLabel is off', () => {

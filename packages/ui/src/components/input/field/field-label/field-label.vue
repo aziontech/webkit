@@ -62,6 +62,7 @@
   const labelId = (attrs['id'] as string | undefined) ?? `field-label-${useId()}`
   if (field && !attrs['for']) onBeforeUnmount(field.register('label', labelId))
   const required = computed(() => props.required || (field?.required.value ?? false))
+  if (field?.requiredId) onBeforeUnmount(field.register('required', field.requiredId))
 
   const ROOT_CLASS =
     'group/field-label inline-flex w-fit items-center gap-(--spacing-2xs) text-label-sm text-(--text-default) ' +

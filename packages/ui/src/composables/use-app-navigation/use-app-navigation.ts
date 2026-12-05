@@ -21,6 +21,8 @@ export interface AppNavItem {
   id: string
   /** Visible row text. */
   label: string
+  /** BCP 47 language tag of `label` when it differs from the page language. */
+  lang?: string
   /** Leading glyph class. */
   icon?: string
   /** Where the row leads; an in-app path (starting with a slash) is followed with the app's router when one is installed. */
@@ -206,6 +208,7 @@ export const toMenuGroups = (
   const toNode = (item: AppNavItem): SidebarMenuNode => {
     const node: SidebarMenuNode = { id: item.id, label: item.label }
     if (item.icon) node.icon = item.icon
+    if (item.lang) node.lang = item.lang
     if (item.target) node.target = item.target
     if (item.tagValue) node.tagValue = item.tagValue
     if (item.disabled) node.disabled = item.disabled

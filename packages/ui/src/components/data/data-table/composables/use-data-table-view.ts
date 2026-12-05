@@ -149,7 +149,7 @@ export function useDataTableView(host: DataTableViewHost): DataTableView {
     selectable: () => props.selectable,
     reorderable: () => props.reorderable,
     reorderActive: () => reorderActive.value,
-    stacked: () => stacked.value,
+    stackable: () => props.stackable,
     headers: core.headers,
     resizeWidths: resize.resizeWidths,
     autoWidths: resize.autoWidths,

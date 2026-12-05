@@ -41,6 +41,8 @@ export const isEnglishOnlyPath = (path: string) =>
 export const pathLang = (path: string, locale: string) =>
   isEnglishOnlyPath(path) && locale !== 'en' ? 'en' : undefined
 
+export const bodyLang = (locale: string) => (locale === 'en' ? undefined : 'en')
+
 export const ENGLISH_ONLY_KEYS = [
   'brand',
   'brandLead',

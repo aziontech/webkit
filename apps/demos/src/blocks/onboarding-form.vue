@@ -12,6 +12,7 @@
   import Wizard from '@aziontech/ui/wizard'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { navigated } from '../router'
   import { accents, blankAddress, blankCard } from './onboarding-form.onboarding-form-data'
   import { sampleAccount, samplePlans } from './onboarding-form.sample'
   import OrganizationPreview from './onboarding-form-organization-preview.vue'
@@ -308,7 +309,8 @@
     </AppHeader>
 
     <main
-      class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-y-auto lg:overflow-hidden"
+      :data-navigated="navigated || null"
+      class="data-[navigated]:animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-y-auto lg:overflow-hidden"
     >
       <div
         class="layout-column layout-boundary grid flex-1 grid-cols-1 items-center gap-(--spacing-2xl) lg:min-h-0 lg:grid-cols-2 lg:items-start lg:overflow-y-auto"

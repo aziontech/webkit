@@ -656,6 +656,7 @@ describe('Sidebar', () => {
           <SidebarMenuGroup label="Build">
             <SidebarMenuItem label="Applications" icon="az az-applications" href="/applications" />
             <SidebarMenuItem label="No glyph" icon="" href="/plain" />
+            <SidebarMenuItem label="Brand" lang="en" icon="az az-star" href="/brand" />
           </SidebarMenuGroup>
         </SidebarMenu>
         <template #footer="{ rail }"><span data-testid="footer-scope">{{ rail ? 'rail' : 'full' }}</span></template>
@@ -690,6 +691,22 @@ describe('Sidebar', () => {
           'Applications'
         )
       )
+    })
+
+    it('marks the rail tooltip of a row in another language with its lang', async () => {
+      const { getByRole } = render(railMenu)
+      getByRole('link', { name: 'Brand' }).focus()
+      await waitFor(() =>
+        expect(document.body.querySelector('[role="tooltip"]')?.textContent?.trim()).toBe('Brand')
+      )
+      expect(document.body.querySelector('[role="tooltip"]')?.getAttribute('lang')).toBe('en')
+      getByRole('link', { name: 'Applications' }).focus()
+      await waitFor(() =>
+        expect(document.body.querySelector('[role="tooltip"]')?.textContent?.trim()).toBe(
+          'Applications'
+        )
+      )
+      expect(document.body.querySelector('[role="tooltip"]')?.getAttribute('lang')).not.toBe('en')
     })
 
     it('expands from the rail footer button', async () => {

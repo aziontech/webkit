@@ -75,12 +75,12 @@
     >
       <div
         class="flex w-max min-w-full flex-col"
-        :class="stacked ? 'w-full!' : undefined"
+        :class="props.stackable ? '@max-lg/table:w-full!' : undefined"
       >
         <div
-          v-if="stacked && props.selectable && !props.loading && rowTotal > 0"
+          v-if="props.stackable && props.selectable && !props.loading && rowTotal > 0"
           :data-testid="`${testId}__stacked-select-all`"
-          class="flex min-h-10 items-center gap-(--spacing-xs) px-(--spacing-sm) pt-(--spacing-xs)"
+          class="hidden min-h-10 items-center gap-(--spacing-xs) px-(--spacing-sm) pt-(--spacing-xs) @max-lg/table:flex"
         >
           <Checkbox
             :id="selectAllId"

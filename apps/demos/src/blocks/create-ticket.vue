@@ -11,6 +11,7 @@
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { navigated } from '../router'
   import {
     sampleAgents,
     sampleContacts,
@@ -289,7 +290,10 @@
   <div class="flex h-(--demo-viewport-height) flex-col bg-(--bg-canvas)">
     <TicketCreationHeader @back="onCancel" />
 
-    <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
+    <main
+      :data-navigated="navigated || null"
+      class="data-[navigated]:animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col"
+    >
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
