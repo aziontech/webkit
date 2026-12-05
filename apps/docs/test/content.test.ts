@@ -343,7 +343,7 @@ test('a component page lists its ways in from the catalog channels, agents on ev
   assert.deepEqual(ways('data-table'), ['app', 'agent'])
   assert.deepEqual(ways('button'), ['app', 'chat', 'agent'])
   assert.deepEqual(ways('alert'), ['app', 'chat', 'agent'])
-  assert.deepEqual(ways('tabs'), ['app', 'agent'])
+  assert.deepEqual(ways('tabs'), ['app', 'chat', 'agent'])
   const page = readFileSync(new URL('../src/pages/component-page.vue', import.meta.url), 'utf8')
   assert.match(page, /href="\/product-ui\/ways-to-use"/)
   assert.match(page, /aria-labelledby="ways-in-label"/)

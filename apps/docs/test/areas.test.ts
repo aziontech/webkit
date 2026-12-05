@@ -258,7 +258,7 @@ test('a page still being written has its own body file with a Coming soon state'
     for (const key of keys.filter((name) => translated || !isEnglishOnlyPlanned(name)))
       assert.match(
         text,
-        new RegExp(`\\b${key}: \\{\\s*title: ${quoted},\\s*summary: ${quoted},\\s*lead: ${quoted}`),
+        new RegExp(`\\b${key}: \\{\\s*title:\\s*${quoted},\\s*summary:\\s*${quoted},\\s*lead:\\s*${quoted}`),
         `${catalog} ${key}`
       )
     for (const key of ['comingSoon', 'plannedNote', 'aiBrandContentTitle', 'aiBrandContentLead'])
