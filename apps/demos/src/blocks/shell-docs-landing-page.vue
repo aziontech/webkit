@@ -10,7 +10,6 @@
   import DocProse from '@aziontech/ui/doc-prose'
   import Link from '@aziontech/ui/link'
 
-  import { useShellDocsPage } from './shell-docs.use-shell-docs-page'
   import {
     attacks,
     compliance,
@@ -20,6 +19,7 @@
     prompt,
     templates
   } from './shell-docs.landing-data'
+  import { useShellDocsPage } from './shell-docs.use-shell-docs-page'
 
   useShellDocsPage('overview')
 </script>
@@ -35,7 +35,7 @@
           label="Get started"
           variant="primary"
           size="large"
-          href="/docs/get-started"
+          href="/docs/guides/first-deploy"
         />
         <CopyPromptButton :value="prompt" />
       </template>
@@ -244,7 +244,9 @@
       </div>
     </DocProse>
     <div class="mt-(--spacing-2xl)">
-      <DocPreviousNext :next="{ label: 'Agent setup', href: '/docs/agent-setup' }" />
+      <DocPreviousNext
+        :next="{ label: 'First deploy in a few minutes', href: '/docs/guides/first-deploy' }"
+      />
     </div>
   </article>
 </template>

@@ -18,7 +18,7 @@ export const interfaces = [
   },
   {
     title: 'API',
-    href: '/docs/api',
+    href: '/docs/reference/request-rules',
     icon: 'az az-azion-api',
     link: 'Call the API',
     text: 'Drive it from your own systems: create and change resources over REST, token authenticated.'
@@ -138,8 +138,8 @@ export const compliance = [
 ]
 export const followAlong = [
   {
-    title: 'Release notes',
-    href: '/docs/release-notes',
+    title: 'Changelog',
+    href: '/docs/changelog',
     icon: 'az az-megaphone',
     text: 'What changed in Azion products, as it ships.'
   },

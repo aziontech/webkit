@@ -13,7 +13,14 @@
   import ItemList from '@aziontech/ui/item-list'
   import RegistrationFrame from '@aziontech/ui/registration-frame'
 
-  import { crumbs, deployTabs, installTabs, metaActions, related, testTabs } from './shell-docs.article-data'
+  import {
+    crumbs,
+    deployTabs,
+    installTabs,
+    metaActions,
+    related,
+    testTabs
+  } from './shell-docs.article-data'
   import { useShellDocsPage } from './shell-docs.use-shell-docs-page'
 
   useShellDocsPage('first-deploy')
@@ -164,8 +171,8 @@
       </RegistrationFrame>
     </DocProse>
     <DocPreviousNext
-      :previous="{ label: 'Create an account', href: '/docs/get-started/create-an-account' }"
-      :next="{ label: 'Migrate to Azion', href: '/docs/get-started/migrate-to-azion' }"
+      :previous="{ label: 'Overview', href: '/docs' }"
+      :next="{ label: 'Request rules', href: '/docs/reference/request-rules' }"
     />
   </article>
 </template>

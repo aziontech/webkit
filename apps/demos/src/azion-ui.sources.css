@@ -585,6 +585,8 @@
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-callout/doc-callout.vue";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-card-group/doc-card-group.vue";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-card/doc-card.vue";
+@source "../node_modules/@aziontech/ui/src/components/docs/doc-changelog-entry/doc-changelog-entry.vue";
+@source "../node_modules/@aziontech/ui/src/components/docs/doc-changelog-entry/slugify.ts";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-frame/doc-frame.vue";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-heading/doc-heading.vue";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-hero/doc-hero.vue";
@@ -990,8 +992,6 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/lib/url.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/lib/when-mounted.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/use-collection.ts";
-@source "../node_modules/@aziontech/ui/src/composables/use-color-mode/index.ts";
-@source "../node_modules/@aziontech/ui/src/composables/use-color-mode/use-color-mode.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-controllable/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-controllable/use-controllable.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-dialog-trigger/index.ts";

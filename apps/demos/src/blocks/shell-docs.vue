@@ -12,20 +12,12 @@
   import type { DocTableOfContentsGroup } from '@aziontech/ui/doc-table-of-contents'
   import Footer from '@aziontech/ui/footer'
   import IconButton from '@aziontech/ui/icon-button'
-  import LanguageSelect from '@aziontech/ui/language-select'
+  import LanguageSelect, { type LanguageSelectOption } from '@aziontech/ui/language-select'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import ThemeSwitcher from '@aziontech/ui/theme-switcher'
-  import { useColorMode } from '@aziontech/ui/use-color-mode'
+  import ThemeSwitcher, { type ThemeSwitcherValue } from '@aziontech/ui/theme-switcher'
   import { provide, ref } from 'vue'
 
   import { ShellDocsInjectionKey } from './shell-docs.injection-key'
-  import {
-    sampleFooterColumns,
-    sampleNavigation,
-    sampleOutlineGroups,
-    sampleSections,
-    sampleSocials
-  } from './shell-docs.sample'
 
   /** One column of footer links. */
   export interface ShellDocsFooterColumn {
@@ -46,29 +38,38 @@
   }
 
   export interface ShellDocsProps {
-    /** The top-bar sections. Left out, the sample sections render. */
+    /** The top-bar sections. */
     sections?: DocLayoutSection[]
-    /** The sidebar tree. Left out, the sample docs tree renders. */
+    /** The sidebar tree. */
     navigation?: DocLayoutNavGroup[]
-    /** The link groups under the table of contents. Left out, the sample groups render. */
+    /** The link groups under the table of contents. */
     outlineGroups?: DocTableOfContentsGroup[]
-    /** The footer's link columns. Left out, the sample columns render. */
+    /** The footer's link columns. */
     footerColumns?: ShellDocsFooterColumn[]
-    /** The footer's social profiles. Left out, the sample profiles render. */
+    /** The footer's social profiles. */
     socials?: ShellDocsSocial[]
+    /** The languages the footer offers. */
+    languages?: LanguageSelectOption[]
   }
 
   withDefaults(defineProps<ShellDocsProps>(), {
-    sections: () => sampleSections,
-    navigation: () => sampleNavigation,
-    outlineGroups: () => sampleOutlineGroups,
-    footerColumns: () => sampleFooterColumns,
-    socials: () => sampleSocials
+    sections: () => [],
+    navigation: () => [],
+    outlineGroups: () => [],
+    footerColumns: () => [],
+    socials: () => [],
+    languages: () => [{ value: 'en' }, { value: 'pt-BR' }]
   })
+
+  const emit = defineEmits<{
+    'search-select': [event: MouseEvent | KeyboardEvent, value: string | number]
+  }>()
 
   const slots = defineSlots<{
     /** The page body: the route's article; the sample guide stands in for RouterView. */
     default?(): unknown
+    /** Extra palette groups listed before the navigation pages. */
+    search?(props: { query: string }): unknown
   }>()
 
   const crumbs = [{ label: 'Functions', href: '/docs/functions' }, { label: 'Getting started' }]
@@ -77,9 +78,9 @@
   provide(ShellDocsInjectionKey, pageId)
   const activeId = () => pageId.value || (slots.default ? '' : 'functions-getting-started')
 
-  const { mode: theme } = useColorMode()
+  const theme = defineModel<ThemeSwitcherValue>('theme', { default: 'system' })
 
-  const language = ref('en')
+  const language = defineModel<string>('language', { default: 'en' })
 </script>
 
 <template>
@@ -89,6 +90,7 @@
     :sections="sections"
     home="/docs"
     :outline-groups="outlineGroups"
+    @search-select="(event, value) => emit('search-select', event, value)"
   >
     <slot>
       <article
@@ -138,6 +140,13 @@
         </DocProse>
       </article>
     </slot>
+
+    <template #search="{ query }">
+      <slot
+        name="search"
+        :query="query"
+      />
+    </template>
 
     <template #actions>
       <IconButton
@@ -220,6 +229,7 @@
             <LanguageSelect
               v-model="language"
               variant="ghost"
+              :options="languages"
             />
           </template>
 

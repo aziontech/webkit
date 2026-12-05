@@ -1,8 +1,4 @@
-export const crumbs = [
-  { label: 'Fundamentals', href: '/docs/fundamentals' },
-  { label: 'Get started', href: '/docs/get-started' },
-  { label: 'First deploy' }
-]
+export const crumbs = [{ label: 'Get started', href: '/docs' }, { label: 'First deploy' }]
 
 export const metaActions = [
   { value: 'copy', label: 'Copy as Markdown', icon: 'az az-copy' },

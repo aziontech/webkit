@@ -1,4 +1,4 @@
-export const crumbs = [{ label: 'Applications', href: '/docs/applications' }, { label: 'Overview' }]
+export const crumbs = [{ label: 'API reference', href: '/docs' }, { label: 'Request rules' }]
 
 export const metaActions = [
   { value: 'copy', label: 'Copy as Markdown', icon: 'az az-copy' },
@@ -24,8 +24,14 @@ export const ruleTabs = [
 ]
 
 export const scope = [
-  { term: 'Phases', text: 'Request rules run before the origin, response rules after it.' },
-  { term: 'Origins', text: 'A connector names where a request goes when the cache misses.' },
-  { term: 'Functions', text: 'An instance runs your code on the request or the response.' },
-  { term: 'Limits', text: 'Up to 1,000 rules per application, evaluated in order.' }
+  { term: 'name', text: 'Required. A label for the rule, unique in the application.' },
+  { term: 'active', text: 'Optional, true by default. An inactive rule is kept and skipped.' },
+  {
+    term: 'criteria',
+    text: 'Required. Groups of conditions on request variables; the rule runs when any group matches all of its conditions.'
+  },
+  {
+    term: 'behaviors',
+    text: 'Required. What the rule does, in order, such as set_cache_policy or deliver. Up to 1,000 rules per application.'
+  }
 ]
