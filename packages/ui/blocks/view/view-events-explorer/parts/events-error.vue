@@ -52,7 +52,7 @@
     bordered
     size="medium"
     data-testid="events-error"
-    :data-kind="kind"
+    :data-type="kind"
     :icon="blocked.icon"
     :title="blocked.title"
     :description="blocked.description"

@@ -50,7 +50,7 @@
 <template>
   <div
     class="flex min-h-0 w-full flex-1 flex-col items-center justify-center px-(--spacing-md) py-(--spacing-xl)"
-    :data-kind="kind"
+    :data-type="kind"
     data-testid="resource-error-state"
   >
     <h1 class="sr-only">{{ label }}</h1>
@@ -59,7 +59,7 @@
         :title="title"
         :description="description"
         :severity="kind === 'generic' ? 'danger' : 'neutral'"
-        :icon="code ? '' : 'az az-warning'"
+        :icon="code ? '' : 'az az-triangle-alert'"
       >
         <template
           v-if="code"

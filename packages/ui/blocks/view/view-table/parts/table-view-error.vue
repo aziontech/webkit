@@ -51,7 +51,7 @@
     v-else
     :padded="false"
     data-testid="table-view-error"
-    :data-kind="kind"
+    :data-type="kind"
   >
     <EmptyState
       size="medium"
