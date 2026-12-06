@@ -19,12 +19,12 @@
   import Switch from '@aziontech/ui/switch'
   import TagEditor, { type TagEditorTag } from '@aziontech/ui/tag-editor'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 
@@ -100,7 +100,7 @@
       .map((tag) => ({ key: tag.key.trim(), value: tag.value.trim() }))
   })
 
-  const guard = useUnsavedChanges(() => form, {
+  const guard = useLeaveGuard(() => form, {
     enabled: () => !props.loading
   })
   const discardDialog = guard.dialogProps

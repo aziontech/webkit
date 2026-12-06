@@ -18,6 +18,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -30,6 +31,7 @@
   import { createIds, criteriaErrorsOf, isValid, valuesOf } from './lib/rule-form'
   import RuleBehaviors from './parts/rule-behaviors.vue'
   import RuleCriteria from './parts/rule-criteria.vue'
+  import RuleLeaveDialog from './parts/rule-leave-dialog.vue'
 
   /** One condition: a variable compared with an argument. */
   export interface RuleBuilderCondition {
@@ -72,7 +74,7 @@
     loading?: boolean
     /** Why the save failed, shown in the danger alert at the top of the drawer; the form is kept. */
     error?: string
-    /** The drawer starts open. */
+    /** The drawer starts open when `v-model:open` is not bound. */
     defaultOpen?: boolean
   }
 
@@ -87,7 +89,8 @@
     submit: [event: Event, values: RuleBuilderRule]
   }>()
 
-  const open = ref(props.defaultOpen)
+  const open = defineModel<boolean>('open', { default: false })
+  if (props.defaultOpen && !open.value) open.value = true
   const editing = computed(() => props.rule !== null)
 
   const { newCondition, newBehavior, blankForm, formFor } = createIds()
@@ -99,12 +102,25 @@
   const saveError = ref('')
   const nameError = computed(() => submitted.value && !form.name.trim())
   const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form) : []))
+  const leaveGuard = useLeaveGuard(() => form, {
+    enabled: () => open.value && !submitting.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  const close = () => {
+    leaveGuard.commit()
+    open.value = false
+  }
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
 
   watch(
     open,
     (isOpen) => {
       if (!isOpen) return
       Object.assign(form, formFor(props.rule))
+      leaveGuard.commit()
       submitted.value = false
       pending.value = false
       saveError.value = ''
@@ -150,7 +166,7 @@
         saveError.value = props.error
         return
       }
-      open.value = false
+      close()
     }
   )
   const submit = async (event: Event) => {
@@ -177,7 +193,7 @@
       saveError.value = props.error
       return
     }
-    open.value = false
+    close()
   }
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -194,9 +210,10 @@
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerTrigger>
       <Button
@@ -380,7 +397,7 @@
               variant="outline"
               size="medium"
               :disabled="submitting"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               variant="primary"
@@ -402,4 +419,5 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <RuleLeaveDialog :guard="leaveGuard" />
 </template>

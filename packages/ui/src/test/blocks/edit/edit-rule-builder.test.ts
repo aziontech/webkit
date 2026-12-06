@@ -38,6 +38,18 @@ const openRuleDrawer = async (label: string) => {
   return dialog() as HTMLElement
 }
 describe('edit-rule-builder behaviors', () => {
+  it('follows v-model:open and asks before a changed form closes', async () => {
+    const view = render(EditRuleBuilder, { props: { open: true } })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    const panel = dialog() as HTMLElement
+    await userEvent.type(panel.querySelector('input') as HTMLInputElement, 'Cache images')
+    await userEvent.click(buttonIn(panel, 'Cancel'))
+    await waitFor(() => expect(buttonIn(document, 'Discard changes')).toBeDefined())
+    expect(view.emitted('update:open')).toBeUndefined()
+    await userEvent.click(buttonIn(document, 'Discard changes'))
+    await waitFor(() => expect(view.emitted('update:open')).toEqual([[false]]), wait)
+  })
+
   it('ends the drawer footer with Cancel then Save, and Cancel closes it', async () => {
     render(EditRuleBuilder)
     const panel = await openRuleDrawer('Add rule')
