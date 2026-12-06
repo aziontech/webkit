@@ -6,6 +6,12 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Link from '@aziontech/ui/link'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
   import type { ResourceNode } from '../hierarchy-model'
@@ -15,7 +21,7 @@
     /** The prefix of the ids the section labels itself with. */
     uid: string
     /** Why the resources could not load. */
-    error: string
+    error: ResourceErrorInput
     /** A request is in flight. */
     loading: boolean
     /** How many resources the account holds. */
@@ -30,7 +36,22 @@
     currentId: string
   }
 
-  defineProps<HierarchyResourcesProps>()
+  const props = defineProps<HierarchyResourcesProps>()
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view resources",
+          description: 'Ask an account owner for access to the account hierarchy.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
 
   const query = defineModel<string>('query', { required: true })
   const tableExpanded = defineModel<string[]>('openKeys', { required: true })
@@ -71,10 +92,10 @@
     </div>
 
     <Alert
-      v-if="error"
+      v-if="error && errorKind === 'generic'"
       severity="danger"
     >
-      {{ error }}
+      {{ errorMessage }}
       <template #actions>
         <Button
           label="Retry"
@@ -84,6 +105,20 @@
         />
       </template>
     </Alert>
+    <Card
+      key="blocked"
+      v-else-if="error"
+      :padded="false"
+      data-testid="account-hierarchy__blocked"
+      :data-type="errorKind"
+    >
+      <EmptyState
+        size="medium"
+        :icon="errorState.icon"
+        :title="errorState.title"
+        :description="errorState.description"
+      />
+    </Card>
 
     <Card
       key="card-1"

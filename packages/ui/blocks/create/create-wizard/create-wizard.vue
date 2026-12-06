@@ -1,26 +1,26 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
-  import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import RadioGroup from '@aziontech/ui/radio-group'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import Wizard from '@aziontech/ui/wizard'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { listFields, types } from './lib/access-list'
+  import ModuleStep from './parts/module-step.vue'
+  import PipelineStep from './parts/pipeline-step.vue'
   import PolicyPickerStep from './parts/policy-picker-step.vue'
   import ReviewStep from './parts/review-step.vue'
   import WizardFrame from './parts/wizard-frame.vue'
   import { samplePolicies } from './sample'
   import type {
     CreateWizardPolicy,
+    CreateWizardStage,
     CreateWizardStep,
     CreateWizardSubmission,
     CreateWizardValues
@@ -29,6 +29,8 @@
   export type {
     CreateWizardListType,
     CreateWizardPolicy,
+    CreateWizardStage,
+    CreateWizardStageStatus,
     CreateWizardStep,
     CreateWizardSubmission,
     CreateWizardValues
@@ -47,6 +49,14 @@
     loading?: boolean
     /** Why the create request failed, shown in an error toast with Retry. */
     error?: string
+    /** The provisioning stages; when given, the Review step shows their progress in place of the summary. */
+    stages?: CreateWizardStage[]
+    /** The account shown at the end of the header. */
+    accountName?: string
+    /** Where the brand in the header links. */
+    homeHref?: string
+    /** Replaces the built-in message of the leave dialog. */
+    leaveDescription?: string
   }
 
   type FieldName = 'name' | 'type' | 'items'
@@ -69,7 +79,11 @@
     defaultPolicy: '',
     defaultValues: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    stages: () => [],
+    accountName: undefined,
+    homeHref: undefined,
+    leaveDescription: undefined
   })
 
   const emit = defineEmits<{
@@ -218,7 +232,7 @@
     })
   }
 
-  const guard = useUnsavedChanges(
+  const guard = useLeaveGuard(
     () => ({ form, choice: choice.value, enableModule: enableModule.value }),
     {
       enabled: () => !props.loading
@@ -249,6 +263,9 @@
     :shortcut-label="stepIndex === definitions.length - 1 ? 'Create access list' : 'Next step'"
     :loading="loading"
     :guard="guard"
+    :account-name="accountName"
+    :home-href="homeHref"
+    :leave-description="leaveDescription"
     @next="onNext"
     @submit="commit"
     @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"
@@ -269,40 +286,10 @@
       title="IP filtering"
       :description="'Off on ' + choice + '.'"
     >
-      <Card :padded="false">
-        <template #default>
-          <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
-            <Alert
-              severity="warning"
-              size="small"
-              :label="
-                'An access list is only read by policy rules, and ' +
-                choice +
-                ' has IP filtering off, so nothing reads this one until the module is on.'
-              "
-            />
-
-            <Field.Label>
-              <Field orientation="horizontal">
-                <Switch v-model="enableModule" />
-                <Field.Content>
-                  <Field.Title> Turn on IP filtering </Field.Title>
-                  <Field.Description>
-                    {{
-                      'Turns on IP filtering for ' + choice + ' when this access list is created.'
-                    }}
-                  </Field.Description>
-                </Field.Content>
-              </Field>
-            </Field.Label>
-
-            <p class="text-body-sm text-(--text-muted)">
-              Leaving it off still creates the access list. It is not read until someone turns IP
-              filtering on.
-            </p>
-          </div>
-        </template>
-      </Card>
+      <ModuleStep
+        v-model="enableModule"
+        :choice="choice"
+      />
     </Wizard.Step>
     <Wizard.Step
       title="General"
@@ -410,7 +397,12 @@
       title="Review"
       :description="byValue('review').description"
     >
+      <PipelineStep
+        v-if="stages.length"
+        :stages="stages"
+      />
       <ReviewStep
+        v-else
         :name="form.name"
         :type-label="typeLabel ?? ''"
         :list-label="listField.label"

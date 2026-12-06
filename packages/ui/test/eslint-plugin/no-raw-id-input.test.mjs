@@ -45,7 +45,12 @@ test('no-raw-id-input', () => {
           '<Field><Field.Label>Client ID</Field.Label><Input v-model="form.oauth" /></Field>'
         )
       },
-      { code: sfc('<Field><Field.Label>Tax ID</Field.Label><Input v-model="form.doc" /></Field>') }
+      { code: sfc('<Field><Field.Label>Tax ID</Field.Label><Input v-model="form.doc" /></Field>') },
+      {
+        code: sfc(
+          '<Field><Field.Label>Rule ID</Field.Label><Input v-model="form.ruleId" /></Field>'
+        )
+      }
     ],
     invalid: [
       {

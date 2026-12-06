@@ -42,7 +42,7 @@ Usage:
   npx @aziontech/ui init [options]
   npx @aziontech/ui add <block-id> [--variant <name>] [--dest <dir|file.vue>] [options]
   npx @aziontech/ui remove <block-id|path> [--dry-run] [--json]
-  npx @aziontech/ui diff <block-id|path> [--json]
+  npx @aziontech/ui diff <block-id|path> [--rehash] [--json]
   npx @aziontech/ui search <query> [--json]
   npx @aziontech/ui view <id> [--variant <name>] [--example <name>] [--json]
   npx @aziontech/ui check [--json] [--max-warnings <n>] [--no-lint] [--url <url,...>]
@@ -68,6 +68,8 @@ Commands:
                    entry. Lists the app files that still import it and the route to drop.
                    --dry-run prints what would be deleted.
   diff            Compare a copied block with the canonical one of the installed version.
+                   --rehash records the installed canonical as reviewed in
+                   azion-ui.blocks.json, so check stops reporting the upstream change.
   search          Find blocks, components and examples by plain words.
   view            Show a block (guidelines, variants, SFC) or a component (API, examples).
   check           CI gate: doctor + v5 names + unknown imports + ESLint + Stylelint

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import CreateDeployDrawer from '../../../blocks/create/create-deploy-drawer/create-deploy-drawer.vue'
+import { sampleDeployTargets } from '../../../blocks/create/create-deploy-drawer/sample'
 import CreateDeployDrawerBuilding from '../../../blocks/create/create-deploy-drawer/variants/building.vue'
 import CreateDeployDrawerDependencies from '../../../blocks/create/create-deploy-drawer/variants/dependencies.vue'
 import CreateDrawerItemRows from '../../../blocks/create/create-drawer/variants/item-rows.vue'
@@ -88,7 +89,7 @@ describe('create blocks, styled', () => {
 
   it('pads the deploy drawer resource rows inside their card', async () => {
     await atWidth(390)
-    render(CreateDeployDrawer)
+    render(CreateDeployDrawer, { props: sampleDeployTargets })
     await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
     const dialog = await screen.findByRole('dialog')
     const row = await waitFor(() => within(dialog).getAllByTestId('deploy-resources-card__row')[0]!)

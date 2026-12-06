@@ -1,11 +1,11 @@
 # AccountChangePlanDrawer (`account/account-change-plan-drawer`)
 
-> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it, with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.
+> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it (its title and toasts name the plans from `plans`, never a hard-coded tier; the Change plan button is the default `#trigger`, hidden with `showTrigger: false` when the app opens the drawer with `v-model:open`), with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.
 
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -119,19 +119,20 @@ A failure no section owns (the payment service did not answer) is `toast.error` 
 
 The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress` and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
 
-| Prop              | Type                                                      | What it does                                                                                                                      |
-| ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `plans`           | `ChangePlanDrawerPlan[]`                                  | The tiers in the plan drawer, each with its price per billing period, its features and what its button does.                      |
-| `upgradeFeatures` | `ChangePlanDrawerFeature[]`                               | What's included in the upgrade drawer.                                                                                            |
-| `charges`         | `Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>` | The Summary rows, the Total and Due today per billing period.                                                                     |
-| `accountAddress`  | `ChangePlanDrawerAddress`                                 | The account address the billing address starts from.                                                                              |
-| `cardLast4`       | `string`                                                  | The last four digits of the card on file.                                                                                         |
-| `open`            | `boolean` (`v-model:open`)                                | The plan drawer.                                                                                                                  |
-| `upgradeOpen`     | `boolean` (`v-model:upgrade-open`)                        | The upgrade drawer.                                                                                                               |
-| `terms`           | `boolean`                                                 | The checkout step: the charge card adds Due today and Upgrade requires the terms checkbox.                                        |
-| `loading`         | `boolean`                                                 | The upgrade request is in flight; when it ends with no `error` and no `declined`, both drawers close and the success toast shows. |
-| `declined`        | `boolean`                                                 | The issuer declined the card: the danger alert, and the number field invalid and focused.                                         |
-| `error`           | `string`                                                  | Why the upgrade failed, in an error toast with Retry; the drawer stays open with the entries kept.                                |
+| Prop              | Type                                                      | What it does                                                                                                                                                                                              |
+| ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plans`           | `ChangePlanDrawerPlan[]`                                  | The tiers in the plan drawer, each with its price per billing period, its features and what its button does.                                                                                              |
+| `upgradeFeatures` | `ChangePlanDrawerFeature[]`                               | What's included in the upgrade drawer.                                                                                                                                                                    |
+| `charges`         | `Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>` | The Summary rows, the Total and Due today per billing period.                                                                                                                                             |
+| `accountAddress`  | `ChangePlanDrawerAddress`                                 | The account address the billing address starts from.                                                                                                                                                      |
+| `cardLast4`       | `string`                                                  | The last four digits of the card on file.                                                                                                                                                                 |
+| `open`            | `boolean` (`v-model:open`)                                | The plan drawer.                                                                                                                                                                                          |
+| `upgradeOpen`     | `boolean` (`v-model:upgrade-open`)                        | The upgrade drawer.                                                                                                                                                                                       |
+| `terms`           | `boolean`                                                 | The checkout step: the charge card adds Due today and Upgrade requires the terms checkbox.                                                                                                                |
+| `loading`         | `boolean`                                                 | The upgrade request is in flight; when it ends with no `error` and no `declined`, both drawers close and the success toast shows.                                                                         |
+| `declined`        | `boolean`                                                 | The issuer declined the card: the danger alert, and the number field invalid and focused.                                                                                                                 |
+| `showTrigger`     | `boolean`                                                 | Renders the Change plan button (`true` by default); `false` when the app opens the drawer from its own control through `v-model:open`, or pass the `#trigger` slot, whose `open()` opens the plan drawer. |
+| `error`           | `string`                                                  | Why the upgrade failed, in an error toast with Retry; the drawer stays open with the entries kept.                                                                                                        |
 
 | Event         | Payload           | When                                                                                                                                    |
 | ------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,6 +171,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the upgrade checkout drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Disable every field and secondary action while the upgrade submits, and release the lock when it ends, on success and on failure.
 - Show the total and the period it is billed for before the Upgrade button.
 - Close both drawers once the upgrade succeeds.
@@ -187,9 +189,9 @@ Then delete `sample.ts` and its import.
 - **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Expiration date` with `Month and year, as MM/YY.`, `Security code` with `3 or 4 digits on the back.`, `Address line 2` with `Optional. Apartment, suite or floor.`
 - **Charge rows:** `Renews on <date>`, `Subtotal`, `Yearly discount`, `Total`.
 - **Card on file:** `Ending in 8888`.
-- **Declined card:** `The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again.`
-- **Unscoped failure:** a toast with Retry: `The upgrade failed. The account is still on Free.`, described by `The payment service did not answer. Your entries are kept.`
-- **Success:** `The account was upgraded to Pro.`
+- **Declined card:** `The card was declined, so the account is still on <current plan>. Check the number or use another card, then select Upgrade again.`
+- **Unscoped failure:** a toast with Retry: `The upgrade failed. The account is still on <current plan>.` (the plan with `current: true`; Free in the sample), described by `The payment service did not answer. Your entries are kept.`
+- **Success:** `The account was upgraded to <plan>.`, the plan whose Continue opened the upgrade (Pro in the sample). The upgrade drawer's title names it the same way. No plan name is written into the block.
 
 ## Accessibility
 
@@ -225,12 +227,11 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
-  import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { type SelectOptionItem } from '@aziontech/ui/select'
   import { toast } from '@aziontech/ui/toast'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
@@ -238,7 +239,9 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   import ChangePlanCompare from './parts/change-plan-compare.vue'
   import UpgradeAddressCard from './parts/upgrade-address-card.vue'
   import UpgradeChargeCard from './parts/upgrade-charge-card.vue'
+  import UpgradeFooter from './parts/upgrade-footer.vue'
   import UpgradeIncluded from './parts/upgrade-included.vue'
+  import UpgradeLeaveDialog from './parts/upgrade-leave-dialog.vue'
   import UpgradePaymentCard from './parts/upgrade-payment-card.vue'
   import UpgradeTermsField from './parts/upgrade-terms-field.vue'
   import {
@@ -362,7 +365,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   export interface ChangePlanDrawerProps {
     /** The tiers to compare. Left out, the sample renders. */
     plans?: ChangePlanDrawerPlan[]
-    /** What the Pro upgrade includes. Left out, the sample renders. */
+    /** What the upgrade includes. Left out, the sample renders. */
     upgradeFeatures?: ChangePlanDrawerFeature[]
     /** The charge card per billing period. Left out, the sample renders. */
     charges?: Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>
@@ -378,6 +381,8 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     declined?: boolean
     /** Why the upgrade failed; shown in an error toast with Retry. */
     error?: string
+    /** Renders the Change plan button; false when the app opens the drawer from its own control with `v-model:open`. */
+    showTrigger?: boolean
   }
 
   const props = withDefaults(defineProps<ChangePlanDrawerProps>(), {
@@ -389,12 +394,18 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     terms: false,
     loading: false,
     declined: false,
-    error: ''
+    error: '',
+    showTrigger: true
   })
 
   const emit = defineEmits<{
     'plan-select': [event: MouseEvent, plan: ChangePlanDrawerPlan]
     upgrade: [event: Event, values: ChangePlanDrawerUpgrade]
+  }>()
+
+  defineSlots<{
+    /** Replaces the Change plan button; `open` opens the plan drawer. */
+    trigger?(props: { open: () => void }): unknown
   }>()
 
   const changePlanOpen = defineModel<boolean>('open', { default: false })
@@ -408,6 +419,12 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   const chargeCards = computed(() => props.charges ?? sampleCharges)
   const startAddress = computed(() => props.accountAddress ?? sampleAccountAddress)
   const submitting = computed(() => props.loading)
+  const chosenPlan = ref<ChangePlanDrawerPlan | null>(null)
+  const currentPlanName = computed(() => planCards.value.find((plan) => plan.current)?.name ?? '')
+  const targetPlanName = computed(
+    () =>
+      (chosenPlan.value ?? planCards.value.find((plan) => plan.action === 'upgrade'))?.name ?? ''
+  )
 
   const changePlanPeriod = ref<ChangePlanDrawerPeriod>('yearly')
   watch(changePlanOpen, (isOpen) => {
@@ -415,8 +432,10 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   })
   const choosePlan = (event: MouseEvent, plan: ChangePlanDrawerPlan) => {
     emit('plan-select', event, plan)
-    if (plan.action === 'upgrade') upgradeOpen.value = true
-    else if (plan.action === 'contact') changePlanOpen.value = false
+    if (plan.action === 'upgrade') {
+      chosenPlan.value = plan
+      upgradeOpen.value = true
+    } else if (plan.action === 'contact') changePlanOpen.value = false
   }
 
   const upgradePeriod = ref<ChangePlanDrawerPeriod>('yearly')
@@ -510,6 +529,14 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     () => address.useAccountInformation,
     (useAccount) => Object.assign(address, useAccount ? startAddress.value : blankAddress())
   )
+  const leaveGuard = useLeaveGuard(
+    () => [upgradePeriod.value, address, editingCard.value && cardForm, termsAccepted.value],
+    { enabled: () => upgradeOpen.value && !submitting.value }
+  )
+  const requestUpgradeOpen = async (next: boolean) => {
+    if (next) upgradeOpen.value = true
+    else if (await leaveGuard.confirmLeave()) upgradeOpen.value = false
+  }
   watch(upgradeOpen, (isOpen) => {
     if (!isOpen) return
     upgradePeriod.value = 'yearly'
@@ -519,6 +546,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     termsError.value = ''
     editingCard.value = false
     clearCardErrors()
+    leaveGuard.commit()
   })
 
   const UPGRADE_TOAST = 'upgrade-result'
@@ -563,7 +591,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     () => props.error,
     (message) => {
       if (!message) return
-      toast.error('The upgrade failed. The account is still on Free.', {
+      toast.error(`The upgrade failed. The account is still on ${currentPlanName.value}.`, {
         id: UPGRADE_TOAST,
         description: message,
         action: { label: 'Retry', onClick: (event: MouseEvent) => submitUpgrade(event) }
@@ -581,7 +609,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
       }
       upgradeOpen.value = false
       changePlanOpen.value = false
-      toast.success('The account was upgraded to Pro.', { id: UPGRADE_TOAST })
+      toast.success(`The account was upgraded to ${targetPlanName.value}.`, { id: UPGRADE_TOAST })
     }
   )
 
@@ -596,12 +624,18 @@ Each variant is the same screen in another state: `get_block("account/account-ch
 </script>
 
 <template>
-  <Button
-    label="Change plan"
-    variant="outline"
-    size="medium"
-    @click="changePlanOpen = true"
-  />
+  <slot
+    name="trigger"
+    :open="() => (changePlanOpen = true)"
+  >
+    <Button
+      v-if="showTrigger"
+      label="Change plan"
+      variant="outline"
+      size="medium"
+      @click="changePlanOpen = true"
+    />
+  </slot>
 
   <ChangePlanCompare
     v-model:open="changePlanOpen"
@@ -612,20 +646,21 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   />
 
   <Drawer
-    v-model:open="upgradeOpen"
+    :open="upgradeOpen"
     size="large"
     side="end"
+    @update:open="requestUpgradeOpen"
   >
     <DrawerContent>
       <form
         ref="upgradeFormEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Upgrade to Pro"
+        :aria-label="`Upgrade to ${targetPlanName}`"
         novalidate
         @submit.prevent="submitUpgrade"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Upgrade to Pro</DrawerTitle>
+          <DrawerTitle>Upgrade to {{ targetPlanName }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div
@@ -651,6 +686,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
                   :card-on-file="cardOnFile"
                   :declined="cardDeclined"
                   :submitting="submitting"
+                  :current-plan-name="currentPlanName"
                   @start="startEditingCard"
                   @cancel="cancelEditingCard"
                   @update="updateCard"
@@ -673,44 +709,15 @@ Each variant is the same screen in another state: `get_block("account/account-ch
             </div>
           </div>
         </PanelBody>
-        <PanelFooter>
-          <div
-            class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end"
-          >
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                type="button"
-                label="Cancel"
-                variant="outline"
-                size="medium"
-                :disabled="submitting"
-                @click="upgradeOpen = false"
-              />
-            </div>
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                variant="primary"
-                size="medium"
-                :loading="submitting"
-                type="submit"
-                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
-              >
-                Upgrade
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
-            </div>
-          </div>
-        </PanelFooter>
+        <UpgradeFooter
+          :submitting="submitting"
+          :shortcuts-enabled="shortcutsEnabled"
+          @cancel="requestUpgradeOpen(false)"
+        />
       </form>
     </DrawerContent>
   </Drawer>
+  <UpgradeLeaveDialog :guard="leaveGuard" />
 </template>
 ```
 
@@ -1301,6 +1308,65 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
 </template>
 ```
 
+## `parts/upgrade-footer.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Kbd from '@aziontech/ui/kbd'
+  import PanelFooter from '@aziontech/ui/panel-footer'
+
+  export interface UpgradeFooterProps {
+    /** The upgrade request is in flight. */
+    submitting: boolean
+    /** Upgrade lists its keyboard shortcut. */
+    shortcutsEnabled: boolean
+  }
+
+  defineProps<UpgradeFooterProps>()
+
+  const emit = defineEmits<{
+    cancel: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <PanelFooter>
+    <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end">
+      <div class="w-full md:w-fit">
+        <Button
+          class="w-full"
+          type="button"
+          label="Cancel"
+          variant="outline"
+          size="medium"
+          :disabled="submitting"
+          @click="(event: MouseEvent) => emit('cancel', event)"
+        />
+      </div>
+      <div class="w-full md:w-fit">
+        <Button
+          class="w-full"
+          variant="primary"
+          size="medium"
+          :loading="submitting"
+          type="submit"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
+        >
+          Upgrade
+          <Kbd
+            meta
+            key-name="enter"
+            size="small"
+            aria-hidden="true"
+          />
+        </Button>
+      </div>
+    </div>
+  </PanelFooter>
+</template>
+```
+
 ## `parts/upgrade-included.vue`
 
 ```ts
@@ -1382,6 +1448,8 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
     declined: boolean
     /** The upgrade request is in flight. */
     submitting: boolean
+    /** The name of the plan the account is on, named when the card is declined. */
+    currentPlanName: string
   }
 
   defineProps<UpgradePaymentCardProps>()
@@ -1430,7 +1498,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
             v-if="declined"
             severity="danger"
             size="small"
-            label="The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again."
+            :label="`The card was declined, so the account is still on ${currentPlanName}. Check the number or use another card, then select Upgrade again.`"
           />
           <fieldset
             class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
@@ -1602,5 +1670,48 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
       <Field.Description v-if="termsError">{{ termsError }}</Field.Description>
     </Field.Content>
   </Field>
+</template>
+```
+
+## `parts/upgrade-leave-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+
+  export interface UpgradeLeaveDialogProps {
+    /** The leave guard of the upgrade checkout. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
+    >
+  }
+
+  defineProps<UpgradeLeaveDialogProps>()
+</script>
+
+<template>
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="guard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```

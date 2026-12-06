@@ -35,7 +35,6 @@
     bound: { firewall: 'edge-guard', function: '' },
     name: APP.name,
     toastId: 'application-deploy',
-    dismissOnLeave: true,
     onEdit: () => {
       activeTab.value = 'topology'
     }

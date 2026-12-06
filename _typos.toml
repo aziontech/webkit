@@ -9,6 +9,12 @@ extend-exclude = [
   "apps/docs/src/lib/i18n.ts",
   "apps/docs/src/lib/i18n-pt-br.ts",
   "apps/docs/src/lib/i18n-es.ts",
+  "packages/ui/messages/pt-BR/",
+  "packages/ui/messages/es/",
+  "packages/ui/src/locales/console-mockup/pt-BR.ts",
+  "packages/ui/src/locales/console-mockup/es.ts",
+  # The pt-BR copy catalog of the demos' sign-in block copy.
+  "apps/demos/src/blocks/auth-sign-in.sign-in-copy.ts",
   # Multilingual search synonyms (pt-BR and es queries an app user types).
   "packages/ui/src/catalog/lexicon/",
   "packages/ui/test/catalog/search-queries.json",
@@ -57,6 +63,8 @@ ALF0CLL8 = "ALF0CLL8"
 [default.extend-words]
 # Portuguese words a user types to ask for a component; the auto-invoke triggers in contributing/ match them.
 componente = "componente"
+# "Fale conosco" (contact us), a pt-BR search intent of page/page-contact.
+fale = "fale"
 # A raw icon name the icons-add command normalizes ("svelt" becomes "svelte"), quoted as input.
 svelt = "svelt"
 # "Look-alikes": the look-alike component check (check:look-alikes) and its reports.

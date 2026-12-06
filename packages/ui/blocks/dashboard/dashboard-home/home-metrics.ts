@@ -1,16 +1,9 @@
-import type { HomeDashboardMetricId } from './dashboard-home.vue'
+import type { HomeDashboardTile } from './dashboard-home.vue'
 
 /** The fixed part of one usage tile. */
-export interface HomeMetricDefinition {
-  /** The tile key. */
-  id: HomeDashboardMetricId
-  /** The tile label. */
-  label: string
-  /** The unit after the figure. */
-  unit: string
-  /** One sentence that defines the figure. */
-  hint: string
-}
+export type HomeMetricDefinition = HomeDashboardTile
+
+export const MAX_HOME_TILES = 5
 
 export const homeMetricDefinitions: HomeMetricDefinition[] = [
   {

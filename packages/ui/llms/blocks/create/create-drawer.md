@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/create/create-drawer/create-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-drawer")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [InputGroup](../../components/input-group.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SchemaForm](../../components/schema-form.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [InputGroup](../../components/input-group.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SchemaForm](../../components/schema-form.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -16,10 +16,10 @@ The right-side drawer that adds or edits something that only exists inside anoth
 
 ## When to use
 
-- The item belongs to a resource that is already open (a domain on a workload, a record in a zone, a rule or an origin on a resource), per the surface rule in `skills/azion-ui-create-surface`.
+- The item belongs to a resource that is already open (a domain on a workload, a record in a zone, a rule, an origin or a custom page item on a resource), per the surface rule in `skills/azion-ui-create-surface`.
 - Editing that same item from its row menu; the drawer opens on its values and saves them.
 - A first-level tuple normally created in bulk, such as variables, the one exception the surface rule allows.
-- A select needs another item of the same resource that may not exist yet, such as the origin a new rule sends requests to: the NestedDrawer shape creates it in a second drawer and selects it back.
+- A select needs another item of the same resource that may not exist yet, such as the connector a custom page item is fetched from: the NestedDrawer shape creates it in a second drawer (`parts/nested-form-drawer.vue`) and selects it back.
 - A form needs a resource that does not exist yet, first-level ones included, such as the digital certificate of a workload being created: offer `Create certificate` in the field, and the drawer holds that resource's own create form (`large` over a page, `medium` over a drawer) and selects it back. The reader never leaves the form to create it.
 
 ## When not to use
@@ -35,11 +35,11 @@ The right-side drawer that adds or edits something that only exists inside anoth
 
 ### A. Trigger — `Button` (required)
 
-An outlined medium `Button` where the list lives: under the section on the resource's Settings tab, a heading action, or a row menu entry for edit. Its label is the drawer's title and the footer button, word for word.
+An outlined medium `Button` where the list lives: under the section on the resource's Settings tab, a heading action, or a row menu entry for edit. Its label is the drawer's title. The footer button reads **Add** (or **Save** when the drawer edits an item, `mode="edit"`), never the trigger's label, so the page's Add domain button and the drawer's submit never share an accessible name.
 
 ### B. Drawer frame — `Drawer`, `DrawerContent` (required)
 
-`Drawer` at `size="large"`, the standard drawer, for every shape; only the nested child steps down to `medium`. It portals over the page with an overlay and holds one `form` with an `aria-label` equal to the title. State resets each time the drawer opens, never on close, so the content stays in place while it slides out. Typed work is never lost by accident: `useUnsavedChanges(() => form)` takes the form as its baseline on every open (`commit()` after the reset), the `Drawer` is bound with `:open` and `@update:open`, and a dismissal while the form differs from that baseline asks first in a `ConfirmDialog` (`v-bind="guard.dialogProps"`, Unsaved changes) with Keep editing (`guard.keepEditing`, focused) and a danger Discard changes (`guard.discardAndLeave`). A clean form closes at once; a successful save closes without asking. A nested drawer guards its own form the same way.
+`Drawer` at `size="large"`, the standard drawer, for every shape; only the nested child steps down to `medium`. It portals over the page with an overlay and holds one `form` with an `aria-label` equal to the title. State resets each time the drawer opens, never on close, so the content stays in place while it slides out. Typed work is never lost by accident: `useLeaveGuard(() => form)` from `@aziontech/ui/use-leave-guard` (enabled while the drawer is open, so a route change asks too) takes the form as its baseline on every open (`commit()` after the reset), the `Drawer` is bound with `:open` and `@update:open`, and a dismissal while the form differs from that baseline asks first in a `ConfirmDialog` (`v-bind="guard.dialogProps"`, Unsaved changes) with Keep editing (`guard.keepEditing`, focused) and a danger Discard changes (`guard.discardAndLeave`). A clean form closes at once; a successful save closes without asking. A nested drawer guards its own form the same way. Every form drawer gets this by default: `composables/use-drawer-guard.ts` wraps `useLeaveGuard` (enabled only while the drawer is open and not saving) and returns the guard and the `@update:open` handler, and the primary drawer, the nested form drawer and every drawer in `parts/` that renders `FormDrawer` go through it, so a router navigation away from a dirty drawer asks too; `FormDrawer` itself holds no values and stays presentational.
 
 ### C. Panel header — `PanelHeader`, `DrawerTitle` (required)
 
@@ -71,7 +71,7 @@ One info `Alert` at the end of the last section for a fact that governs the whol
 
 ### J. Footer — `PanelFooter`, `Button` (required)
 
-`PanelFooter` with two medium `Button`s at the end (OD-1129-9): an outlined Cancel first, which closes through the unsaved-changes guard and is disabled while the save is in flight, then the primary submit, labeled like the trigger, with `:loading` while the save is in flight.
+`PanelFooter` with two medium `Button`s at the end (OD-1129-9): an outlined Cancel first, which closes through the unsaved-changes guard and is disabled while the save is in flight, then the primary submit, Add or Save, with `:loading` while the save is in flight.
 
 ### K. Certificate import — `SettingsGroup`, `Field`, `Button`, `PanelFooter` (optional)
 
@@ -85,11 +85,15 @@ One `ConfirmDialog v-bind="guard.dialogProps"` from `useUnsavedChanges`, with Ke
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
+### N. Nested drawer — `Drawer`, `Select`, `ConfirmDialog`, `Alert` (optional)
+
+The reusable child drawer for a missing item, opened from a `Select` footer option (`Create connector`) inside a large drawer. It is a `medium` drawer over the large one with its own form, Cancel and a primary footer (`submit-label`, Add by default), its own leave guard (`useLeaveGuard` through `useDrawerGuard`, enabled while it is open, so closing it while dirty asks) and its own Keep editing / Discard changes dialog. It takes `v-model:open`, `title`, `description`, `default-values` (copied into its own values on every open, then the guard's baseline), `saving` and `error`, and renders the fields in its default slot with `#default="{ values }"`; bind the inputs to `values`. Submit and Retry emit `submit` (event, values): validate them in the handler, keep your field errors beside the slot, then run the request with `saving`. A request that ends with no `error` closes the drawer; a failed one keeps it open with the values and a danger `Alert` with Retry. On save, add the new item to the parent's options and select it in the parent form, which stays open with its own values.
+
 ## Data
 
 The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the environments and certificates the block renders when those props are left out.
 
-The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
+The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`, `functions`, `error` and `saving` in place of `loading`, emits `submit` as `(event, record)` and a `delete` `(event, record)` from each row that the app confirms), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
 | Prop                                           | Type                          | What it does                                                                                                                                        |
 | ---------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -99,7 +103,8 @@ The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, Depl
 | `defaultValues`                                | `Partial<CreateDrawerValues>` | The values the form opens on (the edited domain); every open resets to them.                                                                        |
 | `title`                                        | `string`                      | The trigger label, drawer title and form name (`Add domain`).                                                                                       |
 | `description`                                  | `string`                      | The muted line under the title.                                                                                                                     |
-| `submitLabel`                                  | `string`                      | The footer button label; empty uses `title`.                                                                                                        |
+| `submitLabel`                                  | `string`                      | The footer button label; empty reads Add, or Save when `mode` is `edit`.                                                                            |
+| `mode`                                         | `'create' \| 'edit'`          | Whether the drawer adds or edits an item; picks the default footer label. `create` by default.                                                      |
 | `open` (`v-model:open`)                        | `boolean`                     | Whether the drawer is open; the page closes it after a successful save.                                                                             |
 | `defaultOpen`                                  | `boolean`                     | Opens the drawer on mount.                                                                                                                          |
 | `environmentOpen` (`v-model:environment-open`) | `boolean`                     | Set when Create environment is picked; the page opens its Create environment drawer, and an environment it then adds to `environments` is selected. |
@@ -155,6 +160,13 @@ To go live, render the block from a page that owns the request and pass what it 
 
 Then delete the `sample.ts` import of `create-drawer.vue`.
 
+## The list it adds to
+
+The drawer never lists the items it creates: the list lives on the screen the drawer opens over, and the drawer only adds or edits one row of it. Pair it with the list block that holds the item:
+
+- A version child or a resource's item (a domain, an origin, a record, a variable): `view/view-table` on the tab, a flush `Card` with a `DataTable`. Its heading action opens this drawer (`mode="create"`); a row's menu holds Edit, which opens the same drawer with `default-values` set to the row and `mode="edit"`, and Remove, which asks in a `ConfirmDialog` whose confirm names the item (Remove origin) and removes the row with a toast. After a save the app updates the list's rows and closes the drawer.
+- An ordered program of rules: `view/view-rule-list` with `edit/edit-rule-builder` as its drawer (the EditRule state of that block).
+
 ## Do
 
 - Open on a blank form every time, or on the edited item's values, and clear every error on open.
@@ -162,7 +174,7 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 - Validate on submit only: a required field shows the Required marker from the start, and turns `invalid` with a `Field.Error` only after Save is pressed with it empty.
 - Close the drawer on success and show the new item in the list behind it, with a toast that names it (every variant does).
 - On a failed save keep the drawer open with the values, release the fieldset and show a danger `Alert` with Retry above the footer (SaveError).
-- Stack a second, medium drawer for a missing item of the same resource, such as an origin for a rule, and select the new one back into the parent.
+- Stack a second, medium drawer for a missing item of the same resource, such as a connector for a custom page item, through `parts/nested-form-drawer.vue`, and select the new one back into the parent.
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
 ## Don't
@@ -176,7 +188,8 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 
 ## Copy
 
-- **Trigger, title, commit:** one string, `Add <Product Module>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
+- **Trigger and title:** one string, `Add <Product Module>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used ("Edit domain").
+- **Commit:** "Add" when the drawer creates, "Save" when it edits; never the trigger's full label, so two controls never share one accessible name.
 - **Description:** one or two muted sentences with a period under the title, e.g. "A domain is what puts an environment on this resource. Say where it answers, and name the address."
 - **Section hints:** one sentence on what the section decides, e.g. "Where the domain answers."
 - **Options:** labels name the choice, descriptions one sentence, e.g. "Use your own DNS and point it to this resource."
@@ -200,15 +213,15 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 
 - Default: Add domain opened from the resource's Settings tab, blank, on the free domain option; `loading` spins the button while the page saves.
 - AddEnvironment: the same form opened from the environment menu (the `trigger` slot), titled and saved as Add environment (`title`).
-- EditDomain: opened from a domain row menu on www.example.com (`defaultValues`, `title`, `submitLabel`), with the Certificate select showing the covering wildcard.
+- EditDomain: opened from a domain row menu on www.example.com (`defaultValues`, `title`, `mode="edit"`, so the footer reads Save), with the Certificate select showing the covering wildcard.
 - AddRecord: the DNS zone record form; Name and Value carry the Required marker from the start and turn invalid only after an empty Add record.
 - ItemRows: Add origin on the Origins page of the storefront resource, a large drawer whose sections are `Item` rows in flush cards, saved together by one Add origin.
-- NestedDrawer: Add rule on the storefront resource's Rules Engine, with an Origin select whose Create origin option opens a second, medium drawer and selects the new origin back.
+- NestedDrawer: Add page on the storefront resource's Custom pages, with a Connector select whose Create connector footer option opens `NestedFormDrawer`, a second, medium drawer with Name and Address; saving it spins Create, closes it and selects the new connector back into the page.
 - DeploymentSettings: the drawer that creates a Deployment Setting, with General and Routing and policy sections.
 - Certificate: Create certificate opened with shop.example.com pasted as a server certificate: the details panel reads Issued to shop.example.com, Issued by Example Test CA and the expiry with the days left; the private key is empty, so Save flags it.
 - CreateEnvironment: Create environment with General, Settings, Protection and Branch tracking sections; the IP allowlist and Branch tracking switches each reveal their fields, a duplicate name or an invalid address is flagged only after Create environment. Opened from Add domain's Environment select it stacks at medium size above that drawer and selects the new environment back.
 - SaveError: Add domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Retry above the footer.
-- FunctionInstance: Add function instance (or Edit from a row) with a Function `Select`, a Name, and the arguments as a `SchemaForm` of the chosen function's schema with a Fields or JSON `ToggleGroup`; the JSON `CodeEditor` marks a parse error, and required arguments are flagged only after submit.
+- FunctionInstance: Add function instance (or Edit from a row) with a Function `Select` over `functions`, a Name, and the arguments as a `SchemaForm` built from the chosen function's args schema (its JSON schema `properties`) with a Fields or JSON `ToggleGroup`; a function with no schema properties shows the JSON `CodeEditor` only. The JSON editor marks a parse error, and required arguments are flagged only after submit. `error` keeps the drawer open with a danger `Alert` and Retry. Each row has Edit and Delete; the variant confirms Delete in a `ConfirmDialog` before it removes the row. The sample functions render only when `functions` is left out.
 
 ## Related
 
@@ -226,11 +239,11 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 - `EditDomain` — Edit from a domain row menu: the drawer opens on www.example.com as a domain of its own, so the Certificate select shows with example.com wildcard and the footer saves the domain.
 - `AddRecord` — Closed until Add record opens it, here as a DNS zone renders it: Name with the zone as an addon, Record type, TTL, Value with the placeholder and helper of the selected type, and Description under Settings; Policy type under Policy, with Weight appearing only for the weighted policy. Save on an empty form flags Name and Value as required.
 - `ItemRows` — An in-context add whose body is the settings layout: an Origins page inside the storefront resource whose heading action opens a large right-side drawer, and inside it section-titled groups of `Item` rows, each a small heading over a flush `Card`, saved together by the one Add origin in the footer. An origin lives inside its resource, so it adds in a drawer; a first-level resource such as a service creates on a page instead. General, Connection and Options are the sections. The drawer clears its fields and errors each time it opens, so its content stays in place while it closes. Name and Protocol flag only after Add origin is pressed. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `Switch` and `FieldError`. The page is a page body for ConsoleLayout.
-- `NestedDrawer` — A create drawer whose select needs another item of the same resource that may not exist yet: the Rules Engine page of the storefront resource opens a large Add rule drawer, and the Create origin option pinned to the foot of its Origin select opens a second, medium drawer stacked above it on raised layers. Rule and origin both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child adds the new origin and selects it back into the rule. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select` and `FieldError`. The page is a page body for ConsoleLayout.
+- `NestedDrawer` — A create drawer whose select needs another item of the same resource that may not exist yet: the Custom pages page of the storefront resource opens a large Add page drawer, and the Create connector option pinned to the foot of its Connector select opens `parts/nested-form-drawer.vue`, a reusable medium drawer stacked above it with its own form, footer, leave guard and Keep editing / Discard changes dialog. Page item and connector both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child spins Create, closes it and selects the new connector back into the page. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `FieldError` and `Alert`. The page is a page body for ConsoleLayout.
 - `DeploymentSettings` — The drawer that creates a Deployment Setting, opened from the Create deployment settings heading action of a Build and deployment settings panel. A form drawer with the title and its description, a General section with the required Name, an optional Description and the Active switch, and a Routing and policy section with the Strict or Flexible binding policy, the Single or Versioned deployment version policy and the Share across services switch, then a submit footer. The form resets every time the drawer opens, never on close, and Name only reads as required once the form is submitted empty. Built from `SettingsGroup`, `Drawer`, the `Panel` parts, `Field` with `Input`, `Textarea` and `Switch` choice cards, `RadioGroup`, `Field.Legend`, `FieldError`, `Hint` and `Button`.
 - `Certificate` — Create certificate: a Server certificate or Trusted CA `ToggleGroup`, a PEM `Textarea` with Upload file, a details panel read from the pasted certificate (issued to, issued by, valid from, and the expiry with a `StatusIndicator` that warns within 30 days and blocks an expired one) and, for a server certificate, the private key; opened with a sample certificate pasted and the key empty.
 - `CreateEnvironment` — Create environment: Name, Description, a Deployment policy and a Robots policy Select whose helpers say what each choice does, an IP allowlist Switch that reveals a Textarea of IPv4 addresses and CIDR ranges checked on submit, and a Branch tracking Switch that reveals the match Mode and the Branch match. It opens on its own at large size, or stacked at medium size above Add domain from the Environment select's Create environment option, and the new environment comes back selected.
-- `FunctionInstance` — Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments.
+- `FunctionInstance` — Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments. A function with no schema properties takes JSON only. The drawer is controlled (`functions`, `saving`, `error` with Retry), and each row's Delete emits `delete`, confirmed here in a `ConfirmDialog`.
 - `SaveError` — Add domain after a failed save: the drawer stays open with acme-store and Production kept, the fieldset released, and a danger `Alert` above the footer says the domain was not added, with Retry.
 
 Each variant is the same screen in another state: `get_block("create/create-drawer", { variant })`, or the file under `blocks/create/create-drawer/variants/`.
@@ -304,8 +317,10 @@ Each variant is the same screen in another state: `get_block("create/create-draw
     title?: string
     /** Muted line under the title. */
     description?: string
-    /** Footer button label; empty uses the title. */
+    /** Footer button label; empty reads Add, or Save when `mode` is edit. */
     submitLabel?: string
+    /** Whether the drawer adds a new item or edits one; picks the default footer label. */
+    mode?: 'create' | 'edit'
     /** Values the form opens on, such as the edited domain. */
     defaultValues?: Partial<CreateDrawerValues>
     /** Opens the drawer on mount. */
@@ -327,6 +342,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
     description:
       'A domain is what puts an environment on this resource. Say where it answers, and name the address.',
     submitLabel: '',
+    mode: 'create',
     defaultValues: () => ({}),
     defaultOpen: false,
     environments: undefined,
@@ -512,6 +528,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
     :title="title"
     :description="description"
     :submit-label="submitLabel"
+    :mode="mode"
     :shortcut-label="submitLabel || title"
     :busy="loading"
     @update:open="onOpenChange"
@@ -661,9 +678,8 @@ Each variant is the same screen in another state: `get_block("create/create-draw
 ## `sample.ts`
 
 ```ts
-import type { SchemaFormSchema } from '@aziontech/ui/schema-form'
-
 import type { CreateDrawerCertificate, CreateDrawerEnvironment } from './create-drawer.vue'
+import type { FunctionInstanceFunction, FunctionInstanceRecord } from './lib/function-instance'
 
 export const sampleEnvironments: CreateDrawerEnvironment[] = [
   { value: 'Production', label: 'Production', deploymentPolicy: 'single_version' },
@@ -693,20 +709,6 @@ HSMEGDAWgBTXOAjUcHzQoG4oJOPNrSvBx3vxPjAKBggqhkjOPQQDAgNIADBFAiB3
 v7BjiqHLNSigs9mHSq+kIKiq1syEkbuiq3g9yuLAFwIhAMLeH4vwZC+ftGD+p6Z9
 mr+L2DBwFXtW2qJfNedf/9rU
 -----END CERTIFICATE-----`
-
-export interface FunctionInstanceFunction {
-  value: string
-  label: string
-  runtime: string
-  schema: SchemaFormSchema
-}
-
-export interface FunctionInstanceRecord {
-  id: string
-  name: string
-  functionId: string
-  args: Record<string, unknown>
-}
 
 export const sampleFunctions: FunctionInstanceFunction[] = [
   {
@@ -819,7 +821,7 @@ export const sampleFunctionInstances: FunctionInstanceRecord[] = [
 ## `composables/use-drawer-guard.ts`
 
 ```ts
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
 import type { Ref } from 'vue'
 
 export interface UseDrawerGuardOptions<T> {
@@ -835,7 +837,7 @@ export interface UseDrawerGuardOptions<T> {
 
 export interface UseDrawerGuardReturn<T> {
   /** The unsaved-changes guard of the form. */
-  guard: UseUnsavedChangesReturn<T>
+  guard: UseLeaveGuardReturn<T>
   /** Opens at once; closes only after the guard confirms leaving. */
   onOpenChange: (next: boolean) => Promise<void>
 }
@@ -843,7 +845,7 @@ export interface UseDrawerGuardReturn<T> {
 export function useDrawerGuard<T>(options: UseDrawerGuardOptions<T>): UseDrawerGuardReturn<T> {
   const { open, busy, source, onDiscard } = options
 
-  const guard = useUnsavedChanges(source, {
+  const guard = useLeaveGuard(source, {
     onDiscard,
     enabled: () => open.value && !busy()
   })
@@ -888,6 +890,366 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
 }
 ```
 
+## `lib/function-instance.ts`
+
+```ts
+import type { SchemaFormSchema } from '@aziontech/ui/schema-form'
+
+/** A function an instance can run. */
+export interface FunctionInstanceFunction {
+  /** The function id, sent as the instance's `functionId`. */
+  value: string
+  /** The function name. */
+  label: string
+  /** The runtime, shown under the Function select. */
+  runtime: string
+  /** The JSON schema of its arguments; its properties become the fields. Left out, or with no properties, the arguments are JSON only. */
+  schema?: SchemaFormSchema
+}
+
+/** A function instance of the resource. */
+export interface FunctionInstanceRecord {
+  /** The instance id; empty for a new instance. */
+  id: string
+  /** How the instance is listed. */
+  name: string
+  /** The function it runs. */
+  functionId: string
+  /** The arguments it passes. */
+  args: Record<string, unknown>
+}
+
+export const hasSchemaFields = (fn: FunctionInstanceFunction | undefined) =>
+  Object.keys(fn?.schema?.properties ?? {}).length > 0
+```
+
+## `parts/custom-pages-page.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import FieldError from '@aziontech/ui/field-error'
+  import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
+  import PageHeader from '@aziontech/ui/page-header'
+  import Select from '@aziontech/ui/select'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import { toast } from '@aziontech/ui/toast'
+  import { nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+
+  import { useDrawerGuard } from '../composables/use-drawer-guard'
+  import FormDrawer from './form-drawer.vue'
+  import NestedFormDrawer from './nested-form-drawer.vue'
+  import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
+
+  let nextId = 0
+  const STATUS_CODES = ['400', '403', '404', '500', '502', '503', '504']
+  const CREATE_CONNECTOR = '__create-connector__'
+
+  const connectors = ref([
+    { value: 'connector-storage', label: 'error-pages-bucket' },
+    { value: 'connector-http', label: 'static-site' }
+  ])
+  const connectorLabel = (value: string) =>
+    connectors.value.find((connector) => connector.value === value)?.label ?? ''
+
+  const pages = ref([
+    { id: 'page-1', code: '404', connectorId: 'connector-storage', path: '/404.html' }
+  ])
+
+  const itemOpen = ref(false)
+  const form = reactive({ code: '', connectorId: '', path: '' })
+  const errors = reactive({ code: '', connectorId: '', path: '' })
+  const connectorSelectOpen = ref(false)
+
+  const connectorOpen = ref(false)
+  const connectorDefaults = { name: '', address: '' }
+  const connectorErrors = reactive({ name: '', address: '' })
+  const connectorSaving = ref(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  const { guard, onOpenChange } = useDrawerGuard({
+    open: itemOpen,
+    busy: () => false,
+    source: () => form,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+
+  watch(itemOpen, (open) => {
+    if (!open) return
+    Object.assign(form, { code: '', connectorId: '', path: '' })
+    Object.assign(errors, { code: '', connectorId: '', path: '' })
+    nextTick(() => guard.commit())
+  })
+
+  watch(connectorOpen, (open) => {
+    if (open) Object.assign(connectorErrors, { name: '', address: '' })
+  })
+
+  const onConnectorModel = (value: string) => {
+    if (value === CREATE_CONNECTOR) {
+      connectorSelectOpen.value = false
+      connectorOpen.value = true
+      return
+    }
+    form.connectorId = value
+    errors.connectorId = ''
+  }
+
+  const submitItem = () => {
+    errors.code = form.code ? '' : 'Select a status code.'
+    errors.connectorId = form.connectorId ? '' : 'Select a connector.'
+    errors.path = form.path.trim().startsWith('/') ? '' : 'Enter a path that starts with /.'
+    if (errors.code || errors.connectorId || errors.path) return
+    pages.value = [...pages.value, { id: `page-${(nextId += 1)}`, ...form, path: form.path.trim() }]
+    itemOpen.value = false
+    toast.success(`Page for ${form.code} added.`)
+  }
+
+  const submitConnector = (_event: Event, values: typeof connectorDefaults) => {
+    connectorErrors.name = values.name.trim() ? '' : 'This field is required.'
+    connectorErrors.address = values.address.trim() ? '' : 'This field is required.'
+    if (connectorErrors.name || connectorErrors.address) return
+    connectorSaving.value = true
+    timer = setTimeout(() => {
+      const value = `connector-${(nextId += 1)}`
+      connectors.value = [{ value, label: values.name.trim() }, ...connectors.value]
+      onConnectorModel(value)
+      connectorSaving.value = false
+    }, 400)
+  }
+
+  onBeforeUnmount(() => clearTimeout(timer))
+
+  const PAGE_DESCRIPTION =
+    'The pages the storefront resource serves in place of an error. Each status code is fetched from a connector; a connector the resource does not have yet is created in a second drawer.'
+</script>
+
+<template>
+  <div class="layout-boundary flex min-h-0 flex-1 flex-col">
+    <PageHeader
+      title="Custom pages"
+      :description="PAGE_DESCRIPTION"
+      size="small"
+    >
+      <template #actions>
+        <Button
+          label="Add page"
+          icon="az az-plus"
+          variant="outline"
+          size="medium"
+          @click="itemOpen = true"
+        />
+      </template>
+    </PageHeader>
+
+    <ul class="layout-section-start flex flex-col gap-(--spacing-xs)">
+      <li
+        v-for="page in pages"
+        :key="page.id"
+        class="flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
+      >
+        <span class="text-label-code-sm text-(--text-default)"
+          >{{ page.code }} {{ page.path }}</span
+        >
+        <span class="text-body-xs text-(--text-muted)">{{ connectorLabel(page.connectorId) }}</span>
+      </li>
+    </ul>
+
+    <FormDrawer
+      :open="itemOpen"
+      title="Add page"
+      description="The page served for one status code, fetched from a connector of this resource. Select the connector, or create it here."
+      shortcut-label="Add page"
+      @update:open="onOpenChange"
+      @submit="submitItem"
+    >
+      <Card :padded="false">
+        <template #default>
+          <Item.List>
+            <SettingsRow
+              required
+              title="Status code"
+              description="The error this page replaces."
+            >
+              <div class="flex w-full flex-col gap-(--spacing-xs)">
+                <Select
+                  v-model="form.code"
+                  size="large"
+                  class="w-full"
+                  placeholder="Select a status code"
+                  :invalid="!!errors.code"
+                  @update:model-value="errors.code = ''"
+                >
+                  <Select.Trigger
+                    aria-label="Status code"
+                    :aria-describedby="errors.code ? 'page-code-error' : undefined"
+                  />
+                  <Select.Content>
+                    <Select.Item
+                      v-for="code in STATUS_CODES"
+                      :key="code"
+                      :value="code"
+                      >{{ code }}</Select.Item
+                    >
+                  </Select.Content>
+                </Select>
+                <FieldError
+                  v-if="errors.code"
+                  id="page-code-error"
+                  >{{ errors.code }}</FieldError
+                >
+              </div>
+            </SettingsRow>
+            <SettingsRow
+              required
+              title="Connector"
+              description="Where the page is fetched from, or create one."
+            >
+              <div class="flex w-full flex-col gap-(--spacing-xs)">
+                <Select
+                  v-model:open="connectorSelectOpen"
+                  :model-value="form.connectorId"
+                  size="large"
+                  class="w-full"
+                  placeholder="Select a connector"
+                  :invalid="!!errors.connectorId"
+                  :display-value="connectorLabel"
+                  @update:model-value="onConnectorModel"
+                >
+                  <Select.Trigger
+                    aria-label="Connector"
+                    :aria-describedby="errors.connectorId ? 'page-connector-error' : undefined"
+                  />
+                  <Select.Content>
+                    <Select.Item
+                      v-for="connector in connectors"
+                      :key="connector.value"
+                      :value="connector.value"
+                      >{{ connector.label }}</Select.Item
+                    >
+                    <template #footer>
+                      <Select.Item
+                        :value="CREATE_CONNECTOR"
+                        icon="az az-circle-plus"
+                        class="w-full"
+                        >Create connector</Select.Item
+                      >
+                    </template>
+                  </Select.Content>
+                </Select>
+                <FieldError
+                  v-if="errors.connectorId"
+                  id="page-connector-error"
+                  >{{ errors.connectorId }}</FieldError
+                >
+              </div>
+            </SettingsRow>
+            <SettingsRow
+              required
+              title="Path"
+              description="The page's path on the connector."
+            >
+              <div class="flex w-full flex-col gap-(--spacing-xs)">
+                <Input
+                  v-model="form.path"
+                  size="large"
+                  class="w-full"
+                  aria-label="Path"
+                  placeholder="/404.html"
+                  :invalid="!!errors.path"
+                  :aria-describedby="errors.path ? 'page-path-error' : undefined"
+                  @update:model-value="errors.path = ''"
+                />
+                <FieldError
+                  v-if="errors.path"
+                  id="page-path-error"
+                  >{{ errors.path }}</FieldError
+                >
+              </div>
+            </SettingsRow>
+          </Item.List>
+        </template>
+      </Card>
+    </FormDrawer>
+
+    <NestedFormDrawer
+      v-model:open="connectorOpen"
+      title="Create connector"
+      description="A host this resource fetches content from. Once saved, it is selected for the page."
+      submit-label="Create"
+      :default-values="connectorDefaults"
+      :saving="connectorSaving"
+      @submit="submitConnector"
+    >
+      <template #default="{ values }">
+        <Card :padded="false">
+          <template #default>
+            <Item.List>
+              <SettingsRow
+                required
+                title="Name"
+                description="A unique name for the connector."
+              >
+                <div class="flex w-full flex-col gap-(--spacing-xs)">
+                  <Input
+                    v-model="values.name"
+                    size="large"
+                    class="w-full"
+                    aria-label="Name"
+                    placeholder="my-connector"
+                    :invalid="!!connectorErrors.name"
+                    :aria-describedby="connectorErrors.name ? 'connector-name-error' : undefined"
+                    @update:model-value="connectorErrors.name = ''"
+                  />
+                  <FieldError
+                    v-if="connectorErrors.name"
+                    id="connector-name-error"
+                    >{{ connectorErrors.name }}</FieldError
+                  >
+                </div>
+              </SettingsRow>
+              <SettingsRow
+                required
+                title="Address"
+                description="The host the pages are fetched from."
+                stackable
+              >
+                <div class="flex w-full flex-col gap-(--spacing-xs)">
+                  <Input
+                    v-model="values.address"
+                    size="large"
+                    class="w-full"
+                    aria-label="Address"
+                    placeholder="pages.example.com"
+                    :invalid="!!connectorErrors.address"
+                    :aria-describedby="
+                      connectorErrors.address ? 'connector-address-error' : undefined
+                    "
+                    @update:model-value="connectorErrors.address = ''"
+                  />
+                  <FieldError
+                    v-if="connectorErrors.address"
+                    id="connector-address-error"
+                    >{{ connectorErrors.address }}</FieldError
+                  >
+                </div>
+              </SettingsRow>
+            </Item.List>
+          </template>
+        </Card>
+      </template>
+    </NestedFormDrawer>
+
+    <UnsavedChangesDialog
+      :guard="guard"
+      data-testid="unsaved-changes-dialog"
+    />
+  </div>
+</template>
+```
+
 ## `parts/form-drawer.vue`
 
 ```ts
@@ -912,8 +1274,10 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
     title: string
     /** Muted line under the title. */
     description?: string
-    /** Footer button label; empty uses the title. */
+    /** Footer button label; empty reads Add, or Save when `mode` is edit, so it never repeats the trigger's name. */
     submitLabel?: string
+    /** Whether the drawer adds a new item or edits one; picks the default footer label. */
+    mode?: 'create' | 'edit'
     /** Name of the Cmd+Enter shortcut in the shortcut list. */
     shortcutLabel: string
     /** The save is in flight: the fieldset locks and the button spins. */
@@ -927,6 +1291,7 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
   const props = withDefaults(defineProps<FormDrawerProps>(), {
     description: '',
     submitLabel: '',
+    mode: 'create',
     busy: false,
     size: 'large',
     spaced: false
@@ -1011,12 +1376,127 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
               :disabled="busy"
               @click="emit('update:open', false)"
             />
-            <SubmitButton :loading="busy">{{ submitLabel || title }}</SubmitButton>
+            <SubmitButton :loading="busy">{{
+              submitLabel || (mode === 'edit' ? 'Save' : 'Add')
+            }}</SubmitButton>
           </div>
         </PanelFooter>
       </form>
     </DrawerContent>
   </Drawer>
+</template>
+```
+
+## `parts/nested-form-drawer.vue`
+
+```ts
+<script setup lang="ts" generic="T extends object">
+  import Alert from '@aziontech/ui/alert'
+  import { nextTick, reactive, ref, watch } from 'vue'
+
+  import { useDrawerGuard } from '../composables/use-drawer-guard'
+  import FormDrawer from './form-drawer.vue'
+  import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
+
+  export interface NestedFormDrawerProps<V> {
+    /** Drawer title, form name and the Cmd+Enter shortcut name. */
+    title: string
+    /** Muted line under the title: what the item is and that it comes back selected. */
+    description?: string
+    /** Footer button label; empty reads Add. */
+    submitLabel?: string
+    /** The values the form opens with; copied on every open, never mutated. */
+    defaultValues: V
+    /** The save is in flight: the fieldset locks and the button spins; a clean end closes the drawer. */
+    saving?: boolean
+    /** Why the save failed; set when the request ends, the drawer stays open with the values and Retry. */
+    error?: string
+  }
+
+  const props = withDefaults(defineProps<NestedFormDrawerProps<T>>(), {
+    description: '',
+    submitLabel: '',
+    saving: false,
+    error: ''
+  })
+
+  const emit = defineEmits<{
+    /** The footer button or Retry: validate the values, then save them; with no `saving`, close the drawer yourself. */
+    submit: [event: Event, values: T]
+  }>()
+
+  defineSlots<{
+    /** The fields, bound to the drawer's own copy of the values. */
+    default(props: { values: T }): unknown
+  }>()
+
+  const open = defineModel<boolean>('open', { default: false })
+
+  const clone = (source: T): T => JSON.parse(JSON.stringify(source)) as T
+  const values = reactive(clone(props.defaultValues)) as T
+  const slotProps = { values }
+  const saveFailed = ref(false)
+
+  const { guard, onOpenChange } = useDrawerGuard({
+    open,
+    busy: () => props.saving,
+    source: () => values,
+    onDiscard: (baseline) => Object.assign(values, baseline)
+  })
+
+  watch(open, (now) => {
+    if (!now) return
+    Object.assign(values, clone(props.defaultValues))
+    saveFailed.value = false
+    nextTick(() => guard.commit())
+  })
+
+  watch(
+    () => props.saving,
+    (now, before) => {
+      if (!before || now) return
+      saveFailed.value = !!props.error
+      if (!props.error) open.value = false
+    }
+  )
+
+  const submit = (event: Event) => {
+    if (!props.saving) emit('submit', event, clone(values))
+  }
+</script>
+
+<template>
+  <FormDrawer
+    :open="open"
+    :title="title"
+    :description="description"
+    :submit-label="submitLabel"
+    :shortcut-label="title"
+    :busy="saving"
+    size="medium"
+    spaced
+    @update:open="onOpenChange"
+    @submit="submit"
+  >
+    <slot :values="slotProps.values" />
+    <template #alert>
+      <div
+        v-if="saveFailed && error"
+        class="px-(--spacing-md) pb-(--spacing-sm)"
+      >
+        <Alert
+          severity="danger"
+          :label="error"
+          action-label="Retry"
+          @action="submit"
+        />
+      </div>
+    </template>
+  </FormDrawer>
+  <UnsavedChangesDialog
+    :guard="guard"
+    data-testid="nested-unsaved-changes-dialog"
+  />
 </template>
 ```
 

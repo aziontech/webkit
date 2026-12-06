@@ -55,7 +55,12 @@
     "parts/tables-sidebar.vue",
     "parts/templates-drawer.vue",
     "types.ts",
-    "parts/no-tables-state.vue"
+    "parts/no-tables-state.vue",
+    "composables/use-import-drawer.ts",
+    "parts/import-csv-page.vue",
+    "lib/csv-import.ts",
+    "parts/import-preview.vue",
+    "parts/query-leave-dialog.vue"
   ],
   "variants": [
     {

@@ -92,7 +92,9 @@ bound single literal (`:severity="'error'"`). A bound expression whose strings a
 values; one with no strings at all (`:severity="level"`) is listed once to review, and
 `azion-ui check` reports it as a warning. Put `<!-- azion-ui-migrate-ok -->` on the line above the tag
 once you have checked it (also for an old value kept only in a comparison, such as
-`x === 'error' ? 'danger' : 'info'`), and neither `migrate` nor `check` lists it again.
+`x === 'error' ? 'danger' : 'info'`), and neither `migrate` nor `check` lists it again. In a
+project with a `tsconfig.json` and `vue-tsc` in its dependencies, `check` leaves these to the type
+check, which already rejects a v5 value through the prop types, and does not report them.
 
 The codemod rewrites v5 code. It reads the version your `package.json` declares: a semver range,
 the version in an `aziontech-ui-<version>.tgz` tarball name, or the installed copy in

@@ -31,6 +31,20 @@ const record = (id: string, message: string, extra: Record<string, unknown> = {}
   }) as EventsExplorerEvent
 
 describe('view/view-events-explorer block', () => {
+  it('pages with the pagination footer by default and only loads more with paging more', async () => {
+    const events = Array.from({ length: 30 }, (_, index) => record(`e-${index}`, `Event ${index}`))
+    const paged = render(ViewEventsExplorer, { props: { events, now, moreRows: true } })
+    await waitFor(() => expect(paged.queryByTestId('data-table-pagination')).not.toBeNull())
+    expect(paged.queryByRole('button', { name: 'Load more' })).toBeNull()
+    paged.unmount()
+
+    const streamed = render(ViewEventsExplorer, {
+      props: { events, now, paging: 'more', moreRows: true }
+    })
+    await waitFor(() => expect(streamed.getByRole('button', { name: 'Load more' })).toBeTruthy())
+    expect(streamed.queryByTestId('data-table-pagination')).toBeNull()
+  })
+
   it('states the time zone in the toolbar, outside the time range picker', async () => {
     const view = render(ViewEventsExplorer)
     expect(view.getByTestId('events-time-zone').textContent?.trim()).toBe('Times in UTC')
@@ -217,6 +231,33 @@ describe('view/view-events-explorer block', () => {
     expect(view.container.textContent).not.toContain('Delivered from cache')
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     expect(view.emitted('retry')).toHaveLength(1)
+  })
+
+  it('tells a permission error and missing events from a server error', async () => {
+    const denied = render(ViewEventsExplorer, {
+      props: { events: [], error: { status: 403, title: 'Forbidden' } }
+    })
+    expect(denied.getByTestId('events-error').dataset.type).toBe('permission')
+    expect(denied.container.textContent).toContain("You can't view these events")
+    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    denied.unmount()
+    const missing = render(ViewEventsExplorer, { props: { events: [], error: { status: 404 } } })
+    expect(missing.container.textContent).toContain('Events not found')
+    missing.unmount()
+    const failed = render(ViewEventsExplorer, {
+      props: {
+        events: [],
+        error: { status: 500, detail: 'The API answered 500.', requestId: 'r1' }
+      }
+    })
+    expect(failed.container.textContent).toContain('The API answered 500. Request ID r1.')
+    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    expect(failed.emitted('retry')).toHaveLength(1)
+  })
+
+  it('loads the sample only when no events are given', async () => {
+    const view = render(ViewEventsExplorer)
+    await waitFor(() => expect(view.container.textContent).toContain('Delivered from cache'))
   })
 
   it('emits refresh, select and the filter model instead of faking them', async () => {

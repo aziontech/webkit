@@ -3,8 +3,5 @@
 </script>
 
 <template>
-  <EditFunction
-    document="arguments"
-    :default-open-keys="['field-1']"
-  />
+  <EditFunction document="arguments" />
 </template>

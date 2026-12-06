@@ -1,14 +1,14 @@
 <script
   setup
   lang="ts"
-  generic="T extends { id: string; color: string; delay: string; stroke: string }"
+  generic="T extends { id: string; color: string; delay: string; stroke: string; dashed?: boolean }"
 >
   import { useChartContext } from '../composables/use-chart-context'
 
   defineOptions({ name: 'ChartSeriesLayer' })
 
   defineProps<{
-    /** One group per entry: its id keys and dims the group, its stroke path draws the line. */
+    /** One group per entry: its id keys and dims the group, its stroke path draws the line, dashed when `dashed` is set. */
     series: readonly T[]
   }>()
 
@@ -26,6 +26,10 @@
     '[stroke-dasharray:1.02_1.02] [stroke-dashoffset:1.02] transition-[stroke-dashoffset] duration-slow-02 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[stroke-dashoffset:0]'
+
+  const DASHED_CLASS =
+    'opacity-0 transition-opacity duration-slow-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[entered]:opacity-100'
 </script>
 
 <template>
@@ -53,10 +57,12 @@
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
-        pathLength="1"
+        :pathLength="item.dashed ? undefined : 1"
+        :stroke-dasharray="item.dashed ? '6 4' : undefined"
+        :data-dashed="item.dashed || null"
         :data-entered="ctx.entered.value || null"
         :style="{ transitionDelay: item.delay }"
-        :class="STROKE_CLASS"
+        :class="item.dashed ? DASHED_CLASS : STROKE_CLASS"
       />
       <slot
         name="over"

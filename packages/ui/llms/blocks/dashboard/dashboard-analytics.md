@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-analytics/dashboard-analytics.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-analytics")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelHeader`, [Select](../../components/select.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -147,6 +147,8 @@ it shows and adds breakdown cards: a full-width `ChartCard` with a search `Input
 filters by status class (`All`, `2xx`, `3xx`, `4xx`, `5xx`). Changing the product returns to its
 Overview; the period stays.
 
+In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (the sample offers Domain, Status class and Country), bound to `v-model:filters`, and a `View in Events` outline `Button` at the end that emits `view-events` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
+
 ### P. Overview landing — `StatTile`, `ChartCard`, `IconButton`, `Tooltip` (optional)
 
 The MetricsOverview variant is the page before the product dashboards. Six `StatTile`s across
@@ -200,6 +202,27 @@ The block takes its figures through props and emits its actions; it fetches noth
 | --------------- | --------- | -------------------------------- |
 | `update:period` | `(value)` | The Period `Select` changed.     |
 | `retry`         | `(event)` | Retry in the page's error alert. |
+
+**Metrics (`parts/metrics-page.vue`).** The Metrics page takes its data the same way; `MetricsPageData`, `MetricsEventsFilters` and `useMetricsFigures` are exported from `metrics-figures.ts`, and the `Product` and `Period` shapes from `metrics-data.ts`. Left out, `products`, `periods` and `filterProperties` fall back to the sample and `data` to seeded sample figures (never while `loading` or `error` is set).
+
+| Prop / model       | Type                     | What it does                                                                                                                                                                                                                                                          |
+| ------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `products`         | `Product[]`              | The product tabs, each with its tiles (`description` is the tile Hint), panels (`hint` is the card Hint) and dashboards.                                                                                                                                              |
+| `periods`          | `Period[]`               | The Period `Select` entries, each with its interval labels and comparison label.                                                                                                                                                                                      |
+| `data`             | `MetricsPageData`        | What the page loaded for the product, dashboard and period on screen: `labels`, `tiles` (value, delta, trend per tile id), `panels` (`ChartSeries[]` per panel id), `breakdowns` (rows per breakdown id). A tile or panel left out reads as a dash or an empty chart. |
+| `filterProperties` | `FilteringProperty[]`    | The fields of the filter bar; `[]` hides it.                                                                                                                                                                                                                          |
+| `customRange`      | `boolean`                | Adds `Custom range` to the Period `Select`.                                                                                                                                                                                                                           |
+| `loading`, `error` | `boolean`, `string`      | Skeletons while the first figures load (a reload over `data` dims the charts instead); one danger `Alert` with Retry under the header.                                                                                                                                |
+| `v-model:product`  | `string`                 | The product tab; `applications` by default.                                                                                                                                                                                                                           |
+| `v-model:view`     | `string`                 | The product dashboard; back to `overview` when the product changes.                                                                                                                                                                                                   |
+| `v-model:period`   | `string`                 | The period key, `custom` for a custom range.                                                                                                                                                                                                                          |
+| `v-model:range`    | `DateRangeValue \| null` | The custom range, absolute.                                                                                                                                                                                                                                           |
+| `v-model:filters`  | `PropertyFilterQuery`    | The filter bar tokens.                                                                                                                                                                                                                                                |
+
+| Event         | Payload            | When                                                                      |
+| ------------- | ------------------ | ------------------------------------------------------------------------- |
+| `view-events` | `(event, filters)` | View in Events; `filters` is a `MetricsEventsFilters` of the slice shown. |
+| `retry`       | `(event)`          | Retry in the page's error alert.                                          |
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API
 (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:
@@ -299,7 +322,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; every tile, chart and the table hold their place with a `Skeleton`; the grid does not reflow.
 - Refetching: `refetching`; the period reloads (a new period, a Refresh) over figures already shown: the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity until the new figures arrive. Use `loading` only for the first response.
 - Empty: `kpis` is `{}` and the series and rows are `[]`; no traffic in the period, tiles show a dash with no delta or trend, and each card keeps its box with an `EmptyState`.
-- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` in the header; each product shows four tiles and four area, line or stacked bar cards, and products with sub-dashboards switch them with a `ToggleGroup`, adding breakdown table cards.
+- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` with Custom range in the header, a filter bar with View in Events; each product shows four tiles and four area, line or stacked bar cards, and products with sub-dashboards switch them with a `ToggleGroup`, adding breakdown table cards.
 - Expanded: `defaultExpanded="requests"`; the Requests over time card open in the large `Dialog`, with the Line or Bar choice and a 420px plot.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
@@ -325,7 +348,7 @@ Then delete `sample.ts` and its import.
 - `Empty` — No traffic in the period. The tiles show a dash with no delta or trend, and each card keeps its box with an EmptyState that says nothing was recorded.
 - `HostsNoMatch` — A Top hosts search that matches no host or service: every other card keeps its figures, and the table keeps its header and search over No matching rows.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
-- `Metrics` — Real-time metrics per product: a PageTabs strip switches between Applications, Functions, Firewall, DNS and Data stream, and a Period Select in the page header (Last hour, Last 24 hours, Last 7 days, Last 30 days) drives every region. Each product shows its own four StatTiles with sparkline and change against the previous period, over four ChartCards of area, line or stacked bar Charts that share one crosshair. Products with more than one dashboard add a ToggleGroup under the tabs: Applications switches between Overview, Status codes (the status card over a status and upstream status table with search and an All, 2xx, 3xx, 4xx, 5xx status-class filter) and Request breakdown (an IP address table with search); Firewall adds Denied sources. Every card menu copies its GraphQL query and exports its rows as CSV.
+- `Metrics` — Real-time metrics per product: a PageTabs strip switches between Applications, Functions, Firewall, DNS and Data stream, and a Period Select in the page header (Last hour, Last 24 hours, Last 7 days, Last 30 days, Custom range with a DateRangePicker) drives every region. A filter bar (a PropertyFilter of the fields the page passes) and a View in Events button that emits the slice on screen sit under the tabs; the products, periods and figures come in as props, the sample only when left out. Each product shows its own four StatTiles with sparkline and change against the previous period, over four ChartCards of area, line or stacked bar Charts that share one crosshair. Products with more than one dashboard add a ToggleGroup under the tabs: Applications switches between Overview, Status codes (the status card over a status and upstream status table with search and an All, 2xx, 3xx, 4xx, 5xx status-class filter) and Request breakdown (an IP address table with search); Firewall adds Denied sources. Every card menu copies its GraphQL query and exports its rows as CSV.
 - `Expanded` — The Requests over time card opened from its Expand button: a large Dialog with the card title and its description, the Line or Bar ToggleGroup shared with the card, and the chart at a 420px plot (the table card opens with ten rows per page). Closing it returns focus to Expand. Every card's menu works: Copy query copies the card's GraphQL query and Export CSV downloads its rows, each confirmed by a toast.
 - `MetricsOverview` — The real-time metrics landing page across products: a Period Select and a Refresh button in the page header, six StatTiles (requests, data transferred, cache offload, status 5xx, requests denied, function invocations) with sparkline and change, and six highlight ChartCards from Applications, Firewall and Functions. Each card keeps the full header (Sum Tag, Line or Bar ToggleGroup, Expand into a large Dialog, Copy query and Export CSV) and ends in a footer Link to its product dashboard (Open Applications dashboard).
 - `Usage` — Consumption instead of traffic quality: the Data usage page, whose Period Select drives six StatTiles (requests, data transferred, jobs run, images processed, requests inspected, logs exported) with a sparkline and the change against the previous period, then data transferred this period over the previous one as two series, a labeled horizontal bar Chart ranking projects by data transferred, and a searchable, paginated DataTable of requests and data transferred per project.
@@ -1616,8 +1639,8 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     span: number
     /** The card title. */
     title: string
-    /** One sentence that defines the metric. */
-    hint: string
+    /** One sentence that defines the metric, shown in a Hint beside the title; empty hides the Hint. */
+    hint?: string
     /** The aggregation, written as muted text beside the title. */
     aggregation?: string
     /** The change tag; null hides it. */
@@ -1643,6 +1666,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   }
 
   withDefaults(defineProps<MetricCardProps>(), {
+    hint: '',
     aggregation: 'Sum',
     variation: null,
     forms: () => [],
@@ -1671,7 +1695,10 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
         <ChartCard.Title>{{ title }}</ChartCard.Title>
-        <Hint :content="hint" />
+        <Hint
+          v-if="hint"
+          :content="hint"
+        />
       </span>
       <ChartCard.Action>
         <span
@@ -1763,11 +1790,13 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
 
 ```ts
 <script setup lang="ts">
+  import DateRangePicker, { type DateRangeValue } from '@aziontech/ui/date-range-picker'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
   import Spinner from '@aziontech/ui/spinner'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   /** One entry of the Period Select. */
   export interface PeriodOption {
@@ -1788,19 +1817,29 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     refreshable?: boolean
     /** The page is reloading; the Refresh button shows its spinner. */
     refetching?: boolean
+    /** Adds Custom range to the Select; choosing it shows a DateRangePicker bound to v-model:range. */
+    customRange?: boolean
   }
 
   const props = withDefaults(defineProps<PeriodHeaderProps>(), {
     refreshable: false,
-    refetching: false
+    refetching: false,
+    customRange: false
   })
 
   const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
 
   const period = defineModel<string>('period', { required: true })
+  const range = defineModel<DateRangeValue | null>('range', { default: null })
+
+  const CUSTOM = 'custom'
+
+  const choices = computed(() =>
+    props.customRange ? [...props.options, { value: CUSTOM, label: 'Custom range' }] : props.options
+  )
 
   const periodLabel = (value: string) =>
-    props.options.find((entry) => entry.value === value)?.label ?? ''
+    choices.value.find((entry) => entry.value === value)?.label ?? ''
 </script>
 
 <template>
@@ -1819,7 +1858,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
         Updating
       </span>
       <Select
-        :options="options"
+        :options="choices"
         variant="ghost"
         v-model="period"
         size="medium"
@@ -1828,6 +1867,15 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
         <Select.Trigger aria-label="Period" />
         <Select.Content />
       </Select>
+      <DateRangePicker
+        v-if="customRange && period === CUSTOM"
+        v-model="range"
+        range-selector-mode="absolute-only"
+        :show-refresh="false"
+        :default-open="range === null"
+        aria-label="Custom range"
+        data-testid="period-header__range"
+      />
       <Tooltip
         v-if="refreshable"
         content="Refresh"

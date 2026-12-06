@@ -5762,3 +5762,45 @@ Budget-raise: package unpacked 37,830,000 → 37,900,000 bytes (measured 37,848,
 Budget-raise: css-console 25.6 KB → 25.7 KB (integration of run R4): the theme lane's `focus-ring*` and `popup-*` utilities (R4-TH-2) and the bugs-a lane's container-query classes and fallback faces (R4-BA-1, R4-BA-5) each raised the same limit from 25.35 KB; together they need both raises. Re-measured in the integration run.
 
 Budget-raise: console-application-scene 125.4 KB → 125.5 KB (measured 125.46 KB, integration of run R4): the scene renders the DataTable of the bugs-a lane (R4-BA-1, raised to 125.4 KB there) and the `ConsoleMockupShell` of the i18n lane, whose labels come through `useTranslate` (R4-I18N-1, raised only on `console-trace-scene` there); together they need both raises (R4-INT-2).
+
+Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.24 KB): ConsoleLayout calls `useRouterLinks`, so every in-app `href` a console page renders (Button, IconButton, Link, a plain anchor) goes through the app's router instead of reloading the page, the most frequent gap of the console build (CNK-9). One listener in the layout costs less than router code in every link component.
+
+Budget-raise: console-layout 97.65 KB → 97.9 KB (measured 97.82 KB): the same `useRouterLinks` call (CNK-9).
+
+Budget-raise: chart-line 2.3 KB → 2.4 KB (measured 2.38 KB): `ChartSeries.dashed` draws a forecast or the incomplete tail of the data as a dashed line, which the console Metrics page needs next to the solid line of complete data (CNK Batch D).
+
+Budget-raise: chart-area 2.55 KB → 2.65 KB (measured 2.61 KB): the same dashed top edge through the shared series layer.
+
+Budget-raise: chart-legend 1.55 KB → 1.6 KB (measured 1.59 KB): a dashed series gets a dashed legend key, so a solid and a dashed line of one color stay apart without relying on color.
+
+Budget-raise: chart-reference 2.3 KB → 2.35 KB (measured 2.31 KB): `Chart.Reference` takes `index` to mark a category (where complete data ends) on the category axis.
+
+Budget-raise: stat-tile 9.8 KB → 9.95 KB (measured 9.92 KB): `deltaUnit="points"` prints a change of a rate in percentage points (`+2 pp`) and reads the unit in full.
+
+## 2026-12-06 — console navigation kit, later raises
+
+Budget-raise: feature-scroll-section 25.65 KB → 25.75 KB (measured 25.68 KB): the StatTile `deltaUnit` and chart `formatSignedNumber` it pulls in through the dashboard tiles.
+
+Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.40 KB): the chart format helpers it shares gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: dashboard-grid 4.1 KB → 4.15 KB (measured 4.10 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: dashboard-grid-root 2.85 KB → 2.9 KB (measured 2.85 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: bar-list 9.5 KB → 9.55 KB (measured 9.50 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: config-provider 15.7 KB → 15.8 KB (measured 15.77 KB): the locale catalog gained the run-store, chart reference and StatTile points strings.
+
+Budget-raise: locales-pt-BR 14.05 KB → 14.2 KB (measured 14.17 KB): the run-store, chart reference and StatTile points strings.
+
+Budget-raise: locales-es 14.2 KB → 14.35 KB (measured 14.29 KB): the run-store, chart reference and StatTile points strings.
+
+Budget-raise: use-bottom-bar-inset 0.6 KB → 0.7 KB (measured 0.65 KB): a new composable; a bar on the viewport bottom publishes its height as `--bottom-bar-height` so toasts stack above it.
+
+Budget-raise: css-console 25.7 KB → 25.9 KB (measured 25.83 KB): the classes of the console blocks' new props and parts, and the `:root:has()` rule that lifts toasts above an open drawer's footer.
+
+Budget-raise: css-icons 16.1 KB → 16.15 KB (measured 16.12 KB): the shared `src/styles.css` gained the drawer-footer toast offset rule.
+Budget-raise: package unpacked 38,180,000 → 38,700,000 bytes (measured 38,642,254): the console navigation kit's new composables, block parts and variants (state machine, controlled lists, SecretOnce, pipeline step, nested drawer) and their catalog and llms pages.
+
+Budget-raise: package unpacked 38,700,000 → 39,000,000 bytes (measured 38,913,128): the conformance batch's typed resource errors, skeleton and error-state parts, the create-flow card, the progress hand-off variant, the first-use and resource-picker variants and their catalog and llms pages.
+Budget-raise: package packed 9,815,000 → 9,850,000 bytes (measured 9,819,693): the same conformance batch, compressed.

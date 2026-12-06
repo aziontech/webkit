@@ -4,8 +4,10 @@ import { userEvent } from 'vitest/browser'
 import { type Component, createApp } from 'vue'
 
 import MultipageCreate from '../../../../blocks/create/create-wizard/create-wizard.vue'
+import ServiceWizard from '../../../../blocks/create/create-wizard/parts/service-wizard.vue'
 import MultipageCreateAndDeploy from '../../../../blocks/create/create-wizard/variants/create-and-deploy.vue'
 import MultipageListSettings from '../../../../blocks/create/create-wizard/variants/list-settings.vue'
+import Pipeline from '../../../../blocks/create/create-wizard/variants/pipeline.vue'
 import Review from '../../../../blocks/create/create-wizard/variants/review.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -204,6 +206,44 @@ describe('create-wizard', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByText('This field is required.')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: 'General' })).toBeTruthy()
+  })
+})
+
+describe('create-wizard frame, pipeline and options', () => {
+  it('takes the account, the home link and the leave message as props', async () => {
+    render(MultipageCreate, {
+      props: {
+        accountName: 'Quinn Zane',
+        homeHref: '/dashboard',
+        leaveDescription: 'The policy you picked is not saved.'
+      }
+    })
+    expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/dashboard')
+    expect(document.querySelector('[data-slot="app-header-account"]')?.textContent?.trim()).toBe(
+      'QZ'
+    )
+    await fireEvent.click(screen.getByRole('radio', { name: /acme-staging/ }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    const confirm = await screen.findByRole('alertdialog')
+    expect(confirm.textContent).toContain('The policy you picked is not saved.')
+  })
+
+  it('shows each provisioning stage with its status on Review', async () => {
+    render(Pipeline)
+    const list = await screen.findByRole('list', { name: 'Progress' }, wait)
+    const stages = within(list).getAllByRole('listitem')
+    expect(stages.map((stage) => stage.dataset['status'])).toEqual(['done', 'running', 'pending'])
+    expect(stages[1]!.getAttribute('aria-current')).toBe('step')
+    expect(stages[0]!.textContent).toContain('Done')
+    expect(stages[2]!.textContent).toContain('Waiting')
+  })
+
+  it('re-renders the project picker when the projects arrive after mount', async () => {
+    const view = render(ServiceWizard, { props: { projects: [] } })
+    const group = screen.getByRole('radiogroup', { name: 'Projects' })
+    expect(within(group).queryAllByRole('radio')).toHaveLength(0)
+    await view.rerender({ projects: [{ value: 'late-app', label: 'late-app' }] })
+    await waitFor(() => expect(within(group).getByRole('radio', { name: /late-app/ })).toBeTruthy())
   })
 })
 

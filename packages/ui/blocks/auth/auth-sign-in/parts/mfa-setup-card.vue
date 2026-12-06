@@ -9,20 +9,45 @@
   import QrCode from '@aziontech/ui/qr-code'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
-  import { useCodeCheck } from '../composables/use-code-check'
-  import { mfaAccount as account, mfaSetupKey as setupKey, recoveryCodes } from '../sample'
+  import { type CodeCheckAnswer, useCodeCheck } from '../composables/use-code-check'
   import AuthCard from './auth-card.vue'
 
-  const otpauthUri = `otpauth://totp/Azion:${encodeURIComponent(account)}?secret=${setupKey.replaceAll(' ', '')}&issuer=Azion`
+  export interface MfaSetupCardProps {
+    /** The account the authenticator is for. */
+    account: string
+    /** The secret the API returns: the setup key the app takes when the QR code can't be scanned. */
+    setupKey: string
+    /** The one-time recovery codes the API returns with the secret. */
+    recoveryCodes: string[]
+    /** Where Continue to Console leads once the codes are saved. */
+    continueHref?: string
+    /** Checks the first code with the server; left out, the sample server answers. */
+    verify?: (code: string) => Promise<CodeCheckAnswer>
+  }
 
-  const recoveryText = recoveryCodes.join('\n')
+  const props = withDefaults(defineProps<MfaSetupCardProps>(), {
+    continueHref: '/home',
+    verify: undefined
+  })
+
+  const emit = defineEmits<{
+    /** The server accepted the first code. */
+    verified: [code: string]
+  }>()
+
+  const otpauthUri = computed(
+    () =>
+      `otpauth://totp/Azion:${encodeURIComponent(props.account)}?secret=${props.setupKey.replaceAll(' ', '')}&issuer=Azion`
+  )
+
+  const recoveryText = computed(() => props.recoveryCodes.join('\n'))
   const codesSaved = ref(false)
   const continueHint = computed(() =>
     codesSaved.value ? '' : 'Confirm that you saved the recovery codes to continue.'
   )
 
   const downloadCodes = () => {
-    const url = URL.createObjectURL(new Blob([`${recoveryText}\n`], { type: 'text/plain' }))
+    const url = URL.createObjectURL(new Blob([`${recoveryText.value}\n`], { type: 'text/plain' }))
     const link = document.createElement('a')
     link.href = url
     link.download = 'azion-recovery-codes.txt'
@@ -49,11 +74,13 @@
         'That code is not valid. Enter the current code; the app changes it every 30 seconds.'
     },
     focus: focusCode,
-    onAccepted: () => {
+    verify: props.verify,
+    onAccepted: (value: string) => {
+      emit('verified', value)
       enabled.value = true
     }
   })
-  const { error: codeError, checking: verifying, unreachable, check: verify } = codeCheck
+  const { error: codeError, checking: verifying, unreachable, check: checkCode } = codeCheck
 
   const SETUP_KEY_CLASS =
     'flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-sm) pe-(--spacing-2xs) ' +
@@ -90,7 +117,7 @@
             variant="secondary"
             size="small"
             :loading="verifying"
-            @click="verify"
+            @click="checkCode"
           />
         </template>
       </Alert>
@@ -141,7 +168,7 @@
           class="flex flex-col gap-(--spacing-lg)"
           aria-label="Verify the authenticator app"
           novalidate
-          @submit.prevent="verify"
+          @submit.prevent="checkCode"
         >
           <Field :invalid="!!codeError">
             <Field.Label for="mfa-setup-code">Authentication code</Field.Label>
@@ -151,7 +178,7 @@
               name="code"
               :disabled="verifying"
               @update:model-value="codeCheck.clearError"
-              @complete="verify"
+              @complete="checkCode"
             />
             <Field.Description>{{
               codeError || 'The 6-digit code from the app, after you scan.'
@@ -235,7 +262,7 @@
             size="large"
             class="w-full"
             :disabled="!codesSaved"
-            :href="codesSaved ? '/home' : ''"
+            :href="codesSaved ? continueHref : ''"
             aria-describedby="mfa-setup-continue-hint"
           />
           <p

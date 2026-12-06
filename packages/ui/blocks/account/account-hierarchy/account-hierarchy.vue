@@ -4,6 +4,7 @@
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, useId, watch } from 'vue'
 
   import {
@@ -63,8 +64,8 @@
     roleBindings?: AccountHierarchyRoleBinding[]
     /** A request is in flight: with no resources it is the first load, with resources a refresh. */
     loading?: boolean
-    /** Why the resources could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the resources could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   type Resource = AccountHierarchyResource
@@ -89,7 +90,7 @@
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
 
   const uid = useId()
-  const blank = computed(() => props.loading || props.error !== '')
+  const blank = computed(() => props.loading || Boolean(props.error))
   const source = computed<Resource[]>(() => props.resources ?? (blank.value ? [] : sampleResources))
   const items = ref<Resource[]>([])
   watch(
@@ -143,6 +144,10 @@
       ? 'No resource selected'
       : `${plural(selectedCount.value, 'resource', 'resources')} selected`
   )
+  const notify = (...args: Parameters<typeof toast.success>) => {
+    if (!props.resources) toast.success(...args)
+  }
+
   const moveOpen = ref(false)
   const moving = ref<Resource[]>([])
   const destination = ref('')
@@ -176,7 +181,7 @@
     expanded.value = [...new Set([...expanded.value, target.id])]
     moveOpen.value = false
     emit('move', event, { resources: moved, destination: target })
-    toast.success(`${plural(ids.size, 'resource', 'resources')} moved to ${target.name}.`, {
+    notify(`${plural(ids.size, 'resource', 'resources')} moved to ${target.name}.`, {
       description: 'Role bindings inherited from the old parent no longer apply.',
       actions: [
         {
@@ -221,7 +226,7 @@
     selectedKeys.value = []
     deleteOpen.value = false
     emit('delete', event, removed)
-    toast.success(`${plural(ids.size, 'resource', 'resources')} scheduled for deletion.`, {
+    notify(`${plural(ids.size, 'resource', 'resources')} scheduled for deletion.`, {
       description: 'They stay in Resources pending deletion for 30 days.',
       actions: [
         {
@@ -266,7 +271,7 @@
       return { ...item, labels: [...next].sort() }
     })
     labelsOpen.value = false
-    toast.success(`Labels updated on ${plural(ids.size, 'resource', 'resources')}.`)
+    notify(`Labels updated on ${plural(ids.size, 'resource', 'resources')}.`)
   }
 
   const onRowAction = (value: DropdownMenuItemValue, row: Resource) => {

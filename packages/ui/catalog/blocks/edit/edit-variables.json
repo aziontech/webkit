@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Create",
-   "summary": "The list page with the create drawer open on load (`defaultOpen`): one empty Key and Value pair in an `AttributeEditor`, the Form view selected and Global the only scope switched on, all reset each time the drawer opens. Add variable waits for the last pair to be filled; Save flags the empty or malformed fields only after it is pressed, then emits `save` with the pairs and their scope.",
+   "summary": "The list page with the create drawer open on load (`defaultOpen`): one empty Key and Value pair in an `AttributeEditor`, the Form view selected, all reset each time the drawer opens. Add variable waits for the last pair to be filled; Save flags the empty or malformed fields only after it is pressed, then emits `save` with the pairs.",
    "file": "blocks/edit/edit-variables/variants/create.vue"
   },
   {
@@ -23,14 +23,14 @@
   "lib/paste-report.ts",
   "lib/variables-format.ts",
   "lib/variables-rows.ts",
-  "lib/variables-scope.ts",
   "lib/network-list.ts",
   "composables/use-variables-form.ts",
+  "composables/use-variables-request.ts",
   "composables/use-network-list-form.ts",
   "parts/variables-list.vue",
   "parts/variables-drawer-form.vue",
   "parts/variables-entries.vue",
-  "parts/variables-scope-group.vue",
+  "parts/variables-leave-dialog.vue",
   "parts/paste-panel.vue",
   "parts/env-paste-panel.vue",
   "parts/variables-env-entries.vue",

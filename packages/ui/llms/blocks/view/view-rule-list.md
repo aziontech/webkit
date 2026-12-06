@@ -1,11 +1,11 @@
 # ViewRuleList (`view/view-rule-list`)
 
-> An ordered list of rules grouped by phase, the Rules tab of an application or a firewall. A `PageHeader` with Documentation and Add rule sits over a search `Input` and a flush `Card` holding an `Accordion` with one item per phase (Request, Response), each trigger reading the phase and its rule count and each panel a data-driven `DataTable` (scrolling sideways when narrow) with the grip, Position, Name, Description, Status and Last modified. The table is `reorderable`: its grip drags the row or moves it with the arrow keys, Home and End, and `row-reorderable` pins the locked rule; a Position cell adds a numeric position `Input` (type a position and press Enter to move the rule there; disabled with the lock reason on the locked rule) and Move up and Move down `IconButton`s, folded on a phone into one Move `DropdownMenu` (Move to top, Move up, Move down, Move to bottom) in a Move column pinned to the end edge beside a pinned Status; every move is announced in a polite status region and focus follows the moved rule. A leading locked rule (the default rule) keeps first place and cannot be turned off; a search turns reordering off and says so in an info `Alert`. The Status cell is a `Switch` that turns a rule on or off without losing its place. Any change raises a `SaveBar` with Discard and Review changes; Review changes opens a `Dialog` listing, per phase, every rule that moves (from and to) and every rule turned on or off, with Cancel and Save, and a danger `Alert` in the dialog when the save fails. A success toast confirms the saved order. Built from `PageHeader`, `Button`, `Input`, `Alert`, `Card`, `Accordion`, `DataTable`, `IconButton`, `DropdownMenu`, `Tooltip`, `Tag`, `Switch`, `TableCellTime`, `EmptyState`, `SaveBar`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> An ordered list of rules grouped by phase, the Rules tab of an application or a firewall. A `PageHeader` with Documentation and Add rule sits over a search `Input` and a flush `Card` holding an `Accordion` with one item per phase (Request, Response), each trigger reading the phase and its rule count and each panel a data-driven `DataTable` (scrolling sideways when narrow) with the grip, Position, Name, Description, Status and Last modified. The table is `reorderable`: its grip drags the row or moves it with the arrow keys, Home and End, and `row-reorderable` pins the locked rule; a Position cell adds a numeric position `Input` (type a position and press Enter to move the rule there; disabled with the lock reason on the locked rule) and Move up and Move down `IconButton`s, folded on a phone into one Move `DropdownMenu` (Move to top, Move up, Move down, Move to bottom) in a Move column pinned to the end edge beside a pinned Status; every move is announced in a polite status region and focus follows the moved rule. A leading locked rule (the default rule) keeps first place and cannot be turned off; a search turns reordering off and says so in an info `Alert`. The Status cell is a `Switch` that turns a rule on or off without losing its place. Any change raises a `SaveBar` with Discard and Review changes; Review changes opens a `Dialog` listing, per phase, every rule that moves (from and to) and every rule turned on or off, with Cancel and Save, and a danger `Alert` in the dialog when the save fails. A success toast confirms the saved order. `readonly` drops every control that changes the list, and `scrollable` makes the block a `ScrollArea` for a tab of fixed height. Built from `PageHeader`, `Button`, `Input`, `Alert`, `Card`, `Accordion`, `DataTable`, `IconButton`, `DropdownMenu`, `Tooltip`, `Tag`, `Switch`, `TableCellTime`, `EmptyState`, `SaveBar`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The unsaved order registers with the app-wide route guard (`useLeaveGuard`), so leaving asks Keep editing or Discard changes.
 
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -52,9 +52,11 @@ The grip comes from `Table` `reorderable`: drag it, or focus it and press Arrow 
 
 Below 48rem of the viewport every phase table shows the same narrow column set: Name, filling the row, then the `Switch` (its Active or Inactive text kept for screen readers only) and a Move column pinned to the end edge (`frozen: 'end'`, 64 px and 56 px). Description and Last modified are left to the wide layout and the rule builder, so no phase table lets a cut column peek out between Name and Status; the Position cell folds into one medium ghost `IconButton` named "Move Docs rewrite, position 5 of 5" that opens a `DropdownMenu` with Move to top, Move up, Move down and Move to bottom, each disabled when the rule cannot go that way; the typed position and the drag grip are left to the wide layout (the table is not `reorderable` there), so a phone row carries one reorder control. Focus returns to the menu button on the moved rule.
 
-### F. Save bar and review — `SaveBar`, `Button`, `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert` (required)
+### F. Save bar, review and leaving — `SaveBar`, `Button`, `ConfirmDialog`, `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert` (required)
 
 Any move or status change raises a `SaveBar` counting the changes, with Discard (outlined, restores the saved order and announces it) and Review changes (primary). Review changes opens a medium `Dialog` titled "Review changes": a description of what saving does, then one section per phase with an `h3` and a list of lines such as "Docs rewrite moves from position 5 to 3." and "Maintenance page is turned on." The footer has Cancel and Save; Save emits `save` with every rule in its new order, shows its loading state while `saving` is set, and the dialog cannot be dismissed while saving. On success (`saving` turns off with no `saveError`) the dialog closes, focus moves to the rules region (the Review changes button is gone) and a success toast says "Rule order saved." On failure (`saveError` set) the dialog stays open with a danger `Alert` at the top saying the rules still run in the saved order, and Save becomes Save again. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+
+The unsaved order registers with the app-wide route guard through `useLeaveGuard` (enabled unless `readonly` or saving): with `installLeaveGuard(router)` in the app entry, leaving the page or switching to another tab of a page asks Keep editing or Discard changes in a `ConfirmDialog`, and Discard changes puts the saved order back before the route changes. The sample renders only when `rules` is left out; an app that passes `rules` (an empty list for none) never sees it.
 
 ### G. States — `EmptyState`, `Alert` (required)
 
@@ -67,6 +69,10 @@ Each phase renders every rule, unpaged: paging an ordered list would hide the ne
 ### H. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
+
+### I. Scroll container — `ScrollArea` (optional)
+
+With `scrollable`, the block's root is a `ScrollArea` named Rules, with fading edges, that fills its parent: the list scrolls on its own inside a tab or a panel of fixed height instead of scrolling the page.
 
 ## Data
 
@@ -83,6 +89,8 @@ The block takes its rules through props and emits every action; it fetches nothi
 | `defaultEdits`      | `RuleListEdit[]`              | Unsaved moves and switches the list opens with.                                                              |
 | `defaultSearch`     | `string`                      | The search the list opens with.                                                                              |
 | `defaultReviewOpen` | `boolean`                     | Opens the Review changes dialog.                                                                             |
+| `readonly`          | `boolean`                     | Read-only: no Add rule, no order controls, switches or save bar; names are plain text and statuses are tags. |
+| `scrollable`        | `boolean`                     | The list sits in a tab or a panel of fixed height and scrolls in a `ScrollArea` that fills it.               |
 
 | Event    | Payload           | When                                                            |
 | -------- | ----------------- | --------------------------------------------------------------- |
@@ -90,6 +98,31 @@ The block takes its rules through props and emits every action; it fetches nothi
 | `create` | `(event, phase?)` | Add rule in the heading, or in an empty phase (with its phase). |
 | `retry`  | `(event)`         | Retry in the load error alert.                                  |
 | `save`   | `(event, rules)`  | Save in the review dialog; every rule of every phase, in order. |
+
+### Read-only
+
+Set `readonly` when the user may see the order but not change it (no permission, or a version that is not a draft). Add rule, the Position controls, the grip, the switches and the save bar are gone; the Position column shows the number, a rule's name is plain text (no `edit`), its status is an Active or Inactive `Tag`, an empty phase has no Add rule, and the header description ends with "This list is read-only: you can see the order, not change it." Never fake read-only with `saving`: that reads "Wait for the save to finish.".
+
+### Inside a tab
+
+The block is a page body by default and scrolls with the page. In a tab or a panel of fixed height (a detail page's Rules tab), set `scrollable`: the block becomes a `ScrollArea` (named Rules, with fading edges) that fills its parent, so give the parent a height and `min-h-0`, as InTab does.
+
+### Rule builder
+
+`parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It never saves: Save validates, then emits `submit` with the event and a copy of the form; the app saves it, drives `saving`, sets `error` on failure (a danger `Alert` at the top of the form, the drawer stays open) and closes the drawer through `v-model:open` on success. The form registers with the app's leave guard (`useLeaveGuard`, enabled while the drawer is open and not saving, its baseline taken on every open and after a save): once edited, Cancel, Escape, the overlay or a route change asks Keep editing or Discard changes in `parts/rule-list-leave-dialog.vue`. What the builder offers comes from `sources` (`RuleBuilderSources` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `operators`, `variables`, `phaseVariables`, `policies`, `cacheSettings` and `services`. Each one left out falls back to `sampleRuleSources` from `sample.ts`; pass all of them from the API before going live.
+
+| Drawer prop | Type                          | What it does                                                                    |
+| ----------- | ----------------------------- | ------------------------------------------------------------------------------- |
+| `open`      | `boolean` (`v-model:open`)    | The drawer is open. The app closes it after a successful save.                  |
+| `seed`      | `RuleSeed \| null`            | The rule being edited, or nothing for Add rule.                                 |
+| `newPhase`  | `RuleListPhase`               | The phase a new rule starts in.                                                 |
+| `saving`    | `boolean`                     | The save is in flight: the form locks and Save spins.                           |
+| `error`     | `string`                      | Why the save failed, in a danger `Alert` at the top of the form.                |
+| `sources`   | `Partial<RuleBuilderSources>` | The behaviors, operators, variables and argument options; left out, the sample. |
+
+| Drawer event | Payload         | When                                 |
+| ------------ | --------------- | ------------------------------------ |
+| `submit`     | `(event, form)` | Save (or ⌘ Enter) with a valid form. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -142,7 +175,8 @@ Then delete `sample.ts` and its import.
 
 - **Phase triggers:** "Request phase", "Response phase", with "5 rules" or "2 of 5" beside.
 - **Order control names:** "Reorder Docs rewrite, position 5 of 5" (the table's grip, described by its drag-or-arrow hint), "Position of Docs rewrite in the Request phase. Type a number from 2 to 5 to move it.", "Move Docs rewrite up", and when disabled "Move Default rule down. The default rule runs first and stays first."
-- **Disabled reasons:** "The default rule runs first and stays first.", "Clear the search to change the order rules run in.", "There is no other rule in this phase to move it past."
+- **Disabled reasons:** "The default rule runs first and stays first.", "Clear the search to change the order rules run in.", "There is no other rule in this phase to move it past.", "Wait for the save to finish." (only while saving), "This list is read-only."
+- **Read-only:** the description ends with "This list is read-only: you can see the order, not change it."; an empty phase says "This application runs no rule in the Request phase."
 - **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Changes discarded. The rules are back in their saved order."
 - **Save bar:** "3 changes to the rules, not saved yet." with Discard and Review changes.
 - **Review lines:** "<Rule> moves from position 5 to 3.", "<Rule> is turned on."
@@ -173,6 +207,8 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
+- ReadOnly: `readonly`: no Add rule, no order controls or switches, names in plain text, statuses as tags, the read-only description.
+- InTab: `scrollable` inside a fixed-height parent: the list scrolls in its own `ScrollArea`.
 - NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
 
 ## Related
@@ -193,7 +229,9 @@ Then delete `sample.ts` and its import.
 - `Empty` — A firewall with no rules: the Request phase panel shows a small EmptyState with Add rule instead of the table.
 - `Loading` — While the rules load: both phases read Loading, the search is disabled, and each table shows three skeleton rows shaped like the columns.
 - `LoadError` — The rules could not load: the heading and the disabled search stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.
-- `EditRule` — The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Saving an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.
+- `ReadOnly` — `readonly`: the rules can be read, not changed. No Add rule, no order controls, grip, switches or save bar; the Position column shows the number, names are plain text, statuses are Active or Inactive tags and the description says the list is read-only.
+- `InTab` — `scrollable` inside a fixed-height parent, as in a detail page's Rules tab: the block is a `ScrollArea` named Rules that fills the parent and scrolls on its own.
+- `EditRule` — The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Save emits `submit` with the form; the variant saves it after a short delay (`saving` spins Save), closes the drawer through `v-model:open`, then an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.
 
 Each variant is the same screen in another state: `get_block("view/view-rule-list", { variant })`, or the file under `blocks/view/view-rule-list/variants/`.
 
@@ -207,9 +245,8 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
-  import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
-  import SaveBar from '@aziontech/ui/save-bar'
+  import ScrollArea from '@aziontech/ui/scroll-area'
   import Skeleton from '@aziontech/ui/skeleton'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
@@ -228,6 +265,8 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     ruleColumns,
     type RuleListDraft
   } from './lib/rule-list'
+  import RuleListLeaveDialog from './parts/rule-list-leave-dialog.vue'
+  import RuleListSaveBar from './parts/rule-list-save-bar.vue'
   import RulePhaseTable from './parts/rule-phase-table.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
   import { sampleApplicationRules, sampleFirewallRules } from './sample'
@@ -288,6 +327,10 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     saving?: boolean
     /** Why the save failed, shown at the top of the review dialog; Save reads Save again. */
     saveError?: string
+    /** The rules can be read, not changed: no Add rule, no order controls or switches, names in plain text, and the description says so. */
+    readonly?: boolean
+    /** The list sits in a tab or a panel of fixed height: it scrolls in a `ScrollArea` that fills it. */
+    scrollable?: boolean
   }
 
   const props = withDefaults(defineProps<RuleListProps>(), {
@@ -299,7 +342,9 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     defaultSearch: '',
     defaultReviewOpen: false,
     saving: false,
-    saveError: ''
+    saveError: '',
+    readonly: false,
+    scrollable: false
   })
 
   const emit = defineEmits<{
@@ -311,7 +356,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const SUBJECT = computed(() => props.subject)
-  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject))
+  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject, props.readonly))
   const PHASES = computed(() =>
     props.subject === 'firewall' ? ALL_PHASES.slice(0, 1) : ALL_PHASES
   )
@@ -333,8 +378,15 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     changes,
     changeCount,
     markSaved,
-    discard: discardDraft
-  } = useRuleListDraft(draft, source, PHASES, () => props.defaultEdits)
+    discard: discardDraft,
+    leave
+  } = useRuleListDraft(
+    draft,
+    source,
+    PHASES,
+    () => props.defaultEdits,
+    () => !props.readonly && !props.saving
+  )
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
@@ -378,11 +430,16 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
 
   const listEl = ref<HTMLElement | null>(null)
   const { announcement, announce } = useRuleListAnnouncement()
-  const reorder = useRuleListReorder(draft, searching, saving, listEl, announce)
+  const reorder = useRuleListReorder(
+    draft,
+    { searching, saving, readonly: computed(() => props.readonly) },
+    listEl,
+    announce
+  )
   const positioning = useRuleListPosition(draft, reorder)
 
   const narrow = useNarrowViewport('(width < 48rem)')
-  const columns = computed(() => ruleColumns(narrow.value))
+  const columns = computed(() => ruleColumns(narrow.value, props.readonly))
 
   const setActive = (item: RuleListRule, value: boolean) => {
     item.active = value
@@ -400,7 +457,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     reviewOpen.value = true
   }
   const onSaveShortcut = () => {
-    if (!dirty.value || saving.value || reviewOpen.value) return
+    if (props.readonly || !dirty.value || saving.value || reviewOpen.value) return
     openReview()
   }
   const save = (event: MouseEvent) => {
@@ -439,7 +496,12 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <component
+    :is="scrollable ? ScrollArea : 'div'"
+    v-bind="scrollable ? { ariaLabel: 'Rules', fade: true } : {}"
+    class="layout-boundary"
+    :class="scrollable && 'h-full min-h-0'"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Rules"
@@ -457,6 +519,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
             target="_blank"
           />
           <Button
+            v-if="!readonly"
             label="Add rule"
             icon="az az-plus"
             variant="outline"
@@ -553,6 +616,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
                       :columns="columns"
                       :loading="loading"
                       :saving="saving"
+                      :readonly="readonly"
                       :narrow="narrow"
                       :search="search"
                       :reorder="reorder"
@@ -566,9 +630,16 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
                       v-else
                       size="small"
                       :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="`Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`"
+                      :description="
+                        readonly
+                          ? `This ${SUBJECT} runs no rule in the ${group.label} phase.`
+                          : `Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`
+                      "
                     >
-                      <template #actions>
+                      <template
+                        v-if="!readonly"
+                        #actions
+                      >
                         <Button
                           label="Add rule"
                           icon="az az-plus"
@@ -595,48 +666,17 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
         </p>
       </section>
 
-      <SaveBar
-        v-if="dirty"
-        shortcut="meta+s"
-        @save="onSaveShortcut"
-      >
-        {{ changeCount }} {{ changeCount === 1 ? 'change' : 'changes' }} to the rules, not saved
-        yet.
-        <template #actions>
-          <Button
-            type="button"
-            label="Discard"
-            variant="outline"
-            size="medium"
-            :disabled="saving"
-            @click="discard"
-          />
-          <Button
-            type="button"
-            variant="primary"
-            size="medium"
-            :disabled="saving"
-            @click="openReview"
-            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-          >
-            Review changes
-            <span
-              v-if="shortcutsEnabled"
-              class="pointer-coarse:hidden"
-              aria-hidden="true"
-              data-testid="shortcut-hint"
-            >
-              <Kbd
-                meta
-                size="small"
-                >S</Kbd
-              >
-            </span>
-          </Button>
-        </template>
-      </SaveBar>
+      <RuleListSaveBar
+        v-if="dirty && !readonly"
+        :change-count="changeCount"
+        :saving="saving"
+        @discard="discard"
+        @review="openReview"
+        @shortcut="onSaveShortcut"
+      />
     </div>
 
+    <RuleListLeaveDialog :guard="leave" />
     <RuleReviewDialog
       v-model:open="reviewOpen"
       :changes="changes"
@@ -646,14 +686,19 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
       :save-error="saveError"
       @save="save"
     />
-  </div>
+  </component>
 </template>
 ```
 
 ## `sample.ts`
 
 ```ts
-import type { BehaviorDefinition, BuilderPhase, RuleDetails } from './lib/rule-builder'
+import type {
+  BehaviorDefinition,
+  BuilderPhase,
+  RuleBuilderSources,
+  RuleDetails
+} from './lib/rule-builder'
 import type { RuleListPhase, RuleListRule } from './view-rule-list.vue'
 
 export const sampleApplicationRules: RuleListRule[] = [
@@ -1097,6 +1142,16 @@ export const sampleOperators = [
   { value: 'exists', label: 'exists' },
   { value: 'does-not-exist', label: 'does not exist' }
 ]
+
+export const sampleRuleSources: RuleBuilderSources = {
+  behaviors: sampleBehaviorCatalog,
+  operators: sampleOperators,
+  variables: sampleVariables,
+  phaseVariables: samplePhaseVariables,
+  policies: samplePolicies,
+  cacheSettings: sampleOptionSources['cache-settings'],
+  services: sampleOptionSources.services
+}
 ```
 
 ## `composables/use-behavior-drag.ts`
@@ -1203,13 +1258,10 @@ export function useNarrowViewport(query: string): ComputedRef<boolean> {
 import { computed, type ComputedRef, reactive, watch } from 'vue'
 
 import {
-  behaviorAllowedIn,
-  behaviorArgument,
-  behaviorOptions,
-  behaviorsFor,
   isTerminalBehavior,
   moveItem,
   type OptionSource,
+  type RuleCatalog,
   type RuleForm
 } from '../lib/rule-builder'
 
@@ -1245,7 +1297,8 @@ export interface UseRuleBehaviorsReturn {
   moveBehavior: (index: number, direction: number) => void
 }
 
-const keepInPhase = (form: RuleForm, phase: RuleForm['phase']) => {
+const keepInPhase = (form: RuleForm, phase: RuleForm['phase'], catalog: RuleCatalog) => {
+  const { behaviorAllowedIn, behaviorArgument, behaviorOptions } = catalog
   form.behaviors.forEach((behavior, index) => {
     if (!behaviorAllowedIn(behavior.type, phase)) {
       form.behaviors[index] = { id: behavior.id, type: 'deliver' }
@@ -1262,10 +1315,13 @@ const keepInPhase = (form: RuleForm, phase: RuleForm['phase']) => {
 
 export function useRuleBehaviors(
   form: RuleForm,
-  newBehavior: () => RuleForm['behaviors'][number]
+  newBehavior: () => RuleForm['behaviors'][number],
+  catalog: () => RuleCatalog
 ): UseRuleBehaviorsReturn {
   const behaviorsForPhase = computed(() =>
-    behaviorsFor(form.phase).map(({ value, label }) => ({ value, label }))
+    catalog()
+      .behaviorsFor(form.phase)
+      .map(({ value, label }) => ({ value, label }))
   )
   const behaviorQuery = reactive<Record<number, string>>({})
   const behaviorMatches = (id: number) => {
@@ -1274,11 +1330,11 @@ export function useRuleBehaviors(
     return behaviorsForPhase.value.filter((option) => option.label.toLowerCase().includes(query))
   }
 
-  const optionsFor = (source: OptionSource) => behaviorOptions(source, form.phase)
+  const optionsFor = (source: OptionSource) => catalog().behaviorOptions(source, form.phase)
 
   watch(
     () => form.phase,
-    (phase) => keepInPhase(form, phase)
+    (phase) => keepInPhase(form, phase, catalog())
   )
 
   return {
@@ -1318,7 +1374,6 @@ import { computed, type ComputedRef, nextTick, type Ref, ref, watch } from 'vue'
 import {
   type ArgumentField,
   type Behavior,
-  formIsValid,
   type RuleForm,
   type RuleSeed
 } from '../lib/rule-builder'
@@ -1326,7 +1381,7 @@ import type { RuleListPhase } from '../view-rule-list.vue'
 
 /** The rule builder form's validation and submit. */
 export interface UseRuleBuilderFormReturn {
-  /** The submit is in flight. */
+  /** The save is in flight. */
   submitting: ComputedRef<boolean>
   /** The name is missing after a submit. */
   nameError: ComputedRef<boolean>
@@ -1334,8 +1389,18 @@ export interface UseRuleBuilderFormReturn {
   criteriaErrors: ComputedRef<Record<string, string>[][]>
   /** A required behavior argument is empty after a submit. */
   argumentMissing: (behavior: Behavior, field: ArgumentField) => boolean
-  /** Validates, then saves after a short delay. */
-  submit: () => void
+  /** Validates, then hands the form to the app, which saves it and closes the drawer. */
+  submit: (event: SubmitEvent) => void
+}
+
+/** How the form saves. */
+export interface RuleBuilderSave {
+  /** The app is saving the rule. */
+  saving: () => boolean
+  /** The form is complete. */
+  isValid: (form: RuleForm) => boolean
+  /** Hands the valid form to the app. */
+  onSubmit: (event: SubmitEvent) => void
 }
 
 /** What the form opens with. */
@@ -1357,10 +1422,9 @@ export function useRuleBuilderForm(
   form: RuleForm,
   { open, seed, newPhase, formFor }: RuleBuilderSeed,
   formEl: Ref<HTMLElement | null>,
-  onDone: () => void
+  { saving, isValid, onSubmit }: RuleBuilderSave
 ): UseRuleBuilderFormReturn {
   const submitted = ref(false)
-  const submitting = ref(false)
 
   watch(
     open,
@@ -1373,23 +1437,18 @@ export function useRuleBuilderForm(
     { immediate: true }
   )
 
-  const submit = () => {
+  const submit = (event: SubmitEvent) => {
     submitted.value = true
-    if (submitting.value) return
-    if (!formIsValid(form)) {
+    if (saving()) return
+    if (!isValid(form)) {
       nextTick(() => formEl.value?.querySelector<HTMLElement>(INVALID_FIELD)?.focus())
       return
     }
-    submitting.value = true
-    setTimeout(() => {
-      submitting.value = false
-      open.value = false
-      onDone()
-    }, 900)
+    onSubmit(event)
   }
 
   return {
-    submitting: computed(() => submitting.value),
+    submitting: computed(saving),
     nameError: computed(() => submitted.value && !form.name.trim()),
     criteriaErrors: computed(() =>
       submitted.value
@@ -1410,7 +1469,7 @@ export function useRuleBuilderForm(
 
 ```ts
 import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, ref, type WritableComputedRef } from 'vue'
+import { computed, type ComputedRef, type Ref, ref, type WritableComputedRef } from 'vue'
 
 import { type RuleForm, type RuleSeed, seedFor } from '../lib/rule-builder'
 import { phaseLabel } from '../lib/rule-list'
@@ -1435,8 +1494,10 @@ export interface UseRuleEditingReturn {
   openRule: (row: RuleListRule | null) => void
   /** Opens the builder for a new rule. */
   addRule: (phase?: RuleListPhase) => void
-  /** Takes what the builder saved. */
-  applyRule: (form: RuleForm) => void
+  /** The builder's save is in flight. */
+  builderSaving: ComputedRef<boolean>
+  /** Saves what the builder submitted after a short delay, then closes it. */
+  submitRule: (event: SubmitEvent, form: RuleForm) => void
 }
 
 const updatedRule = (row: RuleListRule, form: RuleForm): RuleListRule => ({
@@ -1459,10 +1520,31 @@ const createdRule = (id: string, form: RuleForm): RuleListRule => ({
   locked: false
 })
 
+const afterDelay = (busy: Ref<boolean>, done: () => void) => {
+  if (busy.value) return
+  busy.value = true
+  setTimeout(() => {
+    done()
+    busy.value = false
+  }, 900)
+}
+
+const toastSaved = (rule: RuleListRule) =>
+  toast.success(`${rule.name} saved.`, {
+    description: 'The rule runs with its new criteria and behaviors.'
+  })
+
+const toastAdded = (rule: RuleListRule, onEdit: () => void) =>
+  toast.success(`${rule.name} added.`, {
+    description: `It runs last in the ${phaseLabel(rule.phase)} phase. Move it to change when it runs.`,
+    actions: [{ label: 'Edit', onClick: onEdit }]
+  })
+
 export function useRuleEditing(): UseRuleEditingReturn {
   const rules = ref<RuleListRule[]>(sampleApplicationRules.map((item) => ({ ...item })))
   const saving = ref(false)
   const builderOpen = ref(false)
+  const builderSaving = ref(false)
   const editingRule = ref<RuleSeed | null>(null)
   const editingRow = ref<RuleListRule | null>(null)
   const newRulePhase = ref<RuleListPhase>('request')
@@ -1479,17 +1561,12 @@ export function useRuleEditing(): UseRuleEditingReturn {
     if (row) {
       const updated = updatedRule(row, form)
       rules.value = rules.value.map((item) => (item.id === row.id ? updated : item))
-      toast.success(`${updated.name} saved.`, {
-        description: 'The rule runs with its new criteria and behaviors.'
-      })
+      toastSaved(updated)
       return
     }
     const created = createdRule(`re-new-${(createdCount += 1)}`, form)
     rules.value = [...rules.value, created]
-    toast.success(`${created.name} added.`, {
-      description: `It runs last in the ${phaseLabel(form.phase)} phase. Move it to change when it runs.`,
-      actions: [{ label: 'Edit', onClick: () => openRule(created) }]
-    })
+    toastAdded(created, () => openRule(created))
   }
 
   return {
@@ -1503,20 +1580,18 @@ export function useRuleEditing(): UseRuleEditingReturn {
     }),
     editingRule: computed(() => editingRule.value),
     newRulePhase: computed(() => newRulePhase.value),
-    onSave: (_event, next) => {
-      if (saving.value) return
-      saving.value = true
-      setTimeout(() => {
-        rules.value = next
-        saving.value = false
-      }, 900)
-    },
+    onSave: (_event, next) => afterDelay(saving, () => (rules.value = next)),
     openRule,
     addRule: (phase = 'request') => {
       newRulePhase.value = phase
       openRule(null)
     },
-    applyRule
+    builderSaving: computed(() => builderSaving.value),
+    submitRule: (_event, form) =>
+      afterDelay(builderSaving, () => {
+        applyRule(form)
+        builderOpen.value = false
+      })
   }
 }
 ```
@@ -1549,6 +1624,8 @@ export function useRuleListAnnouncement(): UseRuleListAnnouncementReturn {
 ## `composables/use-rule-list-draft.ts`
 
 ```ts
+import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { computed, type ComputedRef, type MaybeRefOrGetter, ref, toValue, watch } from 'vue'
 
 import {
@@ -1576,13 +1653,16 @@ export interface UseRuleListDraftReturn {
   markSaved: () => void
   /** Puts the draft back in the saved order and status. */
   discard: () => void
+  /** The leave guard registered with the app-wide route guard while the draft is unsaved. */
+  leave: UseUnsavedChangesReturn<boolean>
 }
 
 export function useRuleListDraft(
   draft: RuleListDraft,
   source: MaybeRefOrGetter<RuleListRule[]>,
   phases: MaybeRefOrGetter<RuleListPhaseOption[]>,
-  defaultEdits: MaybeRefOrGetter<RuleListEdit[]>
+  defaultEdits: MaybeRefOrGetter<RuleListEdit[]>,
+  guarded: MaybeRefOrGetter<boolean> = true
 ): UseRuleListDraftReturn {
   const snapshot = () => snapshotOf(draft, toValue(phases))
   const saved = ref<RuleListSnapshot>(snapshot())
@@ -1624,7 +1704,13 @@ export function useRuleListDraft(
     saved.value = snapshot()
   }
 
-  return { dirty, changes, changeCount, markSaved, discard }
+  const leave = useLeaveGuard(() => dirty.value, {
+    enabled: () => toValue(guarded),
+    onDiscard: () => discard()
+  })
+  leave.commit(false)
+
+  return { dirty, changes, changeCount, markSaved, discard, leave }
 }
 ```
 
@@ -1737,6 +1823,7 @@ const lockText = {
   locked: 'The default rule runs first and stays first.',
   searching: 'Clear the search to change the order rules run in.',
   saving: 'Wait for the save to finish.',
+  readonly: 'This list is read-only.',
   alone: 'There is no other rule in this phase to move it past.'
 }
 
@@ -1752,22 +1839,32 @@ const focusControl = (listEl: Ref<HTMLElement | null>, id: string, control: Rule
     usable?.focus({ preventScroll: false })
   })
 
+/** What turns reordering off. */
+export interface RuleListReorderState {
+  /** A search narrows the list. */
+  searching: ComputedRef<boolean>
+  /** The save is in flight. */
+  saving: ComputedRef<boolean>
+  /** The list is read-only. */
+  readonly: ComputedRef<boolean>
+}
+
 export function useRuleListReorder(
   draft: RuleListDraft,
-  searching: ComputedRef<boolean>,
-  saving: ComputedRef<boolean>,
+  { searching, saving, readonly }: RuleListReorderState,
   listEl: Ref<HTMLElement | null>,
   announce: (text: string) => void
 ): UseRuleListReorderReturn {
   const pinned = (phase: RuleListPhase) => pinnedCount(draft[phase])
   const canReorder = (phase: RuleListPhase) =>
-    !searching.value && !saving.value && draft[phase].length - pinned(phase) > 1
+    !readonly.value && !searching.value && !saving.value && draft[phase].length - pinned(phase) > 1
   const canMove = (phase: RuleListPhase, index: number, direction: number) => {
     if (!canReorder(phase) || index < pinned(phase)) return false
     const to = index + direction
     return to >= pinned(phase) && to < draft[phase].length
   }
   const lockReason = (phase: RuleListPhase, item: RuleListRule) => {
+    if (readonly.value) return lockText.readonly
     if (item.locked) return lockText.locked
     if (searching.value) return lockText.searching
     if (saving.value) return lockText.saving
@@ -1806,7 +1903,7 @@ export function useRuleListReorder(
     moveTo,
     step,
     reorderRows: (phase, next) => {
-      if (searching.value) return
+      if (searching.value || readonly.value) return
       draft[phase] = next
     },
     reorderable: (phase) => (row) => !lockReason(phase, row)
@@ -1817,16 +1914,7 @@ export function useRuleListReorder(
 ## `lib/rule-builder.ts`
 
 ```ts
-import {
-  sampleBehaviorCatalog,
-  sampleBuilderPhases as BUILDER_PHASES,
-  sampleOperators as OPERATORS,
-  sampleOptionSources,
-  samplePhaseVariables,
-  samplePolicies,
-  sampleRuleDetails,
-  sampleVariables
-} from '../sample'
+import { sampleBuilderPhases as BUILDER_PHASES, sampleRuleDetails } from '../sample'
 import type { RuleListPhase, RuleListRule } from '../view-rule-list.vue'
 
 export type OptionSource = 'policies' | 'cache-settings' | 'services'
@@ -1925,7 +2013,39 @@ export interface DragState {
   over: number
 }
 
-export { BUILDER_PHASES, OPERATORS }
+/** One option of a select in the rule builder. */
+export interface RuleBuilderOption {
+  /** The value saved with the rule. */
+  value: string
+  /** What the select shows. */
+  label: string
+}
+
+/** A policy a behavior can run. */
+export interface RuleBuilderPolicy extends RuleBuilderOption {
+  /** `any` runs in both phases; any other scope runs only in the request phase. */
+  scope: string
+}
+
+/** What the rule builder offers: the behaviors, the criteria operators and variables, and the options of each behavior argument. */
+export interface RuleBuilderSources {
+  /** The behaviors a rule can run, the phases each runs in and its argument. */
+  behaviors: BehaviorDefinition[]
+  /** The operators a condition compares with. */
+  operators: RuleBuilderOption[]
+  /** The variables every phase offers to a condition. */
+  variables: string[]
+  /** The variables only one phase offers. */
+  phaseVariables: Record<RuleListPhase, string[]>
+  /** The policies a policy behavior picks from. */
+  policies: RuleBuilderPolicy[]
+  /** The cache settings a cache behavior picks from. */
+  cacheSettings: RuleBuilderOption[]
+  /** The services a routing behavior picks from. */
+  services: RuleBuilderOption[]
+}
+
+export { BUILDER_PHASES }
 
 export const criteriaColumns = [
   { key: 'variable', label: 'Variable', required: true },
@@ -1933,55 +2053,64 @@ export const criteriaColumns = [
   { key: 'argument', label: 'Argument' }
 ]
 
-const byValue = Object.fromEntries(
-  sampleBehaviorCatalog.map((behavior) => [behavior.value, behavior])
-)
-
-export const operatorLabel = (value: string) =>
-  OPERATORS.find((o) => o.value === value)?.label ?? ''
 export const takesArgument = (operator: string) =>
   operator !== 'exists' && operator !== 'does-not-exist'
-export const behaviorLabel = (value: string) => byValue[value]?.label ?? ''
-export const behaviorArgument = (value: string) => byValue[value]?.argument ?? null
-export const textArgument = (value: string) => behaviorArgument(value) as TextArgument
-export const selectArgument = (value: string) => behaviorArgument(value) as SelectArgument
-export const groupArgument = (value: string) => behaviorArgument(value) as GroupArgument
-export const behaviorsFor = (phase: RuleListPhase) =>
-  sampleBehaviorCatalog.filter((behavior) => behavior.phases.includes(phase))
-export const behaviorAllowedIn = (value: string, phase: RuleListPhase) =>
-  Boolean(byValue[value]?.phases.includes(phase))
 export const isTerminalBehavior = (value: string) =>
   ['deliver', 'deny', 'no-content', 'redirect-301', 'redirect-302'].includes(value)
-export const behaviorOptions = (source: OptionSource, phase: RuleListPhase) => {
-  if (source === 'policies') {
-    return samplePolicies
-      .filter((policy) => phase !== 'response' || policy.scope === 'any')
-      .map(({ value, label }) => ({ value, label }))
-  }
-  return sampleOptionSources[source] ?? []
-}
 export const behaviorArgumentNote = (source: OptionSource, phase: RuleListPhase) =>
   source === 'policies' && phase === 'response'
     ? 'Only policies scoped to any phase run in the response phase.'
     : ''
-export const variablesFor = (phase: RuleListPhase) =>
-  [...sampleVariables, ...samplePhaseVariables[phase]]
-    .sort((a, b) => a.localeCompare(b))
-    .map((value) => ({ value }))
 
-const behaviorFilled = (behavior: Behavior) => {
-  const argument = behaviorArgument(behavior.type)
-  if (!argument) return true
-  const fields: { field: ArgumentField }[] =
-    argument.kind === 'group' ? argument.fields : [argument]
-  return fields.every(({ field }) => String(behavior[field] ?? '').trim())
+const optionsOf = (sources: RuleBuilderSources, source: OptionSource, phase: RuleListPhase) => {
+  if (source === 'policies') {
+    return sources.policies
+      .filter((policy) => phase !== 'response' || policy.scope === 'any')
+      .map(({ value, label }) => ({ value, label }))
+  }
+  return source === 'services' ? sources.services : sources.cacheSettings
 }
 
-export const formIsValid = (form: RuleForm) =>
-  Boolean(form.name.trim()) &&
-  form.criteria.every((group) => group.every((condition) => condition.variable.trim())) &&
-  form.behaviors.length > 0 &&
-  form.behaviors.every(behaviorFilled)
+const fieldsOf = (argument: BehaviorArgument): { field: ArgumentField }[] =>
+  argument.kind === 'group' ? argument.fields : [argument]
+
+export const ruleCatalog = (sources: RuleBuilderSources) => {
+  const byValue = new Map(sources.behaviors.map((behavior) => [behavior.value, behavior]))
+  const behaviorArgument = (value: string) => byValue.get(value)?.argument ?? null
+  const behaviorFilled = (behavior: Behavior) => {
+    const argument = behaviorArgument(behavior.type)
+    return (
+      !argument || fieldsOf(argument).every(({ field }) => String(behavior[field] ?? '').trim())
+    )
+  }
+  return {
+    operators: sources.operators,
+    operatorLabel: (value: string) => sources.operators.find((o) => o.value === value)?.label ?? '',
+    behaviorLabel: (value: string) => byValue.get(value)?.label ?? '',
+    behaviorArgument,
+    textArgument: (value: string) => behaviorArgument(value) as TextArgument,
+    selectArgument: (value: string) => behaviorArgument(value) as SelectArgument,
+    groupArgument: (value: string) => behaviorArgument(value) as GroupArgument,
+    behaviorsFor: (phase: RuleListPhase) =>
+      sources.behaviors.filter((behavior) => behavior.phases.includes(phase)),
+    behaviorAllowedIn: (value: string, phase: RuleListPhase) =>
+      Boolean(byValue.get(value)?.phases.includes(phase)),
+    behaviorOptions: (source: OptionSource, phase: RuleListPhase) =>
+      optionsOf(sources, source, phase),
+    variablesFor: (phase: RuleListPhase) =>
+      [...sources.variables, ...sources.phaseVariables[phase]]
+        .sort((a, b) => a.localeCompare(b))
+        .map((value) => ({ value })),
+    formIsValid: (form: RuleForm) =>
+      Boolean(form.name.trim()) &&
+      form.criteria.every((group) => group.every((condition) => condition.variable.trim())) &&
+      form.behaviors.length > 0 &&
+      form.behaviors.every(behaviorFilled)
+  }
+}
+
+/** The rule builder's lookups over its sources. */
+export type RuleCatalog = ReturnType<typeof ruleCatalog>
 
 export const moveItem = <T>(list: T[], index: number, direction: number) => {
   const target = index + direction
@@ -2233,7 +2362,7 @@ const modifiedColumn: TableColumn = { accessorKey: 'modified', header: 'Last mod
 const statusColumn: TableColumn = { id: 'status', header: 'Status' }
 const moveColumn: TableColumn = { id: 'move', header: 'Position', hideable: false }
 
-export const ruleColumns = (narrow: boolean): TableColumn[] =>
+const editableColumns = (narrow: boolean): TableColumn[] =>
   narrow
     ? [
         nameColumn,
@@ -2248,10 +2377,32 @@ export const ruleColumns = (narrow: boolean): TableColumn[] =>
         modifiedColumn
       ]
 
-export const pageDescription = (subject: string) =>
-  subject === 'firewall'
-    ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.'
-    : 'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.'
+const readonlyColumns = (narrow: boolean): TableColumn[] =>
+  narrow
+    ? [nameColumn, { ...statusColumn, width: 96, frozen: 'end' }]
+    : [
+        { id: 'position', header: 'Position', width: 96 },
+        nameColumn,
+        descriptionColumn,
+        { ...statusColumn, width: 120 },
+        modifiedColumn
+      ]
+
+export const ruleColumns = (narrow: boolean, readonly = false): TableColumn[] =>
+  readonly ? readonlyColumns(narrow) : editableColumns(narrow)
+
+const ORDER_NOTE = {
+  firewall:
+    'Rules run top to bottom on every request this firewall sees, until one of them refuses it.',
+  application: 'Rules run top to bottom within each phase, so their order is their behavior.'
+}
+
+export const pageDescription = (subject: string, readonly = false) =>
+  `${subject === 'firewall' ? ORDER_NOTE.firewall : ORDER_NOTE.application} ${
+    readonly
+      ? 'This list is read-only: you can see the order, not change it.'
+      : 'Turn a rule off to skip it without losing its place.'
+  }`
 
 export const phaseCount = (shown: number, total: number, searching: boolean) =>
   searching ? `${shown} of ${total}` : `${total} ${total === 1 ? 'rule' : 'rules'}`
@@ -2276,14 +2427,10 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     type ArgumentField,
     type Behavior,
     BEHAVIOR_ROW_CLASS,
-    behaviorArgument,
     behaviorArgumentNote,
-    behaviorLabel,
     DRAG_HANDLE_CLASS,
-    groupArgument,
-    type RuleForm,
-    selectArgument,
-    textArgument
+    type RuleCatalog,
+    type RuleForm
   } from '../lib/rule-builder'
 
   export interface RuleBehaviorsCardProps {
@@ -2297,6 +2444,8 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     list: UseRuleBehaviorsReturn
     /** Dragging behaviors into a new order. */
     drag: UseBehaviorDragReturn
+    /** The behaviors and their arguments. */
+    catalog: RuleCatalog
   }
 
   const props = defineProps<RuleBehaviorsCardProps>()
@@ -2313,6 +2462,11 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     removeBehavior,
     moveBehavior
   } = props.list
+  const behaviorArgument = (value: string) => props.catalog.behaviorArgument(value)
+  const behaviorLabel = (value: string) => props.catalog.behaviorLabel(value)
+  const textArgument = (value: string) => props.catalog.textArgument(value)
+  const selectArgument = (value: string) => props.catalog.selectArgument(value)
+  const groupArgument = (value: string) => props.catalog.groupArgument(value)
   const {
     isDragging,
     isDropTarget,
@@ -2553,6 +2707,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
 
 ```ts
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DrawerContent from '@aziontech/ui/drawer-content'
@@ -2570,41 +2725,54 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, reactive, ref } from 'vue'
+  import { computed, nextTick, reactive, ref, toRaw, watch } from 'vue'
 
   import { useBehaviorDrag } from '../composables/use-behavior-drag'
   import { useRuleBehaviors } from '../composables/use-rule-behaviors'
   import { useRuleBuilderForm } from '../composables/use-rule-builder-form'
   import {
     BUILDER_PHASES,
+    type RuleBuilderSources,
+    ruleCatalog,
     type RuleForm,
     ruleFormFactory,
-    type RuleSeed,
-    variablesFor
+    type RuleSeed
   } from '../lib/rule-builder'
+  import { sampleRuleSources } from '../sample'
   import type { RuleListPhase } from '../view-rule-list.vue'
   import RuleBehaviorsCard from './rule-behaviors-card.vue'
   import RuleCriteriaEditor from './rule-criteria-editor.vue'
+  import RuleListLeaveDialog from './rule-list-leave-dialog.vue'
 
   export interface RuleBuilderDrawerProps {
     /** The rule being edited, or nothing for a new one. */
     seed?: RuleSeed | null
     /** The phase a new rule starts in. */
     newPhase?: RuleListPhase
+    /** The app is saving the rule: the form locks and Save spins. Close the drawer through `v-model:open` once it is saved. */
+    saving?: boolean
+    /** Why the save failed, shown in a danger alert at the top of the form; the drawer stays open. */
+    error?: string
+    /** The behaviors, operators, variables and argument options the builder offers. Each one left out renders the sample. */
+    sources?: Partial<RuleBuilderSources>
   }
 
   const props = withDefaults(defineProps<RuleBuilderDrawerProps>(), {
     seed: null,
-    newPhase: 'request'
+    newPhase: 'request',
+    saving: false,
+    error: '',
+    sources: () => ({})
   })
 
   const emit = defineEmits<{
-    apply: [form: RuleForm]
+    submit: [event: SubmitEvent, form: RuleForm]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -2617,15 +2785,38 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     () => BUILDER_PHASES.find((phase) => phase.value === form.phase)?.label ?? form.phase
   )
 
+  const catalog = computed(() => ruleCatalog({ ...sampleRuleSources, ...props.sources }))
+
   const { submitting, nameError, criteriaErrors, argumentMissing, submit } = useRuleBuilderForm(
     form,
     { open, seed: () => props.seed, newPhase: () => props.newPhase, formFor },
     formEl,
-    () => emit('apply', form)
+    {
+      saving: () => props.saving,
+      isValid: (value) => catalog.value.formIsValid(value),
+      onSubmit: (event) => emit('submit', event, structuredClone(toRaw(form)))
+    }
   )
-  const behaviorList = useRuleBehaviors(form, newBehavior)
+  const guard = useLeaveGuard(() => form, {
+    enabled: () => open.value && !submitting.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  watch(open, (isOpen) => {
+    if (isOpen) nextTick(() => guard.commit())
+  })
+  watch(
+    () => props.saving,
+    (now, before) => {
+      if (before && !now && !props.error) guard.commit()
+    }
+  )
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await guard.confirmLeave()) open.value = false
+  }
+  const behaviorList = useRuleBehaviors(form, newBehavior, () => catalog.value)
   const drag = useBehaviorDrag(form)
-  const variablesForPhase = computed(() => variablesFor(form.phase))
+  const variablesForPhase = computed(() => catalog.value.variablesFor(form.phase))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   useShortcuts({
@@ -2640,9 +2831,10 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -2662,6 +2854,12 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
         </PanelHeader>
 
         <PanelBody>
+          <Alert
+            v-if="error"
+            class="mb-(--layout-group-gap)"
+            severity="danger"
+            :label="error"
+          />
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
@@ -2752,6 +2950,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                 :new-condition="newCondition"
                 :errors="criteriaErrors"
                 :variables="variablesForPhase"
+                :operators="catalog.operators"
                 :submitting="submitting"
               />
             </SettingsGroup>
@@ -2766,6 +2965,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                 :argument-missing="argumentMissing"
                 :list="behaviorList"
                 :drag="drag"
+                :catalog="catalog"
               />
             </SettingsGroup>
 
@@ -2802,7 +3002,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
               variant="outline"
               size="medium"
               :disabled="submitting"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               variant="primary"
@@ -2822,6 +3022,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           </div>
         </PanelFooter>
       </form>
+      <RuleListLeaveDialog :guard="guard" />
     </DrawerContent>
   </Drawer>
 </template>
@@ -2839,8 +3040,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import {
     type Condition,
     criteriaColumns,
-    operatorLabel,
-    OPERATORS,
+    type RuleBuilderOption,
     takesArgument
   } from '../lib/rule-builder'
 
@@ -2851,11 +3051,16 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     errors: Record<string, string>[][]
     /** The variables of the rule's phase. */
     variables: { value: string }[]
+    /** The operators a condition compares with. */
+    operators: RuleBuilderOption[]
     /** The form is saving. */
     submitting: boolean
   }
 
-  defineProps<RuleCriteriaEditorProps>()
+  const props = defineProps<RuleCriteriaEditorProps>()
+
+  const operatorLabel = (value: string) =>
+    props.operators.find((operator) => operator.value === value)?.label ?? ''
 
   const groups = defineModel<Condition[][]>('groups', { required: true })
 </script>
@@ -2893,7 +3098,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     </template>
     <template #cell-operator="{ value, update }">
       <Select
-        :options="OPERATORS"
+        :options="operators"
         :model-value="value"
         size="large"
         class="w-full"
@@ -2928,6 +3133,127 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
       />
     </template>
   </AttributeEditor>
+</template>
+```
+
+## `parts/rule-list-leave-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+
+  export interface RuleListLeaveDialogProps {
+    /** The leave guard of the list's unsaved order. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'savable' | 'keepEditing' | 'discardAndLeave' | 'saveAndLeave'
+    >
+  }
+
+  defineProps<RuleListLeaveDialogProps>()
+</script>
+
+<template>
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="outline"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.discardAndLeave"
+      />
+      <Button
+        v-if="guard.savable.value"
+        :label="guard.labels.value.save"
+        variant="primary"
+        size="medium"
+        :loading="guard.dialogProps.value.loading"
+        @click="guard.saveAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
+</template>
+```
+
+## `parts/rule-list-save-bar.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Kbd from '@aziontech/ui/kbd'
+  import SaveBar from '@aziontech/ui/save-bar'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+
+  export interface RuleListSaveBarProps {
+    /** How many moves and switches are not saved. */
+    changeCount: number
+    /** The save is in flight. */
+    saving: boolean
+  }
+
+  defineProps<RuleListSaveBarProps>()
+
+  const emit = defineEmits<{
+    discard: [event: MouseEvent]
+    review: [event: MouseEvent]
+    shortcut: []
+  }>()
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+</script>
+
+<template>
+  <SaveBar
+    shortcut="meta+s"
+    @save="emit('shortcut')"
+  >
+    {{ changeCount }} {{ changeCount === 1 ? 'change' : 'changes' }} to the rules, not saved yet.
+    <template #actions>
+      <Button
+        type="button"
+        label="Discard"
+        variant="outline"
+        size="medium"
+        :disabled="saving"
+        @click="(event: MouseEvent) => emit('discard', event)"
+      />
+      <Button
+        type="button"
+        variant="primary"
+        size="medium"
+        :disabled="saving"
+        @click="(event: MouseEvent) => emit('review', event)"
+        :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
+      >
+        Review changes
+        <span
+          v-if="shortcutsEnabled"
+          class="pointer-coarse:hidden"
+          aria-hidden="true"
+          data-testid="shortcut-hint"
+        >
+          <Kbd
+            meta
+            size="small"
+            >S</Kbd
+          >
+        </span>
+      </Button>
+    </template>
+  </SaveBar>
 </template>
 ```
 
@@ -3125,6 +3451,8 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     loading: boolean
     /** The save is in flight. */
     saving: boolean
+    /** The rules can be read, not changed. */
+    readonly: boolean
     /** The narrow layout. */
     narrow: boolean
     /** The search text. */
@@ -3168,7 +3496,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     row-key="id"
     :bordered="false"
     :loading="loading"
-    :reorderable="!narrow"
+    :reorderable="!narrow && !readonly"
     :row-reorderable="reorderable(group.value)"
     :aria-label="`${group.label} phase rules, in the order they run`"
     @update:data="(next: RuleListRule[]) => reorderRows(group.value, next)"
@@ -3194,9 +3522,19 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
         @cancel="cancelPosition"
       />
     </template>
+    <template #cell-position="{ row }">
+      <span class="text-body-sm tabular-nums">{{ position(group.value, row) + 1 }}</span>
+    </template>
     <template #cell-name="{ row }">
       <div class="flex min-w-0 items-center gap-(--spacing-2xs)">
+        <span
+          v-if="readonly"
+          data-rule-name
+          class="min-w-0 truncate text-body-sm"
+          >{{ row.name }}</span
+        >
         <Button
+          v-else
           variant="link"
           :label="row.name"
           data-rule-name
@@ -3217,7 +3555,16 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     </template>
     <template #cell-status="{ row }">
       <div class="flex min-h-10 min-w-0 items-center">
-        <Field orientation="horizontal">
+        <Tag
+          v-if="readonly"
+          :label="row.active ? 'Active' : 'Inactive'"
+          :severity="row.active ? 'success' : 'neutral'"
+          size="small"
+        />
+        <Field
+          v-else
+          orientation="horizontal"
+        >
           <Switch
             :model-value="row.active"
             :disabled="row.locked || saving"

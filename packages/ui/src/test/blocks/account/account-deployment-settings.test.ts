@@ -1,5 +1,6 @@
+import { toast } from '@aziontech/ui/toast'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import BuildDeployment, {
@@ -99,7 +100,9 @@ describe('account/account-deployment-settings', () => {
     expect(view.container.textContent).toContain('You have unsaved changes.')
   })
 
-  it('renders the settings and services it is given instead of the sample', async () => {
+  it('renders the settings and services it is given and leaves the toasts to the page', async () => {
+    const success = vi.spyOn(toast, 'success')
+    const warning = vi.spyOn(toast, 'warning')
     const settings: DeploymentSettingsSetting[] = [
       {
         id: 'base',
@@ -144,6 +147,11 @@ describe('account/account-deployment-settings', () => {
     await fireEvent.click(buttonByText('Delete', dialog()!)!)
     await waitFor(() => expect(view.queryByText('acme-store')).toBeNull())
     expect(view.emitted<unknown[]>('delete')?.[0]?.[1]).toMatchObject({ id: 'store' })
+    expect(view.emitted<unknown[]>('delete')?.[0]?.[0]).toBeInstanceOf(Event)
+    expect(success).not.toHaveBeenCalled()
+    expect(warning).not.toHaveBeenCalled()
+    success.mockRestore()
+    warning.mockRestore()
   })
 
   it('shows no sample while loading, and Refresh emits refresh', async () => {

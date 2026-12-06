@@ -34,6 +34,6 @@
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"
-    @delete="(_event, list) => toast.success(`${list.name} was deleted.`, { closable: true })"
+    @delete="(_event, list) => toast.success(`${list.name} deleted.`, { closable: true })"
   />
 </template>

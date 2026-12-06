@@ -1,4 +1,5 @@
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
   computed,
@@ -80,7 +81,7 @@ const guardDataStream = (
   saving: Readonly<Ref<boolean>>,
   save: () => void
 ) =>
-  useUnsavedChanges(() => form, {
+  useLeaveGuard(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: () => {
       save()

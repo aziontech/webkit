@@ -3,7 +3,7 @@
   "name": "DetailVersion",
   "title": "Blocks/Detail/DetailVersion",
   "surface": "app",
-  "summary": "One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's last crumb is a transparent select that switches between the resource versions, each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar with Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the Save and deploy `SplitButton` on a draft or Add version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a list with the controls row and an add or edit `Drawer`), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb` and `EmptyState`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.",
+  "summary": "One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's trail is the `breadcrumbs` prop (Resources and the resource by default) ending on a transparent select that switches between the resource versions (picking one emits the cancelable `open-version`, then `version-change`, so the app routes to the version's URL), each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar from the `tabs` prop (Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine by default) carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the `SplitButton` of the `actions` prop on a draft (Save and build, or Build and deploy under the latest policy; a `building` draft shows the run and Cancel build) or New version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a controlled list from the `lists` prop with the controls row and an add or edit `Drawer` that emits `item-submit` and `item-remove` and keeps an `error` inline), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb`, `Alert` and `EmptyState`; the Settings form edits `v-model:settings` and its leave guard's baseline is `savedSettings`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The version bar's actions come from one state machine, `versionActions(state)` over draft, building, failed, ready, deploying, deployed and archived; a SplitButton menu item runs its action at once, and Deploy, Archive and Delete version emit `action` with `(event, { action, versionId })`. While the version loads (`loading`) the resource page wire stands in for the page; a failed request (`error`) shows You don't have access for 401 or 403, not found for 404, and the failure with Retry otherwise.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -35,7 +35,9 @@
     "criando versão",
     "versão não encontrada",
     "grupos de dispositivos",
-    "instâncias de função"
+    "instâncias de função",
+    "building version",
+    "cancel build"
   ],
   "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
   "primary": {
@@ -44,6 +46,9 @@
   },
   "files": [
     "sample.ts",
+    "lib/version-actions.ts",
+    "parts/resource-error-state.vue",
+    "parts/resource-page-skeleton.vue",
     "detail-version-cache.ts",
     "detail-version-states.ts",
     "parts/creating-wire.vue",
@@ -52,14 +57,36 @@
     "parts/settings-panel.vue",
     "parts/version-bar.vue",
     "parts/version-history.vue",
+    "parts/version-leave-dialog.vue",
     "parts/version-switcher.vue",
     "parts/version-tab-bar.vue",
-    "composables/use-phone-width.ts"
+    "composables/use-phone-width.ts",
+    "detail-version-lists.ts",
+    "parts/version-trail.vue",
+    "parts/version-tab-panel.vue",
+    "parts/record-drawer.vue",
+    "parts/device-groups-tab.vue",
+    "parts/cache-settings-tab.vue",
+    "parts/functions-instances-tab.vue",
+    "parts/source-files.vue",
+    "composables/use-record-list.ts",
+    "composables/use-version-settings.ts",
+    "parts/version-external-tab.vue",
+    "composables/use-version-navigation.ts",
+    "composables/use-version-description.ts",
+    "parts/list-controls.vue",
+    "parts/list-tab-header.vue",
+    "parts/modified-by.vue",
+    "parts/table-empty.vue",
+    "parts/cache-browser-group.vue",
+    "parts/cache-edge-group.vue",
+    "parts/cache-general-group.vue",
+    "parts/cache-key-group.vue"
   ],
   "variants": [
     {
       "name": "Deployed",
-      "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.",
+      "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, New version and Redeploy.",
       "file": "variants/deployed.vue"
     },
     {
@@ -69,7 +96,7 @@
     },
     {
       "name": "Revert",
-      "summary": "An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers Add version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.",
+      "summary": "An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers New version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.",
       "file": "variants/revert.vue"
     },
     {
@@ -79,8 +106,13 @@
     },
     {
       "name": "Creating",
-      "summary": "A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with Add version loading and Redeploy disabled.",
+      "summary": "A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with New version loading and Redeploy disabled.",
       "file": "variants/creating.vue"
+    },
+    {
+      "name": "Building",
+      "summary": "The draft while its build runs (`building`): the settings fieldset disabled, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.",
+      "file": "variants/building.vue"
     },
     {
       "name": "NotFound",
@@ -94,7 +126,7 @@
     },
     {
       "name": "DeviceGroups",
-      "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.",
+      "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit; a valid submit emits `item-submit` with `(event, { list, record })`, Remove emits `item-remove`, and a `lists.deviceGroups.error` keeps the drawer open with the reason.",
       "file": "variants/device-groups.vue"
     },
     {

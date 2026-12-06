@@ -1,8 +1,13 @@
 <script setup lang="ts">
   import CreateHub from '../create-hub.vue'
-  import { sampleAccounts } from '../sample'
+  import { sampleAccounts, sampleNow, sampleRepositories, sampleTemplates } from '../sample'
 </script>
 
 <template>
-  <CreateHub :accounts="sampleAccounts" />
+  <CreateHub
+    :accounts="sampleAccounts"
+    :repositories="sampleRepositories"
+    :templates="sampleTemplates"
+    :now="sampleNow"
+  />
 </template>

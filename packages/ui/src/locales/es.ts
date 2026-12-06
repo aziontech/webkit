@@ -370,7 +370,8 @@ export const es: Messages = {
     total: 'Total',
     reference: 'Referencia',
     referenceLine: '{label} en {value}.',
-    referenceBand: '{label} de {from} a {to}.'
+    referenceBand: '{label} de {from} a {to}.',
+    referenceCategory: '{label} en {at}.'
   },
   chartCard: {
     resize: 'Redimensionar tarjeta',
@@ -1284,7 +1285,9 @@ export const es: Messages = {
     loadError: 'No se pudo cargar',
     better: 'mejor',
     worse: 'peor',
-    unchanged: 'sin cambios'
+    unchanged: 'sin cambios',
+    points: 'p. p.',
+    pointsSpoken: 'puntos porcentuales'
   },
   statusIndicator: {
     label: 'Estado'
@@ -1551,6 +1554,18 @@ export const es: Messages = {
     retry: 'Intentar de nuevo',
     loadingChildren: 'Cargando',
     renameLabel: 'Cambiar el nombre de {label}'
+  },
+  asyncRun: {
+    deploying: 'Desplegando {label}…',
+    running: 'Ejecutando {label}…',
+    keepsRunning: 'Sigue en ejecución si sales de esta página.',
+    deployed: '{label} está en línea.',
+    succeeded: '{label} terminó.',
+    deployFailed: '{label} no se desplegó.',
+    failed: '{label} falló.',
+    edit: 'Editar',
+    redeploy: 'Volver a desplegar',
+    retry: 'Intentar de nuevo'
   },
   unsavedChanges: {
     title: 'Cambios sin guardar',

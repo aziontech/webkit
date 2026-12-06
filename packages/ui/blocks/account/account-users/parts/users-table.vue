@@ -185,6 +185,23 @@
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group
+              v-if="!row.owner && row.status !== 'Invited'"
+              key="access"
+            >
+              <DropdownMenu.Item
+                v-if="row.status === 'Inactive'"
+                key="reactivate"
+                value="reactivate"
+                label="Reactivate"
+              />
+              <DropdownMenu.Item
+                v-else
+                key="deactivate"
+                value="deactivate"
+                label="Deactivate"
+              />
+            </DropdownMenu.Group>
+            <DropdownMenu.Group
               v-if="!row.owner"
               key="remove"
             >

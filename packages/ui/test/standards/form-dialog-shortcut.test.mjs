@@ -27,6 +27,17 @@ const attr = (node, name) =>
 const isEnterKeycap = (node) =>
   node.tag === 'Kbd' && /enter/.test(attr(node, 'key-name')?.value?.content ?? '')
 
+const LOCAL_PART = /import\s+(\w+)\s+from\s+'(\.{1,2}\/[^']+\.vue)'/g
+
+function partsWithKeycap(file, source) {
+  const parts = new Set()
+  for (const [, name, path] of source.matchAll(LOCAL_PART)) {
+    const part = readFileSync(join(dirname(file), path), 'utf8')
+    if (/<Kbd[^>]*key-name="enter"/s.test(part)) parts.add(name)
+  }
+  return parts
+}
+
 function walk(node, visit, inside = false) {
   if (!node) return
   const here = inside || (node.type === 1 && OVERLAYS.has(node.tag))
@@ -42,11 +53,12 @@ function formDialogGaps(file) {
   let form = false
   let keycap = false
   let delegated = false
+  const keycapParts = partsWithKeycap(file, source)
   walk(descriptor.template.ast, (node, inside) => {
     if (OWNS_SHORTCUT.has(node.tag)) delegated = true
     if (!inside) return
     if (node.tag === 'form') form = true
-    if (isEnterKeycap(node)) keycap = true
+    if (isEnterKeycap(node) || keycapParts.has(node.tag)) keycap = true
   })
   if (!form || delegated) return []
   const bound = /['"]meta\+enter['"]/.test(source)

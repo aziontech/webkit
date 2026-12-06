@@ -3,8 +3,8 @@ import type {
   FlowDiagramNodeData,
   FlowDiagramNodeField
 } from '@aziontech/ui/flow-diagram-root'
-import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, onScopeDispose, reactive, readonly, type Ref, ref } from 'vue'
+import { type AsyncRunMessage, useAsyncRun } from '@aziontech/ui/use-async-run'
+import { computed, type ComputedRef, reactive, readonly, type Ref, ref } from 'vue'
 
 /** A slot of the topology that a resource can be bound to. */
 export interface TopologyTarget {
@@ -43,10 +43,8 @@ export interface UseTopologyStagingOptions {
   bound: Record<string, string>
   /** The name of what is deployed, used in the toasts. */
   name: string
-  /** The id of the toast that follows the deployment. */
+  /** The id of the run and of the toast that follows it in the package run store. */
   toastId: string
-  /** Dismisses the toast when the page is left. */
-  dismissOnLeave?: boolean
   /** Takes the person back to the topology from the Edit action of the toast. */
   onEdit: () => void
 }
@@ -112,24 +110,14 @@ function topologySlotNode(
   }
 }
 
-function announceLive(
-  options: UseTopologyStagingOptions,
-  changes: number,
-  onEdit: () => void,
-  onRedeploy: () => void
-): void {
-  toast.success(`${options.name} is live.`, {
-    id: options.toastId,
-    description: changes
-      ? `${changes} topology ${changes === 1 ? 'change' : 'changes'} now serve Production.`
-      : 'Production serves the active version.',
-    duration: 0,
-    closable: true,
-    actions: [
-      { label: 'Edit', onClick: onEdit },
-      { label: 'Redeploy', onClick: onRedeploy }
-    ]
-  })
+function liveMessage(options: UseTopologyStagingOptions, changes: unknown): AsyncRunMessage {
+  const count = typeof changes === 'number' ? changes : 0
+  return {
+    title: `${options.name} is live.`,
+    description: count
+      ? `${count} topology ${count === 1 ? 'change' : 'changes'} now serve Production.`
+      : 'Production serves the active version.'
+  }
 }
 
 function applyStaged(deployed: Record<string, string>, staged: Record<string, string>): void {
@@ -168,7 +156,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   const stagedCount = computed(() => Object.keys(staged).length)
   const stagedNote = ref('')
   const deploying = ref(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const { startRun } = useAsyncRun()
 
   const slotNode = (key: string): FlowDiagramNodeData =>
     topologySlotNode(key, targets[key], staged[key], deployed[key])
@@ -184,31 +172,30 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
 
   const { bind, unbind, createTarget } = stagingEdits(targets, deployed, staged, stagedNote)
 
-  const editStaged = () => {
-    toast.dismiss(options.toastId)
-    options.onEdit()
-  }
+  const sampleServer = () =>
+    new Promise<number>((resolve) => {
+      deploying.value = true
+      const changes = stagedChanges.value.length
+      setTimeout(() => {
+        applyStaged(deployed, staged)
+        deploying.value = false
+        stagedNote.value = ''
+        resolve(changes)
+      }, 1500)
+    })
 
   const deploy = () => {
-    deploying.value = true
-    const changes = stagedChanges.value.length
-    toast.loading(`Deploying ${options.name}…`, {
-      id: options.toastId,
-      description: 'It keeps running if you leave this page.'
-    })
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      applyStaged(deployed, staged)
-      deploying.value = false
-      stagedNote.value = ''
-      announceLive(options, changes, editStaged, deploy)
-    }, 1500)
+    startRun(
+      {
+        id: options.toastId,
+        kind: 'deploy',
+        label: options.name,
+        success: (changes) => liveMessage(options, changes),
+        onEdit: options.onEdit
+      },
+      sampleServer
+    )
   }
-
-  onScopeDispose(() => {
-    clearTimeout(timer)
-    if (options.dismissOnLeave) toast.dismiss(options.toastId)
-  })
 
   return {
     stagedCount,

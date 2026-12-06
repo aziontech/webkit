@@ -1,11 +1,15 @@
+import { toast } from '@aziontech/ui/toast'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import DeleteWithConfirmation from '../../../../blocks/edit/edit-delete-dialog/edit-delete-dialog.vue'
 import DeleteFailed from '../../../../blocks/edit/edit-delete-dialog/variants/error.vue'
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 describe('edit/edit-delete-dialog', () => {
   const confirmPanel = () =>
     waitFor(() => {
@@ -36,6 +40,45 @@ describe('edit/edit-delete-dialog', () => {
     await waitFor(() => expect(input.disabled).toBe(true))
     await view.rerender({ loading: false })
     await waitFor(() => expect(panel.isConnected).toBe(false), { timeout: 3000 })
+  })
+
+  it('closes without its own toast when notify is false', async () => {
+    const view = render(DeleteWithConfirmation, {
+      props: { name: 'quiet-01', notify: false, defaultOpen: true }
+    })
+    const panel = await confirmPanel()
+    await fireEvent.update(panel.querySelector('input')!, 'quiet-01')
+    await fireEvent.click(deleteButton(panel))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false })
+    await waitFor(() => expect(panel.isConnected).toBe(false), { timeout: 3000 })
+    expect(document.body.textContent).not.toContain('quiet-01 deleted.')
+  })
+
+  it('names the noun in the title and Delete, says what is lost and toasts "<name> deleted."', async () => {
+    const success = vi.spyOn(toast, 'success')
+    const view = render(DeleteWithConfirmation, {
+      props: {
+        name: 'edge-waf',
+        noun: 'WAF rule set',
+        consequence: 'Every firewall that uses it stops filtering.',
+        defaultOpen: true
+      }
+    })
+    const panel = await confirmPanel()
+    expect(panel.textContent).toContain('Delete WAF rule set')
+    expect(panel.textContent).toContain('Every firewall that uses it stops filtering.')
+    expect(panel.querySelector('a')).toBeNull()
+    await fireEvent.update(panel.querySelector('input')!, 'edge-waf')
+    const confirmButton = Array.from(panel.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Delete WAF rule set'
+    ) as HTMLButtonElement
+    await fireEvent.click(confirmButton)
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false })
+    await waitFor(() =>
+      expect(success).toHaveBeenCalledWith('edge-waf deleted.', expect.anything())
+    )
   })
 
   it('asks for the name it is given instead of the sample', async () => {

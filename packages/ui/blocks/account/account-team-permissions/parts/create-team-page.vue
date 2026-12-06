@@ -8,6 +8,7 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -15,7 +16,6 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
-  import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { validateTeam } from '../lib/team-form'
   import TeamFormHeader from './team-form-header.vue'
   import TeamLeaveDialog from './team-leave-dialog.vue'
@@ -36,8 +36,10 @@
       saving?: boolean
       /** Why the create failed; set when the request ends, it keeps the form and its unsaved-changes guard. */
       error?: string
+      /** Where the product mark in the header leads. */
+      homeHref?: string
     }>(),
-    { saving: false, error: '' }
+    { saving: false, error: '', homeHref: '/home' }
   )
 
   const emit = defineEmits<{
@@ -50,12 +52,9 @@
   const selected = ref<string[]>(['applications.view', 'domains.view', 'metrics.view'])
   const errors = reactive({ name: '', permissions: '' })
   const submitting = computed(() => props.saving)
-  const pageEl = ref<HTMLElement | null>(null)
-  const guard = useTeamLeaveGuard(
-    pageEl,
-    () => ({ form, selected: selected.value }),
-    () => !submitting.value
-  )
+  const guard = useLeaveGuard(() => ({ form, selected: selected.value }), {
+    enabled: () => !submitting.value
+  })
 
   const submit = () => {
     if (submitting.value) return
@@ -82,11 +81,11 @@
 </script>
 
 <template>
-  <div
-    ref="pageEl"
-    class="flex h-dvh flex-col bg-(--bg-canvas)"
-  >
-    <TeamFormHeader page="Create team" />
+  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+    <TeamFormHeader
+      page="Create team"
+      :home-href="homeHref"
+    />
 
     <main
       class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"

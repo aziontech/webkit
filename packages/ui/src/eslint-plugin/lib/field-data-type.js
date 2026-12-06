@@ -163,7 +163,8 @@ const ID_LABEL = /\bIDs?$|\bidentifiers?$/i
 const ID_PLACEHOLDER =
   /\b[a-z]{2,12}_(?=[0-9a-f]*\d)[0-9a-f]{4,}|\b[0-9a-f]{24,}\b|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i
 
-const OWN_IDENTIFIER = /(?:^|[\s_])(?:tax|vat|national|passport|document|external|client)$/i
+const OWN_IDENTIFIER =
+  /(?:^|[\s_])(?:tax|vat|national|passport|document|external|client|rule|signature)$/i
 
 const stemOf = (text) =>
   text

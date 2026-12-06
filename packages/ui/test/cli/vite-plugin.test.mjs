@@ -172,3 +172,9 @@ test('build start re-scans the whole app and corrects a missed change', () => {
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('keeps @aziontech/ui out of the dev pre-bundle so its stores stay single', () => {
+  assert.deepEqual(azionUi().config({}), { optimizeDeps: { exclude: ['@aziontech/ui'] } })
+  assert.deepEqual(azionUi().config({ optimizeDeps: { include: ['@aziontech/ui'] } }), {})
+  assert.deepEqual(azionUi({ excludeFromOptimizeDeps: false }).config({}), {})
+})

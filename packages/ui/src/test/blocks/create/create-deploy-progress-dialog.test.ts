@@ -126,3 +126,30 @@ describe('create-deploy-progress-dialog', () => {
     expect(await screen.findByText(/It keeps running if you leave/, visible, wait)).toBeTruthy()
   })
 })
+
+describe('create-deploy-progress-dialog target list and statuses', () => {
+  it('takes handed-off targets with per-target status and message', async () => {
+    const targets = [
+      { id: 'a', name: 'settings-a', environments: 'Production · 1 project' },
+      { id: 'b', name: 'settings-b', environments: 'Preview · 1 project' }
+    ]
+    render(CreateDeployProgressDialog, {
+      props: {
+        items: targets,
+        statuses: { a: 'done', b: 'failed' },
+        messages: { b: 'It kept its version.' }
+      }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect(dialog.textContent).toContain('Deployed 1 of 2 Deployment Settings'))
+    expect(dialog.textContent).toContain('It kept its version.')
+  })
+
+  it('starts targets with no status as queued', async () => {
+    render(CreateDeployProgressDialog, {
+      props: { items: [{ id: 'a', name: 'settings-a', environments: 'Production' }] }
+    })
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.textContent).toContain('Queued')
+  })
+})

@@ -1,5 +1,5 @@
-import { toast } from '@aziontech/ui/toast'
-import { type ComputedRef, nextTick, onScopeDispose, reactive, type Ref } from 'vue'
+import { useAsyncRun } from '@aziontech/ui/use-async-run'
+import { type ComputedRef, nextTick, reactive, type Ref } from 'vue'
 
 import { useSettingsDraft, type UseSettingsDraftReturn } from './use-settings-draft'
 
@@ -23,7 +23,7 @@ export interface DeployToastText {
 }
 
 export interface UseDeployOnSaveOptions {
-  /** The id of the toast that follows the deployment. */
+  /** The id of the run and of the toast that follows it in the package run store. */
   toastId: string
   /** Prefix of the field ids: a field is `<prefix>-<key>`. */
   fieldPrefix: string
@@ -77,39 +77,30 @@ export function useDeployOnSave<T extends object>(
     return Object.keys(errors).length === 0
   }
 
-  const editAgain = () => {
-    toast.dismiss(options.toastId)
-    focusField(options.fieldOrder[0])
-  }
+  const { startRun, settleRun } = useAsyncRun()
 
   const draft = useSettingsDraft(record, {
     delay: 1200,
     validate,
+    outlivesPage: true,
     onStart: () => {
-      const { title, description } = options.loading()
-      toast.loading(title, { id: options.toastId, description })
-    },
-    onSaved: () => {
-      const { title, description } = options.success()
-      toast.success(title, {
+      const running = options.loading()
+      startRun({
         id: options.toastId,
-        description,
-        duration: 0,
-        closable: true,
-        actions: [
-          { label: 'Edit', onClick: editAgain },
-          { label: 'Redeploy', onClick: draft.commit }
-        ]
+        kind: 'deploy',
+        label: running.title,
+        running,
+        onEdit: () => focusField(options.fieldOrder[0]),
+        onRestart: () => draft.commit()
       })
-    }
+    },
+    onSaved: () => settleRun(options.toastId, { status: 'succeeded', message: options.success() })
   })
 
   const discard = () => {
     draft.discard()
     clearAll()
   }
-
-  onScopeDispose(() => toast.dismiss(options.toastId))
 
   return {
     form: draft.form,

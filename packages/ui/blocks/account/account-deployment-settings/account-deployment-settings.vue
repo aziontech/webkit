@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import {
@@ -18,6 +18,7 @@
     withBindingPolicy
   } from './deployment-policies'
   import DeploymentDefaultsGroup from './parts/deployment-defaults-group.vue'
+  import DeploymentNotices from './parts/deployment-notices.vue'
   import DeploymentSaveBar from './parts/deployment-save-bar.vue'
   import DeploymentServicesGroup from './parts/deployment-services-group.vue'
   import DeploymentSettingDrawer, {
@@ -28,8 +29,13 @@
 
   /** Whether a version locks the resource IDs it shipped with. */
   export type DeploymentSettingsBindingPolicy = 'STRICT' | 'FLEXIBLE'
-  /** One live version, or a URL per version. */
-  export type DeploymentSettingsDeploymentPolicy = 'single_version' | 'versioned_urls'
+  /** One live version, a URL per version, or every build deployed automatically. */
+  export type DeploymentSettingsDeploymentPolicy = 'single_version' | 'versioned_urls' | 'latest'
+  /** The policy of an environment: one live version or a URL per version. */
+  export type DeploymentSettingsEnvironmentPolicy = Exclude<
+    DeploymentSettingsDeploymentPolicy,
+    'latest'
+  >
   /** Whether environments can choose the setting. */
   export type DeploymentSettingsStatus = 'Active' | 'Inactive'
 
@@ -59,8 +65,8 @@
   export interface DeploymentSettingsEnvironment {
     /** Environment name, unique in its service. */
     name: string
-    /** The environment's own policy; only matching settings can be chosen. */
-    deploymentPolicy: DeploymentSettingsDeploymentPolicy
+    /** The environment's own policy; only compatible settings can be chosen. */
+    deploymentPolicy: DeploymentSettingsEnvironmentPolicy
     /** The id of the setting it publishes with. */
     settingId: string
     /** The link was made automatically and never changed. */
@@ -118,6 +124,8 @@
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
     error?: string
+    /** Why the page data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    loadError?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<DeploymentSettingsProps>(), {
@@ -128,7 +136,8 @@
     currentUser: undefined,
     loading: false,
     saving: false,
-    error: ''
+    error: '',
+    loadError: ''
   })
 
   const emit = defineEmits<{
@@ -143,15 +152,16 @@
       payload: { source: DeploymentSettingsSetting; copy: DeploymentSettingsSetting }
     ]
     delete: [event: Event, setting: DeploymentSettingsSetting]
+    retry: [event: MouseEvent]
   }>()
 
   const SAVE_TOAST = 'deployment-defaults-save'
 
   const settingsSource = computed<DeploymentSettingsSetting[]>(
-    () => props.settings ?? (props.loading ? [] : sampleSettings)
+    () => props.settings ?? (props.loading || props.loadError ? [] : sampleSettings)
   )
   const servicesSource = computed<DeploymentSettingsService[]>(
-    () => props.services ?? (props.loading ? [] : sampleServices)
+    () => props.services ?? (props.loading || props.loadError ? [] : sampleServices)
   )
   const settingList = ref<DeploymentSettingsSetting[]>([])
   const serviceList = ref<DeploymentSettingsService[]>([])
@@ -241,6 +251,10 @@
     }
   )
 
+  const notify = (level: 'success' | 'warning', ...args: Parameters<typeof toast.success>) => {
+    if (!props.settings) toast[level](...args)
+  }
+
   const systemId = computed(() => settingList.value.find((setting) => setting.system)?.id ?? '')
   const settingById = (id: string) => settingList.value.find((setting) => setting.id === id)
   const settingName = (id: unknown): string => settingNameIn(settingList.value, id)
@@ -267,12 +281,12 @@
     const reach = boundTo(id).length
     const title = `${service.name} · ${environment.name} now publishes with ${settingName(id)}.`
     if (reach > 1) {
-      toast.warning(title, {
+      notify('warning', title, {
         description: `A deploy into ${settingName(id)} reaches ${reachLabel(reach)}.`
       })
       return
     }
-    toast.success(title, { description: 'It reaches this service only.' })
+    notify('success', title, { description: 'It reaches this service only.' })
   }
 
   const drawerEl = ref<InstanceType<typeof DeploymentSettingDrawer> | null>(null)
@@ -288,7 +302,7 @@
         setting.id === current.id ? next : setting
       )
       emit('update', event, next)
-      toast.success(`${name} saved.`, {
+      notify('success', `${name} saved.`, {
         description: 'Environments that publish with it use the change on their next deploy.'
       })
     } else {
@@ -299,7 +313,7 @@
       }
       settingList.value = [...settingList.value, created]
       emit('create', event, created)
-      toast.success(`${name} created.`, {
+      notify('success', `${name} created.`, {
         description: 'Point an environment at it under All services to start publishing with it.'
       })
     }
@@ -330,7 +344,7 @@
     settingList.value = settingList.value.filter((item) => item.id !== row.id)
     deleteOpen.value = false
     if (setting) emit('delete', event, setting)
-    toast.success(`${row.name} deleted.`)
+    notify('success', `${row.name} deleted.`)
   }
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: SettingsRowData) => {
@@ -351,7 +365,7 @@
       }
       settingList.value = [...settingList.value, copy]
       emit('clone', event, { source, copy })
-      toast.success(`${copy.name} created from ${row.name}.`, {
+      notify('success', `${copy.name} created from ${row.name}.`, {
         description: 'The copy has the same policies and no environment yet.'
       })
       return
@@ -361,9 +375,6 @@
       deleteOpen.value = true
     }
   }
-
-  const INFO_ALERT_LABEL =
-    'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults. Only a setting with the same deployment policy as an environment can be chosen for it.'
 </script>
 
 <template>
@@ -394,16 +405,16 @@
       </PageHeader>
 
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <Alert
-          v-if="infoOpen"
-          severity="info"
-          size="small"
-          closable
-          :label="INFO_ALERT_LABEL"
-          @close="infoOpen = false"
+        <DeploymentNotices
+          v-model:info-open="infoOpen"
+          :load-error="loadError"
+          @retry="(event) => emit('retry', event)"
         />
 
-        <div class="flex min-w-0 flex-col">
+        <div
+          v-if="!loadError"
+          class="flex min-w-0 flex-col"
+        >
           <DeploymentDefaultsGroup
             :form="form"
             :first-load="firstLoad"

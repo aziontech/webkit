@@ -2,7 +2,7 @@
 name: azion-ui-navigation
 description: Two navigation shells for UI on @aziontech/ui — the persistent console shell is `ConsoleLayout` (@aziontech/ui/console-layout), composed ONCE in App.vue around RouterView (navigation rail from `navigation` data with an href per row, header breadcrumbs, the ⌘K search palette, the account and its menu, the `actions` slot, `useConsoleLayout().openSearch()` from a page), and every browse page is only a body in its default slot with no `<main>` or chrome of its own; the focused creation shell (no rail, one AppHeader with back + brand + breadcrumb + avatar — the `top-bar/top-bar-creation` block every create block carries) heads create flows (`create/*`: a new resource, an import, deploying a template) routed outside the layout; editing a resource and a resource's deploy progress are page bodies inside it. A page picks exactly ONE shell, renders exactly ONE AppHeader, and the signed-in user stays visible in both. Also fixes the page body inside the console: `layout-boundary` + a column class, a first-level list opening on its PageHeader (the create action primary, medium like every heading action) over one band of controls and a flush borderless Card table, tabbed detail pages opening flush on PageTabs with the primary button on the TAB ROW (medium), and the breadcrumb levels — no trail at first level, `module › resource name` at second level, never a tab. Fixes the navigation levels too: page navigation lives in the rail, two levels at most (a product's resources on level 1 when it has 3 or fewer, a drill level when it has more), a page has only its PageTabs (at most 7) and no in-page menu, a destination offered once per screen, no rail row that routes into a resource, and active rows that agree with the route. Fixes where drawers sit in that path: a drawer opens only over the screen that owns its item (a tab of a resource), never as the first surface of a product or resource — Configure, Settings and Edit navigate to the resource's page — and the stack is one `large` drawer plus at most one `medium` nested drawer, never a third.
 status: active
-last_updated: 2026-12-01
+last_updated: 2026-12-06
 scope: general
 enforced_by: [azion-ui-navigation-levels, azion-ui-accessibility, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -76,16 +76,16 @@ the `layout-*` utilities ([Page layout](../azion-ui-layout/SKILL.md)) — never 
 
 A page picks **exactly one**. The choice is not stylistic — it follows from what the page is _for_.
 
-|                      | **Persistent console shell**                                                                       | **Focused creation shell**                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| What it is           | `ConsoleLayout`, composed **once** in `App.vue` around `RouterView`                                | The `top-bar/top-bar-creation` bar: one `AppHeader` (back + brand + breadcrumb + avatar), no rail          |
-| Use for              | Hubs, lists, dashboards, settings — anywhere the user _browses_ and moves laterally                | Create / import / deploy a template / wizard — a single task with a start and an end                       |
-| Rail                 | **Yes** — the layout's navigation rail, built from your `navigation` data                          | **No** — removed so the task is the only focus                                                             |
-| Header               | The layout's: `breadcrumbs`, `SearchTrigger` (⌘K palette), your `actions` slot, the account avatar | `AppHeader`: back button + Azion brand + breadcrumb + account avatar                                       |
-| Way out              | Lateral — pick any other module from the rail or the ⌘K palette                                    | Linear — the **back** button (and breadcrumb) returns to where the flow started                            |
-| Signed-in user       | The rail footer (account + `account-menu`) **and** the header avatar, both from `account`          | Header avatar (end of the bar)                                                                             |
-| Where the page lives | In the layout's default slot: the page is **only its body** (no `<main>`, no chrome)               | A route rendered **outside** `ConsoleLayout`; the flow is a whole screen and owns its bar and its `<main>` |
-| Typical pages        | dashboards, list / index pages, settings hubs, resource-detail pages                               | create / edit forms, multi-step wizards, deploy / publish flows (`create/*`)                               |
+|                      | **Persistent console shell**                                                                                                    | **Focused creation shell**                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| What it is           | `ConsoleLayout`, composed **once** in `App.vue` around `RouterView`                                                             | The `top-bar/top-bar-creation` bar: one `AppHeader` (back + brand + breadcrumb + avatar), no rail          |
+| Use for              | Hubs, lists, dashboards, settings — anywhere the user _browses_ and moves laterally                                             | Create / import / deploy a template / wizard — a single task with a start and an end                       |
+| Rail                 | **Yes** — the layout's navigation rail, built from your `navigation` data                                                       | **No** — removed so the task is the only focus                                                             |
+| Header               | The layout's: `breadcrumbs`, `SearchTrigger` (⌘K palette), your `actions` slot, the account avatar                              | `AppHeader`: back button + Azion brand + breadcrumb + account avatar                                       |
+| Way out              | Lateral — pick any other module from the rail or the ⌘K palette                                                                 | Linear — the **back** button (and breadcrumb) returns to where the flow started                            |
+| Signed-in user       | The rail footer (account + `account-menu`) **and** the header avatar, both from `account`                                       | Header avatar (end of the bar)                                                                             |
+| Where the page lives | In the layout's default slot: the page is **only its body** (no `<main>`, no chrome)                                            | A route rendered **outside** `ConsoleLayout`; the flow is a whole screen and owns its bar and its `<main>` |
+| Typical pages        | dashboards, list / index pages, settings hubs, resource-detail pages, edit and settings pages, version editors, deploy progress | create forms, imports, deploying a template, multi-step create wizards (`create/*`)                        |
 
 ### Shell 1 — persistent console: `ConsoleLayout`
 
@@ -304,7 +304,7 @@ breadcrumb and the account avatar.
 
 There is no layout component for it today. It is the `top-bar/top-bar-creation` block, and every
 `create/*` block (`create-page`, `create-wizard`, `create-hub`,
-`deploy-template`) already renders that bar above its own `<main>`. Route these flows
+`create-deploy-template`) already renders that bar above its own `<main>`. Route these flows
 **outside** `ConsoleLayout` (`meta: { shell: 'focused' }` in the `App.vue` above), so the rail never
 renders: a focused flow is a whole screen, the one kind of page that owns its header and its `<main>`.
 Signed-out screens (`auth/auth-sign-in`, headed by `top-bar/top-bar-auth`) are routed outside the layout
@@ -483,7 +483,7 @@ narrow the list and the table they narrow.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│  Applications                                Documentation  + Create App…   │  ← PageHeader (create = large)
+│  Applications                                Documentation  + Create App…   │  ← PageHeader (create = medium)
 │  Build, deploy, and manage your applications.                               │
 │                                                                              │
 │  [ property filter …                                    ]  ⟳  ⤓  ⚙          │  ← controls row (medium)
@@ -573,7 +573,7 @@ answer per page shape:**
 | The page…                                     | Second-level nav   | The primary action sits…                                     | Size     |
 | --------------------------------------------- | ------------------ | ------------------------------------------------------------ | -------- |
 | **Has tabs** (detail page, or a split module) | full-bleed tab bar | **on the tab row**, trailing the tabs, at the end of the row | `medium` |
-| **Has no tabs** (a plain first-level list)    | none               | **in the `PageHeader`'s actions**, above the controls row    | `large`  |
+| **Has no tabs** (a plain first-level list)    | none               | **in the `PageHeader`'s actions**, above the controls row    | `medium` |
 
 The reason is positional, not stylistic: on a tabbed page the action belongs to the **page**, so its
 position must never move as tabs change — only its **label** does. On a page with no tabs the heading
@@ -642,7 +642,7 @@ opens flush on the tab bar:
 ### No tabs → the button rides the `PageHeader`
 
 The first-level list above: the module's create action is in the heading's `#actions`
-(`size="large"`), and the controls row below it only narrows the table.
+(`size="medium"`, like every heading action; lint `azion-ui/consistent-header-action-size`), and the controls row below it only narrows the table.
 
 ### A tabbed page renders no `PageHeader`
 
@@ -990,6 +990,57 @@ With Vue Router, keep the rows real links and let the router do the navigation:
 - The layouts do the same for their own rows: they push in-app hrefs through the router, match the
   active row against the route and leave a modified click to the browser.
 
+## Commit navigation — where the user lands after Create, Save, Deploy and Delete
+
+One contract for every product, so no screen invents its own landing. Install the two app-wide
+pieces **once**, in `main.ts`, beside the router:
+
+```ts
+// src/main.ts
+import { installAsyncRuns } from '@aziontech/ui/use-async-run'
+import { installLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import { createRouter, createWebHistory } from 'vue-router'
+
+const router = createRouter({ history: createWebHistory(), routes: [] })
+installLeaveGuard(router)
+installAsyncRuns(router)
+```
+
+In `App.vue`, `useRouterLinks()` from `@aziontech/ui/use-router-links` sends every in-app `href`
+a component renders through the router, so a `Button href` never reloads the page and the leave
+guard runs.
+
+`installLeaveGuard` takes any object with `beforeEach` (Vue Router's `Router` fits); every form,
+version editor and drawer form calls `useLeaveGuard(form)` instead of `useUnsavedChanges` and binds
+its `dialogProps` to one `ConfirmDialog` with **Keep editing**, **Discard changes** and, when it can
+save, **Save changes**. A navigation the user already committed to runs through
+`leaveWithoutAsking(() => router.replace(path))`, so it never asks. `installAsyncRuns` lets the
+outcome toast's **Edit** open the run's `href`; the runs themselves start with
+`useAsyncRun().startRun(options, work)`.
+
+| #   | Moment                                                                              | What happens                                                                                                                                                                                                      | Where the user is after                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| N1  | **Create** a first-level resource (focused shell, `SaveBar variant="centered"`)     | Save creates and stops: it never deploys. Success toast names it: `"<name> created."`, with **no** Open action (the user is already there).                                                                       | `router.replace` (inside `leaveWithoutAsking`) to the resource page, its first tab; a versioned resource opens its draft version. Back never returns to `/new`. |
+| N2  | **Cancel** a create                                                                 | The leave guard asks if the form is dirty.                                                                                                                                                                        | The page the flow came from (`?from=`, a same-origin path), else the product list. Never `router.back()`.                                                       |
+| N3  | **Save** settings of a resource (a Settings tab, `SaveBar` mounted only when dirty) | Discard restores in place; Save saves. Success toast `"<name> saved."`. A setting that only takes effect on the next deploy says so in the SaveBar hint; Save still does not deploy.                              | Stays.                                                                                                                                                          |
+| N4  | **Save a draft version** (`detail/detail-version`)                                  | **Save** keeps the draft; **Save and build** (the primary) builds it into a Ready version; the editor shows the build state inline.                                                                               | Stays.                                                                                                                                                          |
+| N5  | **Deploy** a Ready version (resource page or version editor)                        | Opens `create/create-deploy-drawer`: the drawer is the review. Submit closes it and starts a run in the run store (`useAsyncRun`): a loading toast, then an outcome toast with exactly **Edit** and **Redeploy**. | Stays. Never moved to a deployments page.                                                                                                                       |
+| N6  | **`latest` deployment policy**                                                      | Every build deploys, so the draft's single primary reads **Build and deploy** (`deploys-on-build` on `detail/detail-version`) and the SaveBar hint says it deploys.                                               | Stays.                                                                                                                                                          |
+| N7  | **Add or edit an item** inside a resource (rule, record, origin)                    | A `large` drawer; Save closes it; toast `"<name> added."` / `"<name> saved."`. A dirty close asks through the same guard.                                                                                         | Stays on the tab.                                                                                                                                               |
+| N8  | **Delete** from the resource page                                                   | `ConfirmDialog` (typed confirmation for a destructive one); toast `"<name> deleted."`.                                                                                                                            | `router.replace` (inside `leaveWithoutAsking`) to the product list.                                                                                             |
+| N9  | **Delete** from a list row                                                          | The same dialog and toast.                                                                                                                                                                                        | Stays; the row is gone.                                                                                                                                         |
+| N10 | **Leave with unsaved changes** (any page, version editor or drawer)                 | One route guard (`installLeaveGuard`) asks Keep editing / Discard changes / Save changes; a reload or tab close asks the browser to confirm.                                                                      | Where they chose to go, or stays.                                                                                                                               |
+| N11 | **Switch version**                                                                  | The version `Select` at the end of the breadcrumb emits `version-change (event, versionId)`; Add version sits in its footer.                                                                                      | `router.push` to `/<product>/:id/versions/:versionId`.                                                                                                          |
+| N12 | **A long run** (build, deploy, purge, import) started anywhere                      | `useAsyncRun().startRun(...)`: one toast per run id, loading then success or a permanent failure toast, each with **Edit** and **Redeploy** (a deploy) or **Retry**; it keeps reporting after the page unmounts.  | Wherever the user went.                                                                                                                                         |
+
+- **Edit and settings pages are console pages.** Only create, import and deploy-a-template flows use
+  the focused shell; editing a resource, its settings tab, a version editor and a deploy's progress
+  render inside `ConsoleLayout`.
+- **A save never moves the user**, and a create always does (to what it created). Only Delete from
+  the resource page and Create replace the history entry.
+- **One toast per outcome, named.** The toast names the resource (`"edge-app created."`), never
+  "Saved successfully", and a navigation already made makes an Open action redundant.
+
 ## Hard rules
 
 - **One shell per page.** A page is either a persistent-console page or a focused-creation page —
@@ -1022,10 +1073,10 @@ With Vue Router, keep the rows real links and let the router do the navigation:
   `Table :bordered="false"`; the card is the only border. Never ship a bare bordered table, never wrap
   the table in a padded card, never bury the `PageHeader` in the card's `#header`.
 - **A first-level module list opens on its `PageHeader`.** Title, one line of purpose, Documentation
-  and the create action (`large`); the controls row (`medium`) and the table follow as one band.
+  and the create action (`medium`); the controls row (`medium`) and the table follow as one band.
 - **One place for the page's primary button, decided by whether the page has tabs.** Tabs → the tab
   row (`size="medium"`, `items-center`, height reserved). No tabs → the `PageHeader`'s actions
-  (`size="large"`). Never both: a tab's own list must not re-render the create button its tab row
+  (`size="medium"`, lint `azion-ui/consistent-header-action-size`). Never both: a tab's own list must not re-render the create button its tab row
   already carries.
 - **A tabbed page renders no `PageHeader`.** The tab bar is navigation; each tab's heading lives
   inside that tab's view. The active tab travels in `?tab=`.
@@ -1037,6 +1088,11 @@ With Vue Router, keep the rows real links and let the router do the navigation:
   to its page; a drawer opens only over the screen that owns its item (a tab of the resource, the list
   that holds it). The first drawer is `large`, at most one `medium` drawer stacks on it, never a
   third, and no drawer carries tabs or navigation.
+- **Commit navigation follows one table.** After Create: replace to the resource (a versioned one:
+  its draft version), a toast that names it, no Open action. Save, Save and build and Deploy stay.
+  Delete from the resource page replaces to the list. Leaving a dirty form, version editor or drawer
+  asks through the one route guard (`installLeaveGuard` + `useLeaveGuard`). A version switch is a
+  route change. See [Commit navigation](#commit-navigation--where-the-user-lands-after-create-save-deploy-and-delete).
 - **Create what is missing, where it is missing.** A field that needs a resource that does not exist
   yet offers `Create <noun>`, which opens a drawer with that resource's create form over the form
   that needs it (`large` from a page, `medium` from a drawer) and selects the new resource on save.
@@ -1138,10 +1194,10 @@ End with: `navigation sound` or `N gaps — fix before polish`.
 - The body carries `layout-boundary` + its column (or opens flush on `PageTabs`); no bespoke
   `p-(--spacing-*)` inset; a table sits in a flush borderless `Card`, and the `PageHeader` is out
   of the card.
-- A first-level module list opens on its `PageHeader` (the create action `large`) over one band:
+- A first-level module list opens on its `PageHeader` (the create action `medium`) over one band:
   the controls row (`medium`) and the table.
 - The page's primary button is in exactly one place: the tab row (`medium`) if the page has tabs,
-  the `PageHeader` (`large`) if it doesn't — never duplicated inside a tab's own list.
+  the `PageHeader` (`medium`) if it doesn't — never duplicated inside a tab's own list.
 - A tabbed page renders no `PageHeader`, keeps the tab row `items-center` with the action's height
   reserved, and carries the active tab in `?tab=`.
 - The breadcrumb matches the level (no trail at first level; `module › resource name` at second
@@ -1158,3 +1214,7 @@ End with: `navigation sound` or `N gaps — fix before polish`.
   third; no drawer carries `PageTabs`, a breadcrumb or any other navigation.
 - Every field that needs another resource offers to create it in a drawer when it does not exist
   yet, and selects it on save; the reader never leaves the form to create it.
+- `installLeaveGuard(router)` and `installAsyncRuns(router)` run once; every form, version editor
+  and drawer form uses `useLeaveGuard`; Create replaces to the new resource with a toast that names
+  it and no Open action; Save, Save and build and Deploy stay; a version pick routes to its URL; a
+  deploy, build or purge runs through `useAsyncRun` and its toast carries Edit and Redeploy (or Retry).

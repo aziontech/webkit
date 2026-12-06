@@ -1,6 +1,7 @@
 import type {
   DeploymentSettingsBindingPolicy,
   DeploymentSettingsDeploymentPolicy,
+  DeploymentSettingsEnvironment,
   DeploymentSettingsService,
   DeploymentSettingsSetting
 } from './account-deployment-settings.vue'
@@ -42,14 +43,34 @@ export const DEPLOYMENT_POLICIES: {
     value: 'versioned_urls',
     label: 'Versioned',
     description: 'Each version keeps its own URL, so several are reachable at once.'
+  },
+  {
+    value: 'latest',
+    label: 'Always latest',
+    description:
+      'Every build of a resource it uses is deployed automatically. No manual deploy or rollback, and it serves one environment.'
   }
 ]
+
+export const INFO_ALERT_LABEL = [
+  'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults.',
+  'A Versioned environment takes a Versioned setting; a Single one takes a Single or an Always latest setting,',
+  'and an Always latest setting serves one environment only.'
+].join(' ')
 
 export const bindingLabel = (value: unknown): string =>
   BINDING_POLICIES.find((policy) => policy.value === value)?.label ?? String(value ?? '')
 
 export const deploymentLabel = (value: unknown): string =>
   DEPLOYMENT_POLICIES.find((policy) => policy.value === value)?.label ?? String(value ?? '')
+
+export const fitsEnvironment = (
+  setting: Pick<DeploymentSettingsSetting, 'deploymentPolicy'>,
+  environment: Pick<DeploymentSettingsEnvironment, 'deploymentPolicy'>
+): boolean =>
+  environment.deploymentPolicy === 'versioned_urls'
+    ? setting.deploymentPolicy === 'versioned_urls'
+    : setting.deploymentPolicy !== 'versioned_urls'
 
 export const reachLabel = (count: number): string =>
   count === 0 ? 'No services' : count === 1 ? '1 service' : `${count} services`

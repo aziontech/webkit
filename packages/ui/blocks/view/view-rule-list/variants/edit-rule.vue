@@ -12,7 +12,8 @@
     onSave,
     openRule,
     addRule,
-    applyRule
+    builderSaving,
+    submitRule
   } = useRuleEditing()
 
   openRule(rules.value.find((rule) => rule.name === 'Docs rewrite') ?? null)
@@ -31,6 +32,7 @@
     v-model:open="builderOpen"
     :seed="editingRule"
     :new-phase="newRulePhase"
-    @apply="applyRule"
+    :saving="builderSaving"
+    @submit="submitRule"
   />
 </template>

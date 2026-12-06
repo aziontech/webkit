@@ -28,6 +28,10 @@
     blocked?: boolean
     /** The id of the footer text that says why Deploy cannot run. */
     reasonId?: string
+    /** Asked before Cancel, Esc or the overlay closes the drawer; resolves false to keep it open. */
+    confirmClose?: () => Promise<boolean>
+    /** Renders the Deploy trigger button; false leaves opening to `v-model:open`. */
+    trigger?: boolean
   }
 
   const props = withDefaults(defineProps<DeployDrawerFrameProps>(), {
@@ -35,7 +39,9 @@
     description: '',
     loading: false,
     blocked: false,
-    reasonId: ''
+    reasonId: '',
+    confirmClose: undefined,
+    trigger: true
   })
 
   const emit = defineEmits<{
@@ -53,6 +59,10 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
+
+  const requestOpen = async (next: boolean) => {
+    if (next || !props.confirmClose || (await props.confirmClose())) open.value = next
+  }
 
   const onSubmit = (event: Event) => {
     if (props.blocked) return
@@ -72,11 +82,12 @@
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
+    @update:open="requestOpen"
     size="large"
     side="end"
   >
-    <DrawerTrigger>
+    <DrawerTrigger v-if="trigger">
       <Button
         label="Deploy"
         variant="outline"
@@ -157,7 +168,7 @@
                 label="Cancel"
                 variant="outline"
                 size="medium"
-                @click="open = false"
+                @click="requestOpen(false)"
               />
               <Button
                 variant="primary"

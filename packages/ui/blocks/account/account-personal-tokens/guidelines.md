@@ -47,9 +47,26 @@ A large right `Drawer` with one `form`: General (Name, Description) and Expirati
 
 Name is required and unique; the error sits under the field (`This field is required.`, `A token with this name already exists. Use another name.`) and focus moves to it. Expires in is a `Select` of 7, 30, 60 and 90 days, 1 year (default 30) and Custom date and time; Custom shows a required Expires at `DatePickerRoot` (the DatePicker) with `show-time`, bound to a `Date` and limited to the future with `min` (never a text field that asks for a date format), and the `FieldError` under it says the exact date it stops working.
 
-### I. One-time reveal — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PasswordInput`, `CopyButton` (required)
+### I. One-time reveal — `parts/secret-once.vue` over `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PasswordInput`, `CopyButton` (required)
 
 When the page sets `v-model:secret` to what the create request returned, the drawer closes and a `Dialog` opens: the token's name, a warning `Alert` that this is the only time the secret is shown, the secret in a read-only `PasswordInput` (masked, with show) and a `CopyButton` beside it. The `CopyButton` announces `Token copied` (its `copied-label`), the only announcement; a muted line repeats `Copied to the clipboard.` for sighted users, hidden from assistive technology, and the footer button changes from `I copied the token` to `Done`. The dialog is `:dismissible="false"` and `:closable="false"`: Escape, an overlay tap and a header close button would lose the secret for good, so only the footer button closes it, and focus opens on the token field, not on a close control. Closing sets `secret` back to `null`, which clears it from memory.
+
+### Secret once
+
+The reveal is its own part, `parts/secret-once.vue` (`SecretOnce`), so any flow that hands back a secret a single time (a personal token, a storage credential's secret access key, a webhook signing secret) copies the part and passes its words. It is the one moment the secret is shown in full: the `CopyText` guidance to mask a value and show only its last characters is for secrets that stay readable later, and does not apply here. Masking stays the default of the `PasswordInput`, with show, but nothing is truncated, the value is never written into the description or a toast, and only the acknowledgement closes the dialog.
+
+| Prop               | Type      | What it does                                                                                             |
+| ------------------ | --------- | -------------------------------------------------------------------------------------------------------- |
+| `open`             | `boolean` | `v-model:open`, required. Only the acknowledgement sets it to `false`.                                   |
+| `title`            | `string`  | The dialog title, naming what to copy: `Copy your new token`.                                            |
+| `description`      | `string`  | One sentence under the title: what is ready and that this is the only time it shows.                     |
+| `label`            | `string`  | The field label and the copy subject: `Token`, `Secret access key`. The copy announces `<label> copied`. |
+| `value`            | `string`  | The secret, in full.                                                                                     |
+| `warning`          | `string`  | The warning `Alert`: it cannot be shown again, and what to do if it is lost.                             |
+| `acknowledgeLabel` | `string`  | The footer button before a copy (default `I copied it`); after a copy it reads `Done`.                   |
+| `fieldId`          | `string`  | The secret field's id; a generated one when left out.                                                    |
+
+It emits `close` `(event)` when the acknowledgement closes it. `parts/token-secret-dialog.vue` shows the wiring: `open` is derived from `secret !== null`, and closing sets `secret` to `null`.
 
 ### J. Confirmations and outcomes — `ConfirmDialog` (required)
 
@@ -57,25 +74,28 @@ Revoke asks in a danger `ConfirmDialog` that says what stops working and that it
 
 ## Data
 
-The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
+The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
 
-| Prop          | Type                           | What it does                                                                                                               |
-| ------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.               |
-| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
-| `error`       | `string`                       | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.                      |
-| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                            |
-| `now`         | `Date`                         | The moment Status and the expiry hint count from.                                                                          |
-| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.             |
-| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                            |
+| Prop          | Type                           | What it does                                                                                                                                                                                                                                                                  |
+| ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                  |
+| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins.                                                                                                                                                    |
+| `error`       | `ResourceErrorInput`           | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                                                                                                                                                                               |
+| `createError` | `string`                       | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept.                                                                                                                                                             |
+| `scopeFields` | `PersonalTokensScopeField[]`   | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`.                                                                                                              |
+| `revocable`   | `boolean`                      | Offers Revoke on a live row (default `true`); `false` for a credential that can only be deleted.                                                                                                                                                                              |
+| `now`         | `Date`                         | The moment Status and the expiry hint count from.                                                                                                                                                                                                                             |
+| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.                                                                                                                                                                |
+| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                                               |
 
-| Event     | Payload                                                    | When                                                                     |
-| --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `refresh` | `(event)`                                                  | Refresh.                                                                 |
-| `retry`   | `(event)`                                                  | Retry in the error alert.                                                |
-| `create`  | `(event, { name, description, expiresInDays, expiresAt })` | The drawer passed validation and was submitted.                          |
-| `revoke`  | `(event, token)`                                           | The revoke dialog was confirmed; the row already reads Revoked.          |
-| `delete`  | `(event, token)`                                           | The delete dialog was confirmed; the row is already gone from the table. |
+| Event     | Payload                                                            | When                                                                     |
+| --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `refresh` | `(event)`                                                          | Refresh.                                                                 |
+| `retry`   | `(event)`                                                          | Retry in the error alert.                                                |
+| `create`  | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted.                          |
+| `revoke`  | `(event, token)`                                                   | The revoke dialog was confirmed; the row already reads Revoked.          |
+| `delete`  | `(event, token)`                                                   | The delete dialog was confirmed; the row is already gone from the table. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -119,6 +139,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the Create personal token drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show the secret once, masked by default, with a copy button and a warning that says it will not be shown again.
 - Say the exact expiry date while the person picks the duration.
 - Warn in the Status column a week before a token expires.
@@ -128,7 +149,7 @@ Then delete `sample.ts` and its import.
 
 - Don't show a secret, or part of one, in the list.
 - Don't let a token be edited or extended; create a new one.
-- Don't offer Delete on a live token; revoke it first.
+- Don't offer Delete on a live token while it can be revoked; revoke it first. Without `revocable`, Delete is the only way to cut access.
 - Don't toast the reveal; the secret belongs in the dialog, where it can be copied.
 
 ## Copy
@@ -156,6 +177,8 @@ Then delete `sample.ts` and its import.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
+- Create failed: `createError` is set while the drawer is open; a danger Alert tops the drawer and the entries stay.
+- ScopedCredentials: `scopeFields` holds Buckets and Permissions (required) and `revocable` is `false`; the drawer adds a Scope group and rows offer Delete only.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no token; the table says No matching tokens with Clear filters.
 
 ## Related

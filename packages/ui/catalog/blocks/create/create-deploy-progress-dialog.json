@@ -19,6 +19,7 @@
  "sfcFile": "blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue",
  "guidelinesFile": "blocks/create/create-deploy-progress-dialog/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "lib/status-meta.ts"
  ]
 }

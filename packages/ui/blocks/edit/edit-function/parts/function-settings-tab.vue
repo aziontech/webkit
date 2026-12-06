@@ -22,7 +22,10 @@
 
   defineProps<FunctionSettingsTabProps>()
 
-  const form = defineModel<FunctionEditorService>('form', { required: true })
+  const form = defineModel<Pick<FunctionEditorService, 'name' | 'executionEnvironment' | 'active'>>(
+    'form',
+    { required: true }
+  )
   const nameError = defineModel<string>('nameError', { required: true })
 </script>
 

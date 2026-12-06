@@ -11,6 +11,8 @@ export const sampleTeams: UsersTeam[] = [
   { value: 'support', label: 'Support' }
 ]
 
+export const sampleInviteTeams: string[] = ['developers']
+
 export const sampleUsers: UsersUser[] = [
   {
     id: 'u-1',

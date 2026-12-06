@@ -15,3 +15,8 @@ export function safeWebUrl(url?: string | null): string | null {
   const value = safeHref(url)
   return value && /^https?:/i.test(value.replace(/[\s\p{Cf}]/gu, '')) ? value : null
 }
+
+export function inAppPath(path?: string | null): string | null {
+  const value = path ?? ''
+  return /^\/(?![/\\])/.test(value) && !/[\p{Cc}\\]/u.test(value) ? value : null
+}

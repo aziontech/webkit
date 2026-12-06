@@ -41,6 +41,14 @@ describe('create-page', () => {
     })
   })
 
+  it('links the brand to the home it is given', async () => {
+    const view = render(SinglePageCreate, { props: { homeHref: '/console/home' } })
+    expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe(
+      '/console/home'
+    )
+    view.unmount()
+  })
+
   it('starts from the values it is given, locks while loading and shows the error', async () => {
     const view = render(SinglePageCreate, {
       props: { defaultValues: { name: 'docs-site', domain: 'example.org' }, loading: true }
@@ -176,6 +184,39 @@ describe('create-page', () => {
     render(CreatePurge)
     const list = screen.getByRole('textbox', { name: /list$/ })
     expect(list.closest('[data-monospace]')).toBeTruthy()
+  })
+})
+
+describe('create-page with its own fields', () => {
+  it('frames the fields of the slot, validates them through validate, and emits create', async () => {
+    const values = { label: '' }
+    let valid = false
+    const view = render(SinglePageCreate, {
+      props: {
+        title: 'Create bucket',
+        description: 'A bucket holds the objects of an application.',
+        breadcrumb: [{ label: 'Buckets', href: '/buckets' }, { label: 'Create bucket' }],
+        backLabel: 'Back to buckets',
+        values,
+        validate: () => valid
+      },
+      slots: {
+        default: '<label>Bucket name<input data-testid="bucket-name" /></label>'
+      }
+    })
+    expect(screen.getByRole('heading', { name: 'Create bucket' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Back to buckets' })).toBeTruthy()
+    expect(screen.queryByRole('textbox', { name: 'Domain name' })).toBeNull()
+    expect(screen.getByTestId('bucket-name')).toBeTruthy()
+    const save = screen
+      .getAllByRole('button')
+      .find((button) => button.textContent?.trim().startsWith('Save'))!
+    await fireEvent.click(save)
+    expect(view.emitted('create')).toBeUndefined()
+    valid = true
+    await fireEvent.click(save)
+    await waitFor(() => expect(view.emitted('create')).toHaveLength(1))
+    expect(view.emitted('submit')).toBeUndefined()
   })
 })
 

@@ -60,6 +60,15 @@ export interface ServiceWizardPicker {
   loadMore: () => void
 }
 
+export const PICKER_PAGE_SIZE = 5
+
+export const pageHolding = (options: ServiceWizardOption[], chosen: string) => {
+  const index = options.findIndex((option) => option.value === chosen)
+  return index >= PICKER_PAGE_SIZE
+    ? Math.ceil((index + 1) / PICKER_PAGE_SIZE) * PICKER_PAGE_SIZE
+    : PICKER_PAGE_SIZE
+}
+
 export const wireWidths = ['62%', '48%', '70%', '54%', '44%']
 export const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 

@@ -8,40 +8,61 @@
   import ScrollArea from '@aziontech/ui/scroll-area'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
-  import { toast } from '@aziontech/ui/toast'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
-  import { type DeviceGroup, sampleDeviceGroups } from '../sample'
+  import { useRecordList } from '../composables/use-record-list'
+  import type { DeviceGroup, RecordListProps } from '../detail-version-lists'
+  import { sampleDeviceGroups } from '../sample'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
   import ModifiedBy from './modified-by.vue'
   import RecordDrawer from './record-drawer.vue'
   import TableEmpty from './table-empty.vue'
 
+  const props = withDefaults(defineProps<RecordListProps<DeviceGroup>>(), {
+    records: undefined,
+    loading: false,
+    saving: false,
+    error: '',
+    readonly: false
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, record: DeviceGroup]
+    remove: [event: MouseEvent, record: DeviceGroup]
+  }>()
+
   const groupColumns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', principal: true, hideable: false, sortable: true },
     { accessorKey: 'userAgent', header: 'User-Agent match', grow: 2 },
     { accessorKey: 'modifiedAt', header: 'Last modified', minWidth: 160 }
   ]
-  const groups = ref<DeviceGroup[]>(sampleDeviceGroups.map((group) => ({ ...group })))
+  const {
+    records: groups,
+    drawerOpen,
+    editingId,
+    editing,
+    openRecord,
+    sent
+  } = useRecordList(props, () => sampleDeviceGroups)
 
   const search = ref('')
   const tableEl = ref<TableExposed | null>(null)
 
-  const drawerOpen = ref(false)
-  const editingId = ref('')
   const form = reactive({ name: '', userAgent: '' })
   const errors = reactive({ name: '', userAgent: '' })
-  const drawerTitle = computed(() => (editingId.value ? 'Edit device group' : 'Add device group'))
+  const drawerTitle = computed(() => {
+    if (!editingId.value) return 'Add device group'
+    return props.readonly ? 'Device group' : 'Edit device group'
+  })
 
   const openGroup = (group?: DeviceGroup) => {
-    editingId.value = group?.id ?? ''
     form.name = group?.name ?? ''
     form.userAgent = group?.userAgent ?? ''
     errors.name = ''
     errors.userAgent = ''
-    drawerOpen.value = true
+    openRecord(group)
   }
 
   watch(
@@ -62,26 +83,21 @@
     return !errors.name && !errors.userAgent
   }
 
-  const submit = () => {
+  const submit = (event: Event) => {
     if (!validate()) return
-    const record = { name: form.name.trim(), userAgent: form.userAgent.trim() }
-    const existing = groups.value.find((group) => group.id === editingId.value)
-    if (existing) Object.assign(existing, record, { modifiedAt: new Date().toISOString() })
-    else
-      groups.value = [
-        ...groups.value,
-        {
-          id: String(3100 + groups.value.length + 1),
-          ...record,
-          author: 'John Smith',
-          modifiedAt: new Date().toISOString()
-        }
-      ]
-    drawerOpen.value = false
-    toast.success(
-      existing ? `Device group "${record.name}" saved.` : `Device group "${record.name}" added.`,
-      { description: 'The change is part of this draft until you deploy it.' }
-    )
+    emit('submit', event, {
+      id: editingId.value,
+      author: editing.value?.author ?? '',
+      modifiedAt: editing.value?.modifiedAt ?? '',
+      name: form.name.trim(),
+      userAgent: form.userAgent.trim()
+    })
+    void sent()
+  }
+  const remove = (event: MouseEvent) => {
+    if (!editing.value) return
+    emit('remove', event, editing.value)
+    void sent()
   }
   const matchingGroups = computed(() =>
     groups.value.filter((row) =>
@@ -106,7 +122,7 @@
         <ListTabHeader
           title="Device Groups"
           description="Group requests by their User-Agent, then vary cache and rules by group."
-          action-label="Add device group"
+          :action-label="readonly ? '' : 'Add device group'"
           action-icon="az az-plus"
           @action="openGroup()"
         />
@@ -127,6 +143,7 @@
                 row-key="id"
                 sortable
                 :bordered="false"
+                :loading="loading"
                 aria-label="Device groups"
               >
                 <template #cell-name="{ row }">
@@ -154,7 +171,7 @@
                     no-match="No matching device groups"
                     empty-title="No device groups yet"
                     icon="az az-mobile"
-                    empty-action-label="Add device group"
+                    :empty-action-label="readonly ? '' : 'Add device group'"
                     @clear="search = ''"
                     @add="openGroup()"
                   />
@@ -170,10 +187,16 @@
 
       <RecordDrawer
         v-model:open="drawerOpen"
+        :draft="form"
         :title="drawerTitle"
         description="Requests whose User-Agent matches the expression belong to the group."
-        :submit-label="editingId ? 'Save' : 'Add device group'"
+        :submit-label="editingId ? 'Save' : 'Add'"
+        :remove-label="editingId ? 'Remove' : ''"
+        :error="error"
+        :saving="saving"
+        :readonly="readonly"
         @submit="submit"
+        @remove="remove"
       >
         <SettingsGroup
           label="General"

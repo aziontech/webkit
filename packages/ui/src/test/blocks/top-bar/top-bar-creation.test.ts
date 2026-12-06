@@ -27,6 +27,16 @@ describe('top-bar/top-bar-creation', () => {
     expect(view.container.textContent).not.toContain('Create resource')
   })
 
+  it('emits back with the href so the app can route it', async () => {
+    const view = render(TopBarCreation, {
+      attrs: { onBack: (event: MouseEvent) => event.preventDefault() }
+    })
+    await fireEvent.click(view.getByRole('link', { name: 'Back to resources' }))
+    const [[event, href]] = view.emitted('back') as [[MouseEvent, string]]
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(href).toBe('/resources')
+  })
+
   it('drops the back control and the crumb on a terminal screen', () => {
     const view = render(TopBarCreation, { props: { backHref: '', breadcrumb: [] } })
     expect(view.queryByRole('link', { name: 'Back to resources' })).toBeNull()

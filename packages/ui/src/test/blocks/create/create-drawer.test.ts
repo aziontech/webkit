@@ -4,9 +4,11 @@ import { userEvent } from 'vitest/browser'
 
 import CreateInDrawer from '../../../../blocks/create/create-drawer/create-drawer.vue'
 import AddRecordDrawer from '../../../../blocks/create/create-drawer/parts/add-record-drawer.vue'
+import FunctionInstanceDrawer from '../../../../blocks/create/create-drawer/parts/function-instance-drawer.vue'
 import Certificate from '../../../../blocks/create/create-drawer/variants/certificate.vue'
 import CreateEnvironment from '../../../../blocks/create/create-drawer/variants/create-environment.vue'
 import FunctionInstance from '../../../../blocks/create/create-drawer/variants/function-instance.vue'
+import NestedDrawer from '../../../../blocks/create/create-drawer/variants/nested-drawer.vue'
 import CreateInDrawerSaveFailed from '../../../../blocks/create/create-drawer/variants/save-error.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
@@ -109,7 +111,7 @@ describe('create-drawer', () => {
     const domain = within(dialog).getByRole('textbox', { name: /Domain/ })
     expect(domain.hasAttribute('required')).toBe(true)
     expect(domain.getAttribute('aria-invalid')).not.toBe('true')
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add domain' }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
     const alerts = await within(dialog).findAllByRole('alert')
     expect(alerts.length).toBe(2)
     expect(domain.getAttribute('aria-invalid')).toBe('true')
@@ -128,7 +130,7 @@ describe('create-drawer', () => {
     await fireEvent.update(within(dialog).getByRole('textbox', { name: /Domain/ }), 'acme-store')
     await fireEvent.click(within(dialog).getByRole('combobox', { name: /Environment/ }))
     await fireEvent.click(await screen.findByRole('option', { name: 'Production' }))
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add domain' }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
     const submits = view.emitted('submit') as [Event, Record<string, string>][]
     expect(submits).toHaveLength(1)
     expect(submits[0][0]).toBeInstanceOf(Event)
@@ -188,7 +190,7 @@ describe('create-drawer', () => {
     const labels = Array.from(footer.querySelectorAll('button')).map((button) =>
       visibleText(button)
     )
-    expect(labels).toEqual(['Cancel', 'Add domain'])
+    expect(labels).toEqual(['Cancel', 'Add'])
     await fireEvent.update(within(dialog).getByRole('textbox', { name: /Domain/ }), 'acme-store')
     await fireEvent.click(buttonIn(footer, 'Cancel'))
     const confirm = await screen.findByRole('alertdialog')
@@ -288,7 +290,7 @@ describe('create-drawer#CreateEnvironment', () => {
     ).toBe('main')
     await fireEvent.update(panel.getByRole('textbox', { name: /^Name\b/ }), 'Preview')
     expect(panel.queryByText(/Invalid IPv4 address/)).toBeNull()
-    await fireEvent.click(panel.getByRole('button', { name: 'Create environment' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Add' }))
     expect(panel.getByText('An environment with this name already exists.')).toBeTruthy()
     expect(panel.getByText('Invalid IPv4 address or CIDR range: 198.51.100.300.')).toBeTruthy()
     await expectNoA11yViolations(drawer)
@@ -308,11 +310,55 @@ describe('create-drawer#CreateEnvironment', () => {
       return lastDialog()
     })
     await fireEvent.update(within(stacked).getByRole('textbox', { name: /^Name\b/ }), 'Canary')
-    await fireEvent.click(within(stacked).getByRole('button', { name: 'Create environment' }))
+    await fireEvent.click(within(stacked).getByRole('button', { name: 'Add' }))
     await waitFor(() => expect(dialogs()).toHaveLength(1), wait)
     expect(within(domain).getByRole('combobox', { name: /^Environment/ }).textContent).toContain(
       'Canary'
     )
+  })
+})
+
+describe('create-drawer#NestedDrawer', () => {
+  const openConnector = async () => {
+    render(NestedDrawer)
+    await fireEvent.click(screen.getByRole('button', { name: 'Add page' }))
+    const page = await waitFor(() => {
+      expect(dialogs()).toHaveLength(1)
+      return lastDialog()
+    })
+    await fireEvent.click(within(page).getByRole('combobox', { name: /^Connector/ }))
+    await fireEvent.click(await screen.findByRole('option', { name: 'Create connector' }))
+    const nested = await waitFor(() => {
+      expect(dialogs()).toHaveLength(2)
+      return lastDialog()
+    })
+    return { page, nested }
+  }
+
+  it('validates the nested form, then selects the new connector back on save', async () => {
+    const { page, nested } = await openConnector()
+    await fireEvent.click(within(nested).getByRole('button', { name: 'Create' }))
+    expect(within(nested).getAllByText('This field is required.')).toHaveLength(2)
+    await fireEvent.update(within(nested).getByRole('textbox', { name: /^Name\b/ }), 'pages-cdn')
+    await fireEvent.update(
+      within(nested).getByRole('textbox', { name: /^Address/ }),
+      'cdn.example.com'
+    )
+    await fireEvent.click(within(nested).getByRole('button', { name: 'Create' }))
+    await waitFor(() => expect(dialogs()).toHaveLength(1), wait)
+    expect(within(page).getByRole('combobox', { name: /^Connector/ }).textContent).toContain(
+      'pages-cdn'
+    )
+  })
+
+  it('asks before closing the nested drawer while dirty', async () => {
+    const { nested } = await openConnector()
+    await fireEvent.update(within(nested).getByRole('textbox', { name: /^Name\b/ }), 'draft')
+    await fireEvent.click(within(nested).getByRole('button', { name: 'Cancel' }))
+    const ask = await screen.findByRole('alertdialog')
+    expect(dialogs()).toHaveLength(2)
+    await fireEvent.click(within(ask).getByRole('button', { name: /discard/i }))
+    await waitFor(() => expect(dialogs()).toHaveLength(1), wait)
   })
 })
 
@@ -332,7 +378,7 @@ describe('create-drawer#FunctionInstance', () => {
     expect(panel.getByLabelText(/Width/)).toBeTruthy()
     await fireEvent.update(panel.getByRole('textbox', { name: /^Name\b/ }), 'thumbnails')
     expect(panel.queryByText('This field is required.')).toBeNull()
-    await fireEvent.click(panel.getByRole('button', { name: 'Add function instance' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Add' }))
     await waitFor(() => expect(panel.getByText('This field is required.')).toBeTruthy())
     await expectNoA11yViolations(drawer)
   })
@@ -349,7 +395,7 @@ describe('create-drawer#FunctionInstance', () => {
     expect(panel.queryAllByRole('alert')).toHaveLength(0)
     const trigger = panel.getByRole('combobox', { name: /^Function\b/ })
     expect(trigger.getAttribute('aria-invalid')).not.toBe('true')
-    await fireEvent.click(panel.getByRole('button', { name: 'Add function instance' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Add' }))
     await waitFor(() => expect(panel.getByText('Select a function.')).toBeTruthy())
     expect(trigger.getAttribute('aria-invalid')).toBe('true')
   })
@@ -365,6 +411,38 @@ describe('create-drawer#FunctionInstance', () => {
     expect(panel.getByRole('heading', { name: 'Edit function instance' })).toBeTruthy()
     expect((panel.getByLabelText(/Width/) as HTMLInputElement).value).toBe('800')
     expect(panel.getByRole('radiogroup', { name: 'Arguments view' })).toBeTruthy()
+  })
+
+  it('takes its functions, shows JSON only for a function with no schema, and keeps the drawer with the error', async () => {
+    const view = render(FunctionInstanceDrawer, {
+      props: {
+        instances: [
+          { id: 'i-1', name: 'edge-auth', functionId: 'fn-auth', args: { realm: 'api' } }
+        ],
+        functions: [{ value: 'fn-auth', label: 'auth-check', runtime: 'JavaScript' }]
+      }
+    })
+    expect(screen.getByText('auth-check')).toBeTruthy()
+    await fireEvent.click(screen.getByRole('button', { name: 'Delete edge-auth' }))
+    const [[deleteEvent, deleted]] = view.emitted('delete') as [[Event, { id: string }]]
+    expect(deleteEvent).toBeInstanceOf(Event)
+    expect(deleted.id).toBe('i-1')
+    await fireEvent.click(screen.getByRole('button', { name: 'Edit edge-auth' }))
+    const drawer = await waitFor(() => {
+      expect(dialogs()).toHaveLength(1)
+      return lastDialog()
+    })
+    const panel = within(drawer)
+    expect(panel.queryByRole('radiogroup', { name: 'Arguments view' })).toBeNull()
+    expect(panel.getByText(/declares no argument fields/)).toBeTruthy()
+    await fireEvent.click(panel.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    const [[event, record]] = view.emitted('submit') as [[Event, { args: unknown }]]
+    expect(event).toBeInstanceOf(Event)
+    expect(record.args).toEqual({ realm: 'api' })
+    await view.rerender({ error: "The instance wasn't saved." })
+    expect(await panel.findByText("The instance wasn't saved.")).toBeTruthy()
+    expect(dialogs()).toHaveLength(1)
   })
 
   it('closes an untouched edit at once on Escape', async () => {
@@ -398,7 +476,7 @@ describe('create-drawer keyboard', () => {
     const dialog = await screen.findByRole('dialog')
     const environment = within(dialog).getByRole('combobox', { name: /Environment/ })
     await waitFor(() => expect(document.activeElement).toBe(environment), wait)
-    const submit = within(dialog).getByRole('button', { name: 'Add domain' })
+    const submit = within(dialog).getByRole('button', { name: 'Add' })
     expect(submit.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
     const domain = within(dialog).getByRole('textbox', { name: /Domain/ })
     await fireEvent.update(domain, 'acme-store')
@@ -454,7 +532,7 @@ describe('create-drawer variant parts are props in, events out (A7-R6-3)', () =>
     })
     await userEvent.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'www')
     await userEvent.type(within(drawer).getByRole('textbox', { name: /^Value/ }), '192.0.2.10')
-    await userEvent.click(buttonIn(drawer, 'Add record'))
+    await userEvent.click(buttonIn(drawer, 'Add'))
     await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
     expect(view.emitted<[{ name: string; type: string }]>('submit')[0]![0]).toMatchObject({
       name: 'www',

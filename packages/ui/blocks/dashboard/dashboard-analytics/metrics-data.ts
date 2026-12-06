@@ -1,5 +1,6 @@
 import type { ChartColor, ChartSeries } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
+import type { FilteringProperty } from '@aziontech/ui/property-filter'
 import type { ToggleGroupOption } from '@aziontech/ui/toggle-group'
 
 import { type MetricFormat, metricQuery } from './analytics-report'
@@ -194,6 +195,24 @@ export const statusClasses: ToggleGroupOption[] = [
   { label: '3xx', value: '3' },
   { label: '4xx', value: '4' },
   { label: '5xx', value: '5' }
+]
+
+export const sampleMetricsFilters: FilteringProperty[] = [
+  {
+    key: 'domain',
+    label: 'Domain',
+    options: [{ value: 'store.example.com' }, { value: 'api.example.com' }]
+  },
+  {
+    key: 'statusClass',
+    label: 'Status class',
+    options: ['2xx', '3xx', '4xx', '5xx'].map((value) => ({ value }))
+  },
+  {
+    key: 'country',
+    label: 'Country',
+    options: ['Brazil', 'United States', 'Germany', 'Japan'].map((value) => ({ value }))
+  }
 ]
 
 export const periods: Period[] = [

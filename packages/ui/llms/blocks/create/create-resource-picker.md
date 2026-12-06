@@ -43,7 +43,7 @@ A `ToggleGroup` at `size="large"`, `fluid`, with two options, `Existing <noun>` 
 
 ### C. New resource fields — `Field`, `Input` (required in New)
 
-New swaps the list for the fields that create the resource, usually one Name `Field` with a large `Input` and a placeholder in the resource's own format. The `Field.Description` carries the allowed characters and becomes the required message once Next is pressed with it empty (the `Field` is `required` from the start and turns `invalid` then). Nothing is judged while the user types.
+New swaps the list for the fields that create the resource, by default one Name `Field` with a large `Input` and a placeholder in the resource's own format. When the resource needs more than a name, fill the `#create` slot instead: it replaces the Name field and gets `create(event)`, which emits `create` so the app opens its own create flow (a drawer or a page), and `error`, the required message (OwnCreateFlow). The `Field.Description` carries the allowed characters and becomes the required message once Next is pressed with it empty (the `Field` is `required` from the start and turns `invalid` then). Nothing is judged while the user types.
 
 ### D. Search and required message — `Input`, `FieldError` (optional)
 
@@ -70,9 +70,14 @@ The block takes its resources through props, keeps the answer in `v-model`s and 
 | `v-model:mode` | `ResourcePickerMode`     | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does.  |
 | `v-model:name` | `string`                 | The Name of the resource to create in New.                                                                    |
 
-| Event       | Payload   | When                                                       |
-| ----------- | --------- | ---------------------------------------------------------- |
-| `load-more` | `(event)` | Load more was pressed; the next five matches are revealed. |
+| Event       | Payload   | When                                                            |
+| ----------- | --------- | --------------------------------------------------------------- |
+| `load-more` | `(event)` | Load more was pressed; the next five matches are revealed.      |
+| `create`    | `(event)` | The `#create` slot called `create`; open the app's create flow. |
+
+| Slot     | Props               | What it does                                                                      |
+| -------- | ------------------- | --------------------------------------------------------------------------------- |
+| `create` | `{ error, create }` | Replaces the inline Name field in New; left empty, the Name field is the default. |
 
 To go live, render the block from the create flow that owns the request and the answer:
 
@@ -150,6 +155,7 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 - New: `mode` is `new` (the user switched to New); the list gives way to the Name field with the allowed characters as helper text.
 - Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the button spins.
 - Required: `error` holds the required message after Next was pressed with nothing chosen; the required message sits under the search, above the list.
+- OwnCreateFlow: New with the `#create` slot filled; a Create project button emits `create` and the app opens its own flow.
 - Empty: `projects` is `[]`, nothing exists to bind; no toggle, one line saying a new project is created, and the Name field.
 - OptionalBinding: the Protect with a firewall switch is on and New firewall is selected; the Name is prefilled from the project and the Firewall modules list has DDoS Protection locked on.
 
@@ -165,6 +171,7 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 
 - `Existing` — primary (the code below)
 - `New` — New project: the list gives way to a Name field with the allowed characters as helper text. It only reads as required once Next is pressed with it empty.
+- `OwnCreateFlow` — New with the `#create` slot filled: the inline Name field gives way to a Create project button that emits `create(event)`, so the app opens its own create flow.
 - `Loading` — Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the load button spins.
 - `Required` — Next pressed with no project selected: the required message sits under the search, above the list.
 - `Empty` — Nothing exists to bind: the ToggleGroup is not rendered, one line says a new project is created with the service, and the card opens on the Name field.
@@ -221,7 +228,16 @@ Each variant is the same screen in another state: `get_block("create/create-reso
   const emit = defineEmits<{
     /** Load more was pressed; the next five matches are revealed. */
     'load-more': [event: MouseEvent]
+    /** The `#create` slot asked for the app's own create flow. */
+    create: [event: Event]
   }>()
+
+  defineSlots<{
+    /** Replaces the inline Name field in New; `create(event)` emits `create`, `error` is the required message. */
+    create(props: { error: string; create: (event: Event) => void }): unknown
+  }>()
+
+  const requestCreate = (event: Event) => emit('create', event)
 
   /** The value of the chosen resource. */
   const selected = defineModel<string>()
@@ -311,20 +327,26 @@ Each variant is the same screen in another state: `get_block("create/create-reso
             v-if="mode === 'new'"
             class="pb-(--spacing-md)"
           >
-            <Field
-              required
-              :invalid="!!projectPicker.message"
+            <slot
+              name="create"
+              :error="projectPicker.message"
+              :create="requestCreate"
             >
-              <Field.Label>Name</Field.Label>
-              <Input
-                v-model="name"
-                size="large"
-                placeholder="my-project"
-              />
-              <Field.Description>{{
-                projectPicker.message || 'Lowercase letters, numbers, and hyphens.'
-              }}</Field.Description>
-            </Field>
+              <Field
+                required
+                :invalid="!!projectPicker.message"
+              >
+                <Field.Label>Name</Field.Label>
+                <Input
+                  v-model="name"
+                  size="large"
+                  placeholder="my-project"
+                />
+                <Field.Description>{{
+                  projectPicker.message || 'Lowercase letters, numbers, and hyphens.'
+                }}</Field.Description>
+              </Field>
+            </slot>
           </div>
         </div>
 

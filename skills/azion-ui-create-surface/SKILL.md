@@ -2,7 +2,7 @@
 name: azion-ui-create-surface
 description: Where a create or settings form LIVES, and what it is built from. Use whenever you add or review a flow that creates a resource, edits one, or asks a question that commits — a "New X" button, a create route, an "add" affordance inside a detail page, a settings tab. Fixes the surface (a first-level resource creates on a PAGE; anything created inside a resource opens a DRAWER; nothing creates in a dialog), the anatomy every one of them shares (Section band with a Hint glyph over a flush card of rows, control right or stacked when wide), what belongs behind the collapsed Advanced band (the endpoint's not-required, already-defaulted fields), and the commit model (create pages carry a persistent bar; settings pages mount one only once something is edited), and how a flow picks an existing resource (an Existing / New band whose picker carries search past 7 options and Load more).
 status: active
-last_updated: 2026-11-29
+last_updated: 2026-12-06
 scope: general
 enforced_by: [ui-verify, azion-ui-component-states, azion-ui-accessibility, azion-ui-prefer-over-custom]
 ---
@@ -183,11 +183,14 @@ it — a hidden bar still reserves its space.
   OD-1129-9, 2026-11-29).
 - **Leaving never throws typed work away silently.** Every exit of a create or edit surface (a page's
   Cancel and header Back, a drawer's X, overlay and Escape, a route change) goes through one guard:
-  `useUnsavedChanges(() => form)` from `@aziontech/ui/use-unsaved-changes` and one
-  `ConfirmDialog v-bind="guard.dialogProps"` with Keep editing (`guard.keepEditing`) and Discard
-  changes (`guard.discardAndLeave`). A page calls `await guard.confirmLeave()` before it emits
-  `cancel` and pairs it with `onBeforeRouteLeave(() => guard.confirmLeave())`; a drawer binds
-  `:open` and asks in its `@update:open` handler. A clean form leaves at once, with no dialog.
+  `useLeaveGuard(() => form)` from `@aziontech/ui/use-leave-guard` (the `useUnsavedChanges` API,
+  registered with the app-wide route guard the app installs once with `installLeaveGuard(router)`)
+  and one `ConfirmDialog v-bind="guard.dialogProps"` with Keep editing (`guard.keepEditing`) and
+  Discard changes (`guard.discardAndLeave`). A route change (header Back, a link, the browser's Back)
+  asks through the route guard on its own, so a page's Cancel and Back only navigate; a drawer passes
+  `enabled: open`, binds `:open` and calls `await guard.confirmLeave()` in its `@update:open` handler.
+  A navigation the user already committed to (after Create or Delete) runs inside
+  `leaveWithoutAsking(() => router.replace(path))`. A clean form leaves at once, with no dialog.
 - **Escape on a full-page create = Cancel.** A create page or wizard calls
   `useEscapeToCancel(onCancel)` from `@aziontech/ui/use-escape-to-cancel`, so Escape runs the
   Cancel path above (clean leaves, dirty asks). It stays inert while the request is in flight, while a
@@ -198,14 +201,21 @@ it — a hidden bar still reserves its space.
 
 **Save creates, and stops.** Publishing spends real infrastructure, and a button labelled Save must
 not do it as a side effect. Anything that costs money or serves traffic is a separate, explicit act
-from the resource itself.
+from the resource itself. On a draft version the primary is **Save and build** (it builds, it does not
+deploy); only under the `latest` deployment policy, where every build deploys, does the one action read
+**Build and deploy**, with a SaveBar hint that says so. A settings change that only takes effect on the
+next deploy says that in the SaveBar hint, and Save still does not deploy.
 
 The same rule kills the "Save as draft / Save and deploy" pair: two buttons where one spends
 infrastructure and the other does not, with nothing on the bar saying which.
 
-**The success toast carries the resource.** Name what was created and give the toast an action that
-opens it. Without that, the reader lands on a list and has to find the row they just made — which is
-the whole reason anyone reads a success toast.
+**After Create the reader lands on what they made.** The page navigates with `router.replace` to
+the new resource's page (a versioned resource: its draft version), inside `leaveWithoutAsking`, so
+Back never returns to the filled form, and the success toast names the resource: `"edge-app created."`.
+The toast carries no Open action: the reader is already there. Cancel goes to the page the flow came
+from (`?from=`) or the product list, never `router.back()`. Where every other commit lands (Save,
+Deploy, Delete, a version switch, leaving with unsaved changes) is the one
+[Commit navigation table](../azion-ui-navigation/SKILL.md#commit-navigation--where-the-user-lands-after-create-save-deploy-and-delete).
 
 ## 5. The lock
 
@@ -282,10 +292,10 @@ would ship without search never exists.
 - Nothing required is inside the disclosure; the collapsed region is `inert`.
 - Create page: persistent Cancel + Save (a create that runs an act instead of storing a resource names it: Purge). Settings page: bar mounts on first edit, with Discard.
 - Drawer: Cancel, then the primary action at the end.
-- A dirty form asks before Cancel, Back, X, overlay or Escape discards it; a clean one leaves at once.
+- A dirty form asks before Cancel, Back, X, overlay, Escape or any route change discards it (`useLeaveGuard`, one guard installed with `installLeaveGuard`); a clean one leaves at once.
 - Escape on a full-page create runs Cancel (`useEscapeToCancel`); edit and settings pages ignore it.
 - Save creates and stops — no deploy, no publish, no charge as a side effect.
-- The success toast names the resource and offers a way to open it.
+- Create replaces the route with the new resource's page and its toast names the resource, with no Open action; every other landing follows the Commit navigation table of `azion-ui-navigation`.
 - One `submitting` flag locks the fieldset AND every control; released in `finally`.
 - `required` static from the first render; validation on submit only sets `invalid` for an empty or a malformed value.
 - A reusable resource gets an Existing / New band; Existing is the default when any exist, and the segment is absent when none do.

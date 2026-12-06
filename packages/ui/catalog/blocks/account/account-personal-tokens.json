@@ -24,6 +24,11 @@
    "name": "Created",
    "summary": "Right after Create: the one-time reveal Dialog with the warning, the masked secret with show and copy, and a confirmation that the token was copied.",
    "file": "blocks/account/account-personal-tokens/variants/created.vue"
+  },
+  {
+   "name": "ScopedCredentials",
+   "summary": "Storage-style credentials: the create drawer adds a Scope group with a MultiSelect for buckets and one for permissions, the values travel in `scopes`, and rows offer Delete only, no Revoke.",
+   "file": "blocks/account/account-personal-tokens/variants/scoped-credentials.vue"
   }
  ],
  "sfcFile": "blocks/account/account-personal-tokens/account-personal-tokens.vue",
@@ -31,7 +36,9 @@
  "fileSources": [
   "sample.ts",
   "parts/create-token-drawer.vue",
+  "parts/secret-once.vue",
   "parts/token-secret-dialog.vue",
+  "parts/tokens-controls.vue",
   "parts/tokens-table.vue"
  ]
 }

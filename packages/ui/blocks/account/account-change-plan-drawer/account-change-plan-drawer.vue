@@ -3,12 +3,11 @@
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
-  import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { type SelectOptionItem } from '@aziontech/ui/select'
   import { toast } from '@aziontech/ui/toast'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
@@ -16,7 +15,9 @@
   import ChangePlanCompare from './parts/change-plan-compare.vue'
   import UpgradeAddressCard from './parts/upgrade-address-card.vue'
   import UpgradeChargeCard from './parts/upgrade-charge-card.vue'
+  import UpgradeFooter from './parts/upgrade-footer.vue'
   import UpgradeIncluded from './parts/upgrade-included.vue'
+  import UpgradeLeaveDialog from './parts/upgrade-leave-dialog.vue'
   import UpgradePaymentCard from './parts/upgrade-payment-card.vue'
   import UpgradeTermsField from './parts/upgrade-terms-field.vue'
   import {
@@ -140,7 +141,7 @@
   export interface ChangePlanDrawerProps {
     /** The tiers to compare. Left out, the sample renders. */
     plans?: ChangePlanDrawerPlan[]
-    /** What the Pro upgrade includes. Left out, the sample renders. */
+    /** What the upgrade includes. Left out, the sample renders. */
     upgradeFeatures?: ChangePlanDrawerFeature[]
     /** The charge card per billing period. Left out, the sample renders. */
     charges?: Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>
@@ -156,6 +157,8 @@
     declined?: boolean
     /** Why the upgrade failed; shown in an error toast with Retry. */
     error?: string
+    /** Renders the Change plan button; false when the app opens the drawer from its own control with `v-model:open`. */
+    showTrigger?: boolean
   }
 
   const props = withDefaults(defineProps<ChangePlanDrawerProps>(), {
@@ -167,12 +170,18 @@
     terms: false,
     loading: false,
     declined: false,
-    error: ''
+    error: '',
+    showTrigger: true
   })
 
   const emit = defineEmits<{
     'plan-select': [event: MouseEvent, plan: ChangePlanDrawerPlan]
     upgrade: [event: Event, values: ChangePlanDrawerUpgrade]
+  }>()
+
+  defineSlots<{
+    /** Replaces the Change plan button; `open` opens the plan drawer. */
+    trigger?(props: { open: () => void }): unknown
   }>()
 
   const changePlanOpen = defineModel<boolean>('open', { default: false })
@@ -186,6 +195,12 @@
   const chargeCards = computed(() => props.charges ?? sampleCharges)
   const startAddress = computed(() => props.accountAddress ?? sampleAccountAddress)
   const submitting = computed(() => props.loading)
+  const chosenPlan = ref<ChangePlanDrawerPlan | null>(null)
+  const currentPlanName = computed(() => planCards.value.find((plan) => plan.current)?.name ?? '')
+  const targetPlanName = computed(
+    () =>
+      (chosenPlan.value ?? planCards.value.find((plan) => plan.action === 'upgrade'))?.name ?? ''
+  )
 
   const changePlanPeriod = ref<ChangePlanDrawerPeriod>('yearly')
   watch(changePlanOpen, (isOpen) => {
@@ -193,8 +208,10 @@
   })
   const choosePlan = (event: MouseEvent, plan: ChangePlanDrawerPlan) => {
     emit('plan-select', event, plan)
-    if (plan.action === 'upgrade') upgradeOpen.value = true
-    else if (plan.action === 'contact') changePlanOpen.value = false
+    if (plan.action === 'upgrade') {
+      chosenPlan.value = plan
+      upgradeOpen.value = true
+    } else if (plan.action === 'contact') changePlanOpen.value = false
   }
 
   const upgradePeriod = ref<ChangePlanDrawerPeriod>('yearly')
@@ -288,6 +305,14 @@
     () => address.useAccountInformation,
     (useAccount) => Object.assign(address, useAccount ? startAddress.value : blankAddress())
   )
+  const leaveGuard = useLeaveGuard(
+    () => [upgradePeriod.value, address, editingCard.value && cardForm, termsAccepted.value],
+    { enabled: () => upgradeOpen.value && !submitting.value }
+  )
+  const requestUpgradeOpen = async (next: boolean) => {
+    if (next) upgradeOpen.value = true
+    else if (await leaveGuard.confirmLeave()) upgradeOpen.value = false
+  }
   watch(upgradeOpen, (isOpen) => {
     if (!isOpen) return
     upgradePeriod.value = 'yearly'
@@ -297,6 +322,7 @@
     termsError.value = ''
     editingCard.value = false
     clearCardErrors()
+    leaveGuard.commit()
   })
 
   const UPGRADE_TOAST = 'upgrade-result'
@@ -341,7 +367,7 @@
     () => props.error,
     (message) => {
       if (!message) return
-      toast.error('The upgrade failed. The account is still on Free.', {
+      toast.error(`The upgrade failed. The account is still on ${currentPlanName.value}.`, {
         id: UPGRADE_TOAST,
         description: message,
         action: { label: 'Retry', onClick: (event: MouseEvent) => submitUpgrade(event) }
@@ -359,7 +385,7 @@
       }
       upgradeOpen.value = false
       changePlanOpen.value = false
-      toast.success('The account was upgraded to Pro.', { id: UPGRADE_TOAST })
+      toast.success(`The account was upgraded to ${targetPlanName.value}.`, { id: UPGRADE_TOAST })
     }
   )
 
@@ -374,12 +400,18 @@
 </script>
 
 <template>
-  <Button
-    label="Change plan"
-    variant="outline"
-    size="medium"
-    @click="changePlanOpen = true"
-  />
+  <slot
+    name="trigger"
+    :open="() => (changePlanOpen = true)"
+  >
+    <Button
+      v-if="showTrigger"
+      label="Change plan"
+      variant="outline"
+      size="medium"
+      @click="changePlanOpen = true"
+    />
+  </slot>
 
   <ChangePlanCompare
     v-model:open="changePlanOpen"
@@ -390,20 +422,21 @@
   />
 
   <Drawer
-    v-model:open="upgradeOpen"
+    :open="upgradeOpen"
     size="large"
     side="end"
+    @update:open="requestUpgradeOpen"
   >
     <DrawerContent>
       <form
         ref="upgradeFormEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Upgrade to Pro"
+        :aria-label="`Upgrade to ${targetPlanName}`"
         novalidate
         @submit.prevent="submitUpgrade"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Upgrade to Pro</DrawerTitle>
+          <DrawerTitle>Upgrade to {{ targetPlanName }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div
@@ -429,6 +462,7 @@
                   :card-on-file="cardOnFile"
                   :declined="cardDeclined"
                   :submitting="submitting"
+                  :current-plan-name="currentPlanName"
                   @start="startEditingCard"
                   @cancel="cancelEditingCard"
                   @update="updateCard"
@@ -451,42 +485,13 @@
             </div>
           </div>
         </PanelBody>
-        <PanelFooter>
-          <div
-            class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end"
-          >
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                type="button"
-                label="Cancel"
-                variant="outline"
-                size="medium"
-                :disabled="submitting"
-                @click="upgradeOpen = false"
-              />
-            </div>
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                variant="primary"
-                size="medium"
-                :loading="submitting"
-                type="submit"
-                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
-              >
-                Upgrade
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
-            </div>
-          </div>
-        </PanelFooter>
+        <UpgradeFooter
+          :submitting="submitting"
+          :shortcuts-enabled="shortcutsEnabled"
+          @cancel="requestUpgradeOpen(false)"
+        />
       </form>
     </DrawerContent>
   </Drawer>
+  <UpgradeLeaveDialog :guard="leaveGuard" />
 </template>

@@ -1,25 +1,24 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
+  import { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { displayName, teamsLabelOf } from './account-users-format'
   import InviteUserDrawer from './parts/invite-user-drawer.vue'
   import UserProfileDialog from './parts/user-profile-dialog.vue'
   import UserRoleDialog from './parts/user-role-dialog.vue'
+  import UsersControls from './parts/users-controls.vue'
+  import UsersLoadError from './parts/users-load-error.vue'
   import UsersTable from './parts/users-table.vue'
-  import { sampleTeams, sampleUsers } from './sample'
+  import { sampleInviteTeams, sampleTeams, sampleUsers } from './sample'
 
   /** Whether a person can sign in yet. */
   export type UsersStatus = 'Active' | 'Invited' | 'Inactive'
@@ -65,14 +64,16 @@
   }
 
   export interface UsersProps {
-    /** The people of the account. Left out, the sample renders. */
+    /** The people of the account. Left out, the sample renders and the block raises its own success toasts; with your users it only emits, and the page toasts once each request resolves. */
     users?: UsersUser[]
     /** Every team of the account. Left out, the sample renders. */
     teams?: UsersTeam[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the users could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the users could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
+    /** The team values an invitation starts with; left out, the sample's Developers team, or none when `teams` is set. */
+    inviteTeams?: string[]
     /** Opens the invite drawer on mount. */
     defaultInviteOpen?: boolean
     /** Opens the Edit role dialog for the user with this id on mount. */
@@ -86,6 +87,7 @@
     teams: undefined,
     loading: false,
     error: '',
+    inviteTeams: undefined,
     defaultInviteOpen: false,
     defaultEditRoleId: '',
     defaultQuery: undefined
@@ -99,6 +101,8 @@
     'teams-change': [payload: { user: UsersUser; teams: string[] }]
     'resend-invitation': [event: Event, user: UsersUser]
     remove: [event: Event, user: UsersUser]
+    deactivate: [event: Event, user: UsersUser]
+    reactivate: [event: Event, user: UsersUser]
   }>()
 
   const source = computed<UsersUser[]>(
@@ -113,6 +117,9 @@
     { immediate: true }
   )
   const teamOptions = computed<UsersTeam[]>(() => props.teams ?? sampleTeams)
+  const inviteTeams = computed(
+    () => props.inviteTeams ?? (props.teams === undefined ? sampleInviteTeams : [])
+  )
 
   const teamsLabel = (values: string[]): string => teamsLabelOf(teamOptions.value, values)
 
@@ -157,6 +164,10 @@
 
   const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0].owner)
 
+  const notify = (...args: Parameters<typeof toast.success>) => {
+    if (!props.users) toast.success(...args)
+  }
+
   const replaceUser = (id: string, patch: Partial<UsersUser>): UsersUser | undefined => {
     let updated: UsersUser | undefined
     items.value = items.value.map((user) => {
@@ -176,7 +187,7 @@
     const next = selected.map(String)
     const before = [...user.teams]
     changeTeams(user.id, next)
-    toast.success(`Teams updated for ${displayName(user)}.`, {
+    notify(`Teams updated for ${displayName(user)}.`, {
       description: next.length
         ? `${teamsLabel(next)}. Access changes on their next request.`
         : 'They keep their seat but lose every permission until a team is added.',
@@ -213,10 +224,30 @@
     roleOpen.value = false
     if (before === after) return
     setRole(event, user.id, after)
-    toast.success(`${displayName(user)} is now ${after}.`, {
+    notify(`${displayName(user)} is now ${after}.`, {
       description: 'The new role applies on their next request.',
       actions: [{ label: 'Undo', onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }]
     })
+  }
+
+  const setAccess = (event: Event, user: UsersUser, action: 'deactivate' | 'reactivate') => {
+    const updated = replaceUser(user.id, {
+      status: action === 'deactivate' ? 'Inactive' : 'Active'
+    })
+    if (!updated) return
+    if (action === 'deactivate') emit('deactivate', event, updated)
+    else emit('reactivate', event, updated)
+    notify(
+      action === 'deactivate'
+        ? `${displayName(user)} is deactivated.`
+        : `${displayName(user)} is active again.`,
+      {
+        description:
+          action === 'deactivate'
+            ? "They can't sign in, and keep their role and teams until you reactivate them."
+            : 'They can sign in again with the same role and teams.'
+      }
+    )
   }
 
   const editOnStart = props.defaultEditRoleId
@@ -236,7 +267,7 @@
     }
     if (value === 'resend') {
       emit('resend-invitation', event, user)
-      toast.success(`Invitation sent again to ${user.email}.`, {
+      notify(`Invitation sent again to ${user.email}.`, {
         description: 'The earlier link stops working.'
       })
       return
@@ -245,6 +276,7 @@
       pending.value = user
       removeOpen.value = true
     }
+    if (value === 'deactivate' || value === 'reactivate') setAccess(event, user, value)
   }
   const ROW_CONTROLS = 'a, button, input, select, textarea, [role="combobox"], [role="button"]'
   const fromRowControl = (event: MouseEvent | KeyboardEvent): boolean =>
@@ -264,7 +296,7 @@
     items.value = items.value.filter((item) => item.id !== user.id)
     removeOpen.value = false
     emit('remove', event, user)
-    toast.success(
+    notify(
       user.status === 'Invited'
         ? `Invitation to ${user.email} cancelled.`
         : `${displayName(user)} removed from the account.`
@@ -291,7 +323,7 @@
     ]
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
-    toast.success(`Invitation sent to ${email}.`, {
+    notify(`Invitation sent to ${email}.`, {
       description: `They join as ${role} in ${teamsLabel(teams)} when they accept. The link expires in 7 days.`
     })
   }
@@ -325,65 +357,22 @@
       </PageHeader>
 
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <header
+        <UsersControls
           v-if="!error"
-          class="flex flex-wrap items-start gap-(--layout-group-gap)"
-        >
-          <div class="flex min-w-0 grow basis-(--container-2xs)">
-            <PropertyFilter
-              v-bind="propertyFilterProps"
-              placeholder="Filter users"
-              aria-label="Filter users"
-            />
-          </div>
-          <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-            <Tooltip
-              content="Refresh"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-refresh"
-                variant="outline"
-                size="medium"
-                :loading="loading"
-                aria-label="Refresh"
-                @click="emit('refresh', $event)"
-              />
-            </Tooltip>
-            <Tooltip
-              content="Download CSV"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-download"
-                variant="outline"
-                size="medium"
-                :disabled="!matchingItems.length"
-                aria-label="Download CSV"
-                @click="exportCsv"
-              />
-            </Tooltip>
-            <CollectionPreferences
-              v-bind="preferencesProps"
-              title="Table preferences"
-            />
-          </div>
-        </header>
+          :property-filter-props="propertyFilterProps"
+          :preferences-props="preferencesProps"
+          :loading="loading"
+          :export-disabled="!matchingItems.length"
+          @refresh="(event) => emit('refresh', event)"
+          @export="exportCsv"
+        />
 
-        <Alert
+        <UsersLoadError
           v-if="error"
-          severity="danger"
-        >
-          {{ error }}
-          <template #actions>
-            <Button
-              label="Retry"
-              variant="secondary"
-              size="small"
-              @click="emit('retry', $event)"
-            />
-          </template>
-        </Alert>
+          key="blocked"
+          :error="error"
+          @retry="(event) => emit('retry', event)"
+        />
 
         <UsersTable
           v-else
@@ -422,6 +411,7 @@
     <InviteUserDrawer
       v-model:open="inviteOpen"
       :team-options="teamOptions"
+      :default-teams="inviteTeams"
       :emails="items.map((user) => user.email)"
       @send="sendInvite"
     />

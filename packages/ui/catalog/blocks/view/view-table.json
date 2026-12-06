@@ -31,8 +31,12 @@
  "fileSources": [
   "sample.ts",
   "lib/deployments.ts",
+  "lib/table-view.ts",
   "parts/collection-controls.vue",
   "parts/deployments-page.vue",
-  "parts/deployments-table.vue"
+  "parts/deployments-table.vue",
+  "parts/table-view-delete-dialog.vue",
+  "parts/table-view-row-actions.vue",
+  "parts/table-view-error.vue"
  ]
 }

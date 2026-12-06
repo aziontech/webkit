@@ -34,7 +34,7 @@ The Creation Center, where a new project starts. The user arrives from Home or a
 
 ### A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 
-The creation header from `top-bar/top-bar-creation`: a small outlined back `IconButton` to Home, the `Brand` linking home, a `Breadcrumb` with Creation Center as the single current crumb, and the account `AppHeaderAccount` alone on the right. No sidebar.
+The creation header from `top-bar/top-bar-creation`: a small outlined back `IconButton` named Back that links to `backHref` (the page Create was opened from, passed as `?from=`; Home when there is none), the `Brand` linking `homeHref`, a `Breadcrumb` with Creation Center as the single current crumb, and the account `AppHeaderAccount` (`accountName`) alone on the right. No sidebar.
 
 ### B. Page heading — `PageHeader` (required)
 
@@ -42,7 +42,7 @@ The creation header from `top-bar/top-bar-creation`: a small outlined back `Icon
 
 ### C. Git connect — `EmptyState`, `Button`, `Alert`, `Link` (required until connected)
 
-Under the Import from GitHub heading, a medium `bordered` `EmptyState` (it draws its own dashed surface, no wrapper): the provider glyph, a title, one sentence, Continue with GitHub as a secondary large `Button` and Manage connected providers as a large `Link`, both centred at their natural width (`class="self-center"`), so on a phone the button does not stretch across the column. It shows only while no account is connected. When the connection fails, a small danger `Alert` under the button says so and the button retries.
+Under the Import from GitHub heading, a medium `bordered` `EmptyState` (it draws its own dashed surface, no wrapper): the provider glyph, a title, one sentence, Continue with GitHub as a secondary large `Button` and, when `providersHref` is set, Manage connected providers as a large `Link`, both centred at their natural width (`class="self-center"`), so on a phone the button does not stretch across the column. It shows only while no account is connected. When the connection fails, a small danger `Alert` under the button says so and the button retries.
 
 ### D. Repository search — `Select`, `Input` (required once connected)
 
@@ -54,26 +54,32 @@ A flush `Card` with an `Item` list, one small row per repository: glyph, name, i
 
 ### F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `EmptyState` (required)
 
-Beside the Start from template heading, a medium search `Input` that filters the templates by name and description, then a faded `ScrollArea` with an `aria-label`. A search with no match shows a small `EmptyState` with Clear search. For the full gallery with property filters, preview and loading or failed states, link to `view/view-template-browser`. Inside, sections in fixed order: Recommended framework cards in three columns from the large breakpoint, the starter templates one per kind of resource, then every other framework in two columns with the vendor beside the title. The starter and framework tiles are `IntegrationCard` with `href`: the title is a link stretched over the tile, with the glyph, the vendor and one sentence. A Recommended card keeps its own glow markup, and its title is a link stretched over the card in the same way; no tile carries `role="button"`. A Recommended card shows its framework mark in grey until it is hovered or focused, then in colour, and lights a soft glow from its top start corner drawn from the mark: an `aria-hidden` span under the content (the `Card` carries `isolate`) holds a scaled, blurred, faded copy of the mark, so a colour mark glows in its own colours and a one-colour mark in `text-(--primary)`.
+Beside the Start from template heading, a medium search `Input` that filters the templates by name and description, then a faded `ScrollArea` with an `aria-label`. A search with no match shows a small `EmptyState` with Clear search. For the full gallery with property filters, preview and loading or failed states, link to `view/view-template-browser`. Inside, sections in fixed order: Recommended framework cards in three columns from the large breakpoint, the starter templates one per kind of resource, then every other framework in two columns with the vendor beside the title. The starter and framework tiles are `IntegrationCard` with `href` (`templateHref(template)`, by default `/create/templates/<slug>`, the route of the template's `create/create-deploy-template` flow): the title is a link stretched over the tile, with the glyph, the vendor and one sentence. A Recommended card keeps its own glow markup, and its title is a link stretched over the card in the same way; no tile carries `role="button"`. A Recommended card shows its framework mark in grey until it is hovered or focused, then in colour, and lights a soft glow from its top start corner drawn from the mark: an `aria-hidden` span under the content (the `Card` carries `isolate`) holds a scaled, blurred, faded copy of the mark, so a colour mark glows in its own colours and a one-colour mark in `text-(--primary)`.
 
 ### G. Clock — `ConfigProvider` (required)
 
-A `ConfigProvider` at the page root passes the sample's fixed `now` to the repositories' last-push times while the sample renders, so the server and the browser render the same text. Repositories the app passes read the real clock, or the app's own provider.
+A `ConfigProvider` at the page root passes `now` to the repositories' last-push times. Left out, the sample's fixed clock dates the sample repositories, so the server and the browser render the same text; repositories the app passes read the real clock, or the app's own provider.
 
 ## Data
 
-The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates the block renders when `repositories` or `templates` is left out (the repositories never while `loading` or `error` is set). `sampleAccounts` is what the variants pass to show a connected account.
+The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set, and the list holds its skeleton until the file arrives), so a page that passes both ships no sample. The variants import the sample and pass it as props.
 
-| Prop            | Type                         | What it does                                                                       |
-| --------------- | ---------------------------- | ---------------------------------------------------------------------------------- |
-| `accounts`      | `CreateHubAccount[]`         | The connected GitHub accounts. `[]` (the default) shows the connect state.         |
-| `repositories`  | `CreateHubRepository[]`      | The repositories of the selected scope, most recently pushed first.                |
-| `templates`     | `CreateHubTemplateSection[]` | The template sections, Recommended first.                                          |
-| `connecting`    | `boolean`                    | The GitHub authorization is in flight; Continue with GitHub spins.                 |
-| `connectError`  | `string`                     | Why the connection failed, shown in the danger `Alert` under Continue with GitHub. |
-| `loading`       | `boolean`                    | The repositories of the selected scope are loading; skeleton rows show.            |
-| `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Retry.       |
-| `v-model:scope` | `string`                     | The selected account; empty, the first account is selected.                        |
+| Prop            | Type                         | What it does                                                                                     |
+| --------------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `accounts`      | `CreateHubAccount[]`         | The connected GitHub accounts. `[]` (the default) shows the connect state.                       |
+| `repositories`  | `CreateHubRepository[]`      | The repositories of the selected scope, most recently pushed first.                              |
+| `templates`     | `CreateHubTemplateSection[]` | The template sections, Recommended first.                                                        |
+| `connecting`    | `boolean`                    | The GitHub authorization is in flight; Continue with GitHub spins.                               |
+| `connectError`  | `string`                     | Why the connection failed, shown in the danger `Alert` under Continue with GitHub.               |
+| `loading`       | `boolean`                    | The repositories of the selected scope are loading; skeleton rows show.                          |
+| `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Retry.                     |
+| `backHref`      | `string`                     | Where Back leads: the page Create was opened from (`?from=`), `/home` by default.                |
+| `accountName`   | `string`                     | The signed-in account shown at the bar's end.                                                    |
+| `homeHref`      | `string`                     | Where the `Brand` leads, `/home` by default.                                                     |
+| `providersHref` | `string`                     | Where connected Git providers are managed; left out, the link is not shown.                      |
+| `now`           | `string \| number \| Date`   | The time last-push dates count from; left out, the real time (the sample clock with the sample). |
+| `templateHref`  | `(template) => string`       | The link of a template card; left out, `/create/templates/<slug>`.                               |
+| `v-model:scope` | `string`                     | The selected account; empty, the first account is selected.                                      |
 
 | Event          | Payload               | When                                                                       |
 | -------------- | --------------------- | -------------------------------------------------------------------------- |
@@ -113,7 +119,7 @@ To go live, render the block from a page that owns the GitHub requests and pass 
 </template>
 ```
 
-Then delete the sample imports. Pass `templates` from the template catalog, or keep the sample sections as the shipped list.
+Pass both `repositories` and `templates` (from the template catalog) and the sample never loads; then delete `sample.ts`.
 
 ## Do
 
@@ -195,12 +201,16 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
-  import { computed, ref } from 'vue'
+  import { computed, ref, shallowRef } from 'vue'
 
   import RepositoryList from './parts/repository-list.vue'
   import TemplateGallery from './parts/template-gallery.vue'
-  import { sampleNow, sampleRepositories, sampleTemplates } from './sample'
-  import type { CreateHubAccount, CreateHubRepository, CreateHubTemplateSection } from './types'
+  import type {
+    CreateHubAccount,
+    CreateHubRepository,
+    CreateHubTemplate,
+    CreateHubTemplateSection
+  } from './types'
 
   export type {
     CreateHubAccount,
@@ -213,10 +223,12 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
   export interface CreateHubProps {
     /** The connected GitHub accounts; empty, the connect state shows. */
     accounts?: CreateHubAccount[]
-    /** The repositories of the selected scope. Left out, the sample renders. */
+    /** The repositories of the selected scope. Left out, the sample loads and renders. */
     repositories?: CreateHubRepository[]
-    /** The template sections. Left out, the sample renders. */
+    /** The template sections. Left out, the sample loads and renders. */
     templates?: CreateHubTemplateSection[]
+    /** The time the repository dates count from. Left out, the real time, or the sample clock with the sample repositories. */
+    now?: string | number | Date
     /** The GitHub authorization is in flight; Continue with GitHub spins. */
     connecting?: boolean
     /** Why the GitHub connection failed, shown under Continue with GitHub. */
@@ -225,16 +237,32 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
     loading?: boolean
     /** Why the repositories failed to load; a danger alert with Retry replaces the list. */
     error?: string
+    /** Where Back leads: the page Create was opened from (`?from=`), else Home. */
+    backHref?: string
+    /** Where the brand leads, the console home. */
+    homeHref?: string
+    /** Where connected Git providers are managed; left out, the link is not shown. */
+    providersHref?: string
+    /** The signed-in account shown at the bar's end. */
+    accountName?: string
+    /** The link of a template card; defaults to `/create/templates/<slug>`. */
+    templateHref?: (template: CreateHubTemplate) => string
   }
 
   const props = withDefaults(defineProps<CreateHubProps>(), {
     accounts: () => [],
     repositories: undefined,
     templates: undefined,
+    now: undefined,
     connecting: false,
     connectError: '',
     loading: false,
-    error: ''
+    error: '',
+    backHref: '/home',
+    homeHref: '/home',
+    providersHref: '',
+    accountName: 'name@example.com',
+    templateHref: undefined
   })
 
   const emit = defineEmits<{
@@ -254,11 +282,25 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
 
   const accounts = computed(() => props.accounts)
   const activeScope = computed(() => scope.value || props.accounts[0]?.value || '')
+  const sample = shallowRef<typeof import('./sample')>()
+  if (props.repositories === undefined || props.templates === undefined)
+    import('./sample').then((module) => (sample.value = module))
+
+  const sampleRepos = computed(() => props.repositories === undefined)
   const repos = computed<CreateHubRepository[]>(
-    () => props.repositories ?? (props.loading || props.error ? [] : sampleRepositories)
+    () =>
+      props.repositories ??
+      (props.loading || props.error ? [] : (sample.value?.sampleRepositories ?? []))
   )
-  const clock = computed(() => (props.repositories === undefined ? sampleNow : undefined))
-  const sections = computed<CreateHubTemplateSection[]>(() => props.templates ?? sampleTemplates)
+  const listLoading = computed(
+    () => props.loading || (sampleRepos.value && !props.error && !sample.value)
+  )
+  const clock = computed(
+    () => props.now ?? (sampleRepos.value ? sample.value?.sampleNow : undefined)
+  )
+  const sections = computed<CreateHubTemplateSection[]>(
+    () => props.templates ?? sample.value?.sampleTemplates ?? []
+  )
 
   const onSelectScope = (value: string) => {
     if (!value || value === '__add-account__' || value === activeScope.value) return
@@ -289,12 +331,13 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
         <AppHeader.Start>
           <IconButton
             icon="az az-chevron-left"
-            aria-label="Back to home"
+            aria-label="Back"
             variant="outline"
             size="small"
+            :href="backHref"
           />
           <AppHeader.Brand
-            href="/home"
+            :href="homeHref"
             aria-label="Azion home"
           >
             <Brand
@@ -307,7 +350,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
         <AppHeader.Center />
         <AppHeader.End>
           <AppHeaderAccount
-            name="name@example.com"
+            :name="accountName"
             aria-label="Account settings"
           />
         </AppHeader.End>
@@ -404,8 +447,9 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                           />
                         </div>
                         <Link
+                          v-if="providersHref"
                           label="Manage connected providers"
-                          href="https://example.com/settings/integrations"
+                          :href="providersHref"
                           size="large"
                           class="self-center"
                         />
@@ -475,7 +519,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                       :repositories="filteredRepos"
                       :query="search"
                       :scope="activeScope"
-                      :loading="loading"
+                      :loading="listLoading"
                       :error="error"
                       @import="
                         (event: MouseEvent, repository: CreateHubRepository) =>
@@ -488,7 +532,10 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                 </div>
               </section>
 
-              <TemplateGallery :sections="sections" />
+              <TemplateGallery
+                :sections="sections"
+                :template-href="templateHref"
+              />
             </div>
           </div>
         </div>
@@ -1079,6 +1126,8 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
   export interface TemplateGalleryProps {
     /** The template sections. */
     sections: CreateHubTemplateSection[]
+    /** The link of a template card; defaults to `/create/templates/<slug>`. */
+    templateHref?: (template: CreateHubTemplate) => string
   }
 
   const props = defineProps<TemplateGalleryProps>()
@@ -1103,7 +1152,8 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
     templateSearch.value = ''
   }
 
-  const templateHref = (item: CreateHubTemplate) => `/create/templates/${item.slug}`
+  const hrefOf = (item: CreateHubTemplate) =>
+    props.templateHref?.(item) ?? `/create/templates/${item.slug}`
 
   const TEMPLATE_GLOW_CLASS =
     'pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-(--shape-card) opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +
@@ -1184,7 +1234,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
                     :logo="`${item.icon} ${item.markClass}`.trim()"
                     :vendor="item.vendor ?? ''"
                     :description="item.description"
-                    :href="templateHref(item)"
+                    :href="hrefOf(item)"
                   />
                 </div>
 
@@ -1198,7 +1248,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
                     class="flex group relative min-h-(--size-44)"
                   >
                     <Card
-                      :href="templateHref(item)"
+                      :href="hrefOf(item)"
                       class="w-full"
                     >
                       <template #default>

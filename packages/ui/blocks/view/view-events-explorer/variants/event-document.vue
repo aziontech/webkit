@@ -2,7 +2,7 @@
   import { ref } from 'vue'
 
   import DocumentFieldSearch from '../parts/document-field-search.vue'
-  import { sampleEvents } from '../sample'
+  import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
   import ViewEventsExplorer, { type EventsExplorerFilters } from '../view-events-explorer.vue'
 
   const filters = ref<EventsExplorerFilters>({ period: ['24h'] })
@@ -19,6 +19,10 @@
     v-model:filters="filters"
     v-model:exclusions="exclusions"
     v-model:selected-key="selectedKey"
+    :events="sampleEvents"
+    :fields="sampleFields"
+    :categories="sampleCategories"
+    :now="sampleNow"
   >
     <template #document-fields="{ fields }">
       <DocumentFieldSearch

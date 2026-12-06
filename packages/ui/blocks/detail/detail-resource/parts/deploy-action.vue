@@ -7,11 +7,14 @@
     stagedCount?: number
     /** A deployment is in flight. */
     loading?: boolean
+    /** The button's label, e.g. `Build and deploy` under the latest version policy. */
+    label?: string
   }
 
   withDefaults(defineProps<DeployActionProps>(), {
     stagedCount: 0,
-    loading: false
+    loading: false,
+    label: 'Deploy'
   })
 
   const emit = defineEmits<{
@@ -28,7 +31,7 @@
       size="small"
     />
     <Button
-      label="Deploy"
+      :label="label"
       variant="outline"
       size="medium"
       icon="az az-cloud-upload"

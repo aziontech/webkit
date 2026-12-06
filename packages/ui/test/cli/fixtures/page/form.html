@@ -35,6 +35,11 @@
       <p id="status" role="status"></p>
       <button type="button">Copy</button>
       <button type="button">Copy</button>
+      <button type="button" id="delete">Delete</button>
+      <div id="confirm" role="alertdialog" aria-modal="true" aria-label="Delete resource" hidden>
+        <p>This cannot be undone.</p>
+        <button type="button" id="confirm-delete">Delete</button>
+      </div>
     </main>
     <script>
       const plan = document.getElementById('plan')
@@ -74,6 +79,14 @@
           dialog.hidden = true
           help.setAttribute('aria-expanded', 'false')
         }
+      })
+      const confirmBox = document.getElementById('confirm')
+      document.getElementById('delete').addEventListener('click', () => {
+        confirmBox.hidden = false
+      })
+      document.getElementById('confirm-delete').addEventListener('click', () => {
+        confirmBox.hidden = true
+        document.getElementById('status').textContent = 'Resource deleted.'
       })
       document.getElementById('form').addEventListener('submit', (event) => {
         event.preventDefault()

@@ -59,6 +59,7 @@
   "composables/use-simulated-refresh.ts",
   "lib/event-log.ts",
   "lib/event-query.ts",
+  "lib/time-zones.ts",
   "parts/document-field-search.vue",
   "parts/event-document.vue",
   "parts/events-table.vue",
@@ -70,6 +71,7 @@
   "parts/query-toolbar.vue",
   "parts/log-summary.vue",
   "parts/recent-queries.vue",
-  "parts/saved-queries.vue"
+  "parts/saved-queries.vue",
+  "parts/events-error.vue"
  ]
 }

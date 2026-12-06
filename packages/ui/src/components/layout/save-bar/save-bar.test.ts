@@ -166,6 +166,18 @@ describe('SaveBar', () => {
         await vi.waitFor(() => expect(spoken()).toBe('You have unsaved changes'))
       }
     )
+
+    it('takes its last sentence out of the live region when it unmounts', async () => {
+      const shown = ref(true)
+      render({
+        setup: () => () =>
+          shown.value ? h(SaveBar, {}, { default: () => 'Saving changes…' }) : null
+      })
+      await vi.waitFor(() => expect(spoken()).toBe('Saving changes…'))
+      shown.value = false
+      await nextTick()
+      expect(spoken()).toBe('')
+    })
   })
 
   it('renders the examples', () => {

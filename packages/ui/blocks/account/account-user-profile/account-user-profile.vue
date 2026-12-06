@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Kbd from '@aziontech/ui/kbd'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SaveBar from '@aziontech/ui/save-bar'
@@ -9,6 +11,11 @@
   import Tabs from '@aziontech/ui/tabs'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, nextTick, ref, watch } from 'vue'
 
   import ProfileAbout from './parts/profile-about.vue'
@@ -51,8 +58,8 @@
     preferences?: UserProfilePreferences
     /** The profile is loading. */
     loading?: boolean
-    /** Load failure; replaces the page with a danger Alert and Retry. */
-    error?: string
+    /** Why the profile could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger Alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<UserProfileProps>(), {
@@ -64,6 +71,21 @@
     loading: false,
     error: ''
   })
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view this profile",
+          description: "Ask an account owner for access to this user's profile."
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Profile not found',
+          description: 'This user no longer exists or you followed an old link.'
+        }
+  )
 
   const emit = defineEmits<{
     save: [payload: UserProfileSavePayload]
@@ -211,13 +233,27 @@
     @focusin="onFocusin"
   >
     <Alert
-      v-if="error && !loading"
+      v-if="error && !loading && errorKind === 'generic'"
       severity="danger"
       title="Your profile didn't load"
-      :label="error"
+      :label="errorMessage"
       action-label="Retry"
       @action="emit('retry', $event)"
     />
+    <Card
+      key="blocked"
+      v-else-if="error && !loading"
+      :padded="false"
+      data-testid="account-user-profile__blocked"
+      :data-type="errorKind"
+    >
+      <EmptyState
+        size="medium"
+        :icon="errorState.icon"
+        :title="errorState.title"
+        :description="errorState.description"
+      />
+    </Card>
     <div
       v-else
       class="grid min-w-0 grid-cols-1 gap-(--layout-group-gap) @5xl/profile:grid-cols-[var(--container-3xs)_minmax(0,1fr)] @5xl/profile:gap-x-(--layout-section-gap)"

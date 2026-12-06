@@ -1,11 +1,11 @@
 # DetailResource (`detail/detail-resource`)
 
-> The Overview tab of a resource detail page: the full-bleed tab bar, sticky while the layout scrolls, then the column that opens on the resource summary card. The resource overview follows it with Get started for a resource made from the CLI, and the same page plots its Versions tab (the versions table) and its Build tab (repository, build configuration and token bands); the service overview follows the summary with the production checklist and the deployment topology. The summary card on its own, in its resource, service and policy shapes, is the Resource, Service and Policy variants: a subject band with the primary link and the actions, a band of labelled facts, and a state band on the canvas fill. A deployment's own page (success, failure, queued) is the `detail/detail-deployment-logs` block and one function run is the `detail/detail-invocations` block. The FirstDeploy variant draws the summary cards before and during the first deploy, ResourceBuildConnected the Build tab with a connected repository, and ApplicationBuild the application page with a Build tab and the project drop target. The Application variant is a whole application page with Overview, Versions, Deployments and a Topology tab built on `FlowDiagram`, whose staged binds deploy through a `Drawer` and the Edit and Redeploy toast. The version page of a resource is the `detail/detail-version` block and the deploy drawers opened from these pages are the `create/create-deploy-drawer` block. The Deployments tab of a resource and of a service is the TableView controls row over a deployments table, scoped to the resource (the resource tab adds a small Deployments heading with Documentation and an outlined Deploy action); the service Settings tab is a variant of `edit/edit-resource`. Built from `PageHeader`, `PageTabs`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `DataTable`, `EmptyState`, `PasswordInput`, `Card`, `DropdownMenu`, `Popover`, `Accordion`, `FlowDiagram`, `Item`, `Drawer`, `Alert`, `CodeBlock` and `ToggleGroup`; the summary card variants add `Button`, `IconButton`, `Tag`, `StatusIndicator`, `Avatar`, `CopyButton` and `Tooltip`. A page body for ConsoleLayout: the layout owns the rail, the header with the breadcrumb (a service's environment crumb is its `breadcrumbs` slot) and the main.
+> The Overview tab of a resource detail page: the full-bleed tab bar, sticky while the layout scrolls, then the column that opens on the resource summary card. The resource overview follows it with Get started for a resource made from the CLI, and the same page plots its Versions tab (the versions table) and its Build tab (repository, build configuration and token bands); the service overview follows the summary with the production checklist and the deployment topology. The summary card on its own, in its resource, service and policy shapes, is the Resource, Service and Policy variants: a subject band with the primary link and the actions, a band of labelled facts, and a state band on the canvas fill. A deployment's own page (success, failure, queued) is the `detail/detail-deployment-logs` block and one function run is the `detail/detail-invocations` block. The FirstDeploy variant draws the summary cards before and during the first deploy, ResourceBuildConnected the Build tab with a connected repository, and ApplicationBuild the application page with a Build tab and the project drop target. The Application variant is a whole application page with Overview, Versions, Deployments and a Topology tab built on `FlowDiagram`, whose staged binds deploy through a `Drawer` and the Edit and Redeploy toast. The version page of a resource is the `detail/detail-version` block and the deploy drawers opened from these pages are the `create/create-deploy-drawer` block. The Deployments tab of a resource and of a service is the TableView controls row over a deployments table, scoped to the resource (the resource tab adds a small Deployments heading with Documentation and an outlined Deploy action); the service Settings tab is a variant of `edit/edit-resource`. Built from `PageHeader`, `PageTabs`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `DataTable`, `EmptyState`, `PasswordInput`, `Card`, `DropdownMenu`, `Popover`, `Accordion`, `FlowDiagram`, `Item`, `Drawer`, `Alert`, `CodeBlock` and `ToggleGroup`; the summary card variants add `Button`, `IconButton`, `Tag`, `StatusIndicator`, `Avatar`, `CopyButton` and `Tooltip`. A page body for ConsoleLayout: the layout owns the rail, the header with the breadcrumb (a service's environment crumb is its `breadcrumbs` slot) and the main. The tab row's Deploy (`parts/deploy-action.vue`) takes a `label`, e.g. Build and deploy under the latest version policy. While the resource loads (`loading`) the resource page wire stands in for the page; a failed request (`error`) shows You don't have access for 401 or 403, not found for 404, and the failure with Retry otherwise.
 
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-resource")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), `FlowDiagramBind`, [FlowDiagram](../../components/flow-diagram.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [Popover](../../components/popover.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), `FlowDiagramBind`, [FlowDiagram](../../components/flow-diagram.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [Popover](../../components/popover.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusCode](../../components/status-code.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -65,22 +65,28 @@ For a resource made from the CLI, the `detail/detail-get-started` section follow
 - Count the service's hostnames from one list: the `+N` popover, its heading and the Domains node read the same `serviceDomains`. The aliases are generated hostnames, so Custom domains stays None until the user adds one.
 - Bind, create and remove act on staged state only. Nothing reaches Production until Deploy, and the deploy drawer lists every staged change before it runs.
 - Show the staged count on the tab row next to Deploy, so it stays visible from every tab.
-- Report the deploy through the state-async-submit toast (Edit and Redeploy) and clear the staged marks once it succeeds.
+- The tab row's Deploy is `parts/deploy-action.vue`; its `label` prop (default `Deploy`) reads `Build and deploy` when the resource follows the `latest` version policy, so one action builds the draft and deploys it.
+- The Versions table (`parts/resource-versions-table.vue`) takes its rows through `versions` (`ResourceVersionRow[]`, newest first) and falls back to the sample only when they are left out. `states` maps a state key to its tag (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows the table's loading rows and `versionHref` builds each name's `TableCellLink`; left out, the name is a link-styled `Button` that emits `open` when `openable` is set, and plain text otherwise. Filter is a checkbox menu of the states, Search matches the text columns, Columns is a checkbox menu that hides Description, Status or Created, and Download CSV exports the rows shown. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
+- `azion-ui add detail/detail-resource` brings every part of this page (the Versions table `parts/resource-versions-table.vue` included) but not the version switcher: it lives in `detail/detail-version`, so run `azion-ui add detail/detail-version` for a version's own page and its switcher.
+- Report the deploy through the package run store (`@aziontech/ui/use-async-run`): one state-async-submit toast with Edit and Redeploy that keeps reporting after the page unmounts, and clear the staged marks once it succeeds.
 - A node that collects many resources adds to itself through the diagram's `actions` slot: the Domains node of ServiceOverview carries an outlined small `IconButton` (`az az-plus`) named Add domain inside a `Tooltip`, picked by `node.key === 'domains'`. Never hand-draw a node card to get the `+`.
 
 ## Data
 
 The primary (ResourceOverview) takes the resource through a prop, owns the open tab as a model and emits its actions; it fetches nothing. `ResourceDetailResource`, `ResourceDetailTab` and `ResourceDetailProps` are exported from `detail-resource.vue`, and `sample.ts` holds the sample resource the block renders when `resource` is left out. The other variants are whole screens of their own (a service, a policy, an application with working tabs); their records are in `sample.ts` too.
 
-| Prop / model  | Type                     | What it does                                                                                                     |
-| ------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `resource`    | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab routes. |
-| `v-model:tab` | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the route.                                 |
+| Prop / model  | Type                     | What it does                                                                                                                                                                               |
+| ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `resource`    | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab routes.                                                                           |
+| `v-model:tab` | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the route.                                                                                                           |
+| `loading`     | `boolean`                | True while the resource loads: the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page, never the sample. |
+| `error`       | `ResourceErrorInput`     | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access to the resource, with the request ID; 404: not found; anything else: the error with Retry.    |
 
 | Event                | Payload          | When                                                        |
 | -------------------- | ---------------- | ----------------------------------------------------------- |
 | `resource-action`    | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
 | `connect-repository` | `(event)`        | Connect Git repository under Source.                        |
+| `retry`              | `(event)`        | Retry in the error state.                                   |
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
@@ -96,7 +102,7 @@ To go live, render the block from a page that owns the request and the route:
 
   const route = useRoute()
   const router = useRouter()
-  const { data } = useResource(route.params.id)
+  const { data, pending, error, refresh } = useResource(route.params.id)
   const tab = computed({
     get: () => (route.params.tab ?? 'overview') as ResourceDetailTab,
     set: (next) => router.push(`/resources/${route.params.id}/${next}`)
@@ -105,9 +111,11 @@ To go live, render the block from a page that owns the request and the route:
 
 <template>
   <DetailResource
-    v-if="data"
     v-model:tab="tab"
     :resource="data"
+    :loading="pending && !data"
+    :error="error"
+    @retry="refresh()"
     @connect-repository="router.push(`/resources/${route.params.id}/build`)"
   />
 </template>
@@ -163,9 +171,11 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 - ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its own route.
 - Resource: the summary card alone, in its resource shape.
+- Loading (`loading`): the resource page wire, tab bands over a heading and a card of rows, in one `role="status"` region.
+- Error (`error`): the state-error-page look in the page body. A 401 or 403 reads You don't have access to the resource, with the request ID to quote; a 404 reads not found; anything else names the failure and offers Retry.
 - NoDeployment: the same page for a resource never deployed (`deploymentId: ''`): the summary reads Not deployed yet in place of the address, with None, None and Not deployed as muted values and no Visit.
 - FirstDeploy: the summary cards before and during the first deploy. A resource never deployed shows Not deployed yet in place of the address, None, Not deployed and Not yet as muted values, Connect Git repository and Project upload under Source, and no Visit; a service on its first deploy reads Deploying · Build with a loading `StatusIndicator`, and one that serves nothing reads Inactive.
-- ResourceVersions: the Versions tab, a small Versions heading with Add version over the controls row and the versions table.
+- ResourceVersions: the Versions tab, a small Versions heading with New version over the controls row (Filter by status, Search, Refresh, Download CSV, Columns) and the versions table.
 - ResourceBuild: the Build tab, the Git repository, Build configuration and Deployment bands, with a save bar once a command changes.
 - ResourceBuildConnected: the Build tab of a resource with a connected repository, its link and a danger Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, and the save bar once a value changes.
 
@@ -202,7 +212,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - `Resource` — The summary card that opens a resource Overview tab: a subject band with the primary link and the actions, a band of labelled facts, and a state band on the canvas fill. It comes in three shapes — a resource, a service with its domains and environments, and a policy — each with its own facts and copy. Built from `Card`, `Button`, `IconButton`, `DropdownMenu`, `Popover`, `Tag`, `StatusIndicator`, `Avatar`, `CopyButton`, `Accordion`, `Alert` and `Tooltip`.
 - `Service` — The service summary: the domain with its aliases in the overflow popover, the environment menu (shown below md only; from md up the breadcrumb carries the environment) and actions, the custom domains, status, service ID and creation, and the shared Deployment Settings band that expands into its policies.
 - `Policy` — The policy summary: the resource it protects, a Rules shortcut and actions, then status, environment, rule count, last edit and the enabled modules, and what the policy inspects.
-- `ResourceVersions` — The Versions tab of the same resource: the small Versions heading with Add version, the controls row (Filter, search, Refresh, Download CSV, Columns) and the paginated versions table, each row with its code-set name and Latest mark, the comment, the state Tag, who built it and when, and the Open configuration or Deploy actions.
+- `ResourceVersions` — The Versions tab of the same resource: the small Versions heading with New version, the controls row (Filter, search, Refresh, Download CSV, Columns) and the paginated versions table, each row with its code-set name and Latest mark, the comment, the state Tag, who built it and when, and the Open configuration or Deploy actions.
 - `ResourceBuild` — The Build tab of a resource made from the CLI: the small Build heading with an outlined Deploy, the Git repository band holding the Connect Git repository card, the Build configuration band with the read-only framework preset and the build and deploy commands, and the Deployment band with the API token. Editing a command raises the save bar.
 - `ServiceOverview` — A service (its environment crumb is a transparent small select the page sets with `ConsoleLayout.Breadcrumb`): the outlined Deploy action sits on the tab row, the summary carries its Deployment Settings band (its own environment menu shows only below md, where the layout hides the breadcrumb), the production checklist expands into a drawer, and the deployment topology is a `FlowDiagram` from domains to storage, whose Domains node adds a domain from its `actions` slot: Policy, Error Page and Origin are bindable slots whose changes are staged, counted beside Deploy and listed in the deploy drawer, ending in the toast with Edit and Redeploy.
 - `Application` — An application page body with working tabs: Overview (the summary card with the live address, Visit and actions, the deployment, status, active version, framework, source and creation facts, and a band that sends settings changes to the active version), Versions and Deployments (a small `Subheader` over a `DataTable` each), and Topology, where `FlowDiagram` draws domain, workload, firewall, application and function instance. Binding or removing a firewall or function is staged: the tab row counts the changes in a warning `Tag`, Deploy opens a `Drawer` listing them, and the run reports through the state-async-submit toast with Edit (back to Topology) and Redeploy.
@@ -221,9 +231,12 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed } from 'vue'
 
+  import ResourceErrorState from './parts/resource-error-state.vue'
   import ResourceGetStarted from './parts/resource-get-started.vue'
+  import ResourcePageSkeleton from './parts/resource-page-skeleton.vue'
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
@@ -259,10 +272,16 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
   export interface ResourceDetailProps {
     /** The resource the page shows. Left out, the sample renders. */
     resource?: ResourceDetailResource
+    /** True while the resource loads: the resource page wire stands in for the page. */
+    loading?: boolean
+    /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<ResourceDetailProps>(), {
-    resource: undefined
+    resource: undefined,
+    loading: false,
+    error: null
   })
 
   const emit = defineEmits<{
@@ -271,11 +290,14 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
       value: DropdownMenuItemValue
     ]
     'connect-repository': [event: MouseEvent]
+    retry: [event: MouseEvent]
   }>()
 
   const activeTab = defineModel<ResourceDetailTab>('tab', { default: 'overview' })
 
   const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
+
+  const subject = computed(() => props.resource?.name ?? 'this resource')
 
   const { formatRelativeTime } = useLocale()
   const created = computed(
@@ -288,7 +310,20 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <ResourcePageSkeleton
+    v-if="loading"
+    label="Loading resource."
+  />
+  <ResourceErrorState
+    v-else-if="error"
+    :error="error"
+    :label="subject"
+    @retry="(event) => emit('retry', event)"
+  />
+  <div
+    v-else
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <h1 class="sr-only">{{ resource.name }}</h1>
     <ResourceTabBar
       v-model="activeTab"
@@ -956,8 +991,8 @@ import type {
   FlowDiagramNodeData,
   FlowDiagramNodeField
 } from '@aziontech/ui/flow-diagram-root'
-import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, onScopeDispose, reactive, readonly, type Ref, ref } from 'vue'
+import { type AsyncRunMessage, useAsyncRun } from '@aziontech/ui/use-async-run'
+import { computed, type ComputedRef, reactive, readonly, type Ref, ref } from 'vue'
 
 /** A slot of the topology that a resource can be bound to. */
 export interface TopologyTarget {
@@ -996,10 +1031,8 @@ export interface UseTopologyStagingOptions {
   bound: Record<string, string>
   /** The name of what is deployed, used in the toasts. */
   name: string
-  /** The id of the toast that follows the deployment. */
+  /** The id of the run and of the toast that follows it in the package run store. */
   toastId: string
-  /** Dismisses the toast when the page is left. */
-  dismissOnLeave?: boolean
   /** Takes the person back to the topology from the Edit action of the toast. */
   onEdit: () => void
 }
@@ -1065,24 +1098,14 @@ function topologySlotNode(
   }
 }
 
-function announceLive(
-  options: UseTopologyStagingOptions,
-  changes: number,
-  onEdit: () => void,
-  onRedeploy: () => void
-): void {
-  toast.success(`${options.name} is live.`, {
-    id: options.toastId,
-    description: changes
-      ? `${changes} topology ${changes === 1 ? 'change' : 'changes'} now serve Production.`
-      : 'Production serves the active version.',
-    duration: 0,
-    closable: true,
-    actions: [
-      { label: 'Edit', onClick: onEdit },
-      { label: 'Redeploy', onClick: onRedeploy }
-    ]
-  })
+function liveMessage(options: UseTopologyStagingOptions, changes: unknown): AsyncRunMessage {
+  const count = typeof changes === 'number' ? changes : 0
+  return {
+    title: `${options.name} is live.`,
+    description: count
+      ? `${count} topology ${count === 1 ? 'change' : 'changes'} now serve Production.`
+      : 'Production serves the active version.'
+  }
 }
 
 function applyStaged(deployed: Record<string, string>, staged: Record<string, string>): void {
@@ -1121,7 +1144,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   const stagedCount = computed(() => Object.keys(staged).length)
   const stagedNote = ref('')
   const deploying = ref(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const { startRun } = useAsyncRun()
 
   const slotNode = (key: string): FlowDiagramNodeData =>
     topologySlotNode(key, targets[key], staged[key], deployed[key])
@@ -1137,31 +1160,30 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
 
   const { bind, unbind, createTarget } = stagingEdits(targets, deployed, staged, stagedNote)
 
-  const editStaged = () => {
-    toast.dismiss(options.toastId)
-    options.onEdit()
-  }
+  const sampleServer = () =>
+    new Promise<number>((resolve) => {
+      deploying.value = true
+      const changes = stagedChanges.value.length
+      setTimeout(() => {
+        applyStaged(deployed, staged)
+        deploying.value = false
+        stagedNote.value = ''
+        resolve(changes)
+      }, 1500)
+    })
 
   const deploy = () => {
-    deploying.value = true
-    const changes = stagedChanges.value.length
-    toast.loading(`Deploying ${options.name}…`, {
-      id: options.toastId,
-      description: 'It keeps running if you leave this page.'
-    })
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      applyStaged(deployed, staged)
-      deploying.value = false
-      stagedNote.value = ''
-      announceLive(options, changes, editStaged, deploy)
-    }, 1500)
+    startRun(
+      {
+        id: options.toastId,
+        kind: 'deploy',
+        label: options.name,
+        success: (changes) => liveMessage(options, changes),
+        onEdit: options.onEdit
+      },
+      sampleServer
+    )
   }
-
-  onScopeDispose(() => {
-    clearTimeout(timer)
-    if (options.dismissOnLeave) toast.dismiss(options.toastId)
-  })
 
   return {
     stagedCount,
@@ -1326,7 +1348,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
     >
       <template #actions>
         <Button
-          label="Add version"
+          label="New version"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -1377,6 +1399,107 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
       </template>
     </Card>
   </section>
+</template>
+```
+
+## `parts/resource-error-state.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import CopyButton from '@aziontech/ui/copy-button'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import StatusCode from '@aziontech/ui/status-code'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    toResourceError
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed } from 'vue'
+
+  export interface ResourceErrorStateProps {
+    /** The failed request: a message, or the typed error with its status and request ID. */
+    error: ResourceErrorInput
+    /** The resource the page asked for, named in the copy. */
+    label: string
+  }
+
+  const props = defineProps<ResourceErrorStateProps>()
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+  }>()
+
+  const kind = computed(() => resourceErrorKind(props.error))
+  const details = computed(() => toResourceError(props.error) ?? {})
+
+  const code = computed(() => {
+    if (details.value.status) return details.value.status
+    if (kind.value === 'not-found') return 404
+    return ''
+  })
+
+  const title = computed(() => {
+    if (kind.value === 'permission') return `You don't have access to ${props.label}`
+    if (kind.value === 'not-found') return `Couldn't find ${props.label}`
+    return details.value.title ?? `Couldn't load ${props.label}`
+  })
+
+  const description = computed(() => {
+    if (kind.value === 'permission')
+      return 'Ask an account owner to grant you access. Quote the request ID if you contact support.'
+    if (kind.value === 'not-found')
+      return details.value.detail ?? 'It may have been deleted, or the link may be out of date.'
+    return details.value.detail ?? 'Something went wrong on our side. Try again in a moment.'
+  })
+</script>
+
+<template>
+  <div
+    class="flex min-h-0 w-full flex-1 flex-col items-center justify-center px-(--spacing-md) py-(--spacing-xl)"
+    :data-type="kind"
+    data-testid="resource-error-state"
+  >
+    <h1 class="sr-only">{{ label }}</h1>
+    <div class="w-full max-w-(--container-md)">
+      <EmptyState
+        :title="title"
+        :description="description"
+        :severity="kind === 'generic' ? 'danger' : 'neutral'"
+        :icon="code ? '' : 'az az-triangle-alert'"
+      >
+        <template
+          v-if="code"
+          #icon
+        >
+          <StatusCode :code="code" />
+        </template>
+        <template #actions>
+          <Button
+            v-if="kind === 'generic'"
+            label="Retry"
+            variant="secondary"
+            size="medium"
+            icon="az az-refresh"
+            @click="(event: MouseEvent) => emit('retry', event)"
+          />
+          <p
+            v-if="details.requestId"
+            class="m-0 inline-flex items-center justify-center gap-(--spacing-2xs) text-body-xs text-(--text-muted)"
+          >
+            ID
+            <bdi class="text-label-code-sm text-(--text-default)">{{ details.requestId }}</bdi>
+            <CopyButton
+              :value="details.requestId"
+              aria-label="Copy the request ID"
+              copied-label="Request ID copied"
+              size="small"
+            />
+          </p>
+        </template>
+      </EmptyState>
+    </div>
+  </div>
 </template>
 ```
 
@@ -1578,6 +1701,90 @@ jobs:
             </template>
           </Card>
         </div>
+      </div>
+    </div>
+  </div>
+</template>
+```
+
+## `parts/resource-page-skeleton.vue`
+
+```ts
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import Skeleton from '@aziontech/ui/skeleton'
+
+  export interface ResourcePageSkeletonProps {
+    /** What is loading, read once by assistive technology. */
+    label?: string
+  }
+
+  withDefaults(defineProps<ResourcePageSkeletonProps>(), {
+    label: 'Loading.'
+  })
+
+  const tabs = ['5rem', '4.5rem', '6rem', '5.5rem']
+  const rows = ['62%', '48%', '56%', '40%', '52%']
+</script>
+
+<template>
+  <div
+    role="status"
+    aria-live="polite"
+    aria-busy="true"
+    class="flex min-h-0 min-w-0 flex-1 flex-col"
+    data-testid="resource-page-skeleton"
+  >
+    <span class="sr-only">{{ label }}</span>
+
+    <div class="border-b border-(--border-default)">
+      <div class="layout-boundary flex items-center gap-(--spacing-lg) py-(--spacing-sm)">
+        <Skeleton
+          v-for="(width, index) in tabs"
+          :key="index"
+          :width="width"
+          height="1rem"
+        />
+      </div>
+    </div>
+
+    <div class="layout-column layout-boundary flex min-w-0 flex-col">
+      <div
+        class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
+      >
+        <div class="flex flex-col gap-(--spacing-xs)">
+          <Skeleton
+            width="12rem"
+            height="1.25rem"
+          />
+          <Skeleton
+            width="20rem"
+            height="0.875rem"
+          />
+        </div>
+
+        <Card :padded="false">
+          <template #default>
+            <div class="flex flex-col divide-y divide-(--border-default)">
+              <div
+                v-for="(width, index) in rows"
+                :key="index"
+                class="flex items-center gap-(--spacing-md) p-(--spacing-md)"
+              >
+                <Skeleton
+                  width="7rem"
+                  height="0.875rem"
+                />
+                <div class="flex min-w-0 flex-1">
+                  <Skeleton
+                    :width="width"
+                    height="0.875rem"
+                  />
+                </div>
+              </div>
+            </div>
+          </template>
+        </Card>
       </div>
     </div>
   </div>
@@ -2879,5 +3086,2185 @@ jobs:
       {{ stagedCount ? `${stagedNote} ${stagedCount} staged. Deploy to apply.` : stagedNote }}
     </p>
   </component>
+</template>
+```
+
+## `parts/application-build-form.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import CopyButton from '@aziontech/ui/copy-button'
+  import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
+  import Kbd from '@aziontech/ui/kbd'
+  import Link from '@aziontech/ui/link'
+  import PasswordInput from '@aziontech/ui/password-input'
+  import SaveBar from '@aziontech/ui/save-bar'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import Subheader from '@aziontech/ui/subheader'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+
+  import { buildToken } from '../sample'
+
+  /** The build settings of the application. */
+  export interface ApplicationBuildSettings {
+    /** Pushes to it deploy to Production. */
+    productionBranch: string
+    /** Pushes to it deploy a preview. */
+    previewBranch: string
+    /** The command that builds the application. */
+    buildCommand: string
+    /** The command that deploys the build. */
+    deployCommand: string
+  }
+
+  export interface ApplicationBuildFormProps {
+    /** The connected repository, owner and name. */
+    repository: string
+    /** The settings differ from the saved ones. */
+    dirty: boolean
+    /** A save is in flight. */
+    saving: boolean
+  }
+
+  defineProps<ApplicationBuildFormProps>()
+
+  const build = defineModel<ApplicationBuildSettings>('form', { required: true })
+
+  const emit = defineEmits<{
+    save: []
+    discard: []
+    'save-shortcut': []
+    disconnect: [event: MouseEvent]
+  }>()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+</script>
+
+<template>
+  <div
+    class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+  >
+    <Subheader
+      title="Build"
+      description="How code reaches this application, and what the CLI builds it with."
+      size="small"
+    />
+
+    <form
+      class="mt-(--layout-section-gap) flex min-w-0 flex-col"
+      aria-label="Build settings"
+      novalidate
+      @submit.prevent="emit('save')"
+    >
+      <fieldset
+        class="m-0 flex min-w-0 flex-col border-0 p-0"
+        :disabled="saving"
+      >
+        <legend class="sr-only">Build settings</legend>
+        <SettingsGroup
+          label="Git repository"
+          hint="The repository this application builds from, and the branches a push deploys."
+          anchor="git-repository"
+        >
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  title="Connected repository"
+                  variant="compact"
+                >
+                  <template #description>
+                    <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
+                      <i
+                        class="az az-github shrink-0"
+                        aria-hidden="true"
+                      />
+                      <Link
+                        inline
+                        :label="repository"
+                        :href="`https://github.example.com/${repository}`"
+                        target="_blank"
+                      />
+                    </span>
+                  </template>
+                  <Button
+                    type="button"
+                    label="Disconnect"
+                    variant="danger"
+                    size="small"
+                    @click="(event: MouseEvent) => emit('disconnect', event)"
+                  />
+                </SettingsRow>
+                <SettingsRow
+                  title="Production branch"
+                  description="Pushes to this branch build and deploy to Production."
+                  stackable
+                >
+                  <Input
+                    v-model="build.productionBranch"
+                    size="large"
+                    class="w-full"
+                    aria-label="Production branch"
+                    monospace
+                    :spellcheck="false"
+                  />
+                </SettingsRow>
+                <SettingsRow
+                  title="Preview branch"
+                  description="Pushes to this branch deploy a preview with its own URL. Production is untouched."
+                  stackable
+                >
+                  <Input
+                    v-model="build.previewBranch"
+                    size="large"
+                    class="w-full"
+                    aria-label="Preview branch"
+                    monospace
+                    :spellcheck="false"
+                  />
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
+        </SettingsGroup>
+
+        <SettingsGroup
+          label="Build configuration"
+          hint="How the CLI builds this application."
+          anchor="build-configuration"
+        >
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  title="Build command"
+                  description="The command that builds the application."
+                  stackable
+                >
+                  <Input
+                    v-model="build.buildCommand"
+                    size="large"
+                    class="w-full"
+                    aria-label="Build command"
+                    monospace
+                    :spellcheck="false"
+                  />
+                </SettingsRow>
+                <SettingsRow
+                  title="Deploy command"
+                  description="The command that deploys the build."
+                  stackable
+                >
+                  <Input
+                    v-model="build.deployCommand"
+                    size="large"
+                    class="w-full"
+                    aria-label="Deploy command"
+                    monospace
+                    :spellcheck="false"
+                  />
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
+        </SettingsGroup>
+
+        <SettingsGroup
+          label="Deployment"
+          hint="The personal token the workflow authenticates with, kept as a repository secret."
+          anchor="deployment"
+        >
+          <Card :padded="false">
+            <template #default>
+              <Item.List>
+                <SettingsRow
+                  title="API token"
+                  description="Stored as the PLATFORM_TOKEN GitHub secret."
+                  stackable
+                >
+                  <div class="flex w-full items-center gap-(--spacing-xs)">
+                    <div class="min-w-0 flex-1">
+                      <PasswordInput
+                        :model-value="buildToken"
+                        aria-label="API token"
+                        autocomplete="off"
+                        monospace
+                        readonly
+                      />
+                    </div>
+                    <CopyButton
+                      variant="outline"
+                      size="large"
+                      :value="buildToken"
+                      aria-label="Copy API token"
+                    />
+                  </div>
+                </SettingsRow>
+              </Item.List>
+            </template>
+          </Card>
+        </SettingsGroup>
+      </fieldset>
+    </form>
+
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
+    >
+      <SaveBar
+        v-if="dirty || saving"
+        shortcut="meta+s"
+        @save="emit('save-shortcut')"
+      >
+        Build settings changed.
+        <span class="text-(--text-muted)">Saving applies them to the next build.</span>
+        <template #actions>
+          <Button
+            type="button"
+            label="Discard"
+            variant="outline"
+            size="medium"
+            :disabled="saving"
+            @click="emit('discard')"
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            :loading="saving"
+            @click="emit('save')"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
+          >
+            Save
+            <Kbd
+              meta
+              size="small"
+              aria-hidden="true"
+              >S</Kbd
+            >
+          </Button>
+        </template>
+      </SaveBar>
+    </Transition>
+  </div>
+</template>
+```
+
+## `parts/application-build-overview.vue`
+
+```ts
+<script setup lang="ts">
+  import Avatar from '@aziontech/ui/avatar'
+  import Card from '@aziontech/ui/card'
+  import Link from '@aziontech/ui/link'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import Tag from '@aziontech/ui/tag'
+  import { useLocale } from '@aziontech/ui/use-locale'
+
+  import { buildApplication as APP } from '../sample'
+  import SummaryStateBand from './summary-state-band.vue'
+  import SummarySubjectBand from './summary-subject-band.vue'
+
+  export interface ApplicationBuildOverviewProps {
+    /** The production branch, named in the facts and the state band. */
+    branch: string
+  }
+
+  defineProps<ApplicationBuildOverviewProps>()
+
+  const relativeTime = useLocale().formatRelativeTime
+  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+
+  const menu = [
+    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
+    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
+  ]
+</script>
+
+<template>
+  <section
+    class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
+  >
+    <Card :padded="false">
+      <template #default>
+        <SummarySubjectBand
+          icon="az az-globe"
+          :label="APP.host"
+          :href="`https://${APP.host}`"
+          :visit="`https://${APP.host}`"
+          actions-label="Application actions"
+          :menu="menu"
+        />
+
+        <div
+          class="grid grid-cols-1 gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-md) sm:grid-cols-3 lg:grid-cols-6"
+        >
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
+            <span class="text-label-sm text-(--text-muted)">Deployment</span>
+            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
+              <Link
+                :label="APP.deployment"
+                :href="`/deployments/${APP.deployment}`"
+                size="small"
+              />
+              <Tag
+                label="Production"
+                severity="neutral"
+                size="small"
+                class="shrink-0"
+              />
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
+            <span class="text-label-sm text-(--text-muted)">Domains</span>
+            <div class="flex min-h-7 min-w-0 items-center">
+              <span class="truncate text-body-sm text-(--text-default)">{{ APP.host }}</span>
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
+            <span class="text-label-sm text-(--text-muted)">Status</span>
+            <div class="flex min-h-7 min-w-0 items-center">
+              <StatusIndicator
+                severity="success"
+                label="Ready"
+              />
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
+            <span class="text-label-sm text-(--text-muted)">Created</span>
+            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
+              <span class="truncate text-body-sm text-(--text-default)"
+                >{{ ago('2026-11-10T09:00:00Z') }} by Priya Patel</span
+              >
+              <Avatar
+                alt="Priya Patel"
+                label="Priya Patel"
+                size="small"
+                variant="square"
+                class="shrink-0"
+              />
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
+            <span class="text-label-sm text-(--text-muted)">Source</span>
+            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-sm)">
+              <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+                <i
+                  class="az az-github shrink-0 text-(--text-muted)"
+                  aria-hidden="true"
+                />
+                <span class="truncate text-body-sm text-(--text-default)">{{
+                  APP.repository
+                }}</span>
+              </span>
+              <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+                <i
+                  class="az az-git-branch shrink-0 text-(--text-muted)"
+                  aria-hidden="true"
+                />
+                <span class="truncate text-body-sm text-(--text-default)">{{ branch }}</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
+            <span class="text-label-sm text-(--text-muted)">Framework</span>
+            <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
+              <i
+                class="az-color az-vue shrink-0 text-body-lg"
+                aria-hidden="true"
+              />
+              <span class="truncate text-body-sm text-(--text-default)">Vue</span>
+            </div>
+          </div>
+        </div>
+
+        <SummaryStateBand docs="https://example.com/docs/cli">
+          <p
+            class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
+          >
+            Every push to
+            <code class="text-body-code-sm text-(--text-default)">{{ branch }}</code>
+            deploys this application to Production. To ship from your machine,
+            <span class="hidden pointer-fine:inline"
+              >drop your project anywhere on this page or
+            </span>
+            run
+            <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
+            via the CLI.
+          </p>
+        </SummaryStateBand>
+      </template>
+    </Card>
+  </section>
+</template>
+```
+
+## `parts/application-build-page.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import Tag from '@aziontech/ui/tag'
+  import { toast } from '@aziontech/ui/toast'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
+  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+
+  import {
+    buildApplication as APP,
+    buildApplicationDeployments as deployments,
+    buildApplicationVersions as versions,
+    buildDeploymentSeverity as deploymentSeverity,
+    resourceTabs as tabs
+  } from '../sample'
+  import ApplicationBuildForm from './application-build-form.vue'
+  import ApplicationBuildOverview from './application-build-overview.vue'
+  import ApplicationDeploymentsTab from './application-deployments-tab.vue'
+  import ApplicationVersionsTab from './application-versions-tab.vue'
+  import DeployDrawer from './deploy-drawer.vue'
+  import ProjectDropTarget from './project-drop-target.vue'
+  import ResourceTabBar from './resource-tab-bar.vue'
+
+  const emit = defineEmits<{
+    disconnect: [event: MouseEvent]
+  }>()
+
+  const currentTab = ref('overview')
+
+  const build = reactive({
+    productionBranch: 'main',
+    previewBranch: 'develop',
+    buildCommand: 'platform build',
+    deployCommand: 'platform deploy --local'
+  })
+  const saving = ref(false)
+
+  const commitSave = () =>
+    new Promise<void>((resolve) => {
+      saving.value = true
+      setTimeout(() => {
+        guard.commit()
+        saving.value = false
+        toast.success('Build settings saved.')
+        resolve()
+      }, 800)
+    })
+
+  const guard = useUnsavedChanges(() => build, {
+    onDiscard: (baseline) => Object.assign(build, baseline),
+    onSave: commitSave
+  })
+  guard.commit()
+  const dirty = guard.isDirty
+  const onSaveShortcut = () => {
+    if (!dirty.value || saving.value) return
+    commitSave()
+  }
+  const leaveDialog = guard.dialogProps
+  const leaveLabels = guard.labels
+
+  const activeTab = computed({
+    get: () => currentTab.value,
+    set: async (value) => {
+      if (!value || value === currentTab.value) return
+      if (currentTab.value === 'build' && !(await guard.confirmLeave())) return
+      currentTab.value = value
+    }
+  })
+
+  const dragDepth = ref(0)
+  const dragging = computed(() => dragDepth.value > 0)
+  const dropped = ref('')
+
+  const hasFiles = (event: DragEvent) =>
+    Array.from(event.dataTransfer?.types ?? []).includes('Files')
+
+  const onDragenter = (event: DragEvent) => {
+    if (!hasFiles(event)) return
+    event.preventDefault()
+    dragDepth.value += 1
+  }
+
+  const onDragover = (event: DragEvent) => {
+    if (hasFiles(event)) event.preventDefault()
+  }
+
+  const onDragleave = (event: DragEvent) => {
+    if (!hasFiles(event)) return
+    dragDepth.value = Math.max(0, dragDepth.value - 1)
+  }
+
+  const deployOpen = ref(false)
+  const deploying = ref(false)
+
+  const onDrop = (event: DragEvent) => {
+    if (!hasFiles(event)) return
+    event.preventDefault()
+    dragDepth.value = 0
+    const [first] = Array.from(event.dataTransfer?.files ?? [])
+    const path = (first as (File & { webkitRelativePath?: string }) | undefined)?.webkitRelativePath
+    dropped.value = path?.split('/')[0] || first?.name || 'dropped files'
+    deployOpen.value = true
+  }
+
+  const dropZoneEl = ref<HTMLElement | null>(null)
+  onMounted(() => {
+    dropZoneEl.value?.addEventListener('dragenter', onDragenter)
+    dropZoneEl.value?.addEventListener('dragover', onDragover)
+    dropZoneEl.value?.addEventListener('dragleave', onDragleave)
+    dropZoneEl.value?.addEventListener('drop', onDrop)
+  })
+  onBeforeUnmount(() => {
+    dropZoneEl.value?.removeEventListener('dragenter', onDragenter)
+    dropZoneEl.value?.removeEventListener('dragover', onDragover)
+    dropZoneEl.value?.removeEventListener('dragleave', onDragleave)
+    dropZoneEl.value?.removeEventListener('drop', onDrop)
+  })
+
+  const openDeploy = () => {
+    dropped.value = ''
+    deployOpen.value = true
+  }
+
+  const deploySource = computed(() => dropped.value || `the ${build.productionBranch} branch`)
+
+  const RUN_TOAST = 'application-build-deploy'
+  const { startRun } = useAsyncRun()
+
+  const sampleServer = () =>
+    new Promise<void>((resolve) => {
+      deploying.value = true
+      setTimeout(() => {
+        deploying.value = false
+        resolve()
+      }, 1500)
+    })
+
+  const runDeploy = () => {
+    deployOpen.value = false
+    startRun(
+      {
+        id: RUN_TOAST,
+        kind: 'deploy',
+        label: APP.name,
+        success: {
+          title: `${APP.name} is live.`,
+          description: `A new version built from ${deploySource.value} serves Production.`
+        },
+        onEdit: () => (currentTab.value = 'build')
+      },
+      sampleServer
+    )
+  }
+</script>
+
+<template>
+  <div
+    ref="dropZoneEl"
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <ResourceTabBar
+      v-model="activeTab"
+      :tabs="tabs"
+      :dirty-tab="dirty ? 'build' : ''"
+    >
+      <template #actions>
+        <Button
+          label="Deploy"
+          variant="outline"
+          size="medium"
+          icon="az az-cloud-upload"
+          :loading="deploying"
+          @click="openDeploy"
+        />
+      </template>
+    </ResourceTabBar>
+
+    <section class="relative min-h-0 flex-1">
+      <ProjectDropTarget
+        :name="APP.name"
+        :dragging="dragging"
+      />
+
+      <ApplicationBuildForm
+        v-if="activeTab === 'build'"
+        :form="build"
+        :repository="APP.repository"
+        :dirty="dirty"
+        :saving="saving"
+        @save="commitSave"
+        @save-shortcut="onSaveShortcut"
+        @discard="guard.discard()"
+        @disconnect="(event: MouseEvent) => emit('disconnect', event)"
+      />
+
+      <div
+        v-else
+        class="layout-column layout-boundary flex min-w-0 flex-col"
+      >
+        <ApplicationBuildOverview
+          v-if="activeTab === 'overview'"
+          :branch="build.productionBranch"
+        />
+
+        <ApplicationVersionsTab
+          v-else-if="activeTab === 'versions'"
+          :versions="versions"
+          :latest="APP.version"
+        />
+
+        <ApplicationDeploymentsTab
+          v-else
+          :deployments="deployments"
+          :severity="deploymentSeverity"
+        />
+      </div>
+    </section>
+
+    <DeployDrawer
+      v-model:open="deployOpen"
+      :title="`Deploy ${APP.name}`"
+      @deploy="runDeploy"
+    >
+      <template #description>
+        We build a new version of {{ APP.name }} from {{ deploySource }}, then it goes live in
+        Production. The deployment that is live keeps serving until the new one is ready.
+      </template>
+      <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-(--spacing-md) gap-y-(--spacing-xs)">
+        <dt class="text-label-sm text-(--text-muted)">Source</dt>
+        <dd class="m-0 truncate text-body-sm text-(--text-default)">{{ deploySource }}</dd>
+        <dt class="text-label-sm text-(--text-muted)">Environment</dt>
+        <dd class="m-0">
+          <Tag
+            label="Production"
+            severity="neutral"
+            size="small"
+          />
+        </dd>
+      </dl>
+    </DeployDrawer>
+
+    <ConfirmDialog v-bind="leaveDialog">
+      <template #actions>
+        <Button
+          :label="leaveLabels.keepEditing"
+          variant="ghost"
+          size="medium"
+          :disabled="leaveDialog.loading"
+          @click="guard.keepEditing"
+        />
+        <Button
+          :label="leaveLabels.discard"
+          variant="outline"
+          size="medium"
+          :disabled="leaveDialog.loading"
+          @click="guard.discardAndLeave"
+        />
+        <Button
+          :label="leaveLabels.save"
+          variant="primary"
+          size="medium"
+          :loading="leaveDialog.loading"
+          @click="guard.saveAndLeave"
+        />
+      </template>
+    </ConfirmDialog>
+  </div>
+</template>
+```
+
+## `parts/application-overview.vue`
+
+```ts
+<script setup lang="ts">
+  import Avatar from '@aziontech/ui/avatar'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import Link from '@aziontech/ui/link'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import Tag from '@aziontech/ui/tag'
+  import { useLocale } from '@aziontech/ui/use-locale'
+
+  import { application as APP, applicationFacts as facts } from '../sample'
+  import SummarySubjectBand from './summary-subject-band.vue'
+
+  const emit = defineEmits<{
+    'open-version': [event: MouseEvent]
+  }>()
+
+  const menu = [
+    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
+    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
+  ]
+
+  const relativeTime = useLocale().formatRelativeTime
+  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+</script>
+
+<template>
+  <section
+    class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
+  >
+    <Card :padded="false">
+      <template #default>
+        <SummarySubjectBand
+          icon="az az-box"
+          :label="APP.host"
+          :href="`https://${APP.host}`"
+          :visit="`https://${APP.host}`"
+          actions-label="Application actions"
+          :menu="menu"
+          :show-menu-icons="false"
+          :container="false"
+        />
+
+        <dl
+          class="m-0 grid grid-cols-1 gap-(--spacing-sm) border-t border-(--border-muted) p-(--spacing-md) sm:grid-cols-3 lg:grid-cols-6"
+        >
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
+            <dt class="text-label-sm text-(--text-muted)">Deployment</dt>
+            <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
+              <Link
+                :label="APP.deployment"
+                :href="`/deployments/${APP.deployment}`"
+                size="small"
+              />
+              <Tag
+                label="Production"
+                severity="neutral"
+                size="small"
+                class="shrink-0"
+              />
+            </dd>
+          </div>
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
+            <dt class="text-label-sm text-(--text-muted)">Status</dt>
+            <dd class="m-0 flex min-h-7 items-center">
+              <StatusIndicator
+                severity="success"
+                label="Ready"
+              />
+            </dd>
+          </div>
+          <div
+            v-for="fact in facts"
+            :key="fact.label"
+            class="flex min-w-0 flex-col gap-(--spacing-2xs)"
+          >
+            <dt class="text-label-sm text-(--text-muted)">{{ fact.label }}</dt>
+            <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
+              <Avatar
+                v-if="fact.author"
+                :label="fact.author"
+                size="small"
+              />
+              <span
+                class="truncate text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
+                :data-code="fact.code || null"
+                >{{
+                  fact.createdAt ? `${ago(fact.createdAt)} by ${fact.author}` : fact.value
+                }}</span
+              >
+            </dd>
+          </div>
+        </dl>
+
+        <div
+          class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-sm)"
+        >
+          <p class="m-0 text-body-sm text-(--text-muted)">
+            Settings, cache and rules live on a version. Open the active version to change them,
+            then deploy it.
+          </p>
+          <Button
+            label="Open active version"
+            variant="outline"
+            size="small"
+            @click="(event: MouseEvent) => emit('open-version', event)"
+          />
+        </div>
+      </template>
+    </Card>
+  </section>
+</template>
+```
+
+## `parts/deploy-action.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Tag from '@aziontech/ui/tag'
+
+  export interface DeployActionProps {
+    /** How many topology changes wait for the next deploy; a warning tag counts them. */
+    stagedCount?: number
+    /** A deployment is in flight. */
+    loading?: boolean
+    /** The button's label, e.g. `Build and deploy` under the latest version policy. */
+    label?: string
+  }
+
+  withDefaults(defineProps<DeployActionProps>(), {
+    stagedCount: 0,
+    loading: false,
+    label: 'Deploy'
+  })
+
+  const emit = defineEmits<{
+    deploy: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <div class="flex items-center gap-(--spacing-xs)">
+    <Tag
+      v-if="stagedCount"
+      :label="`${stagedCount} ${stagedCount === 1 ? 'change' : 'changes'}`"
+      severity="warning"
+      size="small"
+    />
+    <Button
+      :label="label"
+      variant="outline"
+      size="medium"
+      icon="az az-cloud-upload"
+      :loading="loading"
+      @click="(event: MouseEvent) => emit('deploy', event)"
+    />
+  </div>
+</template>
+```
+
+## `parts/deploy-drawer.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import DrawerDescription from '@aziontech/ui/drawer-description'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
+  import PanelBody from '@aziontech/ui/panel-body'
+  import PanelFooter from '@aziontech/ui/panel-footer'
+  import PanelHeader from '@aziontech/ui/panel-header'
+
+  export interface DeployDrawerProps {
+    /** The drawer title. */
+    title: string
+  }
+
+  defineProps<DeployDrawerProps>()
+
+  const open = defineModel<boolean>('open', { required: true })
+
+  const emit = defineEmits<{
+    deploy: [event: MouseEvent]
+  }>()
+
+  defineSlots<{
+    description(): unknown
+    default(): unknown
+  }>()
+</script>
+
+<template>
+  <Drawer
+    v-model:open="open"
+    side="end"
+    size="large"
+  >
+    <DrawerContent>
+      <PanelHeader class="w-full">
+        <DrawerTitle>{{ title }}</DrawerTitle>
+      </PanelHeader>
+      <PanelBody>
+        <div class="flex flex-col gap-(--spacing-md)">
+          <DrawerDescription>
+            <slot name="description" />
+          </DrawerDescription>
+          <slot />
+        </div>
+      </PanelBody>
+      <PanelFooter>
+        <div class="flex w-full justify-end gap-(--spacing-xs)">
+          <Button
+            label="Cancel"
+            variant="outline"
+            @click="open = false"
+          />
+          <Button
+            label="Deploy"
+            variant="primary"
+            icon="az az-cloud-upload"
+            @click="(event: MouseEvent) => emit('deploy', event)"
+          />
+        </div>
+      </PanelFooter>
+    </DrawerContent>
+  </Drawer>
+</template>
+```
+
+## `parts/first-deploy-service-card.vue`
+
+```ts
+<script setup lang="ts">
+  import Avatar from '@aziontech/ui/avatar'
+  import Card from '@aziontech/ui/card'
+  import CopyButton from '@aziontech/ui/copy-button'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import { computed } from 'vue'
+
+  import type { FirstDeployService } from '../sample'
+  import SummaryFact from './summary-fact.vue'
+  import SummaryFacts from './summary-facts.vue'
+  import SummarySubjectBand from './summary-subject-band.vue'
+
+  export interface FirstDeployServiceCardProps {
+    /** The service the card sums up. */
+    service: FirstDeployService
+  }
+
+  const props = defineProps<FirstDeployServiceCardProps>()
+
+  const address = computed(() => `https://${props.service.domain}`)
+  const statusLabel = computed(() => {
+    if (props.service.deployStep) return `Deploying · ${props.service.deployStep}`
+    return props.service.live ? 'Live' : 'Inactive'
+  })
+  const visitDisabledReason = computed(() => {
+    if (props.service.deployStep) return 'Available once the first deploy finishes'
+    return props.service.live ? '' : 'Available once the service is active'
+  })
+  const statusSeverity = computed(() => {
+    if (props.service.deployStep) return 'info'
+    return props.service.live ? 'success' : 'neutral'
+  })
+
+  const menu = [
+    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
+    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
+  ]
+</script>
+
+<template>
+  <Card :padded="false">
+    <template #default>
+      <SummarySubjectBand
+        icon="az az-globe"
+        :label="service.domain"
+        :href="address"
+        :visit="address"
+        :visit-disabled-reason="visitDisabledReason"
+        actions-label="Service actions"
+        :menu="menu"
+      />
+
+      <SummaryFacts columns="sm:grid-cols-4">
+        <SummaryFact
+          label="Custom domains"
+          value-class=""
+          empty="None"
+        />
+
+        <SummaryFact
+          label="Status"
+          value-class=""
+        >
+          <StatusIndicator
+            :severity="statusSeverity"
+            :loading="Boolean(service.deployStep)"
+            :label="statusLabel"
+          />
+        </SummaryFact>
+
+        <SummaryFact label="Service ID">
+          <span class="truncate text-body-sm tabular-nums text-(--text-default)">{{
+            service.id
+          }}</span>
+          <CopyButton
+            variant="outline"
+            :value="service.id"
+            aria-label="Copy service ID"
+            class="shrink-0"
+            size="small"
+          />
+        </SummaryFact>
+
+        <SummaryFact label="Created">
+          <span class="truncate text-body-sm text-(--text-default)">
+            {{ service.createdAt }} by {{ service.createdBy }}
+          </span>
+          <Avatar
+            :alt="service.createdBy"
+            :label="service.createdBy"
+            size="small"
+            variant="square"
+            class="shrink-0"
+          />
+        </SummaryFact>
+      </SummaryFacts>
+    </template>
+  </Card>
+</template>
+```
+
+## `parts/project-drop-target.vue`
+
+```ts
+<script setup lang="ts">
+  export interface ProjectDropTargetProps {
+    /** The application a dropped project builds. */
+    name: string
+    /** Files hover the page. */
+    dragging: boolean
+  }
+
+  defineProps<ProjectDropTargetProps>()
+
+  const DROP_ZONE_CLASS =
+    'pointer-events-none absolute inset-[var(--drop-zone-inset,0)] z-40 overflow-hidden rounded-(--shape-card) border-2 border-dashed border-(--border-selected) bg-(--bg-canvas) ' +
+    '[--drop-zone-inset:var(--layout-boundary-inline)]'
+</script>
+
+<template>
+  <Transition
+    enter-active-class="animate-fade-in motion-reduce:animate-none"
+    leave-active-class="animate-fade-out motion-reduce:animate-none"
+  >
+    <div
+      v-if="dragging"
+      aria-hidden="true"
+      :class="DROP_ZONE_CLASS"
+    >
+      <div
+        class="sticky top-0 flex h-dvh max-h-full flex-col items-center justify-center gap-(--spacing-md) p-(--spacing-lg) text-center"
+      >
+        <span
+          class="flex size-12 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
+        >
+          <i
+            class="az az-cloud-upload text-body-lg leading-none text-(--text-default)"
+            aria-hidden="true"
+          />
+        </span>
+        <div class="flex max-w-(--container-md) flex-col gap-(--spacing-2xs)">
+          <p class="text-title-sm text-(--text-default)">Drop your project to deploy it</p>
+          <p class="text-pretty text-body-sm text-(--text-muted)">
+            We build a new version of {{ name }}, then you choose where it goes live.
+          </p>
+        </div>
+      </div>
+    </div>
+  </Transition>
+</template>
+```
+
+## `parts/resource-build-page.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import CopyButton from '@aziontech/ui/copy-button'
+  import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
+  import Kbd from '@aziontech/ui/kbd'
+  import PageHeader from '@aziontech/ui/page-header'
+  import PasswordInput from '@aziontech/ui/password-input'
+  import SaveBar from '@aziontech/ui/save-bar'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed, reactive, ref } from 'vue'
+
+  import { buildToken, resourceTabs as tabs } from '../sample'
+  import ResourceBuildRepository from './resource-build-repository.vue'
+  import ResourceTabBar from './resource-tab-bar.vue'
+  import TabRouteEmpty from './tab-route-empty.vue'
+
+  export interface ResourceBuildPageProps {
+    /** A repository is connected: the Git repository band lists it with its branches instead of the connect card. */
+    connected?: boolean
+  }
+
+  withDefaults(defineProps<ResourceBuildPageProps>(), {
+    connected: false
+  })
+
+  const emit = defineEmits<{
+    disconnect: [event: MouseEvent]
+  }>()
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const activeTab = ref('build')
+  const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
+
+  const buildDefaults = { buildCommand: 'platform build', deployCommand: 'platform deploy --local' }
+
+  const settings = reactive({
+    ...buildDefaults,
+    productionBranch: 'main',
+    previewBranch: 'develop'
+  })
+  const saving = ref(false)
+  const baseline = ref(JSON.stringify(settings))
+  const dirty = computed(() => JSON.stringify(settings) !== baseline.value)
+
+  const save = () => {
+    saving.value = true
+    setTimeout(() => {
+      baseline.value = JSON.stringify(settings)
+      saving.value = false
+    }, 800)
+  }
+
+  const onSaveShortcut = () => {
+    if (!dirty.value || saving.value) return
+    save()
+  }
+
+  const discard = () => {
+    Object.assign(settings, JSON.parse(baseline.value) as typeof settings)
+  }
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col">
+    <ResourceTabBar
+      v-model="activeTab"
+      :tabs="tabs"
+    />
+
+    <div
+      v-if="activeTab === 'build'"
+      class="relative flex min-h-0 flex-1 flex-col"
+    >
+      <section class="min-h-0 flex-1">
+        <div class="flex min-h-full flex-col">
+          <div class="flex min-w-0 flex-col">
+            <div
+              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+            >
+              <PageHeader
+                title="Build"
+                :description="
+                  connected
+                    ? 'How code reaches this resource, and what the CLI builds it with.'
+                    : 'This resource has no repository. Connect one here, or keep deploying from your terminal.'
+                "
+                size="small"
+              >
+                <template #actions>
+                  <Button
+                    label="Deploy"
+                    icon="az az-cloud-upload"
+                    variant="outline"
+                    size="medium"
+                  />
+                </template>
+              </PageHeader>
+
+              <div class="mt-(--layout-section-gap) flex min-w-0 flex-col">
+                <ResourceBuildRepository
+                  :settings="settings"
+                  :connected="connected"
+                  :saving="saving"
+                  @disconnect="(event: MouseEvent) => emit('disconnect', event)"
+                />
+
+                <SettingsGroup
+                  label="Build configuration"
+                  hint="How the CLI builds this resource."
+                  anchor="build-configuration"
+                >
+                  <form
+                    aria-label="Build configuration"
+                    novalidate
+                    @submit.prevent="save"
+                  >
+                    <Card :padded="false">
+                      <template #default>
+                        <fieldset
+                          class="m-0 flex min-w-0 flex-col border-0 p-0"
+                          :disabled="saving"
+                        >
+                          <legend class="sr-only">Build configuration</legend>
+                          <Item.List>
+                            <SettingsRow
+                              title="Framework preset"
+                              description="The preset the CLI builds with."
+                            >
+                              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                                <div class="flex flex-1">
+                                  <Tooltip
+                                    content="Detected from platform.config and can't be changed here."
+                                    class="w-full"
+                                  >
+                                    <Input
+                                      model-value="Next.js"
+                                      size="large"
+                                      readonly
+                                      aria-label="Framework preset"
+                                    />
+                                  </Tooltip>
+                                </div>
+                              </div>
+                            </SettingsRow>
+
+                            <SettingsRow
+                              title="Build command"
+                              description="The command that builds the resource."
+                              stackable
+                            >
+                              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                                <Input
+                                  v-model="settings.buildCommand"
+                                  size="large"
+                                  :disabled="saving"
+                                  class="w-full"
+                                  aria-label="Build command"
+                                  monospace
+                                  :spellcheck="false"
+                                />
+                              </div>
+                            </SettingsRow>
+
+                            <SettingsRow
+                              title="Deploy command"
+                              description="The command that deploys the build."
+                              stackable
+                            >
+                              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                                <Input
+                                  v-model="settings.deployCommand"
+                                  size="large"
+                                  :disabled="saving"
+                                  class="w-full"
+                                  aria-label="Deploy command"
+                                  monospace
+                                  :spellcheck="false"
+                                />
+                              </div>
+                            </SettingsRow>
+                          </Item.List>
+                        </fieldset>
+                      </template>
+                    </Card>
+                  </form>
+                </SettingsGroup>
+
+                <SettingsGroup
+                  label="Deployment"
+                  hint="The personal token the workflow authenticates with, kept as a repository secret."
+                  anchor="deployment"
+                >
+                  <Card :padded="false">
+                    <template #default>
+                      <Item.List>
+                        <SettingsRow
+                          title="API token"
+                          description="Stored as the PLATFORM_TOKEN GitHub secret."
+                          stackable
+                        >
+                          <div class="flex w-full items-center gap-(--spacing-xs)">
+                            <div class="min-w-0 flex-1">
+                              <PasswordInput
+                                :model-value="buildToken"
+                                aria-label="API token"
+                                autocomplete="off"
+                                monospace
+                                readonly
+                              />
+                            </div>
+                            <CopyButton
+                              variant="outline"
+                              size="large"
+                              :value="buildToken"
+                              aria-label="Copy API token"
+                            />
+                          </div>
+                        </SettingsRow>
+                      </Item.List>
+                    </template>
+                  </Card>
+                </SettingsGroup>
+              </div>
+            </div>
+
+            <Transition
+              enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+              enter-from-class="translate-y-2 opacity-0"
+              leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+              leave-to-class="translate-y-2 opacity-0"
+            >
+              <SaveBar
+                v-if="dirty || saving"
+                shortcut="meta+s"
+                @save="onSaveShortcut"
+              >
+                <template v-if="connected">
+                  Build settings changed.
+                  <span class="text-(--text-muted)"
+                    >Saving applies them to the next push and build of this resource.</span
+                  >
+                </template>
+                <template v-else>
+                  Build configuration changed.
+                  <span class="text-(--text-muted)"
+                    >Saving applies it to the next build of this resource.</span
+                  >
+                </template>
+                <template #actions>
+                  <Button
+                    type="button"
+                    label="Discard"
+                    variant="outline"
+                    size="medium"
+                    :disabled="saving"
+                    @click="discard"
+                  />
+                  <Button
+                    variant="primary"
+                    size="medium"
+                    :loading="saving"
+                    @click="save"
+                    :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
+                  >
+                    Save
+                    <Kbd
+                      meta
+                      size="small"
+                      aria-hidden="true"
+                      >S</Kbd
+                    >
+                  </Button>
+                </template>
+              </SaveBar>
+            </Transition>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div
+      v-else
+      class="relative flex min-h-0 flex-1 flex-col"
+    >
+      <TabRouteEmpty
+        :label="tabLabel"
+        :href="`/resources/analytics-app/${activeTab}`"
+      />
+    </div>
+  </div>
+</template>
+```
+
+## `parts/resource-build-repository.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
+  import Link from '@aziontech/ui/link'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
+
+  /** The branches a push deploys. */
+  export interface ResourceBuildBranches {
+    /** Pushes to it deploy to Production. */
+    productionBranch: string
+    /** Pushes to it deploy a preview. */
+    previewBranch: string
+  }
+
+  export interface ResourceBuildRepositoryProps {
+    /** A repository is connected: the band lists it with its branches instead of the connect card. */
+    connected: boolean
+    /** A save is in flight. */
+    saving: boolean
+  }
+
+  defineProps<ResourceBuildRepositoryProps>()
+
+  const emit = defineEmits<{
+    disconnect: [event: MouseEvent]
+  }>()
+
+  const settings = defineModel<ResourceBuildBranches>('settings', { required: true })
+
+  const repository = 'acme/analytics-app'
+</script>
+
+<template>
+  <SettingsGroup
+    label="Git repository"
+    :hint="
+      connected
+        ? 'The repository this resource builds from, and the branches a push deploys.'
+        : 'Connect a provider to build this resource from a repository.'
+    "
+    anchor="git-repository"
+  >
+    <Card
+      key="repository"
+      v-if="connected"
+      :padded="false"
+    >
+      <template #default>
+        <fieldset
+          class="m-0 flex min-w-0 flex-col border-0 p-0"
+          :disabled="saving"
+        >
+          <legend class="sr-only">Git repository</legend>
+          <Item.List>
+            <SettingsRow
+              title="Connected repository"
+              variant="compact"
+            >
+              <template #description>
+                <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
+                  <i
+                    class="az az-github shrink-0"
+                    aria-hidden="true"
+                  />
+                  <Link
+                    inline
+                    :label="repository"
+                    :href="`https://github.example.com/${repository}`"
+                    target="_blank"
+                  />
+                </span>
+              </template>
+              <Button
+                type="button"
+                label="Disconnect"
+                variant="danger"
+                size="small"
+                @click="(event: MouseEvent) => emit('disconnect', event)"
+              />
+            </SettingsRow>
+
+            <SettingsRow
+              title="Production branch"
+              description="Pushes to this branch build and deploy to Production."
+              stackable
+            >
+              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                <Input
+                  v-model="settings.productionBranch"
+                  size="large"
+                  :disabled="saving"
+                  class="w-full"
+                  aria-label="Production branch"
+                  monospace
+                  :spellcheck="false"
+                />
+              </div>
+            </SettingsRow>
+
+            <SettingsRow
+              title="Preview branch"
+              description="Pushes to this branch deploy a preview with its own URL. Production is untouched."
+              stackable
+            >
+              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+                <Input
+                  v-model="settings.previewBranch"
+                  size="large"
+                  :disabled="saving"
+                  class="w-full"
+                  aria-label="Preview branch"
+                  monospace
+                  :spellcheck="false"
+                />
+              </div>
+            </SettingsRow>
+          </Item.List>
+        </fieldset>
+      </template>
+    </Card>
+    <Card
+      v-else
+      key="connect"
+    >
+      <template #default>
+        <div
+          class="flex rounded-(--shape-card) border border-dashed border-(--border-default) bg-(--bg-surface-raised) lg:min-h-0 lg:flex-1"
+        >
+          <EmptyState
+            :heading-level="3"
+            size="medium"
+            title="Connect Git repository"
+            description="Select a Git provider, then select the repository this resource builds from. Until then, new code reaches it from the CLI only."
+            class="w-full"
+          >
+            <template #icon>
+              <span class="relative flex size-10 items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  class="absolute left-1/2 top-1/2 size-14 -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-xl,12px)] border border-(--border-strong) bg-(--bg-canvas) opacity-5"
+                />
+                <span
+                  aria-hidden="true"
+                  class="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-(--shape-card) border border-(--border-strong) bg-(--bg-canvas) opacity-10"
+                />
+                <span
+                  class="relative flex size-10 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface)"
+                >
+                  <i
+                    class="az az-github text-body-md leading-none text-(--text-default)"
+                    aria-hidden="true"
+                  />
+                </span>
+              </span>
+            </template>
+            <template #actions>
+              <Button
+                label="Continue with GitHub"
+                icon="az az-github"
+                variant="secondary"
+                size="large"
+              />
+              <Link
+                label="Manage connected providers"
+                href="https://example.com/settings/integrations"
+                size="large"
+              />
+            </template>
+          </EmptyState>
+        </div>
+      </template>
+    </Card>
+  </SettingsGroup>
+</template>
+```
+
+## `parts/resource-versions-controls.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Input from '@aziontech/ui/input'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  export interface ResourceVersionsControlOption {
+    /** Value toggled by the menu row. */
+    value: string
+    /** Row label. */
+    label: string
+  }
+
+  export interface ResourceVersionsControlsProps {
+    /** The states the Filter menu offers. */
+    states: ResourceVersionsControlOption[]
+    /** The columns the Columns menu can hide. */
+    columns: ResourceVersionsControlOption[]
+    /** The list is reloading. */
+    loading: boolean
+    /** Download CSV is ready. */
+    canExport: boolean
+  }
+
+  defineProps<ResourceVersionsControlsProps>()
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    export: [event: MouseEvent]
+  }>()
+
+  const search = defineModel<string>('search', { default: '' })
+  const shownStates = defineModel<string[]>('shownStates', { default: () => [] })
+  const hidden = defineModel<string[]>('hidden', { default: () => [] })
+
+  const filterLabel = computed(() =>
+    shownStates.value.length ? `Filter (${shownStates.value.length})` : 'Filter'
+  )
+
+  const toggle = (list: string[], value: string) =>
+    list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value]
+
+  const pickState = (_event: Event, value: string | number) => {
+    shownStates.value = toggle(shownStates.value, String(value))
+  }
+  const pickColumn = (_event: Event, value: string | number) => {
+    hidden.value = toggle(hidden.value, String(value))
+  }
+</script>
+
+<template>
+  <header class="flex items-center gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow items-center gap-(--spacing-xs)">
+      <div class="flex shrink-0 items-center">
+        <DropdownMenu
+          side="bottom"
+          align="start"
+          @select="pickState"
+        >
+          <DropdownMenu.Trigger>
+            <Button
+              :label="filterLabel"
+              variant="outline"
+              size="medium"
+              icon="az az-filter"
+            />
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Group label="Status">
+            <DropdownMenu.Item
+              v-for="option in states"
+              :key="option.value"
+              type="checkbox"
+              :value="option.value"
+              :label="option.label"
+              :selected="shownStates.includes(option.value)"
+            />
+          </DropdownMenu.Group>
+        </DropdownMenu>
+      </div>
+      <div class="flex min-w-36 grow basis-(--container-2xs)">
+        <Input
+          v-model="search"
+          size="medium"
+          placeholder="Search versions"
+          aria-label="Search versions"
+          class="w-full"
+        >
+          <template #leading>
+            <i
+              class="az az-search"
+              aria-hidden="true"
+            />
+          </template>
+        </Input>
+      </div>
+    </div>
+    <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+      <Tooltip
+        content="Refresh"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-refresh"
+          variant="outline"
+          size="medium"
+          :loading="loading"
+          aria-label="Refresh"
+          @click="(event: MouseEvent) => emit('refresh', event)"
+        />
+      </Tooltip>
+      <Tooltip
+        content="Download CSV"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-download"
+          variant="outline"
+          size="medium"
+          :disabled="!canExport"
+          aria-label="Download CSV"
+          @click="(event: MouseEvent) => emit('export', event)"
+        />
+      </Tooltip>
+      <DropdownMenu
+        side="bottom"
+        align="end"
+        @select="pickColumn"
+      >
+        <DropdownMenu.Trigger>
+          <Tooltip
+            content="Columns"
+            class="shrink-0"
+          >
+            <IconButton
+              icon="az az-columns-3"
+              variant="outline"
+              size="medium"
+              aria-label="Columns"
+            />
+          </Tooltip>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Group label="Show columns">
+          <DropdownMenu.Item
+            v-for="column in columns"
+            :key="column.value"
+            type="checkbox"
+            :value="column.value"
+            :label="column.label"
+            :selected="!hidden.includes(column.value)"
+          />
+        </DropdownMenu.Group>
+      </DropdownMenu>
+    </div>
+  </header>
+</template>
+```
+
+## `parts/resource-versions-table.vue`
+
+```ts
+<script setup lang="ts">
+  import Avatar from '@aziontech/ui/avatar'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
+  import DataTable from '@aziontech/ui/data-table'
+  import DataTablePagination from '@aziontech/ui/data-table-pagination'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
+  import Tag from '@aziontech/ui/tag'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { matchesText } from '@aziontech/ui/use-collection'
+  import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed, ref } from 'vue'
+
+  import {
+    type ResourceVersionRow,
+    resourceVersions as sampleVersions,
+    resourceVersionStates as sampleStates
+  } from '../sample'
+  import ResourceVersionsControls from './resource-versions-controls.vue'
+
+  /** How a version state reads as a tag. */
+  export interface ResourceVersionState {
+    /** Tag label, also the Filter row. */
+    label: string
+    /** Tag severity. */
+    severity?: TagSeverity
+    /** Tag variant. */
+    variant?: TagVariant
+  }
+
+  export interface ResourceVersionsTableProps {
+    /** The versions, newest first; left out, the sample versions render. */
+    versions?: ResourceVersionRow[]
+    /** The tag of each state key; left out, Deployed, Ready and Archived. */
+    states?: Record<string, ResourceVersionState>
+    /** Id of the latest version, marked Latest; left out, the first row. */
+    latestId?: string
+    /** State keys a version can be deployed from. */
+    deployableStates?: string[]
+    /** The list is reloading: the table shows its loading rows. */
+    loading?: boolean
+    /** Name of the Download CSV file. */
+    exportName?: string
+    /** The link of a version's page; left out, the name is a button when `openable`, otherwise text. */
+    versionHref?: (version: ResourceVersionRow) => string
+    /** With no `versionHref`, the name is a link-styled button that emits `open`. */
+    openable?: boolean
+  }
+
+  const props = withDefaults(defineProps<ResourceVersionsTableProps>(), {
+    versions: undefined,
+    states: undefined,
+    latestId: undefined,
+    deployableStates: () => ['ready', 'active'],
+    loading: false,
+    exportName: 'versions.csv',
+    versionHref: undefined,
+    openable: false
+  })
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    open: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
+    deploy: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
+  }>()
+
+  const relativeTime = useLocale().formatRelativeTime
+  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+
+  const columns: TableColumn[] = [
+    { accessorKey: 'name', header: 'Version', sortable: true, principal: true, hideable: false },
+    { accessorKey: 'description', header: 'Description', grow: 2 },
+    { accessorKey: 'state', header: 'Status', sortable: true, minWidth: 104 },
+    { accessorKey: 'createdAt', header: 'Created', sortable: true, minWidth: 80 },
+    { id: 'actions', type: 'action', hideable: false }
+  ]
+  const hideableColumns = columns
+    .filter((column) => column.hideable !== false && column.accessorKey)
+    .map((column) => ({ value: column.accessorKey!, label: String(column.header) }))
+
+  const versions = computed(() => props.versions ?? sampleVersions)
+  const versionStates = computed(() => props.states ?? sampleStates)
+  const stateOptions = computed(() =>
+    Object.entries(versionStates.value).map(([value, state]) => ({ value, label: state.label }))
+  )
+  const latestId = computed(() => props.latestId ?? versions.value[0]?.id)
+  const stateOf = (key: string): ResourceVersionState => versionStates.value[key] ?? { label: key }
+
+  const search = ref('')
+  const shownStates = ref<string[]>([])
+  const page = ref(1)
+  const tableEl = ref<TableExposed | null>(null)
+  const columnVisibility = ref<Record<string, boolean>>({})
+  const hidden = computed({
+    get: () =>
+      Object.entries(columnVisibility.value).flatMap(([key, shown]) => (shown ? [] : [key])),
+    set: (keys: string[]) => {
+      columnVisibility.value = Object.fromEntries(keys.map((key) => [key, false]))
+    }
+  })
+
+  const matchingVersions = computed(() =>
+    versions.value.filter(
+      (row) =>
+        (!shownStates.value.length || shownStates.value.includes(row.state)) &&
+        matchesText(
+          row,
+          search.value,
+          columns.flatMap((column) => column.accessorKey ?? [])
+        )
+    )
+  )
+  const rowAction = (
+    event: MouseEvent | KeyboardEvent,
+    value: string | number,
+    row: ResourceVersionRow
+  ) => (value === 'deploy' ? emit('deploy', event, row) : emit('open', event, row))
+</script>
+
+<template>
+  <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
+    <ResourceVersionsControls
+      v-model:search="search"
+      v-model:shown-states="shownStates"
+      v-model:hidden="hidden"
+      :states="stateOptions"
+      :columns="hideableColumns"
+      :loading="loading"
+      :can-export="!!tableEl"
+      @refresh="(event) => emit('refresh', event)"
+      @export="tableEl?.exportCsv({ filename: exportName })"
+    />
+
+    <Card :padded="false">
+      <template #default>
+        <DataTable
+          ref="tableEl"
+          v-model:column-visibility="columnVisibility"
+          :data="matchingVersions"
+          :columns="columns"
+          row-key="id"
+          sortable
+          :bordered="false"
+          :loading="loading"
+        >
+          <template #cell-name="{ value, row }">
+            <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+              <TableCellLink
+                v-if="versionHref || !openable"
+                :label="value"
+                :href="versionHref?.(row)"
+                @click="(event: MouseEvent) => emit('open', event, row)"
+              />
+              <Button
+                v-else
+                variant="link"
+                class="min-w-0 max-w-full"
+                :title="value"
+                @click="(event: MouseEvent) => emit('open', event, row)"
+              >
+                <span class="truncate">{{ value }}</span>
+              </Button>
+              <span
+                v-if="row.id === latestId"
+                class="shrink-0 text-body-sm text-(--text-muted)"
+              >
+                Latest
+              </span>
+            </div>
+          </template>
+
+          <template #cell-description="{ value }">
+            <span class="truncate text-body-sm text-(--text-muted)">{{ value }}</span>
+          </template>
+
+          <template #cell-state="{ value }">
+            <Tag
+              :label="stateOf(value).label"
+              :variant="stateOf(value).variant"
+              :severity="stateOf(value).severity"
+              size="medium"
+            />
+          </template>
+
+          <template #cell-createdAt="{ row }">
+            <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+              <Tooltip :content="row.author">
+                <Avatar
+                  :alt="row.author"
+                  :label="row.author"
+                  size="small"
+                  variant="square"
+                />
+              </Tooltip>
+              <span class="truncate text-body-sm text-(--text-muted)">{{
+                ago(row.createdAt)
+              }}</span>
+            </div>
+          </template>
+
+          <template #cell-actions="{ row }">
+            <DropdownMenu
+              side="bottom"
+              align="end"
+              @select="(event, value) => rowAction(event, value, row)"
+            >
+              <DropdownMenu.Trigger>
+                <Tooltip content="Version actions">
+                  <IconButton
+                    icon="az az-ellipsis"
+                    variant="outline"
+                    size="small"
+                    aria-label="Version actions"
+                  />
+                </Tooltip>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Group>
+                <DropdownMenu.Item
+                  value="open"
+                  label="Open configuration"
+                >
+                  <template #leading>
+                    <i
+                      class="az az-eye"
+                      aria-hidden="true"
+                    />
+                  </template>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  value="deploy"
+                  label="Deploy"
+                  :disabled="!deployableStates.includes(row.state)"
+                >
+                  <template #leading>
+                    <i
+                      class="az az-cloud-upload"
+                      aria-hidden="true"
+                    />
+                  </template>
+                </DropdownMenu.Item>
+              </DropdownMenu.Group>
+            </DropdownMenu>
+          </template>
+          <template #pagination>
+            <DataTablePagination
+              v-model:page="page"
+              :page-size="10"
+            />
+          </template>
+        </DataTable>
+      </template>
+    </Card>
+  </section>
+</template>
+```
+
+## `parts/service-environment-switch.vue`
+
+```ts
+<script setup lang="ts">
+  import ConsoleLayout from '@aziontech/ui/console-layout'
+  import Input from '@aziontech/ui/input'
+  import Select from '@aziontech/ui/select'
+  import Tag from '@aziontech/ui/tag'
+  import { computed, ref } from 'vue'
+
+  import { serviceEnvironments as environments } from '../sample'
+
+  export interface ServiceEnvironmentSwitchProps {
+    /** The service name, the last crumb before the environment. */
+    service: string
+  }
+
+  defineProps<ServiceEnvironmentSwitchProps>()
+
+  const environment = defineModel<string>('environment', { required: true })
+
+  const environmentQuery = ref('')
+  const environmentMatches = computed(() => {
+    const needle = environmentQuery.value.trim().toLowerCase()
+    if (!needle) return environments
+    return environments.filter((option) => option.name.toLowerCase().includes(needle))
+  })
+</script>
+
+<template>
+  <ConsoleLayout.Breadcrumb
+    :items="[
+      { label: 'Services', href: '/services' },
+      { label: service, href: '/services/1020655' }
+    ]"
+  >
+    <Select
+      :model-value="environment"
+      :display-value="(value) => String(value ?? '')"
+      variant="ghost"
+      size="small"
+      @update:model-value="
+        (value) => {
+          if (value !== '__add-environment__') environment = String(value)
+        }
+      "
+      @update:open="
+        (open) => {
+          if (!open) environmentQuery = ''
+        }
+      "
+    >
+      <Select.Trigger aria-label="Switch environment" />
+      <Select.Content :no-match="`No environments match “${environmentQuery}”.`">
+        <template #search>
+          <Input
+            v-model="environmentQuery"
+            size="small"
+            placeholder="Search environments"
+            aria-label="Search environments"
+            @keydown.home.stop
+            @keydown.end.stop
+          >
+            <template #leading>
+              <i
+                class="az az-search"
+                aria-hidden="true"
+              />
+            </template>
+          </Input>
+        </template>
+        <Select.Group
+          v-if="environmentMatches.length"
+          label="Environments"
+        >
+          <Select.Item
+            v-for="option in environmentMatches"
+            :key="option.name"
+            :value="option.name"
+          >
+            {{ option.name }}
+            <template #tag>
+              <Tag
+                :label="option.policy"
+                severity="neutral"
+                size="small"
+              />
+            </template>
+          </Select.Item>
+        </Select.Group>
+        <template #footer>
+          <Select.Item
+            value="__add-environment__"
+            class="w-full"
+          >
+            <span class="flex items-center gap-(--spacing-xs)">
+              <i
+                class="az az-circle-plus"
+                aria-hidden="true"
+              />
+              Add environment
+            </span>
+          </Select.Item>
+        </template>
+      </Select.Content>
+    </Select>
+  </ConsoleLayout.Breadcrumb>
+</template>
+```
+
+## `parts/summary-modified.vue`
+
+```ts
+<script setup lang="ts">
+  import Avatar from '@aziontech/ui/avatar'
+  import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
+
+  export interface SummaryModifiedProps {
+    /** When it last changed, as an ISO 8601 string. */
+    at: string
+    /** Who changed it. */
+    by: string
+  }
+
+  const props = defineProps<SummaryModifiedProps>()
+
+  const { formatRelativeTime } = useLocale()
+  const ago = computed(() => (props.at ? formatRelativeTime(new Date(props.at)) : ''))
+</script>
+
+<template>
+  <span class="truncate text-body-sm text-(--text-default)"> {{ ago }} by {{ by }} </span>
+  <Avatar
+    :alt="by"
+    :label="by"
+    size="small"
+    variant="square"
+    class="shrink-0"
+  />
+</template>
+```
+
+## `parts/topology-changes.vue`
+
+```ts
+<script setup lang="ts">
+  import type { TopologyStagedChange } from '../use-topology-staging'
+
+  export interface TopologyChangesProps {
+    /** The id of the heading that names the list. */
+    headingId: string
+    /** The staged changes. */
+    changes: TopologyStagedChange[]
+    /** What the list says when nothing is staged. */
+    emptyText: string
+  }
+
+  defineProps<TopologyChangesProps>()
+</script>
+
+<template>
+  <section
+    :aria-labelledby="headingId"
+    class="flex flex-col gap-(--spacing-xs)"
+  >
+    <h3
+      :id="headingId"
+      class="m-0 text-label-md text-(--text-default)"
+    >
+      Topology changes
+    </h3>
+    <ul
+      v-if="changes.length"
+      class="m-0 flex list-none flex-col gap-(--spacing-xs) p-0"
+    >
+      <li
+        v-for="change in changes"
+        :key="change.key"
+        class="flex flex-wrap items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+      >
+        <span class="text-body-sm text-(--text-default)">{{ change.kind }}</span>
+        <span class="text-body-sm text-(--text-muted)">{{ change.from }} to {{ change.to }}</span>
+      </li>
+    </ul>
+    <p
+      v-else
+      class="m-0 text-body-sm text-(--text-muted)"
+    >
+      {{ emptyText }}
+    </p>
+  </section>
 </template>
 ```

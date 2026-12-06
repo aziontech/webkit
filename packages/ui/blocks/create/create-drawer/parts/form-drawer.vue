@@ -19,8 +19,10 @@
     title: string
     /** Muted line under the title. */
     description?: string
-    /** Footer button label; empty uses the title. */
+    /** Footer button label; empty reads Add, or Save when `mode` is edit, so it never repeats the trigger's name. */
     submitLabel?: string
+    /** Whether the drawer adds a new item or edits one; picks the default footer label. */
+    mode?: 'create' | 'edit'
     /** Name of the Cmd+Enter shortcut in the shortcut list. */
     shortcutLabel: string
     /** The save is in flight: the fieldset locks and the button spins. */
@@ -34,6 +36,7 @@
   const props = withDefaults(defineProps<FormDrawerProps>(), {
     description: '',
     submitLabel: '',
+    mode: 'create',
     busy: false,
     size: 'large',
     spaced: false
@@ -118,7 +121,9 @@
               :disabled="busy"
               @click="emit('update:open', false)"
             />
-            <SubmitButton :loading="busy">{{ submitLabel || title }}</SubmitButton>
+            <SubmitButton :loading="busy">{{
+              submitLabel || (mode === 'edit' ? 'Save' : 'Add')
+            }}</SubmitButton>
           </div>
         </PanelFooter>
       </form>

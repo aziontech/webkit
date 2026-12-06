@@ -6,10 +6,17 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import type { VersionDetailTab, VersionDetailVersion } from '../detail-version.vue'
-  import { CREATING_TAG, tagFor, VERSION_TABS as tabs } from '../detail-version-states'
+  import type {
+    VersionDetailTab,
+    VersionDetailTabItem,
+    VersionDetailVersion
+  } from '../detail-version.vue'
+  import { CREATING_TAG, tagFor } from '../detail-version-states'
+  import { isEditableState } from '../lib/version-actions'
 
   export interface VersionTabBarProps {
+    /** The tabs, in order. */
+    tabs: VersionDetailTabItem[]
     /** The version the page is on. */
     viewed: VersionDetailVersion
     /** Whether Version history is open. */
@@ -26,7 +33,7 @@
 
   const activeTab = defineModel<VersionDetailTab>('tab', { required: true })
 
-  const isDraft = computed(() => props.viewed.state === 'draft')
+  const isDraft = computed(() => isEditableState(props.viewed.state))
   const tag = computed(() => (props.creating ? CREATING_TAG : tagFor(props.viewed)))
 </script>
 

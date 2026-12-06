@@ -1,5 +1,6 @@
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-import { nextTick, reactive, type Ref, watch } from 'vue'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
+import { computed, type ComputedRef, nextTick, reactive, type Ref, watch } from 'vue'
 
 import type { PaymentMethodCardValues } from './account-payment-method-card.vue'
 
@@ -16,7 +17,7 @@ export const paymentCardFieldIds: Record<PaymentMethodCardField, string> = {
   code: 'card-code'
 }
 
-const blankCard = (): PaymentMethodCardValues => ({
+export const blankPaymentCard = (): PaymentMethodCardValues => ({
   holder: '',
   country: undefined,
   number: '',
@@ -58,13 +59,42 @@ export interface UseAccountPaymentMethodCardReturn {
   cancelEditing: () => void
   /** Checks the form; returns the cleaned values, or null and focuses the first invalid field. */
   submitValues: () => PaymentMethodCardValues | null
+  /** True while the open form differs from the blank card it opened with. */
+  dirty: ComputedRef<boolean>
+  /** Asks before a route change leaves an edited form; bind its dialog. */
+  leaveGuard: UseLeaveGuardReturn<PaymentMethodCardValues>
+}
+
+const sameCard = (a: PaymentMethodCardValues, b: PaymentMethodCardValues) =>
+  JSON.stringify(a) === JSON.stringify(b)
+
+function useSyncedCardForm(values: Ref<PaymentMethodCardValues>): PaymentMethodCardValues {
+  const form = reactive<PaymentMethodCardValues>({ ...blankPaymentCard(), ...values.value })
+  watch(
+    form,
+    (next) => {
+      if (!sameCard(next, values.value)) values.value = { ...next }
+    },
+    { deep: true }
+  )
+  watch(values, (next) => {
+    if (!sameCard(next, form)) Object.assign(form, next)
+  })
+  return form
 }
 
 export function useAccountPaymentMethodCard(
   editing: Ref<boolean>,
+  values: Ref<PaymentMethodCardValues>,
   locked: () => boolean
 ): UseAccountPaymentMethodCardReturn {
-  const form = reactive(blankCard())
+  const form = useSyncedCardForm(values)
+
+  const leaveGuard = useLeaveGuard(() => form, {
+    enabled: () => editing.value && !locked(),
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  const dirty = computed(() => editing.value && leaveGuard.isDirty.value)
   const errors = reactive<PaymentMethodCardErrors>({
     holder: '',
     number: '',
@@ -88,8 +118,9 @@ export function useAccountPaymentMethodCard(
   }
 
   const startEditing = () => {
-    Object.assign(form, blankCard())
+    Object.assign(form, blankPaymentCard())
     clearErrors()
+    leaveGuard.commit()
     editing.value = true
     focusById(paymentCardFieldIds.holder)
   }
@@ -116,5 +147,5 @@ export function useAccountPaymentMethodCard(
     }
   }
 
-  return { form, errors, startEditing, cancelEditing, submitValues }
+  return { form, errors, startEditing, cancelEditing, submitValues, dirty, leaveGuard }
 }

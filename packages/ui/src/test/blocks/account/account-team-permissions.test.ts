@@ -7,12 +7,23 @@ import CreateTeamPage from '../../../../blocks/account/account-team-permissions/
 import EditTeamPage from '../../../../blocks/account/account-team-permissions/parts/edit-team-page.vue'
 import CreateTeam from '../../../../blocks/account/account-team-permissions/variants/create-team.vue'
 import EditTeam from '../../../../blocks/account/account-team-permissions/variants/edit-team.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
 
-afterEach(() => cleanup())
+const uninstalls: (() => void)[] = []
+afterEach(() => {
+  cleanup()
+  uninstalls.splice(0).forEach((uninstall) => uninstall())
+})
+
+const leaveVia = () => {
+  const hooks: LeaveGuardHook[] = []
+  uninstalls.push(installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) }))
+  return () => hooks[0]!({ path: '/account/teams' }, { path: '/account/teams/1' })
+}
 
 const visibleText = (element: HTMLElement) => {
   const copy = element.cloneNode(true) as HTMLElement
@@ -118,17 +129,16 @@ describe('account-team-permissions#CreateTeam', () => {
     )
   })
 
-  it('asks before a link leaves Create team with unsaved changes', async () => {
+  it('asks before the router leaves Create team with unsaved changes', async () => {
+    const leave = leaveVia()
     const view = render(CreateTeam)
-    const back = view.getByRole('link', { name: 'Back to Teams and permissions' })
     await fireEvent.update(view.getByRole('textbox', { name: /Name/ }), 'Platform')
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
-    back.dispatchEvent(click)
-    expect(click.defaultPrevented).toBe(true)
+    const leaving = leave()
     await waitFor(() =>
       expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).not.toBeNull()
     )
     await fireEvent.click(buttonByText('Keep editing'))
+    expect(await leaving).toBe(false)
     await waitFor(() =>
       expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull()
     )
@@ -215,23 +225,20 @@ describe('account/account-team-permissions EditTeam', () => {
     expect(view.getByRole('button', { name: 'Save changes' })).toBeDisabled()
   })
 
-  it('asks before a link leaves Edit team with unsaved changes, and lets it go when unchanged', async () => {
+  it('asks before the router leaves Edit team with unsaved changes, and lets it go when unchanged', async () => {
+    const leave = leaveVia()
     const view = render(EditTeam)
-    const breadcrumb = view.getByRole('link', { name: 'Teams and permissions' })
-    const clean = new MouseEvent('click', { bubbles: true, cancelable: true })
-    breadcrumb.dispatchEvent(clean)
+    expect(await leave()).toBe(true)
     expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull()
 
     await fireEvent.update(view.getByLabelText(/^Name\b/), 'Platform')
-    const back = view.getByRole('link', { name: 'Back to Teams and permissions' })
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
-    back.dispatchEvent(click)
-    expect(click.defaultPrevented).toBe(true)
+    const leaving = leave()
     await waitFor(() =>
       expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).not.toBeNull()
     )
     expect(document.body.textContent).toContain('Unsaved changes')
     await fireEvent.click(buttonByText('Keep editing'))
+    expect(await leaving).toBe(false)
     await waitFor(() =>
       expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull()
     )

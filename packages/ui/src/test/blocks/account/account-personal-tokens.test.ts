@@ -235,4 +235,24 @@ describe('account/tokens', () => {
       expect(view.emitted<unknown[]>('delete')).toHaveLength(1)
     })
   })
+
+  it('counts from the real time, read on mount, when tokens come without a clock', async () => {
+    const view = render(Tokens, {
+      props: {
+        tokens: [
+          {
+            id: 'tok-2',
+            name: 'Nightly build',
+            description: '',
+            createdAt: new Date(Date.now() - 86_400_000),
+            createdBy: 'jane.doe@example.com',
+            expiresAt: new Date(Date.now() + 2 * 86_400_000 - 3_600_000),
+            lastUsedAt: null,
+            revoked: false
+          }
+        ]
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('Expires in 2 days'))
+  })
 })

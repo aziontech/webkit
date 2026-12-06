@@ -14,14 +14,10 @@
     type ArgumentField,
     type Behavior,
     BEHAVIOR_ROW_CLASS,
-    behaviorArgument,
     behaviorArgumentNote,
-    behaviorLabel,
     DRAG_HANDLE_CLASS,
-    groupArgument,
-    type RuleForm,
-    selectArgument,
-    textArgument
+    type RuleCatalog,
+    type RuleForm
   } from '../lib/rule-builder'
 
   export interface RuleBehaviorsCardProps {
@@ -35,6 +31,8 @@
     list: UseRuleBehaviorsReturn
     /** Dragging behaviors into a new order. */
     drag: UseBehaviorDragReturn
+    /** The behaviors and their arguments. */
+    catalog: RuleCatalog
   }
 
   const props = defineProps<RuleBehaviorsCardProps>()
@@ -51,6 +49,11 @@
     removeBehavior,
     moveBehavior
   } = props.list
+  const behaviorArgument = (value: string) => props.catalog.behaviorArgument(value)
+  const behaviorLabel = (value: string) => props.catalog.behaviorLabel(value)
+  const textArgument = (value: string) => props.catalog.textArgument(value)
+  const selectArgument = (value: string) => props.catalog.selectArgument(value)
+  const groupArgument = (value: string) => props.catalog.groupArgument(value)
   const {
     isDragging,
     isDropTarget,

@@ -76,7 +76,7 @@ describe('edit/edit-schema Create table', () => {
     )!
     await fireEvent.click(add)
     const create = Array.from(drawer().querySelectorAll('button')).find(
-      (button) => labelOf(button).trim() === 'Create table'
+      (button) => labelOf(button).trim() === 'Create'
     )!
     await fireEvent.click(create)
     await waitFor(() =>
@@ -118,7 +118,7 @@ describe('edit/edit-schema data contract', () => {
     await waitFor(() => expect(drawer()).not.toBeNull())
     const name = tableNameInput()
     await fireEvent.update(name, 'events')
-    await fireEvent.click(submitButton('Create table'))
+    await fireEvent.click(submitButton('Create'))
     const [[event, table]] = emitted('create-table') as [
       [Event, { name: string; columns: { name: string }[] }]
     ]
@@ -144,7 +144,7 @@ describe('edit/edit-schema data contract', () => {
       props: { tables: [invoices], dialog: 'column', defaultColumn: { name: 'phone' } }
     })
     await waitFor(() => expect(drawer()).not.toBeNull())
-    await fireEvent.click(submitButton('Add column'))
+    await fireEvent.click(submitButton('Add'))
     const [[event, payload]] = emitted('add-column') as [
       [Event, { table: SchemaEditorTable; column: { name: string; type: string } }]
     ]
@@ -165,7 +165,7 @@ describe('edit/edit-schema data contract', () => {
       props: { tables: [invoices], dialog: 'column', defaultColumn: { name: 'phone' } }
     })
     await waitFor(() => expect(drawer()).not.toBeNull())
-    await fireEvent.click(submitButton('Add column'))
+    await fireEvent.click(submitButton('Add'))
     await rerender({ loading: true })
     await rerender({ loading: false, error: 'The database did not answer.' })
     await waitFor(() => expect(document.body.textContent).toContain("The column wasn't added."))

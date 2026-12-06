@@ -1,13 +1,4 @@
-import {
-  sampleBehaviorCatalog,
-  sampleBuilderPhases as BUILDER_PHASES,
-  sampleOperators as OPERATORS,
-  sampleOptionSources,
-  samplePhaseVariables,
-  samplePolicies,
-  sampleRuleDetails,
-  sampleVariables
-} from '../sample'
+import { sampleBuilderPhases as BUILDER_PHASES, sampleRuleDetails } from '../sample'
 import type { RuleListPhase, RuleListRule } from '../view-rule-list.vue'
 
 export type OptionSource = 'policies' | 'cache-settings' | 'services'
@@ -106,7 +97,39 @@ export interface DragState {
   over: number
 }
 
-export { BUILDER_PHASES, OPERATORS }
+/** One option of a select in the rule builder. */
+export interface RuleBuilderOption {
+  /** The value saved with the rule. */
+  value: string
+  /** What the select shows. */
+  label: string
+}
+
+/** A policy a behavior can run. */
+export interface RuleBuilderPolicy extends RuleBuilderOption {
+  /** `any` runs in both phases; any other scope runs only in the request phase. */
+  scope: string
+}
+
+/** What the rule builder offers: the behaviors, the criteria operators and variables, and the options of each behavior argument. */
+export interface RuleBuilderSources {
+  /** The behaviors a rule can run, the phases each runs in and its argument. */
+  behaviors: BehaviorDefinition[]
+  /** The operators a condition compares with. */
+  operators: RuleBuilderOption[]
+  /** The variables every phase offers to a condition. */
+  variables: string[]
+  /** The variables only one phase offers. */
+  phaseVariables: Record<RuleListPhase, string[]>
+  /** The policies a policy behavior picks from. */
+  policies: RuleBuilderPolicy[]
+  /** The cache settings a cache behavior picks from. */
+  cacheSettings: RuleBuilderOption[]
+  /** The services a routing behavior picks from. */
+  services: RuleBuilderOption[]
+}
+
+export { BUILDER_PHASES }
 
 export const criteriaColumns = [
   { key: 'variable', label: 'Variable', required: true },
@@ -114,55 +137,64 @@ export const criteriaColumns = [
   { key: 'argument', label: 'Argument' }
 ]
 
-const byValue = Object.fromEntries(
-  sampleBehaviorCatalog.map((behavior) => [behavior.value, behavior])
-)
-
-export const operatorLabel = (value: string) =>
-  OPERATORS.find((o) => o.value === value)?.label ?? ''
 export const takesArgument = (operator: string) =>
   operator !== 'exists' && operator !== 'does-not-exist'
-export const behaviorLabel = (value: string) => byValue[value]?.label ?? ''
-export const behaviorArgument = (value: string) => byValue[value]?.argument ?? null
-export const textArgument = (value: string) => behaviorArgument(value) as TextArgument
-export const selectArgument = (value: string) => behaviorArgument(value) as SelectArgument
-export const groupArgument = (value: string) => behaviorArgument(value) as GroupArgument
-export const behaviorsFor = (phase: RuleListPhase) =>
-  sampleBehaviorCatalog.filter((behavior) => behavior.phases.includes(phase))
-export const behaviorAllowedIn = (value: string, phase: RuleListPhase) =>
-  Boolean(byValue[value]?.phases.includes(phase))
 export const isTerminalBehavior = (value: string) =>
   ['deliver', 'deny', 'no-content', 'redirect-301', 'redirect-302'].includes(value)
-export const behaviorOptions = (source: OptionSource, phase: RuleListPhase) => {
-  if (source === 'policies') {
-    return samplePolicies
-      .filter((policy) => phase !== 'response' || policy.scope === 'any')
-      .map(({ value, label }) => ({ value, label }))
-  }
-  return sampleOptionSources[source] ?? []
-}
 export const behaviorArgumentNote = (source: OptionSource, phase: RuleListPhase) =>
   source === 'policies' && phase === 'response'
     ? 'Only policies scoped to any phase run in the response phase.'
     : ''
-export const variablesFor = (phase: RuleListPhase) =>
-  [...sampleVariables, ...samplePhaseVariables[phase]]
-    .sort((a, b) => a.localeCompare(b))
-    .map((value) => ({ value }))
 
-const behaviorFilled = (behavior: Behavior) => {
-  const argument = behaviorArgument(behavior.type)
-  if (!argument) return true
-  const fields: { field: ArgumentField }[] =
-    argument.kind === 'group' ? argument.fields : [argument]
-  return fields.every(({ field }) => String(behavior[field] ?? '').trim())
+const optionsOf = (sources: RuleBuilderSources, source: OptionSource, phase: RuleListPhase) => {
+  if (source === 'policies') {
+    return sources.policies
+      .filter((policy) => phase !== 'response' || policy.scope === 'any')
+      .map(({ value, label }) => ({ value, label }))
+  }
+  return source === 'services' ? sources.services : sources.cacheSettings
 }
 
-export const formIsValid = (form: RuleForm) =>
-  Boolean(form.name.trim()) &&
-  form.criteria.every((group) => group.every((condition) => condition.variable.trim())) &&
-  form.behaviors.length > 0 &&
-  form.behaviors.every(behaviorFilled)
+const fieldsOf = (argument: BehaviorArgument): { field: ArgumentField }[] =>
+  argument.kind === 'group' ? argument.fields : [argument]
+
+export const ruleCatalog = (sources: RuleBuilderSources) => {
+  const byValue = new Map(sources.behaviors.map((behavior) => [behavior.value, behavior]))
+  const behaviorArgument = (value: string) => byValue.get(value)?.argument ?? null
+  const behaviorFilled = (behavior: Behavior) => {
+    const argument = behaviorArgument(behavior.type)
+    return (
+      !argument || fieldsOf(argument).every(({ field }) => String(behavior[field] ?? '').trim())
+    )
+  }
+  return {
+    operators: sources.operators,
+    operatorLabel: (value: string) => sources.operators.find((o) => o.value === value)?.label ?? '',
+    behaviorLabel: (value: string) => byValue.get(value)?.label ?? '',
+    behaviorArgument,
+    textArgument: (value: string) => behaviorArgument(value) as TextArgument,
+    selectArgument: (value: string) => behaviorArgument(value) as SelectArgument,
+    groupArgument: (value: string) => behaviorArgument(value) as GroupArgument,
+    behaviorsFor: (phase: RuleListPhase) =>
+      sources.behaviors.filter((behavior) => behavior.phases.includes(phase)),
+    behaviorAllowedIn: (value: string, phase: RuleListPhase) =>
+      Boolean(byValue.get(value)?.phases.includes(phase)),
+    behaviorOptions: (source: OptionSource, phase: RuleListPhase) =>
+      optionsOf(sources, source, phase),
+    variablesFor: (phase: RuleListPhase) =>
+      [...sources.variables, ...sources.phaseVariables[phase]]
+        .sort((a, b) => a.localeCompare(b))
+        .map((value) => ({ value })),
+    formIsValid: (form: RuleForm) =>
+      Boolean(form.name.trim()) &&
+      form.criteria.every((group) => group.every((condition) => condition.variable.trim())) &&
+      form.behaviors.length > 0 &&
+      form.behaviors.every(behaviorFilled)
+  }
+}
+
+/** The rule builder's lookups over its sources. */
+export type RuleCatalog = ReturnType<typeof ruleCatalog>
 
 export const moveItem = <T>(list: T[], index: number, direction: number) => {
   const target = index + direction

@@ -24,6 +24,7 @@
   const emit = defineEmits<{
     action: [event: Event, value: DropdownMenuItemValue, method: BillingPaymentMethod]
     'row-remove': [event: KeyboardEvent, method: BillingPaymentMethod]
+    'add-payment-method': [event: MouseEvent]
   }>()
 
   const methodColumns: TableColumn[] = [
@@ -54,8 +55,8 @@
           icon="az az-plus"
           variant="outline"
           size="medium"
-          href="/account/account-billing/payment-methods/new"
           :disabled="loading"
+          @click="(event: MouseEvent) => emit('add-payment-method', event)"
         />
       </template>
     </Subheader>

@@ -53,7 +53,19 @@ function lineOf(text, index) {
   return line
 }
 
-function migrationFindings(rel, source, migration) {
+const TYPE_CHECKER = 'vue-tsc'
+
+function typeChecked(projectDir) {
+  if (!existsSync(join(projectDir, 'tsconfig.json'))) return false
+  try {
+    const pkg = JSON.parse(readFileSync(join(projectDir, 'package.json'), 'utf8'))
+    return Boolean(pkg.devDependencies?.[TYPE_CHECKER] ?? pkg.dependencies?.[TYPE_CHECKER])
+  } catch {
+    return false
+  }
+}
+
+function migrationFindings(rel, source, migration, typed) {
   const { changes, warnings } = migrateSource(source, migration, {
     declaredMajor: MIGRATION_MAJOR
   })
@@ -70,6 +82,7 @@ function migrationFindings(rel, source, migration) {
       : []),
     ...warnings
       .filter((w) => !/is not an export of v\d/.test(w))
+      .filter((w) => !(typed && REVIEW_WARNING.test(w)))
       .map((w) => ({
         source: 'migration',
         severity:
@@ -169,12 +182,13 @@ function doctorFindings(projectDir) {
 function fileFindings(projectDir, files, ui, linted) {
   const migration = loadMigration(MIGRATION_MAJOR)
   const renamed = new Set([...Object.keys(migration.components), ...Object.keys(migration.removed)])
+  const typed = typeChecked(projectDir)
   const findings = []
   for (const file of files) {
     const rel = toPosix(relative(projectDir, file))
     const source = readFileSync(file, 'utf8')
     if (!source.includes('@aziontech/ui') && !rel.endsWith('.vue')) continue
-    findings.push(...migrationFindings(rel, source, migration))
+    findings.push(...migrationFindings(rel, source, migration, typed))
     findings.push(...importFindings(rel, source, ui.exports, renamed))
     if (!linted.ran) findings.push(...styleFindings(rel, source))
   }

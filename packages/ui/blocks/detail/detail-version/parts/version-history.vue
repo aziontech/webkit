@@ -11,10 +11,13 @@
 
   import type { VersionDetailVersion } from '../detail-version.vue'
   import { tagFor } from '../detail-version-states'
+  import { isEditableState } from '../lib/version-actions'
 
   export interface VersionHistoryProps {
-    /** Resource name, used in the version links. */
+    /** Resource name. */
     resourceName: string
+    /** Link of the resource page; a version link is its `/versions/<id>`. */
+    resourceHref: string
     /** Id of the version the page is on. */
     viewedId: string
     /** The current version the history starts on. */
@@ -32,6 +35,7 @@
 
   const emit = defineEmits<{
     save: [event: MouseEvent]
+    open: [event: MouseEvent, versionId: string]
   }>()
 
   const historyExpanded = defineModel<boolean>('open', { required: true })
@@ -79,7 +83,7 @@
             aria-hidden="true"
           >
             <i
-              :class="version.state === 'draft' ? 'az az-file-pen' : 'az az-code'"
+              :class="isEditableState(version.state) ? 'az az-file-pen' : 'az az-code'"
               class="text-body-xs"
             />
           </span>
@@ -97,7 +101,7 @@
                 />
               </span>
               <span
-                v-if="version.state === 'draft' && !editing"
+                v-if="isEditableState(version.state) && !editing"
                 class="ms-auto shrink-0"
               >
                 <IconButton
@@ -117,7 +121,7 @@
             <p class="text-label-sm text-(--text-muted)">Current version</p>
 
             <div
-              v-if="version.state === 'draft' && editing"
+              v-if="isEditableState(version.state) && editing"
               class="flex flex-col gap-(--spacing-sm) pt-(--spacing-xs)"
             >
               <Field>
@@ -170,7 +174,7 @@
         </li>
 
         <li
-          v-if="version.state === 'draft'"
+          v-if="isEditableState(version.state)"
           class="relative flex flex-col pb-(--spacing-lg)"
         >
           <span
@@ -201,9 +205,10 @@
             aria-hidden="true"
           />
           <Item
-            :href="`/resources/${resourceName}/versions/${entry.name}`"
+            :href="`${resourceHref}/versions/${entry.id}`"
             :aria-current="entry.id === viewedId ? 'page' : undefined"
             variant="inline"
+            @click="(event: MouseEvent) => emit('open', event, entry.id)"
           >
             <span :class="VERSION_LINK_CLASS">
               <span

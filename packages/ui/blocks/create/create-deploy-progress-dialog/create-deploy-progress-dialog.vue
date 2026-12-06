@@ -6,17 +6,18 @@
   import DialogTitle from '@aziontech/ui/dialog-title'
   import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
-  import OutcomeIcon, { type OutcomeIconSeverity } from '@aziontech/ui/outcome-icon'
+  import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Progress from '@aziontech/ui/progress'
   import Spinner from '@aziontech/ui/spinner'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
+  import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+  import { MARK, STATUS_TAG } from './lib/status-meta'
   import { sampleRunningItems } from './sample'
 
   /** Where one Deployment Setting is in the run. */
@@ -36,21 +37,28 @@
     message?: string
   }
 
+  /** A Deployment Setting as `create/create-deploy-drawer` hands it off, before the run reports on it. */
+  export interface DeployProgressDialogTarget extends Omit<DeployProgressDialogItem, 'status'> {
+    /** Where it is in the run; `statuses` wins over it, and left out it is queued. */
+    status?: DeployProgressDialogStatus
+  }
+
   export interface DeployProgressDialogProps {
     /** The resource being deployed, shown as the page heading. */
     resourceName?: string
-    /** Every Deployment Setting of the run with its status. Left out, the sample renders. */
-    items?: DeployProgressDialogItem[]
-  }
-
-  interface StatusMeta {
-    label: string
-    severity: TagSeverity
+    /** Every Deployment Setting of the run, with its status or as the drawer handed it off. Left out, the sample renders. */
+    items?: DeployProgressDialogTarget[]
+    /** The status per item id, for a page that tracks the run apart from the target list. */
+    statuses?: Record<string, DeployProgressDialogStatus>
+    /** The failure reason per item id. */
+    messages?: Record<string, string>
   }
 
   const props = withDefaults(defineProps<DeployProgressDialogProps>(), {
     resourceName: 'web-app',
-    items: undefined
+    items: undefined,
+    statuses: () => ({}),
+    messages: () => ({})
   })
 
   const emit = defineEmits<{
@@ -67,19 +75,13 @@
 
   const RUN_TOAST = 'deploy-progress-dialog-run'
 
-  const STATUS_TAG: Record<DeployProgressDialogStatus, StatusMeta> = {
-    queued: { label: 'Queued', severity: 'neutral' },
-    deploying: { label: 'Deploying', severity: 'info' },
-    done: { label: 'Done', severity: 'success' },
-    failed: { label: 'Failed', severity: 'danger' }
-  }
-
-  const MARK: Partial<Record<DeployProgressDialogStatus, OutcomeIconSeverity>> = {
-    done: 'success',
-    failed: 'danger'
-  }
-
-  const items = computed<DeployProgressDialogItem[]>(() => props.items ?? sampleRunningItems)
+  const items = computed<DeployProgressDialogItem[]>(() =>
+    (props.items ?? sampleRunningItems).map((item) => ({
+      ...item,
+      status: props.statuses[item.id] ?? item.status ?? 'queued',
+      message: props.messages[item.id] ?? item.message
+    }))
+  )
 
   const filter = ref('all')
 
@@ -146,7 +148,6 @@
   )
 
   const edit = () => {
-    toast.dismiss(RUN_TOAST)
     filter.value = counts.value.failed ? 'failed' : 'all'
     open.value = true
   }
@@ -163,48 +164,43 @@
     emit('retry', event, failed)
   }
 
-  const outcomeSeen = ref(false)
+  const { startRun, settleRun } = useAsyncRun()
+  const mounted = ref(true)
+
+  const progress = computed(() => ({
+    title: `Deploying ${props.resourceName}…`,
+    description: `${props.resourceName} to every project these settings reach. It keeps running if you leave.`
+  }))
+
+  const reportProgress = () =>
+    startRun({
+      id: RUN_TOAST,
+      kind: 'deploy',
+      label: props.resourceName,
+      running: progress.value,
+      reportsInline: () => mounted.value && open.value,
+      onEdit: edit,
+      onRestart: () => redeploy(new MouseEvent('click'))
+    })
 
   const report = () => {
-    const { total, done, failed } = counts.value
-    if (!started.value) {
-      toast.dismiss(RUN_TOAST)
-      return
-    }
-    if (running.value) outcomeSeen.value = false
-    if (open.value) {
-      toast.dismiss(RUN_TOAST)
-      if (!running.value) outcomeSeen.value = true
-      return
-    }
+    if (!started.value) return
     if (running.value) {
-      toast.loading(title.value, {
-        description: `${props.resourceName} to every project these settings reach. It keeps running if you leave.`,
-        id: RUN_TOAST
-      })
+      reportProgress()
       return
     }
-    if (outcomeSeen.value) return
-    const actions = [
-      { label: 'Edit', onClick: edit },
-      { label: 'Redeploy', onClick: redeploy }
-    ]
-    if (failed) {
-      toast.error(`Deployed ${done} of ${total} ${noun(total)}.`, {
-        description: `${failed} failed and kept its version. The ones that succeeded stay live.`,
-        duration: 0,
-        closable: true,
-        actions,
-        id: RUN_TOAST
-      })
-      return
-    }
-    toast.success(`Deployed ${total} ${noun(total)}.`, {
-      description: `${props.resourceName} serves every project they reach.`,
-      duration: 0,
-      closable: true,
-      actions,
-      id: RUN_TOAST
+    const { total, done, failed } = counts.value
+    settleRun(RUN_TOAST, {
+      status: failed ? 'failed' : 'succeeded',
+      message: failed
+        ? {
+            title: `Deployed ${done} of ${total} ${noun(total)}.`,
+            description: `${failed} failed and kept its version. The ones that succeeded stay live.`
+          }
+        : {
+            title: `Deployed ${total} ${noun(total)}.`,
+            description: `${props.resourceName} serves every project they reach.`
+          }
     })
   }
 
@@ -225,7 +221,7 @@
   onMounted(report)
 
   onBeforeUnmount(() => {
-    toast.dismiss(RUN_TOAST)
+    mounted.value = false
   })
 </script>
 

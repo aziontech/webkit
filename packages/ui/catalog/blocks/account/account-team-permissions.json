@@ -7,7 +7,7 @@
   },
   {
    "name": "EditTeam",
-   "summary": "The Edit team page in the same creation frame: the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, and the same centered `SaveBar`, which offers Discard and Save changes only once something changed.",
+   "summary": "The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, and the same centered `SaveBar`, which offers Discard and Save changes only once something changed.",
    "file": "blocks/account/account-team-permissions/variants/edit-team.vue"
   },
   {
@@ -36,7 +36,7 @@
   "parts/team-leave-dialog.vue",
   "parts/team-permissions-field.vue",
   "parts/team-status-group.vue",
-  "composables/use-team-leave-guard.ts",
-  "lib/team-form.ts"
+  "lib/team-form.ts",
+  "parts/teams-load-error.vue"
  ]
 }

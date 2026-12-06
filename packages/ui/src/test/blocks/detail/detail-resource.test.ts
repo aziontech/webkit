@@ -4,7 +4,9 @@ import { type Component, defineComponent, h } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
+import DeployAction from '../../../../blocks/detail/detail-resource/parts/deploy-action.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
+import ResourceVersionsTable from '../../../../blocks/detail/detail-resource/parts/resource-versions-table.vue'
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
 import FirstDeploy from '../../../../blocks/detail/detail-resource/variants/first-deploy.vue'
@@ -228,6 +230,83 @@ describe('detail-resource#ResourceVersions', () => {
   })
 })
 
+describe('detail-resource ResourceVersionsTable', () => {
+  const rows = [
+    {
+      id: 'V2',
+      name: 'V2',
+      state: 'ready',
+      description: 'Tune cache',
+      author: 'Jane Doe',
+      createdAt: '2026-11-02T10:00:00Z'
+    },
+    {
+      id: 'V1',
+      name: 'V1',
+      state: 'archived',
+      description: 'First',
+      author: 'Sam Lee',
+      createdAt: '2026-11-01T10:00:00Z'
+    }
+  ]
+  const menuRow = (name: string) =>
+    waitFor(() => {
+      const row = Array.from(
+        document.body.querySelectorAll<HTMLElement>('[role^="menuitem"]')
+      ).find((item) => item.textContent?.includes(name))
+      if (!row) throw new Error(`No ${name} menu row`)
+      return row
+    })
+
+  it('renders the versions it is given, filters by status and hides a column', async () => {
+    const view = render(ResourceVersionsTable, { props: { versions: rows } })
+    expect(view.getAllByRole('row')).toHaveLength(3)
+    expect(view.container.textContent).not.toContain('ANWDC7RA')
+    await fireEvent.click(view.getByRole('button', { name: 'Filter' }))
+    await fireEvent.click(await menuRow('Archived'))
+    await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(2))
+    expect(view.container.textContent).toContain('First')
+    await fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
+    await fireEvent.click(await menuRow('Description'))
+    await waitFor(() => expect(view.container.textContent).not.toContain('First'))
+  })
+
+  it('links each name with versionHref, a button when openable, text otherwise', async () => {
+    const linked = render(ResourceVersionsTable, {
+      props: { versions: rows, versionHref: (version: { id: string }) => `/v/${version.id}` }
+    })
+    expect(linked.getByRole('link', { name: /V2/ }).getAttribute('href')).toBe('/v/V2')
+    linked.unmount()
+    const plain = render(ResourceVersionsTable, { props: { versions: rows } })
+    expect(plain.queryByRole('link', { name: /V2/ })).toBeNull()
+    expect(plain.queryByRole('button', { name: 'V2' })).toBeNull()
+    expect(plain.getByText('V2')).toBeTruthy()
+    plain.unmount()
+    const opened: [Event, { id: string }][] = []
+    const button = render(ResourceVersionsTable, {
+      props: {
+        versions: rows,
+        openable: true,
+        onOpen: (event: Event, version: { id: string }) => opened.push([event, version])
+      }
+    })
+    await fireEvent.click(button.getByRole('button', { name: 'V2' }))
+    expect(opened[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(opened[0]?.[1].id).toBe('V2')
+  })
+
+  it('emits deploy from the row menu and refresh from the toolbar', async () => {
+    const view = render(ResourceVersionsTable, { props: { versions: rows } })
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    expect(view.emitted('refresh')).toHaveLength(1)
+    await fireEvent.click(view.getAllByRole('button', { name: 'Version actions' })[0]!)
+    await fireEvent.click(await menuRow('Deploy'))
+    const [[, version]] = view.emitted('deploy') as [[Event, { id: string }]]
+    expect(version.id).toBe('V2')
+  })
+})
+
 describe('detail-resource#Policy', () => {
   it('reads Last modified from the sample clock, so a prerendered page hydrates the same text', () => {
     const modified = () => screen.getByText(/by Ethan Brooks/).textContent?.trim()
@@ -275,5 +354,55 @@ describe('detail-resource drop hint', () => {
       expect(hint.classList.contains('hidden')).toBe(true)
       expect(hint.classList.contains('pointer-fine:inline')).toBe(true)
     }
+  })
+})
+
+describe('detail-resource DeployAction', () => {
+  it('reads Deploy by default and takes the label the version policy needs', async () => {
+    const view = render(DeployAction)
+    expect(view.getByRole('button', { name: 'Deploy' })).toBeTruthy()
+    await view.rerender({ label: 'Build and deploy' })
+    await fireEvent.click(view.getByRole('button', { name: 'Build and deploy' }))
+    expect(view.emitted<unknown[]>('deploy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+})
+
+describe('detail-resource loading and errors', () => {
+  it('shows the resource page wire while loading, never the sample', () => {
+    const view = render(DetailsPage, { props: { loading: true, error: 'ignored' } })
+    const status = view.getByTestId('resource-page-skeleton')
+    expect(status).toHaveAttribute('role', 'status')
+    expect(status).toHaveAttribute('aria-busy', 'true')
+    expect(status.textContent).toContain('Loading resource.')
+    expect(view.queryByTestId('resource-error-state')).toBeNull()
+    expect(view.queryByRole('tab')).toBeNull()
+  })
+
+  it('renders the permission state with the request ID for a 403', () => {
+    const view = render(DetailsPage, {
+      props: { error: { status: 403, requestId: 'req_42' } }
+    })
+    const state = view.getByTestId('resource-error-state')
+    expect(state.dataset['type']).toBe('permission')
+    expect(state.textContent).toContain("You don't have access to this resource")
+    expect(state.textContent).toContain('req_42')
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+
+  it('renders not found for a 404', () => {
+    const view = render(DetailsPage, { props: { error: { status: 404 } } })
+    expect(view.getByTestId('resource-error-state').dataset['type']).toBe('not-found')
+    expect(view.container.textContent).toContain("Couldn't find this resource")
+  })
+
+  it('renders any other failure with Retry, emitted as retry', async () => {
+    const view = render(DetailsPage, { props: { error: 'The service is unavailable.' } })
+    const state = view.getByTestId('resource-error-state')
+    expect(state.dataset['type']).toBe('generic')
+    expect(state.textContent).toContain('The service is unavailable.')
+    expect(view.queryByText(/ID/)).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    const [[event]] = view.emitted('retry') as [[MouseEvent]]
+    expect(event).toBeInstanceOf(MouseEvent)
   })
 })

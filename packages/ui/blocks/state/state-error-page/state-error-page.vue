@@ -4,6 +4,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import StatusCode from '@aziontech/ui/status-code'
   import Timestamp from '@aziontech/ui/timestamp'
+  import { computed } from 'vue'
 
   export interface StateErrorPageProps {
     /** HTTP status code the page answers with. */
@@ -24,16 +25,18 @@
     docsHref?: string
   }
 
-  withDefaults(defineProps<StateErrorPageProps>(), {
+  const props = withDefaults(defineProps<StateErrorPageProps>(), {
     code: 404,
     errorCode: 'NOT_FOUND',
     title: 'Page not found',
     description: 'There is nothing at this address. Check the URL or head back to the start.',
-    requestId: 'req_7f3c91ab',
-    time: '2026-11-18T14:02:11Z',
+    requestId: '',
+    time: '',
     homeHref: '/',
-    docsHref: 'https://example.com/docs'
+    docsHref: ''
   })
+
+  const hasReference = computed(() => Boolean(props.errorCode || props.requestId || props.time))
 
   const emit = defineEmits<{
     home: [event: MouseEvent]
@@ -70,6 +73,7 @@
                 @click="(event: MouseEvent) => emit('home', event)"
               />
               <Button
+                v-if="docsHref"
                 label="Docs"
                 aria-label="Docs (opens in a new tab)"
                 variant="outline"
@@ -81,22 +85,28 @@
             </slot>
           </div>
           <div
+            v-if="hasReference"
             class="flex flex-col items-center gap-(--spacing-2xs) text-body-xs text-(--text-muted)"
           >
             <p
+              v-if="errorCode || requestId"
               class="m-0 flex flex-col items-center justify-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs) sm:flex-row sm:flex-wrap"
               data-testid="state-error-page__reference"
             >
-              <span>
+              <span v-if="errorCode">
                 Code <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
               </span>
               <span
+                v-if="errorCode && requestId"
                 aria-hidden="true"
                 class="hidden sm:inline"
                 data-testid="state-error-page__separator"
                 >·</span
               >
-              <span class="inline-flex items-center gap-(--spacing-2xs)">
+              <span
+                v-if="requestId"
+                class="inline-flex items-center gap-(--spacing-2xs)"
+              >
                 ID <bdi class="text-label-code-sm text-(--text-default)">{{ requestId }}</bdi>
                 <CopyButton
                   :value="requestId"
@@ -107,6 +117,7 @@
               </span>
             </p>
             <Timestamp
+              v-if="time"
               :value="time"
               format="utc"
             />

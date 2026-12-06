@@ -2,12 +2,12 @@
  "variants": [
   {
    "name": "Arguments",
-   "summary": "The Arguments document of image-optimizer: its form schema in the left pane and its two fields on the right, defaultFormat expanded into its settings and Choices and quality collapsed. The handle resizes the editor and collapses it past its minimum.",
+   "summary": "The Arguments document of image-optimizer: its default arguments, `defaultFormat` and `quality`, as a JSON object in a `CodeEditor` filling the pane. Save refuses text that is not a JSON object with a `FieldError` under the editor.",
    "file": "blocks/edit/edit-function/variants/arguments.vue"
   },
   {
    "name": "NoArguments",
-   "summary": "The Arguments document of auth-handler, a service with no form: the empty schema on the left and the This form has no fields empty state on the right.",
+   "summary": "The Arguments document of auth-handler, a service whose instances start with no arguments: the editor holds `{}`.",
    "file": "blocks/edit/edit-function/variants/no-arguments.vue"
   },
   {
@@ -22,7 +22,7 @@
   },
   {
    "name": "Saving",
-   "summary": "The Code document of image-optimizer while a change is being saved: the save bar stays up, Save shows its loading state, Discard and the fields are disabled and the editors are read-only until the request ends.",
+   "summary": "The Code document of image-optimizer while a change is being saved: the save bar stays up, Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only until the request ends.",
    "file": "blocks/edit/edit-function/variants/saving.vue"
   }
  ],
@@ -31,11 +31,8 @@
  "fileSources": [
   "sample.ts",
   "lib/function-editor.ts",
-  "composables/use-function-fields.ts",
   "composables/use-function-test-run.ts",
   "parts/function-arguments.vue",
-  "parts/function-field-item.vue",
-  "parts/function-field-settings.vue",
   "parts/function-save-bar.vue",
   "parts/function-settings-tab.vue",
   "parts/function-test-run-pane.vue",

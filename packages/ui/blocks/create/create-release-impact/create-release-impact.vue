@@ -5,20 +5,25 @@
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
-  import { toast } from '@aziontech/ui/toast'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 
   import { cloneResource, plural, resolvedVersion } from './lib/release-impact'
   import OutcomeActions from './parts/outcome-actions.vue'
   import ReleaseImpactPanel from './parts/release-impact-panel.vue'
   import ReleaseResourceCard from './parts/release-resource-card.vue'
+  import ResourcePicker from './parts/resource-picker.vue'
   import { sampleImpact, sampleResources } from './sample'
-  import type { ReleaseImpactResource, ReleaseImpactSettings } from './types'
+  import type {
+    ReleaseImpactResource,
+    ReleaseImpactResourceOption,
+    ReleaseImpactSettings
+  } from './types'
 
   export type {
     ReleaseImpactDependency,
@@ -26,6 +31,7 @@
     ReleaseImpactEnvironment,
     ReleaseImpactProject,
     ReleaseImpactResource,
+    ReleaseImpactResourceOption,
     ReleaseImpactResourceType,
     ReleaseImpactSettings,
     ReleaseImpactVersion
@@ -52,6 +58,10 @@
     failedResource?: string
     /** Why that resource was refused, shown under its Version field. */
     failedReason?: string
+    /** Where Cancel goes: the resource the release started from. Left out, Cancel is a button that only emits `cancel`. */
+    cancelHref?: string
+    /** The resources the release can start from; given, a Resource picker heads the page, bound with `v-model:resource`. */
+    resourceOptions?: ReleaseImpactResourceOption[]
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
@@ -67,7 +77,9 @@
     deployed: false,
     deployError: '',
     failedResource: '',
-    failedReason: ''
+    failedReason: '',
+    cancelHref: undefined,
+    resourceOptions: undefined
   })
 
   const emit = defineEmits<{
@@ -77,11 +89,18 @@
     retry: [event: MouseEvent]
     /** Edit in the outcome alert; focus moves to the resources. */
     edit: [event: MouseEvent]
+    /** Cancel was pressed; the page goes back to where the release started. */
+    cancel: [event: MouseEvent]
   }>()
 
+  /** The resource the release starts from, picked in the Resource picker. */
+  const resource = defineModel<string>('resource', { default: '' })
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const RUN_TOAST = 'release-impact-run'
-  const runToast = (description: string) => ({ id: RUN_TOAST, description })
+  const RUN_TOAST = `release-impact-run-${useId()}`
+  const { startRun, settleRun } = useAsyncRun()
+  const mounted = ref(true)
+  const reportsInline = () => mounted.value && globalThis.document?.visibilityState !== 'hidden'
 
   const cards = ref<ReleaseImpactResource[]>([])
   watch(
@@ -169,7 +188,6 @@
   )
 
   const edit = async (event: MouseEvent) => {
-    toast.dismiss(RUN_TOAST)
     dismissed.value = true
     emit('edit', event)
     await nextTick()
@@ -210,24 +228,42 @@
     () => props.deploying,
     (running) => {
       if (!running) return
-      toast.loading(
-        'Deploying release…',
-        runToast(`${releaseLine.value}. It keeps running if you leave.`)
-      )
+      startRun({
+        id: RUN_TOAST,
+        kind: 'deploy',
+        label: 'release',
+        running: {
+          title: 'Deploying release…',
+          description: `${releaseLine.value}. It keeps running if you leave.`
+        },
+        reportsInline,
+        onEdit: () => emit('edit', new MouseEvent('click')),
+        onRestart: () => deploy(new MouseEvent('click'))
+      })
     },
     { immediate: true }
   )
 
-  watch(
-    outcome,
-    (next) => {
-      if (next === 'failed' || next === 'succeeded') toast.dismiss(RUN_TOAST)
-    },
-    { immediate: true }
-  )
+  watch(outcome, (next) => {
+    if (next === 'failed') {
+      settleRun(RUN_TOAST, {
+        status: 'failed',
+        error: props.deployError,
+        message: { title: "The release wasn't deployed.", description: props.deployError }
+      })
+    } else if (next === 'succeeded') {
+      settleRun(RUN_TOAST, {
+        status: 'succeeded',
+        message: {
+          title: 'Release deployed.',
+          description: `${releaseLine.value} serve traffic now.`
+        }
+      })
+    }
+  })
 
   onBeforeUnmount(() => {
-    toast.dismiss(RUN_TOAST)
+    mounted.value = false
   })
 </script>
 
@@ -241,6 +277,13 @@
           title="Review and deploy"
           description="Check the resources this release deploys and everything it reaches, then deploy it."
           size="large"
+        />
+
+        <ResourcePicker
+          v-if="resourceOptions?.length"
+          v-model="resource"
+          :options="resourceOptions"
+          :disabled="deploying"
         />
 
         <Alert
@@ -343,8 +386,9 @@
                 label="Cancel"
                 variant="outline"
                 size="medium"
-                href="/services/web-app"
+                :href="cancelHref"
                 :disabled="deploying"
+                @click="(event: MouseEvent) => emit('cancel', event)"
               />
             </div>
             <ConfirmDialog

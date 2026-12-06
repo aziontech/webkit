@@ -61,17 +61,17 @@ Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` wi
 
 The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` fills any record left out (and no activity while `loading`). The types live in `user-profile-model.ts`.
 
-| Prop                    | Type                              | What it does                                                           |
-| ----------------------- | --------------------------------- | ---------------------------------------------------------------------- |
-| `profile`               | `UserProfileData`                 | Identity, contact and visibility.                                      |
-| `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first.       |
-| `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary. |
-| `notifications`         | `UserProfileNotificationSettings` | Notification email, digests and alerts.                                |
-| `preferences`           | `UserProfilePreferences`          | Theme and keyboard shortcuts.                                          |
-| `loading`               | `boolean`                         | Skeletons in the header, metrics, graph, history and settings tabs.    |
-| `error`                 | `string`                          | A danger `Alert` with Retry replaces the page.                         |
-| `v-model:active-tab`    | `UserProfileTab`                  | The open tab.                                                          |
-| `v-model:selected-year` | `number`                          | The year of the overview; moves to the newest year when it has none.   |
+| Prop                    | Type                              | What it does                                                                                                                                                                                                           |
+| ----------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profile`               | `UserProfileData`                 | Identity, contact and visibility.                                                                                                                                                                                      |
+| `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first.                                                                                                                                                       |
+| `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary.                                                                                                                                                 |
+| `notifications`         | `UserProfileNotificationSettings` | Notification email, digests and alerts.                                                                                                                                                                                |
+| `preferences`           | `UserProfilePreferences`          | Theme and keyboard shortcuts.                                                                                                                                                                                          |
+| `loading`               | `boolean`                         | Skeletons in the header, metrics, graph, history and settings tabs.                                                                                                                                                    |
+| `error`                 | `ResourceErrorInput`              | A danger `Alert` with Retry replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `v-model:active-tab`    | `UserProfileTab`                  | The open tab.                                                                                                                                                                                                          |
+| `v-model:selected-year` | `number`                          | The year of the overview; moves to the newest year when it has none.                                                                                                                                                   |
 
 Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), update `securityPolicy.mfaEnabled` on `@mfa-change`, and delete `sample.ts`.
 

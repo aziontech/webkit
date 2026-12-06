@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/state/state-async-submit/state-async-submit.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-async-submit")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [EmptyState](../../components/empty-state.md), [LogViewer](../../components/log-viewer.md), [PageHeader](../../components/page-header.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md)
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [EmptyState](../../components/empty-state.md), [LogViewer](../../components/log-viewer.md), [PageHeader](../../components/page-header.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-async-run`
 - Skills: `azion-ui-errors`, `azion-ui-states`, `azion-ui-form`
 
 ## Asked as
@@ -18,7 +18,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
 
-The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean.
+The run and its toasts live in the package run store, `@aziontech/ui/use-async-run`: module-scope runs, one toast per run id, so each state replaces the last and a Redeploy turns the outcome back into progress. `startRun` raises the progress toast (no action); the outcome is the success toast (`closable`, the default duration) or the failure toast (permanent, `closable`), each with exactly **Edit** and **Redeploy** (Retry for a run that is not a deploy). The block reports the state it is given under its run id: the Running frame starts the run, Error and Success settle it. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the store dismisses the progress toast (`reportsInline`): a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`) or the user has left it, the store raises the outcome toast. Leaving the page never dismisses the run's toast: the run keeps reporting after the page unmounts.
 
 ## When to use
 
@@ -81,33 +81,44 @@ With none of them set the block is Idle. `loading` wins over `error`, and `error
 | `edit`         | `(event)` | Edit in an outcome `Alert` or toast; the toast closes. |
 | `open-service` | `(event)` | Open service in the success `Alert`.                   |
 
-To go live, keep the run in a store that outlives the page and pass its state:
+To go live, start the run in the package run store, which outlives the page, under the block's run id (`async-submit-run`) and pass its state:
 
 ```vue
 <script setup lang="ts">
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
+  import { computed } from 'vue'
+
   import StateAsyncSubmit from './state-async-submit.vue'
 
-  const run = useDeployRun('web-app')
+  const { startRun, runs } = useAsyncRun()
+  const run = computed(() => runs.value.find((entry) => entry.id === 'async-submit-run'))
+
+  const deploy = () =>
+    startRun(
+      { id: 'async-submit-run', kind: 'deploy', label: 'web-app', href: '/services/web-app' },
+      () => api.deploy('web-app')
+    )
 </script>
 
 <template>
   <StateAsyncSubmit
-    :loading="run.running"
-    :error="run.error ?? ''"
-    :deployment="run.deployment"
-    :steps="run.steps"
-    @deploy="run.start"
-    @redeploy="run.start"
+    :loading="run?.status === 'running'"
+    :error="run?.status === 'failed' ? (run.error ?? '') : ''"
+    :deployment="run?.status === 'succeeded' ? { domain: 'web-app.example.com', attempts: run.attempt } : undefined"
+    @deploy="deploy"
+    @redeploy="deploy"
     @edit="openSettings"
   />
 </template>
 ```
 
+The app installs `installAsyncRuns(router)` once at its root, so the toast's Edit opens the run's `href` even after this page is gone.
+
 Then delete `sample.ts`; the variants are the only files that import it.
 
 ## Do
 
-- Keep the run and its outcome outside the page component (a small module-scope store) and pass its state in, so leaving the page never cancels it or loses the result.
+- Keep the run and its outcome outside the page component, in the package run store (`@aziontech/ui/use-async-run`), and pass its state in, so leaving the page never cancels it or loses the result.
 - Show progress as a `loading` toast (no duration, not closable) that follows the user through the app while the run lasts.
 - Report the end wherever the user is, on success and on failure: inline when they are on the page that started the run, as a toast when they are not. A failure toast is permanent (`duration: 0`) and `closable`; a success toast is `closable` with the default 6 second duration.
 - Raise the toasts through `toast` only; the app mounts the region once (`ToastPlugin` or one `Toaster` at its root), so the page body never renders a `Toaster`.
@@ -798,8 +809,8 @@ export const sampleDeployment: AsyncSubmitDeployment = {
 ## `use-state-async-submit.ts`
 
 ```ts
-import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useAsyncRun } from '@aziontech/ui/use-async-run'
+import { computed, type ComputedRef, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import type {
   AsyncSubmitDeployment,
@@ -831,6 +842,69 @@ export interface UseStateAsyncSubmitReturn {
   redeploy: (event: MouseEvent) => void
 }
 
+function runReporter(
+  props: AsyncSubmitRunProps,
+  edit: (event: MouseEvent) => void,
+  redeploy: (event: MouseEvent) => void
+): (next: AsyncSubmitStatus) => void {
+  const { startRun, settleRun, getRun } = useAsyncRun()
+  const mounted = ref(true)
+  const pageInView = () => mounted.value && globalThis.document?.visibilityState !== 'hidden'
+
+  const reportRunning = () =>
+    startRun({
+      id: RUN_TOAST,
+      kind: 'deploy',
+      label: REPO.name,
+      running: {
+        title: `Deploying ${REPO.name}…`,
+        description: `${REPO.scope}/${REPO.name}. It keeps running if you leave.`
+      },
+      reportsInline: pageInView,
+      onEdit: () => edit(new MouseEvent('click')),
+      onRestart: () => redeploy(new MouseEvent('click'))
+    })
+
+  const reportFailure = () => {
+    const failed = props.steps.find((step) => step.status === 'error')
+    settleRun(RUN_TOAST, {
+      status: 'failed',
+      error: props.error,
+      message: {
+        title: `${REPO.name} wasn't deployed.`,
+        description: props.errorSummary || `${failed?.title ?? 'The deploy'} failed.`
+      }
+    })
+  }
+
+  const reportSuccess = (deployment: AsyncSubmitDeployment) =>
+    settleRun(RUN_TOAST, {
+      status: 'succeeded',
+      message: {
+        title: `${REPO.name} is live.`,
+        description: `It is available at ${deployment.domain}.`
+      }
+    })
+
+  const settle = (outcome: () => void) => {
+    if (getRun(RUN_TOAST)?.status !== 'running') reportRunning()
+    outcome()
+  }
+
+  const report = (next: AsyncSubmitStatus) => {
+    const { deployment } = props
+    if (next === 'running') reportRunning()
+    else if (next === 'error') settle(reportFailure)
+    else if (next === 'success' && deployment) settle(() => reportSuccess(deployment))
+  }
+
+  onBeforeUnmount(() => {
+    mounted.value = false
+  })
+
+  return report
+}
+
 export function useStateAsyncSubmit(
   props: AsyncSubmitRunProps,
   actions: AsyncSubmitRunActions
@@ -849,57 +923,13 @@ export function useStateAsyncSubmit(
     return { label: 'Idle', severity: 'neutral' }
   })
 
-  const edit = (event: MouseEvent) => {
-    toast.dismiss(RUN_TOAST)
-    actions.edit(event)
-  }
-
+  const edit = (event: MouseEvent) => actions.edit(event)
   const redeploy = (event: MouseEvent) => actions.redeploy(event)
 
-  const outcomeActions = [
-    { label: 'Edit', onClick: edit },
-    { label: 'Redeploy', onClick: redeploy }
-  ]
-
-  const reportRunning = () =>
-    toast.loading(`Deploying ${REPO.name}…`, {
-      description: `${REPO.scope}/${REPO.name}. It keeps running if you leave.`,
-      id: RUN_TOAST
-    })
-
-  const reportFailure = () => {
-    const failed = props.steps.find((step) => step.status === 'error')
-    toast.error(`${REPO.name} wasn't deployed.`, {
-      description: props.errorSummary || `${failed?.title ?? 'The deploy'} failed.`,
-      id: RUN_TOAST,
-      duration: 0,
-      closable: true,
-      actions: outcomeActions
-    })
-  }
-
-  const reportSuccess = (deployment: AsyncSubmitDeployment) =>
-    toast.success(`${REPO.name} is live.`, {
-      description: `It is available at ${deployment.domain}.`,
-      id: RUN_TOAST,
-      closable: true,
-      actions: outcomeActions
-    })
-
-  const pageInView = () => globalThis.document?.visibilityState !== 'hidden'
-
-  const report = (next: AsyncSubmitStatus) => {
-    if (next === 'running') return reportRunning()
-    if (next === 'idle') return
-    if (pageInView()) return toast.dismiss(RUN_TOAST)
-    if (next === 'error') reportFailure()
-    else if (props.deployment) reportSuccess(props.deployment)
-  }
+  const report = runReporter(props, edit, redeploy)
 
   onMounted(() => report(status.value))
   watch(status, report)
-
-  onBeforeUnmount(() => toast.dismiss(RUN_TOAST))
 
   return { status, statusTag, edit, redeploy }
 }

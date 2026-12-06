@@ -12,24 +12,50 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
-  import { toast } from '@aziontech/ui/toast'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import {
     type DeployableDomainRow,
     sampleDeployableResource as record,
     sampleDeployableTabs as tabs
   } from '../sample'
-  import { provideDeployableSettings } from '../use-deployable-settings'
+  import {
+    type DeployableSettingsOptions,
+    provideDeployableSettings
+  } from '../use-deployable-settings'
+  import DeployableAddDomainDialog from './deployable-add-domain-dialog.vue'
   import DeployableAdvancedGroup from './deployable-advanced-group.vue'
   import DeployableDomainsGroup from './deployable-domains-group.vue'
   import DeployableEnvironmentSwitcher from './deployable-environment-switcher.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
+  export interface DeployableSettingsPageProps {
+    /** The saved resource, domains included; left out, the sample renders. */
+    resource?: DeployableSettingsOptions['record']
+    /** Saves the form, domains included; a rejection keeps the edits and raises an error toast with Retry. Left out, a sample save runs. */
+    persist?: DeployableSettingsOptions['persist']
+    /** Draws the tab bar; false renders the page body alone, inside the page's tabs. */
+    pageTabs?: boolean
+    /** The delete request is running: the confirmation spins and closes when it ends. */
+    deleting?: boolean
+  }
+
+  const props = withDefaults(defineProps<DeployableSettingsPageProps>(), {
+    resource: undefined,
+    persist: undefined,
+    pageTabs: true,
+    deleting: undefined
+  })
+
+  const emit = defineEmits<{
+    delete: [event: MouseEvent]
+  }>()
+
   const activeTab = ref('settings')
 
-  const { form, saving, dirty, save, discard, nameError, removeDomain, leave } =
-    provideDeployableSettings()
+  const { form, saving, dirty, save, discard, nameError, removeDomain, addDomain, domains, leave } =
+    provideDeployableSettings({ record: props.resource, persist: props.persist })
+  const addOpen = ref(false)
 
   const shownTab = computed({
     get: () => activeTab.value,
@@ -41,14 +67,20 @@
   })
 
   const deleteOpen = ref(false)
-  const deleting = ref(false)
+  const sampleDeleting = ref(false)
+  const deleting = computed(() => props.deleting ?? sampleDeleting.value)
 
-  const confirmDelete = () => {
+  watch(deleting, (now, before) => {
+    if (before && !now) deleteOpen.value = false
+  })
+
+  const confirmDelete = (event: MouseEvent) => {
     if (deleting.value) return
-    deleting.value = true
+    emit('delete', event)
+    if (props.deleting !== undefined || props.persist) return
+    sampleDeleting.value = true
     setTimeout(() => {
-      deleting.value = false
-      deleteOpen.value = false
+      sampleDeleting.value = false
     }, 900)
   }
 
@@ -65,14 +97,16 @@
     if (!removed) return
     removeDomain(removed.id)
     domainDeleteOpen.value = false
-    toast.success(`${removed.domain} deleted.`)
   }
 </script>
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <DeployableEnvironmentSwitcher />
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-1 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
           v-for="tab in tabs"
@@ -159,7 +193,10 @@
                 </Card>
               </SettingsGroup>
 
-              <DeployableDomainsGroup @remove="onDomainRemove" />
+              <DeployableDomainsGroup
+                @remove="onDomainRemove"
+                @add="addOpen = true"
+              />
 
               <DeployableAdvancedGroup />
 
@@ -233,8 +270,14 @@
       @confirm="confirmDomainDelete"
     >
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ pendingDomain?.domain }} is removed from this resource and stops answering for it.
+        {{ pendingDomain?.domain }} is removed from the form. Save to stop the resource answering on
+        it.
       </p>
     </ConfirmDialog>
+    <DeployableAddDomainDialog
+      v-model:open="addOpen"
+      :taken="domains.map((row) => row.domain)"
+      @add="(_event, domain) => addDomain(domain)"
+    />
   </div>
 </template>

@@ -1,4 +1,8 @@
-import type { ReleaseImpactResource, ReleaseImpactSettings } from './create-release-impact.vue'
+import type {
+  ReleaseImpactResource,
+  ReleaseImpactResourceOption,
+  ReleaseImpactSettings
+} from './create-release-impact.vue'
 
 export const sampleResources: ReleaseImpactResource[] = [
   {
@@ -195,4 +199,10 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       }
     ]
   }
+]
+
+export const sampleResourceOptions: ReleaseImpactResourceOption[] = [
+  { value: 'web-app', label: 'web-app', description: 'Service' },
+  { value: 'checkout', label: 'checkout', description: 'Service' },
+  { value: 'edge-policy', label: 'edge-policy', description: 'Firewall' }
 ]

@@ -1,6 +1,11 @@
 {
  "variants": [
   {
+   "name": "WithMethods",
+   "summary": "The full first-use page: the sample methods (Import from GitHub as the one primary, the Via CLI command with its copy button, Create from scratch) under the empty state, and the Catalog template and coding-agent promos below.",
+   "file": "blocks/state/state-first-use/variants/with-methods.vue"
+  },
+  {
    "name": "Loading",
    "summary": "While the account reloads, the page holds the block's own footprint in `Skeleton`s: the empty-state band, the three method rows and the two promo cards, in a busy status region.",
    "file": "blocks/state/state-first-use/variants/loading.vue"
@@ -9,6 +14,7 @@
  "sfcFile": "blocks/state/state-first-use/state-first-use.vue",
  "guidelinesFile": "blocks/state/state-first-use/guidelines.md",
  "fileSources": [
+  "sample.ts",
   "parts/first-use-loading.vue",
   "parts/first-use-methods.vue",
   "parts/first-use-promos.vue"

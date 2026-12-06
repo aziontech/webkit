@@ -2,23 +2,17 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, ref, useId, watch } from 'vue'
 
   import BuildItem from './parts/build-item.vue'
   import DeployDrawerFrame from './parts/deploy-drawer-frame.vue'
+  import DeployLeaveDialog from './parts/deploy-leave-dialog.vue'
   import DeployLoading from './parts/deploy-loading.vue'
   import DeployResourcesCard from './parts/deploy-resources-card.vue'
   import EnvironmentChoices from './parts/environment-choices.vue'
   import ImpactedProjects from './parts/impacted-projects.vue'
   import ProjectCard from './parts/project-card.vue'
-  import {
-    sampleDefaultValues,
-    sampleEnvironments,
-    sampleImpacted,
-    sampleNewProject,
-    sampleProjectGroups,
-    sampleResources
-  } from './sample'
   import type {
     DeployDrawerBuild,
     DeployDrawerDependency,
@@ -28,6 +22,7 @@
     DeployDrawerProjectGroup,
     DeployDrawerProjectMode,
     DeployDrawerResource,
+    DeployDrawerTarget,
     DeployDrawerValues,
     DeployDrawerVersion
   } from './types'
@@ -44,21 +39,28 @@
     DeployDrawerProjectGroup,
     DeployDrawerProjectMode,
     DeployDrawerResource,
+    DeployDrawerTarget,
     DeployDrawerValues,
     DeployDrawerVersion
   } from './types'
 
   export interface DeployDrawerProps {
-    /** The resources and their dependencies. Left out, the sample renders. */
+    /** The resources and their dependencies. */
     resources?: DeployDrawerResource[]
-    /** The projects to pick from, in groups. Left out, the sample renders. */
+    /** The projects to pick from, in groups. Empty or left out, the Project section is hidden. */
     projectGroups?: DeployDrawerProjectGroup[]
-    /** The project Create new makes. Left out, the sample renders. */
+    /** The project Create new makes. Left out, Project offers no Create new. */
     newProject?: DeployDrawerProject
-    /** The environments to go live in. Left out, the sample renders. */
+    /** The targets to go live in: environments, or the deployments that use this resource. */
     environments?: DeployDrawerEnvironment[]
-    /** The projects reached through shared Deployment Settings. Left out, the sample renders. */
+    /** The projects reached through shared Deployment Settings. Empty or left out, the Projects impacted section is hidden. */
     impacted?: DeployDrawerImpact[]
+    /** What a target is called: the label of its section and its radio group, e.g. `Deployment`. */
+    targetLabel?: string
+    /** The hint under the target section. */
+    targetHint?: string
+    /** Renders the Deploy trigger button; false leaves opening to the app through `v-model:open`. */
+    trigger?: boolean
     /** The values the form opens with; every open resets to them. */
     defaultValues?: Partial<DeployDrawerValues>
     /** A build in progress: it replaces the resources and the rest waits, inert. */
@@ -75,27 +77,35 @@
     impactedLoading?: boolean
     /** Why Deploy cannot run, said in the footer; empty leaves Deploy to the other states. */
     blocker?: string
+    /** The Deployment Settings the chosen environment goes live through; two or more make Deploy hand them off in `handoff`. */
+    targets?: DeployDrawerTarget[]
   }
 
   const props = withDefaults(defineProps<DeployDrawerProps>(), {
-    resources: undefined,
-    projectGroups: undefined,
+    resources: () => [],
+    projectGroups: () => [],
     newProject: undefined,
-    environments: undefined,
-    impacted: undefined,
-    defaultValues: undefined,
+    environments: () => [],
+    impacted: () => [],
+    targetLabel: 'Environment',
+    targetHint:
+      'Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project.',
+    trigger: true,
+    defaultValues: () => ({}),
     build: undefined,
     loading: false,
     error: '',
     dependenciesOpen: false,
     dependenciesLoadingKeys: () => [],
     impactedLoading: false,
-    blocker: ''
+    blocker: '',
+    targets: () => []
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: DeployDrawerValues]
     retry: [event: MouseEvent]
+    handoff: [event: Event, targets: DeployDrawerTarget[]]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -112,27 +122,22 @@
   }>()
 
   const pending = computed(() => props.loading || props.error !== '')
-  const resources = computed<DeployDrawerResource[]>(
-    () => props.resources ?? (pending.value ? [] : sampleResources)
+  const resources = computed<DeployDrawerResource[]>(() => (pending.value ? [] : props.resources))
+  const projectGroups = computed<DeployDrawerProjectGroup[]>(() =>
+    pending.value ? [] : props.projectGroups.filter((group) => group.projects.length)
   )
-  const projectGroups = computed<DeployDrawerProjectGroup[]>(
-    () => props.projectGroups ?? (pending.value ? [] : sampleProjectGroups)
+  const newProject = computed<DeployDrawerProject>(() => props.newProject ?? { name: '' })
+  const environmentChoices = computed<DeployDrawerEnvironment[]>(() =>
+    pending.value ? [] : props.environments
   )
-  const newProject = computed<DeployDrawerProject>(
-    () => props.newProject ?? (pending.value ? { name: '' } : sampleNewProject)
-  )
-  const environmentChoices = computed<DeployDrawerEnvironment[]>(
-    () => props.environments ?? (pending.value ? [] : sampleEnvironments)
-  )
-  const impacted = computed<DeployDrawerImpact[]>(
-    () => props.impacted ?? (pending.value ? [] : sampleImpacted)
-  )
+  const impacted = computed<DeployDrawerImpact[]>(() => (pending.value ? [] : props.impacted))
+  const hasProjects = computed(() => projectGroups.value.length > 0)
   const initial = computed<DeployDrawerValues>(() => ({
     versions: {},
     projectMode: 'existing',
     projectId: '',
     environment: environmentChoices.value[0]?.name ?? '',
-    ...(props.defaultValues ?? (props.resources ? {} : sampleDefaultValues))
+    ...props.defaultValues
   }))
 
   type Dependency = DeployDrawerDependency
@@ -144,7 +149,7 @@
   const projectId = ref(initial.value.projectId)
 
   const project = computed<ProjectView>(() =>
-    projectMode.value === 'new'
+    projectMode.value === 'new' && newProject.value.name
       ? newProject.value
       : (projectGroups.value
           .flatMap((group) => group.projects)
@@ -172,16 +177,27 @@
 
   const blockerId = useId()
 
-  const reset = () => {
-    const values = initial.value
+  const apply = (values: DeployDrawerValues) => {
     picks.value = { ...values.versions }
     projectMode.value = values.projectMode
     projectId.value = values.projectId
     environment.value = values.environment
   }
 
+  const leaveGuard = useLeaveGuard<DeployDrawerValues>(
+    () => ({
+      versions: { ...picks.value },
+      projectMode: projectMode.value,
+      projectId: projectId.value,
+      environment: environment.value
+    }),
+    { enabled: open, onDiscard: apply }
+  )
+
   watch(open, (isOpen) => {
-    if (isOpen) reset()
+    if (!isOpen) return
+    apply(initial.value)
+    leaveGuard.commit()
   })
 
   const blocked = computed(
@@ -204,10 +220,11 @@
           .filter((row) => row.versions.length)
           .map((row) => [row.key, versionOf(row)?.id ?? ''])
       ),
-      projectMode: projectMode.value,
-      projectId: project.value.id ?? '',
+      projectMode: hasProjects.value ? projectMode.value : 'existing',
+      projectId: hasProjects.value ? (project.value.id ?? '') : '',
       environment: environment.value
     })
+    if (props.targets.length > 1) emit('handoff', event, props.targets)
     open.value = false
   }
 </script>
@@ -218,13 +235,19 @@
     :title="title"
     :blocked="blocked"
     :reason-id="blocker ? blockerId : ''"
+    :confirm-close="leaveGuard.confirmLeave"
+    :trigger="trigger"
     @submit="submit"
   >
     <Transition
       mode="out-in"
       enter-active-class="animate-content-enter motion-reduce:animate-none"
     >
-      <DeployLoading v-if="loading" />
+      <DeployLoading
+        v-if="loading"
+        :target-label="targetLabel"
+        :target-hint="targetHint"
+      />
 
       <SettingsGroup
         v-else-if="error"
@@ -273,6 +296,8 @@
           class="mt-(--layout-section-gap) flex min-w-0 flex-col data-[pending]:opacity-50"
         >
           <SettingsGroup
+            key="settings-group-2"
+            v-if="hasProjects"
             label="Project"
             hint="The project whose domains serve the service. Create one to deploy it on a new domain."
           >
@@ -281,15 +306,17 @@
               v-model:project-id="projectId"
               :project="project"
               :project-groups="projectGroups"
+              :creatable="!!newProject.name"
             />
           </SettingsGroup>
 
           <SettingsGroup
-            label="Environment"
-            hint="Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project."
+            :label="targetLabel"
+            :hint="targetHint"
           >
             <EnvironmentChoices
               v-model="environment"
+              :label="targetLabel"
               :environments="environmentChoices"
               name="service-deploy-environment"
             />
@@ -302,6 +329,7 @@
           </SettingsGroup>
 
           <SettingsGroup
+            key="settings-group-3"
             v-if="impacted.length"
             label="Projects impacted"
             hint="This environment deploys with shared Deployment Settings, so the deployment reaches every project below, in every environment they are linked to, and the domains they serve."
@@ -346,4 +374,5 @@
       <span v-else />
     </template>
   </DeployDrawerFrame>
+  <DeployLeaveDialog :guard="leaveGuard" />
 </template>

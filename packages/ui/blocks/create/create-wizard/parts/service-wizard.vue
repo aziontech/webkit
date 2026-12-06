@@ -2,18 +2,34 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import Wizard from '@aziontech/ui/wizard'
-  import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+  import {
+    computed,
+    type MaybeRefOrGetter,
+    onBeforeUnmount,
+    onScopeDispose,
+    reactive,
+    ref,
+    toValue,
+    watch
+  } from 'vue'
 
   import {
     filterOptions,
+    pageHolding,
+    PICKER_PAGE_SIZE as PAGE_SIZE,
     pickerSummary,
     type ServiceWizardOption,
     type ServiceWizardPickerInitial,
     type ServiceWizardScratch
   } from '../lib/service-wizard'
-  import { deployments, originFieldsByType, platformDomainSuffix, projects } from '../sample'
+  import {
+    deployments as sampleDeployments,
+    originFieldsByType,
+    platformDomainSuffix,
+    projects as sampleProjects
+  } from '../sample'
   import DeploymentPicker from './deployment-picker.vue'
   import ProjectPickerCard from './project-picker-card.vue'
   import ProjectSettings from './project-settings.vue'
@@ -22,31 +38,53 @@
   import ServiceEnvironment from './service-environment.vue'
   import WizardFrame from './wizard-frame.vue'
 
+  export interface ServiceWizardProps {
+    /** The projects the Project step offers; a new array re-renders the picker. Left out, the sample renders. */
+    projects?: ServiceWizardOption[]
+    /** The deployments Use existing offers; a new array re-renders the picker. Left out, the sample renders. */
+    deployments?: ServiceWizardOption[]
+    /** The account shown at the end of the header. */
+    accountName?: string
+    /** Where the brand in the header links. */
+    homeHref?: string
+    /** Replaces the built-in message of the leave dialog. */
+    leaveDescription?: string
+  }
+
+  const props = withDefaults(defineProps<ServiceWizardProps>(), {
+    projects: undefined,
+    deployments: undefined,
+    accountName: undefined,
+    homeHref: undefined,
+    leaveDescription: undefined
+  })
+
   const emit = defineEmits<{
     cancel: [event: MouseEvent | KeyboardEvent]
   }>()
 
   const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create service' }]
-  const PAGE_SIZE = 5
-
   const usePicker = (
-    options: ServiceWizardOption[],
+    source: MaybeRefOrGetter<ServiceWizardOption[]>,
     noun: string,
     initial: ServiceWizardPickerInitial = {}
   ) => {
+    const options = computed(() => toValue(source))
     const query = ref('')
     const chosen = ref(initial.chosen ?? '')
     const message = ref(initial.message ?? '')
-    const shown = ref(PAGE_SIZE)
+    const shown = ref(pageHolding(options.value, chosen.value))
     const loading = ref(initial.loading ?? false)
     let timer: ReturnType<typeof setTimeout> | undefined
-    onBeforeUnmount(() => clearTimeout(timer))
+    onScopeDispose(() => clearTimeout(timer))
 
-    const chosenIndex = options.findIndex((option) => option.value === chosen.value)
-    if (chosenIndex >= PAGE_SIZE) shown.value = Math.ceil((chosenIndex + 1) / PAGE_SIZE) * PAGE_SIZE
+    watch(options, (next) => {
+      if (chosen.value && !next.some((option) => option.value === chosen.value)) chosen.value = ''
+      shown.value = Math.max(shown.value, pageHolding(next, chosen.value))
+    })
 
-    const paged = computed(() => options.length > PAGE_SIZE)
-    const matches = computed(() => filterOptions(options, query.value))
+    const paged = computed(() => options.value.length > PAGE_SIZE)
+    const matches = computed(() => filterOptions(options.value, query.value))
     const visible = computed(() => matches.value.slice(0, shown.value))
     const remaining = computed(() => Math.max(0, matches.value.length - visible.value.length))
     const nextBatch = computed(() => Math.min(PAGE_SIZE, remaining.value))
@@ -54,7 +92,7 @@
     const summary = computed(() =>
       pickerSummary({
         noun,
-        total: options.length,
+        total: options.value.length,
         query: query.value,
         loading: loading.value,
         matches: matches.value.length,
@@ -93,8 +131,10 @@
 
   const projectMode = ref('existing')
   const projectName = ref('')
-  const projectPicker = usePicker(projects, 'project', { chosen: '' })
-  const deploymentPicker = usePicker(deployments, 'deployment')
+  const projectPicker = usePicker(() => props.projects ?? sampleProjects, 'project', {
+    chosen: ''
+  })
+  const deploymentPicker = usePicker(() => props.deployments ?? sampleDeployments, 'deployment')
   const scratch = reactive<ServiceWizardScratch>({
     cache: {
       images: {
@@ -217,7 +257,7 @@
     }, 1200)
   }
 
-  const guard = useUnsavedChanges(
+  const guard = useLeaveGuard(
     () => ({
       projectMode: projectMode.value,
       projectName: projectName.value,
@@ -241,6 +281,9 @@
     :shortcut-label="stepIndex === 1 ? 'Create and deploy' : 'Next step'"
     :loading="submitting"
     :guard="guard"
+    :account-name="accountName"
+    :home-href="homeHref"
+    :leave-description="leaveDescription"
     @next="onNext"
     @submit="submit"
     @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"

@@ -84,7 +84,11 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   says so). It copies the block's primary SFC from the installed Azion UI's `blocks/` to
   `<views>/<block>.vue` (kebab-case, `create-hub.vue`), and with `--variant <state>` that state as
   `<block>-<state>.vue` (`create-hub-connected.vue`; a PascalCase `--dest` file keeps its casing,
-  `Hub.vue` and `HubConnected.vue`). `<views>` is
+  `Hub.vue` and `HubConnected.vue`). With `--variant` it copies only the files that state and the
+  primary import, followed file by file (a part the state never renders stays out), and records every
+  copied file. A part shared between blocks lives in one block and the others import it by its
+  relative path (`../../<block>/parts/<part>.vue`); `add` follows that import and copies the part
+  beside the copy as `<block>-<part>.vue`, so a shared part needs no flag. `<views>` is
   the directory the router (`src/router/index.*`, `src/router.*`) imports its views from, else
   `src/views`, else `src/pages`; `--dest <dir|file.vue>` overrides it. Every
   `@aziontech/ui/*` import of the copy is checked against the installed package's `exports`
@@ -93,11 +97,19 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   their heading, as `<Name>.guidelines.md`. It records the copy in `azion-ui.blocks.json` (block id,
   Azion UI version, source file, variant, `sha256` checksum) and prints the route entry to add, with
   the `@/` alias when the project has one. It never overwrites a file without `--force`;
-  `--dry-run` writes nothing. Commit `azion-ui.blocks.json`.
+  `--dry-run` writes nothing. Commit `azion-ui.blocks.json`. Entries are keyed by block id, so
+  copies of one block in several places (`--dest`) share an entry that lists every copied file; each
+  run keeps the earlier copies that still exist and drops the files that were deleted. Run `add`
+  one at a time: two runs at once both rewrite the manifest and the last one wins. On a merge
+  conflict in the manifest, keep the files of both sides under the block id and run
+  `azion-ui diff <block-id>` to confirm each copy is still tracked.
 - **`diff <block-id|path>`** finds the copy through `azion-ui.blocks.json` and prints a unified diff
   from the canonical block of the installed version to your file (coloured on a TTY, `NO_COLOR`
   respected; `--json` for tools). It also says when the canonical block changed since the copy was
-  made. Exit 0 when identical, 1 when different, 2 when the target is not recorded.
+  made. Exit 0 when identical, 1 when different, 2 when the target is not recorded. Once you have
+  reviewed an upstream change (and merged what you want of it), `diff <block-id|path> --rehash`
+  records the installed canonical's checksums and version in `azion-ui.blocks.json`, so `check`
+  stops reporting it; your local edits stay reported as edits.
 - **`remove <block-id|path>`** finds the copy through `azion-ui.blocks.json` and deletes its files
   (the primary, every copied variant, the data files such as `<block>.sample.ts` and the
   `<block>.guidelines.md` sidecar) and its entry, edited or not; a path removes that one file and

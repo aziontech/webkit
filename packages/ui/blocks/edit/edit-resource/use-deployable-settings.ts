@@ -8,6 +8,7 @@ import {
   readonly,
   type Ref,
   ref,
+  toRaw,
   watch
 } from 'vue'
 
@@ -16,9 +17,23 @@ import {
   sampleDeployableDomains,
   sampleDeployableResource
 } from './sample'
-import { useSettingsDraft, type UseSettingsDraftReturn } from './use-settings-draft'
+import {
+  useSettingsDraft,
+  type UseSettingsDraftOptions,
+  type UseSettingsDraftReturn
+} from './use-settings-draft'
 
-export type DeployableResourceRecord = typeof sampleDeployableResource
+export type DeployableResourceRecord = typeof sampleDeployableResource & {
+  /** The domains the resource answers on; part of the form, so an added or removed domain makes it dirty and goes out with the save. */
+  domains: DeployableDomainRow[]
+}
+
+export interface DeployableSettingsOptions {
+  /** The saved resource; left out, the sample renders. */
+  record?: DeployableResourceRecord
+  /** Saves the form on the server; left out, a sample save runs. */
+  persist?: UseSettingsDraftOptions<DeployableResourceRecord>['persist']
+}
 
 export interface DeployableSettingsContext extends UseSettingsDraftReturn<DeployableResourceRecord> {
   /** Save found the Name empty. */
@@ -33,14 +48,18 @@ export interface DeployableSettingsContext extends UseSettingsDraftReturn<Deploy
   setHttps: (value: boolean) => void
   /** Turns HTTP/3 on or off; on also turns HTTPS on. */
   setHttp3: (value: boolean) => void
-  /** Removes one domain from the resource. */
+  /** Removes one domain from the form. */
   removeDomain: (id: string) => void
+  /** Adds a domain to the form, not yet in an environment. */
+  addDomain: (domain: string) => void
 }
 
 const DeployableSettingsInjectionKey: InjectionKey<DeployableSettingsContext> =
   Symbol('DeployableSettings')
 
-export function provideDeployableSettings(): DeployableSettingsContext {
+export function provideDeployableSettings(
+  options: DeployableSettingsOptions = {}
+): DeployableSettingsContext {
   const nameError = ref(false)
   const validate = () => {
     if (draft.form.name.trim()) return true
@@ -48,9 +67,15 @@ export function provideDeployableSettings(): DeployableSettingsContext {
     nextTick(() => document.getElementById('resource-name')?.focus())
     return false
   }
-  const draft = useSettingsDraft(sampleDeployableResource, { validate })
+  const record = options.record ?? {
+    ...sampleDeployableResource,
+    domains: sampleDeployableDomains
+  }
+  const draft = useSettingsDraft<DeployableResourceRecord>(record, {
+    validate,
+    persist: options.persist
+  })
   const { form } = draft
-  const rows = ref<DeployableDomainRow[]>(structuredClone(sampleDeployableDomains))
 
   watch(
     () => form.name,
@@ -64,7 +89,7 @@ export function provideDeployableSettings(): DeployableSettingsContext {
     nameError: readonly(nameError),
     secure: computed(() => form.protocols.useHttps || form.protocols.useHttp3),
     armed: computed(() => form.protocols.useHttps && form.mtls.enabled),
-    domains: computed(() => rows.value),
+    domains: computed(() => form.domains),
     setHttps: (value) => {
       form.protocols.useHttps = value
       if (!value) form.protocols.useHttp3 = false
@@ -74,7 +99,20 @@ export function provideDeployableSettings(): DeployableSettingsContext {
       if (value) form.protocols.useHttps = true
     },
     removeDomain: (id) => {
-      rows.value = rows.value.filter((domain) => domain.id !== id)
+      form.domains = toRaw(form.domains).filter((domain) => domain.id !== id)
+    },
+    addDomain: (domain) => {
+      form.domains = [
+        ...toRaw(form.domains),
+        {
+          id: `new-${domain}`,
+          domain,
+          environment: '',
+          policy: '',
+          certificate: '',
+          generated: false
+        }
+      ]
     }
   }
   provide(DeployableSettingsInjectionKey, context)

@@ -7,7 +7,7 @@
     title: string
     /** One sentence on what the list holds. */
     description: string
-    /** The label of the heading action. */
+    /** The label of the heading action; empty hides it. */
     actionLabel: string
     /** The glyph of the heading action. */
     actionIcon: string
@@ -28,6 +28,7 @@
   >
     <template #actions>
       <Button
+        v-if="actionLabel"
         :label="actionLabel"
         variant="outline"
         size="medium"

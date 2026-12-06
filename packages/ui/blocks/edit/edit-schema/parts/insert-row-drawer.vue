@@ -115,7 +115,7 @@
           </fieldset>
         </PanelBody>
         <DrawerFormFooter
-          submit-label="Insert row"
+          submit-label="Insert"
           :submitting="submitting"
           @cancel="open = false"
         />

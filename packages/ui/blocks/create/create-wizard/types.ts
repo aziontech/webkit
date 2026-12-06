@@ -33,3 +33,18 @@ export interface CreateWizardSubmission extends CreateWizardValues {
 
 /** A step of the wizard. */
 export type CreateWizardStep = 'where-it-runs' | 'module' | 'general' | 'settings' | 'review'
+
+/** Where a stage of the create pipeline is. */
+export type CreateWizardStageStatus = 'pending' | 'running' | 'done' | 'failed'
+
+/** A stage of the create pipeline, shown on the last step while the resource is provisioned. */
+export interface CreateWizardStage {
+  /** The stage key. */
+  id: string
+  /** What the stage does, such as "Create the access list". */
+  label: string
+  /** Where the stage is. */
+  status: CreateWizardStageStatus
+  /** One line under the label: the outcome, or why it failed. */
+  detail?: string
+}

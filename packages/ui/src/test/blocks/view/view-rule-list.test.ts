@@ -2,10 +2,12 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
+import RuleBuilderDrawer from '../../../../blocks/view/view-rule-list/parts/rule-builder-drawer.vue'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
 import Searching from '../../../../blocks/view/view-rule-list/variants/searching.vue'
 import RulesList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { useToastRegion } from '../../toast-region'
 
 const labelOf = (button: Element) => {
@@ -165,6 +167,31 @@ describe('view/view-rule-list block', () => {
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('aria-label')).toBe('Rules by phase')
     )
+  })
+
+  it('asks the route guard before leaving an unsaved order, and Discard restores it', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(RulesList, {
+        props: { defaultEdits: [{ phase: 'request', id: 're-docs', to: 2 }] }
+      })
+      const before = requestNames(view.container as HTMLElement)
+      const leaving = hooks[0]!({ path: '/applications' }, { path: '/applications/1/rules' })
+      const dialog = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found?.textContent).toContain('Discard')
+        return found!
+      })
+      const discard = Array.from(dialog.querySelectorAll('button')).find(
+        (button) => labelOf(button) === 'Discard changes'
+      )!
+      await fireEvent.click(discard)
+      expect(await leaving).toBe(true)
+      await waitFor(() => expect(requestNames(view.container as HTMLElement)).not.toEqual(before))
+    } finally {
+      uninstall()
+    }
   })
 
   it('keeps the review dialog open with Save again when the save fails', async () => {
@@ -486,5 +513,96 @@ describe('view/view-rule-list block', () => {
         'API gateway'
       ])
     )
+  })
+
+  it('reads as read-only: no Add rule, order controls, switches or save bar', async () => {
+    const view = render(RulesList, { props: { readonly: true } })
+    expect(view.container.textContent).toContain('This list is read-only')
+    expect(view.queryByRole('button', { name: 'Add rule' })).toBeNull()
+    expect(view.queryByRole('switch')).toBeNull()
+    expect(view.queryByRole('button', { name: /^Move / })).toBeNull()
+    expect(view.queryByRole('button', { name: /^Edit / })).toBeNull()
+    expect(view.container.querySelectorAll('[data-reorder-handle]')).toHaveLength(0)
+    expect(view.container.textContent).not.toContain('Wait for the save to finish.')
+    expect(requestNames(view.container as HTMLElement)[0]).toBe('Default rule')
+  })
+
+  it('scrolls in its own ScrollArea when scrollable', () => {
+    const view = render(RulesList, { props: { scrollable: true } })
+    expect(view.getByRole('region', { name: 'Rules' }).dataset['slot']).toBe('scroll-area')
+  })
+
+  it('blocks a guarded route change while the rule builder drawer is open and edited', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(RuleBuilderDrawer, {
+        props: {
+          open: true,
+          seed: {
+            name: 'Block bots',
+            description: '',
+            phase: 'request' as const,
+            status: 'Active',
+            criteria: [
+              {
+                conditions: [
+                  { join: null, variable: '${uri}', operator: 'is-equal', argument: '/' }
+                ]
+              }
+            ],
+            behaviors: [{ type: 'deliver' }]
+          }
+        }
+      })
+      const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+      const name = await waitFor(() => within(drawer).getByRole('textbox', { name: /^Name\b/ }))
+      await fireEvent.update(name, 'Block crawlers')
+      const leaving = hooks[0]!({ path: '/applications/1/rules' }, { path: '/applications' })
+      const ask = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found?.textContent).toContain('Discard')
+        return found!
+      })
+      const keep = Array.from(ask.querySelectorAll('button')).find(
+        (button) => labelOf(button) === 'Keep editing'
+      )!
+      await fireEvent.click(keep)
+      expect(await leaving).toBe(false)
+      expect((name as HTMLInputElement).value).toBe('Block crawlers')
+      expect(view.emitted('update:open')).toBeUndefined()
+    } finally {
+      uninstall()
+    }
+  })
+
+  it('hands a valid rule to the app on Save and shows the save error, without closing itself', async () => {
+    const seed = {
+      name: 'Block bots',
+      description: '',
+      phase: 'request' as const,
+      status: 'Active',
+      criteria: [
+        { conditions: [{ join: null, variable: '${uri}', operator: 'is-equal', argument: '/' }] }
+      ],
+      behaviors: [{ type: 'deliver' }]
+    }
+    const view = render(RuleBuilderDrawer, {
+      props: {
+        open: true,
+        seed,
+        sources: { operators: [{ value: 'is-equal', label: 'equals exactly' }] }
+      }
+    })
+    const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+    await waitFor(() => expect(drawer.textContent).toContain('equals exactly'))
+    await fireEvent.submit(drawer.querySelector('form')!)
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    const [event, form] = view.emitted('submit')![0] as [Event, { name: string }]
+    expect(event).toBeInstanceOf(Event)
+    expect(form.name).toBe('Block bots')
+    expect(view.emitted('update:open')).toBeUndefined()
+    await view.rerender({ open: true, seed, error: 'The rule was not saved.' })
+    expect(within(drawer).getByRole('alert').textContent).toContain('The rule was not saved.')
   })
 })

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -12,6 +13,7 @@
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -22,7 +24,11 @@
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
   import { teamsLabelOf, USERS_ROLES } from '../account-users-format'
 
-  const props = defineProps<{ teamOptions: UsersTeam[]; emails: string[] }>()
+  const props = defineProps<{
+    teamOptions: UsersTeam[]
+    defaultTeams: string[]
+    emails: string[]
+  }>()
 
   const emit = defineEmits<{ send: [event: Event, invitation: UsersInvitation] }>()
 
@@ -33,7 +39,7 @@
   const invite = reactive<{ email: string; role: Exclude<UsersRole, 'Owner'>; teams: string[] }>({
     email: '',
     role: 'Developer',
-    teams: ['developers']
+    teams: [...props.defaultTeams]
   })
   const roleHint = computed(
     () => USERS_ROLES.find((role) => role.value === invite.role)?.hint ?? ''
@@ -52,12 +58,22 @@
     return out
   })
 
+  const leaveGuard = useLeaveGuard(() => invite, {
+    enabled: () => open.value,
+    onDiscard: (baseline) => Object.assign(invite, baseline)
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
+
   watch(open, (now) => {
     if (!now) return
     invite.email = ''
     invite.role = 'Developer'
-    invite.teams = ['developers']
+    invite.teams = [...props.defaultTeams]
     submitted.value = false
+    leaveGuard.commit()
   })
 
   const sendInvite = (event: Event) => {
@@ -85,9 +101,10 @@
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     side="end"
     size="large"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -175,7 +192,7 @@
               type="button"
               label="Cancel"
               variant="outline"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               type="submit"
@@ -196,4 +213,24 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>

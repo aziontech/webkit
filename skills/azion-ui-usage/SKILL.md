@@ -3,7 +3,7 @@ name: azion-ui-usage
 description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — compose the app layout once (ConsoleLayout, SiteLayout, DocLayout) and start each screen from a block, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-12-02
+last_updated: 2026-12-06
 enforced_by:
   [
     azion-ui-imports,
@@ -100,8 +100,12 @@ as kebab SFCs (`<name>-<part>.vue`). To go live,
 do not rewrite the block: render it from the routed page that owns the request and pass what the
 request returns (its `## Data` guidelines list the props and events):
 `<TableView :resources="rows" :loading="pending" :error="message" @refresh="load" @retry="load" />`.
-A data prop left out renders the sample; pass `[]` for none, and delete the `.sample.ts` file and
-its import once real data flows. A state variant (`--variant Empty`) is the same block with other
+A data prop left out renders the sample; pass `[]` for none. Once real data flows, drop the sample
+from the copy in four steps: (1) pass every data prop the `## Data` table lists from the page, (2)
+in the copy, replace each `?? sampleX` / `withDefaults` sample default with `[]` or `undefined`,
+(3) move any type the copy still imports from `<name>.sample.ts` into the page or a `types.ts`
+beside it, then delete the import and the file, and (4) run `vue-tsc` and the page check
+(`azion-ui page`); `azion-ui diff` now reports the copy as changed, which is expected. A state variant (`--variant Empty`) is the same block with other
 props, so it imports the primary instead of copying it. A marketing band is a page section, not a block (rule
 `azion-ui-sections`).
 
@@ -172,33 +176,34 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 
 ### Showing a value
 
-| The screen shows                                                   | Use                                                                                                              | Never                                                  |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| A moment in time (created, updated, expires, ran at)               | `Timestamp`; in a `DataTable` column, `TableCellTime`; inside a sentence, `useLocale().formatRelativeTime(date)` | a string such as `'Nov 10'` or `'5 minutes ago'`       |
-| A monetary amount                                                  | `CurrencyAmount`                                                                                                 | `'$' + value.toFixed(2)`                               |
-| A number, a file size, a percentage, a list of words               | the `useLocale()` formatters (`formatNumber`, `formatFileSize`, `formatList`)                                    | `toFixed`, `toLocaleString` or a hand-made unit ladder |
-| The state of a resource (Active, Failed, Paused)                   | `StatusIndicator`                                                                                                | a coloured `Tag`, a coloured dot drawn by hand         |
-| How severe a finding is (critical, high, medium, low)              | `SeverityTag`                                                                                                    | a `Tag` with a hand-picked colour                      |
-| An HTTP method and status (`GET 200`)                              | `StatusCode`                                                                                                     | a `Tag`                                                |
-| A category or label word                                           | `Tag`                                                                                                            | a `Chip` (a chip is removable or selectable)           |
-| A count attached to something (unread, items in a section)         | `Badge`                                                                                                          | a `Tag` with a number                                  |
-| The first value of a list and "+3" for the rest                    | `OverflowCount`                                                                                                  | a truncated string                                     |
-| A short value the reader pastes elsewhere (ID, CNAME, token name)  | `CopyText` (the value shown) or `CopyButton` beside your own markup                                              | a hand-written clipboard call                          |
-| Code, config or JSON to read or copy                               | `CodeBlock`                                                                                                      | a `pre` element, a read-only `Textarea`                |
-| Build, deploy or runtime log lines                                 | `LogViewer`                                                                                                      | a `CodeBlock`                                          |
-| The facts of one resource (ID, region, created at)                 | `KeyValueList`                                                                                                   | a two-column `Table`                                   |
-| A person, or the people on something                               | `Avatar`, `AvatarGroup`                                                                                          | an `img` in a circle                                   |
-| A key or a shortcut                                                | `Kbd`                                                                                                            | a styled `code` element                                |
-| A value a phone must pick up (an authenticator URI, a link)        | `QrCode`                                                                                                         | an image from a third-party service                    |
-| A payment card network                                             | `PaymentBrand`                                                                                                   | a logo file of your own                                |
-| Another company's mark                                             | `ThirdPartyLogo`                                                                                                 | a hand-picked SVG                                      |
-| Usage against a limit                                              | `Progress`                                                                                                       | a hand-drawn bar                                       |
-| A file opened from a list (image, text, JSON, PDF)                 | `FilePreview`                                                                                                    | an `iframe` or `img` by hand                           |
-| How urgent a ticket or task is (urgent, high, medium, low)         | `PriorityTag`                                                                                                    | a `Tag` with a hand-picked colour                      |
-| Time left before a deadline (a response target, an expiry)         | `Countdown`                                                                                                      | a relative-time string you refresh by hand             |
-| The events of one record in order (ticket activity, audit history) | `Timeline`                                                                                                       | a list of dated paragraphs                             |
-| The messages of a ticket or case (replies, internal notes)         | `MessageThread`                                                                                                  | chat bubbles built from `Card`                         |
-| The whole architecture: people, Azion, clouds and their data       | `FlowDiagram` with `groups` (pattern `azion-ui-architecture-maps`)                                               | boxes and lines drawn by hand, a second diagram        |
+| The screen shows                                                   | Use                                                                                                                                                                                                                  | Never                                                                  |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| A moment in time (created, updated, expires, ran at)               | `Timestamp`; in a `DataTable` column, `TableCellTime`; inside a sentence, `useLocale().formatRelativeTime(date)`                                                                                                     | a string such as `'Nov 10'` or `'5 minutes ago'`                       |
+| A monetary amount                                                  | `CurrencyAmount`                                                                                                                                                                                                     | `'$' + value.toFixed(2)`                                               |
+| A number, a file size, a percentage, a list of words               | the `useLocale()` formatters (`formatNumber`, `formatFileSize`, `formatList`)                                                                                                                                        | `toFixed`, `toLocaleString` or a hand-made unit ladder                 |
+| The state of a resource (Active, Failed, Paused)                   | `StatusIndicator`                                                                                                                                                                                                    | a coloured `Tag`, a coloured dot drawn by hand                         |
+| How severe a finding is (critical, high, medium, low)              | `SeverityTag`                                                                                                                                                                                                        | a `Tag` with a hand-picked colour                                      |
+| An HTTP method and status (`GET 200`)                              | `StatusCode`                                                                                                                                                                                                         | a `Tag`                                                                |
+| A category or label word                                           | `Tag`                                                                                                                                                                                                                | a `Chip` (a chip is removable or selectable)                           |
+| A count attached to something (unread, items in a section)         | `Badge`                                                                                                                                                                                                              | a `Tag` with a number                                                  |
+| The first value of a list and "+3" for the rest                    | `OverflowCount`                                                                                                                                                                                                      | a truncated string                                                     |
+| A short value the reader pastes elsewhere (ID, CNAME, token name)  | `CopyText` (the value shown) or `CopyButton` beside your own markup                                                                                                                                                  | a hand-written clipboard call                                          |
+| A secret shown once at creation (token, access key, password)      | The `SecretOnce` part of `account/account-personal-tokens` (`parts/secret-once.vue`): a dialog only its acknowledge button closes, the full value in a copy field, a warning `Alert` (Secret once in its guidelines) | a toast holding the value, a masked `CopyText`, a dialog Escape closes |
+| Code, config or JSON to read or copy                               | `CodeBlock`                                                                                                                                                                                                          | a `pre` element, a read-only `Textarea`                                |
+| Build, deploy or runtime log lines                                 | `LogViewer`                                                                                                                                                                                                          | a `CodeBlock`                                                          |
+| The facts of one resource (ID, region, created at)                 | `KeyValueList`                                                                                                                                                                                                       | a two-column `Table`                                                   |
+| A person, or the people on something                               | `Avatar`, `AvatarGroup`                                                                                                                                                                                              | an `img` in a circle                                                   |
+| A key or a shortcut                                                | `Kbd`                                                                                                                                                                                                                | a styled `code` element                                                |
+| A value a phone must pick up (an authenticator URI, a link)        | `QrCode`                                                                                                                                                                                                             | an image from a third-party service                                    |
+| A payment card network                                             | `PaymentBrand`                                                                                                                                                                                                       | a logo file of your own                                                |
+| Another company's mark                                             | `ThirdPartyLogo`                                                                                                                                                                                                     | a hand-picked SVG                                                      |
+| Usage against a limit                                              | `Progress`                                                                                                                                                                                                           | a hand-drawn bar                                                       |
+| A file opened from a list (image, text, JSON, PDF)                 | `FilePreview`                                                                                                                                                                                                        | an `iframe` or `img` by hand                                           |
+| How urgent a ticket or task is (urgent, high, medium, low)         | `PriorityTag`                                                                                                                                                                                                        | a `Tag` with a hand-picked colour                                      |
+| Time left before a deadline (a response target, an expiry)         | `Countdown`                                                                                                                                                                                                          | a relative-time string you refresh by hand                             |
+| The events of one record in order (ticket activity, audit history) | `Timeline`                                                                                                                                                                                                           | a list of dated paragraphs                                             |
+| The messages of a ticket or case (replies, internal notes)         | `MessageThread`                                                                                                                                                                                                      | chat bubbles built from `Card`                                         |
+| The whole architecture: people, Azion, clouds and their data       | `FlowDiagram` with `groups` (pattern `azion-ui-architecture-maps`)                                                                                                                                                   | boxes and lines drawn by hand, a second diagram                        |
 
 ### Look-alikes: which one
 
@@ -290,7 +295,7 @@ In your own components, `useLocale()` from `@aziontech/ui/use-locale` returns th
 - ✅ One `ConfigProvider` at the app root with the user's locale and the catalogs of every language the app offers.
 - ✅ Color, spacing, radius, and typography from `@aziontech/theme` tokens (`var(--primary)`, `var(--spacing-md)`, `text-button-lg`).
 - ✅ `import './azion-ui.css'` (the theme, the fonts and `./azion-ui.sources.css`, as `azion-ui init` writes it) and `import '@aziontech/icons'` once near the app entry (e.g. `src/main.ts`).
-- ✅ `azionUi()` from `@aziontech/ui/vite-plugin` in `vite.config`: it keeps `src/azion-ui.sources.css`, the Azion UI files Tailwind compiles, in step with your imports. Without Vite, run `npx @aziontech/ui css` after adding or removing an Azion UI import.
+- ✅ `azionUi()` from `@aziontech/ui/vite-plugin` in `vite.config`: it keeps `src/azion-ui.sources.css`, the Azion UI files Tailwind compiles, in step with your imports and keeps the package out of the dev pre-bundle. Without Vite, run `npx @aziontech/ui css` after adding or removing an Azion UI import.
 - ✅ The tree-shakeable `<name>-root` path (or specific sub-components) when you only need the root.
 - ✅ Icons via the `@aziontech/icons` font: side-effect import once (`import '@aziontech/icons'`) + the icon CSS classes.
 - ✅ Colour logos (`az-color az-<name>`) need no import: `./azion-ui.css` compiles the ones your sources name, so write the whole class in the code (`'az-color az-react'`, never `` `az-color az-${name}` ``). A logo named only in fetched data goes in `@source inline("az-react");` in `azion-ui.css`; the whole set (`import '@aziontech/icons/azionicons-color'`, about 85 KB gzip) is only for a page that shows every logo.
@@ -413,6 +418,57 @@ import '@aziontech/icons'
 `src/azion-ui.css` imports `./azion-ui.sources.css`, one `@source` per Azion UI file the app imports, so
 the stylesheet holds only the classes of the components you use. A bare `import '@aziontech/theme'`
 compiles no component class: the components render unstyled.
+
+```ts
+// vite.config.ts
+import vue from '@vitejs/plugin-vue'
+import azionUi from '@aziontech/ui/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({ plugins: [vue(), azionUi()] })
+```
+
+`azionUi()` also keeps `@aziontech/ui` out of Vite's dev pre-bundle (`optimizeDeps.exclude`). The
+package holds app-wide singletons (the toast store, the leave guard, the run store); a pre-bundled
+second copy splits them, and a page's `toast.*` never reaches the `Toaster` the shell mounted. Without
+the plugin, set `optimizeDeps: { exclude: ['@aziontech/ui'] }` yourself.
+
+```ts
+// src/main.ts
+import { installAsyncRuns } from '@aziontech/ui/use-async-run'
+import { installLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import { createRouter, createWebHistory } from 'vue-router'
+
+const router = createRouter({ history: createWebHistory(), routes: [] })
+installLeaveGuard(router)
+installAsyncRuns(router)
+```
+
+```vue
+<!-- src/App.vue -->
+<script setup lang="ts">
+  import { useRouterLinks } from '@aziontech/ui/use-router-links'
+
+  useRouterLinks()
+</script>
+```
+
+The two installs wire the app-wide leave guard and the long-run toasts to the router, and
+`useRouterLinks()` in `App.vue` sends every in-app `href` the components render (`Button`,
+`IconButton`, `Link`, a menu row, a plain `<a>`) through the router, so a link never reloads the page
+and the leave guard runs. A modified click, `target="_blank"`, `download`, an external URL, a
+`data-native` anchor and a click whose handler called `preventDefault()` stay with the browser
+(skill `azion-ui-navigation`, Commit navigation).
+
+Toasts stack above the bars pinned to the viewport bottom: a `SaveBar` and an open drawer's
+`PanelFooter` lift them by themselves. A bar of your own (a version bar, a sticky action row) calls
+`useBottomBarInset(barRef)` from `@aziontech/ui/use-bottom-bar-inset`, which publishes its height as
+`--bottom-bar-height` while it touches the bottom edge; `--toast-offset-bottom` stays yours for
+fixed app chrome.
+
+A routed page renders one root element. When the app wraps `RouterView` in a `<Transition>` (a
+page fade in the shell), Vue warns about, and does not animate, a page whose template has several
+roots or starts with a comment: wrap the page in one `<div>`.
 
 ## Quality Checklist
 

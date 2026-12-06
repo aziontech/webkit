@@ -8,7 +8,6 @@ import { h } from 'vue'
 import DeploymentSettings from '../../blocks/account/account-deployment-settings/account-deployment-settings.vue'
 import OauthConsent from '../../blocks/auth/auth-sign-in/variants/oauth-consent.vue'
 import DeleteSettingsRow from '../../blocks/edit/edit-delete-dialog/variants/settings-row.vue'
-import FunctionArguments from '../../blocks/edit/edit-function/variants/arguments.vue'
 import FunctionTestRun from '../../blocks/edit/edit-function/variants/test-run.vue'
 import FirstUseLoading from '../../blocks/state/state-first-use/variants/loading.vue'
 import NavigationMenuDefault from '../../examples/navigation-menu/default.vue'
@@ -46,21 +45,6 @@ describe('clipped content', () => {
     const description = view.container.querySelector<HTMLElement>('[data-slot="item-description"]')!
     expect(description.textContent).toContain('This cannot be undone.')
     expect(description.scrollHeight).toBeLessThanOrEqual(description.clientHeight + 1)
-  })
-
-  it.each([320, 768])('shows each argument field name in full at %ipx', async (width) => {
-    const view = render(() => h('div', { style: `width: ${width}px` }, [h(FunctionArguments)]))
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
-    const headers = view.container.querySelectorAll<HTMLElement>('[data-slot="field-header"]')
-    expect(headers.length).toBeGreaterThan(0)
-    for (const header of headers) {
-      const key = header.querySelector<HTMLElement>(
-        '[data-slot="item-content"] .text-label-code-sm'
-      )!
-      expect(key.textContent?.trim()).not.toBe('')
-      expect(key.getBoundingClientRect().width).toBeGreaterThan(0)
-      expect(key.scrollWidth).toBeLessThanOrEqual(key.clientWidth + 1)
-    }
   })
 
   it('shows the whole signed-in email on the consent screen at 320px', async () => {

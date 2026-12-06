@@ -1,3 +1,5 @@
+import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { computed, type ComputedRef, type MaybeRefOrGetter, ref, toValue, watch } from 'vue'
 
 import {
@@ -25,13 +27,16 @@ export interface UseRuleListDraftReturn {
   markSaved: () => void
   /** Puts the draft back in the saved order and status. */
   discard: () => void
+  /** The leave guard registered with the app-wide route guard while the draft is unsaved. */
+  leave: UseUnsavedChangesReturn<boolean>
 }
 
 export function useRuleListDraft(
   draft: RuleListDraft,
   source: MaybeRefOrGetter<RuleListRule[]>,
   phases: MaybeRefOrGetter<RuleListPhaseOption[]>,
-  defaultEdits: MaybeRefOrGetter<RuleListEdit[]>
+  defaultEdits: MaybeRefOrGetter<RuleListEdit[]>,
+  guarded: MaybeRefOrGetter<boolean> = true
 ): UseRuleListDraftReturn {
   const snapshot = () => snapshotOf(draft, toValue(phases))
   const saved = ref<RuleListSnapshot>(snapshot())
@@ -73,5 +78,11 @@ export function useRuleListDraft(
     saved.value = snapshot()
   }
 
-  return { dirty, changes, changeCount, markSaved, discard }
+  const leave = useLeaveGuard(() => dirty.value, {
+    enabled: () => toValue(guarded),
+    onDiscard: () => discard()
+  })
+  leave.commit(false)
+
+  return { dirty, changes, changeCount, markSaved, discard, leave }
 }

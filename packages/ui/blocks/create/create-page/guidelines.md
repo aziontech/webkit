@@ -1,6 +1,6 @@
 # Single page create
 
-The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.
+The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to where the user came from. After Create the user lands on the new resource, never back on this page (see After Create).
 
 ## When to use
 
@@ -50,11 +50,11 @@ A Tags band between the required fields and Advanced: a padded `Card` holding on
 
 ### H. Failed request — `Alert` (required)
 
-When the request fails, a danger `Alert` under the page heading, above the first section and scrolled into view, names what failed ("Could not create the domain."), says why, and carries Retry. It stays until the next request ends, and it is mounted again after each one, so a second identical failure is announced again. Nothing is reported only in a toast.
+When the request fails, a danger `Alert` under the page heading, above the first section and scrolled into view, names what failed ("Could not create the domain."), says why, and carries Retry. It stays until the next request ends, and it is mounted again after each one, so a second identical failure is announced again. A failed create is reported only in this `Alert`, never in a toast: the values stay in the form and Retry submits them again.
 
-### I. Leaving with typed work — `useUnsavedChanges`, `ConfirmDialog` (required)
+### I. Leaving with typed work — `useLeaveGuard`, `ConfirmDialog` (required)
 
-Cancel and the header Back both leave the page, so both ask first once the form differs from what it opened with: `useUnsavedChanges(() => form)` tracks it, Cancel and Back `await guard.confirmLeave()` before the page emits `cancel`, and one `ConfirmDialog v-bind="guard.dialogProps"` asks "Unsaved changes" with Keep editing and Discard changes. A clean form leaves at once, with no dialog, and the browser's own prompt covers a reload or a tab close while dirty. In a router app pair it with `onBeforeRouteLeave(() => guard.confirmLeave())` so a link or the browser Back asks too. Escape runs the same Cancel path through `useEscapeToCancel(onCancel)`.
+Cancel and the header Back both leave the page, so both ask first once the form differs from what it opened with: `useLeaveGuard(() => form)` (`@aziontech/ui/use-leave-guard`) tracks it, Cancel and Back `await guard.confirmLeave()` before the page emits `cancel`, and one `ConfirmDialog v-bind="guard.dialogProps"` asks "Unsaved changes" with Keep editing and Discard changes. A clean form leaves at once, with no dialog, and the browser's own prompt covers a reload or a tab close while dirty. `useLeaveGuard` registers the form with the app-wide route guard the app installs once with `installLeaveGuard(router)`, so a link, a crumb or the browser Back asks too, with no `onBeforeRouteLeave` in the page. Escape runs the same Cancel path through `useEscapeToCancel(onCancel)`.
 
 ### J. Shortcut keycap — `Kbd` (optional)
 
@@ -62,31 +62,72 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Retry under the page heading; on success the page shows the toast and opens the new domain.
+The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Retry under the page heading; on success the page lands on the new domain and toasts its name (After Create).
 
-| Prop            | Type                        | What it does                                                                        |
-| --------------- | --------------------------- | ----------------------------------------------------------------------------------- |
-| `defaultValues` | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on. |
-| `loading`       | `boolean`                   | The create request is in flight; the `fieldset` locks and Save spins.               |
-| `error`         | `string`                    | Why the request failed, shown in the danger `Alert` with Retry under the heading.   |
+| Prop                   | Type                        | What it does                                                                                                                    |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `defaultValues`        | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on.                                             |
+| `loading`              | `boolean`                   | The create request is in flight; the `fieldset` locks and Save spins.                                                           |
+| `error`                | `string`                    | Why the request failed, shown in the danger `Alert` with Retry under the heading.                                               |
+| `title`, `description` | `string`                    | The heading and the line under it (default Create domain). The title also names the form, the fieldset and the submit shortcut. |
+| `breadcrumb`           | `BreadcrumbItemData[]`      | The trail beside the brand: the list, then the page title.                                                                      |
+| `backLabel`            | `string`                    | The name of the header Back (default Back to domains).                                                                          |
+| `account`              | `string`                    | The signed-in account, the avatar label.                                                                                        |
+| `homeHref`             | `string`                    | Where the header `Brand` leads (default `/home`).                                                                               |
+| `errorTitle`           | `string`                    | The title of the failed-request `Alert`.                                                                                        |
+| `values`               | `object`                    | With your own fields: the values they edit, which the leave guard watches.                                                      |
+| `validate`             | `() => boolean`             | With your own fields: checks and flags them; false stops the submit and focuses the first invalid field.                        |
 
 | Event    | Payload           | When                                                                               |
 | -------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `submit` | `(event, values)` | Save on a valid form, and Retry in the error toast; `values` are trimmed.          |
+| `submit` | `(event, values)` | Save on a valid form, and Retry in the error `Alert`; `values` are trimmed.        |
+| `create` | `(event)`         | Save on valid fields of the default slot; the app already holds their `values`.    |
 | `cancel` | `(event)`         | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
+
+### Your own fields
+
+The Create domain fields (`parts/create-domain-fields.vue`) are the default content of the page's default slot. Another first-level resource reuses the page by passing its own sections in that slot (`#default="{ disabled }"`, where `disabled` is true while `loading`), its reactive `values` for the leave guard, a `validate` that flags its fields, and the copy props; Save then emits `create` instead of `submit`, and the page still owns the header, the heading, the failed-request `Alert`, the leave guard, the shortcuts and the commit bar.
+
+```vue
+<CreatePage
+  title="Create bucket"
+  description="A bucket holds the objects an application serves."
+  :breadcrumb="[{ label: 'Buckets', href: '/buckets' }, { label: 'Create bucket' }]"
+  back-label="Back to buckets"
+  :values="bucket"
+  :validate="validateBucket"
+  :loading="pending"
+  :error="error"
+  @create="createBucket"
+  @cancel="toList"
+>
+  <template #default="{ disabled }">
+    <SettingsGroup label="General">…</SettingsGroup>
+  </template>
+</CreatePage>
+```
 
 To go live, render the block from a page that owns the request:
 
 ```vue
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
+  import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
+  import { useRoute, useRouter } from 'vue-router'
+
   import CreatePage, { type CreatePageValues } from './create-page.vue'
 
+  const route = useRoute()
+  const router = useRouter()
   const { mutate, pending, error } = useCreateDomain()
   const create = async (_event: Event, values: CreatePageValues) => {
-    await mutate(values)
-    toast.success(`${values.domain} created.`)
+    const domain = await mutate(values)
+    await leaveWithoutAsking(() => router.replace(`/domains/${domain.id}`))
+    toast.success(`${values.name} created.`)
   }
+  const from = typeof route.query.from === 'string' ? route.query.from : ''
+  const cancel = () =>
+    router.push(from.startsWith('/') && !from.startsWith('//') ? from : '/domains')
 </script>
 
 <template>
@@ -94,10 +135,17 @@ To go live, render the block from a page that owns the request:
     :loading="pending"
     :error="error ? 'The service did not answer. Check your connection and try again.' : ''"
     @submit="create"
-    @cancel="router.back()"
+    @cancel="cancel"
   />
 </template>
 ```
+
+## After Create
+
+- **Land on the resource.** On success the page calls `router.replace` to the new resource's page (`/<product>/:id`, its first tab; a versioned resource opens its draft version, `/<product>/:id/versions/:versionId`), inside `leaveWithoutAsking` from `@aziontech/ui/use-leave-guard` so the leave guard does not ask about a form that was just saved. `replace`, so the browser Back never returns to the filled create form. Never `router.back()`.
+- **Name it in the toast.** One success toast, `"<name> created."`, raised after the navigation. It carries no Open action: the user is already on the resource.
+- **Cancel** goes to the page the flow came from when the list passed it as `?from=` (only a same-origin path that starts with `/` and not `//`), otherwise to the product list; with typed work the leave guard asks first.
+- **A failed create stays.** The values stay in the form, the `Alert` names the failure and Retry submits again.
 
 ## Do
 
@@ -106,7 +154,7 @@ To go live, render the block from a page that owns the request:
 - Give every control an `aria-label` that repeats its row title.
 - Keep Cancel and the submit in the same bar, submit last, and name the submit after what it does (Save, Purge, Deploy).
 - Lock the whole `fieldset` and every control with one `loading` flag while the request is in flight, and put `:loading` on the submit.
-- On success, show a toast that names the resource and opens it; on failure, an error toast with Retry that keeps the values (`skills/azion-ui-errors`). Every submit in this block models the request: Default, CreateZone, CreatePurge, CreateService and CreateOrganization.
+- On success, replace the route with the new resource's page and raise one toast that names it (`"<name> created."`, no Open action); on failure, the danger `Alert` with Retry under the heading, keeping the values (`skills/azion-ui-errors`). Every submit in this block models the request: Default, CreateZone, CreatePurge, CreateService and CreateOrganization.
 
 ## Don't
 
@@ -115,6 +163,7 @@ To go live, render the block from a page that owns the request:
 - Don't print the band's guidance as a paragraph under its title; use the `hint`.
 - Don't mark fields invalid before the first submit; `required` is set from the start and draws no colour.
 - Don't make Save deploy, publish or charge as a side effect; creating is not deploying.
+- Don't `router.back()` after Create or Cancel: Back would land on the filled form or outside the console.
 - Don't add a validation summary at the top; each message sits at its field.
 - Don't squeeze a textarea or radio group into the right-hand cell; stack the row.
 
@@ -143,9 +192,9 @@ To go live, render the block from a page that owns the request:
 
 ## States
 
-- Default: the Create domain page at rest (no `defaultValues`, not `loading`); General holds Name and Domain name, Tags holds a `TagEditor` (key and value tags with key suggestions, checked on submit with `validate()`; never a comma-separated text field), Advanced is collapsed, the bar shows Cancel and Save. `loading` locks the form and spins Save, and `error` raises the error toast with Retry. Importing a zone file belongs to CreateZone, not to this page.
+- Default: the Create domain page at rest (no `defaultValues`, not `loading`); General holds Name and Domain name, Tags holds a `TagEditor` (key and value tags with key suggestions, checked on submit with `validate()`; never a comma-separated text field), Advanced is collapsed, the bar shows Cancel and Save. `loading` locks the form and spins Save, and `error` shows the danger `Alert` with Retry under the heading. Importing a zone file belongs to CreateZone, not to this page.
 - CreateZone: Create zone after a zone file is imported; a Records section lists each imported record (type `Tag`, value, TTL) with a Remove `IconButton` per row and Discard import in the card footer; each removal and the discard confirm in a toast with Undo, which puts the records back. Import in the bar and a paste into Domain name both read a BIND zone file, skip the SOA and nameserver records, fill an empty Name and Domain name from `$ORIGIN`, and confirm in a toast; a file with no records raises an error toast. The list previews the first 50 records with an "and N more" line, and a re-import skips records already listed.
-- CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with Owner and Active `Tag`s, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast or an error toast with Retry.
+- CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with Owner and Active `Tag`s, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast that names the organization or the danger `Alert` with Retry.
 - CreatePurge: a Target band of radio choice cards for Layer and Purge type, an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
 - CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each under an `h2`, under the same centred `SaveBar` with Cancel and Save.
 - RequiredFields: Create service after Save on the empty form; Name and Address show "This field is required." until edited.

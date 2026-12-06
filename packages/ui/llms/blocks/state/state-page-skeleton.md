@@ -1,6 +1,6 @@
 # StatePageSkeleton (`state/state-page-skeleton`)
 
-> The skeleton wires an app paints while a page is still arriving: the Home overview (Overview), the first-access Home (Onboarding), the whole shell while an expired session signs out (Session, with one body per family of page it covers: Session for a list, SessionDetail, SessionForm and SessionHome), and the version page (VersionDetail), sectioned cards whose rows end in a switch band. Each one is the real page’s grid drawn with Skeleton bands inside the same Card frames, so nothing shifts when the content lands. In the app the session wire is a fixed full-viewport layer sized to the measured header and rail; here it fills the canvas at the header’s 56px and the rail’s `--container-2xs`. Built from Skeleton, Card and Item; layout differences between rows switch on `data-*` attributes, never on a class ternary. Overview, Onboarding and VersionDetail are page bodies for the default slot of ConsoleLayout; the Session wires stand in for the whole app, layout included.
+> The skeleton wires an app paints while a page is still arriving: the Home overview (Overview), the first-access Home (Onboarding), the whole shell while an expired session signs out (Session, with one body per family of page it covers: Session for a list, SessionDetail, SessionForm and SessionHome), the version page (VersionDetail), sectioned cards whose rows end in a switch band, and any resource or version page (ResourcePage), tab bands over a heading and a card of rows. Each one is the real page’s grid drawn with Skeleton bands inside the same Card frames, so nothing shifts when the content lands. In the app the session wire is a fixed full-viewport layer sized to the measured header and rail; here it fills the canvas at the header’s 56px and the rail’s `--container-2xs`. Built from Skeleton, Card and Item; layout differences between rows switch on `data-*` attributes, never on a class ternary. Overview, Onboarding, VersionDetail and ResourcePage are page bodies for the default slot of ConsoleLayout; the Session wires stand in for the whole app, layout included.
 
 - Surface: app
 - Source: `blocks/state/state-page-skeleton/state-page-skeleton.vue` in `@aziontech/ui`
@@ -22,6 +22,7 @@ Overview and Onboarding are page bodies for the default slot of `ConsoleLayout` 
 - The first paint of a page whose data is still loading, when the layout is known.
 - Home, before its metrics and recent activity arrive (Overview), or before the first project (Onboarding).
 - Over the whole app while an expired session signs out (the Session wires), so the user sees the page dissolve into its frame instead of a blank screen.
+- A resource or version page whose record is still loading (ResourcePage): tab bands, a heading and a card of rows. `detail/detail-resource` and `detail/detail-version` draw the same wire (`parts/resource-page-skeleton.vue`) for their `loading` prop.
 
 ## When not to use
 
@@ -94,7 +95,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 
 - **Bands:** no visible text. The wire has nothing to read.
 - **Screen-reader status (session):** states what is happening, as a sentence: `Session expired. Signing you out.`
-- **Screen-reader status (page):** names what is loading: `Loading the overview.` on the Overview wire, `Loading Home.` on the Onboarding wire.
+- **Screen-reader status (page):** names what is loading: `Loading the overview.` on the Overview wire, `Loading Home.` on the Onboarding wire, `Loading resource.` on the ResourcePage wire.
 
 ## Accessibility
 
@@ -112,6 +113,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 - SessionForm: the same over a create page: a heading and two cards of field rows in the create column, with the save bar held at the foot.
 - SessionHome: the same over Home: the Overview wire centred in the data column.
 - VersionDetail: the version page loading; form-column heading bands and two sectioned flush cards whose rows end in a switch band, one `role="status"` region with `aria-busy`, no tabs.
+- ResourcePage: any resource or version page loading; a strip of tab bands, then a heading, a description band and a flush card of five label and value rows in the data column, one `role="status"` region with `aria-busy`.
 
 ## Related
 
@@ -132,6 +134,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 - `SessionForm` — The same wire over a create page: the heading and two banded cards of field rows in the create column, with the save bar held at the foot.
 - `SessionHome` — The same wire over Home: the Overview wire centred in the data column.
 - `VersionDetail` — The version page while it loads: heading and description bands in the form column, then two sections, each a title band over a flush Card whose rows hold a label and a description band and end in a switch-sized band; one status region, aria-busy, no tabs.
+- `ResourcePage` — A resource or version page while it loads: a strip of tab bands under a bottom border, then in the data column a heading and a description band over a flush Card of five rows, each a label band and a value band; one status region, aria-busy. detail/detail-resource and detail/detail-version draw the same wire for their `loading` prop.
 
 Each variant is the same screen in another state: `get_block("state/state-page-skeleton", { variant })`, or the file under `blocks/state/state-page-skeleton/variants/`.
 

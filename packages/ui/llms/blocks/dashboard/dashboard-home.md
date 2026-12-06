@@ -1,6 +1,6 @@
 # DashboardHome (`dashboard/dashboard-home`)
 
-> The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) next to the dismissible agent onboarding card (one whole-card `Item` link), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, and the three doors (ship something new, add a domain with its availability check, onboard your agent). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and the agent marks from the Azion UI assets. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.
+> The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles (five when `tiles` passes five) joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) next to the dismissible agent onboarding card (one whole-card `Item` link), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, and the three doors (ship something new, add a domain with its availability check, onboard your agent). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and the agent marks from the Azion UI assets. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
@@ -52,8 +52,9 @@ Four chartless tiles joined in one `StatTileGroup` card (the group draws the sur
 in an aside labelled `Usage`, each with a numeric `value`, a unit and a numeric `delta`, and a `Hint`
 in the aside slot that explains the metric (`Share of traffic served from cache instead of your origin.`);
 `Hint` is focusable, so keyboard and touch readers reach the definition. Beside them,
-the dismissible `Set up your coding agent` card. Home shows at most these four figures; the rest
-belongs on a dashboard.
+the dismissible `Set up your coding agent` card. Home shows four figures by default and at most five
+(pass `tiles`; a sixth and later are not drawn); the rest belongs on a dashboard. With five tiles the
+agent card moves under the band until the widest screens (`2xl`), so each tile keeps room for its figure.
 
 ### D. Agent onboarding — `Card`, `Item`, `ThirdPartyLogo` (optional)
 
@@ -112,18 +113,20 @@ is an outlined `Copy prompt` `Button`.
 
 ## Data
 
-The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The tile labels, units and hints and the panel headings stay in the SFC.
+The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels, units and hints live in `home-metrics.ts` and the panel headings in the SFC; pass `tiles` to change the tiles.
 
 | Prop                  | Type                              | What it does                                                                                                                    |
 | --------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `userName`            | `string`                          | The first name in the greeting.                                                                                                 |
 | `greeting`            | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                 |
+| `tiles`               | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.       |
 | `metrics`             | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                      |
 | `projects`            | `HomeDashboardResource[]`         | The Projects panel rows, each with its `href` and preset icon.                                                                  |
 | `resources`           | `HomeDashboardResource[]`         | The Resources panel rows.                                                                                                       |
 | `domains`             | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
 | `recents`             | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel`.                                                           |
 | `domainAvailability`  | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
+| `checkingDomain`      | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.  |
 | `v-model:agent-setup` | `boolean`                         | Whether the agent card shows; Dismiss sets it to `false`, so persist it to dismiss the card for good.                           |
 | `loading`             | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
 | `error`               | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
@@ -135,7 +138,7 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 | `retry`             | `(event)`       | Retry in the page's error alert.                                                 |
 | `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                       |
 | `create-project`    | `(event)`       | Create project on the first-access screen.                                       |
-| `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `check-domain`      | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
 | `register-domain`   | `(event, name)` | Register under an available domain.                                              |
 | `copy-prompt`       | `(event)`       | Copy prompt on the agent door.                                                   |
 
@@ -149,8 +152,11 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
 
   const { data, pending, error, refresh } = useHome()
   const availability = ref<HomeDashboardDomainAvailability>()
-  const checkDomain = async (name: string) => {
+  const checking = ref(false)
+  const checkDomain = async (_event: Event, name: string) => {
+    checking.value = true
     availability.value = { name, registered: await isRegistered(name) }
+    checking.value = false
   }
 </script>
 
@@ -163,6 +169,7 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
     :domains="data?.domains ?? []"
     :recents="data?.recents ?? []"
     :domain-availability="availability"
+    :checking-domain="checking"
     :loading="pending"
     :error="error ? 'Check your connection and retry.' : ''"
     @retry="refresh"
@@ -243,7 +250,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import Alert from '@aziontech/ui/alert'
   import { computed } from 'vue'
 
-  import { homeMetricDefinitions } from './home-metrics'
+  import { homeMetricDefinitions, MAX_HOME_TILES } from './home-metrics'
   import HomeFirstAccess from './parts/home-first-access.vue'
   import HomePanels from './parts/home-panels.vue'
   import HomeUsageBand from './parts/home-usage-band.vue'
@@ -256,9 +263,21 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     sampleUserName
   } from './sample'
 
-  /** The four tiles of the usage band, in the order they render. */
+  /** A tile of the usage band: the four default ids, or the id of a tile passed in tiles. */
   export type HomeDashboardMetricId =
-    'data-transferred' | 'requests-per-second' | 'bandwidth-saving' | 'data-offload'
+    'data-transferred' | 'requests-per-second' | 'bandwidth-saving' | 'data-offload' | (string & {})
+
+  /** The fixed part of one usage tile: what it measures, not its figure. */
+  export interface HomeDashboardTile {
+    /** The key its figure goes under in metrics. */
+    id: HomeDashboardMetricId
+    /** The tile label, in sentence case. */
+    label: string
+    /** The unit after the figure. */
+    unit: string
+    /** One sentence that defines the figure, shown in the tile's Hint. */
+    hint: string
+  }
 
   /** The measured part of one usage tile. */
   export interface HomeDashboardMetric {
@@ -300,6 +319,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     userName?: string
     /** Time-of-day greeting before the name. */
     greeting?: string
+    /** The usage band tiles, in order: four or five. Left out, Data transferred, Requests per second, Bandwidth saving and Data offload; tiles past the fifth are not drawn. */
+    tiles?: HomeDashboardTile[]
     /** The usage band figures. Left out, the sample renders. */
     metrics?: HomeDashboardMetrics
     /** What every usage delta compares against, read beside it. */
@@ -314,6 +335,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     recents?: HomeDashboardResource[]
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight; the popover shows Checking until it ends with a matching answer. */
+    checkingDomain?: boolean
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
     loading?: boolean
     /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
@@ -323,6 +346,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
     userName: undefined,
     greeting: 'Good morning',
+    tiles: undefined,
     metrics: undefined,
     comparison: 'vs previous 24 hours',
     projects: undefined,
@@ -330,6 +354,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
+    checkingDomain: false,
     loading: false,
     error: ''
   })
@@ -337,7 +362,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const emit = defineEmits<{
     retry: [event: MouseEvent]
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-prompt': [event: MouseEvent]
   }>()
@@ -367,7 +392,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const name = computed(() => props.userName ?? sampleUserName)
   const metricValues = computed(() => fallback(props.metrics, sampleMetrics, {}))
   const tiles = computed(() =>
-    homeMetricDefinitions.map((definition) => ({
+    (props.tiles ?? homeMetricDefinitions).slice(0, MAX_HOME_TILES).map((definition) => ({
       ...definition,
       ...(metricValues.value[definition.id] ?? { value: null, delta: null })
     }))
@@ -435,8 +460,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     :greeting="greeting"
     :name="name"
     :domain-availability="domainAvailability"
+    :checking-domain="checkingDomain"
     @create-project="(event) => emit('create-project', event)"
-    @check-domain="(value) => emit('check-domain', value)"
+    @check-domain="(event, value) => emit('check-domain', event, value)"
     @register-domain="(event, value) => emit('register-domain', event, value)"
     @copy-prompt="(event) => emit('copy-prompt', event)"
   />
@@ -689,19 +715,12 @@ export const sampleSummaryTemplates: SummaryTemplate[] = [
 ## `home-metrics.ts`
 
 ```ts
-import type { HomeDashboardMetricId } from './dashboard-home.vue'
+import type { HomeDashboardTile } from './dashboard-home.vue'
 
 /** The fixed part of one usage tile. */
-export interface HomeMetricDefinition {
-  /** The tile key. */
-  id: HomeDashboardMetricId
-  /** The tile label. */
-  label: string
-  /** The unit after the figure. */
-  unit: string
-  /** One sentence that defines the figure. */
-  hint: string
-}
+export type HomeMetricDefinition = HomeDashboardTile
+
+export const MAX_HOME_TILES = 5
 
 export const homeMetricDefinitions: HomeMetricDefinition[] = [
   {
@@ -742,19 +761,21 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 
   import type { HomeDashboardDomainAvailability } from '../dashboard-home.vue'
-  import { sampleRegisteredDomains } from '../sample'
 
   export interface HomeDomainCheckProps {
     /** Answer to the last check-domain event; shown once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The check is in flight; the popover keeps Checking even when an older answer matches. */
+    checking?: boolean
   }
 
   const props = withDefaults(defineProps<HomeDomainCheckProps>(), {
-    domainAvailability: undefined
+    domainAvailability: undefined,
+    checking: false
   })
 
   const emit = defineEmits<{
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
   }>()
 
@@ -763,15 +784,17 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
 
   const domain = ref('')
   const check = reactive({ open: false, pending: false, name: '' })
-  const sampleVerdict = ref<HomeDashboardDomainAvailability | null>(null)
   const verdict = computed(() => {
-    const answer = props.domainAvailability ?? sampleVerdict.value
-    return !check.pending && answer?.name === check.name ? answer : null
+    const answer = props.domainAvailability
+    return !check.pending && !props.checking && answer?.name === check.name ? answer : null
   })
   const fieldWidth = ref(0)
   let checkTimer: ReturnType<typeof globalThis.setTimeout> | undefined
 
+  let lastInput: Event = new Event('input')
+
   const measureField = (event: Event) => {
+    lastInput = event
     const form = (event.target as Element | null)?.closest?.('form')
     if (form) fieldWidth.value = Math.round(form.offsetWidth)
   }
@@ -789,9 +812,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     check.name = next
     checkTimer = globalThis.setTimeout(() => {
       check.pending = false
-      if (props.domainAvailability === undefined)
-        sampleVerdict.value = { name: next, registered: sampleRegisteredDomains.includes(next) }
-      emit('check-domain', next)
+      emit('check-domain', lastInput, next)
     }, CHECK_DEBOUNCE_MS)
   })
 
@@ -896,13 +917,18 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     name: string
     /** Answer to the last check-domain event. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight. */
+    checkingDomain?: boolean
   }
 
-  withDefaults(defineProps<HomeFirstAccessProps>(), { domainAvailability: undefined })
+  withDefaults(defineProps<HomeFirstAccessProps>(), {
+    domainAvailability: undefined,
+    checkingDomain: false
+  })
 
   const emit = defineEmits<{
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-prompt': [event: MouseEvent]
   }>()
@@ -986,7 +1012,8 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
                 <div class="flex items-center gap-(--spacing-xs)">
                   <HomeDomainCheck
                     :domain-availability="domainAvailability"
-                    @check-domain="(value) => emit('check-domain', value)"
+                    :checking="checkingDomain"
+                    @check-domain="(event, value) => emit('check-domain', event, value)"
                     @register-domain="(event, value) => emit('register-domain', event, value)"
                   />
                 </div>
@@ -1208,6 +1235,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { HomeMetricDefinition } from '../home-metrics'
 
@@ -1220,7 +1248,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   }
 
   export interface HomeUsageBandProps {
-    /** The usage tiles, in the order they render. */
+    /** The usage tiles, in the order they render; a fifth moves the agent card under them until the widest screens. */
     tiles: HomeUsageTile[]
     /** What every delta compares against. */
     comparison: string
@@ -1230,7 +1258,9 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     error: string
   }
 
-  defineProps<HomeUsageBandProps>()
+  const props = defineProps<HomeUsageBandProps>()
+
+  const crowded = computed(() => props.tiles.length > 4)
 
   const agentSetup = defineModel<boolean>('agentSetup', { required: true })
 
@@ -1254,7 +1284,9 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
 
 <template>
   <aside
-    class="flex w-full shrink-0 flex-col gap-(--layout-group-gap) xl:flex-row xl:items-stretch xl:gap-(--layout-section-gap)"
+    class="flex w-full shrink-0 flex-col gap-(--layout-group-gap) xl:items-stretch xl:gap-(--layout-section-gap)"
+    :class="crowded ? '2xl:flex-row' : 'xl:flex-row'"
+    :data-crowded="crowded || null"
     aria-label="Usage"
   >
     <div class="min-w-0 xl:flex-1">
@@ -1289,7 +1321,12 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     >
       <div
         v-if="agentSetup"
-        class="relative w-full shrink-0 xl:w-[30%] xl:max-w-(--container-xs)"
+        class="relative w-full shrink-0"
+        :class="
+          crowded
+            ? '2xl:w-[30%] 2xl:max-w-(--container-xs)'
+            : 'xl:w-[30%] xl:max-w-(--container-xs)'
+        "
       >
         <Card
           :padded="false"

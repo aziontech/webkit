@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-hierarchy/account-hierarchy.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-hierarchy")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -66,20 +66,20 @@ No resource: a flush `EmptyState` with Create workspace replaces the table. Load
 
 ### Outcomes — through `toast`
 
-Every action ends in a success toast. Move and Delete carry Undo. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+With the sample, every action ends in a success toast. With your `resources` the block only emits: the page toasts once each request resolves, so nothing claims success before the server does. Move and Delete carry Undo. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches nothing. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
 
-| Prop           | Type                                 | What it does                                                                                                          |
-| -------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `resources`    | `AccountHierarchyResource[]`         | Every organization, group and workspace, flat; the tree is built from `parentId`. Pass `[]` for an account with none. |
-| `currentId`    | `string`                             | The workspace the person is in, marked with a check.                                                                  |
-| `roleBindings` | `AccountHierarchyRoleBinding[]`      | The role bindings of the one selected resource, in the Permissions tab.                                               |
-| `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings when it holds one id.                                            |
-| `loading`      | `boolean`                            | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh.              |
-| `error`        | `string`                             | Why the load failed, shown in the danger `Alert` with Retry.                                                          |
+| Prop           | Type                                 | What it does                                                                                                                                                                                                                         |
+| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `resources`    | `AccountHierarchyResource[]`         | Every organization, group and workspace, flat; the tree is built from `parentId`. Pass `[]` for an account with none.                                                                                                                |
+| `currentId`    | `string`                             | The workspace the person is in, marked with a check.                                                                                                                                                                                 |
+| `roleBindings` | `AccountHierarchyRoleBinding[]`      | The role bindings of the one selected resource, in the Permissions tab.                                                                                                                                                              |
+| `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings when it holds one id.                                                                                                                                                           |
+| `loading`      | `boolean`                            | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh.                                                                                                                             |
+| `error`        | `ResourceErrorInput`                 | Why the load failed, shown in the danger `Alert` with Retry. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 
 | Event     | Payload                               | When                                                                                  |
 | --------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -187,6 +187,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, useId, watch } from 'vue'
 
   import {
@@ -246,8 +247,8 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     roleBindings?: AccountHierarchyRoleBinding[]
     /** A request is in flight: with no resources it is the first load, with resources a refresh. */
     loading?: boolean
-    /** Why the resources could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the resources could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   type Resource = AccountHierarchyResource
@@ -272,7 +273,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
 
   const uid = useId()
-  const blank = computed(() => props.loading || props.error !== '')
+  const blank = computed(() => props.loading || Boolean(props.error))
   const source = computed<Resource[]>(() => props.resources ?? (blank.value ? [] : sampleResources))
   const items = ref<Resource[]>([])
   watch(
@@ -326,6 +327,10 @@ Each variant is the same screen in another state: `get_block("account/account-hi
       ? 'No resource selected'
       : `${plural(selectedCount.value, 'resource', 'resources')} selected`
   )
+  const notify = (...args: Parameters<typeof toast.success>) => {
+    if (!props.resources) toast.success(...args)
+  }
+
   const moveOpen = ref(false)
   const moving = ref<Resource[]>([])
   const destination = ref('')
@@ -359,7 +364,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     expanded.value = [...new Set([...expanded.value, target.id])]
     moveOpen.value = false
     emit('move', event, { resources: moved, destination: target })
-    toast.success(`${plural(ids.size, 'resource', 'resources')} moved to ${target.name}.`, {
+    notify(`${plural(ids.size, 'resource', 'resources')} moved to ${target.name}.`, {
       description: 'Role bindings inherited from the old parent no longer apply.',
       actions: [
         {
@@ -404,7 +409,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     selectedKeys.value = []
     deleteOpen.value = false
     emit('delete', event, removed)
-    toast.success(`${plural(ids.size, 'resource', 'resources')} scheduled for deletion.`, {
+    notify(`${plural(ids.size, 'resource', 'resources')} scheduled for deletion.`, {
       description: 'They stay in Resources pending deletion for 30 days.',
       actions: [
         {
@@ -449,7 +454,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
       return { ...item, labels: [...next].sort() }
     })
     labelsOpen.value = false
-    toast.success(`Labels updated on ${plural(ids.size, 'resource', 'resources')}.`)
+    notify(`Labels updated on ${plural(ids.size, 'resource', 'resources')}.`)
   }
 
   const onRowAction = (value: DropdownMenuItemValue, row: Resource) => {
@@ -1446,6 +1451,12 @@ export const descendantsIn = (
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Link from '@aziontech/ui/link'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
   import type { ResourceNode } from '../hierarchy-model'
@@ -1455,7 +1466,7 @@ export const descendantsIn = (
     /** The prefix of the ids the section labels itself with. */
     uid: string
     /** Why the resources could not load. */
-    error: string
+    error: ResourceErrorInput
     /** A request is in flight. */
     loading: boolean
     /** How many resources the account holds. */
@@ -1470,7 +1481,22 @@ export const descendantsIn = (
     currentId: string
   }
 
-  defineProps<HierarchyResourcesProps>()
+  const props = defineProps<HierarchyResourcesProps>()
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view resources",
+          description: 'Ask an account owner for access to the account hierarchy.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
 
   const query = defineModel<string>('query', { required: true })
   const tableExpanded = defineModel<string[]>('openKeys', { required: true })
@@ -1511,10 +1537,10 @@ export const descendantsIn = (
     </div>
 
     <Alert
-      v-if="error"
+      v-if="error && errorKind === 'generic'"
       severity="danger"
     >
-      {{ error }}
+      {{ errorMessage }}
       <template #actions>
         <Button
           label="Retry"
@@ -1524,6 +1550,20 @@ export const descendantsIn = (
         />
       </template>
     </Alert>
+    <Card
+      key="blocked"
+      v-else-if="error"
+      :padded="false"
+      data-testid="account-hierarchy__blocked"
+      :data-type="errorKind"
+    >
+      <EmptyState
+        size="medium"
+        :icon="errorState.icon"
+        :title="errorState.title"
+        :description="errorState.description"
+      />
+    </Card>
 
     <Card
       key="card-1"

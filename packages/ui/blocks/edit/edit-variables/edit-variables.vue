@@ -7,33 +7,17 @@
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+  import { computed, ref, watch } from 'vue'
 
   import { provideVariablesForm, useVariablesForm } from './composables/use-variables-form'
-  import {
-    cloneKey,
-    insertAfter,
-    touched,
-    updateRow,
-    type VariablesRow,
-    withType
-  } from './lib/variables-rows'
-  import { createScopes, scopesFor } from './lib/variables-scope'
+  import { useVariablesRequest } from './composables/use-variables-request'
+  import { type VariablesRow, withType } from './lib/variables-rows'
   import VariablesDrawerForm from './parts/variables-drawer-form.vue'
   import VariablesEntries from './parts/variables-entries.vue'
+  import VariablesLeaveDialog from './parts/variables-leave-dialog.vue'
   import VariablesList from './parts/variables-list.vue'
-  import VariablesScopeGroup from './parts/variables-scope-group.vue'
   import { sampleNow, sampleVariables } from './sample'
-
-  /** Where a variable applies: the whole account, or one environment, project, service or policy. */
-  export interface VariablesScope {
-    /** global, environment, project, service or policy. */
-    type: string
-    /** The resource ID; empty for global. */
-    id: string
-    /** The resource name shown in the Scope column; empty for global. */
-    name: string
-  }
 
   /** One saved variable, a row of the table. */
   export interface VariablesVariable {
@@ -45,8 +29,6 @@
     value: string
     /** Whether the value is hidden and write-only. */
     secret: boolean
-    /** Where the variable applies. */
-    scope: VariablesScope[]
     /** Who changed it last. */
     lastEditor: string
     /** That person's avatar URL; empty shows the initials. */
@@ -55,16 +37,14 @@
     lastModified: Date | string
   }
 
-  /** One pair the drawer saves, with the scope chosen for every pair. */
+  /** One pair the drawer saves. */
   export interface VariablesDraft {
     /** The variable name. */
     key: string
-    /** The value; empty when an edited secret keeps its saved value. */
-    value: string
+    /** The value; undefined when an edited secret is left empty, which keeps the saved secret. */
+    value: string | undefined
     /** Whether the value is a secret. */
     secret: boolean
-    /** Where the variable applies. */
-    scope: VariablesScope[]
   }
 
   /** What Save sends. */
@@ -80,92 +60,96 @@
     variables?: VariablesVariable[]
     /** The list is loading or refreshing: Refresh spins and the table shows its loading state. */
     loading?: boolean
+    /** Why the list could not load; a danger alert with Retry takes the table's place. */
+    error?: string
     /** The save is in flight: the drawer locks and Save spins; when it ends with no saveError the drawer closes. */
     saving?: boolean
     /** Why the save failed, shown in the danger alert at the top of the drawer; the pairs are kept. */
     saveError?: string
+    /** The delete is in flight: Delete spins; when it ends with no deleteError the dialog closes. */
+    deleting?: boolean
+    /** Why the delete failed, in a danger alert in the dialog; Delete runs again. */
+    deleteError?: string
     /** The create drawer starts open. */
     defaultOpen?: boolean
     /** A fixed moment the Last modified times read (a test, a server render). Left out, the real clock; the sample uses its own. */
     now?: Date
+    /** The page title. */
+    title?: string
+    /** The sentence under the title. */
+    description?: string
+    /** Where Documentation opens; empty hides the button. */
+    docsHref?: string
   }
 
   const props = withDefaults(defineProps<VariablesProps>(), {
     variables: undefined,
     loading: false,
+    error: '',
     saving: false,
     saveError: '',
+    deleting: false,
+    deleteError: '',
     defaultOpen: false,
-    now: undefined
+    now: undefined,
+    title: 'Variables',
+    description: 'Configure variable names, values, and settings for use across your projects.',
+    docsHref: 'https://example.com/docs/variables'
   })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
+    retry: [event: MouseEvent]
     save: [event: Event, payload: VariablesSavePayload]
     clone: [event: Event, variable: VariablesVariable]
     delete: [event: Event, variable: VariablesVariable]
   }>()
 
-  const source = computed<VariablesVariable[]>(
-    () => props.variables ?? (props.loading ? [] : sampleVariables)
+  const sampled = computed(() => !props.variables && !props.loading && !props.error)
+  const rows = computed<VariablesRow[]>(() =>
+    (props.variables ?? (sampled.value ? sampleVariables : [])).map(withType)
   )
-  const clock = computed(
-    () => props.now ?? (props.variables || props.loading ? undefined : sampleNow)
-  )
-  const rows = ref<VariablesRow[]>([])
-  watch(
-    source,
-    (next) => {
-      rows.value = next.map(withType)
-    },
-    { immediate: true }
-  )
+  const clock = computed(() => props.now ?? (sampled.value ? sampleNow : undefined))
   const editing = ref<VariablesRow | null>(null)
   const existingKeys = computed(() =>
-    rows.value
-      .filter((variable) => variable.id !== editing.value?.id)
-      .map((variable) => variable.key)
+    rows.value.filter((row) => row.id !== editing.value?.id).map((row) => row.key)
   )
 
   const refresh = (event: MouseEvent) => {
-    if (props.loading) return
-    emit('refresh', event)
+    if (!props.loading) emit('refresh', event)
   }
 
-  let nextVariableId = rows.value.length
-  const newVariableId = () => `v-${String((nextVariableId += 1)).padStart(3, '0')}`
-
   const drawerOpen = ref(props.defaultOpen)
-  const openCreate = () => {
-    editing.value = null
+  const openDrawer = (row: VariablesRow | null) => {
+    editing.value = row
     drawerOpen.value = true
   }
 
   const pending = ref<VariablesRow | null>(null)
   const deleteOpen = ref(false)
+  const deleteRequest = useVariablesRequest<VariablesRow>({
+    busy: () => props.deleting,
+    error: () => props.deleteError,
+    open: deleteOpen
+  })
+  watch(deleteOpen, (isOpen) => isOpen && deleteRequest.clear())
   const confirmDelete = (event: Event) => {
-    if (!pending.value) return
-    const key = pending.value.key
-    emit('delete', event, pending.value)
-    rows.value = rows.value.filter((variable) => variable.id !== pending.value?.id)
-    deleteOpen.value = false
-    toast.success(`${key} deleted.`)
-  }
-
-  const cloneRow = (event: Event, row: VariablesRow) => {
-    const copy = touched({ ...row, id: newVariableId(), key: cloneKey(rows.value, row.key) })
-    emit('clone', event, row)
-    rows.value = insertAfter(rows.value, row.id, copy)
-    toast.success(`${row.key} cloned as ${copy.key}.`)
+    const row = pending.value
+    if (!row || props.deleting) return
+    void deleteRequest.run(
+      row,
+      () => emit('delete', event, row),
+      (done) => {
+        deleteOpen.value = false
+        toast.success(`${done.key} deleted.`)
+      }
+    )
   }
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: VariablesRow) => {
-    if (value === 'edit') {
-      editing.value = row
-      drawerOpen.value = true
-    } else if (value === 'duplicate') {
-      cloneRow(event, row)
-    } else if (value === 'delete') {
+    if (value === 'edit') openDrawer(row)
+    else if (value === 'duplicate') emit('clone', event, row)
+    else if (value === 'delete') {
       pending.value = row
       deleteOpen.value = true
     }
@@ -178,82 +162,59 @@
   provideVariablesForm(form)
 
   const submitting = computed(() => props.saving)
-  const saveError = ref(props.defaultOpen ? props.saveError : '')
-  const pendingSave = ref<VariablesSavePayload | null>(null)
+  const saveRequest = useVariablesRequest<VariablesSavePayload>({
+    busy: () => props.saving,
+    error: () => props.saveError,
+    open: drawerOpen
+  })
+  const leave = useLeaveGuard(
+    () => ({ entries: form.entries.value, view: form.view.value, json: form.jsonText.value }),
+    { enabled: () => drawerOpen.value && !submitting.value }
+  )
+  const requestDrawer = async (next: boolean) => {
+    if (next) drawerOpen.value = true
+    else if (await leave.confirmLeave()) drawerOpen.value = false
+  }
 
   const drawerTitle = computed(() => (editing.value ? 'Edit variable' : 'Create variable'))
   const drawerDescription = computed(() => {
-    if (!editing.value) return 'Create one or more variables and define where they are available.'
+    if (!editing.value) return 'Create one or more variables.'
     if (editing.value.secret) return 'Leave the value empty to keep the saved secret.'
-    return 'Change the key, value or scope of this variable.'
+    return 'Change the key or value of this variable.'
   })
 
-  watch(drawerOpen, (isOpen) => {
-    if (!isOpen) return
-    const current = editing.value
-    form.reset(
-      current
-        ? [form.createEntry(current.key, current.secret ? '' : current.value, current.secret)]
-        : [form.createEntry()],
-      current ? scopesFor(current.scope) : createScopes()
+  watch(
+    drawerOpen,
+    (isOpen) => {
+      if (!isOpen) return
+      const current = editing.value
+      form.reset([
+        current
+          ? form.createEntry(current.key, current.secret ? '' : current.value, current.secret)
+          : form.createEntry()
+      ])
+      leave.commit()
+    },
+    { immediate: true }
+  )
+
+  const saved = ({ variable, values }: VariablesSavePayload) => {
+    toast.success(
+      variable
+        ? `${values[0].key} updated.`
+        : values.length === 1
+          ? `${values[0].key} created.`
+          : `${values.length} variables created.`
     )
-    pendingSave.value = null
-    saveError.value = ''
-  })
-
-  const finishSave = ({ variable, values }: VariablesSavePayload) => {
-    if (variable) {
-      rows.value = updateRow(rows.value, variable.id, values)
-      toast.success(`${values[0].key} updated.`)
-    } else {
-      rows.value = [
-        ...values.map((value) => touched({ ...value, id: newVariableId() })),
-        ...rows.value
-      ]
-      toast.success(
-        values.length === 1 ? `${values[0].key} created.` : `${values.length} variables created.`
-      )
-    }
+    leave.commit()
     editing.value = null
     drawerOpen.value = false
   }
 
-  watch(
-    () => props.saveError,
-    (message) => {
-      if (drawerOpen.value) saveError.value = message
-    }
-  )
-
-  watch(
-    () => props.saving,
-    (now, was) => {
-      const payload = pendingSave.value
-      if (!was || now || !payload) return
-      pendingSave.value = null
-      if (props.saveError) {
-        saveError.value = props.saveError
-        return
-      }
-      finishSave(payload)
-    }
-  )
-
   const submit = async (event: Event, formEl: HTMLFormElement | null) => {
     if (submitting.value || !(await form.check(formEl))) return
-    saveError.value = ''
     const payload: VariablesSavePayload = { variable: editing.value, values: form.drafts() }
-    emit('save', event, payload)
-    await nextTick()
-    if (props.saving) {
-      pendingSave.value = payload
-      return
-    }
-    if (props.saveError) {
-      saveError.value = props.saveError
-      return
-    }
-    finishSave(payload)
+    await saveRequest.run(payload, () => emit('save', event, payload), saved)
   }
 </script>
 
@@ -261,16 +222,17 @@
   <ConfigProvider :now="clock">
     <div class="layout-column layout-boundary flex flex-col">
       <PageHeader
-        title="Variables"
-        description="Configure variable names, values, and settings for use across your projects."
+        :title="title"
+        :description="description"
       >
         <template #actions>
           <Button
+            v-if="docsHref"
             label="Documentation"
             aria-label="Documentation (opens in a new tab)"
             icon="az az-book"
             variant="outline"
-            href="https://example.com/docs/variables"
+            :href="docsHref"
             target="_blank"
             size="medium"
           />
@@ -279,23 +241,33 @@
             icon="az az-plus"
             variant="primary"
             size="medium"
-            @click="openCreate"
+            @click="openDrawer(null)"
           />
         </template>
       </PageHeader>
 
+      <Alert
+        v-if="error"
+        severity="danger"
+        :label="error"
+        action-label="Retry"
+        data-testid="edit-variables__load-error"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
       <VariablesList
+        v-else
         :rows="rows"
         :loading="loading"
         @refresh="refresh"
-        @create="openCreate"
+        @create="openDrawer(null)"
         @row-action="onRowAction"
       />
 
       <Drawer
-        v-model:open="drawerOpen"
+        :open="drawerOpen"
         size="large"
         side="end"
+        @update:open="requestDrawer"
       >
         <VariablesDrawerForm
           :title="drawerTitle"
@@ -303,34 +275,43 @@
           shortcut-label="Save variable"
           :active="drawerOpen"
           :submitting="submitting"
-          :save-error="saveError"
+          :save-error="saveRequest.message.value"
           @submit="submit"
-          @cancel="drawerOpen = false"
+          @cancel="requestDrawer(false)"
         >
           <VariablesEntries
             :editing="!!editing"
             :secret-locked="Boolean(editing?.secret)"
           />
-          <VariablesScopeGroup />
         </VariablesDrawerForm>
       </Drawer>
+      <VariablesLeaveDialog :guard="leave" />
 
       <ConfirmDialog
         v-model:open="deleteOpen"
         title="Delete variable"
         size="medium"
         confirm-label="Delete variable"
+        :loading="deleting"
         :confirmation-phrase="pending?.key ?? ''"
         @confirm="confirmDelete"
       >
         <div class="flex flex-col gap-(--spacing-md)">
           <Alert
+            key="alert-1"
+            v-if="deleteRequest.message.value"
+            severity="danger"
+            :label="deleteRequest.message.value"
+          />
+          <Alert
+            key="alert-2"
+            v-else
             severity="warning"
             label="Once confirmed, this action can't be reversed."
           />
           <p class="m-0 text-body-sm text-(--text-muted)">
-            The selected variable will be deleted, and services in its scope stop reading it on
-            their next deployment.
+            The selected variable will be deleted, and services that read it stop on their next
+            deployment.
           </p>
         </div>
       </ConfirmDialog>
