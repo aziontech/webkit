@@ -1,5 +1,7 @@
 import { getCurrentInstance, getCurrentScope, onScopeDispose } from 'vue'
 
+import { inAppPath } from '../../utils/safe-href'
+
 /** A router that can open an in-app path; vue-router's `Router` fits. */
 export interface RouterLinksRouter {
   /** Opens the path. */
@@ -17,7 +19,7 @@ const isRouter = (value: unknown): value is RouterLinksRouter =>
 
 const inAppHref = (anchor: HTMLAnchorElement): string | null => {
   const raw = anchor.getAttribute('href')
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return null
+  if (inAppPath(raw) === null) return null
   if (anchor.hasAttribute('download') || anchor.dataset['native'] !== undefined) return null
   const target = anchor.getAttribute('target')
   return target && target !== '_self' ? null : raw

@@ -13,7 +13,7 @@ import type {
   SidebarMenuNode,
   SidebarMenuSubType
 } from '../../components/navigation/sidebar-menu/injection-key'
-import { safeHref } from '../../utils/safe-href'
+import { inAppPath, safeHref } from '../../utils/safe-href'
 
 /** One row of a layout's navigation tree. */
 export interface AppNavItem {
@@ -123,7 +123,7 @@ export function useAppNavigation(): UseAppNavigationReturn {
 
   const hrefOf = (link: AppLinkTarget): string | undefined => safeHref(link.href) ?? undefined
 
-  const inApp = (href: string) => href.startsWith('/') && !href.startsWith('//')
+  const inApp = (href: string) => inAppPath(href) !== null
 
   const follow = (event: Event, link: AppLinkTarget) => {
     const onAnchor = isAnchorClick(event)
@@ -170,7 +170,7 @@ export const navTrail = (groups: AppNavGroup[], id: string): AppNavItem[] => {
 }
 
 const pathOf = (href: string): string | null => {
-  if (!href.startsWith('/') || href.startsWith('//')) return null
+  if (inAppPath(href) === null) return null
   const end = href.search(/[?#]/)
   const path = end === -1 ? href : href.slice(0, end)
   return path.length > 1 ? path.replace(/\/+$/, '') : path
