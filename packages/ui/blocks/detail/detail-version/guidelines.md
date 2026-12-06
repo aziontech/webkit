@@ -19,7 +19,7 @@ One version of a resource, opened from its Versions tab. The user is here to cha
 
 ### A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `Tag`, `IconButton`, `Tooltip` (required)
 
-The page sets the trail with `ConsoleLayout.Breadcrumb`: `items` are the module and the resource, and the slot holds the version, a `Select` with `variant="ghost"`, `size="small"` and `aria-label="Switch version"`, no `w-full`. The version is part of the route, so picking one navigates: the block emits `version-change` with `(event, versionId)` and the app routes to `/<product>/:id/versions/:versionId` (`router.push`, so Back returns to the version before). The event is cancelable; unless the app calls `event.preventDefault()`, the block also moves `v-model:version-id`. A dirty draft asks first (see Leaving a dirty draft). Its content has a small search `Input`, a Versions group where each option carries its state `Tag` (Draft, Deployed, Ready), a no-match line, and a footer option that creates a new version. The version is never a page title.
+The page sets the trail with `ConsoleLayout.Breadcrumb`: `items` are the `breadcrumbs` prop (Resources and the resource when it is left out), and the slot ends on the version switcher, a `Select` with `variant="ghost"`, `size="small"` and `aria-label="Switch version"`, no `w-full`. The version is part of the route, so picking one navigates: the block emits `version-change` with `(event, versionId)` and the app routes to `/<product>/:id/versions/:versionId` (`router.push`, so Back returns to the version before). The event is cancelable; unless the app calls `event.preventDefault()`, the block also moves `v-model:version-id`. A dirty draft asks first (see Leaving a dirty draft). Its content has a small search `Input`, a Versions group where each option carries its state `Tag` (Draft, Deployed, Ready), a no-match line, and a footer option that creates a new version. The version is never a page title.
 
 The layout hides its breadcrumbs while compact, so the body opens on a row (`md:hidden`, its own `nav` named Breadcrumb) that carries a Back `IconButton` to the resource's Versions tab and the same `Select` crumbs, full width: the version, and in EnvironmentCrumb the environment before it. A phone keeps every switch the desktop breadcrumb offers.
 
@@ -29,7 +29,7 @@ A horizontal `Resizable` named "Version workspace": the version settings pane, a
 
 ### C. Version tab bar — `PageTabs`, `Tabs`, `Tag`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
 
-`PageTabs` with one `Tabs.Trigger` per area: Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `Tag` and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is its own route: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), and a tab with no slot shows an `EmptyState` with an Open link to its own page.
+`PageTabs` with one `Tabs.Trigger` per entry of the `tabs` prop, by default Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `Tag` and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is its own route: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), which receives `{ label, readonly }`. Left out, Source, Device Groups, Cache Settings and Functions Instances render the built-in list tabs (see List tabs) fed by the `lists` prop, and any other tab shows an `EmptyState` with an Open link to its own page.
 
 ### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Link` (required)
 
@@ -37,7 +37,7 @@ The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the ta
 
 ### E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 
-A bar pinned to the bottom of the settings pane, aligned with the column above it. It names the state with a `Tag` and one sentence. On a draft it holds a primary medium `SplitButton` that reads **Save and build**, with Save in its menu: Save keeps the draft, Save and build saves it and builds it into a Ready version, and the user stays on the page either way (a save never deploys). Only when the deployment policy is `latest` (`deploys-on-build`), where every build deploys, does the primary read **Build and deploy**, and the bar's line says that every build deploys. Deploying a Ready version opens `create/create-deploy-drawer` from the resource page or the bar's Redeploy. On a built version it reads Viewing a deployed version with a Read-only tag and offers Add version and Redeploy.
+A bar pinned to the bottom of the settings pane, aligned with the column above it. It names the state with a `Tag` and one sentence. On a draft it holds a primary medium `SplitButton` built from the `actions` prop, primary first. Left out, it follows `deploys-on-build`: **Save and build**, with Save in its menu: Save keeps the draft, Save and build saves it and builds it into a Ready version, and the user stays on the page either way (a save never deploys). Only when the deployment policy is `latest` (`deploys-on-build`), where every build deploys, does the primary read **Build and deploy**, and the bar's line says that every build deploys. While the build runs (`building`), the draft is read-only and the bar shows a `Spinner`, reads Building <id>… with "The draft is read-only until the build ends.", and offers **Cancel build** in place of the split button, which emits `cancel-build`. Deploying a Ready version opens `create/create-deploy-drawer` from the resource page or the bar's Redeploy. On a built version it reads Viewing a deployed version with a Read-only tag and offers Add version and Redeploy.
 
 ### F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
 
@@ -55,39 +55,50 @@ A `ConfigProvider` under the page root passes `now` to every relative time on th
 
 Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
 
+The list tabs are controlled: each reads its records and request state from `lists` (`deviceGroups`, `cacheSettings`, `functionInstances`, each `{ records, loading, saving, error }`, plus `functions` for the instances drawer) and changes nothing itself. A valid drawer submit emits `item-submit` with `(event, { list, record })` (`id` is empty on a new record) and Remove in an edit drawer emits `item-remove`; the page saves and passes the new records back. While `saving` is set the drawer buttons load; when it clears with no `error` the drawer closes, and while `error` is set the drawer stays open and shows it in an `Alert` above the fields. `records` left out renders the sample (never while `loading`). On a built or building version the add actions are gone and a row opens its drawer read-only.
+
 ## Creating and not found
 
 While Add version copies a built version into a new draft (`creating`), the workspace is drawn as `Skeleton` wires in a busy status region named "Creating a new version from <id>." and the version bar shows a `Spinner`, "Creating new version…", the copy line, Add version loading and Redeploy disabled. A version link that points nowhere keeps the trail and renders a bordered `EmptyState` with View versions.
 
 ## Data
 
-The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, the list records (`DeviceGroup`, `FunctionInstance`, `FunctionOption`) and `VersionDetailLists` from `detail-version-lists.ts`, `CacheSetting` from `detail-version-cache.ts`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
 
 | Prop / model           | Type                         | What it does                                                                                                                                                                  |
 | ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                                                                                              |
 | `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one.                                                                  |
-| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                                                                                          |
+| `savedSettings`        | `VersionDetailSettings`      | The settings as last saved: the leave guard's baseline. Left out, a save commits the edited settings as the baseline.                                                         |
 | `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                                                                                    |
 | `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.                                                                           |
 | `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                              |
 | `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                               |
-| `deploysOnBuild`       | `boolean`                    | The deployment policy is `latest`: the draft's primary action reads Build and deploy and the bar says every build deploys. `false` by default.                                |
+| `building`             | `boolean`                    | The draft is building: read-only, a `Spinner`, Building <id>… and Cancel build in the bar.                                                                                    |
+| `deploysOnBuild`       | `boolean`                    | The deployment policy is `latest`: the default primary action reads Build and deploy and the bar says every build deploys. `false` by default.                                |
+| `actions`              | `VersionDetailAction[]`      | The split button's actions (`{ value: 'save' \| 'build' \| 'deploy', label }`), primary first; left out, they follow `deploysOnBuild`.                                        |
+| `tabs`                 | `VersionDetailTabItem[]`     | The workspace tabs (`{ value, label }`); left out, the six default tabs.                                                                                                      |
+| `breadcrumbs`          | `VersionDetailCrumb[]`       | The crumbs (`{ label, href? }`) before the version switcher; left out, Resources and the resource.                                                                            |
+| `lists`                | `VersionDetailLists`         | Records and `loading`, `saving`, `error` of the built-in list tabs; a list left out renders its sample.                                                                       |
 | `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
+| `v-model:settings`     | `VersionDetailSettings`      | The Settings tab values; the form edits the model and emits `update:settings` on each change. Left out, the sample settings render.                                           |
 | `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail emits `version-change`, then updates it unless prevented. Empty shows the first version.                                         |
 | `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                     |
 | `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
 | `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                         |
 
-| Event              | Payload                         | When                                                                                               |
-| ------------------ | ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `build` or `save` (`deploy` under `deploysOnBuild`). |
-| `version-change`   | `(event, versionId)`            | A version (or an environment serving another version) was picked; route to it.                     |
-| `save-description` | `(event, description)`          | Save under the description editor in the history.                                                  |
-| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                                               |
-| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                                                  |
-| `redeploy`         | `(event)`                       | Redeploy on a deployed version.                                                                    |
-| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                                                   |
+| Event              | Payload                         | When                                                                                                      |
+| ------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `save`             | `(event, { action, settings })` | The split button on a draft; `action` is the picked action's `value` (`build`, `save`, or `deploy`).      |
+| `cancel-build`     | `(event)`                       | Cancel build in the bar while `building`.                                                                 |
+| `item-submit`      | `(event, { list, record })`     | A valid list drawer submit; `list` is the tab (`device-groups`, `cache-settings`, `functions-instances`). |
+| `item-remove`      | `(event, { list, record })`     | Remove in a list edit drawer.                                                                             |
+| `version-change`   | `(event, versionId)`            | A version (or an environment serving another version) was picked; route to it.                            |
+| `save-description` | `(event, description)`          | Save under the description editor in the history.                                                         |
+| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                                                      |
+| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                                                         |
+| `redeploy`         | `(event)`                       | Redeploy on a deployed version.                                                                           |
+| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                                                          |
 
 To go live, render the block from the version route and pass what the API returns:
 
@@ -99,28 +110,47 @@ To go live, render the block from the version route and pass what the API return
 
   const route = useRoute()
   const router = useRouter()
-  const { versions, settings, saveVersion, revertTo, reverting, deploysOnBuild } = useVersion()
+  const {
+    versions,
+    settings,
+    savedSettings,
+    lists,
+    saveVersion,
+    cancelBuild,
+    saveItem,
+    removeItem,
+    revertTo,
+    building,
+    reverting,
+    deploysOnBuild
+  } = useVersion()
 </script>
 
 <template>
   <DetailVersion
+    v-model:settings="settings"
     :version-id="String(route.params.versionId)"
     :versions="versions"
-    :settings="settings"
+    :saved-settings="savedSettings"
+    :lists="lists"
+    :building="building"
     :reverting="reverting"
     :deploys-on-build="deploysOnBuild"
     @version-change="(event, id) => router.push(`/applications/${route.params.id}/versions/${id}`)"
     @save="(event, { action, settings }) => saveVersion(action, settings)"
+    @cancel-build="cancelBuild"
+    @item-submit="(event, { list, record }) => saveItem(list, record)"
+    @item-remove="(event, { list, record }) => removeItem(list, record)"
     @revert="(event, version) => revertTo(version.id)"
   />
 </template>
 ```
 
-`saveVersion` passes the saved settings back through `settings`, which clears the draft's dirty state. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page.
+`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
 
 ## Leaving a dirty draft
 
-The draft's settings register with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, installed once with `installLeaveGuard(router)`): leaving by any link, Back or another version asks Keep editing or Discard changes in a `ConfirmDialog`, and a reload asks the browser to confirm. A built version is read-only and never asks.
+The draft's settings register with the app-wide leave guard, against a baseline of `savedSettings` (the last saved values; without it, the settings at load and at each save) (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, installed once with `installLeaveGuard(router)`): leaving by any link, Back or another version asks Keep editing or Discard changes in a `ConfirmDialog`, and a reload asks the browser to confirm. A built version is read-only and never asks.
 
 Then delete `sample.ts` and its import.
 
@@ -157,7 +187,8 @@ Then delete `sample.ts` and its import.
 - **Save actions:** verb first, three words or fewer: "Save and build" and "Save" on a draft, "Build and deploy" only under the `latest` policy. Never "Save and deploy".
 - **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>".
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
-- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …", Remove in an edit drawer; the app's success toasts read "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **Building:** "Building <id>…", "The draft is read-only until the build ends.", "Cancel build".
 - **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
 - **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "Add version".
 - **Setting rows:** a noun title and one sentence with a period, e.g. "Active" with "When disabled, the resource stops serving traffic."
@@ -182,12 +213,13 @@ Then delete `sample.ts` and its import.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
+- Building: `building` on the draft: the settings read-only, a `Spinner`, Building ADA8FMMR… and Cancel build in the version bar.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
 - NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
-- Source: `tab="source"` with its panel in the `#source` slot, the file list of the version bucket with its folder path and Open in Object Storage.
-- DeviceGroups: `tab="device-groups"` with its panel in the `#device-groups` slot, the groups table and the add or edit drawer with the User-Agent expression.
-- CacheSettings: `tab="cache-settings"` with its panel in the `#cache-settings` slot, the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
-- FunctionsInstances: `tab="functions-instances"` with its panel in the `#functions-instances` slot, the instances table and the add or edit drawer with the function `Select` and its arguments.
+- Source: `tab="source"` with the built-in panel (or yours in the `#source` slot), the file list of the version bucket with its folder path and Open in Object Storage.
+- DeviceGroups: `tab="device-groups"` with the built-in panel (or yours in the `#device-groups` slot), the groups table and the add or edit drawer with the User-Agent expression.
+- CacheSettings: `tab="cache-settings"` with the built-in panel (or yours in the `#cache-settings` slot), the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
+- FunctionsInstances: `tab="functions-instances"` with the built-in panel (or yours in the `#functions-instances` slot), the instances table and the add or edit drawer with the function `Select` and its arguments.
 
 ## Related
 

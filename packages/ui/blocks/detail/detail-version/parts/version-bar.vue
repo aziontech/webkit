@@ -6,7 +6,12 @@
   import Tag from '@aziontech/ui/tag'
   import { computed, ref } from 'vue'
 
-  import type { VersionDetailRevertDiff, VersionDetailVersion } from '../detail-version.vue'
+  import type {
+    VersionDetailAction,
+    VersionDetailRevertDiff,
+    VersionDetailSaveAction,
+    VersionDetailVersion
+  } from '../detail-version.vue'
   import RevertDiff from './revert-diff.vue'
 
   export interface VersionBarProps {
@@ -20,37 +25,33 @@
     creating: boolean
     /** A revert to the viewed version is running. */
     reverting: boolean
-    /** The deployment policy is latest: every build deploys, so the draft's primary action is Build and deploy. */
-    deploysOnBuild: boolean
+    /** The save actions of a draft; the first is the primary, the rest fill the menu. */
+    actions: VersionDetailAction[]
+    /** The draft is building: the bar shows the run and Cancel build. */
+    building: boolean
   }
 
   const props = defineProps<VersionBarProps>()
 
   const emit = defineEmits<{
-    save: [event: MouseEvent, action: string]
+    save: [event: MouseEvent, action: VersionDetailSaveAction]
+    'cancel-build': [event: MouseEvent]
     'add-version': [event: MouseEvent]
     redeploy: [event: MouseEvent]
     revert: [event: MouseEvent]
   }>()
 
-  const saveOptions = computed(() => [
-    props.deploysOnBuild
-      ? { label: 'Build and deploy', value: 'deploy' }
-      : { label: 'Save and build', value: 'build' },
-    { label: 'Save', value: 'save' }
-  ])
-
-  const picked = ref<string | undefined>()
-  const saveAction = computed(
-    () =>
-      saveOptions.value.find((option) => option.value === picked.value)?.value ??
-      saveOptions.value[0]!.value
+  const picked = ref<VersionDetailSaveAction | undefined>()
+  const saveOption = computed(
+    () => props.actions.find((option) => option.value === picked.value) ?? props.actions[0]
   )
+  const busy = computed(() => props.creating || props.building)
   const confirmOpen = ref(false)
 
   const isDraft = computed(() => props.viewed.state === 'draft')
   const statusLabel = computed(() => {
     if (props.creating) return 'Creating new version…'
+    if (props.building) return `Building ${props.viewed.name}…`
     if (props.reverting) return `Reverting to ${props.viewed.name}…`
     if (isDraft.value) return 'Draft'
     return props.viewed.state === 'deployed'
@@ -59,14 +60,17 @@
   })
   const statusLine = computed(() => {
     if (props.creating) return `Copying ${props.viewed.name} into a new draft.`
-    if (isDraft.value && props.deploysOnBuild)
+    if (props.building) return 'The draft is read-only until the build ends.'
+    if (isDraft.value && props.actions[0]?.value === 'deploy')
       return 'This version is open for editing. Every build deploys to the environments that use it.'
     if (isDraft.value)
       return 'This version is open for editing. Save and build makes it ready to deploy.'
     return props.viewed.comment
   })
 
-  const save = (event: MouseEvent) => emit('save', event, saveAction.value)
+  const save = (event: MouseEvent) => {
+    if (saveOption.value) emit('save', event, saveOption.value.value)
+  }
   const confirmRevert = (event: MouseEvent) => {
     confirmOpen.value = false
     emit('revert', event)
@@ -82,12 +86,12 @@
       class="layout-boundary-inline flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-sm) py-(--spacing-xs) sm:flex-nowrap"
     >
       <span
-        v-if="creating || isDraft"
+        v-if="busy || isDraft"
         class="hidden size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) md:flex"
         aria-hidden="true"
       >
         <span
-          v-if="creating"
+          v-if="busy"
           class="flex size-4"
         >
           <Spinner class="w-full" />
@@ -104,7 +108,7 @@
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">
           <span class="truncate text-body-sm text-(--text-default)">{{ statusLabel }}</span>
           <span
-            v-if="!creating"
+            v-if="!busy"
             class="hidden shrink-0 sm:inline-flex"
           >
             <Tag
@@ -124,15 +128,22 @@
       </div>
 
       <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+        <Button
+          v-if="building"
+          label="Cancel build"
+          variant="outline"
+          size="medium"
+          @click="(event: MouseEvent) => emit('cancel-build', event)"
+        />
         <SplitButton
-          v-if="isDraft && !creating"
-          :label="saveOptions.find((option) => option.value === saveAction)?.label"
-          :icon="saveAction === 'deploy' ? 'az az-cloud-upload' : ''"
+          v-else-if="isDraft && !creating && saveOption"
+          :label="saveOption.label"
+          :icon="saveOption.value === 'deploy' ? 'az az-cloud-upload' : ''"
           variant="primary"
           size="medium"
-          :items="saveOptions"
+          :items="actions"
           @click="save"
-          @item-click="(_event, item) => (picked = item.value)"
+          @item-click="(_event, item) => (picked = item.value as VersionDetailSaveAction)"
         />
         <template v-else>
           <Button

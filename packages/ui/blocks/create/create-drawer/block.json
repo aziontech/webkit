@@ -88,6 +88,7 @@
     "composables/use-drawer-guard.ts",
     "lib/certificate-match.ts",
     "parts/form-drawer.vue",
+    "parts/nested-form-drawer.vue",
     "parts/submit-button.vue",
     "parts/unsaved-changes-dialog.vue"
   ],
@@ -118,7 +119,7 @@
     },
     {
       "name": "NestedDrawer",
-      "summary": "A create drawer whose select needs another item of the same resource that may not exist yet: the Rules Engine page of the storefront resource opens a large Add rule drawer, and the Create origin option pinned to the foot of its Origin select opens a second, medium drawer stacked above it on raised layers. Rule and origin both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child adds the new origin and selects it back into the rule. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select` and `FieldError`. The page is a page body for ConsoleLayout.",
+      "summary": "A create drawer whose select needs another item of the same resource that may not exist yet: the Custom pages page of the storefront resource opens a large Add page drawer, and the Create connector option pinned to the foot of its Connector select opens `parts/nested-form-drawer.vue`, a reusable medium drawer stacked above it with its own form, footer, leave guard and Keep editing / Discard changes dialog. Page item and connector both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child spins Create, closes it and selects the new connector back into the page. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `FieldError` and `Alert`. The page is a page body for ConsoleLayout.",
       "file": "variants/nested-drawer.vue",
       "preview": {
         "layout": "fullscreen",

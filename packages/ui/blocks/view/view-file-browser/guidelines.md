@@ -38,7 +38,7 @@ The last toolbar control is `CollectionPreferences` with only its columns sectio
 
 ### E. Path and create — `Breadcrumb`, `SplitButton` (required)
 
-A `Breadcrumb` of the folder path starts at the storage name; each crumb jumps back to that depth. Beside it the primary medium Add to files `SplitButton` offers Upload file and Add folder; while the toolbar is narrower than `--container-md` the breadcrumb takes its own row above it, so the current folder is never cut to a few letters. It is the page's only primary action.
+A `Breadcrumb` of the folder path starts at the storage name; each crumb jumps back to that depth. Beside it the primary medium Add to files `SplitButton` offers Upload file and New folder; while the toolbar is narrower than `--container-md` the breadcrumb takes its own row above it, so the current folder is never cut to a few letters. It is the page's only primary action.
 
 ### F. Cell recipes — `TableCellTime` (optional)
 
@@ -58,7 +58,7 @@ When the search is set, the table's `#empty` slot holds a medium `EmptyState`, N
 
 ### J. Upload — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `FileDropzone`, `FileTokenGroup` (required)
 
-Add to files and its Upload file option open a medium `Dialog` titled Upload files whose description names the destination folder and that a file with the same name is replaced. Inside: an inline `FileDropzone` (`Up to 300 MB per file.`) with a secondary Browse files `Button` that opens the system picker through `useFilePicker` (several files; Browse folder picks a folder), then a `FileTokenGroup` (`limit` 5) of the picked files. A file over the limit stays in the group with its reason (`Larger than 300 MB, the limit per file`), an empty file with a warning, and both are left out of the count: the primary button reads `Upload 3 files` and is disabled while nothing can be sent. Upload emits `upload` with the files and the folder path and closes the dialog; the dialog does not wait for the transfer. Upload folder opens the same dialog titled Upload folder, a `FileDropzone` with `directories` (a dropped folder is walked) and a Browse folder `Button` wired to a hidden `<input type="file" webkitdirectory>`; each file keeps its path inside the folder in `webkitRelativePath` (`site/css/main.css`). Add folder emits `add-folder`; the page asks for the name.
+Add to files and its Upload file option open a medium `Dialog` titled Upload files whose description names the destination folder and that a file with the same name is replaced. Inside: an inline `FileDropzone` (`Up to 300 MB per file.`) with a secondary Browse files `Button` that opens the system picker through `useFilePicker` (several files; Browse folder picks a folder), then a `FileTokenGroup` (`limit` 5) of the picked files. A file over the limit stays in the group with its reason (`Larger than 300 MB, the limit per file`), an empty file with a warning, and both are left out of the count: the primary button reads `Upload 3 files` and is disabled while nothing can be sent. Upload emits `upload` with the files and the folder path and closes the dialog; the dialog does not wait for the transfer. Upload folder opens the same dialog titled Upload folder, a `FileDropzone` with `directories` (a dropped folder is walked) and a Browse folder `Button` wired to a hidden `<input type="file" webkitdirectory>`; each file keeps its path inside the folder in `webkitRelativePath` (`site/css/main.css`). New folder opens a small `Dialog` titled New folder whose description names the folder it is created in, with a Folder name `Field` and `Input`, Cancel and the primary Create folder. Validation runs on Create folder: an empty name reads `Enter a folder name.` and a name with a slash (a trailing one is dropped) reads `A folder name can't contain a slash.`; a valid name emits `create-folder` with the name and the open path. The page sends the request and reports it through `creatingFolder` (the fieldset locks, Create folder spins) and `folderError` (shown under the name when the request ends, the dialog stays open for a fix); a request that ends with no `folderError` closes the dialog, and the page adds the folder to `entries`.
 
 A second `FileDropzone variant="overlay"` sits inside the `section` that holds the card (made `relative`), so dragging files anywhere over the page shows `Drop files to upload them to <folder>` over the listing; a drop emits `upload` for the folder in view and refuses files over the limit with a danger toast.
 
@@ -76,7 +76,7 @@ With `movable`, `selectable` with `v-model:selected-keys` adds the checkbox colu
 
 ## Data
 
-The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, and `use-view-file-browser.ts` holds the listing and the dialog state; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
+The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, and `use-view-file-browser.ts` holds the listing and the dialog state; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, new folder, move and delete dialogs and the transfer card.
 
 | Prop / model            | Type                    | What it does                                                                                                            |
 | ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -92,6 +92,8 @@ The block takes the open folder through props and emits every action; it fetches
 | `transfers`             | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it.                         |
 | `transferOperation`     | `'upload' \| 'move'`    | What the transfer card is running.                                                                                      |
 | `defaultSearch`         | `string`                | The search the table opens with.                                                                                        |
+| `creatingFolder`        | `boolean`               | The create-folder request is in flight: the New folder dialog locks and Create folder spins.                            |
+| `folderError`           | `string`                | Why the folder was not created; shown under the name when the request ends, and the dialog stays open.                  |
 
 | Event             | Payload                             | When                                                                     |
 | ----------------- | ----------------------------------- | ------------------------------------------------------------------------ |
@@ -99,7 +101,7 @@ The block takes the open folder through props and emits every action; it fetches
 | `download`        | `(event, entry)`                    | Download in a file's row menu.                                           |
 | `delete`          | `(event, entry)`                    | The delete dialog was confirmed; the row is already gone from the table. |
 | `upload`          | `(event, { files, path })`          | Upload in the upload dialog, or files dropped on the page.               |
-| `add-folder`      | `(event)`                           | Add folder in Add to files.                                              |
+| `create-folder`   | `(event, { name, path })`           | Create folder in the New folder dialog, with a valid name.               |
 | `move`            | `(event, { entries, destination })` | Move in the Move dialog, with a valid destination.                       |
 | `refresh`         | `(event)`                           | Refresh.                                                                 |
 | `retry`           | `(event)`                           | Retry in the error alert.                                                |
@@ -178,7 +180,7 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 ## Don't
 
 - Don't add a `PageHeader` above the card; the toolbar is the header.
-- Don't split Upload file and Add folder into two primary buttons.
+- Don't split Upload file and New folder into two primary buttons.
 - Don't give the `..` row a row menu, a size or an author.
 - Don't let the table scroll the page sideways; on a phone the grid scrolls sideways inside its card, never the page.
 - Don't replace the toolbar with a full-page empty state when a folder is empty; only the table area changes.
@@ -190,7 +192,7 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 
 - **Storage name:** the resource name as created, e.g. "acme-assets"; never prefixed with the type.
 - **Search:** placeholder names the scope, e.g. "Search in folder".
-- **Add action:** "Add to files", with options "Upload file" and "Add folder".
+- **Add action:** "Add to files", with options "Upload file" and "New folder".
 - **Row menu:** one verb per option, e.g. "Open", "Download", "Delete"; the trigger is named "Actions for <file>".
 - **Delete dialog:** title and confirm `Delete file` or `Delete folder`, consequence `The selected folder will be deleted, along with all its files.`, prompt `Type <name> to confirm.`
 - **Column headers:** short fragments, e.g. "Name", "Size", "Last modified".
@@ -198,6 +200,7 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 - **Upload dialog:** title `Upload files`, primary `Upload file` or `Upload 3 files`, refusal `Larger than 300 MB, the limit per file`.
 - **Drop overlay:** `Drop files to upload them to <folder>`, description `Up to 300 MB per file.`
 - **Move dialog:** title `Move <name>` or `Move 2 files`, field `Destination folder`, placeholder `/ (storage root)`, errors `Use letters, numbers, dots, hyphens and slashes only.`, `A destination cannot go up with "..". Type the full path.`, `The files are already in this folder. Pick another one.`
+- **New folder dialog:** title `New folder`, field `Folder name`, primary `Create folder`, errors `Enter a folder name.` and `A folder name can't contain a slash.`
 - **Toasts:** `5 files uploaded to acme-assets.` with Open folder; `1 of 5 files weren't uploaded.` with Retry failed; `2 files moved to logs/.` with Open folder.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -226,6 +229,7 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 - Error: `error` is set; the storage name, the search row (search, Download CSV and the column settings disabled, Refresh live) and the path stay, Add to files is disabled and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move dialog is open and Move emits `move`.
 - Loading: `loading` with no `entries`; the storage name, the search row and the path stay, Refresh spins and the table shows its loading rows.
+- New folder (any variant): New folder in Add to files opens the dialog; `creatingFolder` spins Create folder, `folderError` keeps it open with the reason under the name, and a clean end closes it.
 - NoMatch: `defaultSearch="kubernetes"`, a search that matches nothing in the folder; the table says No matching files with Clear search.
 
 ## Related

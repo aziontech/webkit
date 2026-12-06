@@ -37,8 +37,8 @@ afterEach(() => {
   document.body.style.overflow = ''
 })
 describe('detail-version#DeviceGroups', () => {
-  it('validates the add drawer and adds the group to the table', async () => {
-    render(DeviceGroups)
+  it('validates the add drawer, bubbles the group as item-submit and closes', async () => {
+    const view = render(DetailVersion, { props: { tab: 'device-groups' } })
     await fireEvent.click(screen.getByRole('button', { name: 'Add device group' }))
     const drawer = await screen.findByRole('dialog', { name: 'Add device group' })
     const submit = drawer.querySelector<HTMLButtonElement>('button[type="submit"]')!
@@ -50,9 +50,83 @@ describe('detail-version#DeviceGroups', () => {
       '(SmartTV|Tizen)'
     )
     await fireEvent.click(submit)
-    await waitFor(() => expect(screen.getByRole('button', { name: 'smart-tv' })).toBeTruthy(), {
-      timeout: 4000
+    const [[event, item]] = view.emitted('item-submit') as [
+      [Event, { list: string; record: { id: string; name: string; userAgent: string } }]
+    ]
+    expect(event).toBeInstanceOf(Event)
+    expect(item.list).toBe('device-groups')
+    expect(item.record).toMatchObject({ id: '', name: 'smart-tv', userAgent: '(SmartTV|Tizen)' })
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Add device group' })).toBeNull()
+    )
+  })
+
+  it('keeps the drawer open with the error while the save fails, and renders the records it is given', async () => {
+    const record = {
+      id: '9',
+      name: 'smart-tv',
+      userAgent: '(SmartTV)',
+      author: 'Jane Doe',
+      modifiedAt: '2026-11-08T12:00:00Z'
+    }
+    const view = render(DetailVersion, {
+      props: { tab: 'device-groups', lists: { deviceGroups: { records: [record] } } }
     })
+    expect(view.queryByRole('button', { name: 'mobile' })).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'smart-tv' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Edit device group' })
+    await fireEvent.click(drawer.querySelector<HTMLButtonElement>('button[type="submit"]')!)
+    await view.rerender({
+      tab: 'device-groups',
+      lists: { deviceGroups: { records: [record], saving: true } }
+    })
+    await view.rerender({
+      tab: 'device-groups',
+      lists: { deviceGroups: { records: [record], error: 'The name is taken.' } }
+    })
+    expect(await within(drawer).findByText('The name is taken.')).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Edit device group' })).toBeTruthy()
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Remove' }))
+    const [[, removed]] = view.emitted('item-remove') as [[MouseEvent, { record: { id: string } }]]
+    expect(removed.record.id).toBe('9')
+  })
+})
+
+describe('detail-version#Building', () => {
+  it('shows the build run, locks the settings and emits cancel-build', async () => {
+    const view = render(DetailVersion, { props: { building: true } })
+    const bar = view.getByTestId('version-detail-bar')
+    expect(bar.textContent).toContain('Building ADA8FMMR…')
+    expect(within(bar).queryByRole('button', { name: 'Save and build' })).toBeNull()
+    expect(view.getByRole('textbox', { name: 'Name' }).matches(':disabled')).toBe(true)
+    await fireEvent.click(within(bar).getByRole('button', { name: 'Cancel build' }))
+    expect(view.emitted('cancel-build')).toHaveLength(1)
+  })
+})
+
+describe('detail-version model', () => {
+  it('takes its tabs and save actions as props', async () => {
+    const view = render(DetailVersion, {
+      props: {
+        tabs: [
+          { value: 'main-settings', label: 'General' },
+          { value: 'rules-engine', label: 'Rules' }
+        ],
+        actions: [{ value: 'save', label: 'Save' }]
+      }
+    })
+    expect(view.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual([
+      'General',
+      'Rules'
+    ])
+    expect(view.getByRole('button', { name: 'Save' })).toBeTruthy()
+  })
+
+  it('emits update:settings on each edit', async () => {
+    const view = render(DetailVersion)
+    await fireEvent.update(view.getByRole('textbox', { name: 'Name' }), 'shop')
+    const updates = view.emitted('update:settings') as [[{ name: string }]]
+    expect(updates.at(-1)![0].name).toBe('shop')
   })
 })
 
@@ -185,12 +259,12 @@ describe('detail-version data', () => {
     expect((view.getByRole('textbox', { name: 'Name' }) as HTMLInputElement).value).toBe(
       'acme-store'
     )
-    await fireEvent.click(view.getByRole('button', { name: 'Save and deploy' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Save and build' }))
     const [[event, payload]] = view.emitted('save') as [
       [MouseEvent, { action: string; settings: typeof settings }]
     ]
     expect(event).toBeInstanceOf(MouseEvent)
-    expect(payload.action).toBe('deploy')
+    expect(payload.action).toBe('build')
     expect(payload.settings.name).toBe('acme-store')
   })
 

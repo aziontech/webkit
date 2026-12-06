@@ -19,6 +19,7 @@
   import FolderEmpty from './parts/folder-empty.vue'
   import FolderErrorCard from './parts/folder-error-card.vue'
   import MoveDialog from './parts/move-dialog.vue'
+  import NewFolderDialog from './parts/new-folder-dialog.vue'
   import PageDropZone from './parts/page-drop-zone.vue'
   import TransferCard from './parts/transfer-card.vue'
   import UploadDialog from './parts/upload-dialog.vue'
@@ -66,6 +67,14 @@
     destination: string
   }
 
+  /** What the New folder dialog sends. */
+  export interface FileBrowserNewFolder {
+    /** The folder name, trimmed, with no slash. */
+    name: string
+    /** The folder path it is created in; empty is the storage root. */
+    path: string
+  }
+
   export interface FileBrowserProps {
     /** The storage name, the page heading and the first crumb. Left out, the sample name. */
     storageName?: string
@@ -87,6 +96,10 @@
     transfers?: FileBrowserTransfer[]
     /** What the transfer card is running. */
     transferOperation?: FileBrowserTransferOperation
+    /** The create-folder request is in flight: the New folder dialog locks and Create folder spins. */
+    creatingFolder?: boolean
+    /** Why the folder was not created; set when the request ends, shown under the name and the dialog stays open. */
+    folderError?: string
   }
 
   type UploadMode = 'files' | 'folder'
@@ -101,7 +114,9 @@
     defaultMoveOpen: false,
     defaultSearch: '',
     transfers: undefined,
-    transferOperation: 'upload'
+    transferOperation: 'upload',
+    creatingFolder: false,
+    folderError: ''
   })
 
   const emit = defineEmits<{
@@ -109,7 +124,7 @@
     download: [event: Event, entry: FileBrowserEntry]
     delete: [event: Event, entry: FileBrowserEntry]
     upload: [event: Event, payload: FileBrowserUpload]
-    'add-folder': [event: MouseEvent | KeyboardEvent]
+    'create-folder': [event: Event, payload: FileBrowserNewFolder]
     move: [event: Event, payload: FileBrowserMove]
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
@@ -194,16 +209,17 @@
 
   const uploadOpen = ref(false)
   const uploadMode = ref<UploadMode>('files')
+  const folderOpen = ref(false)
 
   const openUpload = (mode: UploadMode = 'files') => {
     uploadMode.value = mode
     uploadOpen.value = true
   }
   const onAddClick = () => openUpload()
-  const onAddItem = (event: MouseEvent | KeyboardEvent, item: SplitButtonItem) => {
+  const onAddItem = (_event: MouseEvent | KeyboardEvent, item: SplitButtonItem) => {
     if (item.value === 'upload') openUpload()
     if (item.value === 'upload-folder') openUpload('folder')
-    if (item.value === 'folder') emit('add-folder', event)
+    if (item.value === 'folder') folderOpen.value = true
   }
 
   const startUpload = (event: MouseEvent, files: File[]) => {
@@ -368,6 +384,14 @@
       :path="path"
       :root-name="rootName"
       @upload="startUpload"
+    />
+    <NewFolderDialog
+      v-model:open="folderOpen"
+      :path="path"
+      :root-name="rootName"
+      :creating="creatingFolder"
+      :error="folderError"
+      @create="(event, name) => emit('create-folder', event, { name, path })"
     />
     <MoveDialog
       v-model:open="moveOpen"

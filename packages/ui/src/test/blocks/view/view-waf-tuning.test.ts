@@ -1,6 +1,7 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import { sampleMatches } from '../../../../blocks/view/view-waf-tuning/sample'
 import WafAllow from '../../../../blocks/view/view-waf-tuning/variants/allow.vue'
 import WafAllowError from '../../../../blocks/view/view-waf-tuning/variants/allow-error.vue'
 import ViewWafTuning from '../../../../blocks/view/view-waf-tuning/view-waf-tuning.vue'
@@ -16,7 +17,7 @@ useToastRegion()
 
 describe('view/view-waf-tuning block', () => {
   it('says No matching rules with Clear search for a search miss', async () => {
-    const view = render(ViewWafTuning)
+    const view = render(ViewWafTuning, { props: { matches: sampleMatches } })
     await fireEvent.update(
       view.getByRole('textbox', { name: 'Search matched requests' }),
       'kubernetes'
@@ -41,7 +42,7 @@ describe('view/view-waf-tuning block', () => {
   })
 
   it('focuses Search matched requests on / with nothing focused', async () => {
-    const view = render(ViewWafTuning)
+    const view = render(ViewWafTuning, { props: { matches: sampleMatches } })
     const field = await waitFor(() =>
       view.getByRole('textbox', { name: 'Search matched requests' })
     )
@@ -51,8 +52,14 @@ describe('view/view-waf-tuning block', () => {
     expect(field.getAttribute('aria-keyshortcuts')).toBe('/')
   })
 
-  it('reads Allow selected while nothing is checked', () => {
+  it('shows the empty state, never sample rows, when matches is left out', () => {
     const view = render(ViewWafTuning)
+    expect(view.queryByText('SQL injection')).toBeNull()
+    expect(view.getByText('No matches in the last 24 hours')).toBeTruthy()
+  })
+
+  it('reads Allow selected while nothing is checked', () => {
+    const view = render(ViewWafTuning, { props: { matches: sampleMatches } })
     const allow = view.getByRole('button', { name: 'Allow selected' })
     expect(allow.hasAttribute('disabled')).toBe(true)
   })
@@ -93,7 +100,7 @@ describe('view/view-waf-tuning block', () => {
   })
 
   it('emits refresh from the Refresh button', async () => {
-    const view = render(ViewWafTuning)
+    const view = render(ViewWafTuning, { props: { matches: sampleMatches } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh matched requests' }))
     const [event] = view.emitted('refresh')![0] as [MouseEvent]
     expect(event).toBeInstanceOf(MouseEvent)
@@ -101,7 +108,7 @@ describe('view/view-waf-tuning block', () => {
 
   it('emits allow with the checked rules and the reason, then closes when allowing ends', async () => {
     const view = render(ViewWafTuning, {
-      props: { defaultSelectedKeys: ['1005', '1201'], defaultOpen: true }
+      props: { matches: sampleMatches, defaultSelectedKeys: ['1005', '1201'], defaultOpen: true }
     })
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement

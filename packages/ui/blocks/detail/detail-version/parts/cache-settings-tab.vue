@@ -6,11 +6,12 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Tag from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
+  import { useRecordList } from '../composables/use-record-list'
   import { blankSetting, type CacheSetting, cacheSummary } from '../detail-version-cache'
+  import type { RecordListProps } from '../detail-version-lists'
   import { sampleCacheSettings } from '../sample'
   import CacheBrowserGroup from './cache-browser-group.vue'
   import CacheEdgeGroup from './cache-edge-group.vue'
@@ -22,6 +23,19 @@
   import RecordDrawer from './record-drawer.vue'
   import TableEmpty from './table-empty.vue'
 
+  const props = withDefaults(defineProps<RecordListProps<CacheSetting>>(), {
+    records: undefined,
+    loading: false,
+    saving: false,
+    error: '',
+    readonly: false
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, record: CacheSetting]
+    remove: [event: MouseEvent, record: CacheSetting]
+  }>()
+
   const cacheColumns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', principal: true, hideable: false, sortable: true },
     { accessorKey: 'browserCache', header: 'Browser cache', minWidth: 140 },
@@ -29,13 +43,14 @@
     { accessorKey: 'tieredCache', header: 'Tiered cache', minWidth: 120 },
     { accessorKey: 'modifiedAt', header: 'Last modified', minWidth: 160 }
   ]
-  const cacheSettings = ref<CacheSetting[]>(
-    sampleCacheSettings.map((setting) => ({
-      ...setting,
-      varyByMethod: [...setting.varyByMethod],
-      deviceGroups: [...setting.deviceGroups]
-    }))
-  )
+  const {
+    records: cacheSettings,
+    drawerOpen,
+    editingId,
+    editing,
+    openRecord,
+    sent
+  } = useRecordList(props, () => sampleCacheSettings)
   const rows = computed(() =>
     cacheSettings.value.map((setting) => ({
       ...setting,
@@ -47,24 +62,22 @@
   const search = ref('')
   const tableEl = ref<TableExposed | null>(null)
 
-  const drawerOpen = ref(false)
-  const editingId = ref('')
   const form = reactive(blankSetting())
   const errors = reactive({ name: '' })
-  const drawerTitle = computed(() =>
-    editingId.value ? 'Edit cache settings' : 'Add cache settings'
-  )
+  const drawerTitle = computed(() => {
+    if (!editingId.value) return 'Add cache settings'
+    return props.readonly ? 'Cache settings' : 'Edit cache settings'
+  })
 
   const openSetting = (setting?: CacheSetting) => {
-    editingId.value = setting?.id ?? ''
-    const source = setting ?? blankSetting()
+    const source = cacheSettings.value.find((entry) => entry.id === setting?.id) ?? blankSetting()
     Object.assign(form, blankSetting(), {
       ...source,
       varyByMethod: [...source.varyByMethod],
       deviceGroups: [...source.deviceGroups]
     })
     errors.name = ''
-    drawerOpen.value = true
+    openRecord(setting)
   }
 
   watch(
@@ -72,27 +85,24 @@
     () => (errors.name = '')
   )
 
-  const submit = () => {
+  const submit = (event: Event) => {
     errors.name = form.name.trim() ? '' : 'Enter a name for this cache setting.'
     if (errors.name) return
-    const record = { ...form, name: form.name.trim() }
-    const existing = cacheSettings.value.find((setting) => setting.id === editingId.value)
-    if (existing) Object.assign(existing, record, { modifiedAt: new Date().toISOString() })
-    else
-      cacheSettings.value = [
-        ...cacheSettings.value,
-        {
-          ...record,
-          id: String(7100 + cacheSettings.value.length + 1),
-          author: 'John Smith',
-          modifiedAt: new Date().toISOString()
-        }
-      ]
-    drawerOpen.value = false
-    toast.success(
-      existing ? `Cache setting "${record.name}" saved.` : `Cache setting "${record.name}" added.`,
-      { description: 'The change is part of this draft until you deploy it.' }
-    )
+    emit('submit', event, {
+      ...form,
+      varyByMethod: [...form.varyByMethod],
+      deviceGroups: [...form.deviceGroups],
+      id: editingId.value,
+      author: editing.value?.author ?? '',
+      modifiedAt: editing.value?.modifiedAt ?? '',
+      name: form.name.trim()
+    })
+    void sent()
+  }
+  const remove = (event: MouseEvent) => {
+    if (!editing.value) return
+    emit('remove', event, editing.value)
+    void sent()
   }
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
@@ -117,7 +127,7 @@
         <ListTabHeader
           title="Cache Settings"
           description="How responses are cached at the edge and in browsers. A rule picks one with the Set cache policy behavior."
-          action-label="Add cache settings"
+          :action-label="readonly ? '' : 'Add cache settings'"
           action-icon="az az-plus"
           @action="openSetting()"
         />
@@ -138,6 +148,7 @@
                 row-key="id"
                 sortable
                 :bordered="false"
+                :loading="loading"
                 aria-label="Cache settings"
               >
                 <template #cell-name="{ row }">
@@ -169,7 +180,7 @@
                     no-match="No matching cache settings"
                     empty-title="No cache settings yet"
                     icon="az az-database"
-                    empty-action-label="Add cache settings"
+                    :empty-action-label="readonly ? '' : 'Add cache settings'"
                     @clear="search = ''"
                     @add="openSetting()"
                   />
@@ -188,7 +199,12 @@
         :title="drawerTitle"
         description="How long browsers and the edge keep a response, and what makes two requests two cached objects."
         :submit-label="editingId ? 'Save' : 'Add cache settings'"
+        :remove-label="editingId ? 'Remove' : ''"
+        :error="error"
+        :saving="saving"
+        :readonly="readonly"
         @submit="submit"
+        @remove="remove"
       >
         <CacheGeneralGroup
           :form="form"

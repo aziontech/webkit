@@ -3,7 +3,7 @@
   "name": "DetailVersion",
   "title": "Blocks/Detail/DetailVersion",
   "surface": "app",
-  "summary": "One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's last crumb is a transparent select that switches between the resource versions (picking one emits `version-change` so the app routes to the version's URL), each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar with Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the Save and build `SplitButton` on a draft (Build and deploy under the latest policy) or Add version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a list with the controls row and an add or edit `Drawer`), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb` and `EmptyState`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.",
+  "summary": "One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's trail is the `breadcrumbs` prop (Resources and the resource by default) ending on a transparent select that switches between the resource versions (picking one emits `version-change` so the app routes to the version's URL), each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar from the `tabs` prop (Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine by default) carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the `SplitButton` of the `actions` prop on a draft (Save and build, or Build and deploy under the latest policy; a `building` draft shows the run and Cancel build) or Add version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a controlled list from the `lists` prop with the controls row and an add or edit `Drawer` that emits `item-submit` and `item-remove` and keeps an `error` inline), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb`, `Alert` and `EmptyState`; the Settings form edits `v-model:settings` and its leave guard's baseline is `savedSettings`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -35,7 +35,9 @@
     "criando versão",
     "versão não encontrada",
     "grupos de dispositivos",
-    "instâncias de função"
+    "instâncias de função",
+    "building version",
+    "cancel build"
   ],
   "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
   "primary": {
@@ -55,7 +57,17 @@
     "parts/version-leave-dialog.vue",
     "parts/version-switcher.vue",
     "parts/version-tab-bar.vue",
-    "composables/use-phone-width.ts"
+    "composables/use-phone-width.ts",
+    "detail-version-lists.ts",
+    "parts/version-trail.vue",
+    "parts/version-tab-panel.vue",
+    "parts/record-drawer.vue",
+    "parts/device-groups-tab.vue",
+    "parts/cache-settings-tab.vue",
+    "parts/functions-instances-tab.vue",
+    "parts/source-files.vue",
+    "composables/use-record-list.ts",
+    "composables/use-version-settings.ts"
   ],
   "variants": [
     {
@@ -84,6 +96,11 @@
       "file": "variants/creating.vue"
     },
     {
+      "name": "Building",
+      "summary": "The draft while its build runs (`building`): the settings fieldset disabled, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.",
+      "file": "variants/building.vue"
+    },
+    {
       "name": "NotFound",
       "summary": "A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.",
       "file": "variants/not-found.vue"
@@ -95,7 +112,7 @@
     },
     {
       "name": "DeviceGroups",
-      "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.",
+      "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit; a valid submit emits `item-submit` with `(event, { list, record })`, Remove emits `item-remove`, and a `lists.deviceGroups.error` keeps the drawer open with the reason.",
       "file": "variants/device-groups.vue"
     },
     {

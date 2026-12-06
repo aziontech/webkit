@@ -1,25 +1,29 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import ConfigProvider from '@aziontech/ui/config-provider'
-  import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
-  import Tooltip from '@aziontech/ui/tooltip'
-  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
-  import { computed, reactive, ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
-  import { ADD_ENVIRONMENT, ADD_VERSION, VERSION_TABS as tabs } from './detail-version-states'
+  import { useVersionSettings } from './composables/use-version-settings'
+  import type { VersionDetailItem, VersionDetailLists } from './detail-version-lists'
+  import {
+    ADD_ENVIRONMENT,
+    ADD_VERSION,
+    BUILT_IN_TABS,
+    saveActions,
+    VERSION_TABS
+  } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
-  import EnvironmentSwitcher from './parts/environment-switcher.vue'
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
   import VersionLeaveDialog from './parts/version-leave-dialog.vue'
-  import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
+  import VersionTabPanel from './parts/version-tab-panel.vue'
+  import VersionTrail from './parts/version-trail.vue'
   import {
     sampleNow,
     sampleResource,
@@ -39,6 +43,33 @@
     | 'cache-settings'
     | 'functions-instances'
     | 'rules-engine'
+
+  /** A tab of the version tab bar. */
+  export interface VersionDetailTabItem {
+    /** The tab, also the name of the slot that holds its panel. */
+    value: VersionDetailTab
+    /** The tab label. */
+    label: string
+  }
+
+  /** A crumb of the trail before the version switcher. */
+  export interface VersionDetailCrumb {
+    /** Crumb label. */
+    label: string
+    /** Link of the crumb; left out, it is plain text. */
+    href?: string
+  }
+
+  /** What a save from the version bar asks for. */
+  export type VersionDetailSaveAction = 'save' | 'build' | 'deploy'
+
+  /** A save action of the version bar's split button. */
+  export interface VersionDetailAction {
+    /** The action the save event carries. */
+    value: VersionDetailSaveAction
+    /** The button or menu label: Save, Save and build, Build and deploy. */
+    label: string
+  }
 
   /** The resource the version belongs to. */
   export interface VersionDetailResource {
@@ -111,7 +142,7 @@
   /** The payload of a save from the version bar. */
   export interface VersionDetailSave {
     /** The save action picked in the split button. */
-    action: string
+    action: VersionDetailSaveAction
     /** The settings as edited. */
     settings: VersionDetailSettings
   }
@@ -121,8 +152,8 @@
     resource?: VersionDetailResource
     /** Every version, newest first; left out, the sample versions render. */
     versions?: VersionDetailVersion[]
-    /** The Settings tab values of the viewed version; left out, the sample settings render. */
-    settings?: VersionDetailSettings
+    /** The settings as last saved, the baseline of the leave guard; left out, a save commits the edited ones. */
+    savedSettings?: VersionDetailSettings
     /** The diff the revert dialog shows; left out, the sample diff renders. */
     revertDiff?: VersionDetailRevertDiff
     /** The environments; when set, the trail starts with an environment crumb. */
@@ -131,8 +162,18 @@
     creating?: boolean
     /** A revert to the viewed version is running. */
     reverting?: boolean
+    /** The draft is building: it is read-only and the bar offers Cancel build. */
+    building?: boolean
     /** The deployment policy is latest: every build deploys, so a draft's primary action reads Build and deploy. */
     deploysOnBuild?: boolean
+    /** The draft's save actions, primary first; left out, they follow `deploysOnBuild`. */
+    actions?: VersionDetailAction[]
+    /** The workspace tabs; left out, Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine. */
+    tabs?: VersionDetailTabItem[]
+    /** The crumbs before the version switcher; left out, Resources and the resource. */
+    breadcrumbs?: VersionDetailCrumb[]
+    /** The records and request state of the list tabs the page renders when their slot is left out. */
+    lists?: VersionDetailLists
     /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
     now?: string | number | Date
   }
@@ -140,17 +181,25 @@
   const props = withDefaults(defineProps<VersionDetailProps>(), {
     resource: undefined,
     versions: undefined,
-    settings: undefined,
+    savedSettings: undefined,
     revertDiff: undefined,
     environments: undefined,
     creating: false,
     reverting: false,
+    building: false,
     deploysOnBuild: false,
+    actions: undefined,
+    tabs: undefined,
+    breadcrumbs: undefined,
+    lists: () => ({}),
     now: undefined
   })
 
   const emit = defineEmits<{
     save: [event: MouseEvent, payload: VersionDetailSave]
+    'cancel-build': [event: MouseEvent]
+    'item-submit': [event: Event, item: VersionDetailItem]
+    'item-remove': [event: MouseEvent, item: VersionDetailItem]
     'save-description': [event: MouseEvent, description: string]
     'add-version': [event: MouseEvent | KeyboardEvent]
     'add-environment': [event: MouseEvent | KeyboardEvent]
@@ -163,18 +212,21 @@
   const activeTab = defineModel<VersionDetailTab>('tab', { default: 'main-settings' })
   const historyExpanded = defineModel<boolean>('historyOpen', { default: false })
   const environment = defineModel<string>('environment', { default: '' })
+  const settings = defineModel<VersionDetailSettings>('settings', {
+    default: () => ({ ...sampleSettings, modules: { ...sampleSettings.modules } })
+  })
 
   defineSlots<{
-    /** The Source tab panel; the fallback links to its own page. */
-    source?(props: { label: string }): unknown
+    /** The Source tab panel; left out, the built-in file browser renders. */
+    source?(props: { label: string; readonly: boolean }): unknown
     /** The Device Groups tab panel. */
-    'device-groups'?(props: { label: string }): unknown
+    'device-groups'?(props: { label: string; readonly: boolean }): unknown
     /** The Cache Settings tab panel. */
-    'cache-settings'?(props: { label: string }): unknown
+    'cache-settings'?(props: { label: string; readonly: boolean }): unknown
     /** The Functions Instances tab panel. */
-    'functions-instances'?(props: { label: string }): unknown
-    /** The Rules Engine tab panel. */
-    'rules-engine'?(props: { label: string }): unknown
+    'functions-instances'?(props: { label: string; readonly: boolean }): unknown
+    /** The Rules Engine tab panel; left out, an empty state links to its own page. */
+    'rules-engine'?(props: { label: string; readonly: boolean }): unknown
   }>()
 
   const resource = computed(() => props.resource ?? sampleResource)
@@ -195,6 +247,7 @@
   )
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const isDraft = computed(() => viewed.value.state === 'draft')
+  const editable = computed(() => isDraft.value && !props.building && !props.creating)
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
     viewed.value.state === 'ready' ? (deployed.value ?? viewed.value) : viewed.value
@@ -202,14 +255,26 @@
   const earlier = computed(() =>
     versions.value.slice(versions.value.findIndex((entry) => entry.id === version.value.id) + 1)
   )
-  const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
+  const tabs = computed(() => props.tabs ?? VERSION_TABS)
+  const actions = computed(() => props.actions ?? saveActions(props.deploysOnBuild))
+  const crumbs = computed(
+    () =>
+      props.breadcrumbs ?? [
+        { label: 'Resources', href: '/resources' },
+        { label: resource.value.name, href: resource.value.href }
+      ]
+  )
+  const tabLabel = computed(
+    () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
+  )
+  const hasPanel = (tab: VersionDetailTab, slotted: boolean) =>
+    slotted || BUILT_IN_TABS.includes(tab)
 
-  const query = ref('')
-  const environmentQuery = ref('')
-  const form = reactive<VersionDetailSettings>({ name: '', active: false, modules: {} })
-  const leaveGuard = useLeaveGuard(() => ({ ...form, modules: { ...form.modules } }), {
-    enabled: isDraft,
-    onDiscard: (baseline) => Object.assign(form, baseline)
+  const { form, leaveGuard, snapshot } = useVersionSettings({
+    model: settings,
+    saved: () => props.savedSettings,
+    viewedId: () => viewed.value.id,
+    editable: () => isDraft.value
   })
   const historyBasis = ref(348)
   const phone = usePhoneWidth()
@@ -219,16 +284,6 @@
 
   const environmentName = computed(() => environment.value || environments.value[0]?.name || '')
 
-  watch(
-    () => props.settings ?? sampleSettings,
-    (next) => {
-      form.name = next.name
-      form.active = next.active
-      form.modules = { ...next.modules }
-      leaveGuard.commit()
-    },
-    { immediate: true }
-  )
   watch(
     () => version.value.comment,
     (next) => {
@@ -268,11 +323,8 @@
     editing.value = false
     emit('save-description', event, description.value)
   }
-  const save = (event: MouseEvent, action: string) =>
-    emit('save', event, {
-      action,
-      settings: { ...form, modules: { ...form.modules } }
-    })
+  const save = (event: MouseEvent, action: VersionDetailSaveAction) =>
+    emit('save', event, { action, settings: snapshot() })
   const confirmRevert = (event: MouseEvent) => emit('revert', event, viewed.value)
 
   const TAB_PANEL_CLASS =
@@ -290,71 +342,18 @@
       class="min-h-0 flex-1"
     >
       <div class="flex h-full min-h-0 flex-col">
-        <ConsoleLayout.Breadcrumb
-          :items="[
-            { label: 'Resources', href: '/resources' },
-            { label: resource.name, href: resource.href }
-          ]"
-        >
-          <EnvironmentSwitcher
-            v-if="environments.length"
-            v-model:query="environmentQuery"
-            variant="ghost"
-            size="small"
-            :environments="environments"
-            :environment-name="environmentName"
-            @pick="pickEnvironment"
-            @add="(event) => emit('add-environment', event)"
-          />
-          <VersionSwitcher
-            v-model:query="query"
-            variant="ghost"
-            size="small"
-            :versions="versions"
-            :environments="environments"
-            :viewed-id="viewed.id"
-            @pick="pickVersion"
-            @add="(event) => emit('add-version', event)"
-          />
-        </ConsoleLayout.Breadcrumb>
-        <nav
-          aria-label="Breadcrumb"
-          class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
-        >
-          <Tooltip :content="`Back to ${resource.name} versions`">
-            <IconButton
-              icon="az az-arrow-left"
-              variant="ghost"
-              size="medium"
-              :href="`${resource.href}?tab=versions`"
-              :aria-label="`Back to ${resource.name} versions`"
-            />
-          </Tooltip>
-          <div
-            v-if="environments.length"
-            class="min-w-0 flex-1"
-          >
-            <EnvironmentSwitcher
-              v-model:query="environmentQuery"
-              class="w-full"
-              :environments="environments"
-              :environment-name="environmentName"
-              @pick="pickEnvironment"
-              @add="(event) => emit('add-environment', event)"
-            />
-          </div>
-          <div class="min-w-0 flex-1">
-            <VersionSwitcher
-              v-model:query="query"
-              class="w-full"
-              :versions="versions"
-              :environments="environments"
-              :viewed-id="viewed.id"
-              @pick="pickVersion"
-              @add="(event) => emit('add-version', event)"
-            />
-          </div>
-        </nav>
+        <VersionTrail
+          :items="crumbs"
+          :resource="resource"
+          :versions="versions"
+          :environments="environments"
+          :viewed-id="viewed.id"
+          :environment-name="environmentName"
+          @pick-version="pickVersion"
+          @pick-environment="pickEnvironment"
+          @add-version="(event) => emit('add-version', event)"
+          @add-environment="(event) => emit('add-environment', event)"
+        />
         <div class="grid min-h-0 flex-1">
           <Resizable
             :orientation="phone ? 'vertical' : 'horizontal'"
@@ -364,6 +363,7 @@
               <div class="flex min-h-0 min-w-0 flex-1 flex-col">
                 <VersionTabBar
                   v-model:tab="activeTab"
+                  :tabs="tabs"
                   :viewed="viewed"
                   :history-expanded="historyExpanded"
                   :creating="creating"
@@ -379,21 +379,30 @@
                     :form="form"
                     :resource-name="resource.name"
                     :version-name="viewed.name"
-                    :is-draft="isDraft"
+                    :is-draft="editable"
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
                     :version-name="viewed.name"
                   />
                   <section
-                    v-else-if="$slots[activeTab]"
+                    v-else-if="hasPanel(activeTab, !!$slots[activeTab])"
                     :key="activeTab"
                     :class="TAB_PANEL_CLASS"
                   >
                     <slot
                       :name="activeTab"
                       :label="tabLabel"
-                    />
+                      :readonly="!editable"
+                    >
+                      <VersionTabPanel
+                        :tab="activeTab"
+                        :lists="lists"
+                        :readonly="!editable"
+                        @item-submit="(event, item) => emit('item-submit', event, item)"
+                        @item-remove="(event, item) => emit('item-remove', event, item)"
+                      />
+                    </slot>
                   </section>
                   <section
                     v-else
@@ -428,8 +437,10 @@
                   :revert-diff="revertDiff"
                   :creating="creating"
                   :reverting="reverting"
-                  :deploys-on-build="deploysOnBuild"
+                  :building="building"
+                  :actions="actions"
                   @save="save"
+                  @cancel-build="(event) => emit('cancel-build', event)"
                   @add-version="(event) => emit('add-version', event)"
                   @redeploy="(event) => emit('redeploy', event)"
                   @revert="confirmRevert"

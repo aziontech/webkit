@@ -64,7 +64,7 @@ export const fileColumns: TableColumn[] = [
 export const addToFilesActions = [
   { label: 'Upload file', value: 'upload', icon: 'az az-upload' },
   { label: 'Upload folder', value: 'upload-folder', icon: 'az az-folder-open' },
-  { label: 'Add folder', value: 'folder', icon: 'az az-folder-plus' }
+  { label: 'New folder', value: 'folder', icon: 'az az-folder-plus' }
 ]
 
 export const UPLOAD_LIMIT = 300 * 1024 * 1024

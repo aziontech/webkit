@@ -18,20 +18,38 @@
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, watch } from 'vue'
 
-  import {
-    type FunctionInstance,
-    sampleFunctionInstances,
-    sampleFunctionOptions as functionOptions
-  } from '../sample'
+  import { useRecordList } from '../composables/use-record-list'
+  import type { FunctionInstance, FunctionOption, RecordListProps } from '../detail-version-lists'
+  import { sampleFunctionInstances, sampleFunctionOptions } from '../sample'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
   import ModifiedBy from './modified-by.vue'
   import RecordDrawer from './record-drawer.vue'
   import TableEmpty from './table-empty.vue'
 
+  export interface FunctionsInstancesTabProps extends RecordListProps<FunctionInstance> {
+    /** The functions the drawer picks from; left out, the sample functions render. */
+    functions?: FunctionOption[]
+  }
+
+  const props = withDefaults(defineProps<FunctionsInstancesTabProps>(), {
+    records: undefined,
+    functions: undefined,
+    loading: false,
+    saving: false,
+    error: '',
+    readonly: false
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, record: FunctionInstance]
+    remove: [event: MouseEvent, record: FunctionInstance]
+  }>()
+
   const CREATE_FUNCTION = '__create-function__'
+  const functionOptions = computed(() => props.functions ?? sampleFunctionOptions)
   const functionLabel = (value: unknown) =>
-    functionOptions.find((option) => option.value === value)?.label ?? ''
+    functionOptions.value.find((option) => option.value === value)?.label ?? ''
 
   const instanceColumns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', principal: true, hideable: false, sortable: true },
@@ -40,16 +58,19 @@
     { accessorKey: 'active', header: 'Status', minWidth: 104 },
     { accessorKey: 'modifiedAt', header: 'Last modified', minWidth: 160 }
   ]
-  const instances = ref<FunctionInstance[]>(
-    sampleFunctionInstances.map((instance) => ({ ...instance, args: { ...instance.args } }))
-  )
+  const {
+    records: instances,
+    drawerOpen,
+    editingId,
+    editing,
+    openRecord,
+    sent
+  } = useRecordList(props, () => sampleFunctionInstances)
 
   const search = ref('')
   const tableEl = ref<TableExposed | null>(null)
 
-  const drawerOpen = ref(false)
   const functionSelectOpen = ref(false)
-  const editingId = ref('')
   const form = reactive({
     name: '',
     functionId: '',
@@ -57,21 +78,21 @@
     argsJson: '{}'
   })
   const errors = reactive({ name: '', functionId: '', args: '' })
-  const drawerTitle = computed(() =>
-    editingId.value ? 'Edit function instance' : 'Add function instance'
-  )
+  const drawerTitle = computed(() => {
+    if (!editingId.value) return 'Add function instance'
+    return props.readonly ? 'Function instance' : 'Edit function instance'
+  })
   const selectedSchema = computed(
-    () => functionOptions.find((option) => option.value === form.functionId)?.schema ?? null
+    () => functionOptions.value.find((option) => option.value === form.functionId)?.schema ?? null
   )
 
   const openInstance = (instance?: FunctionInstance) => {
-    editingId.value = instance?.id ?? ''
     form.name = instance?.name ?? ''
     form.functionId = instance?.functionId ?? ''
     form.args = { ...(instance?.args ?? {}) }
     form.argsJson = JSON.stringify(instance?.args ?? {}, null, 2)
     Object.assign(errors, { name: '', functionId: '', args: '' })
-    drawerOpen.value = true
+    openRecord(instance)
   }
 
   const onFunction = (value: string) => {
@@ -113,31 +134,23 @@
     return !errors.name && !errors.functionId && !errors.args
   }
 
-  const submit = () => {
+  const submit = (event: Event) => {
     if (!validate()) return
-    const record = {
+    emit('submit', event, {
+      id: editingId.value,
+      active: editing.value?.active ?? true,
+      author: editing.value?.author ?? '',
+      modifiedAt: editing.value?.modifiedAt ?? '',
       name: form.name.trim(),
       functionId: form.functionId,
       args: parsedArgs() ?? {}
-    }
-    const existing = instances.value.find((instance) => instance.id === editingId.value)
-    if (existing) Object.assign(existing, record, { modifiedAt: new Date().toISOString() })
-    else
-      instances.value = [
-        ...instances.value,
-        {
-          id: String(5200 + instances.value.length + 1),
-          ...record,
-          active: true,
-          author: 'John Smith',
-          modifiedAt: new Date().toISOString()
-        }
-      ]
-    drawerOpen.value = false
-    toast.success(
-      existing ? `Instance "${record.name}" saved.` : `Instance "${record.name}" added.`,
-      { description: 'The change is part of this draft until you deploy it.' }
-    )
+    })
+    void sent()
+  }
+  const remove = (event: MouseEvent) => {
+    if (!editing.value) return
+    emit('remove', event, editing.value)
+    void sent()
   }
   const matchingInstances = computed(() =>
     instances.value.filter((row) =>
@@ -162,7 +175,7 @@
         <ListTabHeader
           title="Functions Instances"
           description="Functions instantiated on this resource with their own arguments. A rule runs an instance."
-          action-label="Add function instance"
+          :action-label="readonly ? '' : 'Add function instance'"
           action-icon="az az-plus"
           @action="openInstance()"
         />
@@ -183,6 +196,7 @@
                 row-key="id"
                 sortable
                 :bordered="false"
+                :loading="loading"
                 aria-label="Functions instances"
               >
                 <template #cell-name="{ row }">
@@ -234,7 +248,7 @@
                     no-match="No matching functions instances"
                     empty-title="No functions instances yet"
                     icon="az az-functions"
-                    empty-action-label="Add function instance"
+                    :empty-action-label="readonly ? '' : 'Add function instance'"
                     @clear="search = ''"
                     @add="openInstance()"
                   />
@@ -253,7 +267,12 @@
         :title="drawerTitle"
         description="Pick a function and the arguments it runs with on this resource."
         :submit-label="editingId ? 'Save' : 'Add function instance'"
+        :remove-label="editingId ? 'Remove' : ''"
+        :error="error"
+        :saving="saving"
+        :readonly="readonly"
         @submit="submit"
+        @remove="remove"
       >
         <SettingsGroup
           label="General"

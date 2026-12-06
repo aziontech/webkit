@@ -1,8 +1,10 @@
 import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
 
 import type {
+  VersionDetailAction,
   VersionDetailState,
   VersionDetailTab,
+  VersionDetailTabItem,
   VersionDetailVersion
 } from './detail-version.vue'
 
@@ -33,13 +35,27 @@ export const CREATING_TAG: VersionDetailStateTag = {
 export const tagFor = (entry: VersionDetailVersion): VersionDetailStateTag =>
   STATE_TAGS[entry.state]
 
-export const VERSION_TABS: { value: VersionDetailTab; label: string }[] = [
+export const VERSION_TABS: VersionDetailTabItem[] = [
   { value: 'main-settings', label: 'Settings' },
   { value: 'source', label: 'Source' },
   { value: 'device-groups', label: 'Device Groups' },
   { value: 'cache-settings', label: 'Cache Settings' },
   { value: 'functions-instances', label: 'Functions Instances' },
   { value: 'rules-engine', label: 'Rules Engine' }
+]
+
+export const BUILT_IN_TABS: VersionDetailTab[] = [
+  'source',
+  'device-groups',
+  'cache-settings',
+  'functions-instances'
+]
+
+export const saveActions = (deploysOnBuild: boolean): VersionDetailAction[] => [
+  deploysOnBuild
+    ? { label: 'Build and deploy', value: 'deploy' }
+    : { label: 'Save and build', value: 'build' },
+  { label: 'Save', value: 'save' }
 ]
 
 export const ADD_VERSION = '__create-version__'

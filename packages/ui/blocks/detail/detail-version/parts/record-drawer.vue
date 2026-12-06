@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
@@ -22,12 +23,26 @@
     description: string
     /** The label of the submit button. */
     submitLabel: string
+    /** The label of the remove button; empty hides it. */
+    removeLabel?: string
+    /** Why the last submit or remove failed, shown above the fields. */
+    error?: string
+    /** A submit or remove is running. */
+    saving?: boolean
+    /** The record is only read: the fields are disabled and there is no submit. */
+    readonly?: boolean
   }
 
-  const props = defineProps<RecordDrawerProps>()
+  const props = withDefaults(defineProps<RecordDrawerProps>(), {
+    removeLabel: '',
+    error: '',
+    saving: false,
+    readonly: false
+  })
 
   const emit = defineEmits<{
-    submit: []
+    submit: [event: Event]
+    remove: [event: MouseEvent]
   }>()
 
   defineSlots<{
@@ -45,7 +60,7 @@
     label: () => props.submitLabel,
     group: 'Drawer',
     element: formEl,
-    when: () => drawerOpen.value,
+    when: () => drawerOpen.value && !props.readonly,
     handler: () => formEl.value?.requestSubmit()
   })
 </script>
@@ -62,7 +77,7 @@
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="title"
         novalidate
-        @submit.prevent="emit('submit')"
+        @submit.prevent="(event: Event) => !readonly && !saving && emit('submit', event)"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
@@ -73,7 +88,17 @@
           </div>
         </PanelHeader>
         <PanelBody>
-          <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
+          <Alert
+            v-if="error"
+            class="mb-(--layout-group-gap)"
+            severity="danger"
+            size="small"
+            :label="error"
+          />
+          <fieldset
+            class="m-0 flex min-w-0 flex-col border-0 p-0"
+            :disabled="readonly"
+          >
             <legend class="sr-only">{{ title }}</legend>
             <slot />
           </fieldset>
@@ -81,16 +106,30 @@
         <PanelFooter>
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
+              v-if="removeLabel && !readonly"
+              key="remove"
               type="button"
-              label="Cancel"
+              class="me-auto"
+              :label="removeLabel"
+              variant="danger"
+              size="medium"
+              :disabled="saving"
+              @click="(event: MouseEvent) => emit('remove', event)"
+            />
+            <Button
+              type="button"
+              :label="readonly ? 'Close' : 'Cancel'"
               variant="outline"
               size="medium"
               @click="drawerOpen = false"
             />
             <Button
+              v-if="!readonly"
+              key="submit"
               type="submit"
               variant="primary"
               size="medium"
+              :loading="saving"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
               {{ submitLabel }}

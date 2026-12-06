@@ -19,7 +19,6 @@
   import { computed, ref, watch } from 'vue'
 
   import AllowDialog from './parts/allow-dialog.vue'
-  import { sampleMatches } from './sample'
 
   /** A time range the matches are counted over. */
   export type WafTuningRange = '1h' | '24h' | '7d'
@@ -49,7 +48,7 @@
   }
 
   export interface WafTuningProps {
-    /** The matched rules for the range. Pass an empty list for a rule set with no match yet. Left out, the sample renders. */
+    /** The matched rules for the range; empty (the default) shows the no-match state, so data that has not arrived never renders fake rows. */
     matches?: WafTuningMatch[]
     /** The matches are loading: the settings and actions disable and the table shows skeleton rows. */
     loading?: boolean
@@ -70,7 +69,7 @@
   }
 
   const props = withDefaults(defineProps<WafTuningProps>(), {
-    matches: undefined,
+    matches: () => [],
     loading: false,
     error: '',
     defaultSelectedKeys: () => [],
@@ -113,8 +112,8 @@
     { accessorKey: 'paths', header: 'Top paths', minWidth: 120 }
   ]
 
-  const source = computed<WafTuningMatch[]>(
-    () => props.matches ?? (props.loading || props.error ? [] : sampleMatches)
+  const source = computed<WafTuningMatch[]>(() =>
+    props.loading || props.error ? [] : props.matches
   )
   const loading = computed(() => props.loading)
   const loadFailed = computed(() => props.error !== '')

@@ -31,6 +31,11 @@
   "files": ["sample.ts", "parts/allow-dialog.vue"],
   "variants": [
     {
+      "name": "Matches",
+      "summary": "The rule set with matched requests: the sample rules sorted by hits, minimum 100 hits, ready to check and allow.",
+      "file": "variants/matches.vue"
+    },
+    {
       "name": "Allow",
       "summary": "Two rules checked and the Allow 2 rules dialog open: rule 1005 (SQL injection on 3 paths) and 1201 (Cross-site scripting on 3 paths), 6 allowed rules in all, and an empty Reason.",
       "file": "variants/allow.vue"
