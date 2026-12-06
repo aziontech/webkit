@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import DetailDeploymentLogs, {
   type DeploymentLogsStep
 } from '../../../../blocks/detail/detail-deployment-logs/detail-deployment-logs.vue'
+import CreateFlowCard from '../../../../blocks/detail/detail-deployment-logs/parts/create-flow-card.vue'
 import {
+  sampleCreateFlowFailedSteps,
   sampleFailedSteps,
   sampleSteps,
   sampleSucceededSteps
@@ -90,6 +92,39 @@ describe('detail/detail-deployment-logs', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Redeploy' }))
     expect(view.queryByLabelText('Log view')).toBeNull()
     expect(view.container.textContent).toContain('Redeploying')
+  })
+
+  it('InCreateFlow can skip the clone splash and leave out the failure footer (W23)', async () => {
+    const pending = sampleCreateFlowFailedSteps.map((step) => ({
+      ...step,
+      status: 'pending' as const
+    }))
+    const noClone = render(CreateFlowCard, { props: { steps: pending, cloneStep: false } })
+    expect(noClone.container.textContent).not.toContain('Cloning')
+    expect(noClone.container.querySelector('[data-testid="log-viewer-steps"]')).toBeTruthy()
+    expect(noClone.container.textContent).toContain('Building')
+    noClone.unmount()
+
+    const bare = render(CreateFlowCard, {
+      props: { steps: sampleCreateFlowFailedSteps, footerActions: false }
+    })
+    expect(bare.queryByRole('button', { name: 'Redeploy' })).toBeNull()
+    expect(bare.queryByText('Edit')).toBeNull()
+    bare.unmount()
+
+    const emits = render(CreateFlowCard, { props: { steps: sampleCreateFlowFailedSteps } })
+    await fireEvent.click(emits.getByRole('button', { name: 'Edit' }))
+    await fireEvent.click(emits.getByRole('button', { name: 'Redeploy' }))
+    expect(emits.emitted<unknown[]>('edit')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(emits.emitted<unknown[]>('redeploy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    emits.unmount()
+
+    const slotted = render(CreateFlowCard, {
+      props: { steps: sampleCreateFlowFailedSteps },
+      slots: { footer: '<button type="button">Back to projects</button>' }
+    })
+    expect(slotted.getByRole('button', { name: 'Back to projects' })).toBeTruthy()
+    expect(slotted.queryByRole('button', { name: 'Redeploy' })).toBeNull()
   })
 
   it('renders the steps it is given instead of the sample and reports the open step', async () => {

@@ -191,6 +191,26 @@ describe('shell/shell-console sign-out', () => {
   })
 })
 
+describe('shell/shell-console profile', () => {
+  it('opens the account menu on Your profile and forwards it as account-select', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    host.style.width = '1280px'
+    const view = render(ConsoleShell, { container: host })
+    const footer = within(view.getByTestId('console-layout__account'))
+    await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
+    const profile = await waitFor(() =>
+      within(document.body).getByRole('menuitem', { name: 'Your profile' })
+    )
+    const items = within(document.body).getAllByRole('menuitem')
+    expect(items[0]).toBe(profile)
+    expect(profile.querySelector('.az-user')).toBeTruthy()
+    await fireEvent.click(profile)
+    const calls = view.emitted('account-select') as [Event, string][]
+    expect(calls.at(-1)?.[1]).toBe('profile')
+    expect(calls.at(-1)?.[0]).toBeInstanceOf(MouseEvent)
+  })
+})
+
 describe('shell/shell-console account menu keyboard', () => {
   it('reaches every entry with the arrow keys: the theme radios and Upgrade are menu items', async () => {
     const host = document.body.appendChild(document.createElement('div'))

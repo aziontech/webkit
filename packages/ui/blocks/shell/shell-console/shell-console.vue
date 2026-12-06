@@ -62,7 +62,7 @@
     create: [event: MouseEvent | KeyboardEvent]
     /** Any other palette value (`recent:<id>`, `action:<id>`) for the app to route. */
     'search-select': [event: MouseEvent | KeyboardEvent, value: string]
-    /** Any other account menu value (`settings`, `personal-tokens`, `docs`, `upgrade`). */
+    /** Any other account menu value (`profile`, `settings`, `personal-tokens`, `docs`, `upgrade`). */
     'account-select': [event: MouseEvent | KeyboardEvent, value: string]
   }>()
 
@@ -235,6 +235,17 @@
             <span class="truncate text-body-xs text-(--text-muted)">{{ account.email }}</span>
           </div>
         </template>
+        <DropdownMenu.Item
+          value="profile"
+          label="Your profile"
+        >
+          <template #trailing>
+            <i
+              class="az az-user"
+              aria-hidden="true"
+            />
+          </template>
+        </DropdownMenu.Item>
         <DropdownMenu.Item
           value="settings"
           label="Account settings"

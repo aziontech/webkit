@@ -41,7 +41,7 @@ In the `search` slot: Recents (only while the query is empty) and Actions, as `C
 
 ### G. Account menu — `DropdownMenu` (required)
 
-In the `account-menu` slot, as `DropdownMenu.Group`s: identity, Account settings and Personal tokens, the theme, Docs, Log out, and the Upgrade to Pro item over the system status foot. Every control in it is a `DropdownMenu.Item`, so the arrow keys reach all of them: a button or a segmented control inside a menu is skipped by the arrows and breaks the menu pattern. The layout opens it from the rail footer and from the header avatar. The layout emits `account-select` `(event, value)` for each item; the block answers `logout` by emitting `sign-out` `(event)`, sets the theme on `theme:system`, `theme:dark` and `theme:light`, forwards every other value (`settings`, `personal-tokens`, `docs`, `upgrade`) as its own `account-select` `(event, value)`, and clears nothing itself.
+In the `account-menu` slot, as `DropdownMenu.Group`s: identity, Your profile (first, `value="profile"`, `az-user`), Account settings and Personal tokens, the theme, Docs, Log out, and the Upgrade to Pro item over the system status foot. Every control in it is a `DropdownMenu.Item`, so the arrow keys reach all of them: a button or a segmented control inside a menu is skipped by the arrows and breaks the menu pattern. The layout opens it from the rail footer and from the header avatar. The layout emits `account-select` `(event, value)` for each item; the block answers `logout` by emitting `sign-out` `(event)`, sets the theme on `theme:system`, `theme:dark` and `theme:light`, forwards every other value (`profile`, `settings`, `personal-tokens`, `docs`, `upgrade`) as its own `account-select` `(event, value)`, and clears nothing itself.
 
 ### H. Theme — `DropdownMenu.Item` radios (required)
 
@@ -83,12 +83,12 @@ The app's one toast region, at `bottom-end`, mounted once by the shell because i
 | `activeId`    | `string`               | The rail row to mark current. Left out, the layout follows the route (the sample tree marks Applications). |
 | `breadcrumbs` | `BreadcrumbItemData[]` | The trail of the current page from the route meta; `[]` on a first-level page.                             |
 
-| Event            | Payload          | When                                                                            |
-| ---------------- | ---------------- | ------------------------------------------------------------------------------- |
-| `sign-out`       | `(event)`        | Log out in the account menu was chosen.                                         |
-| `create`         | `(event)`        | Create in the header (full or compact) or the palette's Create action.          |
-| `search-select`  | `(event, value)` | Any other palette value: `recent:<id>` or an `action:<id>` the app added.       |
-| `account-select` | `(event, value)` | Any other account menu value: `settings`, `personal-tokens`, `docs`, `upgrade`. |
+| Event            | Payload          | When                                                                                                      |
+| ---------------- | ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `sign-out`       | `(event)`        | Log out in the account menu was chosen.                                                                   |
+| `create`         | `(event)`        | Create in the header (full or compact) or the palette's Create action.                                    |
+| `search-select`  | `(event, value)` | Any other palette value: `recent:<id>` or an `action:<id>` the app added.                                 |
+| `account-select` | `(event, value)` | Any other account menu value: `profile` (Your profile), `settings`, `personal-tokens`, `docs`, `upgrade`. |
 
 ```vue
 <ShellConsole
@@ -130,7 +130,7 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 ## Copy
 
 - **Palette groups:** `Recents`, `Actions`; the layout's placeholder `Search pages and commands` and its empty line come from the locale catalog.
-- **Navigation and menu items:** nouns as the module pages are titled (`Personal tokens`, `Activity history`, `Build and deployment`, `Account settings`); Azion product names keep theirs (`Edge DNS`, `Real-Time Metrics`). No ampersand.
+- **Navigation and menu items:** nouns as the module pages are titled (`Your profile`, `Personal tokens`, `Activity history`, `Build and deployment`, `Account settings`); Azion product names keep theirs (`Edge DNS`, `Real-Time Metrics`). No ampersand.
 - **Status:** a short state, not a sentence: `All systems operational`.
 - **Load failure:** what failed, as a sentence: `The account list could not be loaded.`; the action is `Retry`, the word every block uses (auth included).
 - **Header actions:** `Create`, `Agent`.

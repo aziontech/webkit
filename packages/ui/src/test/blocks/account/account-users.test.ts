@@ -1,5 +1,6 @@
+import { toast } from '@aziontech/ui/toast'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import AccountUsers from '../../../../blocks/account/account-users/account-users.vue'
@@ -129,7 +130,8 @@ describe('account/account-users', () => {
     expect(button(dialog()!, 'Edit role')).toBeUndefined()
   })
 
-  it('renders the users it is given and emits invite with the values instead of faking a send', async () => {
+  it('renders the users it is given and emits invite with no toast, leaving it to the page', async () => {
+    const success = vi.spyOn(toast, 'success')
     const view = render(AccountUsers, {
       props: {
         defaultInviteOpen: true,
@@ -166,6 +168,8 @@ describe('account/account-users', () => {
       role: 'Developer',
       teams: ['ops']
     })
+    expect(success).not.toHaveBeenCalled()
+    success.mockRestore()
   })
 
   it('emits refresh and retry, and shows the error message in place of the table', async () => {
