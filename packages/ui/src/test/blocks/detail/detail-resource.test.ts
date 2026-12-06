@@ -6,6 +6,7 @@ import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resour
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
 import DeployAction from '../../../../blocks/detail/detail-resource/parts/deploy-action.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
+import ResourceVersionsTable from '../../../../blocks/detail/detail-resource/parts/resource-versions-table.vue'
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
 import FirstDeploy from '../../../../blocks/detail/detail-resource/variants/first-deploy.vue'
@@ -226,6 +227,59 @@ describe('detail-resource#ResourceVersions', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('detail-resource ResourceVersionsTable', () => {
+  const rows = [
+    {
+      id: 'V2',
+      name: 'V2',
+      state: 'ready',
+      description: 'Tune cache',
+      author: 'Jane Doe',
+      createdAt: '2026-11-02T10:00:00Z'
+    },
+    {
+      id: 'V1',
+      name: 'V1',
+      state: 'archived',
+      description: 'First',
+      author: 'Sam Lee',
+      createdAt: '2026-11-01T10:00:00Z'
+    }
+  ]
+  const menuRow = (name: string) =>
+    waitFor(() => {
+      const row = Array.from(
+        document.body.querySelectorAll<HTMLElement>('[role^="menuitem"]')
+      ).find((item) => item.textContent?.includes(name))
+      if (!row) throw new Error(`No ${name} menu row`)
+      return row
+    })
+
+  it('renders the versions it is given, filters by status and hides a column', async () => {
+    const view = render(ResourceVersionsTable, { props: { versions: rows } })
+    expect(view.getAllByRole('row')).toHaveLength(3)
+    expect(view.container.textContent).not.toContain('ANWDC7RA')
+    await fireEvent.click(view.getByRole('button', { name: 'Filter' }))
+    await fireEvent.click(await menuRow('Archived'))
+    await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(2))
+    expect(view.container.textContent).toContain('First')
+    await fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
+    await fireEvent.click(await menuRow('Description'))
+    await waitFor(() => expect(view.container.textContent).not.toContain('First'))
+  })
+
+  it('emits deploy from the row menu and refresh from the toolbar', async () => {
+    const view = render(ResourceVersionsTable, { props: { versions: rows } })
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    expect(view.emitted('refresh')).toHaveLength(1)
+    await fireEvent.click(view.getAllByRole('button', { name: 'Version actions' })[0]!)
+    await fireEvent.click(await menuRow('Deploy'))
+    const [[, version]] = view.emitted('deploy') as [[Event, { id: string }]]
+    expect(version.id).toBe('V2')
   })
 })
 

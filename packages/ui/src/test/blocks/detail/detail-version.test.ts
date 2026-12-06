@@ -6,6 +6,10 @@ import { type Component, defineComponent, h } from 'vue'
 import DetailVersion, {
   type VersionDetailVersion
 } from '../../../../blocks/detail/detail-version/detail-version.vue'
+import {
+  versionActions,
+  type VersionState
+} from '../../../../blocks/detail/detail-version/lib/version-actions'
 import DeviceGroups from '../../../../blocks/detail/detail-version/variants/device-groups.vue'
 import EnvironmentCrumb from '../../../../blocks/detail/detail-version/variants/environment-crumb.vue'
 import Revert from '../../../../blocks/detail/detail-version/variants/revert.vue'
@@ -135,7 +139,7 @@ describe('detail/detail-version', () => {
     render(Revert)
     const history = document.querySelector('[aria-current="page"]') as HTMLAnchorElement
     expect(history.tagName).toBe('A')
-    expect(history.getAttribute('href')).toBe('/resources/web-app/versions/AK7D0ZX4')
+    expect(history.getAttribute('href')).toBe('/resources/1784552864/versions/AK7D0ZX4')
   })
 
   it('tells a search with no match apart from an empty list', async () => {
@@ -283,6 +287,50 @@ describe('detail-version data', () => {
     expect(version.id).toBe('B0OLD001')
   })
 
+  it('runs a menu action directly and emits it with the version id', async () => {
+    const view = render(DetailVersion, { props: { versions, versionId: 'B0OLD001' } })
+    const primary = view.getByTestId('version-detail-bar__actions__primary')
+    expect(primary.textContent).toContain('Revert to B0OLD001')
+    await fireEvent.click(view.getByTestId('version-detail-bar__actions__toggle'))
+    const archive = await waitFor(() =>
+      Array.from(document.body.querySelectorAll<HTMLElement>('[role^="menuitem"]')).find((item) =>
+        item.textContent?.includes('Archive')
+      )!
+    )
+    await fireEvent.click(archive)
+    const [[, request]] = view.emitted('action') as [[MouseEvent, unknown]]
+    expect(request).toEqual({ action: 'archive', versionId: 'B0OLD001' })
+    expect(primary.textContent).toContain('Revert to B0OLD001')
+  })
+
+  it('offers Deploy on a ready version when revert is turned off', async () => {
+    const view = render(DetailVersion, {
+      props: { versions, versionId: 'B0OLD001', revertable: false }
+    })
+    await fireEvent.click(view.getByTestId('version-detail-bar__actions__primary'))
+    const [[, request]] = view.emitted('action') as [[MouseEvent, unknown]]
+    expect(request).toEqual({ action: 'deploy', versionId: 'B0OLD001' })
+  })
+
+  it('emits open-version from a history link and moves the version in place', async () => {
+    class UntouchedClick extends MouseEvent {
+      override preventDefault() {}
+    }
+    const stay = (event: Event) => Event.prototype.preventDefault.call(event)
+    window.addEventListener('click', stay)
+    const view = render(DetailVersion, {
+      props: { versions, versionId: 'B1LIVE01', historyOpen: true }
+    })
+    const link = view.container.querySelector<HTMLAnchorElement>(
+      '[data-testid="version-detail-history"] a[href$="/versions/B0OLD001"]'
+    )!
+    link.dispatchEvent(new UntouchedClick('click', { bubbles: true, cancelable: true }))
+    window.removeEventListener('click', stay)
+    const [[, id]] = view.emitted('open-version') as [[Event, string]]
+    expect(id).toBe('B0OLD001')
+    await waitFor(() => expect(view.emitted('update:versionId')?.[0]).toEqual(['B0OLD001']))
+  })
+
   it('keeps a space before every quoted name in the detail samples', () => {
     const samples = import.meta.glob<string>('../../../../blocks/detail/*/sample.ts', {
       query: '?raw',
@@ -309,5 +357,27 @@ describe('detail-version#VersionHistory', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('detail-version versionActions', () => {
+  const saveActions = [
+    { value: 'build' as const, label: 'Save and build' },
+    { value: 'save' as const, label: 'Save' }
+  ]
+  const shape = (state: VersionState, revertTo?: string) => {
+    const actions = versionActions(state, { saveActions, revertTo })
+    return [actions.primary?.value, actions.menu.map((entry) => entry.value)]
+  }
+
+  it('maps every state to its primary action and menu', () => {
+    expect(shape('draft')).toEqual(['save-and-build', ['save', 'delete-version']])
+    expect(shape('failed')).toEqual(['save-and-build', ['save', 'delete-version']])
+    expect(shape('building')).toEqual(['cancel-build', []])
+    expect(shape('ready')).toEqual(['deploy', ['new-version', 'archive', 'delete-version']])
+    expect(shape('ready', 'B0')).toEqual(['revert', ['new-version', 'archive', 'delete-version']])
+    expect(shape('deploying')).toEqual([undefined, []])
+    expect(shape('deployed')).toEqual(['redeploy', ['new-version']])
+    expect(shape('archived')).toEqual(['new-version', ['delete-version']])
   })
 })

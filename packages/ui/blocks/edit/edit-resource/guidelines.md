@@ -21,7 +21,7 @@ The settings page of one existing resource. The user comes here to change how th
 
 ### A. Resource tabs — `PageTabs`, `Tabs` (optional)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Settings last, in a `sticky top-0` wrapper on the canvas fill so it stays in view while the layout scrolls. A first-level resource with no tabs drops this bar and renders the page at its own settings route.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Settings last, in a `sticky top-0` wrapper on the canvas fill so it stays in view while the layout scrolls. A first-level resource with no tabs drops this bar and renders the page at its own settings route. When the app already draws the resource's tabs (its page owns `PageTabs` and renders this block as the Settings panel), pass `:page-tabs="false"`: the page, the settings tab page and the deployable settings page then render the body alone, so the page never shows two tab bars.
 
 ### B. Page heading — `PageHeader` (required)
 
@@ -78,6 +78,7 @@ ProjectSettings takes the saved settings through props and emits the values on S
 | `stale`        | `EditResourceProject`          | The version saved elsewhere after the form opened: the Changed elsewhere notice, Reload with Undo, and the overwrite question on Save. |
 | `loading`      | `boolean`                      | The save is in flight: the fields turn read-only, Discard disables and Save spins. When it turns off with no `error`, the bar leaves.  |
 | `error`        | `string`                       | Why the save failed, the description of the error toast with Retry; the edits stay.                                                    |
+| `pageTabs`     | `boolean`                      | Draws the resource's own tab bar; `false` renders the body alone inside the page's tabs. `true` by default.                            |
 | `v-model:tab`  | `string`                       | The active page tab, `main-settings` by default; bind it to the route.                                                                 |
 
 | Event     | Payload           | When                                                    |
@@ -177,7 +178,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - ProjectSettings: a project's Settings tab with General, Modules and Subscription modules from `resource` (the sample when left out); the save bar is hidden until an edit. Save emits `submit`; `loading` holds the fields read-only and spins Save, and `error` set when it ends raises the error toast with Retry.
-- DeployableSettings: a deployable resource's Settings tab with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dialog`.
+- DeployableSettings: a deployable resource's Settings tab with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dialog`. The domains are part of the form: Add domain opens a small dialog (a host name, checked for shape and for a domain the resource already answers on) and adds a row with no environment yet; Delete on a row asks, then removes it from the form. Either makes the form dirty, and both go out with the save. The deployable settings page takes `resource` (domains included), `persist`, `pageTabs` and `deleting`, and emits `delete` `(event)`; with `persist` or `deleting` set, no sample timer runs.
 - PolicySettings: a security policy's Settings tab with General, Modules with one locked on, Debug rules and Status.
 - WafSettings: a WAF rule set's Main settings tab with General, Status (Active and the Blocking or Learning Mode `Select`) and Threats, one row per threat family with a Sensitivity `Select` beside its `Switch`; the Sensitivity is disabled while its threat is off, and Save confirms in a toast.
 - ResourceSettings: a first-level resource with no tabs at its own settings route; Save checks every field before it commits.

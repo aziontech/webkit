@@ -1,24 +1,26 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Resizable from '@aziontech/ui/resizable'
   import { computed, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
+  import { useVersionNavigation } from './composables/use-version-navigation'
   import { useVersionSettings } from './composables/use-version-settings'
   import type { VersionDetailItem, VersionDetailLists } from './detail-version-lists'
+  import { BUILT_IN_TABS, saveActions, VERSION_TABS } from './detail-version-states'
   import {
-    ADD_ENVIRONMENT,
-    ADD_VERSION,
-    BUILT_IN_TABS,
-    saveActions,
-    VERSION_TABS
-  } from './detail-version-states'
+    isEditableState,
+    saveActionOf,
+    type VersionActionId,
+    versionActions,
+    type VersionSaveAction,
+    type VersionState
+  } from './lib/version-actions'
   import CreatingWire from './parts/creating-wire.vue'
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
+  import VersionExternalTab from './parts/version-external-tab.vue'
   import VersionHistory from './parts/version-history.vue'
   import VersionLeaveDialog from './parts/version-leave-dialog.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
@@ -32,8 +34,8 @@
     sampleVersions
   } from './sample'
 
-  /** Where a version is in its life: an editable draft, the deployed one, or an earlier built one. */
-  export type VersionDetailState = 'draft' | 'deployed' | 'ready'
+  /** Where a version is in its life: draft and failed are editable; building, ready, deploying, deployed and archived are read-only. */
+  export type VersionDetailState = VersionState
 
   /** A tab of the version workspace. */
   export type VersionDetailTab =
@@ -61,7 +63,21 @@
   }
 
   /** What a save from the version bar asks for. */
-  export type VersionDetailSaveAction = 'save' | 'build' | 'deploy'
+  export type VersionDetailSaveAction = VersionSaveAction
+
+  /** An action of the version bar that has no event of its own. */
+  export type VersionDetailActionId = Extract<
+    VersionActionId,
+    'deploy' | 'archive' | 'delete-version'
+  >
+
+  /** The payload of the action event. */
+  export interface VersionDetailActionRequest {
+    /** The action picked. */
+    action: VersionDetailActionId
+    /** The version it acts on. */
+    versionId: string
+  }
 
   /** A save action of the version bar's split button. */
   export interface VersionDetailAction {
@@ -156,8 +172,10 @@
     savedSettings?: VersionDetailSettings
     /** The diff the revert dialog shows; left out, the sample diff renders. */
     revertDiff?: VersionDetailRevertDiff
-    /** The environments; when set, the trail starts with an environment crumb. */
+    /** The environments; when set, the trail starts with an environment crumb and the switcher tags the versions they serve. Left out, the page has no environment pieces. */
     environments?: VersionDetailEnvironment[]
+    /** A ready version offers Revert to the deployed one, with its diff dialog; false offers Deploy, emitted as an action. */
+    revertable?: boolean
     /** A new version is being copied from the viewed one. */
     creating?: boolean
     /** A revert to the viewed version is running. */
@@ -184,6 +202,7 @@
     savedSettings: undefined,
     revertDiff: undefined,
     environments: undefined,
+    revertable: true,
     creating: false,
     reverting: false,
     building: false,
@@ -206,6 +225,8 @@
     redeploy: [event: MouseEvent]
     revert: [event: MouseEvent, version: VersionDetailVersion]
     'version-change': [event: Event, versionId: string]
+    'open-version': [event: Event, versionId: string]
+    action: [event: MouseEvent | KeyboardEvent, request: VersionDetailActionRequest]
   }>()
 
   const versionId = defineModel<string>('versionId', { default: '' })
@@ -246,8 +267,11 @@
       }
   )
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
-  const isDraft = computed(() => viewed.value.state === 'draft')
-  const editable = computed(() => isDraft.value && !props.building && !props.creating)
+  const viewedState = computed<VersionState>(() =>
+    props.building && isEditableState(viewed.value.state) ? 'building' : viewed.value.state
+  )
+  const isDraft = computed(() => isEditableState(viewed.value.state))
+  const editable = computed(() => isEditableState(viewedState.value) && !props.creating)
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
     viewed.value.state === 'ready' ? (deployed.value ?? viewed.value) : viewed.value
@@ -256,7 +280,12 @@
     versions.value.slice(versions.value.findIndex((entry) => entry.id === version.value.id) + 1)
   )
   const tabs = computed(() => props.tabs ?? VERSION_TABS)
-  const actions = computed(() => props.actions ?? saveActions(props.deploysOnBuild))
+  const barActions = computed(() =>
+    versionActions(viewedState.value, {
+      saveActions: props.actions ?? saveActions(props.deploysOnBuild),
+      revertTo: props.revertable && deployed.value ? viewed.value.name : undefined
+    })
+  )
   const crumbs = computed(
     () =>
       props.breadcrumbs ?? [
@@ -292,22 +321,15 @@
     { immediate: true }
   )
 
-  const changeVersion = async (next: string) => {
-    if (next === viewed.value.id || !(await leaveGuard.confirmLeave())) return
-    const event = new CustomEvent('version-change', { cancelable: true, detail: next })
-    emit('version-change', event, next)
-    if (!event.defaultPrevented) versionId.value = next
-  }
-  const pickVersion = (value: unknown) => {
-    if (value !== ADD_VERSION && value !== undefined && value !== null)
-      void changeVersion(String(value))
-  }
-  const pickEnvironment = (value: unknown) => {
-    if (value === ADD_ENVIRONMENT || value === undefined || value === null) return
-    environment.value = String(value)
-    const served = environments.value.find((entry) => entry.name === value)?.serves
-    if (served) void changeVersion(served)
-  }
+  const { openVersion, pickVersion, pickEnvironment } = useVersionNavigation({
+    viewedId: () => viewed.value.id,
+    environments: () => environments.value,
+    versionId,
+    environment,
+    confirmLeave: () => leaveGuard.confirmLeave(),
+    onOpen: (event, id) => emit('open-version', event, id),
+    onChange: (event, id) => emit('version-change', event, id)
+  })
 
   const openHistory = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
     if (value === 'history' && historyExpanded.value) {
@@ -323,9 +345,20 @@
     editing.value = false
     emit('save-description', event, description.value)
   }
-  const save = (event: MouseEvent, action: VersionDetailSaveAction) =>
-    emit('save', event, { action, settings: snapshot() })
-  const confirmRevert = (event: MouseEvent) => emit('revert', event, viewed.value)
+  const ACTION_EVENTS: Partial<Record<VersionActionId, (event: MouseEvent) => void>> = {
+    'cancel-build': (event) => emit('cancel-build', event),
+    'new-version': (event) => emit('add-version', event),
+    redeploy: (event) => emit('redeploy', event),
+    revert: (event) => emit('revert', event, viewed.value)
+  }
+  const runAction = (event: MouseEvent | KeyboardEvent, action: VersionActionId) => {
+    const saveAction = saveActionOf(action)
+    if (saveAction)
+      return emit('save', event as MouseEvent, { action: saveAction, settings: snapshot() })
+    const dedicated = ACTION_EVENTS[action]
+    if (dedicated) return dedicated(event as MouseEvent)
+    emit('action', event, { action: action as VersionDetailActionId, versionId: viewed.value.id })
+  }
 
   const TAB_PANEL_CLASS =
     'grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] transition-opacity duration-moderate-01 ' +
@@ -409,25 +442,10 @@
                     :key="`external-${activeTab}`"
                     :class="TAB_PANEL_CLASS"
                   >
-                    <div class="layout-column layout-boundary flex min-w-0 flex-col">
-                      <div class="layout-section-start">
-                        <EmptyState
-                          size="medium"
-                          icon="az az-external-link"
-                          :title="tabLabel"
-                          :description="`${tabLabel} opens on its own page.`"
-                        >
-                          <template #actions>
-                            <Button
-                              :label="`Open ${tabLabel}`"
-                              variant="outline"
-                              size="small"
-                              :href="`/resources/${resource.name}/${activeTab}`"
-                            />
-                          </template>
-                        </EmptyState>
-                      </div>
-                    </div>
+                    <VersionExternalTab
+                      :label="tabLabel"
+                      :href="`${resource.href}/${activeTab}`"
+                    />
                   </section>
                 </Transition>
 
@@ -437,13 +455,9 @@
                   :revert-diff="revertDiff"
                   :creating="creating"
                   :reverting="reverting"
-                  :building="building"
-                  :actions="actions"
-                  @save="save"
-                  @cancel-build="(event) => emit('cancel-build', event)"
-                  @add-version="(event) => emit('add-version', event)"
-                  @redeploy="(event) => emit('redeploy', event)"
-                  @revert="confirmRevert"
+                  :building="viewedState === 'building'"
+                  :actions="barActions"
+                  @action="runAction"
                 />
               </div>
             </Resizable.Pane>
@@ -465,11 +479,13 @@
                 v-model:editing="editing"
                 v-model:draft-text="draftText"
                 :resource-name="resource.name"
+                :resource-href="resource.href"
                 :viewed-id="viewed.id"
                 :version="version"
                 :earlier="earlier"
                 :description="description"
                 @save="saveDescription"
+                @open="openVersion"
               />
             </Resizable.Pane>
           </Resizable>

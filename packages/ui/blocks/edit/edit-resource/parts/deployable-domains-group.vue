@@ -16,6 +16,7 @@
 
   const emit = defineEmits<{
     remove: [event: Event, row: DeployableDomainRow]
+    add: [event: MouseEvent]
   }>()
 
   const { saving, domains } = useDeployableSettingsContext()
@@ -53,7 +54,10 @@
               <template v-if="row.environment">{{ value }}</template>
             </template>
             <template #cell-certificate="{ value }">
-              <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
+              <span
+                v-if="value"
+                class="inline-flex min-w-0 items-center gap-(--spacing-2xs)"
+              >
                 <i
                   class="az az-verified shrink-0 text-(--text-muted)"
                   aria-hidden="true"
@@ -121,6 +125,7 @@
               size="medium"
               icon="az az-plus"
               :disabled="saving"
+              @click="(event: MouseEvent) => emit('add', event)"
             />
           </div>
         </div>

@@ -23,6 +23,8 @@
     saving?: boolean
     /** The tab that carries the unsaved-changes dot while the form holds edits. */
     dirtyTab?: string
+    /** Draws the tab bar; false renders the page body alone, inside the page's tabs. */
+    pageTabs?: boolean
     /** The leave guard; set, a tab change while dirty asks first and the leave dialog renders. */
     guard?: SettingsLeaveDialogProps['guard'] & { confirmLeave: () => Promise<boolean> }
   }
@@ -31,6 +33,7 @@
     dirty: false,
     saving: false,
     dirtyTab: '',
+    pageTabs: true,
     guard: undefined
   })
 
@@ -62,7 +65,10 @@
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-1 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
           v-for="tab in tabs"

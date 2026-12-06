@@ -12,6 +12,7 @@
     VersionDetailVersion
   } from '../detail-version.vue'
   import { CREATING_TAG, tagFor } from '../detail-version-states'
+  import { isEditableState } from '../lib/version-actions'
 
   export interface VersionTabBarProps {
     /** The tabs, in order. */
@@ -32,7 +33,7 @@
 
   const activeTab = defineModel<VersionDetailTab>('tab', { required: true })
 
-  const isDraft = computed(() => props.viewed.state === 'draft')
+  const isDraft = computed(() => isEditableState(props.viewed.state))
   const tag = computed(() => (props.creating ? CREATING_TAG : tagFor(props.viewed)))
 </script>
 

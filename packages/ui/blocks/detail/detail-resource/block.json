@@ -81,6 +81,7 @@
     "parts/project-drop-target.vue",
     "parts/resource-build-page.vue",
     "parts/resource-build-repository.vue",
+    "parts/resource-versions-controls.vue",
     "parts/resource-versions-table.vue",
     "parts/service-environment-switch.vue",
     "parts/summary-modified.vue",
