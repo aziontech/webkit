@@ -1,11 +1,11 @@
 # DetailVersion (`detail/detail-version`)
 
-> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's last crumb is a transparent select that switches between the resource versions, each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar with Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the Save and deploy `SplitButton` on a draft or Add version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a list with the controls row and an add or edit `Drawer`), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb` and `EmptyState`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.
+> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's last crumb is a transparent select that switches between the resource versions (picking one emits `version-change` so the app routes to the version's URL), each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar with Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the Save and build `SplitButton` on a draft (Build and deploy under the latest policy) or Add version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a list with the controls row and an add or edit `Drawer`), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb` and `EmptyState`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.
 
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
+- Components: [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -31,7 +31,7 @@ One version of a resource, opened from its Versions tab. The user is here to cha
 
 ### A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `Tag`, `IconButton`, `Tooltip` (required)
 
-The page sets the trail with `ConsoleLayout.Breadcrumb`: `items` are the module and the resource, and the slot holds the version, a `Select` with `variant="ghost"`, `size="small"` and `aria-label="Switch version"`, no `w-full`. The version is part of the route, so picking one navigates. Its content has a small search `Input`, a Versions group where each option carries its state `Tag` (Draft, Deployed, Ready), a no-match line, and a footer option that creates a new version. The version is never a page title.
+The page sets the trail with `ConsoleLayout.Breadcrumb`: `items` are the module and the resource, and the slot holds the version, a `Select` with `variant="ghost"`, `size="small"` and `aria-label="Switch version"`, no `w-full`. The version is part of the route, so picking one navigates: the block emits `version-change` with `(event, versionId)` and the app routes to `/<product>/:id/versions/:versionId` (`router.push`, so Back returns to the version before). The event is cancelable; unless the app calls `event.preventDefault()`, the block also moves `v-model:version-id`. A dirty draft asks first (see Leaving a dirty draft). Its content has a small search `Input`, a Versions group where each option carries its state `Tag` (Draft, Deployed, Ready), a no-match line, and a footer option that creates a new version. The version is never a page title.
 
 The layout hides its breadcrumbs while compact, so the body opens on a row (`md:hidden`, its own `nav` named Breadcrumb) that carries a Back `IconButton` to the resource's Versions tab and the same `Select` crumbs, full width: the version, and in EnvironmentCrumb the environment before it. A phone keeps every switch the desktop breadcrumb offers.
 
@@ -49,7 +49,7 @@ The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the ta
 
 ### E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 
-A bar pinned to the bottom of the settings pane, aligned with the column above it. It names the state with a `Tag` and one sentence. On a draft it holds a primary medium `SplitButton` that saves and deploys, with Save and build and Save in its menu. On a built version it reads Viewing a deployed version with a Read-only tag and offers Add version and Redeploy.
+A bar pinned to the bottom of the settings pane, aligned with the column above it. It names the state with a `Tag` and one sentence. On a draft it holds a primary medium `SplitButton` that reads **Save and build**, with Save in its menu: Save keeps the draft, Save and build saves it and builds it into a Ready version, and the user stays on the page either way (a save never deploys). Only when the deployment policy is `latest` (`deploys-on-build`), where every build deploys, does the primary read **Build and deploy**, and the bar's line says that every build deploys. Deploying a Ready version opens `create/create-deploy-drawer` from the resource page or the bar's Redeploy. On a built version it reads Viewing a deployed version with a Read-only tag and offers Add version and Redeploy.
 
 ### F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
 
@@ -84,20 +84,22 @@ The block takes its versions and settings through props and emits every action; 
 | `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.                                                                           |
 | `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                              |
 | `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                               |
+| `deploysOnBuild`       | `boolean`                    | The deployment policy is `latest`: the draft's primary action reads Build and deploy and the bar says every build deploys. `false` by default.                                |
 | `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
-| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                                                                                       |
+| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail emits `version-change`, then updates it unless prevented. Empty shows the first version.                                         |
 | `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                     |
 | `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
 | `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                         |
 
-| Event              | Payload                         | When                                                                       |
-| ------------------ | ------------------------------- | -------------------------------------------------------------------------- |
-| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `deploy`, `build` or `save`. |
-| `save-description` | `(event, description)`          | Save under the description editor in the history.                          |
-| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                       |
-| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                          |
-| `redeploy`         | `(event)`                       | Redeploy on a deployed version.                                            |
-| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                           |
+| Event              | Payload                         | When                                                                                               |
+| ------------------ | ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `build` or `save` (`deploy` under `deploysOnBuild`). |
+| `version-change`   | `(event, versionId)`            | A version (or an environment serving another version) was picked; route to it.                     |
+| `save-description` | `(event, description)`          | Save under the description editor in the history.                                                  |
+| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                                               |
+| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                                                  |
+| `redeploy`         | `(event)`                       | Redeploy on a deployed version.                                                                    |
+| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                                                   |
 
 To go live, render the block from the version route and pass what the API returns:
 
@@ -105,20 +107,32 @@ To go live, render the block from the version route and pass what the API return
 <script setup lang="ts">
   import DetailVersion from './detail-version.vue'
 
-  const { versionId, versions, settings, saveVersion, revertTo, reverting } = useVersion()
+  import { useRoute, useRouter } from 'vue-router'
+
+  const route = useRoute()
+  const router = useRouter()
+  const { versions, settings, saveVersion, revertTo, reverting, deploysOnBuild } = useVersion()
 </script>
 
 <template>
   <DetailVersion
-    v-model:version-id="versionId"
+    :version-id="String(route.params.versionId)"
     :versions="versions"
     :settings="settings"
     :reverting="reverting"
+    :deploys-on-build="deploysOnBuild"
+    @version-change="(event, id) => router.push(`/applications/${route.params.id}/versions/${id}`)"
     @save="(event, { action, settings }) => saveVersion(action, settings)"
     @revert="(event, version) => revertTo(version.id)"
   />
 </template>
 ```
+
+`saveVersion` passes the saved settings back through `settings`, which clears the draft's dirty state. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page.
+
+## Leaving a dirty draft
+
+The draft's settings register with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, installed once with `installLeaveGuard(router)`): leaving by any link, Back or another version asks Keep editing or Discard changes in a `ConfirmDialog`, and a reload asks the browser to confirm. A built version is read-only and never asks.
 
 Then delete `sample.ts` and its import.
 
@@ -126,7 +140,7 @@ Then delete `sample.ts` and its import.
 
 - Keep one primary action on the page, in the version bar; the tabs share it.
 - Lock the settings fieldset, not each control one by one, when the version is built.
-- Let the user switch versions from the breadcrumb without going back to the list.
+- Let the user switch versions from the breadcrumb without going back to the list; route on `version-change`, so the URL always names the version.
 - Set the trail from the page with `ConsoleLayout.Breadcrumb`, and mark the root with `data-layout-fill`.
 - Show the state in three places that agree: the breadcrumb option, the tab row tag and the version bar.
 - Keep the history pane collapsible and resizable so the settings keep their width when it is closed.
@@ -152,7 +166,7 @@ Then delete `sample.ts` and its import.
 
 - **Version state tags:** one word, e.g. "Draft", "Deployed", "Ready", "Editable", "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
-- **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
+- **Save actions:** verb first, three words or fewer: "Save and build" and "Save" on a draft, "Build and deploy" only under the `latest` policy. Never "Save and deploy".
 - **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>".
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
 - **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
@@ -175,7 +189,7 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
+- Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and build split button in the version bar.
 - Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add version and Redeploy.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
@@ -196,7 +210,7 @@ Then delete `sample.ts` and its import.
 - `create/create-drawer` — the add and edit drawers of the list tabs.
 - `state/state-page-skeleton` — the skeleton wires Creating draws.
 - `create/create-deploy-drawer` — deploying a version outside this page.
-- `state/state-async-submit` — how the version bar locks while Save and deploy runs.
+- `state/state-async-submit` — how a build or a revert reports through the run store (`@aziontech/ui/use-async-run`).
 - `SettingsRow` — the row primitive of every settings section; see `skills/azion-ui-form` and `skills/azion-ui-layout`.
 
 ## Variants
@@ -227,6 +241,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
@@ -236,6 +251,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
+  import VersionLeaveDialog from './parts/version-leave-dialog.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
   import {
@@ -349,6 +365,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     creating?: boolean
     /** A revert to the viewed version is running. */
     reverting?: boolean
+    /** The deployment policy is latest: every build deploys, so a draft's primary action reads Build and deploy. */
+    deploysOnBuild?: boolean
     /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
     now?: string | number | Date
   }
@@ -361,6 +379,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     environments: undefined,
     creating: false,
     reverting: false,
+    deploysOnBuild: false,
     now: undefined
   })
 
@@ -371,6 +390,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     'add-environment': [event: MouseEvent | KeyboardEvent]
     redeploy: [event: MouseEvent]
     revert: [event: MouseEvent, version: VersionDetailVersion]
+    'version-change': [event: Event, versionId: string]
   }>()
 
   const versionId = defineModel<string>('versionId', { default: '' })
@@ -421,6 +441,10 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   const query = ref('')
   const environmentQuery = ref('')
   const form = reactive<VersionDetailSettings>({ name: '', active: false, modules: {} })
+  const leaveGuard = useLeaveGuard(() => ({ ...form, modules: { ...form.modules } }), {
+    enabled: isDraft,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
   const historyBasis = ref(348)
   const phone = usePhoneWidth()
   const description = ref('')
@@ -435,6 +459,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
       form.name = next.name
       form.active = next.active
       form.modules = { ...next.modules }
+      leaveGuard.commit()
     },
     { immediate: true }
   )
@@ -446,15 +471,21 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     { immediate: true }
   )
 
+  const changeVersion = async (next: string) => {
+    if (next === viewed.value.id || !(await leaveGuard.confirmLeave())) return
+    const event = new CustomEvent('version-change', { cancelable: true, detail: next })
+    emit('version-change', event, next)
+    if (!event.defaultPrevented) versionId.value = next
+  }
   const pickVersion = (value: unknown) => {
     if (value !== ADD_VERSION && value !== undefined && value !== null)
-      versionId.value = String(value)
+      void changeVersion(String(value))
   }
   const pickEnvironment = (value: unknown) => {
     if (value === ADD_ENVIRONMENT || value === undefined || value === null) return
     environment.value = String(value)
     const served = environments.value.find((entry) => entry.name === value)?.serves
-    if (served) versionId.value = served
+    if (served) void changeVersion(served)
   }
 
   const openHistory = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
@@ -631,6 +662,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                   :revert-diff="revertDiff"
                   :creating="creating"
                   :reverting="reverting"
+                  :deploys-on-build="deploysOnBuild"
                   @save="save"
                   @add-version="(event) => emit('add-version', event)"
                   @redeploy="(event) => emit('redeploy', event)"
@@ -667,6 +699,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
         </div>
       </div>
     </ConfigProvider>
+    <VersionLeaveDialog :guard="leaveGuard" />
   </div>
 </template>
 ```
@@ -1635,6 +1668,8 @@ export const ADD_ENVIRONMENT = '__create-environment__'
     creating: boolean
     /** A revert to the viewed version is running. */
     reverting: boolean
+    /** The deployment policy is latest: every build deploys, so the draft's primary action is Build and deploy. */
+    deploysOnBuild: boolean
   }
 
   const props = defineProps<VersionBarProps>()
@@ -1646,13 +1681,19 @@ export const ADD_ENVIRONMENT = '__create-environment__'
     revert: [event: MouseEvent]
   }>()
 
-  const saveOptions = [
-    { label: 'Save and deploy', value: 'deploy' },
-    { label: 'Save and build', value: 'build' },
+  const saveOptions = computed(() => [
+    props.deploysOnBuild
+      ? { label: 'Build and deploy', value: 'deploy' }
+      : { label: 'Save and build', value: 'build' },
     { label: 'Save', value: 'save' }
-  ]
+  ])
 
-  const saveAction = ref<string | undefined>('deploy')
+  const picked = ref<string | undefined>()
+  const saveAction = computed(
+    () =>
+      saveOptions.value.find((option) => option.value === picked.value)?.value ??
+      saveOptions.value[0]!.value
+  )
   const confirmOpen = ref(false)
 
   const isDraft = computed(() => props.viewed.state === 'draft')
@@ -1666,11 +1707,14 @@ export const ADD_ENVIRONMENT = '__create-environment__'
   })
   const statusLine = computed(() => {
     if (props.creating) return `Copying ${props.viewed.name} into a new draft.`
-    if (isDraft.value) return 'This version is open for editing. Deploy it when ready.'
+    if (isDraft.value && props.deploysOnBuild)
+      return 'This version is open for editing. Every build deploys to the environments that use it.'
+    if (isDraft.value)
+      return 'This version is open for editing. Save and build makes it ready to deploy.'
     return props.viewed.comment
   })
 
-  const save = (event: MouseEvent) => emit('save', event, saveAction.value ?? 'deploy')
+  const save = (event: MouseEvent) => emit('save', event, saveAction.value)
   const confirmRevert = (event: MouseEvent) => {
     confirmOpen.value = false
     emit('revert', event)
@@ -1736,7 +1780,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
           size="medium"
           :items="saveOptions"
           @click="save"
-          @item-click="(_event, item) => (saveAction = item.value)"
+          @item-click="(_event, item) => (picked = item.value)"
         />
         <template v-else>
           <Button
@@ -2065,6 +2109,58 @@ export const ADD_ENVIRONMENT = '__create-environment__'
       </div>
     </div>
   </aside>
+</template>
+```
+
+## `parts/version-leave-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+
+  export interface VersionLeaveDialogProps {
+    /** The leave guard of the draft's settings. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'savable' | 'keepEditing' | 'discardAndLeave' | 'saveAndLeave'
+    >
+  }
+
+  defineProps<VersionLeaveDialogProps>()
+</script>
+
+<template>
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="outline"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.discardAndLeave"
+      />
+      <Button
+        v-if="guard.savable.value"
+        :label="guard.labels.value.save"
+        variant="primary"
+        size="medium"
+        :loading="guard.dialogProps.value.loading"
+        @click="guard.saveAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```
 

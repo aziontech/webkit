@@ -20,6 +20,8 @@
     creating: boolean
     /** A revert to the viewed version is running. */
     reverting: boolean
+    /** The deployment policy is latest: every build deploys, so the draft's primary action is Build and deploy. */
+    deploysOnBuild: boolean
   }
 
   const props = defineProps<VersionBarProps>()
@@ -31,13 +33,19 @@
     revert: [event: MouseEvent]
   }>()
 
-  const saveOptions = [
-    { label: 'Save and deploy', value: 'deploy' },
-    { label: 'Save and build', value: 'build' },
+  const saveOptions = computed(() => [
+    props.deploysOnBuild
+      ? { label: 'Build and deploy', value: 'deploy' }
+      : { label: 'Save and build', value: 'build' },
     { label: 'Save', value: 'save' }
-  ]
+  ])
 
-  const saveAction = ref<string | undefined>('deploy')
+  const picked = ref<string | undefined>()
+  const saveAction = computed(
+    () =>
+      saveOptions.value.find((option) => option.value === picked.value)?.value ??
+      saveOptions.value[0]!.value
+  )
   const confirmOpen = ref(false)
 
   const isDraft = computed(() => props.viewed.state === 'draft')
@@ -51,11 +59,14 @@
   })
   const statusLine = computed(() => {
     if (props.creating) return `Copying ${props.viewed.name} into a new draft.`
-    if (isDraft.value) return 'This version is open for editing. Deploy it when ready.'
+    if (isDraft.value && props.deploysOnBuild)
+      return 'This version is open for editing. Every build deploys to the environments that use it.'
+    if (isDraft.value)
+      return 'This version is open for editing. Save and build makes it ready to deploy.'
     return props.viewed.comment
   })
 
-  const save = (event: MouseEvent) => emit('save', event, saveAction.value ?? 'deploy')
+  const save = (event: MouseEvent) => emit('save', event, saveAction.value)
   const confirmRevert = (event: MouseEvent) => {
     confirmOpen.value = false
     emit('revert', event)
@@ -121,7 +132,7 @@
           size="medium"
           :items="saveOptions"
           @click="save"
-          @item-click="(_event, item) => (saveAction = item.value)"
+          @item-click="(_event, item) => (picked = item.value)"
         />
         <template v-else>
           <Button

@@ -8193,12 +8193,12 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 
 # DetailVersion (`detail/detail-version`)
 
-> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's last crumb is a transparent select that switches between the resource versions, each with its state Tag, or creat…
+> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's last crumb is a transparent select that switches between the resource versions (picking one emits `version-change…
 
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -8245,17 +8245,25 @@ While Add version copies a built version into a new draft (`creating`), the work
 
 The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
 
-Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `now`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
+Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `deploysOnBuild`, `now`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
 
-Event: `save`, `save-description`, `add-version`, `add-environment`, `redeploy`, `revert`.
+Event: `save`, `version-change`, `save-description`, `add-version`, `add-environment`, `redeploy`, `revert`.
+
+`saveVersion` passes the saved settings back through `settings`, which clears the draft's dirty state. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page.
 
 What each prop and event does, and the go-live code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md).
+
+## Leaving a dirty draft
+
+The draft's settings register with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, installed once with `installLeaveGuard(router)`): leaving by any link, Back or another version asks Keep editing or Discard changes in a `ConfirmDialog`, and a reload asks the browser to confirm. A built version is read-only and never asks.
+
+Then delete `sample.ts` and its import.
 
 ## Do
 
 - Keep one primary action on the page, in the version bar; the tabs share it.
 - Lock the settings fieldset, not each control one by one, when the version is built.
-- Let the user switch versions from the breadcrumb without going back to the list.
+- Let the user switch versions from the breadcrumb without going back to the list; route on `version-change`, so the URL always names the version.
 - Set the trail from the page with `ConsoleLayout.Breadcrumb`, and mark the root with `data-layout-fill`.
 - Show the state in three places that agree: the breadcrumb option, the tab row tag and the version bar.
 - Keep the history pane collapsible and resizable so the settings keep their width when it is closed.
@@ -8281,7 +8289,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-versi
 
 - **Version state tags:** one word, e.g. "Draft", "Deployed", "Ready", "Editable", "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
-- **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
+- **Save actions:** verb first, three words or fewer: "Save and build" and "Save" on a draft, "Build and deploy" only under the `latest` policy. Never "Save and deploy".
 - **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>".
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
 - **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
@@ -8304,7 +8312,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-versi
 
 ## States
 
-- Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
+- Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and build split button in the version bar.
 - Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add version and Redeploy.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
@@ -8325,7 +8333,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-versi
 - `create/create-drawer` — the add and edit drawers of the list tabs.
 - `state/state-page-skeleton` — the skeleton wires Creating draws.
 - `create/create-deploy-drawer` — deploying a version outside this page.
-- `state/state-async-submit` — how the version bar locks while Save and deploy runs.
+- `state/state-async-submit` — how a build or a revert reports through the run store (`@aziontech/ui/use-async-run`).
 - `SettingsRow` — the row primitive of every settings section; see `skills/azion-ui-form` and `skills/azion-ui-layout`.
 
 ## Variants

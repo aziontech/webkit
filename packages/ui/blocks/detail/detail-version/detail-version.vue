@@ -7,6 +7,7 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
@@ -16,6 +17,7 @@
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
+  import VersionLeaveDialog from './parts/version-leave-dialog.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
   import {
@@ -129,6 +131,8 @@
     creating?: boolean
     /** A revert to the viewed version is running. */
     reverting?: boolean
+    /** The deployment policy is latest: every build deploys, so a draft's primary action reads Build and deploy. */
+    deploysOnBuild?: boolean
     /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
     now?: string | number | Date
   }
@@ -141,6 +145,7 @@
     environments: undefined,
     creating: false,
     reverting: false,
+    deploysOnBuild: false,
     now: undefined
   })
 
@@ -151,6 +156,7 @@
     'add-environment': [event: MouseEvent | KeyboardEvent]
     redeploy: [event: MouseEvent]
     revert: [event: MouseEvent, version: VersionDetailVersion]
+    'version-change': [event: Event, versionId: string]
   }>()
 
   const versionId = defineModel<string>('versionId', { default: '' })
@@ -201,6 +207,10 @@
   const query = ref('')
   const environmentQuery = ref('')
   const form = reactive<VersionDetailSettings>({ name: '', active: false, modules: {} })
+  const leaveGuard = useLeaveGuard(() => ({ ...form, modules: { ...form.modules } }), {
+    enabled: isDraft,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
   const historyBasis = ref(348)
   const phone = usePhoneWidth()
   const description = ref('')
@@ -215,6 +225,7 @@
       form.name = next.name
       form.active = next.active
       form.modules = { ...next.modules }
+      leaveGuard.commit()
     },
     { immediate: true }
   )
@@ -226,15 +237,21 @@
     { immediate: true }
   )
 
+  const changeVersion = async (next: string) => {
+    if (next === viewed.value.id || !(await leaveGuard.confirmLeave())) return
+    const event = new CustomEvent('version-change', { cancelable: true, detail: next })
+    emit('version-change', event, next)
+    if (!event.defaultPrevented) versionId.value = next
+  }
   const pickVersion = (value: unknown) => {
     if (value !== ADD_VERSION && value !== undefined && value !== null)
-      versionId.value = String(value)
+      void changeVersion(String(value))
   }
   const pickEnvironment = (value: unknown) => {
     if (value === ADD_ENVIRONMENT || value === undefined || value === null) return
     environment.value = String(value)
     const served = environments.value.find((entry) => entry.name === value)?.serves
-    if (served) versionId.value = served
+    if (served) void changeVersion(served)
   }
 
   const openHistory = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
@@ -411,6 +428,7 @@
                   :revert-diff="revertDiff"
                   :creating="creating"
                   :reverting="reverting"
+                  :deploys-on-build="deploysOnBuild"
                   @save="save"
                   @add-version="(event) => emit('add-version', event)"
                   @redeploy="(event) => emit('redeploy', event)"
@@ -447,5 +465,6 @@
         </div>
       </div>
     </ConfigProvider>
+    <VersionLeaveDialog :guard="leaveGuard" />
   </div>
 </template>

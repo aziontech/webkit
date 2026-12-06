@@ -63,6 +63,7 @@
   "parts/settings-panel.vue",
   "parts/version-bar.vue",
   "parts/version-history.vue",
+  "parts/version-leave-dialog.vue",
   "parts/version-switcher.vue",
   "parts/version-tab-bar.vue",
   "composables/use-phone-width.ts"
