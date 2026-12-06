@@ -93,7 +93,12 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   their heading, as `<Name>.guidelines.md`. It records the copy in `azion-ui.blocks.json` (block id,
   Azion UI version, source file, variant, `sha256` checksum) and prints the route entry to add, with
   the `@/` alias when the project has one. It never overwrites a file without `--force`;
-  `--dry-run` writes nothing. Commit `azion-ui.blocks.json`.
+  `--dry-run` writes nothing. Commit `azion-ui.blocks.json`. Entries are keyed by block id, so
+  copies of one block in several places (`--dest`) share an entry that lists every copied file; each
+  run keeps the earlier copies that still exist and drops the files that were deleted. Run `add`
+  one at a time: two runs at once both rewrite the manifest and the last one wins. On a merge
+  conflict in the manifest, keep the files of both sides under the block id and run
+  `azion-ui diff <block-id>` to confirm each copy is still tracked.
 - **`diff <block-id|path>`** finds the copy through `azion-ui.blocks.json` and prints a unified diff
   from the canonical block of the installed version to your file (coloured on a TTY, `NO_COLOR`
   respected; `--json` for tools). It also says when the canonical block changed since the copy was

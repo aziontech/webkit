@@ -167,7 +167,9 @@ export function applyAdd(projectDir, plan) {
     ...(imports ? { imports } : {}),
     checksum: sum
   }))
-  const kept = previous.filter((f) => !fresh.some((n) => n.path === f.path))
+  const kept = previous.filter(
+    (f) => !fresh.some((n) => n.path === f.path) && existsSync(join(projectDir, f.path))
+  )
   manifest.blocks[plan.id] = {
     version: plan.version,
     files: [...kept, ...fresh].sort((a, b) => a.path.localeCompare(b.path))
