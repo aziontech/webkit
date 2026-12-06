@@ -2,7 +2,7 @@
 name: azion-ui-states
 description: Every data-backed view in a @aziontech/ui app declares its full state surface — loading, empty, partial, error, success — not just the happy path, AND behaves correctly while an async action is in flight and when it fails. Use when building or reviewing any screen that fetches, filters, submits, or paginates. Maps each state to the shipped component (Skeleton, EmptyState, Alert), locks the scope off one flag while an action runs (trigger :loading + every field :disabled, released in finally), and reports request errors via toast.
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-06
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -379,8 +379,11 @@ The design sample's `/forms/async-deployment` screen is the standard for every b
 redeploy, import or provisioning screen: an action that runs on its own for tens of seconds starts,
 frees the user, and reports back wherever they are, on success and on failure.
 
-- **The run lives outside the page** (a module-scope store with its timer and toast id). Leaving the
-  page never cancels it or loses its outcome.
+- **The run lives outside the page**, in the package run store: `useAsyncRun()` from
+  `@aziontech/ui/use-async-run` (`startRun({ id, kind: 'deploy', label, href }, work)`), with the
+  app's router given once to `installAsyncRuns(router)` so **Edit** opens `href`. Leaving the page
+  never cancels the run, loses its outcome or dismisses its toast. Never hand-roll the store, its
+  toasts or a `toast.dismiss` on unmount.
 - **On the page that started it:** the run status as a `Tag` in the page heading (`Idle` `neutral`,
   `Deploying` `info`, `Failed` `danger`, `Deployed` `success`); an `EmptyState` while idle; the logs
   while it runs; when it ends, the outcome `Alert`: danger with the reason over the stopped logs, or
@@ -390,8 +393,9 @@ frees the user, and reports back wherever they are, on success and on failure.
   Progress is `toast.loading('Deploying web-app…', { id, description: 'acme/web-app. It keeps running
 if you leave.' })`, not closable, no action. The failure is `toast.error` with `duration: 0` and
   `closable: true`; the success is `toast.success`, closable, default duration.
-- **Both outcome toasts carry exactly two actions, Edit and Redeploy:**
-  `actions: [{ label: 'Edit', onClick: openItem }, { label: 'Redeploy', onClick: redeploy }]`.
+- **Both outcome toasts carry exactly two actions, Edit and Redeploy** (`Retry` for a run that is
+  not a deploy); the run store raises them: `href` or `onEdit` gives Edit, the `work` function (or
+  `onRestart`) gives Redeploy.
   **Edit** opens the item the run is about; **Redeploy** starts the run again from the same source and
   turns the toast back into progress. Never _View deployments_, never a link to a list of runs. The
   outcome `Alert` on the page carries the same two (plus, on success, the link to the live item).

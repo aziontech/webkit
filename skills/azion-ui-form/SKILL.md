@@ -2,7 +2,7 @@
 name: azion-ui-form
 description: Accessible forms on @aziontech/ui, and which control each kind of value takes (a date or date and time is DatePicker, a range DateRangePicker, a number NumberInput, a phone PhoneInput, a secret PasswordInput — never a text Input that asks for a format). Use for any field, even one. Also: one Form Layout spacing reference (xs inside a field, lg between fields/rows) shared by five form types (Drawer, nested Drawer, Dialog, ItemGroup settings, Card with independent saves) that differ only in container + save model, with two internal layouts (Cards + ItemGroups / Fields separated) composing inside each. Every field carries a real label (never a placeholder-as-label), errors are tied to the control via aria-describedby, and related fields group in a real <fieldset>/<legend>; validated only on submit with the field's own invalid state as the feedback (required is static and draws no colour) — no custom error-summary block, no Alert callout for field validation. The a11y companion to /azion-ui-ux-heuristics (states) and /azion-ui-states (locking + toast).
 status: active
-last_updated: 2026-11-26
+last_updated: 2026-12-06
 scope: general
 enforced_by: [azion-ui-accessibility, azion-ui-component-states, ui-verify]
 ---
@@ -1446,28 +1446,33 @@ exists.`), wired by `aria-describedby`. After the reload clears the stale value 
 
 Where each error renders, row by row, is [Errors](../azion-ui-errors/SKILL.md).
 
-### Unsaved changes — `useUnsavedChanges` (`edit/edit-resource`)
+### Unsaved changes — `useLeaveGuard` (`edit/edit-resource`)
 
 Every edit form keeps a saved baseline and asks before its edits are lost. Do not hand-roll
-`JSON.stringify` baselines or `beforeunload` listeners: use the composable.
+`JSON.stringify` baselines, `beforeunload` listeners or per-page `onBeforeRouteLeave` hooks: install
+the app-wide guard once (`installLeaveGuard(router)` in `main.ts`) and register each form with it.
 
 ```js
 import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
-import { onBeforeRouteLeave } from 'vue-router'
+import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
 
-const guard = useUnsavedChanges(() => form, {
+const guard = useLeaveGuard(() => form, {
   onDiscard: (baseline) => Object.assign(form, baseline),
   onSave: save
 })
-onBeforeRouteLeave(() => guard.confirmLeave())
 ```
 
+- `useLeaveGuard` is `useUnsavedChanges` (`@aziontech/ui/use-unsaved-changes`) registered with the
+  route guard while the form is mounted: any link, Back or the browser's Back asks while it is dirty.
+  Use `useUnsavedChanges` alone only for a form no route change can leave (a dialog).
+- After a commit that navigates (Create, Delete), wrap the navigation in
+  `leaveWithoutAsking(() => router.replace(path))` so it never asks.
 - `isDirty` shows the `SaveBar` and the `dirty` mark on the section's `Tabs.Trigger`; `commit()` after a
   successful save, `discard()` for the bar's Discard (a ref source is restored in place, a getter
   source goes through `onDiscard`).
 - `confirmLeave()` resolves `true` at once while clean; while dirty it opens the dialog and resolves
-  with the user's choice. Use it in `onBeforeRouteLeave` and in the setter of a tab bar's `v-model`.
+  with the user's choice. The route guard calls it for you; call it yourself in the setter of a tab bar's
+  `v-model` and when a drawer closes.
 - Render one `ConfirmDialog v-bind="guard.dialogProps"` with the `#actions` slot holding Keep editing
   (`guard.keepEditing`), Discard changes (`guard.discardAndLeave`) and, when `onSave` is set, Save
   changes (`guard.saveAndLeave`, `:loading="guard.dialogProps.loading"`); labels come from
