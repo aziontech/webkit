@@ -92,7 +92,7 @@ export const toastRegionStyle = (
     top: top ? edgeInset('top') : 'auto',
     bottom: top
       ? 'auto'
-      : `calc(${edgeInset('bottom')} + var(--toast-offset-bottom, 0%) + max(var(--save-bar-height, 0px), var(--bottom-bar-height, 0px)))`,
+      : `calc(${edgeInset('bottom')} + var(--toast-offset-bottom, 0%) + max(var(--save-bar-height, 0rem), var(--bottom-bar-height, 0rem)))`,
     left: center ? '50%' : leftSide ? edgeInset('left') : 'auto',
     right: rightSide ? edgeInset('right') : 'auto',
     transform: center ? 'translateX(-50%)' : 'none',
