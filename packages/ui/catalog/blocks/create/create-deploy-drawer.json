@@ -39,6 +39,11 @@
    "name": "NoEnvironment",
    "summary": "A project with nothing bound and no environment: the Resources card says nothing is bound yet, the Environment section is a bordered EmptyState with Add environment, and Deploy is disabled with the reason beside it in the footer.",
    "file": "blocks/create/create-deploy-drawer/variants/no-environment.vue"
+  },
+  {
+   "name": "ResourceDeployments",
+   "summary": "Deploying a resource to the deployments that use it: `target-label=\"Deployment\"` with two deployments as the choice cards, no Project section and no Projects impacted, because neither is passed.",
+   "file": "blocks/create/create-deploy-drawer/variants/resource-deployments.vue"
   }
  ],
  "sfcFile": "blocks/create/create-deploy-drawer/create-deploy-drawer.vue",
@@ -47,6 +52,7 @@
   "sample.ts",
   "lib/list-format.ts",
   "parts/build-item.vue",
+  "parts/deploy-leave-dialog.vue",
   "parts/deploy-loading.vue",
   "parts/deploy-resources-card.vue",
   "parts/domain-group-item.vue",

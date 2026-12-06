@@ -162,7 +162,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Blocks: Top Bar
 
 - [TopBarAuth (top-bar/top-bar-auth)](blocks/top-bar/top-bar-auth.md): The top bar of every signed-out and first-run screen: sign in, sign up, password recovery and the onboarding steps.
-- [TopBarCreation (top-bar/top-bar-creation)](blocks/top-bar/top-bar-creation.md): The top bar of the focused creation shell: create, edit and deploy flows that run without the navigation rail.
+- [TopBarCreation (top-bar/top-bar-creation)](blocks/top-bar/top-bar-creation.md): The top bar of the focused creation shell: create, import and deploy-template flows that run without the navigation rail.
 
 ## Blocks: View
 
@@ -493,6 +493,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useAiChatVersions](composables/use-ai-chat-versions.md): `useAiChatVersions` and 2 more exports (options, return, helpers and types).
 - [useAnnouncer](composables/use-announcer.md): `useAnnouncer` and 1 more exports (options, return, helpers and types).
 - [useAsyncRun](composables/use-async-run.md): `useAsyncRun` and 9 more exports (options, return, helpers and types).
+- [useBottomBarInset](composables/use-bottom-bar-inset.md): `useBottomBarInset` and 1 more exports (options, return, helpers and types).
 - [useCollection](composables/use-collection.md): `useCollection` and 36 more exports (options, return, helpers and types).
 - [useColorMode](composables/use-color-mode.md): `useColorMode` and 6 more exports (options, return, helpers and types).
 - [useConsoleLayout](composables/use-console-layout.md): `useConsoleLayout` and 2 more exports (options, return, helpers and types).
@@ -506,6 +507,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useLocale](composables/use-locale.md): `useLocale` and 20 more exports (options, return, helpers and types).
 - [usePinnedRow](composables/use-pinned-row.md): `usePinnedRow` and 2 more exports (options, return, helpers and types).
 - [usePlacement](composables/use-placement.md): `usePlacement` and 12 more exports (options, return, helpers and types).
+- [useRouterLinks](composables/use-router-links.md): `useRouterLinks` and 2 more exports (options, return, helpers and types).
 - [useShortcuts](composables/use-shortcuts.md): `useShortcuts` and 21 more exports (options, return, helpers and types).
 - [useTimeRange](composables/use-time-range.md): `useTimeRange` and 5 more exports (options, return, helpers and types).
 - [useUnsavedChanges](composables/use-unsaved-changes.md): `useUnsavedChanges` and 3 more exports (options, return, helpers and types).

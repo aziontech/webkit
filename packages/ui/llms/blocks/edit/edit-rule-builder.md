@@ -1,11 +1,11 @@
 # EditRuleBuilder (`edit/edit-rule-builder`)
 
-> A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer. Name shows the Required marker from the start and turns invalid only after Save is pressed with it empty. Criteria are an `AttributeEditor` in grouped mode: AND groups of variable, operator and argument rows joined by OR, the variable a `Combobox` of the phase's variables, with Add condition, Add OR group, limits and announcements from the editor, and conditions and groups that reorder by grip, Move up and Move down, or Alt+Arrow keys (`reorderable`); behaviors are a second `AttributeEditor` (list mode, `reorderable`, up to 10) labelled Then, whose argument cell follows the behavior picked from a searchable list filtered by phase; Add behavior waits while the last behavior ends the rule. Every form resets when the drawer opens, so its content stays in place while it closes. A resource’s Rules tab opens it as Add rule or Edit rule. A save that fails keeps the drawer open with a danger `Alert`. Built from `SettingsGroup`, `SettingsRow`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `FieldDescription`, `Select`, `AttributeEditor`, `Combobox`, `RadioGroup` choice cards (`variant="card"`), `Card`, `Item`, `Switch`, `Alert` and `Button`.
+> A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer. Name shows the Required marker from the start and turns invalid only after Save is pressed with it empty. Criteria are an `AttributeEditor` in grouped mode: AND groups of variable, operator and argument rows joined by OR, the variable a `Combobox` of the phase's variables, with Add condition, Add OR group, limits and announcements from the editor, and conditions and groups that reorder by grip, Move up and Move down, or Alt+Arrow keys (`reorderable`); behaviors are a second `AttributeEditor` (list mode, `reorderable`, up to 10) labelled Then, whose argument cell follows the behavior picked from a searchable list filtered by phase; Add behavior waits while the last behavior ends the rule. Every form resets when the drawer opens, so its content stays in place while it closes. A resource’s Rules tab opens it as Add rule or Edit rule. A save that fails keeps the drawer open with a danger `Alert`. `v-model:open` lets a list drive the drawer, and closing it with unsaved changes asks Keep editing or Discard changes through the app-wide leave guard (`useLeaveGuard`). `phases` sets the phases a rule can run in (one is shown locked), `sources` plugs in the select options, variables and network lists (an is-in-list operator picks a network list), `readonly` locks the form with Close as the only button, `trigger` drops the trigger, and Delete rule emits `delete`. Built from `SettingsGroup`, `SettingsRow`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `FieldDescription`, `Select`, `AttributeEditor`, `Combobox`, `RadioGroup` choice cards (`variant="card"`), `Card`, `Item`, `Switch`, `Alert`, `ConfirmDialog` and `Button`.
 
 - Surface: app
 - Source: `blocks/edit/edit-rule-builder/edit-rule-builder.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-rule-builder")`
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [Field](../../components/field.md), `FieldDescription`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [Field](../../components/field.md), `FieldDescription`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-create-surface`
 
 ## Asked as
@@ -31,7 +31,7 @@ A drawer where the user writes one rule of a rules engine: when it runs (the pha
 
 ### A. Drawer and trigger — `Drawer`, `DrawerTrigger`, `Button`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody` (required)
 
-A right-side `Drawer` at `size="large"`. The `DrawerTrigger` wraps an outlined medium `Add rule` `Button` that fills the width on a phone. `DrawerContent` holds one `form` named like the title; `PanelHeader` carries the `DrawerTitle` and the drawer's own close button, and `PanelBody` scrolls the five sections. The form resets each time the drawer opens, so content stays in place while it closes. See `skills/azion-ui-create-surface`.
+A right-side `Drawer` at `size="large"`. The `DrawerTrigger` wraps an outlined medium `Add rule` `Button` that fills the width on a phone; `:trigger="false"` drops it when a list opens the drawer through `v-model:open`. `DrawerContent` holds one `form` named like the title; `PanelHeader` carries the `DrawerTitle` and the drawer's own close button, and `PanelBody` scrolls the five sections. The form resets each time the drawer opens, so content stays in place while it closes. See `skills/azion-ui-create-surface`.
 
 ### B. General — `SettingsGroup`, `Field`, `Input` (required)
 
@@ -39,11 +39,11 @@ A `SettingsGroup` with a hint, holding two `Field`s with large `Input`s: Name, w
 
 ### C. Phase — `SettingsGroup`, `Card`, `RadioGroup`, `FieldDescription` (optional)
 
-Request and Response as choice cards: a flush `Card` holding a `RadioGroup` with `variant="card"`, each option with a title and a one-line description. When editing, the phase is locked and a `FieldDescription` explains why.
+The `phases` prop as choice cards (an application's Request and Response by default): a flush `Card` holding a `RadioGroup` with `variant="card"`, each option with a title and a one-line description. When editing, the phase is locked and a `FieldDescription` explains why. A product with one phase (a firewall) passes one, and the card states it as text instead of a choice.
 
 ### D. Criteria — `SettingsGroup`, `AttributeEditor` (grouped), `Combobox`, `Select`, `Input` (required)
 
-An `AttributeEditor` in grouped mode (`v-model:groups`), large, named "Criteria": each group is an AND group of condition rows, groups are joined by an "or" `Separator`, and the editor draws the labels, Add condition under each group, Add OR group at the end, Remove condition per row, the limits (10 conditions per group, 5 groups), focus after add and remove, and the polite "Item n added" and "Item n removed" announcements. Its cells are replaced through `cell-<key>` slots: the variable is a `Combobox` of the variables of the chosen phase that also takes a typed one, the operator a `Select`, and the argument an `Input` that turns into a disabled "No argument" field for exists and does not exist. `min-items="1"` keeps one condition. A missing variable shows "Enter the variable to compare." under it, only after Save, through the editor's `errors`. `reorderable` lets conditions and whole OR groups move by their grip, with Move up and Move down, or with Alt+Arrow Up and Alt+Arrow Down inside a row; the editor announces each move. Conditions are evaluated in the order shown, so the cheapest or most selective one goes first.
+An `AttributeEditor` in grouped mode (`v-model:groups`), large, named "Criteria": each group is an AND group of condition rows, groups are joined by an "or" `Separator`, and the editor draws the labels, Add condition under each group, Add OR group at the end, Remove condition per row, the limits (10 conditions per group, 5 groups), focus after add and remove, and the polite "Item n added" and "Item n removed" announcements. Its cells are replaced through `cell-<key>` slots: the variable is a `Combobox` of the variables of the chosen phase that also takes a typed one, the operator a `Select`, and the argument an `Input` that turns into a disabled "No argument" field for exists and does not exist, and into a network-list `Select` (from `sources.networkLists`) for is in network list and is not in network list. `min-items="1"` keeps one condition. A missing variable shows "Enter the variable to compare." under it, only after Save, through the editor's `errors`. `reorderable` lets conditions and whole OR groups move by their grip, with Move up and Move down, or with Alt+Arrow Up and Alt+Arrow Down inside a row; the editor announces each move. Conditions are evaluated in the order shown, so the cheapest or most selective one goes first.
 
 ### E. Behaviors — `SettingsGroup`, `Card`, `AttributeEditor`, `Select`, `Input`, `FieldDescription` (required)
 
@@ -55,9 +55,13 @@ A flush `Card` with an `Item.List` holding one `SettingsRow` titled Active with 
 
 ### G. Footer — `PanelFooter`, `Button`, `Alert` (required)
 
-`PanelFooter` with an outlined medium Cancel `Button`, which closes the drawer and is disabled while saving, then the primary medium Save `Button` at the end (OD-1129-9), which submits the form and shows its loading state. Save emits `submit` with the values. A save that fails (`error` set) keeps the drawer open with every field and a danger `Alert` at the top of `PanelBody` holding that message ("Rule not saved. You are offline; check your connection and save again."); Save retries.
+`PanelFooter` with, when editing, a ghost Delete rule `Button` at the start that emits `delete` (the page confirms with `edit/edit-delete-dialog` and owns the request), then an outlined medium Cancel `Button`, which closes the drawer (asking first when the form changed, see H) and is disabled while saving, then the primary medium Save `Button` at the end (OD-1129-9), which submits the form and shows its loading state. Save emits `submit` with the values. A save that fails (`error` set) keeps the drawer open with every field and a danger `Alert` at the top of `PanelBody` holding that message ("Rule not saved. You are offline; check your connection and save again."); Save retries.
 
-### H. Shortcut keycap — `Kbd` (optional)
+### H. Leaving with changes — `ConfirmDialog`, `Button` (required)
+
+The form registers with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, `enabled` while the drawer is open): Cancel, the close button, Escape, a click outside and any route change (once the app has called `installLeaveGuard(router)`) ask "Unsaved changes" with Keep editing and Discard changes while the form differs from what the drawer opened with. A clean form closes at once; a successful save closes without asking.
+
+### I. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ Enter to submit, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
@@ -65,16 +69,22 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the sample rule the Composed state edits.
 
-| Prop          | Type                      | What it does                                                                                                |
-| ------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `rule`        | `RuleBuilderRule \| null` | The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, the drawer adds a new rule. |
-| `loading`     | `boolean`                 | The save is in flight: the form locks and Save spins. When it turns off with no `error`, the drawer closes. |
-| `error`       | `string`                  | Why the save failed, in the danger `Alert` at the top of the drawer; the form is kept so Save retries.      |
-| `defaultOpen` | `boolean`                 | The drawer starts open.                                                                                     |
+| Prop           | Type                      | What it does                                                                                                                                                                             |
+| -------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rule`         | `RuleBuilderRule \| null` | The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, the drawer adds a new rule.                                                                              |
+| `loading`      | `boolean`                 | The save is in flight: the form locks and Save spins. When it turns off with no `error`, the drawer closes.                                                                              |
+| `error`        | `string`                  | Why the save failed, in the danger `Alert` at the top of the drawer; the form is kept so Save retries.                                                                                   |
+| `defaultOpen`  | `boolean`                 | The drawer starts open when `v-model:open` is not bound.                                                                                                                                 |
+| `v-model:open` | `boolean`                 | Whether the drawer is open; a list opens it from a rule's name or Add rule without the trigger.                                                                                          |
+| `phases`       | `RuleBuilderPhase[]`      | The phases a rule can run in (`{ value, label, description }`); one phase is shown locked. Left out, Request and Response.                                                               |
+| `sources`      | `RuleBuilderSources`      | The option lists: `options` per select argument source (`cache-settings`, `services`), `policies`, `variables`, `phaseVariables` and `networkLists`. Each left out uses the sample list. |
+| `readonly`     | `boolean`                 | Shows the rule without editing: every field locked, no Save or Delete rule, and Cancel reads Close.                                                                                      |
+| `trigger`      | `boolean`                 | Renders the Add rule or Edit rule trigger (default `true`).                                                                                                                              |
 
-| Event    | Payload           | When                                                                      |
-| -------- | ----------------- | ------------------------------------------------------------------------- |
-| `submit` | `(event, values)` | Save passed validation; `values` is the whole rule, without internal ids. |
+| Event    | Payload           | When                                                                             |
+| -------- | ----------------- | -------------------------------------------------------------------------------- |
+| `submit` | `(event, values)` | Save passed validation; `values` is the whole rule, without internal ids.        |
+| `delete` | `(event, rule)`   | Delete rule on an edited rule; the page confirms, deletes and closes the drawer. |
 
 To go live, render the block from a page that owns the save request:
 
@@ -140,6 +150,8 @@ With no `loading` set during the `submit` handler the block treats the save as d
 
 - Default: `rule` left out; Add rule with an empty Name, the Request phase, one empty condition and one empty behavior, Active on.
 - Composed: `rule` set to the sample; Edit rule for the seeded Docs rewrite rule, the phase locked with its note, one URI condition and two behaviors.
+- Readonly: `readonly` on a rule the user may only read (a deployed version, a role without edit); Close is the only button.
+- Single phase: `phases` with one entry; the Phase card states it.
 - In a list: `view/view-rule-list#EditRule` drives this drawer without its trigger (`v-model:open` from a rule's name and from Add rule) and writes the saved rule back to its row.
 
 ## Related
@@ -169,18 +181,16 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import DrawerTrigger from '@aziontech/ui/drawer-trigger'
-  import Field from '@aziontech/ui/field'
-  import FieldDescription from '@aziontech/ui/field-description'
-  import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import RadioGroup from '@aziontech/ui/radio-group'
+  import type { SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -189,10 +199,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { PHASES } from './lib/rule-behavior-data'
-  import { behaviorAllowedIn, behaviorArgument, behaviorOptions } from './lib/rule-catalog'
+  import { behaviorAllowedIn, behaviorArgument, createCatalog } from './lib/rule-catalog'
   import { createIds, criteriaErrorsOf, isValid, valuesOf } from './lib/rule-form'
   import RuleBehaviors from './parts/rule-behaviors.vue'
   import RuleCriteria from './parts/rule-criteria.vue'
+  import RuleGeneral from './parts/rule-general.vue'
+  import RuleLeaveDialog from './parts/rule-leave-dialog.vue'
 
   /** One condition: a variable compared with an argument. */
   export interface RuleBuilderCondition {
@@ -218,7 +230,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     name: string
     /** A note for whoever reads the rule next. */
     description: string
-    /** request or response. */
+    /** The phase the rule runs in, one of `phases`. */
     phase: string
     /** Groups of conditions: every condition in a group must match, any one group is enough. */
     criteria: RuleBuilderCondition[][]
@@ -228,6 +240,40 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     active: boolean
   }
 
+  /** A phase a rule can run in, such as an application's request and response or a firewall's single phase. */
+  export interface RuleBuilderPhase {
+    /** Sent as the rule's `phase`. */
+    value: string
+    /** The choice card title, e.g. Request phase. */
+    label: string
+    /** One sentence on what rules in this phase act on. */
+    description: string
+  }
+
+  /** A policy a policy behavior can pick; `scope: 'any'` also runs in the response phase. */
+  export interface RuleBuilderPolicy {
+    /** The policy id. */
+    value: string
+    /** The policy name. */
+    label: string
+    /** request, or any. */
+    scope: string
+  }
+
+  /** The option lists the select arguments read; each left out uses the sample list. */
+  export interface RuleBuilderSources {
+    /** Options per select argument source, keyed by source (`cache-settings`, `services`). */
+    options?: Record<string, SelectOptionItem[]>
+    /** The policies a policy behavior picks from. */
+    policies?: RuleBuilderPolicy[]
+    /** The variables every phase offers to a condition. */
+    variables?: string[]
+    /** The variables only one phase offers, keyed by phase. */
+    phaseVariables?: Record<string, string[]>
+    /** The network lists an is-in-list or is-not-in-list condition picks from. */
+    networkLists?: SelectOptionItem[]
+  }
+
   export interface RuleBuilderProps {
     /** The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, it adds a new rule. */
     rule?: RuleBuilderRule | null
@@ -235,39 +281,68 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     loading?: boolean
     /** Why the save failed, shown in the danger alert at the top of the drawer; the form is kept. */
     error?: string
-    /** The drawer starts open. */
+    /** The drawer starts open when `v-model:open` is not bound. */
     defaultOpen?: boolean
+    /** The phases a rule can run in; one phase shows it locked. Left out, an application's request and response. */
+    phases?: RuleBuilderPhase[]
+    /** The option lists for select arguments, variables and network lists. */
+    sources?: RuleBuilderSources
+    /** Shows the rule without editing: every field is locked, Save and Delete rule are gone and Cancel reads Close. */
+    readonly?: boolean
+    /** Renders the Add rule or Edit rule trigger; false when the app opens the drawer through `v-model:open`. */
+    trigger?: boolean
   }
 
   const props = withDefaults(defineProps<RuleBuilderProps>(), {
     rule: null,
     loading: false,
     error: '',
-    defaultOpen: false
+    defaultOpen: false,
+    phases: () => PHASES,
+    sources: () => ({}),
+    readonly: false,
+    trigger: true
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: RuleBuilderRule]
+    delete: [event: Event, rule: RuleBuilderRule]
   }>()
 
-  const open = ref(props.defaultOpen)
+  const open = defineModel<boolean>('open', { default: false })
+  if (props.defaultOpen && !open.value) open.value = true
   const editing = computed(() => props.rule !== null)
 
   const { newCondition, newBehavior, blankForm, formFor } = createIds()
 
-  const form = reactive(blankForm())
+  const form = reactive(blankForm(props.phases[0]?.value ?? ''))
+  const catalog = createCatalog(() => props.sources)
   const submitted = ref(false)
   const submitting = computed(() => props.loading)
+  const locked = computed(() => submitting.value || props.readonly)
   const pending = ref(false)
   const saveError = ref('')
   const nameError = computed(() => submitted.value && !form.name.trim())
   const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form) : []))
+  const leaveGuard = useLeaveGuard(() => form, {
+    enabled: () => open.value && !locked.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  const close = () => {
+    leaveGuard.commit()
+    open.value = false
+  }
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
 
   watch(
     open,
     (isOpen) => {
       if (!isOpen) return
-      Object.assign(form, formFor(props.rule))
+      Object.assign(form, formFor(props.rule, props.phases[0]?.value ?? ''))
+      leaveGuard.commit()
       submitted.value = false
       pending.value = false
       saveError.value = ''
@@ -275,8 +350,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     { immediate: true }
   )
 
-  const title = computed(() => (editing.value ? 'Edit rule' : 'Add rule'))
-  const lockedPhase = computed(() => PHASES.find((phase) => phase.value === form.phase))
+  const title = computed(() => {
+    if (props.readonly) return 'Rule'
+    return editing.value ? 'Edit rule' : 'Add rule'
+  })
 
   watch(
     () => form.phase,
@@ -288,9 +365,9 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
         }
         const argument = behaviorArgument(behavior.type)
         if (argument?.kind !== 'select') return
-        const stillOffered = behaviorOptions(argument.source, phase).some(
-          (option) => option.value === behavior[argument.field]
-        )
+        const stillOffered = catalog
+          .behaviorOptions(argument.source, phase)
+          .some((option) => option.value === behavior[argument.field])
         if (!stillOffered) behavior[argument.field] = ''
       })
     }
@@ -313,12 +390,16 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
         saveError.value = props.error
         return
       }
-      open.value = false
+      close()
     }
   )
+  const remove = (event: Event) => {
+    if (props.rule) emit('delete', event, props.rule)
+  }
+
   const submit = async (event: Event) => {
     submitted.value = true
-    if (submitting.value) return
+    if (locked.value) return
     if (!isValid(form)) {
       nextTick(() =>
         formEl.value
@@ -340,7 +421,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
       saveError.value = props.error
       return
     }
-    open.value = false
+    close()
   }
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -350,18 +431,19 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     label: 'Save rule',
     group: 'Drawer',
     element: formEl,
-    when: () => open.value && !submitting.value,
+    when: () => open.value && !locked.value,
     handler: () => formEl.value?.requestSubmit()
   })
 </script>
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
-    <DrawerTrigger>
+    <DrawerTrigger v-if="trigger">
       <Button
         v-if="editing"
         label="Edit rule"
@@ -412,102 +494,36 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
           </div>
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
-            :disabled="submitting"
+            :disabled="locked"
           >
             <legend class="sr-only">{{ title }}</legend>
-            <SettingsGroup
-              label="General"
-              hint="Names the rule in the list and in the deployment log."
-            >
-              <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-                <Field
-                  :disabled="submitting"
-                  required
-                  :invalid="nameError"
-                >
-                  <Field.Label for="rule-name">Name</Field.Label>
-                  <Input
-                    id="rule-name"
-                    v-model="form.name"
-                    size="large"
-                    placeholder="My rule"
-                  />
-                  <Field.Error v-if="nameError">Name is required.</Field.Error>
-                </Field>
-
-                <Field :disabled="submitting">
-                  <Field.Label for="rule-description">Description</Field.Label>
-                  <Input
-                    id="rule-description"
-                    v-model="form.description"
-                    size="large"
-                    placeholder="Optional"
-                  />
-                  <Field.Description
-                    >For whoever reads this rule next. It never affects what the rule
-                    does.</Field.Description
-                  >
-                </Field>
-              </div>
-            </SettingsGroup>
-
-            <SettingsGroup
-              label="Phase"
-              hint="When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave."
-            >
-              <Card :padded="false">
-                <template #default>
-                  <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
-                    <div class="flex flex-col gap-(--spacing-xs)">
-                      <Item
-                        v-if="editing"
-                        data-testid="edit-rule-builder__phase"
-                      >
-                        <Item.Content>
-                          <Item.Title>{{ lockedPhase?.label }}</Item.Title>
-                          <Item.Description>{{ lockedPhase?.description }}</Item.Description>
-                        </Item.Content>
-                      </Item>
-                      <RadioGroup
-                        v-else
-                        v-model="form.phase"
-                        variant="card"
-                        name="rule-phase"
-                        aria-label="Phase"
-                        :disabled="submitting"
-                      >
-                        <RadioGroup.Item
-                          v-for="phase in PHASES"
-                          :key="phase.value"
-                          :value="phase.value"
-                          :description="phase.description"
-                          >{{ phase.label }}</RadioGroup.Item
-                        >
-                      </RadioGroup>
-                      <FieldDescription v-if="editing"
-                        >A rule’s phase is set when it is created. Create a rule in the other phase
-                        to run these behaviors there.</FieldDescription
-                      >
-                    </div>
-                  </div>
-                </template>
-              </Card>
-            </SettingsGroup>
+            <RuleGeneral
+              v-model:name="form.name"
+              v-model:description="form.description"
+              :phase="form.phase"
+              @update:phase="(value: string) => (form.phase = value)"
+              :phases="phases"
+              :editing="editing"
+              :disabled="locked"
+              :name-error="nameError"
+            />
 
             <RuleCriteria
               v-model:criteria="form.criteria"
               :phase="form.phase"
-              :disabled="submitting"
+              :disabled="locked"
               :errors="criteriaErrors"
               :new-item="newCondition"
+              :catalog="catalog"
             />
 
             <RuleBehaviors
               v-model:behaviors="form.behaviors"
               :phase="form.phase"
-              :disabled="submitting"
+              :disabled="locked"
               :submitted="submitted"
               :new-item="newBehavior"
+              :catalog="catalog"
             />
 
             <SettingsGroup
@@ -525,7 +541,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
                       <Switch
                         v-model="form.active"
                         aria-label="Active"
-                        :disabled="submitting"
+                        :disabled="locked"
                       />
                     </SettingsRow>
                   </Item.List>
@@ -538,14 +554,27 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
         <PanelFooter>
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
+              v-if="editing && !readonly"
               type="button"
-              label="Cancel"
+              label="Delete rule"
+              variant="ghost"
+              size="medium"
+              icon="az az-trash"
+              class="me-auto"
+              :disabled="submitting"
+              @click="remove"
+            />
+            <Button
+              type="button"
+              :label="readonly ? 'Close' : 'Cancel'"
               variant="outline"
               size="medium"
               :disabled="submitting"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
+              key="button-2"
+              v-if="!readonly"
               variant="primary"
               size="medium"
               :loading="submitting"
@@ -565,6 +594,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
       </form>
     </DrawerContent>
   </Drawer>
+  <RuleLeaveDialog :guard="leaveGuard" />
 </template>
 ```
 
@@ -625,7 +655,15 @@ export const OPERATORS = [
   { value: 'matches', label: 'matches' },
   { value: 'does-not-match', label: 'does not match' },
   { value: 'exists', label: 'exists' },
-  { value: 'does-not-exist', label: 'does not exist' }
+  { value: 'does-not-exist', label: 'does not exist' },
+  { value: 'is-in-list', label: 'is in network list' },
+  { value: 'is-not-in-list', label: 'is not in network list' }
+]
+export const LIST_OPERATORS = ['is-in-list', 'is-not-in-list']
+export const networkLists: SelectOptionItem[] = [
+  { value: '3301', label: 'office-ips' },
+  { value: '3302', label: 'blocked-countries' },
+  { value: '3303', label: 'partner-asns' }
 ]
 export const catalog: BehaviorDefinition[] = [
   {
@@ -880,12 +918,15 @@ export const sources: Record<string, SelectOptionItem[]> = {
 ```ts
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
+import type { RuleBuilderSources } from '../edit-rule-builder.vue'
 import {
   catalog,
+  LIST_OPERATORS,
+  networkLists,
   OPERATORS,
   phaseVariables,
   policies,
-  sources,
+  sources as sampleOptions,
   variables
 } from './rule-behavior-data'
 
@@ -895,6 +936,7 @@ export const operatorLabel = (value: string) =>
   OPERATORS.find((o) => o.value === value)?.label ?? ''
 export const takesArgument = (operator: string) =>
   operator !== 'exists' && operator !== 'does-not-exist'
+export const takesNetworkList = (operator: string) => LIST_OPERATORS.includes(operator)
 export const behaviorLabel = (value: string) => byValue[value]?.label ?? ''
 export const behaviorArgument = (value: string) => byValue[value]?.argument ?? null
 export const behaviorsFor = (phase: string) =>
@@ -903,29 +945,39 @@ export const behaviorAllowedIn = (value: string, phase: string) =>
   Boolean(byValue[value]?.phases.includes(phase))
 export const isTerminalBehavior = (value: string | undefined) =>
   ['deliver', 'deny', 'no-content', 'redirect-301', 'redirect-302'].includes(value ?? '')
-export const behaviorOptions = (source: string, phase: string): SelectOptionItem[] => {
-  if (source === 'policies') {
-    return policies
-      .filter((policy) => phase !== 'response' || policy.scope === 'any')
-      .map(({ value, label }) => ({ value, label }))
-  }
-  return sources[source] ?? []
-}
 export const behaviorArgumentNote = (source: string, phase: string) =>
   source === 'policies' && phase === 'response'
     ? 'Only policies scoped to any phase run in the response phase.'
     : ''
-export const variablesFor = (phase: string) =>
-  [...variables, ...phaseVariables[phase]]
-    .sort((a, b) => a.localeCompare(b))
-    .map((value) => ({ value }))
+
+export type RuleCatalog = ReturnType<typeof createCatalog>
+
+export const createCatalog = (read: () => RuleBuilderSources) => {
+  const behaviorOptions = (source: string, phase: string): SelectOptionItem[] => {
+    if (source === 'policies') {
+      return (read().policies ?? policies)
+        .filter((policy) => phase !== 'response' || policy.scope === 'any')
+        .map(({ value, label }) => ({ value, label }))
+    }
+    return read().options?.[source] ?? sampleOptions[source] ?? []
+  }
+  const variablesFor = (phase: string) =>
+    [
+      ...(read().variables ?? variables),
+      ...((read().phaseVariables ?? phaseVariables)[phase] ?? [])
+    ]
+      .sort((a, b) => a.localeCompare(b))
+      .map((value) => ({ value }))
+  const networkListOptions = () => read().networkLists ?? networkLists
+  return { behaviorOptions, variablesFor, networkListOptions }
+}
 ```
 
 ## `lib/rule-form.ts`
 
 ```ts
 import type { RuleBuilderRule } from '../edit-rule-builder.vue'
-import { type Condition, PHASES, type RuleBehavior } from './rule-behavior-data'
+import type { Condition, RuleBehavior } from './rule-behavior-data'
 import { behaviorArgument } from './rule-catalog'
 
 export type RuleForm = {
@@ -958,17 +1010,17 @@ export const createIds = () => {
     argument: ''
   })
   const newBehavior = (): RuleBehavior => ({ type: 'deliver', id: uid() })
-  const blankForm = (): RuleForm => ({
+  const blankForm = (phase: string): RuleForm => ({
     name: '',
     description: '',
-    phase: PHASES[0].value,
+    phase,
     criteria: [[newCondition()]],
     behaviors: [newBehavior()],
     active: true
   })
-  const formFor = (seed: RuleBuilderRule | null): RuleForm =>
+  const formFor = (seed: RuleBuilderRule | null, phase: string): RuleForm =>
     !seed
-      ? blankForm()
+      ? blankForm(phase)
       : {
           name: seed.name,
           description: seed.description,
@@ -1031,9 +1083,9 @@ export const criteriaErrorsOf = (form: RuleForm) =>
     behaviorArgument,
     behaviorArgumentNote,
     behaviorLabel,
-    behaviorOptions,
     behaviorsFor,
-    isTerminalBehavior
+    isTerminalBehavior,
+    type RuleCatalog
   } from '../lib/rule-catalog'
   import { behaviorColumns } from '../lib/rule-form'
 
@@ -1042,6 +1094,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
     disabled: boolean
     submitted: boolean
     newItem: () => RuleBehavior
+    catalog: RuleCatalog
   }>()
 
   const behaviors = defineModel<RuleBehavior[]>('behaviors', { required: true })
@@ -1058,7 +1111,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
   const onBehaviorPanel = (id: string, isOpen: boolean) => {
     if (!isOpen) behaviorQuery[id] = ''
   }
-  const optionsFor = (source: string) => behaviorOptions(source, props.phase)
+  const optionsFor = (source: string) => props.catalog.behaviorOptions(source, props.phase)
   const optionLabelIn = (source: string, value: unknown) =>
     optionsFor(source).find((option) => option.value === value)?.label ?? ''
   const setBehaviorType = (index: number, type: string) => {
@@ -1241,7 +1294,12 @@ export const criteriaErrorsOf = (form: RuleForm) =>
   import { computed } from 'vue'
 
   import { type Condition, OPERATORS } from '../lib/rule-behavior-data'
-  import { operatorLabel, takesArgument, variablesFor } from '../lib/rule-catalog'
+  import {
+    operatorLabel,
+    type RuleCatalog,
+    takesArgument,
+    takesNetworkList
+  } from '../lib/rule-catalog'
   import { criteriaColumns } from '../lib/rule-form'
 
   const props = defineProps<{
@@ -1249,11 +1307,14 @@ export const criteriaErrorsOf = (form: RuleForm) =>
     disabled: boolean
     errors: Record<string, string | undefined>[][]
     newItem: () => Condition
+    catalog: RuleCatalog
   }>()
 
   const criteria = defineModel<Condition[][]>('criteria', { required: true })
 
-  const variablesForPhase = computed(() => variablesFor(props.phase))
+  const variablesForPhase = computed(() => props.catalog.variablesFor(props.phase))
+  const networkListLabel = (value: unknown) =>
+    props.catalog.networkListOptions().find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
@@ -1307,8 +1368,23 @@ export const criteriaErrorsOf = (form: RuleForm) =>
         </Select>
       </template>
       <template #cell-argument="{ item, value, update }">
+        <Select
+          v-if="takesNetworkList(item.operator)"
+          key="network-list"
+          :options="catalog.networkListOptions()"
+          :model-value="value"
+          size="large"
+          class="w-full"
+          placeholder="Select a network list"
+          :disabled="disabled"
+          :display-value="networkListLabel"
+          @update:model-value="update"
+        >
+          <Select.Trigger aria-label="Network list" />
+          <Select.Content />
+        </Select>
         <Input
-          v-if="takesArgument(item.operator)"
+          v-else-if="takesArgument(item.operator)"
           key="argument"
           :model-value="value"
           size="large"
@@ -1330,5 +1406,169 @@ export const criteriaErrorsOf = (form: RuleForm) =>
       </template>
     </AttributeEditor>
   </SettingsGroup>
+</template>
+```
+
+## `parts/rule-general.vue`
+
+```ts
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import Field from '@aziontech/ui/field'
+  import FieldDescription from '@aziontech/ui/field-description'
+  import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
+  import RadioGroup from '@aziontech/ui/radio-group'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import { computed } from 'vue'
+
+  import type { RuleBuilderPhase } from '../edit-rule-builder.vue'
+
+  const props = defineProps<{
+    phases: RuleBuilderPhase[]
+    editing: boolean
+    disabled: boolean
+    nameError: boolean
+  }>()
+
+  const name = defineModel<string>('name', { required: true })
+  const description = defineModel<string>('description', { required: true })
+  const phase = defineModel<string>('phase', { required: true })
+
+  const lockedPhase = computed(() =>
+    props.editing || props.phases.length < 2
+      ? (props.phases.find((option) => option.value === phase.value) ?? props.phases[0])
+      : null
+  )
+</script>
+
+<template>
+  <SettingsGroup
+    label="General"
+    hint="Names the rule in the list and in the deployment log."
+  >
+    <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <Field
+        :disabled="disabled"
+        required
+        :invalid="nameError"
+      >
+        <Field.Label for="rule-name">Name</Field.Label>
+        <Input
+          id="rule-name"
+          v-model="name"
+          size="large"
+          placeholder="My rule"
+        />
+        <Field.Error v-if="nameError">Name is required.</Field.Error>
+      </Field>
+
+      <Field :disabled="disabled">
+        <Field.Label for="rule-description">Description</Field.Label>
+        <Input
+          id="rule-description"
+          v-model="description"
+          size="large"
+          placeholder="Optional"
+        />
+        <Field.Description
+          >For whoever reads this rule next. It never affects what the rule does.</Field.Description
+        >
+      </Field>
+    </div>
+  </SettingsGroup>
+
+  <SettingsGroup
+    label="Phase"
+    hint="When the rule runs. Each phase is a separate program, and rules in different phases never interleave."
+  >
+    <Card :padded="false">
+      <template #default>
+        <div class="flex flex-col gap-(--spacing-xs) p-(--spacing-md)">
+          <Item
+            v-if="lockedPhase"
+            data-testid="edit-rule-builder__phase"
+          >
+            <Item.Content>
+              <Item.Title>{{ lockedPhase.label }}</Item.Title>
+              <Item.Description>{{ lockedPhase.description }}</Item.Description>
+            </Item.Content>
+          </Item>
+          <RadioGroup
+            v-else
+            v-model="phase"
+            variant="card"
+            name="rule-phase"
+            aria-label="Phase"
+            :disabled="disabled"
+          >
+            <RadioGroup.Item
+              v-for="option in phases"
+              :key="option.value"
+              :value="option.value"
+              :description="option.description"
+              >{{ option.label }}</RadioGroup.Item
+            >
+          </RadioGroup>
+          <FieldDescription v-if="editing && phases.length > 1"
+            >A rule’s phase is set when it is created. Create a rule in another phase to run these
+            behaviors there.</FieldDescription
+          >
+        </div>
+      </template>
+    </Card>
+  </SettingsGroup>
+</template>
+```
+
+## `parts/rule-leave-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+
+  export interface RuleLeaveDialogProps {
+    /** The leave guard of the rule drawer's form. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'savable' | 'keepEditing' | 'discardAndLeave' | 'saveAndLeave'
+    >
+  }
+
+  defineProps<RuleLeaveDialogProps>()
+</script>
+
+<template>
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="outline"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.discardAndLeave"
+      />
+      <Button
+        v-if="guard.savable.value"
+        :label="guard.labels.value.save"
+        variant="primary"
+        size="medium"
+        :loading="guard.dialogProps.value.loading"
+        @click="guard.saveAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```

@@ -26,6 +26,11 @@
    "file": "blocks/detail/detail-version/variants/creating.vue"
   },
   {
+   "name": "Building",
+   "summary": "The draft while its build runs (`building`): the settings fieldset disabled, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.",
+   "file": "blocks/detail/detail-version/variants/building.vue"
+  },
+  {
    "name": "NotFound",
    "summary": "A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.",
    "file": "blocks/detail/detail-version/variants/not-found.vue"
@@ -37,7 +42,7 @@
   },
   {
    "name": "DeviceGroups",
-   "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.",
+   "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit; a valid submit emits `item-submit` with `(event, { list, record })`, Remove emits `item-remove`, and a `lists.deviceGroups.error` keeps the drawer open with the reason.",
    "file": "blocks/detail/detail-version/variants/device-groups.vue"
   },
   {
@@ -55,6 +60,7 @@
  "guidelinesFile": "blocks/detail/detail-version/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "lib/version-actions.ts",
   "detail-version-cache.ts",
   "detail-version-states.ts",
   "parts/creating-wire.vue",
@@ -66,6 +72,26 @@
   "parts/version-leave-dialog.vue",
   "parts/version-switcher.vue",
   "parts/version-tab-bar.vue",
-  "composables/use-phone-width.ts"
+  "composables/use-phone-width.ts",
+  "detail-version-lists.ts",
+  "parts/version-trail.vue",
+  "parts/version-tab-panel.vue",
+  "parts/record-drawer.vue",
+  "parts/device-groups-tab.vue",
+  "parts/cache-settings-tab.vue",
+  "parts/functions-instances-tab.vue",
+  "parts/source-files.vue",
+  "composables/use-record-list.ts",
+  "composables/use-version-settings.ts",
+  "parts/version-external-tab.vue",
+  "composables/use-version-navigation.ts",
+  "parts/list-controls.vue",
+  "parts/list-tab-header.vue",
+  "parts/modified-by.vue",
+  "parts/table-empty.vue",
+  "parts/cache-browser-group.vue",
+  "parts/cache-edge-group.vue",
+  "parts/cache-general-group.vue",
+  "parts/cache-key-group.vue"
  ]
 }

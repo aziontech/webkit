@@ -1,6 +1,6 @@
 # SettingsForm (`settings/settings-form`)
 
-> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
+> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save that mounts (sliding up) only once the form differs from what was saved, as every settings bar does (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
 
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
@@ -46,7 +46,7 @@ One `SettingsRow` per setting, with a `title` and a one-sentence `description`. 
 
 ### D. Save — `SaveBar`, `Button` (required)
 
-SaveAll ends with one full-bleed sticky `SaveBar variant="plain"` holding an outlined Discard and the primary Save, both medium. While saving, the `fieldset` and Discard are disabled and Save takes `:loading`. Discard and Save stay disabled until the form differs from what was saved (`useUnsavedChanges` tracks the baseline and `commit()` moves it on a successful save). Discard puts back the last saved values and clears the errors. A successful save shows a `Profile saved.` success toast; a rejected one says `The profile wasn't saved.` with the reason in the `SaveBar`'s leading slot (a danger icon and an `alert`), beside the Save that retries, and leaves the form dirty; no toast, which would land on the bar it points to. In SavePerGroup and SavePerCard there is no `SaveBar`: each group or card is its own `form` with its own baseline (`useUnsavedChanges`, through the block's `useCardSave`), and its `Card` footer carries a secondary submit Save for that card only, disabled until that card differs from what was saved. Save emits `submit` with the card's values; the card's `loading` locks its fieldset and spins its Save, and when `loading` falls with no `error` the card's values become its baseline and a toast naming the card confirms; with an `error` an error toast with Retry says the card wasn't saved and the edits stay. A dirty card asks the browser to confirm a reload or a tab close. SavePerCard puts an optional docs `Link` on the footer's start.
+SaveAll ends with one full-bleed sticky `SaveBar variant="plain"` holding an outlined Discard and the primary Save, both medium. The bar is mounted only once the form differs from what was saved (or while a save runs or has failed), and slides up when it appears (`translate-y-2` and opacity, `motion-reduce:transition-none`), as `azion-ui-create-surface` asks of a settings page: a clean page shows no bar and reserves no height. While saving, the `fieldset` and Discard are disabled and Save takes `:loading`. Save is disabled while nothing differs from what was saved, which only happens in the instant the bar leaves (`useUnsavedChanges` tracks the baseline and `commit()` moves it on a successful save). Discard puts back the last saved values and clears the errors. A successful save shows a `Profile saved.` success toast; a rejected one says `The profile wasn't saved.` with the reason in the `SaveBar`'s leading slot (a danger icon and an `alert`), beside the Save that retries, and leaves the form dirty; no toast, which would land on the bar it points to. In SavePerGroup and SavePerCard there is no `SaveBar`: each group or card is its own `form` with its own baseline (`useUnsavedChanges`, through the block's `useCardSave`), and its `Card` footer carries a secondary submit Save for that card only, disabled until that card differs from what was saved. Save emits `submit` with the card's values; the card's `loading` locks its fieldset and spins its Save, and when `loading` falls with no `error` the card's values become its baseline and a toast naming the card confirms; with an `error` an error toast with Retry says the card wasn't saved and the edits stay. A dirty card asks the browser to confirm a reload or a tab close. SavePerCard puts an optional docs `Link` on the footer's start.
 
 ### E. Profile sections — `SettingsRow`, `Card`, `Item`, `Input`, `Select`, `Switch`, `Button` (Profile only)
 
@@ -156,7 +156,7 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset and one sticky Discard and Save footer.
+- SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset; the sticky Discard and Save footer mounts on the first edit.
 - Saving: `loading` with an edit in `defaultDraft`; the whole fieldset and Discard are disabled and Save shows its loading state.
 - SaveError: `error` with an edit in `defaultDraft`; the server rejects the save; the save bar says the profile wasn't saved with the reason beside Save, and the form stays dirty with every entry.
 - SavePerGroup: Preferences split into General and Notifications cards, each with its own secondary Save, disabled until that card changes.
@@ -492,60 +492,68 @@ Each variant is the same screen in another state: `get_block("settings/settings-
       </fieldset>
     </div>
 
-    <SaveBar
-      variant="plain"
-      shortcut="meta+s"
-      @save="onSaveShortcut"
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
     >
-      <template
-        v-if="failed"
-        #leading
+      <SaveBar
+        v-if="dirty || submitting || failed"
+        variant="plain"
+        shortcut="meta+s"
+        @save="onSaveShortcut"
       >
-        <i
-          class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
-          aria-hidden="true"
-        />
-        <p
-          role="alert"
-          class="min-w-0 text-body-sm text-(--text-default)"
+        <template
+          v-if="failed"
+          #leading
         >
-          <span class="text-label-sm">The profile wasn't saved.</span>
-          {{ error }}
-        </p>
-      </template>
-      <template #actions>
-        <Button
-          type="button"
-          label="Discard"
-          variant="outline"
-          size="medium"
-          :disabled="submitting || !dirty"
-          @click="discard"
-        />
-        <Button
-          variant="primary"
-          size="medium"
-          :loading="submitting"
-          :disabled="!dirty"
-          @click="submit"
-          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-        >
-          Save
-          <span
-            v-if="shortcutsEnabled"
-            class="pointer-coarse:hidden"
+          <i
+            class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
             aria-hidden="true"
-            data-testid="shortcut-hint"
+          />
+          <p
+            role="alert"
+            class="min-w-0 text-body-sm text-(--text-default)"
           >
-            <Kbd
-              meta
-              size="small"
-              >S</Kbd
+            <span class="text-label-sm">The profile wasn't saved.</span>
+            {{ error }}
+          </p>
+        </template>
+        <template #actions>
+          <Button
+            type="button"
+            label="Discard"
+            variant="outline"
+            size="medium"
+            :disabled="submitting || !dirty"
+            @click="discard"
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            :loading="submitting"
+            :disabled="!dirty"
+            @click="submit"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
+          >
+            Save
+            <span
+              v-if="shortcutsEnabled"
+              class="pointer-coarse:hidden"
+              aria-hidden="true"
+              data-testid="shortcut-hint"
             >
-          </span>
-        </Button>
-      </template>
-    </SaveBar>
+              <Kbd
+                meta
+                size="small"
+                >S</Kbd
+              >
+            </span>
+          </Button>
+        </template>
+      </SaveBar>
+    </Transition>
   </form>
 </template>
 ```

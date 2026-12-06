@@ -1,18 +1,18 @@
 # AccountTeamPermissions (`account/account-team-permissions`)
 
-> Teams and their permissions. The primary is the Teams and permissions list: a `PageHeader` with Create team, the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `Table` of teams (name as `TableCellLink` with a square `Avatar` and the description, permissions as `TableCellTags` with `+N`, members, `TableCellStatus`, and `TableCellActions` with Edit, Duplicate and Delete behind a `ConfirmDialog`), on one `useCollection`. The CreateTeam variant is the permission matrix: General (name, description), a Permissions table grouped by area with View and Edit columns, a group `Checkbox` that is indeterminate when partly checked, filter, Select all and Clear, Edit implying View, and a `SaveBar`. The EditTeam variant fills it with a saved team and adds Members (add from the account's users, remove) and Delete team. The list and its states are a page body for ConsoleLayout, rendered in its default slot; CreateTeam and EditTeam are full pages in the creation frame of `create/create-page` (a `AppHeader` with Back to Teams and permissions, no rail).
+> Teams and their permissions. The primary is the Teams and permissions list: a `PageHeader` with Create team, the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `Table` of teams (name as `TableCellLink` with a square `Avatar` and the description, permissions as `TableCellTags` with `+N`, members, `TableCellStatus`, and `TableCellActions` with Edit, Duplicate and Delete behind a `ConfirmDialog`), on one `useCollection`. The CreateTeam variant is the permission matrix: General (name, description), a Permissions table grouped by area with View and Edit columns, a group `Checkbox` that is indeterminate when partly checked, filter, Select all and Clear, Edit implying View, and a `SaveBar`. The EditTeam variant fills it with a saved team and adds Members (add from the account's users, remove) and Delete team. The list, its states and EditTeam are page bodies for ConsoleLayout, rendered in its default slot (EditTeam sets the trail Teams and permissions › the team with `ConsoleLayout.Breadcrumb`); CreateTeam is a full page in the creation frame of `create/create-page` (a `AppHeader` with Back to Teams and permissions, no rail). Both forms register with the app-wide leave guard (`useLeaveGuard`).
 
 - Surface: app
 - Source: `blocks/account/account-team-permissions/account-team-permissions.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-team-permissions")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-shortcuts`, `use-unsaved-changes`, `utils/leave-link`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
 teams; teams and permissions; roles; roles and permissions; permission matrix; access control; rbac; create team; user groups; times e permissões; papéis e permissões; matriz de permissões; controle de acesso; criar time; edit team; team members; editar time; membros do time
 
-Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Create team and Edit team are full pages in the creation frame instead (building block I).
+Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Edit team is a page body too, since editing a resource stays in the console; Create team is a full page in the creation frame instead (building block I).
 
 ## When to use
 
@@ -59,13 +59,13 @@ On the Edit team page, a Members section above the matrix: an Add member `Combob
 
 ### H. Delete team and save — `ConfirmDialog`, `Button` (EditTeam)
 
-A Delete team section at the end of the form opens a `ConfirmDialog` that says how many members lose what the team grants; the confirm button spins while the request runs. The `SaveBar` says `You have unsaved changes.` and offers Discard and Save changes only once something differs from the saved team; unchanged, it offers Back to teams and a disabled Save changes. On both pages, with unsaved changes, every way out that is a link (Cancel, Back to teams, the back button, the breadcrumb, the brand) and a reload or tab close first open the `Unsaved changes` dialog of `useUnsavedChanges` (Keep editing or Discard changes); nothing typed is lost silently.
+A Delete team section at the end of the form opens a `ConfirmDialog` that says how many members lose what the team grants; the confirm button spins while the request runs. The `SaveBar` says `You have unsaved changes.` and offers Discard and Save changes only once something differs from the saved team; unchanged, it offers Back to teams and a disabled Save changes. On both pages the form registers with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`; the app installs it once with `installLeaveGuard(router)`): with unsaved changes, every route change (Cancel, Back to teams, the back button, the breadcrumb, a rail row) and a reload or tab close first open the `Unsaved changes` dialog (Keep editing or Discard changes); nothing typed is lost silently. The block intercepts no click and never sets `window.location`.
 
-### I. Creation frame — `IconButton` (CreateTeam, EditTeam)
+### I. Creation frame — `IconButton` (CreateTeam)
 
-Variants CreateTeam and EditTeam only; they add `AppHeader`, `Brand` and `Breadcrumb`.
+Variant CreateTeam only; it adds `AppHeader`, `Brand` and `Breadcrumb`.
 
-Creating or editing a team is a full page in the creation frame of `create/create-page`, not a page body in `ConsoleLayout`: a `AppHeader` with no rail, a small outlined `IconButton` named `Back to Teams and permissions` that returns to the list, the `Brand` linking home, a `Breadcrumb` (`Teams and permissions` › `Create team` or `Edit team`) and nothing on the right: the frame is for one task, so it carries no account control that does nothing. The form scrolls in the `main` under it, and its `SaveBar variant="centered"` floats at the bottom of that scroll region on both pages.
+Creating a team is a full page in the creation frame of `create/create-page`, not a page body in `ConsoleLayout`: a `AppHeader` with no rail, a small outlined `IconButton` named `Back to Teams and permissions` that returns to the list, the `Brand` linking home, a `Breadcrumb` (`Teams and permissions` › `Create team` or `Edit team`) and nothing on the right: the frame is for one task, so it carries no account control that does nothing. The form scrolls in the `main` under it, and its `SaveBar variant="centered"` floats at the bottom of that scroll region. Edit team is not a flow but a resource page: it renders in the default slot of `ConsoleLayout` (rail and header from the layout, no `main` of its own), sets the trail `Teams and permissions` › the team name with `ConsoleLayout.Breadcrumb`, and keeps the same `SaveBar`.
 
 ### J. Permission matrix — `EmptyState` (CreateTeam, EditTeam)
 
@@ -179,7 +179,7 @@ Then delete `sample.ts` and its import.
 
 - `Default` — primary (the code below)
 - `CreateTeam` — The Create team page in the creation frame (a `AppHeader` with Back to Teams and permissions, the brand and a breadcrumb; no rail): name and description, the View and Edit permission matrix as a `Table` grouped by area with group checkboxes (a small `EmptyState` with Clear filter when the filter matches nothing), filter, Select all and Clear, a status Switch, and Cancel and Create in a centered SaveBar floating over the bottom of the form; errors on the name field and above the matrix.
-- `EditTeam` — The Edit team page in the same creation frame: the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, and the same centered `SaveBar`, which offers Discard and Save changes only once something changed.
+- `EditTeam` — The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, and the same centered `SaveBar`, which offers Discard and Save changes only once something changed.
 - `Empty` — No team yet: the heading and a flush EmptyState with Create team replace the controls row and the table.
 - `Loading` — The first load: the controls row and the table's loading rows.
 - `Error` — The teams did not load: a danger Alert with Retry replaces the table; Retry loads them.
@@ -741,6 +741,7 @@ export const sampleEditedTeam: EditTeamRecord = {
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -748,7 +749,6 @@ export const sampleEditedTeam: EditTeamRecord = {
   } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
-  import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { validateTeam } from '../lib/team-form'
   import TeamFormHeader from './team-form-header.vue'
   import TeamLeaveDialog from './team-leave-dialog.vue'
@@ -783,12 +783,9 @@ export const sampleEditedTeam: EditTeamRecord = {
   const selected = ref<string[]>(['applications.view', 'domains.view', 'metrics.view'])
   const errors = reactive({ name: '', permissions: '' })
   const submitting = computed(() => props.saving)
-  const pageEl = ref<HTMLElement | null>(null)
-  const guard = useTeamLeaveGuard(
-    pageEl,
-    () => ({ form, selected: selected.value }),
-    () => !submitting.value
-  )
+  const guard = useLeaveGuard(() => ({ form, selected: selected.value }), {
+    enabled: () => !submitting.value
+  })
 
   const submit = () => {
     if (submitting.value) return
@@ -815,10 +812,7 @@ export const sampleEditedTeam: EditTeamRecord = {
 </script>
 
 <template>
-  <div
-    ref="pageEl"
-    class="flex h-dvh flex-col bg-(--bg-canvas)"
-  >
+  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
     <TeamFormHeader page="Create team" />
 
     <main
@@ -937,6 +931,7 @@ export const sampleEditedTeam: EditTeamRecord = {
   import Card from '@aziontech/ui/card'
   import Combobox from '@aziontech/ui/combobox'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import ConsoleLayout from '@aziontech/ui/console-layout'
   import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
@@ -945,13 +940,12 @@ export const sampleEditedTeam: EditTeamRecord = {
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
 
-  import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { focusById, validateTeam } from '../lib/team-form'
   import { sampleAccountUsers, sampleEditedTeam } from '../sample'
-  import TeamFormHeader from './team-form-header.vue'
   import TeamLeaveDialog from './team-leave-dialog.vue'
   import TeamPermissionsField from './team-permissions-field.vue'
   import TeamStatusGroup from './team-status-group.vue'
@@ -1023,12 +1017,7 @@ export const sampleEditedTeam: EditTeamRecord = {
       members: members.value
     })
   const dirty = computed(() => snapshot() !== baseline.value)
-  const pageEl = ref<HTMLElement | null>(null)
-  const guard = useTeamLeaveGuard(
-    pageEl,
-    () => dirty.value,
-    () => !submitting.value
-  )
+  const guard = useLeaveGuard(() => dirty.value, { enabled: () => !submitting.value })
 
   const candidate = ref('')
   const candidateOptions = computed(() =>
@@ -1089,15 +1078,11 @@ export const sampleEditedTeam: EditTeamRecord = {
 </script>
 
 <template>
-  <div
-    ref="pageEl"
-    class="flex h-dvh flex-col bg-(--bg-canvas)"
-  >
-    <TeamFormHeader page="Edit team" />
-
-    <main
-      class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"
-    >
+  <div class="flex min-h-full flex-col">
+    <ConsoleLayout.Breadcrumb
+      :items="[{ label: 'Teams and permissions', href: '/account/teams' }, { label: saved.name }]"
+    />
+    <div class="flex min-h-0 flex-1 flex-col">
       <form
         class="flex min-h-0 flex-1 flex-col"
         aria-labelledby="edit-team-title"
@@ -1321,7 +1306,7 @@ export const sampleEditedTeam: EditTeamRecord = {
           </template>
         </SaveBar>
       </form>
-    </main>
+    </div>
 
     <ConfirmDialog
       v-model:open="deleteOpen"
@@ -1732,37 +1717,6 @@ export const sampleEditedTeam: EditTeamRecord = {
     </Card>
   </SettingsGroup>
 </template>
-```
-
-## `composables/use-team-leave-guard.ts`
-
-```ts
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
-import { leavingLink } from '@aziontech/ui/utils/leave-link'
-import { type MaybeRefOrGetter, onScopeDispose, toValue } from 'vue'
-
-export function useTeamLeaveGuard<T>(
-  rootEl: MaybeRefOrGetter<HTMLElement | null>,
-  source: MaybeRefOrGetter<T>,
-  enabled: MaybeRefOrGetter<boolean>
-): UseUnsavedChangesReturn<T> {
-  const guard = useUnsavedChanges(source, { enabled })
-
-  const onLeaveClick = async (event: MouseEvent) => {
-    const root = toValue(rootEl)
-    const link = root ? leavingLink(event, root) : null
-    if (!link || !guard.isDirty.value) return
-    event.preventDefault()
-    if (await guard.confirmLeave()) window.location.assign(link.href)
-  }
-
-  if (typeof document !== 'undefined') {
-    document.addEventListener('click', onLeaveClick, true)
-    onScopeDispose(() => document.removeEventListener('click', onLeaveClick, true))
-  }
-
-  return guard
-}
 ```
 
 ## `lib/team-form.ts`

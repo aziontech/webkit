@@ -5,12 +5,12 @@
 - Surface: app
 - Source: `blocks/create/create-wizard/create-wizard.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-wizard")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-escape-to-cancel`, `use-shortcuts`, `use-unsaved-changes`, `utils/radio-list`, [Wizard](../../components/wizard.md), [Wizard](../../components/wizard.md)
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-escape-to-cancel`, `use-leave-guard`, `use-shortcuts`, `utils/radio-list`, [Wizard](../../components/wizard.md), [Wizard](../../components/wizard.md)
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
 
-multipage create; multi-step create page; stepper create; create wizard; step by step form; criação em etapas; formulário em etapas; review step; review and create; confirm before create; wizard review; summary before submit; revisar; etapa de revisão; revisão antes de criar; review before create; summary step; revisar antes de criar; provision wizard; create service wizard; two-step wizard; create and deploy; bind domain and deployment; create resource in steps; assistente de criação; criar serviço; asistente de creación; crear en pasos
+multipage create; multi-step create page; stepper create; create wizard; step by step form; criação em etapas; formulário em etapas; review step; review and create; confirm before create; wizard review; summary before submit; revisar; etapa de revisão; revisão antes de criar; review before create; summary step; revisar antes de criar; provision wizard; create service wizard; two-step wizard; create and deploy; bind domain and deployment; create resource in steps; assistente de criação; criar serviço; asistente de creación; crear en pasos; provisioning progress; pipeline step; create progress stages
 
 The page a first-level resource is created on one step at a time. It is the `Wizard` component in a creation page: the user first says where the resource runs, then answers each step's fields in order, and only reaches the create action on the last step. The Wizard's rail shows how far they are and lets them return to any step already passed; if the host they chose lacks a module the resource needs, a step is inserted that offers to turn it on, so nothing is created that would silently never be read. The same frame creates a resource that must be bound and deployed in one act (CreateAndDeploy).
 
@@ -34,7 +34,7 @@ The page a first-level resource is created on one step at a time. It is the `Wiz
 
 ### A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 
-The `top-bar/top-bar-creation` header, with no sidebar: a back `IconButton` to the module, the `Brand` linking home, a `Breadcrumb` of the module and the create label, and the account `AppHeaderAccount`. The breadcrumb's last item repeats the create button's label exactly.
+The `top-bar/top-bar-creation` header, with no sidebar: a back `IconButton` to the module, the `Brand` linking home, a `Breadcrumb` of the module and the create label, and the account `AppHeaderAccount`. The brand links to `homeHref` (default `/home`) and the account shows `accountName`; pass both from the app session instead of editing the frame. The breadcrumb's last item repeats the create button's label exactly.
 
 ### B. Page heading — `PageHeader` (required)
 
@@ -74,26 +74,35 @@ Two steps, Project then Domain and deployment, with the last action reading "Cre
 
 - **Project.** The `create/create-resource-picker` band, copied from that block (the source of truth for the paged picker; change it there first): a flush `Card` titled Project, a lead sentence, a large fluid `ToggleGroup` of Existing project and New project, then either a searchable `Item` list paged five at a time with `Skeleton` rows and a Load more `Button`, or a Name `Field`. In New mode the project is configured in place: a Cache Settings `Card` whose policy `Switch`es open their fields, and an Add an origin `SettingsRow` whose `Switch` opens a `RadioGroup variant="card"` of origin types and the type's fields. Each opened field is required only while its switch is on.
 - **Domain and deployment.** A read-back `Item` of the bound project with a transparent Change `Button` back to step one (the answer is kept); a Domain `Card` with a `ToggleGroup` of Free platform domain and Your own domain and a preview line of the address traffic arrives on; Environment as a `RadioGroup variant="card"` and Certificate as a `Select`; a Deployment `Card` with Create one or Use existing (the paged picker again); and a collapsed `SettingsGroup` titled Advanced holding only fields that have defaults.
+- **Options.** `ServiceWizard` takes `projects` and `deployments`; each picker reads them through a getter (`useServicePicker(() => props.projects)`), so a list that arrives or changes after mount re-renders, keeps the chosen row in view and drops a choice that is no longer offered.
 - **After submit.** Create and deploy shows its loading state; the consumer then hands the column to `detail/detail-deployment-logs` (InCreateFlow) and ends on `create/create-deploy-success`.
 
-### K. Leaving with typed work — `useUnsavedChanges`, `ConfirmDialog` (required)
+### K. Leaving with typed work — `useLeaveGuard`, `ConfirmDialog` (required)
 
-The Wizard's Cancel and the header Back both leave the flow, so both ask first once the form or the chosen policy differs from what the flow opened with: `useUnsavedChanges(() => form)` tracks it, Cancel and Back `await guard.confirmLeave()` before the page emits `cancel`, and one `ConfirmDialog v-bind="guard.dialogProps"` asks "Unsaved changes" with Keep editing and Discard changes. A clean form leaves at once, with no dialog, and the browser's own prompt covers a reload or a tab close while dirty. In a router app pair it with `onBeforeRouteLeave(() => guard.confirmLeave())` so a link or the browser Back asks too. Escape runs the same Cancel path through `useEscapeToCancel(onCancel)`.
+The Wizard's Cancel and the header Back both leave the flow, so both ask first once the form or the chosen policy differs from what the flow opened with: `useLeaveGuard(() => form)` tracks it, Cancel and Back `await guard.confirmLeave()` before the page emits `cancel`, and one `ConfirmDialog v-bind="guard.dialogProps"` asks "Unsaved changes" with Keep editing and Discard changes. `leaveDescription` replaces the dialog's message when the flow loses more than a form (a half-provisioned resource, say). A clean form leaves at once, with no dialog, and the browser's own prompt covers a reload or a tab close while dirty. The guard registers with the app-wide route guard, so once the app calls `installLeaveGuard(router)` a link or the browser Back asks too; no `onBeforeRouteLeave` is needed. Escape runs the same Cancel path through `useEscapeToCancel(onCancel)`.
 
 CreateAndDeploy does the same: Cancel and Back to services ask once the project choice, the project's cache and origin settings or the domain and deployment fields differ from the opened page, and the page emits `cancel` only after a clean leave or Discard changes.
+
+### L. Pipeline — `Card`, `Item`, `Spinner` (optional)
+
+When `stages` is given, the Review step shows the provisioning progress in place of the summary: an ordered list in a flush `Card`, one small `Item` per stage with its label, an optional detail line and its status at the end. Pending shows an empty circle and Waiting, running a `Spinner` and Running, done a success mark and Done, failed a danger mark, Failed and the reason as the detail. The page owns the stages and updates them as its requests settle; keep `loading` on until the last stage ends, then hand off as after any create. A polite live region reads the running or failed stage.
 
 ## Data
 
 The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Retry; on success the page shows the toast and opens the list.
 
-| Prop            | Type                          | What it does                                                                        |
-| --------------- | ----------------------------- | ----------------------------------------------------------------------------------- |
-| `policies`      | `CreateWizardPolicy[]`        | The policies Where it runs offers; `ready` says whether IP filtering is on in each. |
-| `defaultStep`   | `CreateWizardStep`            | The step the wizard opens on; `where-it-runs` by default.                           |
-| `defaultPolicy` | `string`                      | The policy already picked; empty, Where it runs waits for an answer.                |
-| `defaultValues` | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from.                                       |
-| `loading`       | `boolean`                     | The create request is in flight; Create access list spins and the wizard locks.     |
-| `error`         | `string`                      | Why the request failed, the description of the error toast with Retry.              |
+| Prop               | Type                          | What it does                                                                         |
+| ------------------ | ----------------------------- | ------------------------------------------------------------------------------------ |
+| `policies`         | `CreateWizardPolicy[]`        | The policies Where it runs offers; `ready` says whether IP filtering is on in each.  |
+| `defaultStep`      | `CreateWizardStep`            | The step the wizard opens on; `where-it-runs` by default.                            |
+| `defaultPolicy`    | `string`                      | The policy already picked; empty, Where it runs waits for an answer.                 |
+| `defaultValues`    | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from.                                        |
+| `loading`          | `boolean`                     | The create request is in flight; Create access list spins and the wizard locks.      |
+| `error`            | `string`                      | Why the request failed, the description of the error toast with Retry.               |
+| `stages`           | `CreateWizardStage[]`         | The provisioning stages `{ id, label, status, detail? }`; shown on Review while set. |
+| `accountName`      | `string`                      | The account in the header; `name@example.com` by default.                            |
+| `homeHref`         | `string`                      | Where the brand links; `/home` by default.                                           |
+| `leaveDescription` | `string`                      | Replaces the message of the Unsaved changes dialog.                                  |
 
 | Event    | Payload           | When                                                                                                             |
 | -------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -176,6 +185,7 @@ Then delete `sample.ts` and its import.
 - ModuleOff: acme-staging was chosen with IP filtering off (`defaultStep="module"`, `defaultPolicy="acme-staging"`), so the IP filtering step shows the warning, the switch card and the note.
 - ListSettings: the settings step (`defaultStep="settings"`, a `defaultPolicy` and a Name in `defaultValues`); Type as radio choice cards and the List textarea, with Previous and Next (Review follows). Next with an empty list stays and shows the message.
 - Review: the last step (`defaultStep="review"` with a `defaultPolicy` and `defaultValues`), read-only, with the create action in the footer. Where it runs is one `Alert` whose severity says whether anything will read the resource; General and List settings list each value under its plain label (never the API property name) and shows long lists as their first five `Tag`s and a count; What can reference it names the consumers. Each band that maps to a step has an outlined Edit (`aria-label` names the band) that jumps back to that step. Create re-validates every step and, on a failure, opens the first step with an error; on success it emits `submit`, `loading` spins it and `error` raises the error toast with Retry.
+- Pipeline: Create access list pressed with `stages` set and `loading` on; Review lists the stages with one done, one running and one waiting.
 - CreateAndDeploy: Create service on its Project step with the paged project list; Next is gated on the project, and step two ends on Create and deploy with its loading state. Cancel and Back to services emit `cancel`, asking first once anything is answered.
 
 ## Review step
@@ -211,6 +221,7 @@ Then delete `sample.ts` and its import.
 - `ListSettings` — The settings step of a list bound to acme-production, before Review: the Type as wide RadioGroup choice cards and the List Textarea whose label, placeholder and guidance follow the type, with Previous and Next in the Wizard footer. Next with the list empty stays on the step and shows the required message under it.
 - `Review` — The Review step that closes the create, after List settings: four bands under small `Subheader`s. Where it runs is one `Alert` (success when the policy is ready, warning when it is unbound or its module stays off) with Edit back to the chooser; General holds the Name with Edit back to General; List settings lists the type and the entries as `Tag`s with a count and N more, with Edit back to List settings; What can reference it lists the consumers and the field that carries the reference. Create access list shows its loading state and the result arrives as a toast; a value that fails on create sends the user back to its step with the message under the field.
 - `CreateAndDeploy` — A resource that is useless until it is bound and deployed (Create service): step one binds the project it serves, an existing one from the paged list or a new one configured in place (cache settings, origin); step two reads the project back with Change, then asks for the domain (a free platform-domain prefix or your own hostname, previewed as the address traffic arrives on), environment and certificate, the deployment the first release is cut against and a collapsed Advanced section. Next is gated on the project; the last action reads Create and deploy and shows its loading state, then the build logs (`detail/detail-deployment-logs#InCreateFlow`) and `create/create-deploy-success` follow.
+- `Pipeline` — The Review step once Create access list is pressed with `stages` given: the summary gives way to an ordered list of the provisioning stages, each an `Item` with a status at its end (Waiting, Running with a `Spinner`, Done with a success mark, Failed with a danger mark and the reason under the label), while the wizard stays locked. A polite live region reads the running or failed stage.
 
 Each variant is the same screen in another state: `get_block("create/create-wizard", { variant })`, or the file under `blocks/create/create-wizard/variants/`.
 
@@ -218,28 +229,28 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
 
 ```vue
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
-  import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import RadioGroup from '@aziontech/ui/radio-group'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import Wizard from '@aziontech/ui/wizard'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { listFields, types } from './lib/access-list'
+  import ModuleStep from './parts/module-step.vue'
+  import PipelineStep from './parts/pipeline-step.vue'
   import PolicyPickerStep from './parts/policy-picker-step.vue'
   import ReviewStep from './parts/review-step.vue'
   import WizardFrame from './parts/wizard-frame.vue'
   import { samplePolicies } from './sample'
   import type {
     CreateWizardPolicy,
+    CreateWizardStage,
     CreateWizardStep,
     CreateWizardSubmission,
     CreateWizardValues
@@ -248,6 +259,8 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
   export type {
     CreateWizardListType,
     CreateWizardPolicy,
+    CreateWizardStage,
+    CreateWizardStageStatus,
     CreateWizardStep,
     CreateWizardSubmission,
     CreateWizardValues
@@ -266,6 +279,14 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     loading?: boolean
     /** Why the create request failed, shown in an error toast with Retry. */
     error?: string
+    /** The provisioning stages; when given, the Review step shows their progress in place of the summary. */
+    stages?: CreateWizardStage[]
+    /** The account shown at the end of the header. */
+    accountName?: string
+    /** Where the brand in the header links. */
+    homeHref?: string
+    /** Replaces the built-in message of the leave dialog. */
+    leaveDescription?: string
   }
 
   type FieldName = 'name' | 'type' | 'items'
@@ -288,7 +309,11 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     defaultPolicy: '',
     defaultValues: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    stages: () => [],
+    accountName: undefined,
+    homeHref: undefined,
+    leaveDescription: undefined
   })
 
   const emit = defineEmits<{
@@ -437,7 +462,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     })
   }
 
-  const guard = useUnsavedChanges(
+  const guard = useLeaveGuard(
     () => ({ form, choice: choice.value, enableModule: enableModule.value }),
     {
       enabled: () => !props.loading
@@ -468,6 +493,9 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     :shortcut-label="stepIndex === definitions.length - 1 ? 'Create access list' : 'Next step'"
     :loading="loading"
     :guard="guard"
+    :account-name="accountName"
+    :home-href="homeHref"
+    :leave-description="leaveDescription"
     @next="onNext"
     @submit="commit"
     @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"
@@ -488,40 +516,10 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
       title="IP filtering"
       :description="'Off on ' + choice + '.'"
     >
-      <Card :padded="false">
-        <template #default>
-          <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
-            <Alert
-              severity="warning"
-              size="small"
-              :label="
-                'An access list is only read by policy rules, and ' +
-                choice +
-                ' has IP filtering off, so nothing reads this one until the module is on.'
-              "
-            />
-
-            <Field.Label>
-              <Field orientation="horizontal">
-                <Switch v-model="enableModule" />
-                <Field.Content>
-                  <Field.Title> Turn on IP filtering </Field.Title>
-                  <Field.Description>
-                    {{
-                      'Turns on IP filtering for ' + choice + ' when this access list is created.'
-                    }}
-                  </Field.Description>
-                </Field.Content>
-              </Field>
-            </Field.Label>
-
-            <p class="text-body-sm text-(--text-muted)">
-              Leaving it off still creates the access list. It is not read until someone turns IP
-              filtering on.
-            </p>
-          </div>
-        </template>
-      </Card>
+      <ModuleStep
+        v-model="enableModule"
+        :choice="choice"
+      />
     </Wizard.Step>
     <Wizard.Step
       title="General"
@@ -629,7 +627,12 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
       title="Review"
       :description="byValue('review').description"
     >
+      <PipelineStep
+        v-if="stages.length"
+        :stages="stages"
+      />
       <ReviewStep
+        v-else
         :name="form.name"
         :type-label="typeLabel ?? ''"
         :list-label="listField.label"
@@ -647,13 +650,19 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
 ## `sample.ts`
 
 ```ts
-import type { CreateWizardPolicy } from './create-wizard.vue'
+import type { CreateWizardPolicy, CreateWizardStage } from './create-wizard.vue'
 import type {
   ServiceWizardCachePolicy,
   ServiceWizardOption,
   ServiceWizardOriginField,
   ServiceWizardOriginType
 } from './lib/service-wizard'
+
+export const sampleStages: CreateWizardStage[] = [
+  { id: 'list', label: 'Create the access list', status: 'done', detail: '7 entries saved.' },
+  { id: 'module', label: 'Turn on IP filtering', status: 'running' },
+  { id: 'rules', label: 'Make it readable by policy rules', status: 'pending' }
+]
 
 export const samplePolicies: CreateWizardPolicy[] = [
   { value: 'acme-production', label: 'acme-production', description: 'acme-site', ready: true },
@@ -1257,6 +1266,15 @@ export interface ServiceWizardPicker {
   loadMore: () => void
 }
 
+export const PICKER_PAGE_SIZE = 5
+
+export const pageHolding = (options: ServiceWizardOption[], chosen: string) => {
+  const index = options.findIndex((option) => option.value === chosen)
+  return index >= PICKER_PAGE_SIZE
+    ? Math.ceil((index + 1) / PICKER_PAGE_SIZE) * PICKER_PAGE_SIZE
+    : PICKER_PAGE_SIZE
+}
+
 export const wireWidths = ['62%', '48%', '70%', '54%', '44%']
 export const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 
@@ -1328,6 +1346,7 @@ export function filterOptions(
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+  import { computed } from 'vue'
 
   export interface DiscardDialogProps {
     /** The unsaved-changes guard whose leave dialog this renders. */
@@ -1335,13 +1354,21 @@ export function filterOptions(
       UseUnsavedChangesReturn<unknown>,
       'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
     >
+    /** Replaces the built-in message of the dialog. */
+    description?: string
   }
 
-  defineProps<DiscardDialogProps>()
+  const props = defineProps<DiscardDialogProps>()
+
+  const dialogProps = computed(() =>
+    props.description
+      ? { ...props.guard.dialogProps.value, description: props.description }
+      : props.guard.dialogProps.value
+  )
 </script>
 
 <template>
-  <ConfirmDialog v-bind="guard.dialogProps.value">
+  <ConfirmDialog v-bind="dialogProps">
     <template #actions>
       <Button
         :label="guard.labels.value.keepEditing"
@@ -1358,6 +1385,161 @@ export function filterOptions(
       />
     </template>
   </ConfirmDialog>
+</template>
+```
+
+## `parts/module-step.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Card from '@aziontech/ui/card'
+  import Field from '@aziontech/ui/field'
+  import Switch from '@aziontech/ui/switch'
+
+  export interface ModuleStepProps {
+    /** The policy chosen, which has IP filtering off. */
+    choice: string
+  }
+
+  defineProps<ModuleStepProps>()
+
+  /** Turns IP filtering on when the list is created. */
+  const enableModule = defineModel<boolean>({ required: true })
+</script>
+
+<template>
+  <Card :padded="false">
+    <template #default>
+      <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
+        <Alert
+          severity="warning"
+          size="small"
+          :label="
+            'An access list is only read by policy rules, and ' +
+            choice +
+            ' has IP filtering off, so nothing reads this one until the module is on.'
+          "
+        />
+
+        <Field.Label>
+          <Field orientation="horizontal">
+            <Switch v-model="enableModule" />
+            <Field.Content>
+              <Field.Title> Turn on IP filtering </Field.Title>
+              <Field.Description>
+                {{ 'Turns on IP filtering for ' + choice + ' when this access list is created.' }}
+              </Field.Description>
+            </Field.Content>
+          </Field>
+        </Field.Label>
+
+        <p class="text-body-sm text-(--text-muted)">
+          Leaving it off still creates the access list. It is not read until someone turns IP
+          filtering on.
+        </p>
+      </div>
+    </template>
+  </Card>
+</template>
+```
+
+## `parts/pipeline-step.vue`
+
+```ts
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import Item from '@aziontech/ui/item'
+  import Spinner from '@aziontech/ui/spinner'
+  import { computed } from 'vue'
+
+  import type { CreateWizardStage, CreateWizardStageStatus } from '../types'
+
+  export interface PipelineStepProps {
+    /** The stages, in the order they run. */
+    stages: CreateWizardStage[]
+    /** Names the list, read by screen readers. */
+    label?: string
+  }
+
+  const props = withDefaults(defineProps<PipelineStepProps>(), { label: 'Progress' })
+
+  const STATUS_TEXT: Record<CreateWizardStageStatus, string> = {
+    pending: 'Waiting',
+    running: 'Running',
+    done: 'Done',
+    failed: 'Failed'
+  }
+
+  const ICONS: Record<Exclude<CreateWizardStageStatus, 'running'>, string> = {
+    pending: 'az az-circle text-(--text-muted)',
+    done: 'az az-circle-check text-(--success-mark)',
+    failed: 'az az-circle-x text-(--danger-mark)'
+  }
+
+  const current = computed(
+    () =>
+      props.stages.find((stage) => stage.status === 'failed') ??
+      props.stages.find((stage) => stage.status === 'running')
+  )
+  const doneCount = computed(() => props.stages.filter((stage) => stage.status === 'done').length)
+  const announcement = computed(() =>
+    current.value
+      ? `${current.value.label}: ${STATUS_TEXT[current.value.status]}`
+      : `${doneCount.value} of ${props.stages.length} done`
+  )
+</script>
+
+<template>
+  <Card :padded="false">
+    <template #default>
+      <ol
+        class="flex flex-col"
+        :aria-label="label"
+        data-testid="create-wizard__pipeline"
+      >
+        <li
+          v-for="stage in stages"
+          :key="stage.id"
+          :data-status="stage.status"
+          :aria-current="stage === current ? 'step' : undefined"
+        >
+          <Item size="small">
+            <Item.Media>
+              <span class="flex size-4 shrink-0 items-center justify-center text-(--text-default)">
+                <Spinner
+                  v-if="stage.status === 'running'"
+                  class="w-full"
+                />
+                <i
+                  v-else
+                  :class="['text-body-md leading-none', ICONS[stage.status]]"
+                  aria-hidden="true"
+                />
+              </span>
+            </Item.Media>
+            <Item.Content>
+              <Item.Title>{{ stage.label }}</Item.Title>
+              <Item.Description v-if="stage.detail">
+                <span :class="stage.status === 'failed' ? 'text-(--text-danger)' : undefined">{{
+                  stage.detail
+                }}</span>
+              </Item.Description>
+            </Item.Content>
+            <Item.Actions>
+              <span class="text-body-sm text-(--text-muted)">{{ STATUS_TEXT[stage.status] }}</span>
+            </Item.Actions>
+          </Item>
+        </li>
+      </ol>
+      <p
+        class="sr-only"
+        aria-live="polite"
+      >
+        {{ announcement }}
+      </p>
+    </template>
+  </Card>
 </template>
 ```
 
@@ -1761,6 +1943,12 @@ export function filterOptions(
     shortcutLabel: string
     /** The request is in flight: the wizard locks. */
     loading?: boolean
+    /** The account shown at the end of the header. */
+    accountName?: string
+    /** Where the brand in the header links. */
+    homeHref?: string
+    /** Replaces the built-in message of the leave dialog. */
+    leaveDescription?: string
     /** The unsaved-changes guard; Back, Cancel and Escape ask before leaving a changed draft. */
     guard: Pick<
       UseUnsavedChangesReturn<unknown>,
@@ -1768,7 +1956,12 @@ export function filterOptions(
     >
   }
 
-  const props = withDefaults(defineProps<WizardFrameProps>(), { loading: false })
+  const props = withDefaults(defineProps<WizardFrameProps>(), {
+    loading: false,
+    accountName: 'name@example.com',
+    homeHref: '/home',
+    leaveDescription: undefined
+  })
 
   const emit = defineEmits<{
     next: [event: MouseEvent, position: number]
@@ -1832,7 +2025,7 @@ export function filterOptions(
           @click="onCancel"
         />
         <AppHeader.Brand
-          href="/home"
+          :href="homeHref"
           aria-label="Azion home"
         >
           <Brand
@@ -1845,7 +2038,7 @@ export function filterOptions(
       <AppHeader.Center />
       <AppHeader.End>
         <AppHeaderAccount
-          name="name@example.com"
+          :name="accountName"
           aria-label="Account settings"
         />
       </AppHeader.End>
@@ -1877,6 +2070,7 @@ export function filterOptions(
     </main>
     <DiscardDialog
       :guard="guard"
+      :description="leaveDescription"
       data-testid="unsaved-changes-dialog"
     />
   </div>
@@ -1921,4 +2115,19 @@ export interface CreateWizardSubmission extends CreateWizardValues {
 
 /** A step of the wizard. */
 export type CreateWizardStep = 'where-it-runs' | 'module' | 'general' | 'settings' | 'review'
+
+/** Where a stage of the create pipeline is. */
+export type CreateWizardStageStatus = 'pending' | 'running' | 'done' | 'failed'
+
+/** A stage of the create pipeline, shown on the last step while the resource is provisioned. */
+export interface CreateWizardStage {
+  /** The stage key. */
+  id: string
+  /** What the stage does, such as "Create the access list". */
+  label: string
+  /** Where the stage is. */
+  status: CreateWizardStageStatus
+  /** One line under the label: the outcome, or why it failed. */
+  detail?: string
+}
 ```

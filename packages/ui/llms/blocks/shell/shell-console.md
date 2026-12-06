@@ -1,6 +1,6 @@
 # ShellConsole (`shell/shell-console`)
 
-> The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell mounts the app's one `Toaster`, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.
+> The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route (`activeId` overrides it; `breadcrumbs` passes the route's trail); it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots and emits `create`, `search-select`, `account-select` and `sign-out`: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell mounts the app's one `Toaster`, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.
 
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
@@ -16,11 +16,11 @@ The application shell every signed-in page renders inside. The user browses and 
 
 ## When to use
 
-- The root of a console app: every browse page (first-level lists, Home and dashboards, resource details with their tabs, settings) renders inside it.
+- The root of a console app: every browse page (first-level lists, Home and dashboards, resource details with their tabs, settings) renders inside it, and so does every edit: a resource's Settings tab, its version editor (`detail/detail-version`) and the drawers opened from them.
 
 ## When not to use
 
-- Create, edit and deploy flows: use the focused shell headed by `top-bar/top-bar-creation`, with no rail.
+- Create, import and deploy-a-template flows (`/<product>/new`, `create/create-hub`, `create/create-deploy-template`): use the focused shell headed by `top-bar/top-bar-creation`, with no rail. Editing an existing resource stays in this shell.
 - Signed-out screens: `auth/auth-sign-in` with `top-bar/top-bar-auth`.
 - Documentation and marketing: `shell/shell-docs`, `shell/shell-site`.
 - A page needing the resizable split panel: compose `AppLayout` directly for that page.
@@ -29,11 +29,11 @@ The application shell every signed-in page renders inside. The user browses and 
 
 ### A. Shell — `ConsoleLayoutRoot` (required)
 
-Composed once in `App.vue` around `RouterView` (imported from `console-layout-root` and bound as `ConsoleLayoutRoot`, the PascalCase of the path, since the root has no dot-notation parts; a page that renders `ConsoleLayout.Breadcrumb`, as DetailPage does, imports the compound `console-layout` instead). `navigation` is the console tree as data: groups of rows `{ id, label, icon, href }` (an in-app `href` is followed with the app's router, an external one loads normally; `type: 'drill'` with `groups` for Settings; `tagValue` for a `Preview` badge). The active row follows the current route; leave `active-id` empty in the app (this block sets it only because its preview has no router). `breadcrumbs` takes a static trail from the route meta (`{ label, href? }`, the last crumb, the current page, without `href`; empty on a first-level page); a page that owns its trail renders `ConsoleLayout.Breadcrumb` instead, and a workspace page puts `data-layout-fill` on its root. `account` is the signed-in user. The layout renders the rail (resizable and collapsible, a drawer below 768 px of its own width), the header, the `SearchTrigger` wired to the ⌘K `Command` palette (every navigation page is listed), the avatar, and the single `<main>`; a page opens the same palette with `useConsoleLayout().openSearch()`.
+Composed once in `App.vue` around `RouterView` (imported from `console-layout-root` and bound as `ConsoleLayoutRoot`, the PascalCase of the path, since the root has no dot-notation parts; a page that renders `ConsoleLayout.Breadcrumb`, as DetailPage does, imports the compound `console-layout` instead). `navigation` is the console tree as data: groups of rows `{ id, label, icon, href }` (an in-app `href` is followed with the app's router, an external one loads normally; `type: 'drill'` with `groups` for Settings; `tagValue` for a `Preview` badge). The active row follows the current route; leave `active-id` out in the app. Left out with the sample tree, the block marks Applications because its preview has no router; with your own `navigation` it passes nothing and the layout follows the route. `breadcrumbs` (a prop of this block, passed to the layout) takes a static trail from the route meta (`{ label, href? }`, the last crumb, the current page, without `href`; empty on a first-level page); a page that owns its trail renders `ConsoleLayout.Breadcrumb` instead, and a workspace page puts `data-layout-fill` on its root. `account` is the signed-in user. The layout renders the rail (resizable and collapsible, a drawer below 768 px of its own width), the header, the `SearchTrigger` wired to the ⌘K `Command` palette (every navigation page is listed), the avatar, and the single `<main>`; a page opens the same palette with `useConsoleLayout().openSearch()`.
 
 ### B. Actions — `Button` (required)
 
-In the `actions` slot: Create (`primary`, `medium`, with its icon) while not compact. In the page body: Documentation (`outline`) and the create action, and Upgrade to Pro as an item of the account menu.
+In the `actions` slot: Create (`primary`, `medium`, with its icon) while not compact; it emits `create` and the app opens its creation hub (`router.push('/create')`). In the page body: Documentation (`outline`) and the create action, and Upgrade to Pro as an item of the account menu.
 
 ### C. Agent — `HighlightButton` (required)
 
@@ -49,11 +49,11 @@ Create and Agent while the `actions` slot's `compact` is true (Agent keeps its `
 
 ### F. Palette groups — `Command` (required)
 
-In the `search` slot: Recents (only while the query is empty) and Actions, as `Command.Group`s of `Command.Item`s; their selection arrives as `search-select`. The navigation pages are added by the layout.
+In the `search` slot: Recents (only while the query is empty) and Actions, as `Command.Group`s of `Command.Item`s; Create emits `create` and Switch theme toggles the theme; every other value (`recent:<id>`, any `action:<id>` the app adds) is forwarded as `search-select` `(event, value)` for the app to route. The navigation pages are added by the layout, which follows their `href` itself.
 
 ### G. Account menu — `DropdownMenu` (required)
 
-In the `account-menu` slot, as `DropdownMenu.Group`s: identity, Account settings and Personal tokens, the theme, Docs, Log out, and the Upgrade to Pro item over the system status foot. Every control in it is a `DropdownMenu.Item`, so the arrow keys reach all of them: a button or a segmented control inside a menu is skipped by the arrows and breaks the menu pattern. The layout opens it from the rail footer and from the header avatar. The layout emits `account-select` `(event, value)` for each item; the block answers `logout` by emitting `sign-out` `(event)`, sets the theme on `theme:system`, `theme:dark` and `theme:light`, and clears nothing itself.
+In the `account-menu` slot, as `DropdownMenu.Group`s: identity, Account settings and Personal tokens, the theme, Docs, Log out, and the Upgrade to Pro item over the system status foot. Every control in it is a `DropdownMenu.Item`, so the arrow keys reach all of them: a button or a segmented control inside a menu is skipped by the arrows and breaks the menu pattern. The layout opens it from the rail footer and from the header avatar. The layout emits `account-select` `(event, value)` for each item; the block answers `logout` by emitting `sign-out` `(event)`, sets the theme on `theme:system`, `theme:dark` and `theme:light`, forwards every other value (`settings`, `personal-tokens`, `docs`, `upgrade`) as its own `account-select` `(event, value)`, and clears nothing itself.
 
 ### H. Theme — `DropdownMenu.Item` radios (required)
 
@@ -77,7 +77,7 @@ The app's one toast region, at `bottom-end`, mounted once by the shell because i
 
 ## Data
 
-`navigation`, `account` and `recents` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
+`navigation`, `account`, `recents`, `activeId` and `breadcrumbs` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
 
 | Slot             | Scope         | What goes in it                                                               |
 | ---------------- | ------------- | ----------------------------------------------------------------------------- |
@@ -88,11 +88,33 @@ The app's one toast region, at `bottom-end`, mounted once by the shell because i
 | `notifications`  |               | Flash messages above the page body.                                           |
 | `tools`          |               | The tools region beside the content (the notification list, a `HelpPanel`).   |
 
-`v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits one event:
+`v-model:tools-open` opens and closes the tools region, and `tools-label` names it.
 
-| Event      | Payload   | When                                    |
-| ---------- | --------- | --------------------------------------- |
-| `sign-out` | `(event)` | Log out in the account menu was chosen. |
+| Prop          | Type                   | What it does                                                                                               |
+| ------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `activeId`    | `string`               | The rail row to mark current. Left out, the layout follows the route (the sample tree marks Applications). |
+| `breadcrumbs` | `BreadcrumbItemData[]` | The trail of the current page from the route meta; `[]` on a first-level page.                             |
+
+| Event            | Payload          | When                                                                            |
+| ---------------- | ---------------- | ------------------------------------------------------------------------------- |
+| `sign-out`       | `(event)`        | Log out in the account menu was chosen.                                         |
+| `create`         | `(event)`        | Create in the header (full or compact) or the palette's Create action.          |
+| `search-select`  | `(event, value)` | Any other palette value: `recent:<id>` or an `action:<id>` the app added.       |
+| `account-select` | `(event, value)` | Any other account menu value: `settings`, `personal-tokens`, `docs`, `upgrade`. |
+
+```vue
+<ShellConsole
+  :navigation="navigation"
+  :account="user"
+  :breadcrumbs="route.meta.breadcrumbs ?? []"
+  @create="router.push('/create')"
+  @search-select="(event, value) => openRecent(value)"
+  @account-select="(event, value) => router.push(accountRoutes[value])"
+  @sign-out="signOut"
+>
+  <RouterView />
+</ShellConsole>
+```
 
 Handle it where the session lives: clear the token (`sessionStorage.removeItem`, the in-memory ref) and route to sign-in (`router.push('/login')`). When this block is the app's `App.vue`, there is no parent to listen, so either mount it with the handler (`createApp(App, { onSignOut })`) or render it from a thin `App.vue` (`<ConsoleShell @sign-out="signOut" />`). Never leave Log out as a menu item that does nothing.
 
@@ -109,7 +131,7 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 
 - Don't render `AppLayout`, `Sidebar`, `AppHeader`, `SearchTrigger`, a `Command` palette or a `<main>` in a page; the layout owns them.
 - Don't put a page's control crumb in `App.vue`, or size a body with `calc(100dvh - …)`.
-- Don't render the rail on create, edit or deploy pages.
+- Don't render the rail on a create, import or deploy-a-template flow; do keep it on edit and settings pages, which live inside this shell.
 - Don't add page actions to the global header; they belong to the page's header, controls row or tab row.
 - Don't hide the avatar when the rail is collapsed or in the drawer.
 - Don't render the account switcher in both `sidebar-header` and `header-leading` at once; pick by the slots' `compact`.
@@ -145,7 +167,7 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 
 ## Related
 
-- `top-bar/top-bar-creation` — the focused shell for create, edit and deploy.
+- `top-bar/top-bar-creation` — the focused shell for create, import and deploy-a-template flows.
 - `view/view-table`, `detail/detail-resource`, `dashboard/dashboard-home` — the page bodies rendered in the slot.
 
 ## Variants
@@ -167,6 +189,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
   import Card from '@aziontech/ui/card'
   import Command from '@aziontech/ui/command'
   import ConsoleLayoutRoot, {
+    type BreadcrumbItemData,
     type ConsoleLayoutAccount,
     type ConsoleLayoutNavGroup
   } from '@aziontech/ui/console-layout-root'
@@ -178,6 +201,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
   import { Toaster } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
+  import { computed } from 'vue'
 
   import { sampleAccount, sampleNavigation, sampleRecents } from './sample'
 
@@ -202,16 +226,31 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
     account?: ConsoleLayoutAccount
     /** The pages the search palette lists under Recents. Left out, the sample renders. */
     recents?: ShellConsoleRecent[]
+    /** Id of the rail item to mark current. Left out, the layout follows the route (the sample tree marks Applications). */
+    activeId?: string
+    /** The trail of the current page, for example from route meta; a page may replace it with `ConsoleLayout.Breadcrumb`. */
+    breadcrumbs?: BreadcrumbItemData[]
   }
 
-  withDefaults(defineProps<ShellConsoleProps>(), {
+  const props = withDefaults(defineProps<ShellConsoleProps>(), {
     toolsLabel: '',
-    navigation: () => sampleNavigation,
+    navigation: undefined,
     account: () => sampleAccount,
-    recents: () => sampleRecents
+    recents: () => sampleRecents,
+    activeId: undefined,
+    breadcrumbs: () => []
   })
 
-  const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()
+  const emit = defineEmits<{
+    /** Log out in the account menu. */
+    'sign-out': [event: MouseEvent | KeyboardEvent]
+    /** Create in the header or the palette's Create action: the app opens its creation hub. */
+    create: [event: MouseEvent | KeyboardEvent]
+    /** Any other palette value (`recent:<id>`, `action:<id>`) for the app to route. */
+    'search-select': [event: MouseEvent | KeyboardEvent, value: string]
+    /** Any other account menu value (`settings`, `personal-tokens`, `docs`, `upgrade`). */
+    'account-select': [event: MouseEvent | KeyboardEvent, value: string]
+  }>()
 
   const toolsOpen = defineModel<boolean>('toolsOpen', { default: false })
 
@@ -232,14 +271,22 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
 
   const { mode: theme } = useColorMode()
 
-  const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
+  const navigation = computed(() => props.navigation ?? sampleNavigation)
+  const activeId = computed(
+    () => props.activeId ?? (props.navigation === undefined ? 'applications' : undefined)
+  )
+
+  const onSearchSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
     if (value === 'action:theme') theme.value = theme.value === 'dark' ? 'light' : 'dark'
+    else if (value === 'action:create') emit('create', event)
+    else emit('search-select', event, String(value))
   }
 
   const onAccountSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
     if (value === 'logout') emit('sign-out', event)
     else if (value === 'theme:system' || value === 'theme:dark' || value === 'theme:light')
       theme.value = value.slice('theme:'.length) as typeof theme.value
+    else emit('account-select', event, String(value))
   }
 </script>
 
@@ -247,7 +294,8 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
   <ConsoleLayoutRoot
     :navigation="navigation"
     :account="account"
-    active-id="applications"
+    :active-id="activeId"
+    :breadcrumbs="breadcrumbs"
     v-model:tools-open="toolsOpen"
     :tools-label="toolsLabel"
     @search-select="onSearchSelect"
@@ -284,6 +332,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
             variant="primary"
             size="medium"
             aria-label="Create"
+            @click="emit('create', $event)"
           />
         </Tooltip>
         <Tooltip
@@ -305,6 +354,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
           variant="primary"
           size="medium"
           icon="az az-circle-plus"
+          @click="emit('create', $event)"
         />
         <HighlightButton
           label="Agent"
@@ -349,7 +399,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
               aria-hidden="true"
             />
           </template>
-          Create application
+          Create
         </Command.Item>
         <Command.Item value="action:theme">
           <template #leading>

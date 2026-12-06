@@ -77,6 +77,21 @@
   "parts/service-overview-tab.vue",
   "parts/service-summary-card.vue",
   "parts/service-deployment-settings.vue",
-  "parts/topology-panel.vue"
+  "parts/topology-panel.vue",
+  "parts/application-build-form.vue",
+  "parts/application-build-overview.vue",
+  "parts/application-build-page.vue",
+  "parts/application-overview.vue",
+  "parts/deploy-action.vue",
+  "parts/deploy-drawer.vue",
+  "parts/first-deploy-service-card.vue",
+  "parts/project-drop-target.vue",
+  "parts/resource-build-page.vue",
+  "parts/resource-build-repository.vue",
+  "parts/resource-versions-controls.vue",
+  "parts/resource-versions-table.vue",
+  "parts/service-environment-switch.vue",
+  "parts/summary-modified.vue",
+  "parts/topology-changes.vue"
  ]
 }

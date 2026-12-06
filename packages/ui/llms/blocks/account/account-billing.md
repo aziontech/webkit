@@ -1,6 +1,6 @@
 # AccountBilling (`account/account-billing`)
 
-> The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over `PageTabs` (Bills, Payment methods). Bills puts a Subscription plan `Card` (plan with a Current plan `Tag`, Change plan, and `KeyValueList` for plan start, next charge date and value as `CurrencyAmount`, and the default card with its `PaymentBrand`) beside an Upgrade to Enterprise `Card`, then Invoices on one `useCollection`: a controls row (`PropertyFilter`, Refresh, Download CSV, `CollectionPreferences`) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update, and a `DataTable` of cards (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). Outcomes go through `toast`. A page body for ConsoleLayout, rendered in its default slot.
+> The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over `PageTabs` (Bills, Payment methods). Bills puts a Subscription plan `Card` (plan with a Current plan `Tag`, Change plan emitting `change-plan`, and `KeyValueList` for plan start, next charge date and value as `CurrencyAmount`, and the default card with its `PaymentBrand`) beside an Upgrade to Enterprise `Card`, then Invoices on one `useCollection`: a controls row (`PropertyFilter`, Refresh, Download CSV, `CollectionPreferences`) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update (`update-payment-information`), and a `DataTable` of cards under Add payment method (`add-payment-method`) (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). Outcomes go through `toast`. A page body for ConsoleLayout, rendered in its default slot.
 
 - Surface: app
 - Source: `blocks/account/account-billing/account-billing.vue` in `@aziontech/ui`
@@ -42,7 +42,7 @@ When the billing data fails to load, a danger `Alert` with Retry takes the tab's
 
 ### D. Subscription plan — `Card`, `Skeleton`, `Tag`, `KeyValueList`, `CurrencyAmount`, `PaymentBrand` (required)
 
-A `Card` whose header holds the `Subscription plan` heading and the outlined `Change plan`, which opens `account/account-change-plan-drawer` (the copyable SFC links to the plans route so it stands alone). The body shows the plan name with a small secondary `Current plan` `Tag` (a `Skeleton` while loading), then split `KeyValueList` with Plan start date, Next charge date, Next charge value as `CurrencyAmount`, and the default card as a decorative `PaymentBrand` plate and its brand and last four. The footer says what an invoice includes. On wide containers it takes about half the row.
+A `Card` whose header holds the `Subscription plan` heading and the outlined `Change plan`, which emits `change-plan` (event); the app opens `account/account-change-plan-drawer` with `v-model:open` (and `show-trigger="false"`) or routes to its plans page. The body shows the plan name with a small secondary `Current plan` `Tag` (a `Skeleton` while loading), then split `KeyValueList` with Plan start date, Next charge date, Next charge value as `CurrencyAmount`, and the default card as a decorative `PaymentBrand` plate and its brand and last four. The footer says what an invoice includes. On wide containers it takes about half the row.
 
 ### E. Upgrade card — `Card`, `Link` (required)
 
@@ -62,11 +62,11 @@ An account with no invoice yet replaces the table with `No invoices yet` and a l
 
 ### I. Payment information — `StatusIndicator` (required on the Payment methods tab)
 
-A `Subheader` with Update over a `Card` of four-column `KeyValueList`: Billing email, Auto-renewal as a `StatusIndicator` (On or Off, never colour alone), Billing address and Tax ID (empty shows the empty-value marker).
+A `Subheader` with Update, which emits `update-payment-information` (event), over a `Card` of four-column `KeyValueList`: Billing email, Auto-renewal as a `StatusIndicator` (On or Off, never colour alone), Billing address and Tax ID (empty shows the empty-value marker).
 
 ### J. Payment methods — `DropdownMenu`, `ConfirmDialog` (required on the Payment methods tab)
 
-A `Subheader` with Add payment method over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default applies at once with a toast; Remove asks in a `ConfirmDialog` first.
+A `Subheader` with Add payment method, which emits `add-payment-method` (event), over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default applies at once with a toast; Remove asks in a `ConfirmDialog` first.
 
 ### Outcomes — through `toast`
 
@@ -88,12 +88,15 @@ The block takes its records through props and emits every action; it fetches not
 | `loading`            | `boolean`                    | A request is in flight: skeletons in the plan card and the tables' loading rows.                     |
 | `error`              | `string`                     | Why the billing data failed to load, shown in the danger `Alert` with Retry that replaces the tab.   |
 
-| Event         | Payload           | When                                                                                  |
-| ------------- | ----------------- | ------------------------------------------------------------------------------------- |
-| `refresh`     | `(event)`         | Refresh, in the heading or the invoices controls.                                     |
-| `retry`       | `(event)`         | Retry in the error alert.                                                             |
-| `set-default` | `(event, method)` | Set as default in a card's menu; the table and the plan card already show the change. |
-| `remove`      | `(event, method)` | The remove dialog was confirmed; the card is already gone from the table.             |
+| Event                        | Payload           | When                                                                                  |
+| ---------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
+| `refresh`                    | `(event)`         | Refresh, in the heading or the invoices controls.                                     |
+| `retry`                      | `(event)`         | Retry in the error alert.                                                             |
+| `set-default`                | `(event, method)` | Set as default in a card's menu; the table and the plan card already show the change. |
+| `remove`                     | `(event, method)` | The remove dialog was confirmed; the card is already gone from the table.             |
+| `change-plan`                | `(event)`         | Change plan on the Subscription plan card; open the plan drawer.                      |
+| `add-payment-method`         | `(event)`         | Add payment method; open the app's add-card drawer (no block ships one yet).          |
+| `update-payment-information` | `(event)`         | Update on Payment information; open the app's edit form.                              |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -131,6 +134,7 @@ Then delete `sample.ts` and its import.
 - Name the card by brand and last four everywhere: the plan card, the invoices and the methods table.
 - Keep the default card from being removed; ask for another default first by disabling Remove on it.
 - Keep the filter first, the export last but one and preferences last in the controls row.
+- Open Change plan, Add payment method and Update from their events, in a drawer over this page; the block links nowhere. No block ships the add payment method drawer yet: build it as a large `Drawer` with the card fields of `account/account-change-plan-drawer`'s payment card.
 
 ## Don't
 
@@ -322,6 +326,9 @@ Each variant is the same screen in another state: `get_block("account/account-bi
     retry: [event: MouseEvent]
     'set-default': [event: Event, method: BillingPaymentMethod]
     remove: [event: Event, method: BillingPaymentMethod]
+    'change-plan': [event: MouseEvent]
+    'add-payment-method': [event: MouseEvent]
+    'update-payment-information': [event: MouseEvent]
   }>()
 
   const activeTab = defineModel<BillingTab>('tab', { default: 'bills' })
@@ -486,6 +493,7 @@ Each variant is the same screen in another state: `get_block("account/account-bi
               :subscription="subscription"
               :default-method="defaultMethod"
               :loading="loading"
+              @change-plan="(event) => emit('change-plan', event)"
             />
             <BillingInvoices
               :invoices="invoiceSource"
@@ -502,12 +510,14 @@ Each variant is the same screen in another state: `get_block("account/account-bi
             <BillingPaymentDetails
               :payment-information="paymentInformation"
               :loading="loading"
+              @update-payment-information="(event) => emit('update-payment-information', event)"
             />
             <BillingPaymentMethods
               :methods="methodRows"
               :loading="loading"
               @action="onMethodAction"
               @row-remove="onMethodRemove"
+              @add-payment-method="(event) => emit('add-payment-method', event)"
             />
           </div>
         </Transition>
@@ -940,6 +950,10 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
   withDefaults(defineProps<BillingPaymentDetailsProps>(), {
     paymentInformation: undefined
   })
+
+  const emit = defineEmits<{
+    'update-payment-information': [event: MouseEvent]
+  }>()
 </script>
 
 <template>
@@ -954,8 +968,8 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
           label="Update"
           variant="outline"
           size="medium"
-          href="/account/account-billing/payment-information"
           :disabled="loading"
+          @click="(event: MouseEvent) => emit('update-payment-information', event)"
         />
       </template>
     </Subheader>
@@ -1022,6 +1036,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
   const emit = defineEmits<{
     action: [event: Event, value: DropdownMenuItemValue, method: BillingPaymentMethod]
     'row-remove': [event: KeyboardEvent, method: BillingPaymentMethod]
+    'add-payment-method': [event: MouseEvent]
   }>()
 
   const methodColumns: TableColumn[] = [
@@ -1052,8 +1067,8 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
           icon="az az-plus"
           variant="outline"
           size="medium"
-          href="/account/account-billing/payment-methods/new"
           :disabled="loading"
+          @click="(event: MouseEvent) => emit('add-payment-method', event)"
         />
       </template>
     </Subheader>
@@ -1164,6 +1179,10 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
     defaultMethod: undefined
   })
 
+  const emit = defineEmits<{
+    'change-plan': [event: MouseEvent]
+  }>()
+
   const { formatDate: formatLocaleDate } = useLocale()
   const formatDate = (value: Date): string =>
     formatLocaleDate(value, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
@@ -1187,8 +1206,8 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
               label="Change plan"
               variant="outline"
               size="medium"
-              href="/account/account-billing/plans"
               :disabled="loading"
+              @click="(event: MouseEvent) => emit('change-plan', event)"
             />
           </div>
         </template>

@@ -10,7 +10,7 @@
    "type": "ChartSeries[]",
    "default": "[]",
    "required": "false",
-   "doc": "Series to plot. The first eight take the fixed categorical slots in order; the rest fold into Other."
+   "doc": "Series to plot, each `{ id, name, values, color?, dashed? }`. The first eight take the fixed categorical slots in order; the rest fold into Other."
   },
   {
    "name": "labels",

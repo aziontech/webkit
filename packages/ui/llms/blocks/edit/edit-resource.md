@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/edit/edit-resource/edit-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-resource")`
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -33,7 +33,7 @@ The settings page of one existing resource. The user comes here to change how th
 
 ### A. Resource tabs — `PageTabs`, `Tabs` (optional)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Settings last, in a `sticky top-0` wrapper on the canvas fill so it stays in view while the layout scrolls. A first-level resource with no tabs drops this bar and renders the page at its own settings route.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Settings last, in a `sticky top-0` wrapper on the canvas fill so it stays in view while the layout scrolls. A first-level resource with no tabs drops this bar and renders the page at its own settings route. When the app already draws the resource's tabs (its page owns `PageTabs` and renders this block as the Settings panel), pass `:page-tabs="false"`: the page, the settings tab page and the deployable settings page then render the body alone, so the page never shows two tab bars.
 
 ### B. Page heading — `PageHeader` (required)
 
@@ -41,7 +41,7 @@ A small `PageHeader` titled Settings with one sentence about what these settings
 
 ### C. Settings sections — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `FieldError`, `Switch` (required)
 
-One `form` with a `fieldset` and a visually hidden legend; while saving, every field turns read-only. Each `SettingsGroup` has a title, a `hint` and an `anchor` for deep links, over a flush `Card :padded="false"` with an `Item.List` of `SettingsRow`s. Text values are large `Input`s; an empty Name flags on Save with a required `FieldError` and takes focus; on and off values are `Switch`es in compact rows. Sections run in a fixed order: General first, optional groups in the middle, Status or Danger zone last. Every state with a save bar runs through it (`useSettingsDraft` builds on `useUnsavedChanges`), and `SettingsSaveBar` renders the leave dialog when it is handed the guard, so no copy hand-rolls its own dirty check. See `skills/azion-ui-form`.
+One `form` with a `fieldset` and a visually hidden legend; while saving, every field turns read-only. Each `SettingsGroup` has a title, a `hint` and an `anchor` for deep links, over a flush `Card :padded="false"` with an `Item.List` of `SettingsRow`s. Text values are large `Input`s; an empty Name flags on Save with a required `FieldError` and takes focus; on and off values are `Switch`es in compact rows. Sections run in a fixed order: General first, optional groups in the middle, Status or Danger zone last. Every state with a save bar runs through it (`useSettingsDraft` builds on `useLeaveGuard`, so a dirty form also asks before any route change once the app has called `installLeaveGuard(router)`; pass `persist: (values) => api.save(values)` and a rejection keeps the edits and raises a permanent error toast with Retry, while left out a sample save runs), and `SettingsSaveBar` renders the leave dialog when it is handed the guard, so no copy hand-rolls its own dirty check. See `skills/azion-ui-form`.
 
 ### D. Locked settings — `Tooltip`, `Switch`, `Link` (optional)
 
@@ -73,7 +73,7 @@ When the record was saved by someone else after the form opened, a warning `Aler
 
 ### K. Danger zone — `SettingsGroup`, `Card`, `SettingsRow`, `Button`, `Input` (optional)
 
-The last section, titled Danger zone with the hint "Actions that cannot be undone.", holds one compact `SettingsRow` per irreversible action with a medium danger `Button` and a trash icon. The action opens a medium `ConfirmDialog`: a warning `Alert` that it cannot be reversed, one paragraph on what goes with it and a docs link (a `Link inline`, since it sits inside the sentence), then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: "Type `name` to confirm." over an `Input` labelled by it. The danger confirm button stays disabled until the typed name matches exactly (case-sensitive) and shows its loading state while the request runs; Enter in the input confirms. See `edit/edit-delete-dialog`.
+The last section, titled Danger zone with the hint "Actions that cannot be undone.", holds one compact `SettingsRow` per irreversible action with a medium danger `Button` and a trash icon. The action opens a medium `ConfirmDialog`: a warning `Alert` that it cannot be reversed, one paragraph on what goes with it and a docs link (a `Link inline`, since it sits inside the sentence), then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: "Type `name` to confirm." over an `Input` labelled by it. The confirm button names the resource (`Delete edge-app`), so its accessible name never repeats the row's `Delete project` trigger. The danger confirm button stays disabled until the typed name matches exactly (case-sensitive) and shows its loading state while the request runs; Enter in the input confirms. See `edit/edit-delete-dialog`.
 
 ### L. Shortcut keycap — `Kbd` (optional)
 
@@ -90,6 +90,7 @@ ProjectSettings takes the saved settings through props and emits the values on S
 | `stale`        | `EditResourceProject`          | The version saved elsewhere after the form opened: the Changed elsewhere notice, Reload with Undo, and the overwrite question on Save. |
 | `loading`      | `boolean`                      | The save is in flight: the fields turn read-only, Discard disables and Save spins. When it turns off with no `error`, the bar leaves.  |
 | `error`        | `string`                       | Why the save failed, the description of the error toast with Retry; the edits stay.                                                    |
+| `pageTabs`     | `boolean`                      | Draws the resource's own tab bar; `false` renders the body alone inside the page's tabs. `true` by default.                            |
 | `v-model:tab`  | `string`                       | The active page tab, `main-settings` by default; bind it to the route.                                                                 |
 
 | Event     | Payload           | When                                                    |
@@ -166,7 +167,7 @@ Then delete `sample.ts` and its import.
 - **Server error on a section:** what happened, then what was kept, e.g. "The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here."; the field reason is one line, e.g. "The endpoint did not answer within 10 seconds."
 - **Leave dialog:** "Unsaved changes", "This page has changes you haven't saved. If you leave now, they're discarded." (with Save: "Save them before you leave, or discard them and continue."); buttons "Keep editing", "Discard changes", "Save changes". These are the built-in `unsavedChanges` messages in en, pt-BR and es.
 - **Changed elsewhere:** "Changed elsewhere." + "This project was saved by someone else after you opened it. …"; button "Reload"; dialog "Overwrite changes made elsewhere?" with "Go back" and "Overwrite and save"; after a reload "Edits discarded." with "Undo".
-- **Danger zone:** section "Danger zone" with "Actions that cannot be undone."; row "Delete this project"; dialog "Delete project", "Once confirmed, this action can't be reversed.", "Type <name> to confirm."; buttons "Cancel" and "Delete project".
+- **Danger zone:** section "Danger zone" with "Actions that cannot be undone."; row "Delete this project"; dialog "Delete project", "Once confirmed, this action can't be reversed.", "Type <name> to confirm."; buttons "Cancel" and "Delete <name>" (the trigger reads "Delete project", so the two names differ).
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -189,7 +190,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - ProjectSettings: a project's Settings tab with General, Modules and Subscription modules from `resource` (the sample when left out); the save bar is hidden until an edit. Save emits `submit`; `loading` holds the fields read-only and spins Save, and `error` set when it ends raises the error toast with Retry.
-- DeployableSettings: a deployable resource's Settings tab with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dialog`.
+- DeployableSettings: a deployable resource's Settings tab with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dialog`. The domains are part of the form: Add domain opens a small dialog (a host name, checked for shape and for a domain the resource already answers on) and adds a row with no environment yet; Delete on a row asks, then removes it from the form. Either makes the form dirty, and both go out with the save. The deployable settings page takes `resource` (domains included), `persist`, `pageTabs` and `deleting`, and emits `delete` `(event)`; with `persist` or `deleting` set, no sample timer runs.
 - PolicySettings: a security policy's Settings tab with General, Modules with one locked on, Debug rules and Status.
 - WafSettings: a WAF rule set's Main settings tab with General, Status (Active and the Blocking or Learning Mode `Select`) and Threats, one row per threat family with a Sensitivity `Select` beside its `Switch`; the Sensitivity is disabled while its threat is off, and Save confirms in a toast.
 - ResourceSettings: a first-level resource with no tabs at its own settings route; Save checks every field before it commits.
@@ -208,7 +209,7 @@ Then delete `sample.ts` and its import.
 Some settings only take effect once the resource is deployed (cache settings of an application, protocols of a workload). For those:
 
 - Say so in the save bar hint, e.g. "Saving deploys storefront to Production."
-- On Save, validate first (field errors per the state-form-validation rule), then run the deploy on its own: a loading toast while it runs, then the state-async-submit toast with **Edit** (back to the form, focus on its first field) and **Redeploy**. Never offer View deployments.
+- On Save, validate first (field errors per the state-form-validation rule), then run the deploy on its own in the package run store (`@aziontech/ui/use-async-run`, see `use-deploy-on-save.ts`): a loading toast while it runs, then the state-async-submit toast with exactly **Edit** (back to the form, focus on its first field) and **Redeploy**. The run keeps reporting after the page unmounts; leaving never dismisses its toast. Never offer View deployments.
 - Keep the form usable while it runs; the baseline moves to the saved values only when the deploy succeeds.
 - Keep switches that depend on each other consistent in both directions, e.g. HTTP/3 turns HTTPS on and HTTPS off turns HTTP/3 and mutual authentication off.
 
@@ -227,7 +228,7 @@ Some settings only take effect once the resource is deployed (cache settings of 
 ## Variants
 
 - `ProjectSettings` — primary (the code below)
-- `DeployableSettings` — A deployable resource’s Settings tab, under the environment switcher the page sets as its control crumb with `ConsoleLayout.Breadcrumb` and the Deploy action in the tab bar: General, the Domains table with the environment, policy and certificate of each domain, the collapsed Advanced settings band holding Deployment Settings, Protocol settings and Mutual authentication, and the Danger zone. The bar sits under the page here, outside the tab’s own scroll region.
+- `DeployableSettings` — A deployable resource’s Settings tab, under the environment switcher the page sets as its control crumb with `ConsoleLayout.Breadcrumb` and the Deploy action in the tab bar: General, the Domains table with the environment, policy and certificate of each domain, part of the form (Add domain and Delete make it dirty and go out with the save), the collapsed Advanced settings band holding Deployment Settings, Protocol settings and Mutual authentication, and the Danger zone. The bar sits under the page here, outside the tab’s own scroll region.
 - `PolicySettings` — A security policy’s Settings tab, with the Documentation action in the heading: General, Modules with DDoS Protection locked on, Debug rules and Status.
 - `WafSettings` — A WAF rule set's Main settings tab: General with the Name, Status with Active and a Mode Select (Blocking or Learning), and a Threats section with one row per threat family, each a Sensitivity Select beside a Switch; turning a threat off disables its Sensitivity. Any change raises the SaveBar, and Save confirms in a toast.
 - `ResourceSettings` — The settings page of a first-level resource with no tabs, drawn from the same field list as its create page: here an access list at /access-lists/:id/settings, with its name under General and the type and entries under List settings. The entries field follows the selected type, and Save checks every field before it commits.
@@ -293,6 +294,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Draws the resource's own tab bar; false renders the page body alone, inside the page's tabs. */
+    pageTabs?: boolean
   }
 
   const props = withDefaults(defineProps<EditResourceProps>(), {
@@ -300,7 +303,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
     defaultDraft: () => ({}),
     stale: undefined,
     loading: false,
-    error: ''
+    error: '',
+    pageTabs: true
   })
 
   const emit = defineEmits<{
@@ -364,9 +368,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
   const nameError = ref(false)
   watch(
     () => form.name,
-    () => {
-      nameError.value = false
-    }
+    () => (nameError.value = false)
   )
 
   const save = async (event: Event) => {
@@ -413,20 +415,14 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
     () => props.loading,
     (now, before) => {
       if (!before || now) return
-      if (props.error) {
-        showFailure()
-        return
-      }
+      if (props.error) return showFailure()
       baseline.value = JSON.stringify(form)
       freshness.value = null
     }
   )
 
   const discard = (event: MouseEvent) => {
-    if (freshness.value === 'conflict') {
-      reload()
-      return
-    }
+    if (freshness.value === 'conflict') return reload()
     Object.assign(form, JSON.parse(baseline.value) as EditResourceProject)
     freshness.value = null
     emit('discard', event)
@@ -435,7 +431,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-1 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
           v-for="tab in sampleProjectTabs"
@@ -1211,22 +1210,39 @@ export const sampleDataStream = {
 ## `use-settings-draft.ts`
 
 ```ts
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
-import { type ComputedRef, onScopeDispose, reactive, readonly, type Ref, ref, watch } from 'vue'
+import { toast } from '@aziontech/ui/toast'
+import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import {
+  type ComputedRef,
+  onScopeDispose,
+  reactive,
+  readonly,
+  type Ref,
+  ref,
+  toRaw,
+  watch
+} from 'vue'
 
 export interface UseSettingsDraftOptions<T> {
   /** Unsaved edits the form opens with on top of the record, so it starts dirty. */
   draft?: Partial<T>
   /** Opens with the save already in flight. */
   saving?: boolean
-  /** How long the sample save takes, in milliseconds. */
+  /** How long the sample save takes, in milliseconds, when no `persist` is given. */
   delay?: number
+  /** Saves the form on the server; a rejection keeps the edits and raises an error toast with Retry. Left out, a sample save runs. */
+  persist?: (value: T) => Promise<unknown>
+  /** The error toast title when `persist` rejects; the rejection message is its description. */
+  failureTitle?: string
   /** Checks the form before a save; false stops it. */
   validate?: () => boolean
   /** Runs when the save request starts. */
   onStart?: () => void
   /** Runs once the save landed and the form is the new baseline. */
   onSaved?: () => void
+  /** The save keeps running after the page unmounts, as a deploy reported by the run store does. */
+  outlivesPage?: boolean
 }
 
 export interface UseSettingsDraftReturn<T> {
@@ -1242,9 +1258,27 @@ export interface UseSettingsDraftReturn<T> {
   commit: () => void
   /** Puts the last saved record back. */
   discard: () => void
-  /** The leave guard: warns on reload and drives the leave dialog while the form is dirty. */
+  /** The leave guard, registered with the app-wide route guard (`installLeaveGuard`): warns on reload and drives the leave dialog while the form is dirty. */
   leave: UseUnsavedChangesReturn<T>
 }
+
+const settled = (saving: Ref<boolean>) =>
+  new Promise<void>((resolve) => {
+    if (!saving.value) return resolve()
+    const stop = watch(saving, (next) => {
+      if (next) return
+      stop()
+      resolve()
+    })
+  })
+
+const raiseFailure = (title: string | undefined, error: unknown, retry: () => void) =>
+  toast.error(title ?? "Changes weren't saved.", {
+    description: error instanceof Error ? error.message : undefined,
+    duration: 0,
+    closable: true,
+    actions: [{ label: 'Retry', onClick: retry }]
+  })
 
 export function useSettingsDraft<T extends object>(
   record: T,
@@ -1254,34 +1288,36 @@ export function useSettingsDraft<T extends object>(
   const saving = ref(options.saving ?? false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const settled = () =>
-    new Promise<void>((resolve) => {
-      if (!saving.value) return resolve()
-      const stop = watch(saving, (next) => {
-        if (next) return
-        stop()
-        resolve()
-      })
-    })
-
-  const leave = useUnsavedChanges(() => form as T, {
+  const leave = useLeaveGuard(() => form as T, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: () => {
       save()
-      return settled()
+      return settled(saving)
     }
   })
   leave.commit(structuredClone(record))
   Object.assign(form, options.draft)
 
+  const landed = () => {
+    leave.commit()
+    saving.value = false
+    options.onSaved?.()
+  }
+
+  const failed = (error: unknown) => {
+    saving.value = false
+    raiseFailure(options.failureTitle, error, () => save())
+  }
+
   const commit = () => {
     options.onStart?.()
     clearTimeout(timer)
-    timer = setTimeout(() => {
-      leave.commit()
-      saving.value = false
-      options.onSaved?.()
-    }, options.delay ?? 900)
+    if (options.persist) {
+      saving.value = true
+      options.persist(structuredClone(toRaw(form))).then(landed, failed)
+      return
+    }
+    timer = setTimeout(landed, options.delay ?? 900)
   }
 
   function save() {
@@ -1294,7 +1330,9 @@ export function useSettingsDraft<T extends object>(
     leave.discard()
   }
 
-  onScopeDispose(() => clearTimeout(timer))
+  onScopeDispose(() => {
+    if (!options.outlivesPage) clearTimeout(timer)
+  })
 
   return { form, saving: readonly(saving), dirty: leave.isDirty, save, commit, discard, leave }
 }
@@ -1303,8 +1341,8 @@ export function useSettingsDraft<T extends object>(
 ## `use-deploy-on-save.ts`
 
 ```ts
-import { toast } from '@aziontech/ui/toast'
-import { type ComputedRef, nextTick, onScopeDispose, reactive, type Ref } from 'vue'
+import { useAsyncRun } from '@aziontech/ui/use-async-run'
+import { type ComputedRef, nextTick, reactive, type Ref } from 'vue'
 
 import { useSettingsDraft, type UseSettingsDraftReturn } from './use-settings-draft'
 
@@ -1328,7 +1366,7 @@ export interface DeployToastText {
 }
 
 export interface UseDeployOnSaveOptions {
-  /** The id of the toast that follows the deployment. */
+  /** The id of the run and of the toast that follows it in the package run store. */
   toastId: string
   /** Prefix of the field ids: a field is `<prefix>-<key>`. */
   fieldPrefix: string
@@ -1382,39 +1420,30 @@ export function useDeployOnSave<T extends object>(
     return Object.keys(errors).length === 0
   }
 
-  const editAgain = () => {
-    toast.dismiss(options.toastId)
-    focusField(options.fieldOrder[0])
-  }
+  const { startRun, settleRun } = useAsyncRun()
 
   const draft = useSettingsDraft(record, {
     delay: 1200,
     validate,
+    outlivesPage: true,
     onStart: () => {
-      const { title, description } = options.loading()
-      toast.loading(title, { id: options.toastId, description })
-    },
-    onSaved: () => {
-      const { title, description } = options.success()
-      toast.success(title, {
+      const running = options.loading()
+      startRun({
         id: options.toastId,
-        description,
-        duration: 0,
-        closable: true,
-        actions: [
-          { label: 'Edit', onClick: editAgain },
-          { label: 'Redeploy', onClick: draft.commit }
-        ]
+        kind: 'deploy',
+        label: running.title,
+        running,
+        onEdit: () => focusField(options.fieldOrder[0]),
+        onRestart: () => draft.commit()
       })
-    }
+    },
+    onSaved: () => settleRun(options.toastId, { status: 'succeeded', message: options.success() })
   })
 
   const discard = () => {
     draft.discard()
     clearAll()
   }
-
-  onScopeDispose(() => toast.dismiss(options.toastId))
 
   return {
     form: draft.form,
@@ -1554,6 +1583,8 @@ export function useDeployOnSave<T extends object>(
     saving?: boolean
     /** The tab that carries the unsaved-changes dot while the form holds edits. */
     dirtyTab?: string
+    /** Draws the tab bar; false renders the page body alone, inside the page's tabs. */
+    pageTabs?: boolean
     /** The leave guard; set, a tab change while dirty asks first and the leave dialog renders. */
     guard?: SettingsLeaveDialogProps['guard'] & { confirmLeave: () => Promise<boolean> }
   }
@@ -1562,6 +1593,7 @@ export function useDeployOnSave<T extends object>(
     dirty: false,
     saving: false,
     dirtyTab: '',
+    pageTabs: true,
     guard: undefined
   })
 
@@ -1593,7 +1625,10 @@ export function useDeployOnSave<T extends object>(
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-1 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
           v-for="tab in tabs"
@@ -3397,6 +3432,142 @@ export const ttlDuration = (
 </template>
 ```
 
+## `parts/deployable-add-domain-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import DialogContent from '@aziontech/ui/dialog-content'
+  import DialogDescription from '@aziontech/ui/dialog-description'
+  import Dialog from '@aziontech/ui/dialog-root'
+  import DialogTitle from '@aziontech/ui/dialog-title'
+  import Field from '@aziontech/ui/field'
+  import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
+  import PanelBody from '@aziontech/ui/panel-body'
+  import PanelFooter from '@aziontech/ui/panel-footer'
+  import PanelHeader from '@aziontech/ui/panel-header'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { ref, watch } from 'vue'
+
+  const props = defineProps<{
+    taken: string[]
+  }>()
+
+  const emit = defineEmits<{
+    add: [event: Event, domain: string]
+  }>()
+
+  const open = defineModel<boolean>('open', { default: false })
+
+  const domain = ref('')
+  const domainError = ref('')
+  const HOST = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
+
+  watch(open, (now) => {
+    if (!now) return
+    domain.value = ''
+    domainError.value = ''
+  })
+
+  const problem = (value: string) => {
+    if (!value) return 'Enter a domain.'
+    if (!HOST.test(value)) return 'Enter a domain such as www.example.com.'
+    return props.taken.includes(value) ? 'This resource already answers on this domain.' : ''
+  }
+
+  const submit = (event: Event) => {
+    const value = domain.value.trim().toLowerCase()
+    domainError.value = problem(value)
+    if (domainError.value) return
+    emit('add', event, value)
+    open.value = false
+  }
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const contentEl = ref<HTMLElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Add domain',
+    group: 'Dialog',
+    element: contentEl,
+    when: () => open.value,
+    handler: (event) => submit(event)
+  })
+</script>
+
+<template>
+  <Dialog
+    v-model:open="open"
+    size="small"
+  >
+    <DialogContent>
+      <div
+        ref="contentEl"
+        class="contents"
+      >
+        <PanelHeader class="w-full">
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+            <DialogTitle>Add domain</DialogTitle>
+            <DialogDescription
+              >The resource answers on it once you save and deploy.</DialogDescription
+            >
+          </div>
+        </PanelHeader>
+        <PanelBody>
+          <form
+            novalidate
+            @submit.prevent="submit"
+          >
+            <Field :invalid="!!domainError">
+              <Field.Label>Domain</Field.Label>
+              <Input
+                v-model="domain"
+                size="large"
+                autocomplete="off"
+                placeholder="www.example.com"
+                data-autofocus
+                @update:model-value="domainError = ''"
+              />
+              <Field.Error v-if="domainError">{{ domainError }}</Field.Error>
+            </Field>
+          </form>
+        </PanelBody>
+        <PanelFooter>
+          <div class="flex w-full justify-end gap-(--spacing-xs)">
+            <Button
+              label="Cancel"
+              variant="outline"
+              size="medium"
+              @click="open = false"
+            />
+            <Button
+              variant="primary"
+              size="medium"
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+              @click="submit"
+            >
+              Add domain
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
+          </div>
+        </PanelFooter>
+      </div>
+    </DialogContent>
+  </Dialog>
+</template>
+```
+
 ## `parts/deployable-advanced-group.vue`
 
 ```ts
@@ -3529,6 +3700,7 @@ export const ttlDuration = (
 
   const emit = defineEmits<{
     remove: [event: Event, row: DeployableDomainRow]
+    add: [event: MouseEvent]
   }>()
 
   const { saving, domains } = useDeployableSettingsContext()
@@ -3566,7 +3738,10 @@ export const ttlDuration = (
               <template v-if="row.environment">{{ value }}</template>
             </template>
             <template #cell-certificate="{ value }">
-              <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
+              <span
+                v-if="value"
+                class="inline-flex min-w-0 items-center gap-(--spacing-2xs)"
+              >
                 <i
                   class="az az-verified shrink-0 text-(--text-muted)"
                   aria-hidden="true"
@@ -3634,6 +3809,7 @@ export const ttlDuration = (
               size="medium"
               icon="az az-plus"
               :disabled="saving"
+              @click="(event: MouseEvent) => emit('add', event)"
             />
           </div>
         </div>
@@ -4071,24 +4247,50 @@ export const ttlDuration = (
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
-  import { toast } from '@aziontech/ui/toast'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import {
     type DeployableDomainRow,
     sampleDeployableResource as record,
     sampleDeployableTabs as tabs
   } from '../sample'
-  import { provideDeployableSettings } from '../use-deployable-settings'
+  import {
+    type DeployableSettingsOptions,
+    provideDeployableSettings
+  } from '../use-deployable-settings'
+  import DeployableAddDomainDialog from './deployable-add-domain-dialog.vue'
   import DeployableAdvancedGroup from './deployable-advanced-group.vue'
   import DeployableDomainsGroup from './deployable-domains-group.vue'
   import DeployableEnvironmentSwitcher from './deployable-environment-switcher.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
+  export interface DeployableSettingsPageProps {
+    /** The saved resource, domains included; left out, the sample renders. */
+    resource?: DeployableSettingsOptions['record']
+    /** Saves the form, domains included; a rejection keeps the edits and raises an error toast with Retry. Left out, a sample save runs. */
+    persist?: DeployableSettingsOptions['persist']
+    /** Draws the tab bar; false renders the page body alone, inside the page's tabs. */
+    pageTabs?: boolean
+    /** The delete request is running: the confirmation spins and closes when it ends. */
+    deleting?: boolean
+  }
+
+  const props = withDefaults(defineProps<DeployableSettingsPageProps>(), {
+    resource: undefined,
+    persist: undefined,
+    pageTabs: true,
+    deleting: undefined
+  })
+
+  const emit = defineEmits<{
+    delete: [event: MouseEvent]
+  }>()
+
   const activeTab = ref('settings')
 
-  const { form, saving, dirty, save, discard, nameError, removeDomain, leave } =
-    provideDeployableSettings()
+  const { form, saving, dirty, save, discard, nameError, removeDomain, addDomain, domains, leave } =
+    provideDeployableSettings({ record: props.resource, persist: props.persist })
+  const addOpen = ref(false)
 
   const shownTab = computed({
     get: () => activeTab.value,
@@ -4100,14 +4302,20 @@ export const ttlDuration = (
   })
 
   const deleteOpen = ref(false)
-  const deleting = ref(false)
+  const sampleDeleting = ref(false)
+  const deleting = computed(() => props.deleting ?? sampleDeleting.value)
 
-  const confirmDelete = () => {
+  watch(deleting, (now, before) => {
+    if (before && !now) deleteOpen.value = false
+  })
+
+  const confirmDelete = (event: MouseEvent) => {
     if (deleting.value) return
-    deleting.value = true
+    emit('delete', event)
+    if (props.deleting !== undefined || props.persist) return
+    sampleDeleting.value = true
     setTimeout(() => {
-      deleting.value = false
-      deleteOpen.value = false
+      sampleDeleting.value = false
     }, 900)
   }
 
@@ -4124,14 +4332,16 @@ export const ttlDuration = (
     if (!removed) return
     removeDomain(removed.id)
     domainDeleteOpen.value = false
-    toast.success(`${removed.domain} deleted.`)
   }
 </script>
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <DeployableEnvironmentSwitcher />
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-1 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
           v-for="tab in tabs"
@@ -4218,7 +4428,10 @@ export const ttlDuration = (
                 </Card>
               </SettingsGroup>
 
-              <DeployableDomainsGroup @remove="onDomainRemove" />
+              <DeployableDomainsGroup
+                @remove="onDomainRemove"
+                @add="addOpen = true"
+              />
 
               <DeployableAdvancedGroup />
 
@@ -4292,9 +4505,15 @@ export const ttlDuration = (
       @confirm="confirmDomainDelete"
     >
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ pendingDomain?.domain }} is removed from this resource and stops answering for it.
+        {{ pendingDomain?.domain }} is removed from the form. Save to stop the resource answering on
+        it.
       </p>
     </ConfirmDialog>
+    <DeployableAddDomainDialog
+      v-model:open="addOpen"
+      :taken="domains.map((row) => row.domain)"
+      @add="(_event, domain) => addDomain(domain)"
+    />
   </div>
 </template>
 ```
@@ -5566,7 +5785,8 @@ export function useCacheSettingsContext(): CacheSettingsContext {
 ## `use-data-stream.ts`
 
 ```ts
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
   computed,
@@ -5648,7 +5868,7 @@ const guardDataStream = (
   saving: Readonly<Ref<boolean>>,
   save: () => void
 ) =>
-  useUnsavedChanges(() => form, {
+  useLeaveGuard(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: () => {
       save()
@@ -5757,6 +5977,7 @@ import {
   readonly,
   type Ref,
   ref,
+  toRaw,
   watch
 } from 'vue'
 
@@ -5765,9 +5986,23 @@ import {
   sampleDeployableDomains,
   sampleDeployableResource
 } from './sample'
-import { useSettingsDraft, type UseSettingsDraftReturn } from './use-settings-draft'
+import {
+  useSettingsDraft,
+  type UseSettingsDraftOptions,
+  type UseSettingsDraftReturn
+} from './use-settings-draft'
 
-export type DeployableResourceRecord = typeof sampleDeployableResource
+export type DeployableResourceRecord = typeof sampleDeployableResource & {
+  /** The domains the resource answers on; part of the form, so an added or removed domain makes it dirty and goes out with the save. */
+  domains: DeployableDomainRow[]
+}
+
+export interface DeployableSettingsOptions {
+  /** The saved resource; left out, the sample renders. */
+  record?: DeployableResourceRecord
+  /** Saves the form on the server; left out, a sample save runs. */
+  persist?: UseSettingsDraftOptions<DeployableResourceRecord>['persist']
+}
 
 export interface DeployableSettingsContext extends UseSettingsDraftReturn<DeployableResourceRecord> {
   /** Save found the Name empty. */
@@ -5782,14 +6017,18 @@ export interface DeployableSettingsContext extends UseSettingsDraftReturn<Deploy
   setHttps: (value: boolean) => void
   /** Turns HTTP/3 on or off; on also turns HTTPS on. */
   setHttp3: (value: boolean) => void
-  /** Removes one domain from the resource. */
+  /** Removes one domain from the form. */
   removeDomain: (id: string) => void
+  /** Adds a domain to the form, not yet in an environment. */
+  addDomain: (domain: string) => void
 }
 
 const DeployableSettingsInjectionKey: InjectionKey<DeployableSettingsContext> =
   Symbol('DeployableSettings')
 
-export function provideDeployableSettings(): DeployableSettingsContext {
+export function provideDeployableSettings(
+  options: DeployableSettingsOptions = {}
+): DeployableSettingsContext {
   const nameError = ref(false)
   const validate = () => {
     if (draft.form.name.trim()) return true
@@ -5797,9 +6036,15 @@ export function provideDeployableSettings(): DeployableSettingsContext {
     nextTick(() => document.getElementById('resource-name')?.focus())
     return false
   }
-  const draft = useSettingsDraft(sampleDeployableResource, { validate })
+  const record = options.record ?? {
+    ...sampleDeployableResource,
+    domains: sampleDeployableDomains
+  }
+  const draft = useSettingsDraft<DeployableResourceRecord>(record, {
+    validate,
+    persist: options.persist
+  })
   const { form } = draft
-  const rows = ref<DeployableDomainRow[]>(structuredClone(sampleDeployableDomains))
 
   watch(
     () => form.name,
@@ -5813,7 +6058,7 @@ export function provideDeployableSettings(): DeployableSettingsContext {
     nameError: readonly(nameError),
     secure: computed(() => form.protocols.useHttps || form.protocols.useHttp3),
     armed: computed(() => form.protocols.useHttps && form.mtls.enabled),
-    domains: computed(() => rows.value),
+    domains: computed(() => form.domains),
     setHttps: (value) => {
       form.protocols.useHttps = value
       if (!value) form.protocols.useHttp3 = false
@@ -5823,7 +6068,20 @@ export function provideDeployableSettings(): DeployableSettingsContext {
       if (value) form.protocols.useHttps = true
     },
     removeDomain: (id) => {
-      rows.value = rows.value.filter((domain) => domain.id !== id)
+      form.domains = toRaw(form.domains).filter((domain) => domain.id !== id)
+    },
+    addDomain: (domain) => {
+      form.domains = [
+        ...toRaw(form.domains),
+        {
+          id: `new-${domain}`,
+          domain,
+          environment: '',
+          policy: '',
+          certificate: '',
+          generated: false
+        }
+      ]
     }
   }
   provide(DeployableSettingsInjectionKey, context)

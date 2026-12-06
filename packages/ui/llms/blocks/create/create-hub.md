@@ -34,7 +34,7 @@ The Creation Center, where a new project starts. The user arrives from Home or a
 
 ### A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 
-The creation header from `top-bar/top-bar-creation`: a small outlined back `IconButton` to Home, the `Brand` linking home, a `Breadcrumb` with Creation Center as the single current crumb, and the account `AppHeaderAccount` alone on the right. No sidebar.
+The creation header from `top-bar/top-bar-creation`: a small outlined back `IconButton` named Back that links to `backHref` (the page Create was opened from, passed as `?from=`; Home when there is none), the `Brand` linking home, a `Breadcrumb` with Creation Center as the single current crumb, and the account `AppHeaderAccount` (`accountName`) alone on the right. No sidebar.
 
 ### B. Page heading — `PageHeader` (required)
 
@@ -54,7 +54,7 @@ A flush `Card` with an `Item` list, one small row per repository: glyph, name, i
 
 ### F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `EmptyState` (required)
 
-Beside the Start from template heading, a medium search `Input` that filters the templates by name and description, then a faded `ScrollArea` with an `aria-label`. A search with no match shows a small `EmptyState` with Clear search. For the full gallery with property filters, preview and loading or failed states, link to `view/view-template-browser`. Inside, sections in fixed order: Recommended framework cards in three columns from the large breakpoint, the starter templates one per kind of resource, then every other framework in two columns with the vendor beside the title. The starter and framework tiles are `IntegrationCard` with `href`: the title is a link stretched over the tile, with the glyph, the vendor and one sentence. A Recommended card keeps its own glow markup, and its title is a link stretched over the card in the same way; no tile carries `role="button"`. A Recommended card shows its framework mark in grey until it is hovered or focused, then in colour, and lights a soft glow from its top start corner drawn from the mark: an `aria-hidden` span under the content (the `Card` carries `isolate`) holds a scaled, blurred, faded copy of the mark, so a colour mark glows in its own colours and a one-colour mark in `text-(--primary)`.
+Beside the Start from template heading, a medium search `Input` that filters the templates by name and description, then a faded `ScrollArea` with an `aria-label`. A search with no match shows a small `EmptyState` with Clear search. For the full gallery with property filters, preview and loading or failed states, link to `view/view-template-browser`. Inside, sections in fixed order: Recommended framework cards in three columns from the large breakpoint, the starter templates one per kind of resource, then every other framework in two columns with the vendor beside the title. The starter and framework tiles are `IntegrationCard` with `href` (`templateHref(template)`, by default `/create/templates/<slug>`, the route of the template's `create/create-deploy-template` flow): the title is a link stretched over the tile, with the glyph, the vendor and one sentence. A Recommended card keeps its own glow markup, and its title is a link stretched over the card in the same way; no tile carries `role="button"`. A Recommended card shows its framework mark in grey until it is hovered or focused, then in colour, and lights a soft glow from its top start corner drawn from the mark: an `aria-hidden` span under the content (the `Card` carries `isolate`) holds a scaled, blurred, faded copy of the mark, so a colour mark glows in its own colours and a one-colour mark in `text-(--primary)`.
 
 ### G. Clock — `ConfigProvider` (required)
 
@@ -73,6 +73,9 @@ The block takes its accounts, repositories and templates through props and emits
 | `connectError`  | `string`                     | Why the connection failed, shown in the danger `Alert` under Continue with GitHub. |
 | `loading`       | `boolean`                    | The repositories of the selected scope are loading; skeleton rows show.            |
 | `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Retry.       |
+| `backHref`      | `string`                     | Where Back leads: the page Create was opened from (`?from=`), `/home` by default.  |
+| `accountName`   | `string`                     | The signed-in account shown at the bar's end.                                      |
+| `templateHref`  | `(template) => string`       | The link of a template card; left out, `/create/templates/<slug>`.                 |
 | `v-model:scope` | `string`                     | The selected account; empty, the first account is selected.                        |
 
 | Event          | Payload               | When                                                                       |
@@ -200,7 +203,12 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
   import RepositoryList from './parts/repository-list.vue'
   import TemplateGallery from './parts/template-gallery.vue'
   import { sampleNow, sampleRepositories, sampleTemplates } from './sample'
-  import type { CreateHubAccount, CreateHubRepository, CreateHubTemplateSection } from './types'
+  import type {
+    CreateHubAccount,
+    CreateHubRepository,
+    CreateHubTemplate,
+    CreateHubTemplateSection
+  } from './types'
 
   export type {
     CreateHubAccount,
@@ -225,6 +233,12 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
     loading?: boolean
     /** Why the repositories failed to load; a danger alert with Retry replaces the list. */
     error?: string
+    /** Where Back leads: the page Create was opened from (`?from=`), else Home. */
+    backHref?: string
+    /** The signed-in account shown at the bar's end. */
+    accountName?: string
+    /** The link of a template card; defaults to `/create/templates/<slug>`. */
+    templateHref?: (template: CreateHubTemplate) => string
   }
 
   const props = withDefaults(defineProps<CreateHubProps>(), {
@@ -234,7 +248,10 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
     connecting: false,
     connectError: '',
     loading: false,
-    error: ''
+    error: '',
+    backHref: '/home',
+    accountName: 'name@example.com',
+    templateHref: undefined
   })
 
   const emit = defineEmits<{
@@ -289,9 +306,10 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
         <AppHeader.Start>
           <IconButton
             icon="az az-chevron-left"
-            aria-label="Back to home"
+            aria-label="Back"
             variant="outline"
             size="small"
+            :href="backHref"
           />
           <AppHeader.Brand
             href="/home"
@@ -307,7 +325,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
         <AppHeader.Center />
         <AppHeader.End>
           <AppHeaderAccount
-            name="name@example.com"
+            :name="accountName"
             aria-label="Account settings"
           />
         </AppHeader.End>
@@ -488,7 +506,10 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                 </div>
               </section>
 
-              <TemplateGallery :sections="sections" />
+              <TemplateGallery
+                :sections="sections"
+                :template-href="templateHref"
+              />
             </div>
           </div>
         </div>
@@ -1079,6 +1100,8 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
   export interface TemplateGalleryProps {
     /** The template sections. */
     sections: CreateHubTemplateSection[]
+    /** The link of a template card; defaults to `/create/templates/<slug>`. */
+    templateHref?: (template: CreateHubTemplate) => string
   }
 
   const props = defineProps<TemplateGalleryProps>()
@@ -1103,7 +1126,8 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
     templateSearch.value = ''
   }
 
-  const templateHref = (item: CreateHubTemplate) => `/create/templates/${item.slug}`
+  const hrefOf = (item: CreateHubTemplate) =>
+    props.templateHref?.(item) ?? `/create/templates/${item.slug}`
 
   const TEMPLATE_GLOW_CLASS =
     'pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-(--shape-card) opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +
@@ -1184,7 +1208,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
                     :logo="`${item.icon} ${item.markClass}`.trim()"
                     :vendor="item.vendor ?? ''"
                     :description="item.description"
-                    :href="templateHref(item)"
+                    :href="hrefOf(item)"
                   />
                 </div>
 
@@ -1198,7 +1222,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
                     class="flex group relative min-h-(--size-44)"
                   >
                     <Card
-                      :href="templateHref(item)"
+                      :href="hrefOf(item)"
                       class="w-full"
                     >
                       <template #default>

@@ -1,6 +1,6 @@
 # EditDeleteDialog (`edit/edit-delete-dialog`)
 
-> The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource and a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title reads Delete plus the resource kind, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast; a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row opens the same `ConfirmDialog` with the same typed name.
+> The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource and a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title reads Delete plus the resource kind, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast (`:notify="false"` leaves the toast to the page); a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row opens the same `ConfirmDialog` with the same typed name.
 
 - Surface: app
 - Source: `blocks/edit/edit-delete-dialog/edit-delete-dialog.vue` in `@aziontech/ui`
@@ -50,14 +50,15 @@ The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer ca
 
 The block takes the resource name and the request state through props and emits the delete; it fetches nothing. `DeleteDialogProps` is exported from `edit-delete-dialog.vue`, and `sample.ts` holds the sample name the block shows when `name` is left out.
 
-| Prop           | Type              | What it does                                                                                                                            |
-| -------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | `string`          | The resource to delete; the user types it to confirm.                                                                                   |
-| `loading`      | `boolean`         | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast. |
-| `error`        | `string`          | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open.                          |
-| `usedBy`       | `{ label, href }` | What still uses the resource; with `error`, the `Alert` links there and Delete stays disabled with no typed name until it is free.      |
-| `defaultOpen`  | `boolean`         | Whether the dialog starts open when `v-model:open` is not bound.                                                                        |
-| `v-model:open` | `boolean`         | Whether the dialog is open.                                                                                                             |
+| Prop           | Type              | What it does                                                                                                                                             |
+| -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | `string`          | The resource to delete; the user types it to confirm.                                                                                                    |
+| `loading`      | `boolean`         | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast.                  |
+| `error`        | `string`          | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open.                                           |
+| `usedBy`       | `{ label, href }` | What still uses the resource; with `error`, the `Alert` links there and Delete stays disabled with no typed name until it is free.                       |
+| `notify`       | `boolean`         | Raises the success toast when the delete lands (default `true`). Pass `:notify="false"` when the page raises its own toast, so the user doesn't see two. |
+| `defaultOpen`  | `boolean`         | Whether the dialog starts open when `v-model:open` is not bound.                                                                                         |
+| `v-model:open` | `boolean`         | Whether the dialog is open.                                                                                                                              |
 
 | Event    | Payload         | When                                                           |
 | -------- | --------------- | -------------------------------------------------------------- |
@@ -100,6 +101,7 @@ Then delete `sample.ts` and its import.
 - Don't put the warning in the input's label or placeholder.
 - Don't make Delete the only button, or use primary for it; it is `variant="danger"` beside Cancel.
 - Don't close the dialog on a refused delete or clear the typed name; show why in the danger `Alert` and let Delete run again.
+- Don't toast the delete from both the page and the dialog; a page that raises its own toast (for example after it routes to the list) passes `:notify="false"`.
 - Don't clear the input as the dialog closes; the field would flash empty during the exit.
 
 ## Copy
@@ -167,6 +169,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
     defaultOpen?: boolean
     /** What still uses the resource when the delete is refused; set, the alert links there and Delete stays disabled until it is free. */
     usedBy?: DeleteDialogUsage
+    /** Raises the success toast when the delete lands; pass false when the page raises its own. */
+    notify?: boolean
   }
 
   /** A place that still uses the resource. */
@@ -182,7 +186,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
     loading: false,
     error: '',
     defaultOpen: false,
-    usedBy: undefined
+    usedBy: undefined,
+    notify: true
   })
 
   const emit = defineEmits<{
@@ -202,6 +207,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
     (now, before) => {
       if (!before || now || props.error || !open.value) return
       open.value = false
+      if (!props.notify) return
       toast.success(`${name.value} was deleted.`, { id: 'delete-resource-result' })
     }
   )

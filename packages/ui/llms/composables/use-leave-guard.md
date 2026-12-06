@@ -15,11 +15,13 @@ function useLeaveGuard<T>(source: MaybeRefOrGetter<T>, options: UseLeaveGuardOpt
 
 ## `UseLeaveGuardOptions<T>`
 
-Options of `useLeaveGuard`: the options of `useUnsavedChanges`.
+Options of `useLeaveGuard`: the options of `useUnsavedChanges`, plus where the draft lives.
 
-```ts
-type UseLeaveGuardOptions<T> = UseUnsavedChangesOptions<T>
-```
+Extends `UseUnsavedChangesOptions<T>`.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `scope` | `'page' \| 'tab'` | no | Where the draft lives. `page` (default) asks only when the path changes; `tab` also asks when only the `?tab=` query changes, for a draft inside one tab of the page. |
 
 ## `UseLeaveGuardReturn<T>`
 
@@ -57,11 +59,12 @@ type LeaveGuardHook = (to: LeaveGuardRoute, from: LeaveGuardRoute) => Promise<bo
 
 ## `LeaveGuardRoute`
 
-A route as the leave guard reads it: only its path (a query or hash change never asks).
+A route as the leave guard reads it: its path, and the `tab` query for a draft scoped to a tab.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `path` | `string` | yes | The path without query or hash. |
+| `query` | `Record<string, unknown>` | no | The query; only its `tab` key is read, and only by a guard with `scope: 'tab'`. |
 
 ## `LeaveGuardRouter`
 

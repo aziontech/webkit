@@ -19,3 +19,4 @@ function useAnnouncer(): UseAnnouncerReturn
 | --- | --- | --- | --- |
 | `announce` | `(message: string) => void` | yes | Speaks the message through the page's one polite live region. |
 | `prepare` | `() => void` | yes | Puts the live region in the page ahead of a first message, since a region inserted already filled is often not spoken. |
+| `withdraw` | `(message: string) => void` | yes | Empties the live region when it still holds this message, so a status that ended is not read again. |

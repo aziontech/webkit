@@ -1,11 +1,11 @@
 # CreateDeployProgressDialog (`create/create-deploy-progress-dialog`)
 
-> The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `Spinner` and a status `Tag` while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast with Edit and Redeploy, as every async action does, raised only while the dialog is hidden so it never covers the dialog's footer; a failed row says why and the footer offers Retry failed. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `Spinner`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.
+> The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `Spinner` and a status `Tag` while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast of the package run store (`@aziontech/ui/use-async-run`) with Edit and Redeploy, as every async action does, raised only while the dialog is hidden and kept after the page unmounts so it never covers the dialog's footer; a failed row says why and the footer offers Retry failed. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `Spinner`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-progress-dialog")`
-- Components: [Button](../../components/button.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [OutcomeIcon](../../components/outcome-icon.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Progress](../../components/progress.md), [Spinner](../../components/spinner.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`
+- Components: [Button](../../components/button.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [OutcomeIcon](../../components/outcome-icon.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Progress](../../components/progress.md), [Spinner](../../components/spinner.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-async-run`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -55,7 +55,7 @@ Retry failed appears only when the run settled with failures, as a secondary but
 
 ### Outcome toast — through `toast`
 
-One toast id for the run, raised only while the dialog is hidden, so it never covers the dialog's own footer: `toast.loading` with "It keeps running if you leave." while the run goes on, then `toast.success` or `toast.error` (`duration: 0`, `closable`) with **Edit** and **Redeploy** when it settles. Opening the dialog dismisses the toast; a run that settled while the dialog was open already showed its outcome there, so closing it raises no toast. Edit reopens the dialog on the failed rows; Redeploy emits `redeploy` so the page runs every setting again. Never View deployments. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+The run lives in the package run store (`@aziontech/ui/use-async-run`) under one id, so it keeps reporting after the page unmounts. Its toast shows only while the dialog is hidden, so it never covers the dialog's own footer: the block starts the run in the store (`startRun`) as soon as a row leaves the queue, with `reportsInline` true while the dialog is open, so the loading toast ("It keeps running if you leave.") shows only while the dialog is hidden, and when the rows settle `settleRun` turns it into the success toast or the permanent failure toast (`closable`) with exactly **Edit** and **Redeploy**. Opening the dialog dismisses the progress toast and hiding it raises it again, and a run that settles while the dialog is open (`reportsInline`) already showed its outcome there, so closing it raises no toast. Leaving the page never dismisses the run's toast. Edit reopens the dialog on the failed rows; Redeploy emits `redeploy` so the page runs every setting again. Never View deployments. This page body raises its toasts only through the run store and `toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -84,7 +84,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 <script setup lang="ts">
   import CreateDeployProgressDialog from './create-deploy-progress-dialog.vue'
 
-  const { settings, retry, redeploy } = useDeployRun(deploymentId)
+  const { settings, retry, redeploy } = useDeployment(deploymentId)
 </script>
 
 <template>
@@ -97,7 +97,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+`useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and its import.
 
 ## Do
 
@@ -170,8 +170,8 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   import Progress from '@aziontech/ui/progress'
   import Spinner from '@aziontech/ui/spinner'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
   import { sampleRunningItems } from './sample'
@@ -303,7 +303,6 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   )
 
   const edit = () => {
-    toast.dismiss(RUN_TOAST)
     filter.value = counts.value.failed ? 'failed' : 'all'
     open.value = true
   }
@@ -320,48 +319,43 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     emit('retry', event, failed)
   }
 
-  const outcomeSeen = ref(false)
+  const { startRun, settleRun } = useAsyncRun()
+  const mounted = ref(true)
+
+  const progress = computed(() => ({
+    title: `Deploying ${props.resourceName}…`,
+    description: `${props.resourceName} to every project these settings reach. It keeps running if you leave.`
+  }))
+
+  const reportProgress = () =>
+    startRun({
+      id: RUN_TOAST,
+      kind: 'deploy',
+      label: props.resourceName,
+      running: progress.value,
+      reportsInline: () => mounted.value && open.value,
+      onEdit: edit,
+      onRestart: () => redeploy(new MouseEvent('click'))
+    })
 
   const report = () => {
-    const { total, done, failed } = counts.value
-    if (!started.value) {
-      toast.dismiss(RUN_TOAST)
-      return
-    }
-    if (running.value) outcomeSeen.value = false
-    if (open.value) {
-      toast.dismiss(RUN_TOAST)
-      if (!running.value) outcomeSeen.value = true
-      return
-    }
+    if (!started.value) return
     if (running.value) {
-      toast.loading(title.value, {
-        description: `${props.resourceName} to every project these settings reach. It keeps running if you leave.`,
-        id: RUN_TOAST
-      })
+      reportProgress()
       return
     }
-    if (outcomeSeen.value) return
-    const actions = [
-      { label: 'Edit', onClick: edit },
-      { label: 'Redeploy', onClick: redeploy }
-    ]
-    if (failed) {
-      toast.error(`Deployed ${done} of ${total} ${noun(total)}.`, {
-        description: `${failed} failed and kept its version. The ones that succeeded stay live.`,
-        duration: 0,
-        closable: true,
-        actions,
-        id: RUN_TOAST
-      })
-      return
-    }
-    toast.success(`Deployed ${total} ${noun(total)}.`, {
-      description: `${props.resourceName} serves every project they reach.`,
-      duration: 0,
-      closable: true,
-      actions,
-      id: RUN_TOAST
+    const { total, done, failed } = counts.value
+    settleRun(RUN_TOAST, {
+      status: failed ? 'failed' : 'succeeded',
+      message: failed
+        ? {
+            title: `Deployed ${done} of ${total} ${noun(total)}.`,
+            description: `${failed} failed and kept its version. The ones that succeeded stay live.`
+          }
+        : {
+            title: `Deployed ${total} ${noun(total)}.`,
+            description: `${props.resourceName} serves every project they reach.`
+          }
     })
   }
 
@@ -382,7 +376,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   onMounted(report)
 
   onBeforeUnmount(() => {
-    toast.dismiss(RUN_TOAST)
+    mounted.value = false
   })
 </script>
 

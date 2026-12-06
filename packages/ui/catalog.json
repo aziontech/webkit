@@ -13222,6 +13222,18 @@
    "kind": "composable",
    "treeShakeableImport": "@aziontech/ui/use-async-run"
   },
+  "use-router-links": {
+   "import": "@aziontech/ui/use-router-links",
+   "target": "./src/composables/use-router-links/index.ts",
+   "kind": "composable",
+   "treeShakeableImport": "@aziontech/ui/use-router-links"
+  },
+  "use-bottom-bar-inset": {
+   "import": "@aziontech/ui/use-bottom-bar-inset",
+   "target": "./src/composables/use-bottom-bar-inset/index.ts",
+   "kind": "composable",
+   "treeShakeableImport": "@aziontech/ui/use-bottom-bar-inset"
+  },
   "use-escape-to-cancel": {
    "import": "@aziontech/ui/use-escape-to-cancel",
    "target": "./src/composables/use-escape-to-cancel/index.ts",
@@ -13664,7 +13676,7 @@
    "title": "Blocks/Account/AccountBilling",
    "source": "blocks/account/account-billing/account-billing.vue",
    "surface": "app",
-   "summary": "The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over `PageTabs` (Bills, Payment methods). Bills puts a Subscription plan `Card` (plan with a Current plan `Tag`, Change plan, and `KeyValueList` for plan start, next charge date and value as `CurrencyAmount`, and the default card with its `PaymentBrand`) beside an Upgrade to Enterprise `Card`, then Invoices on one `useCollection`: a controls row (`PropertyFilter`, Refresh, Download CSV, `CollectionPreferences`) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update, and a `DataTable` of cards (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). Outcomes go through `toast`. A page body for ConsoleLayout, rendered in its default slot.",
+   "summary": "The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over `PageTabs` (Bills, Payment methods). Bills puts a Subscription plan `Card` (plan with a Current plan `Tag`, Change plan emitting `change-plan`, and `KeyValueList` for plan start, next charge date and value as `CurrencyAmount`, and the default card with its `PaymentBrand`) beside an Upgrade to Enterprise `Card`, then Invoices on one `useCollection`: a controls row (`PropertyFilter`, Refresh, Download CSV, `CollectionPreferences`) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update (`update-payment-information`), and a `DataTable` of cards under Add payment method (`add-payment-method`) (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). Outcomes go through `toast`. A page body for ConsoleLayout, rendered in its default slot.",
    "intents": [
     "billing",
     "billing page",
@@ -13778,7 +13790,7 @@
    "title": "Blocks/Account/AccountChangePlanDrawer",
    "source": "blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue",
    "surface": "app",
-   "summary": "The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it, with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.",
+   "summary": "The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it (its title and toasts name the plans from `plans`, never a hard-coded tier; the Change plan button is the default `#trigger`, hidden with `showTrigger: false` when the app opens the drawer with `v-model:open`), with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.",
    "intents": [
     "change plan",
     "plan selection",
@@ -13877,7 +13889,7 @@
    "title": "Blocks/Account/AccountDeploymentSettings",
    "source": "blocks/account/account-deployment-settings/account-deployment-settings.vue",
    "surface": "app",
-   "summary": "The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then three `SettingsGroup`s. New service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). All services: a collapsible `Accordion` whose trigger counts the services and tags how many share a setting; inside, a search `Input` (a small `EmptyState` with Clear search when nothing matches) and, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s with a `Tooltip`, `CollectionPreferences`) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; no services draws an `EmptyState`. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.",
+   "summary": "The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then three `SettingsGroup`s. New service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` (Single, Versioned or Always latest, which deploys every build and serves one environment) and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). All services: a collapsible `Accordion` whose trigger counts the services and tags how many share a setting; inside, a search `Input` (a small `EmptyState` with Clear search when nothing matches) and, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s with a `Tooltip`, `CollectionPreferences`) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; no services draws an `EmptyState`. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.",
    "intents": [
     "build and deployment",
     "deployment settings",
@@ -13989,7 +14001,7 @@
     "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
-   "guidelinesSummary": "How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, or a URL per version); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.",
+   "guidelinesSummary": "How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, a URL per version, or Always latest: every build of a resource it uses is deployed automatically, with no manual deploy or rollback and one environment only); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.",
    "variants": [
     {
      "name": "UnsavedChanges"
@@ -13999,6 +14011,9 @@
     },
     {
      "name": "Loading"
+    },
+    {
+     "name": "LoadError"
     }
    ],
    "file": "catalog/blocks/account/account-deployment-settings.json"
@@ -14386,7 +14401,7 @@
    "title": "Blocks/Account/AccountPersonalTokens",
    "source": "blocks/account/account-personal-tokens/account-personal-tokens.vue",
    "surface": "app",
-   "summary": "The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`), and the new secret appears once in a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.",
+   "summary": "The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`, and optional scope fields as `MultiSelect`s); a failed create shows a danger `Alert` in the drawer. The new secret appears once in the SecretOnce part: a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.",
    "intents": [
     "personal tokens",
     "personal access tokens",
@@ -14403,7 +14418,10 @@
     "token de acesso",
     "chaves de api",
     "criar token",
-    "revogar token"
+    "revogar token",
+    "storage credentials",
+    "scoped credentials",
+    "secret shown once"
    ],
    "skills": [
     "azion-ui-lists",
@@ -14437,6 +14455,7 @@
     "IconButton",
     "Input",
     "Kbd",
+    "MultiSelect",
     "PageHeader",
     "PanelBody",
     "PanelFooter",
@@ -14480,6 +14499,7 @@
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
     "@aziontech/ui/kbd",
+    "@aziontech/ui/multi-select",
     "@aziontech/ui/page-header",
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-footer",
@@ -14515,6 +14535,9 @@
     },
     {
      "name": "Created"
+    },
+    {
+     "name": "ScopedCredentials"
     }
    ],
    "file": "catalog/blocks/account/account-personal-tokens.json"
@@ -14524,7 +14547,7 @@
    "title": "Blocks/Account/AccountTeamPermissions",
    "source": "blocks/account/account-team-permissions/account-team-permissions.vue",
    "surface": "app",
-   "summary": "Teams and their permissions. The primary is the Teams and permissions list: a `PageHeader` with Create team, the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `Table` of teams (name as `TableCellLink` with a square `Avatar` and the description, permissions as `TableCellTags` with `+N`, members, `TableCellStatus`, and `TableCellActions` with Edit, Duplicate and Delete behind a `ConfirmDialog`), on one `useCollection`. The CreateTeam variant is the permission matrix: General (name, description), a Permissions table grouped by area with View and Edit columns, a group `Checkbox` that is indeterminate when partly checked, filter, Select all and Clear, Edit implying View, and a `SaveBar`. The EditTeam variant fills it with a saved team and adds Members (add from the account's users, remove) and Delete team. The list and its states are a page body for ConsoleLayout, rendered in its default slot; CreateTeam and EditTeam are full pages in the creation frame of `create/create-page` (a `AppHeader` with Back to Teams and permissions, no rail).",
+   "summary": "Teams and their permissions. The primary is the Teams and permissions list: a `PageHeader` with Create team, the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `Table` of teams (name as `TableCellLink` with a square `Avatar` and the description, permissions as `TableCellTags` with `+N`, members, `TableCellStatus`, and `TableCellActions` with Edit, Duplicate and Delete behind a `ConfirmDialog`), on one `useCollection`. The CreateTeam variant is the permission matrix: General (name, description), a Permissions table grouped by area with View and Edit columns, a group `Checkbox` that is indeterminate when partly checked, filter, Select all and Clear, Edit implying View, and a `SaveBar`. The EditTeam variant fills it with a saved team and adds Members (add from the account's users, remove) and Delete team. The list, its states and EditTeam are page bodies for ConsoleLayout, rendered in its default slot (EditTeam sets the trail Teams and permissions › the team with `ConsoleLayout.Breadcrumb`); CreateTeam is a full page in the creation frame of `create/create-page` (a `AppHeader` with Back to Teams and permissions, no rail). Both forms register with the app-wide leave guard (`useLeaveGuard`).",
    "intents": [
     "teams",
     "teams and permissions",
@@ -14564,6 +14587,7 @@
     "CollectionPreferences",
     "Combobox",
     "ConfirmDialog",
+    "ConsoleLayout",
     "DataTable",
     "DataTablePagination",
     "DropdownMenu",
@@ -14586,9 +14610,8 @@
     "toast",
     "Tooltip",
     "use-collection",
-    "use-shortcuts",
-    "use-unsaved-changes",
-    "utils/leave-link"
+    "use-leave-guard",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -14602,6 +14625,7 @@
     "@aziontech/ui/collection-preferences",
     "@aziontech/ui/combobox",
     "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/console-layout",
     "@aziontech/ui/data-table",
     "@aziontech/ui/data-table-pagination",
     "@aziontech/ui/dropdown-menu",
@@ -14624,12 +14648,11 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-collection",
-    "@aziontech/ui/use-shortcuts",
-    "@aziontech/ui/use-unsaved-changes",
-    "@aziontech/ui/utils/leave-link"
+    "@aziontech/ui/use-leave-guard",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
-   "guidelinesSummary": "Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Create team and Edit team are full pages in the creation frame instead (building block I).",
+   "guidelinesSummary": "Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Edit team is a page body too, since editing a resource stays in the console; Create team is a full page in the creation frame instead (building block I).",
    "variants": [
     {
      "name": "CreateTeam"
@@ -14792,7 +14815,7 @@
    "title": "Blocks/Account/AccountUsers",
    "source": "blocks/account/account-users/account-users.vue",
    "surface": "app",
-   "summary": "The people who can sign in to an account. A `PageHeader` with Documentation and the primary Invite user over the view-table controls row (`PropertyFilter` over name, email, role and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) and a flush `Card` holding a `DataTable` on one `useCollection`: Name (square `Avatar`, the name or the invited email), Email, Role as a `Tag` (Owner, Admin, Developer, Viewer), Teams as an inline `MultiSelect` per person that applies at once with an Undo toast (disabled for the owner and inactive people), Status as `TableCellStatus` (Active, Invited, Inactive), Last active as `TableCellTime` or `Not signed in yet`, and `TableCellActions` with View profile (a `Dialog` with `KeyValueList`), Edit role (a `Dialog` with a role `Select` and an Undo toast), Resend invitation for invited people and Remove from account (or Cancel invitation) behind a `ConfirmDialog`. Invite user opens a large `Drawer` form with Email and a Teams `MultiSelect`, errors after Send, and a toast that names the teams. Built from `PageHeader`, `Button`, `PropertyFilter`, `IconButton`, `Tooltip`, `CollectionPreferences`, `Card`, `DataTable`, `Avatar`, `Tag`, `MultiSelect`, `DropdownMenu`, `Dialog` and its parts, `KeyValueList`, `Select`, `ConfirmDialog`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `EmptyState`, `Alert`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body for ConsoleLayout, rendered in its default slot.",
+   "summary": "The people who can sign in to an account. A `PageHeader` with Documentation and the primary Invite user over the view-table controls row (`PropertyFilter` over name, email, role and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) and a flush `Card` holding a `DataTable` on one `useCollection`: Name (square `Avatar`, the name or the invited email), Email, Role as a `Tag` (Owner, Admin, Developer, Viewer), Teams as an inline `MultiSelect` per person that applies at once with an Undo toast (disabled for the owner and inactive people), Status as `TableCellStatus` (Active, Invited, Inactive), Last active as `TableCellTime` or `Not signed in yet`, and `TableCellActions` with View profile (a `Dialog` with `KeyValueList`), Edit role (a `Dialog` with a role `Select` and an Undo toast), Resend invitation for invited people, Deactivate or Reactivate (emitting `deactivate` / `reactivate`), and Remove from account (or Cancel invitation) behind a `ConfirmDialog`. Invite user opens a large `Drawer` form with Email and a Teams `MultiSelect` preselected from `inviteTeams`, errors after Send, and a toast that names the teams. Built from `PageHeader`, `Button`, `PropertyFilter`, `IconButton`, `Tooltip`, `CollectionPreferences`, `Card`, `DataTable`, `Avatar`, `Tag`, `MultiSelect`, `DropdownMenu`, `Dialog` and its parts, `KeyValueList`, `Select`, `ConfirmDialog`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `EmptyState`, `Alert`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body for ConsoleLayout, rendered in its default slot.",
    "intents": [
     "users",
     "users management",
@@ -15624,7 +15647,7 @@
    "title": "Blocks/Create/CreateDeployDrawer",
    "source": "blocks/create/create-deploy-drawer/create-deploy-drawer.vue",
    "surface": "app",
-   "summary": "The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project. Every variant shares one Resources card: a row per resource with its Ready tag, the picked version and a Change version menu, and a Dependencies disclosure with the modules and integrations the service references. On a service the default flow is environment first: the Project card uses an existing project or creates one, the environments come as radio blocks, and Projects impacted lists every project the environment’s shared Deployment Settings deploy to. A deploy started without a pinned version first builds one, so the drawer opens as Build and deployment with a Building row and the other sections faded. A service can also deploy project first, picking the project before the environment. On a project, the drawer carries every resource it serves and warns when its Deployment Settings also deploy elsewhere. The footer counts the version changes and where they go live; while the targets resolve the sections are Skeletons, a load failure is an Alert with Retry, and a project with no environment shows an EmptyState with Add environment, Deploy disabled in all three. Built from `SettingsGroup`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Accordion`, `Separator`, `Popover`, `DropdownMenu`, `ToggleGroup`, `RadioGroup` (`variant=\"card\"`), `Input`, `Avatar`, `Tag`, `Spinner`, `Skeleton`, `EmptyState`, `Alert`, `Tooltip` and `Button`.",
+   "summary": "The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project. Every variant shares one Resources card: a row per resource with its Ready tag, the picked version and a Change version menu, and a Dependencies disclosure with the modules and integrations the service references. On a service the default flow is environment first: the Project card uses an existing project or creates one, the environments come as radio blocks, and Projects impacted lists every project the environment’s shared Deployment Settings deploy to. A deploy started without a pinned version first builds one, so the drawer opens as Build and deployment with a Building row and the other sections faded. A service can also deploy project first, picking the project before the environment. On a project, the drawer carries every resource it serves and warns when its Deployment Settings also deploy elsewhere. The footer counts the version changes and where they go live; while the targets resolve the sections are Skeletons, a load failure is an Alert with Retry, and a project with no environment shows an EmptyState with Add environment, Deploy disabled in all three. Built from `SettingsGroup`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Accordion`, `Separator`, `Popover`, `DropdownMenu`, `ToggleGroup`, `RadioGroup` (`variant=\"card\"`), `Input`, `Avatar`, `Tag`, `Spinner`, `Skeleton`, `EmptyState`, `Alert`, `Tooltip` and `Button`. Project and Projects impacted render only when their data is passed, `targetLabel` renames the targets (Deployment for the deployments that use a resource), and `trigger` false leaves opening to the app through `v-model:open`.",
    "intents": [
     "deploy drawer",
     "deploy panel",
@@ -15648,6 +15671,7 @@
     "Avatar",
     "Button",
     "Card",
+    "ConfirmDialog",
     "DrawerContent",
     "Drawer",
     "DrawerTitle",
@@ -15668,9 +15692,10 @@
     "Skeleton",
     "Spinner",
     "Tag",
-    "toast",
     "ToggleGroup",
     "Tooltip",
+    "use-async-run",
+    "use-leave-guard",
     "use-locale",
     "use-shortcuts"
    ],
@@ -15680,6 +15705,7 @@
     "@aziontech/ui/avatar",
     "@aziontech/ui/button",
     "@aziontech/ui/card",
+    "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/drawer-content",
     "@aziontech/ui/drawer-root",
     "@aziontech/ui/drawer-title",
@@ -15700,9 +15726,10 @@
     "@aziontech/ui/skeleton",
     "@aziontech/ui/spinner",
     "@aziontech/ui/tag",
-    "@aziontech/ui/toast",
     "@aziontech/ui/toggle-group",
     "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-async-run",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-locale",
     "@aziontech/ui/use-shortcuts"
    ],
@@ -15732,6 +15759,9 @@
     },
     {
      "name": "NoEnvironment"
+    },
+    {
+     "name": "ResourceDeployments"
     }
    ],
    "file": "catalog/blocks/create/create-deploy-drawer.json"
@@ -15741,7 +15771,7 @@
    "title": "Blocks/Create/CreateDeployProgressDialog",
    "source": "blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue",
    "surface": "app",
-   "summary": "The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `Spinner` and a status `Tag` while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast with Edit and Redeploy, as every async action does, raised only while the dialog is hidden so it never covers the dialog's footer; a failed row says why and the footer offers Retry failed. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `Spinner`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.",
+   "summary": "The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `Spinner` and a status `Tag` while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast of the package run store (`@aziontech/ui/use-async-run`) with Edit and Redeploy, as every async action does, raised only while the dialog is hidden and kept after the page unmounts so it never covers the dialog's footer; a failed row says why and the footer offers Retry failed. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `Spinner`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.",
    "intents": [
     "deploy progress",
     "deploy progress dialog",
@@ -15772,8 +15802,8 @@
     "Progress",
     "Spinner",
     "Tag",
-    "toast",
     "ToggleGroup",
+    "use-async-run",
     "use-locale"
    ],
    "imports": [
@@ -15791,8 +15821,8 @@
     "@aziontech/ui/progress",
     "@aziontech/ui/spinner",
     "@aziontech/ui/tag",
-    "@aziontech/ui/toast",
     "@aziontech/ui/toggle-group",
+    "@aziontech/ui/use-async-run",
     "@aziontech/ui/use-locale"
    ],
    "primary": "Running",
@@ -16119,9 +16149,9 @@
     "ToggleGroup",
     "Tooltip",
     "use-file-picker",
+    "use-leave-guard",
     "use-locale",
     "use-shortcuts",
-    "use-unsaved-changes",
     "utils/focus-invalid"
    ],
    "imports": [
@@ -16165,9 +16195,9 @@
     "@aziontech/ui/toggle-group",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-file-picker",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-locale",
     "@aziontech/ui/use-shortcuts",
-    "@aziontech/ui/use-unsaved-changes",
     "@aziontech/ui/utils/focus-invalid"
    ],
    "primary": "Default",
@@ -16302,7 +16332,7 @@
    "title": "Blocks/Create/CreatePage",
    "source": "blocks/create/create-page/create-page.vue",
    "surface": "app",
-   "summary": "The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button. The same page covers a resource with a General section, a Tags section (`TagEditor`) and a collapsed Advanced section, and an action whose submit label follows what it does: Save stores the new resource, Purge runs one. A long create such as Create service groups `Item` rows under small headings under the same centred bar. Fields flag required or invalid only after the submit Button is pressed, and each error clears as soon as its field is edited. CreateZone imports a zone file into a Records section with Remove per row and Discard import, and CreateOrganization picks the organization's marble mark color and shows its owner and first workspace. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `AppHeader`, `IconButton`, `Breadcrumb`, `Avatar`, `Card`, `Item`, `Input`, `FieldError`, `Switch`, `RadioGroup` (`variant=\"card\"`), `Textarea`, `Alert`, `MultiSelect`, `NumberInput`, `Select`, `Tag`, `toast` and `Button`.",
+   "summary": "The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button. The same page covers a resource with a General section, a Tags section (`TagEditor`) and a collapsed Advanced section, and an action whose submit label follows what it does: Save stores the new resource, Purge runs one. A long create such as Create service groups `Item` rows under small headings under the same centred bar. Fields flag required or invalid only after the submit Button is pressed, and each error clears as soon as its field is edited. A failed request shows a danger Alert with Retry; after Create the app replaces the route with the new resource and toasts its name, and Cancel and Back register with the app-wide leave guard (`useLeaveGuard`). CreateZone imports a zone file into a Records section with Remove per row and Discard import, and CreateOrganization picks the organization's marble mark color and shows its owner and first workspace. The Create domain fields are the default content of the page's default slot: another resource passes its own sections there with `values`, `validate` and the copy props (`title`, `description`, `breadcrumb`, `backLabel`, `account`, `errorTitle`), and Save then emits `create`. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `AppHeader`, `IconButton`, `Breadcrumb`, `Avatar`, `Card`, `Item`, `Input`, `FieldError`, `Switch`, `RadioGroup` (`variant=\"card\"`), `Textarea`, `Alert`, `MultiSelect`, `NumberInput`, `Select`, `Tag`, `toast` and `Button`.",
    "intents": [
     "create page",
     "create resource page",
@@ -16371,8 +16401,8 @@
     "toast",
     "use-escape-to-cancel",
     "use-file-picker",
+    "use-leave-guard",
     "use-shortcuts",
-    "use-unsaved-changes",
     "utils/focus-invalid"
    ],
    "imports": [
@@ -16407,12 +16437,12 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/use-escape-to-cancel",
     "@aziontech/ui/use-file-picker",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-shortcuts",
-    "@aziontech/ui/use-unsaved-changes",
     "@aziontech/ui/utils/focus-invalid"
    ],
    "primary": "Default",
-   "guidelinesSummary": "The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.",
+   "guidelinesSummary": "The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to where the user came from. After Create the user lands on the new resource, never back on this page (see After Create).",
    "variants": [
     {
      "name": "CreateZone"
@@ -16437,7 +16467,7 @@
    "title": "Blocks/Create/CreateReleaseImpact",
    "source": "blocks/create/create-release-impact/create-release-impact.vue",
    "surface": "app",
-   "summary": "The Review and deploy page of a release that carries several resources at once. The left column holds one `Card` per resource: its type and icon, a Required or Read-only `Tag` or an include `Switch` named by a `Tooltip`, the resource and a version `Select` that tracks the latest Ready version or pins one (each with a Current `Tag` and its age), an invalid line and Build a version when nothing is Ready, and a Dependencies box whose `Accordion` groups modules and integrations with counts, a Shared `Tag` with the resources that also reference it and one info `Alert` saying a shared dependency deploys at one version. The right column is the sticky Impact `Card`: a `ToggleGroup` switches a Tree (Deployment Settings, their environments and the projects they publish to, with rails and counts) and a Flow (the same as left-to-right cards), and its footer sums up what the release reaches. A sticky footer holds the hint, Cancel and Deploy release, which asks in a `ConfirmDialog` and then runs as an async action: a Deploying release… toast follows the run and is dismissed when it ends, and the page shows the outcome `Alert` with Edit and Redeploy, so no toast covers the bar. On a phone the hint hides and Cancel and Deploy release share one row. A ChooseSettings step before it picks the Deployment Settings the release deploys with, as grouped `Field` checkbox choice cards with search, Select all and Clear. Built from `Card`, `Tag`, `Switch`, `Tooltip`, `Field`, `Select`, `Checkbox`, `Input`, `Badge`, `Accordion`, `Alert`, `ToggleGroup`, `Skeleton`, `Spinner`, `Button`, `ConfirmDialog`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.",
+   "summary": "The Review and deploy page of a release that carries several resources at once. The left column holds one `Card` per resource: its type and icon, a Required or Read-only `Tag` or an include `Switch` named by a `Tooltip`, the resource and a version `Select` that tracks the latest Ready version or pins one (each with a Current `Tag` and its age), an invalid line and Build a version when nothing is Ready, and a Dependencies box whose `Accordion` groups modules and integrations with counts, a Shared `Tag` with the resources that also reference it and one info `Alert` saying a shared dependency deploys at one version. The right column is the sticky Impact `Card`: a `ToggleGroup` switches a Tree (Deployment Settings, their environments and the projects they publish to, with rails and counts) and a Flow (the same as left-to-right cards), and its footer sums up what the release reaches. A sticky footer holds the hint, Cancel and Deploy release, which asks in a `ConfirmDialog` and then runs as an async action: a Deploying release… toast from the package run store (`@aziontech/ui/use-async-run`) follows the run; while the page is on screen it shows the outcome `Alert` with Edit and Redeploy instead of an outcome toast, so no toast covers the bar, and once the user has left the store raises the outcome toast. On a phone the hint hides and Cancel and Deploy release share one row. A ChooseSettings step before it picks the Deployment Settings the release deploys with, as grouped `Field` checkbox choice cards with search, Select all and Clear. Built from `Card`, `Tag`, `Switch`, `Tooltip`, `Field`, `Select`, `Checkbox`, `Input`, `Badge`, `Accordion`, `Alert`, `ToggleGroup`, `Skeleton`, `Spinner`, `Button`, `ConfirmDialog`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.",
    "intents": [
     "release impact",
     "review and deploy",
@@ -16447,7 +16477,8 @@
     "deployment impact",
     "impacto do release",
     "revisar e implantar",
-    "impacto del despliegue"
+    "impacto del despliegue",
+    "pick the resource to release"
    ],
    "skills": [
     "azion-ui-create-surface",
@@ -16476,9 +16507,9 @@
     "Spinner",
     "Switch",
     "Tag",
-    "toast",
     "ToggleGroup",
     "Tooltip",
+    "use-async-run",
     "use-locale",
     "use-shortcuts"
    ],
@@ -16503,9 +16534,9 @@
     "@aziontech/ui/spinner",
     "@aziontech/ui/switch",
     "@aziontech/ui/tag",
-    "@aziontech/ui/toast",
     "@aziontech/ui/toggle-group",
     "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-async-run",
     "@aziontech/ui/use-locale",
     "@aziontech/ui/use-shortcuts"
    ],
@@ -16526,6 +16557,9 @@
     },
     {
      "name": "Error"
+    },
+    {
+     "name": "PickResource"
     }
    ],
    "file": "catalog/blocks/create/create-release-impact.json"
@@ -16762,7 +16796,10 @@
     "assistente de criação",
     "criar serviço",
     "asistente de creación",
-    "crear en pasos"
+    "crear en pasos",
+    "provisioning progress",
+    "pipeline step",
+    "create progress stages"
    ],
    "skills": [
     "azion-ui-create-surface",
@@ -16798,6 +16835,7 @@
     "SettingsGroup",
     "SettingsRow",
     "Skeleton",
+    "Spinner",
     "Subheader",
     "Switch",
     "Tag",
@@ -16805,8 +16843,8 @@
     "toast",
     "ToggleGroup",
     "use-escape-to-cancel",
+    "use-leave-guard",
     "use-shortcuts",
-    "use-unsaved-changes",
     "utils/radio-list",
     "Wizard",
     "Wizard"
@@ -16833,6 +16871,7 @@
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
     "@aziontech/ui/skeleton",
+    "@aziontech/ui/spinner",
     "@aziontech/ui/subheader",
     "@aziontech/ui/switch",
     "@aziontech/ui/tag",
@@ -16840,8 +16879,8 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/toggle-group",
     "@aziontech/ui/use-escape-to-cancel",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-shortcuts",
-    "@aziontech/ui/use-unsaved-changes",
     "@aziontech/ui/utils/radio-list",
     "@aziontech/ui/wizard",
     "@aziontech/ui/wizard-root"
@@ -16860,6 +16899,9 @@
     },
     {
      "name": "CreateAndDeploy"
+    },
+    {
+     "name": "Pipeline"
     }
    ],
    "file": "catalog/blocks/create/create-wizard.json"
@@ -17004,6 +17046,7 @@
     "ChartCard",
     "DataTable",
     "DataTablePagination",
+    "DateRangePicker",
     "DialogContent",
     "DialogDescription",
     "Dialog",
@@ -17018,6 +17061,7 @@
     "PageTabs",
     "PanelBody",
     "PanelHeader",
+    "PropertyFilter",
     "Select",
     "Spinner",
     "StatTile",
@@ -17039,6 +17083,7 @@
     "@aziontech/ui/chart-card",
     "@aziontech/ui/data-table",
     "@aziontech/ui/data-table-pagination",
+    "@aziontech/ui/date-range-picker",
     "@aziontech/ui/dialog-content",
     "@aziontech/ui/dialog-description",
     "@aziontech/ui/dialog-root",
@@ -17053,6 +17098,7 @@
     "@aziontech/ui/page-tabs",
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-header",
+    "@aziontech/ui/property-filter",
     "@aziontech/ui/select",
     "@aziontech/ui/spinner",
     "@aziontech/ui/stat-tile",
@@ -17419,7 +17465,7 @@
    "title": "Blocks/Dashboard/DashboardHome",
    "source": "blocks/dashboard/dashboard-home/dashboard-home.vue",
    "surface": "app",
-   "summary": "The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) next to the dismissible agent onboarding card (one whole-card `Item` link), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, and the three doors (ship something new, add a domain with its availability check, onboard your agent). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and the agent marks from the Azion UI assets. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.",
+   "summary": "The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles (five when `tiles` passes five) joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) next to the dismissible agent onboarding card (one whole-card `Item` link), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, and the three doors (ship something new, add a domain with its availability check, onboard your agent). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and the agent marks from the Azion UI assets. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.",
    "intents": [
     "home",
     "home page",
@@ -18509,7 +18555,7 @@
    "title": "Blocks/Detail/DetailResource",
    "source": "blocks/detail/detail-resource/detail-resource.vue",
    "surface": "app",
-   "summary": "The Overview tab of a resource detail page: the full-bleed tab bar, sticky while the layout scrolls, then the column that opens on the resource summary card. The resource overview follows it with Get started for a resource made from the CLI, and the same page plots its Versions tab (the versions table) and its Build tab (repository, build configuration and token bands); the service overview follows the summary with the production checklist and the deployment topology. The summary card on its own, in its resource, service and policy shapes, is the Resource, Service and Policy variants: a subject band with the primary link and the actions, a band of labelled facts, and a state band on the canvas fill. A deployment's own page (success, failure, queued) is the `detail/detail-deployment-logs` block and one function run is the `detail/detail-invocations` block. The FirstDeploy variant draws the summary cards before and during the first deploy, ResourceBuildConnected the Build tab with a connected repository, and ApplicationBuild the application page with a Build tab and the project drop target. The Application variant is a whole application page with Overview, Versions, Deployments and a Topology tab built on `FlowDiagram`, whose staged binds deploy through a `Drawer` and the Edit and Redeploy toast. The version page of a resource is the `detail/detail-version` block and the deploy drawers opened from these pages are the `create/create-deploy-drawer` block. The Deployments tab of a resource and of a service is the TableView controls row over a deployments table, scoped to the resource (the resource tab adds a small Deployments heading with Documentation and an outlined Deploy action); the service Settings tab is a variant of `edit/edit-resource`. Built from `PageHeader`, `PageTabs`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `DataTable`, `EmptyState`, `PasswordInput`, `Card`, `DropdownMenu`, `Popover`, `Accordion`, `FlowDiagram`, `Item`, `Drawer`, `Alert`, `CodeBlock` and `ToggleGroup`; the summary card variants add `Button`, `IconButton`, `Tag`, `StatusIndicator`, `Avatar`, `CopyButton` and `Tooltip`. A page body for ConsoleLayout: the layout owns the rail, the header with the breadcrumb (a service's environment crumb is its `breadcrumbs` slot) and the main.",
+   "summary": "The Overview tab of a resource detail page: the full-bleed tab bar, sticky while the layout scrolls, then the column that opens on the resource summary card. The resource overview follows it with Get started for a resource made from the CLI, and the same page plots its Versions tab (the versions table) and its Build tab (repository, build configuration and token bands); the service overview follows the summary with the production checklist and the deployment topology. The summary card on its own, in its resource, service and policy shapes, is the Resource, Service and Policy variants: a subject band with the primary link and the actions, a band of labelled facts, and a state band on the canvas fill. A deployment's own page (success, failure, queued) is the `detail/detail-deployment-logs` block and one function run is the `detail/detail-invocations` block. The FirstDeploy variant draws the summary cards before and during the first deploy, ResourceBuildConnected the Build tab with a connected repository, and ApplicationBuild the application page with a Build tab and the project drop target. The Application variant is a whole application page with Overview, Versions, Deployments and a Topology tab built on `FlowDiagram`, whose staged binds deploy through a `Drawer` and the Edit and Redeploy toast. The version page of a resource is the `detail/detail-version` block and the deploy drawers opened from these pages are the `create/create-deploy-drawer` block. The Deployments tab of a resource and of a service is the TableView controls row over a deployments table, scoped to the resource (the resource tab adds a small Deployments heading with Documentation and an outlined Deploy action); the service Settings tab is a variant of `edit/edit-resource`. Built from `PageHeader`, `PageTabs`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `DataTable`, `EmptyState`, `PasswordInput`, `Card`, `DropdownMenu`, `Popover`, `Accordion`, `FlowDiagram`, `Item`, `Drawer`, `Alert`, `CodeBlock` and `ToggleGroup`; the summary card variants add `Button`, `IconButton`, `Tag`, `StatusIndicator`, `Avatar`, `CopyButton` and `Tooltip`. A page body for ConsoleLayout: the layout owns the rail, the header with the breadcrumb (a service's environment crumb is its `breadcrumbs` slot) and the main. The tab row's Deploy (`parts/deploy-action.vue`) takes a `label`, e.g. Build and deploy under the latest version policy.",
    "intents": [
     "overview page",
     "resource overview",
@@ -18600,6 +18646,7 @@
     "toast",
     "ToggleGroup",
     "Tooltip",
+    "use-async-run",
     "use-collection",
     "use-locale",
     "use-shortcuts",
@@ -18652,6 +18699,7 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/toggle-group",
     "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-async-run",
     "@aziontech/ui/use-collection",
     "@aziontech/ui/use-locale",
     "@aziontech/ui/use-shortcuts",
@@ -18825,7 +18873,7 @@
    "title": "Blocks/Detail/DetailVersion",
    "source": "blocks/detail/detail-version/detail-version.vue",
    "surface": "app",
-   "summary": "One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's last crumb is a transparent select that switches between the resource versions (picking one emits `version-change` so the app routes to the version's URL), each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar with Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the Save and build `SplitButton` on a draft (Build and deploy under the latest policy) or Add version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a list with the controls row and an add or edit `Drawer`), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb` and `EmptyState`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.",
+   "summary": "One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's trail is the `breadcrumbs` prop (Resources and the resource by default) ending on a transparent select that switches between the resource versions (picking one emits the cancelable `open-version`, then `version-change`, so the app routes to the version's URL), each with its state Tag, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar from the `tabs` prop (Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine by default) carrying the state Tag and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the `SplitButton` of the `actions` prop on a draft (Save and build, or Build and deploy under the latest policy; a `building` draft shows the run and Cancel build) or Add version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a controlled list from the `lists` prop with the controls row and an add or edit `Drawer` that emits `item-submit` and `item-remove` and keeps an `error` inline), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb`, `Alert` and `EmptyState`; the Settings form edits `v-model:settings` and its leave guard's baseline is `savedSettings`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The version bar's actions come from one state machine, `versionActions(state)` over draft, building, failed, ready, deploying, deployed and archived; a SplitButton menu item runs its action at once, and Deploy, Archive and Delete version emit `action` with `(event, { action, versionId })`.",
    "intents": [
     "version detail",
     "resource version",
@@ -18853,7 +18901,9 @@
     "criando versão",
     "versão não encontrada",
     "grupos de dispositivos",
-    "instâncias de função"
+    "instâncias de função",
+    "building version",
+    "cancel build"
    ],
    "skills": [
     "azion-ui-layout",
@@ -18861,6 +18911,7 @@
     "azion-ui-states"
    ],
    "components": [
+    "Alert",
     "Avatar",
     "Breadcrumb",
     "Button",
@@ -18909,12 +18960,14 @@
     "Textarea",
     "toast",
     "Tooltip",
+    "use-bottom-bar-inset",
     "use-collection",
     "use-leave-guard",
     "use-locale",
     "use-shortcuts"
    ],
    "imports": [
+    "@aziontech/ui/alert",
     "@aziontech/ui/avatar",
     "@aziontech/ui/breadcrumb-root",
     "@aziontech/ui/button",
@@ -18963,6 +19016,7 @@
     "@aziontech/ui/textarea",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-bottom-bar-inset",
     "@aziontech/ui/use-collection",
     "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-locale",
@@ -18987,6 +19041,9 @@
      "name": "Creating"
     },
     {
+     "name": "Building"
+    },
+    {
      "name": "NotFound"
     },
     {
@@ -19009,7 +19066,7 @@
    "title": "Blocks/Edit/EditDeleteDialog",
    "source": "blocks/edit/edit-delete-dialog/edit-delete-dialog.vue",
    "surface": "app",
-   "summary": "The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource and a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title reads Delete plus the resource kind, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast; a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row opens the same `ConfirmDialog` with the same typed name.",
+   "summary": "The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource and a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title reads Delete plus the resource kind, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast (`:notify=\"false\"` leaves the toast to the page); a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row opens the same `ConfirmDialog` with the same typed name.",
    "intents": [
     "delete",
     "delete dialog",
@@ -19077,7 +19134,7 @@
    "title": "Blocks/Edit/EditFunction",
    "source": "blocks/edit/edit-function/edit-function.vue",
    "surface": "app",
-   "summary": "The code editor page, a page body for ConsoleLayout (the layout's breadcrumb names the service): the Code and Settings tabs, an editor toolbar whose ToggleGroup switches between the Code document and the Arguments document, and under it either one editor filling the pane or the Arguments split, a Resizable with the collapsible schema editor on the left and the form fields on the right. Both editors are a `CodeEditor` filling its pane with zero-padded line numbers and the Monaco loader from the code-editor spec. On Settings the tab holds the General, Runtime, Execution environment and Status sections, with the unsaved-changes bar: Save shows its loading state while Discard and the fields wait, a saved change raises a success toast, and a failed save keeps the bar with a danger `Alert`. Fields reorder with Move up and Move down buttons. Its page-level parts are `PageTabs`, `SettingsGroup`, `SettingsRow` and `SaveBar`.",
+   "summary": "The code editor page, a page body for ConsoleLayout (the layout's breadcrumb names the service): the Code and Settings tabs, an editor toolbar whose ToggleGroup switches between the Source document and the Arguments document, each a `CodeEditor` filling the pane with zero-padded line numbers and the Monaco loader from the code-editor spec. Arguments holds the service's default arguments as a JSON object (the API's `default_args`); text that is not a JSON object shows a `FieldError` on Save. On Settings the tab holds the General, Runtime, Execution environment and Status sections. One unsaved-changes bar commits everything: Save shows its loading state while Discard and the fields wait, a saved change raises a success toast, and a failed save keeps the bar with a danger `Alert`; the `save-bar` slot swaps it for a version lifecycle bar. Unsaved edits register with the app-wide leave guard (`useLeaveGuard`), so a route change asks first. Its page-level parts are `PageTabs`, `SettingsGroup`, `SettingsRow` and `SaveBar`.",
    "intents": [
     "code editor",
     "code editor page",
@@ -19092,7 +19149,6 @@
     "function editor",
     "function detail",
     "function arguments",
-    "json schema arguments",
     "function settings",
     "editor de função",
     "argumentos da função",
@@ -19107,7 +19163,8 @@
     "rastreamento da execução",
     "function code page",
     "edit function code",
-    "function arguments page"
+    "function arguments page",
+    "default arguments json"
    ],
    "skills": [
     "azion-ui-layout",
@@ -19121,14 +19178,11 @@
     "CodeEditor",
     "ConfirmDialog",
     "CopyButton",
-    "EmptyState",
     "FieldError",
-    "IconButton",
     "Input",
     "Item",
     "Kbd",
     "KeyValueList",
-    "Link",
     "LogViewerContent",
     "LogViewer",
     "PageTabs",
@@ -19137,21 +19191,16 @@
     "ResizablePane",
     "ResizableRoot",
     "SaveBar",
-    "Select",
     "SettingsGroup",
     "SettingsRow",
     "StatusIndicator",
     "Switch",
     "Tabs",
-    "Tag",
-    "Textarea",
     "toast",
     "ToggleGroup",
-    "Tooltip",
     "Trace",
-    "use-shortcuts",
-    "use-unsaved-changes",
-    "utils/leave-link"
+    "use-leave-guard",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -19160,14 +19209,11 @@
     "@aziontech/ui/code-editor",
     "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/copy-button",
-    "@aziontech/ui/empty-state",
     "@aziontech/ui/field-error",
-    "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
     "@aziontech/ui/item",
     "@aziontech/ui/kbd",
     "@aziontech/ui/key-value-list",
-    "@aziontech/ui/link",
     "@aziontech/ui/log-viewer-content",
     "@aziontech/ui/log-viewer-root",
     "@aziontech/ui/page-tabs",
@@ -19176,24 +19222,19 @@
     "@aziontech/ui/resizable-pane",
     "@aziontech/ui/resizable-root",
     "@aziontech/ui/save-bar",
-    "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/switch",
     "@aziontech/ui/tabs",
-    "@aziontech/ui/tag",
-    "@aziontech/ui/textarea",
     "@aziontech/ui/toast",
     "@aziontech/ui/toggle-group",
-    "@aziontech/ui/tooltip",
     "@aziontech/ui/trace",
-    "@aziontech/ui/use-shortcuts",
-    "@aziontech/ui/use-unsaved-changes",
-    "@aziontech/ui/utils/leave-link"
+    "@aziontech/ui/use-leave-guard",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Code",
-   "guidelinesSummary": "The editing page of a service whose behavior lives in source code. The user writes and saves the code, defines the argument form each instance of the service asks for (its fields, types and defaults), and adjusts the service's settings. The editor fills the page so the code has room, and one save bar commits code, arguments and settings together. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the Services breadcrumb, the ⌘K palette and the `main`. The editor pins its own panes, so its root carries `data-layout-fill`: the layout's `main` stops scrolling and the root fills it (`h-dvh` only sizes a standalone preview).",
+   "guidelinesSummary": "The editing page of a service whose behavior lives in source code. The user writes and saves the code, sets the default arguments every instance of the service starts with (a JSON object, the API's `default_args`), and adjusts the service's settings. The editor fills the page so the code has room, and one save bar commits code, arguments and settings together. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the Services breadcrumb, the ⌘K palette and the `main`. The editor pins its own panes, so its root carries `data-layout-fill`: the layout's `main` stops scrolling and the root fills it (`h-dvh` only sizes a standalone preview).",
    "variants": [
     {
      "name": "Arguments"
@@ -19297,6 +19338,10 @@
     "ConfirmDialog",
     "ConsoleLayout",
     "DataTable",
+    "DialogContent",
+    "DialogDescription",
+    "Dialog",
+    "DialogTitle",
     "DrawerContent",
     "DrawerDescription",
     "Drawer",
@@ -19329,9 +19374,10 @@
     "Textarea",
     "toast",
     "Tooltip",
+    "use-async-run",
+    "use-leave-guard",
     "use-locale",
     "use-shortcuts",
-    "use-unsaved-changes",
     "utils/focus-invalid"
    ],
    "imports": [
@@ -19344,6 +19390,10 @@
     "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/console-layout",
     "@aziontech/ui/data-table",
+    "@aziontech/ui/dialog-content",
+    "@aziontech/ui/dialog-description",
+    "@aziontech/ui/dialog-root",
+    "@aziontech/ui/dialog-title",
     "@aziontech/ui/drawer-content",
     "@aziontech/ui/drawer-description",
     "@aziontech/ui/drawer-root",
@@ -19376,9 +19426,10 @@
     "@aziontech/ui/textarea",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-async-run",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-locale",
     "@aziontech/ui/use-shortcuts",
-    "@aziontech/ui/use-unsaved-changes",
     "@aziontech/ui/utils/focus-invalid"
    ],
    "primary": "ProjectSettings",
@@ -19428,7 +19479,7 @@
    "title": "Blocks/Edit/EditRuleBuilder",
    "source": "blocks/edit/edit-rule-builder/edit-rule-builder.vue",
    "surface": "app",
-   "summary": "A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer. Name shows the Required marker from the start and turns invalid only after Save is pressed with it empty. Criteria are an `AttributeEditor` in grouped mode: AND groups of variable, operator and argument rows joined by OR, the variable a `Combobox` of the phase's variables, with Add condition, Add OR group, limits and announcements from the editor, and conditions and groups that reorder by grip, Move up and Move down, or Alt+Arrow keys (`reorderable`); behaviors are a second `AttributeEditor` (list mode, `reorderable`, up to 10) labelled Then, whose argument cell follows the behavior picked from a searchable list filtered by phase; Add behavior waits while the last behavior ends the rule. Every form resets when the drawer opens, so its content stays in place while it closes. A resource’s Rules tab opens it as Add rule or Edit rule. A save that fails keeps the drawer open with a danger `Alert`. Built from `SettingsGroup`, `SettingsRow`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `FieldDescription`, `Select`, `AttributeEditor`, `Combobox`, `RadioGroup` choice cards (`variant=\"card\"`), `Card`, `Item`, `Switch`, `Alert` and `Button`.",
+   "summary": "A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer. Name shows the Required marker from the start and turns invalid only after Save is pressed with it empty. Criteria are an `AttributeEditor` in grouped mode: AND groups of variable, operator and argument rows joined by OR, the variable a `Combobox` of the phase's variables, with Add condition, Add OR group, limits and announcements from the editor, and conditions and groups that reorder by grip, Move up and Move down, or Alt+Arrow keys (`reorderable`); behaviors are a second `AttributeEditor` (list mode, `reorderable`, up to 10) labelled Then, whose argument cell follows the behavior picked from a searchable list filtered by phase; Add behavior waits while the last behavior ends the rule. Every form resets when the drawer opens, so its content stays in place while it closes. A resource’s Rules tab opens it as Add rule or Edit rule. A save that fails keeps the drawer open with a danger `Alert`. `v-model:open` lets a list drive the drawer, and closing it with unsaved changes asks Keep editing or Discard changes through the app-wide leave guard (`useLeaveGuard`). `phases` sets the phases a rule can run in (one is shown locked), `sources` plugs in the select options, variables and network lists (an is-in-list operator picks a network list), `readonly` locks the form with Close as the only button, `trigger` drops the trigger, and Delete rule emits `delete`. Built from `SettingsGroup`, `SettingsRow`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `FieldDescription`, `Select`, `AttributeEditor`, `Combobox`, `RadioGroup` choice cards (`variant=\"card\"`), `Card`, `Item`, `Switch`, `Alert`, `ConfirmDialog` and `Button`.",
    "intents": [
     "rules engine",
     "rule form",
@@ -19452,6 +19503,7 @@
     "Button",
     "Card",
     "Combobox",
+    "ConfirmDialog",
     "DrawerContent",
     "Drawer",
     "DrawerTitle",
@@ -19469,6 +19521,7 @@
     "SettingsGroup",
     "SettingsRow",
     "Switch",
+    "use-leave-guard",
     "use-shortcuts"
    ],
    "imports": [
@@ -19477,6 +19530,7 @@
     "@aziontech/ui/button",
     "@aziontech/ui/card",
     "@aziontech/ui/combobox",
+    "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/drawer-content",
     "@aziontech/ui/drawer-root",
     "@aziontech/ui/drawer-title",
@@ -19494,6 +19548,7 @@
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
     "@aziontech/ui/switch",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
@@ -19635,7 +19690,7 @@
    "title": "Blocks/Edit/EditVariables",
    "source": "blocks/edit/edit-variables/edit-variables.vue",
    "surface": "app",
-   "summary": "A key/value editor, drawn as a variables list page and the Create variable drawer its heading action opens. The list follows the view-table recipe: one client-mode `useCollection` drives a `PropertyFilter`, `CollectionPreferences` and a data-driven `DataTable`, with a state-first-use and a no-match `EmptyState`; each row's Edit opens the drawer on that variable, Clone inserts a copy below it, and Delete opens the typed `ConfirmDialog` of edit-delete-dialog. In the drawer the variables are an `AttributeEditor` (add, remove, focus, announcements, minimum one row) whose `row` slot draws each variable as a pair of `InputGroupRoot` rows with `InputGroupInput` fields, a Key row with a Remove button and a Value row with a show-value button and a Secret checkbox, beside a Form or JSON view and an Upload of a .env file; every scope is an `InputGroupRoot` joining its label, a `MultiSelect` of resources and an enable `Switch`, with Global giving way to any specific scope. Required and invalid states appear only after Save is pressed; every create, edit, clone and delete raises a success toast, and a save that fails keeps the drawer open with a danger `Alert`. Built from `AttributeEditor`, `PageHeader`, `PropertyFilter`, `CollectionPreferences`, `SettingsGroup`, `DataTable`, `Card`, `EmptyState`, `TableCellId`, `TableCellLink`, `TableCellActions`, `TableCellTime`, `DropdownMenu`, `ConfirmDialog`, `Alert`, `Input`, `IconButton`, `Tooltip`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Checkbox`, `ToggleGroup`, `MultiSelect`, `Switch`, `FieldError` and `Button`; the JSON view is an Azion UI `Textarea`. A page body for ConsoleLayout.",
+   "summary": "A key/value editor, drawn as a variables list page and the Create variable drawer its heading action opens. The list follows the view-table recipe: one client-mode `useCollection` drives a `PropertyFilter`, `CollectionPreferences` and a data-driven `DataTable`, with a state-first-use and a no-match `EmptyState`; each row's Edit opens the drawer on that variable, Clone inserts a copy below it, and Delete opens the typed `ConfirmDialog` of edit-delete-dialog. In the drawer the variables are an `AttributeEditor` (add, remove, focus, announcements, minimum one row) whose `row` slot draws each variable as a pair of `InputGroupRoot` rows with `InputGroupInput` fields, a Key row with a Remove button and a Value row with a show-value button and a Secret checkbox, beside a Form or JSON view and an Upload of a .env file; v6 variables have no scope. Required and invalid states appear only after Save is pressed; the list is controlled (the block never changes a row itself): a create, edit or delete raises a success toast once `saving` or `deleting` ends with no error, clone only emits, a save or delete that fails keeps the drawer or dialog open with a danger `Alert`, a load `error` shows Retry, closing a changed drawer asks first through `useLeaveGuard`, an edited secret left empty saves as `value: undefined` to keep it, and `title`, `description` and `docsHref` set the copy. Built from `AttributeEditor`, `PageHeader`, `PropertyFilter`, `CollectionPreferences`, `SettingsGroup`, `DataTable`, `Card`, `EmptyState`, `TableCellId`, `TableCellLink`, `TableCellActions`, `TableCellTime`, `DropdownMenu`, `ConfirmDialog`, `Alert`, `Input`, `IconButton`, `Tooltip`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Checkbox`, `ToggleGroup`, `MultiSelect`, `FieldError` and `Button`; the JSON view is an Azion UI `Textarea`. A page body for ConsoleLayout.",
    "intents": [
     "variables",
     "environment variables",
@@ -19713,7 +19768,6 @@
     "PanelHeader",
     "PropertyFilter",
     "SettingsGroup",
-    "Switch",
     "TableCellActions",
     "TableCellId",
     "TableCellLink",
@@ -19724,6 +19778,7 @@
     "Tooltip",
     "use-collection",
     "use-file-picker",
+    "use-leave-guard",
     "use-shortcuts"
    ],
    "imports": [
@@ -19759,7 +19814,6 @@
     "@aziontech/ui/panel-header",
     "@aziontech/ui/property-filter",
     "@aziontech/ui/settings-group",
-    "@aziontech/ui/switch",
     "@aziontech/ui/table-cell-actions",
     "@aziontech/ui/table-cell-id",
     "@aziontech/ui/table-cell-link",
@@ -19770,10 +19824,11 @@
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-collection",
     "@aziontech/ui/use-file-picker",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-shortcuts"
    ],
    "primary": "List",
-   "guidelinesSummary": "A list of key and value pairs and the drawer that edits them, here environment variables. The user scans the variables already defined, then opens Create variable to type or paste several pairs at once, mark the sensitive ones as secret, and select where they apply (the whole account, or specific environments, projects, services or policies) before saving them in one step. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the ⌘K palette and the `main`.",
+   "guidelinesSummary": "A list of key and value pairs and the drawer that edits them, here environment variables. The user scans the variables already defined, then opens Create variable to type or paste several pairs at once, and mark the sensitive ones as secret before saving them in one step. Variables in v6 have no scope: a variable is available to every workload of the account. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the ⌘K palette and the `main`.",
    "variants": [
     {
      "name": "Create"
@@ -20173,7 +20228,7 @@
    "title": "Blocks/Settings/SettingsForm",
    "source": "blocks/settings/settings-form/settings-form.vue",
    "surface": "app",
-   "summary": "A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.",
+   "summary": "A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save that mounts (sliding up) only once the form differs from what was saved, as every settings bar does (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.",
    "intents": [
     "account settings form",
     "organization or account settings",
@@ -20316,7 +20371,7 @@
    "title": "Blocks/Shell/ShellConsole",
    "source": "blocks/shell/shell-console/shell-console.vue",
    "surface": "app",
-   "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell mounts the app's one `Toaster`, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
+   "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route (`activeId` overrides it; `breadcrumbs` passes the route's trail); it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots and emits `create`, `search-select`, `account-select` and `sign-out`: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell mounts the app's one `Toaster`, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
    "intents": [
     "platform shell",
     "console shell",
@@ -20717,8 +20772,8 @@
     "PageHeader",
     "StatusIndicator",
     "Tag",
-    "toast",
-    "ToggleGroup"
+    "ToggleGroup",
+    "use-async-run"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -20729,11 +20784,11 @@
     "@aziontech/ui/page-header",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/tag",
-    "@aziontech/ui/toast",
-    "@aziontech/ui/toggle-group"
+    "@aziontech/ui/toggle-group",
+    "@aziontech/ui/use-async-run"
    ],
    "primary": "Idle",
-   "guidelinesSummary": "The async-action pattern, and the standard for every build and deploy screen. A long-running action the user is free to walk away from: a deploy that runs for about half a minute and asks nothing while it does. The user's job is to start it, go on working anywhere in the console, and learn how it ended without coming back to check. The page that started the run shows its status in the heading, the logs while it runs and an inline outcome when it ends; in a full app the run lives outside the page, so its progress travels with the user as a toast, and its outcome comes back as a toast when the user is not looking at this page, on success and on failure. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region. The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean.",
+   "guidelinesSummary": "The async-action pattern, and the standard for every build and deploy screen. A long-running action the user is free to walk away from: a deploy that runs for about half a minute and asks nothing while it does. The user's job is to start it, go on working anywhere in the console, and learn how it ended without coming back to check. The page that started the run shows its status in the heading, the logs while it runs and an inline outcome when it ends; in a full app the run lives outside the page, so its progress travels with the user as a toast, and its outcome comes back as a toast when the user is not looking at this page, on success and on failure. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region. The run and its toasts live in the package run store, `@aziontech/ui/use-async-run`: module-scope runs, one toast per run id, so each state replaces the last and a Redeploy turns the outcome back into progress. `startRun` raises the progress toast (no action); the outcome is the success toast (`closable`, the default duration) or the failure toast (permanent, `closable`), each with exactly **Edit** and **Redeploy** (Retry for a run that is not a deploy). The block reports the state it is given under its run id: the Running frame starts the run, Error and Success settle it. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the store dismisses the progress toast (`reportsInline`): a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`) or the user has left it, the store raises the outcome toast. Leaving the page never dismisses the run's toast: the run keeps reporting after the page unmounts.",
    "variants": [
     {
      "name": "Running"
@@ -21240,7 +21295,7 @@
    "title": "Blocks/TopBar/TopBarCreation",
    "source": "blocks/top-bar/top-bar-creation/top-bar-creation.vue",
    "surface": "app",
-   "summary": "The console bar for the focused creation shell: create, edit and deploy flows that run without the navigation rail. A `AppHeader` in its default `content` placement, spanning the whole window. Start: a small back link with a `Tooltip`, the brand and the breadcrumb of where the flow lives. End: the account avatar alone, opening the account `DropdownMenu`, so the signed-in user stays visible. The bar carries no search, Create or Agent: the flow is the one thing on screen. Every one-screen create page (SinglePageCreate), every stepped one (MultipageCreate, with its CreateAndDeploy wizard), the deploy flows (DeployTemplate) and the Creation Center (`create/create-hub`) render it. The back button returns to the list the flow started from; a wizard drops it and the crumb once they reach the provisioning and success screens. Built from `AppHeader`, `Breadcrumb`, `IconButton`, `Tooltip`, `AppHeaderAccount`, `DropdownMenu` and `Brand`.",
+   "summary": "The console bar for the focused creation shell: create, import and deploy-template flows that run without the navigation rail (edit and settings pages stay in the console shell). A `AppHeader` in its default `content` placement, spanning the whole window. Start: a small back link with a `Tooltip`, the brand and the breadcrumb of where the flow lives. End: the account avatar alone, opening the account `DropdownMenu`, so the signed-in user stays visible. The bar carries no search, Create or Agent: the flow is the one thing on screen. Every one-screen create page (SinglePageCreate), every stepped one (MultipageCreate, with its CreateAndDeploy wizard), the deploy flows (DeployTemplate) and the Creation Center (`create/create-hub`) render it. The back button returns to the list the flow started from and emits `back` (event, href), so the app routes it through the router and the leave guard asks first; a wizard drops it and the crumb once they reach the provisioning and success screens. Built from `AppHeader`, `Breadcrumb`, `IconButton`, `Tooltip`, `AppHeaderAccount`, `DropdownMenu` and `Brand`.",
    "intents": [
     "creation header",
     "focused shell header",
@@ -21289,7 +21344,7 @@
     "@aziontech/ui/tooltip"
    ],
    "primary": "Default",
-   "guidelinesSummary": "The top bar of the focused creation shell: create, edit and deploy flows that run without the navigation rail. The user is doing one task with a start and an end, so the bar gives them a linear way out (the back button and the breadcrumb to the list the flow started from) and keeps their identity visible (the avatar), and nothing else. No search, no Create, no Agent: the flow is the only thing on screen.",
+   "guidelinesSummary": "The top bar of the focused creation shell: create, import and deploy-template flows that run without the navigation rail. Edit and settings pages are not flows: they stay in the console shell (`shell/shell-console`). The user is doing one task with a start and an end, so the bar gives them a linear way out (the back button and the breadcrumb to the list the flow started from) and keeps their identity visible (the avatar), and nothing else. No search, no Create, no Agent: the flow is the only thing on screen.",
    "variants": [
     {
      "name": "CreateHub"
@@ -21536,7 +21591,7 @@
    "title": "Blocks/View/ViewFileBrowser",
    "source": "blocks/view/view-file-browser/view-file-browser.vue",
    "surface": "app",
-   "summary": "The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header. The toolbar stacks the storage name beside the storage glyph, a large row of the table’s own search plus the refresh and download IconButtons and the `CollectionPreferences` (columns section), then a `Breadcrumb` of the folder path beside the Add to files `SplitButton` (Upload file, Add folder). Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a search that matches nothing shows No matching files with Clear search; inside a folder the .. row always remains. Built from `Card`, `DataTable` with `TableSearch`, `IconButton`, `Tooltip`, `CollectionPreferences` (columns section), `Breadcrumb`, `SplitButton`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+   "summary": "The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header. The toolbar stacks the storage name beside the storage glyph, a large row of the table’s own search plus the refresh and download IconButtons and the `CollectionPreferences` (columns section), then a `Breadcrumb` of the folder path beside the Add to files `SplitButton` (Upload file, New folder). Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a search that matches nothing shows No matching files with Clear search; inside a folder the .. row always remains. Built from `Card`, `DataTable` with `TableSearch`, `IconButton`, `Tooltip`, `CollectionPreferences` (columns section), `Breadcrumb`, `SplitButton`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": [
     "file browser",
     "file manager",
@@ -21880,6 +21935,7 @@
     "ToggleGroup",
     "Tooltip",
     "use-file-picker",
+    "use-leave-guard",
     "use-shortcuts",
     "utils/csv"
    ],
@@ -21927,6 +21983,7 @@
     "@aziontech/ui/toggle-group",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-file-picker",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/utils/csv"
    ],
@@ -21974,7 +22031,7 @@
    "title": "Blocks/View/ViewRuleList",
    "source": "blocks/view/view-rule-list/view-rule-list.vue",
    "surface": "app",
-   "summary": "An ordered list of rules grouped by phase, the Rules tab of an application or a firewall. A `PageHeader` with Documentation and Add rule sits over a search `Input` and a flush `Card` holding an `Accordion` with one item per phase (Request, Response), each trigger reading the phase and its rule count and each panel a data-driven `DataTable` (scrolling sideways when narrow) with the grip, Position, Name, Description, Status and Last modified. The table is `reorderable`: its grip drags the row or moves it with the arrow keys, Home and End, and `row-reorderable` pins the locked rule; a Position cell adds a numeric position `Input` (type a position and press Enter to move the rule there; disabled with the lock reason on the locked rule) and Move up and Move down `IconButton`s, folded on a phone into one Move `DropdownMenu` (Move to top, Move up, Move down, Move to bottom) in a Move column pinned to the end edge beside a pinned Status; every move is announced in a polite status region and focus follows the moved rule. A leading locked rule (the default rule) keeps first place and cannot be turned off; a search turns reordering off and says so in an info `Alert`. The Status cell is a `Switch` that turns a rule on or off without losing its place. Any change raises a `SaveBar` with Discard and Review changes; Review changes opens a `Dialog` listing, per phase, every rule that moves (from and to) and every rule turned on or off, with Cancel and Save, and a danger `Alert` in the dialog when the save fails. A success toast confirms the saved order. Built from `PageHeader`, `Button`, `Input`, `Alert`, `Card`, `Accordion`, `DataTable`, `IconButton`, `DropdownMenu`, `Tooltip`, `Tag`, `Switch`, `TableCellTime`, `EmptyState`, `SaveBar`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+   "summary": "An ordered list of rules grouped by phase, the Rules tab of an application or a firewall. A `PageHeader` with Documentation and Add rule sits over a search `Input` and a flush `Card` holding an `Accordion` with one item per phase (Request, Response), each trigger reading the phase and its rule count and each panel a data-driven `DataTable` (scrolling sideways when narrow) with the grip, Position, Name, Description, Status and Last modified. The table is `reorderable`: its grip drags the row or moves it with the arrow keys, Home and End, and `row-reorderable` pins the locked rule; a Position cell adds a numeric position `Input` (type a position and press Enter to move the rule there; disabled with the lock reason on the locked rule) and Move up and Move down `IconButton`s, folded on a phone into one Move `DropdownMenu` (Move to top, Move up, Move down, Move to bottom) in a Move column pinned to the end edge beside a pinned Status; every move is announced in a polite status region and focus follows the moved rule. A leading locked rule (the default rule) keeps first place and cannot be turned off; a search turns reordering off and says so in an info `Alert`. The Status cell is a `Switch` that turns a rule on or off without losing its place. Any change raises a `SaveBar` with Discard and Review changes; Review changes opens a `Dialog` listing, per phase, every rule that moves (from and to) and every rule turned on or off, with Cancel and Save, and a danger `Alert` in the dialog when the save fails. A success toast confirms the saved order. `readonly` drops every control that changes the list, and `scrollable` makes the block a `ScrollArea` for a tab of fixed height. Built from `PageHeader`, `Button`, `Input`, `Alert`, `Card`, `Accordion`, `DataTable`, `IconButton`, `DropdownMenu`, `Tooltip`, `Tag`, `Switch`, `TableCellTime`, `EmptyState`, `SaveBar`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The unsaved order registers with the app-wide route guard (`useLeaveGuard`), so leaving asks Keep editing or Discard changes.",
    "intents": [
     "rules list",
     "rules engine list",
@@ -22006,6 +22063,7 @@
     "Button",
     "Card",
     "Combobox",
+    "ConfirmDialog",
     "DataTable",
     "DialogContent",
     "DialogDescription",
@@ -22028,6 +22086,7 @@
     "PanelHeader",
     "RadioGroup",
     "SaveBar",
+    "ScrollArea",
     "Select",
     "SettingsGroup",
     "SettingsRow",
@@ -22037,6 +22096,7 @@
     "Tag",
     "toast",
     "Tooltip",
+    "use-leave-guard",
     "use-shortcuts"
    ],
    "imports": [
@@ -22046,6 +22106,7 @@
     "@aziontech/ui/button",
     "@aziontech/ui/card",
     "@aziontech/ui/combobox",
+    "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/data-table",
     "@aziontech/ui/dialog-content",
     "@aziontech/ui/dialog-description",
@@ -22068,6 +22129,7 @@
     "@aziontech/ui/panel-header",
     "@aziontech/ui/radio-group",
     "@aziontech/ui/save-bar",
+    "@aziontech/ui/scroll-area",
     "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
@@ -22077,6 +22139,7 @@
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-leave-guard",
     "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Application",
@@ -22107,6 +22170,12 @@
      "name": "LoadError"
     },
     {
+     "name": "ReadOnly"
+    },
+    {
+     "name": "InTab"
+    },
+    {
      "name": "EditRule"
     }
    ],
@@ -22117,7 +22186,7 @@
    "title": "Blocks/View/ViewTable",
    "source": "blocks/view/view-table/view-table.vue",
    "surface": "app",
-   "summary": "The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: a `PropertyFilter` grows to fill the controls row and turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row) and `CollectionPreferences`, a dialog for the page size, the columns (shown, hidden and ordered; Name always shows), wrapped lines, striped rows and density, saved in localStorage. Any resource index takes this shape with its own columns and properties. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `EmptyState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+   "summary": "The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: a `PropertyFilter` grows to fill the controls row and turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row) and `CollectionPreferences`, a dialog for the page size, the columns (shown, hidden and ordered; Name always shows), wrapped lines, striped rows and density, saved in localStorage. Any resource index takes this shape with its own columns and properties: the block is generic over its row (an `id` and a `name`; status, owner, last modified and domains show only when the rows carry them), and `title`, `description`, `noun`, `basePath` (row and Create hrefs), `columns` and `properties` replace the resource copy and the default columns. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `EmptyState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": [
     "list",
     "list page",
@@ -22532,6 +22601,9 @@
    "primary": "Default",
    "guidelinesSummary": "The Tuning tab of a WAF rule set. It shows the requests the rule set matched, grouped by the rule that matched them, with enough context (hits, top addresses, countries and paths) for the user to tell an attack from a false positive, and turns the legitimate ones into allowed rules with a recorded reason. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
+    {
+     "name": "Matches"
+    },
     {
      "name": "Allow"
     },
