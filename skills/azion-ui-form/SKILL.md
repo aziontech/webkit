@@ -1465,6 +1465,9 @@ const guard = useLeaveGuard(() => form, {
 - `useLeaveGuard` is `useUnsavedChanges` (`@aziontech/ui/use-unsaved-changes`) registered with the
   route guard while the form is mounted: any link, Back or the browser's Back asks while it is dirty.
   Use `useUnsavedChanges` alone only for a form no route change can leave (a dialog).
+- A query or hash change on the same path never asks, so a page-level draft survives switching tabs.
+  A draft that lives inside one tab, with the tab in the URL (`?tab=`), passes `scope: 'tab'`: then
+  a change of only the `tab` query asks too, and the tab bar's setter needs no `confirmLeave()`.
 - After a commit that navigates (Create, Delete), wrap the navigation in
   `leaveWithoutAsking(() => router.replace(path))` so it never asks.
 - `isDirty` shows the `SaveBar` and the `dirty` mark on the section's `Tabs.Trigger`; `commit()` after a

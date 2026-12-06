@@ -6,10 +6,12 @@ import {
   type UseUnsavedChangesReturn
 } from '../use-unsaved-changes'
 
-/** A route as the leave guard reads it: only its path (a query or hash change never asks). */
+/** A route as the leave guard reads it: its path, and the `tab` query for a draft scoped to a tab. */
 export interface LeaveGuardRoute {
   /** The path without query or hash. */
   path: string
+  /** The query; only its `tab` key is read, and only by a guard with `scope: 'tab'`. */
+  query?: Record<string, unknown>
 }
 
 /** The navigation hook the leave guard installs: resolves false to cancel the navigation. */
@@ -21,31 +23,39 @@ export interface LeaveGuardRouter {
   beforeEach(hook: LeaveGuardHook): unknown
 }
 
-/** Options of `useLeaveGuard`: the options of `useUnsavedChanges`. */
-export type UseLeaveGuardOptions<T> = UseUnsavedChangesOptions<T>
+/** Options of `useLeaveGuard`: the options of `useUnsavedChanges`, plus where the draft lives. */
+export interface UseLeaveGuardOptions<T> extends UseUnsavedChangesOptions<T> {
+  /** Where the draft lives. `page` (default) asks only when the path changes; `tab` also asks when only the `?tab=` query changes, for a draft inside one tab of the page. */
+  scope?: 'page' | 'tab'
+}
 
 /** What `useLeaveGuard` returns: the `useUnsavedChanges` state, its leave dialog included. */
 export type UseLeaveGuardReturn<T> = UseUnsavedChangesReturn<T>
 
 type LeaveCheck = () => Promise<boolean>
+type LeaveEntry = { active: () => boolean; tab: boolean }
 
-const checks = new Map<LeaveCheck, () => boolean>()
+const checks = new Map<LeaveCheck, LeaveEntry>()
 const installed = new WeakSet<object>()
 let bypassDepth = 0
 
-async function allowLeave(): Promise<boolean> {
-  for (const check of [...checks.keys()]) {
+async function allowLeave(tabOnly: boolean): Promise<boolean> {
+  for (const [check, entry] of [...checks]) {
+    if (tabOnly && !entry.tab) continue
     if (!(await check())) return false
   }
   return true
 }
 
+const tabOf = (route: LeaveGuardRoute) => route.query?.['tab'] ?? null
+
 export function installLeaveGuard(router: LeaveGuardRouter): () => void {
   if (installed.has(router)) return () => undefined
   installed.add(router)
   const removed = router.beforeEach(async (to, from) => {
-    if (bypassDepth > 0 || to.path === from.path) return true
-    return allowLeave()
+    if (bypassDepth > 0) return true
+    if (to.path !== from.path) return allowLeave(false)
+    return tabOf(to) === tabOf(from) || allowLeave(true)
   })
   return () => {
     installed.delete(router)
@@ -63,7 +73,7 @@ export async function leaveWithoutAsking<R>(navigate: () => R | Promise<R>): Pro
 }
 
 export function hasUnsavedChanges(): boolean {
-  return [...checks.values()].some((dirty) => dirty())
+  return [...checks.values()].some((entry) => entry.active())
 }
 
 export function useLeaveGuard<T>(
@@ -73,7 +83,7 @@ export function useLeaveGuard<T>(
   const guard = useUnsavedChanges(source, options)
   const active = () => (toValue(options.enabled) ?? true) && guard.isDirty.value
   const check: LeaveCheck = () => (active() ? guard.confirmLeave() : Promise.resolve(true))
-  checks.set(check, active)
+  checks.set(check, { active, tab: options.scope === 'tab' })
   if (getCurrentScope()) {
     onScopeDispose(() => {
       checks.delete(check)

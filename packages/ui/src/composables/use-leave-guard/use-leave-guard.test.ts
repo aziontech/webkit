@@ -81,6 +81,37 @@ describe('useLeaveGuard', () => {
     await expect(navigate('/edge/1', '/edge/1')).resolves.toBe(true)
   })
 
+  it('asks on a ?tab= change only for a draft scoped to the tab', async () => {
+    const hooks: LeaveGuardHook[] = []
+    uninstalls.push(installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) }))
+    const switchTab = () =>
+      hooks[0]!(
+        { path: '/edge/1', query: { tab: 'rules' } },
+        { path: '/edge/1', query: { tab: 'main' } }
+      )
+    const scope = effectScope()
+    scopes.push(scope)
+    const page = ref('edge')
+    const tab = ref('edge')
+    const pageGuard = scope.run(() => useLeaveGuard(page))!
+    const tabGuard = scope.run(() => useLeaveGuard(tab, { scope: 'tab' }))!
+    page.value = 'changed'
+    await expect(switchTab()).resolves.toBe(true)
+    expect(pageGuard.dialogProps.value.open).toBe(false)
+    tab.value = 'changed'
+    const leaving = switchTab()
+    await nextTick()
+    expect(tabGuard.dialogProps.value.open).toBe(true)
+    tabGuard.keepEditing()
+    await expect(leaving).resolves.toBe(false)
+    await expect(
+      hooks[0]!(
+        { path: '/edge/1', query: { tab: 'main', page: '2' } },
+        { path: '/edge/1', query: { tab: 'main' } }
+      )
+    ).resolves.toBe(true)
+  })
+
   it('never asks inside leaveWithoutAsking', async () => {
     const { navigate } = fakeRouter()
     const { name } = form()
