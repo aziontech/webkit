@@ -1,4 +1,12 @@
-import { applyAdd, applyRemove, MANIFEST, planAdd, planDiff, planRemove } from '../blocks.js'
+import {
+  applyAdd,
+  applyRemove,
+  MANIFEST,
+  planAdd,
+  planDiff,
+  planRemove,
+  rehashBlock
+} from '../blocks.js'
 import { planSources, SOURCES_FILE, writeSources } from '../css-sources.js'
 import { catalogFor, resolveAzionUi } from '../source.js'
 import { colorize, diffStats } from '../text-diff.js'
@@ -145,11 +153,26 @@ function printDiffFile(f, result, color) {
   }
 }
 
+function runRehash(projectDir, target, parsed) {
+  const result = rehashBlock(projectDir, resolveAzionUi(projectDir), target)
+  if (parsed.json) json(result)
+  else if (!result.ok) err(`${result.error}\n`)
+  else if (!result.rehashed.length)
+    out(`${result.id}: every checksum already matches ${result.version}.\n`)
+  else {
+    out(
+      `${result.id}: recorded ${result.rehashed.length} file${result.rehashed.length === 1 ? '' : 's'} as reviewed against ${result.version} in ${MANIFEST}.\n`
+    )
+  }
+  return result.ok ? 0 : 2
+}
+
 export function runDiff(projectDir, target, parsed) {
   if (!target) {
     err('Usage: npx @aziontech/ui diff <block-id|path>\n')
     return 2
   }
+  if (parsed.rehash) return runRehash(projectDir, target, parsed)
   const result = planDiff(projectDir, resolveAzionUi(projectDir), target)
   if (!result.ok) {
     if (parsed.json) json(result)

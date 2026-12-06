@@ -231,6 +231,7 @@ test('add copies the block data files beside the SFC and points every local impo
           "'./parts/table-view-delete-dialog.vue'",
           "'./view-table-table-view-delete-dialog.vue'"
         )
+        .replace("'./parts/table-view-error.vue'", "'./view-table-table-view-error.vue'")
         .replace(
           "'./parts/table-view-row-actions.vue'",
           "'./view-table-table-view-row-actions.vue'"
@@ -248,23 +249,9 @@ test('add copies the block data files beside the SFC and points every local impo
       files.map((f) => [f.path, f.variant, f.imports]),
       [
         ['src/views/view-table-collection-controls.vue', 'Data', undefined],
-        [
-          'src/views/view-table-deployments-page.vue',
-          'Data',
-          {
-            '../lib/deployments': './view-table.deployments',
-            '../sample': './view-table.sample',
-            './collection-controls.vue': './view-table-collection-controls.vue',
-            './deployments-table.vue': './view-table-deployments-table.vue'
-          }
-        ],
-        [
-          'src/views/view-table-deployments-table.vue',
-          'Data',
-          { '../lib/deployments': './view-table.deployments' }
-        ],
         ['src/views/view-table-empty.vue', 'Empty', { '../view-table.vue': './view-table.vue' }],
         ['src/views/view-table-table-view-delete-dialog.vue', 'Data', undefined],
+        ['src/views/view-table-table-view-error.vue', 'Data', undefined],
         ['src/views/view-table-table-view-row-actions.vue', 'Data', undefined],
         ['src/views/view-table.deployments.ts', 'Data', undefined],
         [
@@ -280,6 +267,7 @@ test('add copies the block data files beside the SFC and points every local impo
             './lib/table-view': './view-table.table-view',
             './parts/collection-controls.vue': './view-table-collection-controls.vue',
             './parts/table-view-delete-dialog.vue': './view-table-table-view-delete-dialog.vue',
+            './parts/table-view-error.vue': './view-table-table-view-error.vue',
             './parts/table-view-row-actions.vue': './view-table-table-view-row-actions.vue',
             './sample': './view-table.sample'
           }
@@ -317,13 +305,15 @@ test('add renames the data files after a --dest name', () => {
         'src/screens/ResourcesDeploymentsPage.vue',
         'src/screens/ResourcesDeploymentsTable.vue',
         'src/screens/ResourcesTableViewDeleteDialog.vue',
-        'src/screens/ResourcesTableViewRowActions.vue'
+        'src/screens/ResourcesTableViewRowActions.vue',
+        'src/screens/ResourcesTableViewError.vue'
       ]
     )
     assert.deepEqual(r.json.files[0].imports, {
       './lib/table-view': './Resources.table-view',
       './parts/collection-controls.vue': './ResourcesCollectionControls.vue',
       './parts/table-view-delete-dialog.vue': './ResourcesTableViewDeleteDialog.vue',
+      './parts/table-view-error.vue': './ResourcesTableViewError.vue',
       './parts/table-view-row-actions.vue': './ResourcesTableViewRowActions.vue',
       './sample': './Resources.sample'
     })
@@ -493,6 +483,27 @@ test('every block and variant plans a copy whose relative imports all point at p
     }
     assert.ok(plans > 100, `${plans} plans`)
     assert.deepEqual(problems, [])
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('add --variant copies only the files the variant reaches and records each one', () => {
+  const dir = makeProject()
+  try {
+    const ui = resolveAzionUi(dir)
+    const catalog = catalogFor(ui)
+    const whole = planAdd(dir, ui, catalog, 'detail/detail-resource')
+    const variant = planAdd(dir, ui, catalog, 'detail/detail-resource', { variant: 'Policy' })
+    assert.ok(variant.files.length < whole.files.length, `${variant.files.length} files`)
+    assert.deepEqual(unresolvedImports(variant.files), [])
+    const r = cli(dir, 'add', 'detail/detail-resource', '--variant', 'Policy')
+    assert.equal(r.code, 0, r.stderr)
+    const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
+    assert.deepEqual(
+      manifest.blocks['detail/detail-resource'].files.map((f) => f.path).sort(),
+      variant.files.map((f) => f.path).sort()
+    )
   } finally {
     cleanup(dir)
   }

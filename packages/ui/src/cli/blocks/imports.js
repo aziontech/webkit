@@ -1,5 +1,5 @@
 import { existsSync, statSync } from 'node:fs'
-import { basename, dirname, extname, join, posix, resolve } from 'node:path'
+import { basename, dirname, extname, join, posix, resolve, sep } from 'node:path'
 
 import { PACKAGE_NAME } from '../source.js'
 import { read } from './manifest.js'
@@ -77,17 +77,36 @@ export function localImports(content, fromFile, targets, toPath) {
   return out
 }
 
+function insideBlocks(blockDir, file) {
+  const root = resolve(blockDir, '..', '..')
+  const target = resolve(blockDir, file)
+  return target.startsWith(`${root}${sep}`)
+}
+
 function blockImports(content, fromFile, blockDir) {
   const out = new Set()
   for (const m of String(content).matchAll(LOCAL_SPECIFIER)) {
     const resolved = posix.normalize(
       posix.join(posix.dirname(fromFile), m[3].replace(/[?#].*$/, ''))
     )
-    if (resolved.startsWith('..')) continue
+    if (!insideBlocks(blockDir, resolved)) continue
     const suffix = RESOLVE_SUFFIXES.find((s) => isFile(join(blockDir, resolved + s)))
     if (suffix !== undefined) out.add(resolved + suffix)
   }
   return [...out]
+}
+
+export function reachableFiles(blockDir, roots) {
+  const seen = new Set(roots.map((file) => posix.normalize(file)))
+  const queue = [...seen]
+  for (let i = 0; i < queue.length; i += 1) {
+    for (const file of blockImports(read(join(blockDir, queue[i])) ?? '', queue[i], blockDir)) {
+      if (seen.has(file)) continue
+      seen.add(file)
+      queue.push(file)
+    }
+  }
+  return seen
 }
 
 function dependencyPiece(file, block, paths, taken) {
@@ -97,8 +116,9 @@ function dependencyPiece(file, block, paths, taken) {
     (file.startsWith('variants/') && file.endsWith('.vue')
       ? { name: pascal(basename(file, '.vue')), file }
       : null)
-  const short = paths.at(sibling ? variantFile(paths.stem, sibling) : extraFile(paths.stem, file))
-  const long = paths.at(longExtraFile(paths.stem, file))
+  const named = file.replace(/^(\.\.\/)+/, '')
+  const short = paths.at(sibling ? variantFile(paths.stem, sibling) : extraFile(paths.stem, named))
+  const long = paths.at(longExtraFile(paths.stem, named))
   const clash = taken.has(short) || (!sibling && Boolean(paths.reserved?.has(short)))
   return { path: clash ? long : short, file, variant: declared ? declared.name : 'Data' }
 }
