@@ -190,6 +190,30 @@ test('a form is filled, submitted and its success state seen', { skip: noBrowser
 })
 
 test(
+  'a click inside an open dialog targets its button, not a trigger of the same name behind it',
+  { skip: noBrowser },
+  async () => {
+    const { server, url } = await serveFixture()
+    try {
+      const result = await operatePage(
+        PKG_ROOT,
+        url,
+        [
+          'click button "Delete"',
+          'expect alertdialog "Delete resource"',
+          'click button "Delete"',
+          'expect text "Resource deleted."'
+        ],
+        { strict: true }
+      )
+      assert.equal(result.ok, true, formatPageResult(result))
+    } finally {
+      server.close()
+    }
+  }
+)
+
+test(
   'a step that cannot run stops the run and keeps the snapshot',
   { skip: noBrowser },
   async () => {
