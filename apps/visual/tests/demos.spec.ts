@@ -91,7 +91,7 @@ test.describe('demo flows', () => {
     await dialog.getByRole('textbox').fill('resource-01')
     await dialog.getByRole('button', { name: 'Delete resource' }).click()
     await expect(page).toHaveURL(/\/resources$/)
-    await expect(toastTitle(page, 'resource-01 was deleted.')).toBeVisible()
+    await expect(toastTitle(page, 'resource-01 deleted.')).toBeVisible()
     await expect(page.getByRole('link', { name: 'resource-01', exact: true })).toHaveCount(0)
   })
 

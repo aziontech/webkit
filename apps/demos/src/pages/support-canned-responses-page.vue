@@ -59,7 +59,7 @@
 
   const onRemove = (_event: Event, response: CannedResponsesResponse) => {
     removeResponse(response.id)
-    toast.success(`${response.title} was deleted.`, { closable: true })
+    toast.success(`${response.title} deleted.`, { closable: true })
   }
 </script>
 
