@@ -1,5 +1,5 @@
 import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, ref, type WritableComputedRef } from 'vue'
+import { computed, type ComputedRef, type Ref, ref, type WritableComputedRef } from 'vue'
 
 import { type RuleForm, type RuleSeed, seedFor } from '../lib/rule-builder'
 import { phaseLabel } from '../lib/rule-list'
@@ -24,8 +24,10 @@ export interface UseRuleEditingReturn {
   openRule: (row: RuleListRule | null) => void
   /** Opens the builder for a new rule. */
   addRule: (phase?: RuleListPhase) => void
-  /** Takes what the builder saved. */
-  applyRule: (form: RuleForm) => void
+  /** The builder's save is in flight. */
+  builderSaving: ComputedRef<boolean>
+  /** Saves what the builder submitted after a short delay, then closes it. */
+  submitRule: (event: SubmitEvent, form: RuleForm) => void
 }
 
 const updatedRule = (row: RuleListRule, form: RuleForm): RuleListRule => ({
@@ -48,10 +50,31 @@ const createdRule = (id: string, form: RuleForm): RuleListRule => ({
   locked: false
 })
 
+const afterDelay = (busy: Ref<boolean>, done: () => void) => {
+  if (busy.value) return
+  busy.value = true
+  setTimeout(() => {
+    done()
+    busy.value = false
+  }, 900)
+}
+
+const toastSaved = (rule: RuleListRule) =>
+  toast.success(`${rule.name} saved.`, {
+    description: 'The rule runs with its new criteria and behaviors.'
+  })
+
+const toastAdded = (rule: RuleListRule, onEdit: () => void) =>
+  toast.success(`${rule.name} added.`, {
+    description: `It runs last in the ${phaseLabel(rule.phase)} phase. Move it to change when it runs.`,
+    actions: [{ label: 'Edit', onClick: onEdit }]
+  })
+
 export function useRuleEditing(): UseRuleEditingReturn {
   const rules = ref<RuleListRule[]>(sampleApplicationRules.map((item) => ({ ...item })))
   const saving = ref(false)
   const builderOpen = ref(false)
+  const builderSaving = ref(false)
   const editingRule = ref<RuleSeed | null>(null)
   const editingRow = ref<RuleListRule | null>(null)
   const newRulePhase = ref<RuleListPhase>('request')
@@ -68,17 +91,12 @@ export function useRuleEditing(): UseRuleEditingReturn {
     if (row) {
       const updated = updatedRule(row, form)
       rules.value = rules.value.map((item) => (item.id === row.id ? updated : item))
-      toast.success(`${updated.name} saved.`, {
-        description: 'The rule runs with its new criteria and behaviors.'
-      })
+      toastSaved(updated)
       return
     }
     const created = createdRule(`re-new-${(createdCount += 1)}`, form)
     rules.value = [...rules.value, created]
-    toast.success(`${created.name} added.`, {
-      description: `It runs last in the ${phaseLabel(form.phase)} phase. Move it to change when it runs.`,
-      actions: [{ label: 'Edit', onClick: () => openRule(created) }]
-    })
+    toastAdded(created, () => openRule(created))
   }
 
   return {
@@ -92,19 +110,17 @@ export function useRuleEditing(): UseRuleEditingReturn {
     }),
     editingRule: computed(() => editingRule.value),
     newRulePhase: computed(() => newRulePhase.value),
-    onSave: (_event, next) => {
-      if (saving.value) return
-      saving.value = true
-      setTimeout(() => {
-        rules.value = next
-        saving.value = false
-      }, 900)
-    },
+    onSave: (_event, next) => afterDelay(saving, () => (rules.value = next)),
     openRule,
     addRule: (phase = 'request') => {
       newRulePhase.value = phase
       openRule(null)
     },
-    applyRule
+    builderSaving: computed(() => builderSaving.value),
+    submitRule: (_event, form) =>
+      afterDelay(builderSaving, () => {
+        applyRule(form)
+        builderOpen.value = false
+      })
   }
 }

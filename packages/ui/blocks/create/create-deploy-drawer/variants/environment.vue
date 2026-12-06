@@ -11,6 +11,7 @@
   import { listFormat } from '../lib/list-format'
   import {
     sampleDefaultValues,
+    sampleDeployTargets,
     sampleEnvironmentEntries,
     sampleEnvironmentReach,
     sampleLastUsedEnvironment,
@@ -98,6 +99,7 @@
 
 <template>
   <CreateDeployDrawer
+    v-bind="sampleDeployTargets"
     v-model:open="open"
     v-model:environment="environment"
     :default-values="defaults"

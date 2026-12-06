@@ -31,6 +31,8 @@
     loading: boolean
     /** The save is in flight. */
     saving: boolean
+    /** The rules can be read, not changed. */
+    readonly: boolean
     /** The narrow layout. */
     narrow: boolean
     /** The search text. */
@@ -74,7 +76,7 @@
     row-key="id"
     :bordered="false"
     :loading="loading"
-    :reorderable="!narrow"
+    :reorderable="!narrow && !readonly"
     :row-reorderable="reorderable(group.value)"
     :aria-label="`${group.label} phase rules, in the order they run`"
     @update:data="(next: RuleListRule[]) => reorderRows(group.value, next)"
@@ -100,9 +102,19 @@
         @cancel="cancelPosition"
       />
     </template>
+    <template #cell-position="{ row }">
+      <span class="text-body-sm tabular-nums">{{ position(group.value, row) + 1 }}</span>
+    </template>
     <template #cell-name="{ row }">
       <div class="flex min-w-0 items-center gap-(--spacing-2xs)">
+        <span
+          v-if="readonly"
+          data-rule-name
+          class="min-w-0 truncate text-body-sm"
+          >{{ row.name }}</span
+        >
         <Button
+          v-else
           variant="link"
           :label="row.name"
           data-rule-name
@@ -123,7 +135,16 @@
     </template>
     <template #cell-status="{ row }">
       <div class="flex min-h-10 min-w-0 items-center">
-        <Field orientation="horizontal">
+        <Tag
+          v-if="readonly"
+          :label="row.active ? 'Active' : 'Inactive'"
+          :severity="row.active ? 'success' : 'neutral'"
+          size="small"
+        />
+        <Field
+          v-else
+          orientation="horizontal"
+        >
           <Switch
             :model-value="row.active"
             :disabled="row.locked || saving"

@@ -77,20 +77,62 @@ describe('view/view-table block', () => {
     view.unmount()
     const empty = render(TableViewEmpty)
     await waitFor(() => expect(empty.container.textContent).toContain('No resources yet'))
-    expect(empty.getAllByRole('button', { name: 'Create resource' })).toHaveLength(1)
+    expect(empty.getAllByRole('link', { name: 'Create resource' })).toHaveLength(1)
     expect(empty.getAllByRole('link', { name: 'Documentation (opens in a new tab)' })).toHaveLength(
       1
     )
-    await fireEvent.click(empty.getByRole('button', { name: 'Create resource' }))
   })
 
   it('emits create, refresh and the row actions instead of faking them', async () => {
     const view = render(ViewTable)
-    await fireEvent.click(view.getByRole('button', { name: 'Create resource' }))
+    const create = view.getByRole('link', { name: 'Create resource' })
+    expect(create.getAttribute('href')).toBe('/resources/create')
+    create.addEventListener('click', (event) => event.preventDefault())
+    await fireEvent.click(create)
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('create')).toHaveLength(1)
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
     expect(view.container.querySelector('[aria-busy="true"]')).toBeNull()
+  })
+
+  it('takes its copy, noun, base path and columns from props, with no domains column without domains', async () => {
+    const view = render(ViewTable, {
+      props: {
+        title: 'Firewalls',
+        description: 'Rules that guard your applications.',
+        noun: { singular: 'firewall', plural: 'firewalls' },
+        basePath: '/firewalls',
+        resources: [
+          { id: '41', name: 'edge-guard', status: 'Active', statusSeverity: 'success' as const }
+        ]
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('edge-guard'))
+    expect(view.getByRole('heading', { name: 'Firewalls' })).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Create firewall' }).getAttribute('href')).toBe(
+      '/firewalls/create'
+    )
+    expect(view.getByRole('link', { name: 'edge-guard' }).getAttribute('href')).toBe(
+      '/firewalls/41'
+    )
+    const headers = Array.from(view.container.querySelectorAll('th')).map((th) =>
+      th.textContent?.trim()
+    )
+    expect(headers.some((text) => text?.startsWith('Domains'))).toBe(false)
+    expect(headers.some((text) => text?.startsWith('Last modified'))).toBe(false)
+    expect(headers.some((text) => text?.startsWith('Status'))).toBe(true)
+    view.unmount()
+    const regions = [{ id: '1', name: 'one', region: 'sa-east' }]
+    const custom = render(ViewTable, {
+      props: {
+        resources: regions,
+        columns: [
+          { accessorKey: 'name', header: 'Name', principal: true, hideable: false },
+          { accessorKey: 'region', header: 'Region' }
+        ]
+      }
+    })
+    await waitFor(() => expect(custom.container.textContent).toContain('sa-east'))
   })
 
   describe('keyboard', () => {

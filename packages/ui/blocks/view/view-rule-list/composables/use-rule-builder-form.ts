@@ -3,7 +3,6 @@ import { computed, type ComputedRef, nextTick, type Ref, ref, watch } from 'vue'
 import {
   type ArgumentField,
   type Behavior,
-  formIsValid,
   type RuleForm,
   type RuleSeed
 } from '../lib/rule-builder'
@@ -11,7 +10,7 @@ import type { RuleListPhase } from '../view-rule-list.vue'
 
 /** The rule builder form's validation and submit. */
 export interface UseRuleBuilderFormReturn {
-  /** The submit is in flight. */
+  /** The save is in flight. */
   submitting: ComputedRef<boolean>
   /** The name is missing after a submit. */
   nameError: ComputedRef<boolean>
@@ -19,8 +18,18 @@ export interface UseRuleBuilderFormReturn {
   criteriaErrors: ComputedRef<Record<string, string>[][]>
   /** A required behavior argument is empty after a submit. */
   argumentMissing: (behavior: Behavior, field: ArgumentField) => boolean
-  /** Validates, then saves after a short delay. */
-  submit: () => void
+  /** Validates, then hands the form to the app, which saves it and closes the drawer. */
+  submit: (event: SubmitEvent) => void
+}
+
+/** How the form saves. */
+export interface RuleBuilderSave {
+  /** The app is saving the rule. */
+  saving: () => boolean
+  /** The form is complete. */
+  isValid: (form: RuleForm) => boolean
+  /** Hands the valid form to the app. */
+  onSubmit: (event: SubmitEvent) => void
 }
 
 /** What the form opens with. */
@@ -42,10 +51,9 @@ export function useRuleBuilderForm(
   form: RuleForm,
   { open, seed, newPhase, formFor }: RuleBuilderSeed,
   formEl: Ref<HTMLElement | null>,
-  onDone: () => void
+  { saving, isValid, onSubmit }: RuleBuilderSave
 ): UseRuleBuilderFormReturn {
   const submitted = ref(false)
-  const submitting = ref(false)
 
   watch(
     open,
@@ -58,23 +66,18 @@ export function useRuleBuilderForm(
     { immediate: true }
   )
 
-  const submit = () => {
+  const submit = (event: SubmitEvent) => {
     submitted.value = true
-    if (submitting.value) return
-    if (!formIsValid(form)) {
+    if (saving()) return
+    if (!isValid(form)) {
       nextTick(() => formEl.value?.querySelector<HTMLElement>(INVALID_FIELD)?.focus())
       return
     }
-    submitting.value = true
-    setTimeout(() => {
-      submitting.value = false
-      open.value = false
-      onDone()
-    }, 900)
+    onSubmit(event)
   }
 
   return {
-    submitting: computed(() => submitting.value),
+    submitting: computed(saving),
     nameError: computed(() => submitted.value && !form.name.trim()),
     criteriaErrors: computed(() =>
       submitted.value

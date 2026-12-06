@@ -1,6 +1,19 @@
 <script setup lang="ts">
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Skeleton from '@aziontech/ui/skeleton'
+
+  export interface DeployLoadingProps {
+    /** What a target is called. */
+    targetLabel?: string
+    /** The hint under the target section. */
+    targetHint?: string
+  }
+
+  withDefaults(defineProps<DeployLoadingProps>(), {
+    targetLabel: 'Environment',
+    targetHint:
+      'Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project.'
+  })
 </script>
 
 <template>
@@ -18,8 +31,8 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Environment"
-      hint="Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project."
+      :label="targetLabel"
+      :hint="targetHint"
     >
       <div
         class="flex min-w-0 flex-col gap-(--spacing-xs)"
@@ -37,7 +50,7 @@
       class="sr-only"
       role="status"
     >
-      Loading the resources and environments for this deployment.
+      Loading the resources and targets for this deployment.
     </span>
   </div>
 </template>

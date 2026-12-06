@@ -53,6 +53,8 @@ For a resource made from the CLI, the `detail/detail-get-started` section follow
 - Count the service's hostnames from one list: the `+N` popover, its heading and the Domains node read the same `serviceDomains`. The aliases are generated hostnames, so Custom domains stays None until the user adds one.
 - Bind, create and remove act on staged state only. Nothing reaches Production until Deploy, and the deploy drawer lists every staged change before it runs.
 - Show the staged count on the tab row next to Deploy, so it stays visible from every tab.
+- The tab row's Deploy is `parts/deploy-action.vue`; its `label` prop (default `Deploy`) reads `Build and deploy` when the resource follows the `latest` version policy, so one action builds the draft and deploys it.
+- `azion-ui add detail/detail-resource` brings every part of this page (the Versions table `parts/resource-versions-table.vue` included) but not the version switcher: it lives in `detail/detail-version`, so run `azion-ui add detail/detail-version` for a version's own page and its switcher.
 - Report the deploy through the package run store (`@aziontech/ui/use-async-run`): one state-async-submit toast with Edit and Redeploy that keeps reporting after the page unmounts, and clear the staged marks once it succeeds.
 - A node that collects many resources adds to itself through the diagram's `actions` slot: the Domains node of ServiceOverview carries an outlined small `IconButton` (`az az-plus`) named Add domain inside a `Tooltip`, picked by `node.key === 'domains'`. Never hand-draw a node card to get the `+`.
 

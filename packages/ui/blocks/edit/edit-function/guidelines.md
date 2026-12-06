@@ -1,12 +1,12 @@
 # Function editor
 
-The editing page of a service whose behavior lives in source code. The user writes and saves the code, defines the argument form each instance of the service asks for (its fields, types and defaults), and adjusts the service's settings. The editor fills the page so the code has room, and one save bar commits code, arguments and settings together. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the Services breadcrumb, the ⌘K palette and the `main`. The editor pins its own panes, so its root carries `data-layout-fill`: the layout's `main` stops scrolling and the root fills it (`h-dvh` only sizes a standalone preview).
+The editing page of a service whose behavior lives in source code. The user writes and saves the code, sets the default arguments every instance of the service starts with (a JSON object, the API's `default_args`), and adjusts the service's settings. The editor fills the page so the code has room, and one save bar commits code, arguments and settings together. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the Services breadcrumb, the ⌘K palette and the `main`. The editor pins its own panes, so its root carries `data-layout-fill`: the layout's `main` stops scrolling and the root fills it (`h-dvh` only sizes a standalone preview).
 
 ## When to use
 
 - Use the edit-function block for the code and arguments page of a function; the editor itself is the CodeEditor component.
 - A resource is mainly a document the user edits as text: function code, a schema, a configuration file.
-- The document comes with a structured companion (an argument form) that is easier to edit as fields than as JSON, and the user wants both views side by side.
+- The document comes with a JSON companion the code reads, such as the default arguments of a function.
 - The same resource also has a few settings, shown on a second tab of the same page.
 - The user tests the code before saving it and needs to read where the run spent its time and what it printed (variant TestRun).
 
@@ -31,7 +31,7 @@ A thin bar above the editor with a `ToggleGroup` labeled Editor document that sw
 
 A `CodeEditor` with `fill` and `pad-line-numbers` takes the pane: zero-padded line numbers (01, 02…), Tab indents, and Escape then Tab leaves it. It passes `:loader="loadMonaco"`, the loader from the `code-editor` spec: it sets `MonacoEnvironment.getWorker` with the editor, JSON and TypeScript workers (`monaco-editor/editor/editor.worker?worker` and `monaco-editor/languages/features/<json|typescript>/<name>.worker?worker`) and returns `import('monaco-editor')`, so Monaco is code-split, themed from the tokens and has its language services; the plain editor stays the server and no-JavaScript fallback. In TypeScript the loader returns `Promise<CodeEditorMonacoModule>` (exported by `@aziontech/ui/code-editor`) and casts the imported module to it, because `CodeEditorMonacoModule` does not yet accept the module type of monaco-editor 0.57; the `?worker` imports type-check through the Vite client types that create-vue's `env.d.ts` references. The app installs `monaco-editor` (0.56 or later). An empty document on Save shows an invalid `FieldError` under the editor, cleared on the next keystroke.
 
-### D. Test run — `ResizableRoot`, `ResizablePane`, `ResizableHandle` (optional)
+### D. Test run — `ResizableRoot`, `ResizablePane` (optional)
 
 Variant TestRun only: it renders the block and fills its `editor-actions` and `code-panel` slots, adding `StatusIndicator`, `CopyButton`, `KeyValueList`, `Trace`, `LogViewer` and `LogViewerContent` to the page.
 
@@ -43,59 +43,48 @@ In TestRun the Code document becomes a vertical `ResizableRoot`: the editor is t
 4. Trace: one sentence on how to read it, then the `Trace` waterfall bound with `v-model:selected-key`, so the selected span's details (service, start, duration, share, attributes) open under it. While running, a status line says the trace appears when the run finishes.
 5. Logs: a `LogViewer` with `LogViewerContent` on the same clock as the trace, `copyable`, and its loading state while running.
 
-### E. Arguments split — `ResizableRoot`, `ResizablePane`, `ResizableHandle`, `CodeEditor`, `Button`, `ConfirmDialog` (required)
+### E. Arguments document — `CodeEditor`, `FieldError` (required)
 
-A count of fields and the outlined Add field and Remove form `Button`s sit above a `ResizableRoot`. Remove form asks first in a small `ConfirmDialog` (the field count, and that Discard brings them back until Save) before it empties the schema. The left `ResizablePane` holds the schema as JSON in a `CodeEditor` (`language="json"`, `fill`, `pad-line-numbers` and the same `loadMonaco`); it is `collapsible` with a minimum and maximum width. The `ResizableHandle` resizes it and collapses it past its minimum. The right pane holds the fields form; both panes describe the same argument form. A `ResizeObserver` on the split keeps the fields usable: while the split is narrower than 640 px (a phone) the `ResizableRoot` turns `vertical`, with the schema on top at 240 px and the fields below at full width; wider, the schema is capped at 45% of the split so the fields never drop under their minimum.
+The Arguments document is one `CodeEditor` filling the pane (`language="json"`, `path="args.json"`, `fill`, `pad-line-numbers`, the same `loadMonaco`), named "Default arguments, as JSON", holding `service.defaultArgs` as formatted JSON: the API's `default_args` object, `{}` for none. The muted toolbar line reads "The arguments every instance starts with, as a JSON object." Save parses it: text that is not a JSON object (invalid JSON, an array, a number) shows an invalid `FieldError` under the editor, "Enter a JSON object, such as { "quality": 80 }, or {} for none.", switches to the Arguments document and moves focus there; the error clears on the next keystroke. An empty document saves as `{}`. There is no field builder: the argument shape is the code's contract, not a schema the console invents.
 
-### F. No fields — `EmptyState`, `Button`, `Link` (optional)
-
-When the form has no fields, the right pane shows an `EmptyState` with one sentence, an Add field `Button` and a `Link` to the arguments documentation.
-
-### G. Field list — `Card`, `Item`, `Tag`, `Tooltip`, `IconButton` (required)
-
-A flush `Card` with one small `Item` per field: a Move up and a Move down `IconButton` (transparent, small, disabled at the ends of the list), the field name and type, small `Tag`s for Required and Needs a name, and `IconButton`s to duplicate, remove and expand the field, each named by a `Tooltip`. Only the expanded field shows its settings. A move keeps focus on the button that moved the field (or its sibling once the field reaches an end) and is announced in a polite live region ("quality moved to position 1 of 2.").
-
-### H. Field settings — `SettingsRow`, `Input`, `Select`, `Switch`, `Textarea`, `FieldError` (required)
-
-Inside an expanded field, `SettingsRow`s for Name, Type, Label, Description, Required and Default, then the rows that follow the type: minimum and maximum length and a pattern for text, minimum and maximum for numbers, Choices as a `Textarea` with one value per line, List of for lists. A name error shows as `FieldError` once the field was touched. Field rows set `stackable`, so in a narrow pane the control moves under its copy at full width.
-
-### I. Settings tab — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `RadioGroup`, `Switch`, `FieldError` (required)
+### F. Settings tab — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `RadioGroup`, `Switch`, `FieldError` (required)
 
 The form column with four `SettingsGroup`s: General (Name, required on Save), Runtime (a read-only `Input` with a lock glyph, because it cannot change after creation), Execution environment (On request or At the gateway as `RadioGroup` choice cards (`variant="card"`)) and Status (Active as a `Switch`). See `skills/azion-ui-form`.
 
-### J. Save bar — `SaveBar`, `Button`, `Alert` (required)
+### G. Save bar — `SaveBar`, `Button`, `Alert` (required)
 
-A `SaveBar` slides up on the first change to code, arguments or settings, with an outlined Discard and a primary Save, both medium. If Save finds Name empty, it switches to the Settings tab and moves focus to Name; an empty Code document takes focus on the Code tab. Save emits `submit` with the values and the page sets `loading`. While the save runs, Save shows its loading state, Discard, the field list and the Settings fields are disabled, and both editors turn read-only; when `loading` ends with no `error`, a success toast says "image-optimizer saved." and the bar leaves. A failed save (`error` set) keeps the bar and every change, and puts a small danger `Alert` with the message in its leading region ("Not saved. You are offline; check your connection and save again."); Save retries, and Discard emits `discard` so the page clears the error. The dirty state comes from `useUnsavedChanges`, which also asks the browser to confirm a reload or a tab close while code, arguments or settings hold unsaved edits. With unsaved edits, a click on any link on the page that leaves it in the same tab (the breadcrumb, the sidebar, a back button; `leavingLink` from `@aziontech/ui/utils/leave-link` skips new-tab, download and in-page links) first opens the guard's `Unsaved changes` `ConfirmDialog` (Keep editing or Discard changes), as `account/account-team-permissions` does in Edit team; nothing typed is lost silently.
+A `SaveBar` slides up on the first change to code, arguments or settings, with an outlined Discard and a primary Save, both medium. If Save finds Name empty, it switches to the Settings tab and moves focus to Name; an empty Code document takes focus on the Code tab. Save emits `submit` with the values and the page sets `loading`. While the save runs, Save shows its loading state, Discard and the Settings fields are disabled, and both editors turn read-only; when `loading` ends with no `error`, a success toast says "image-optimizer saved." and the bar leaves. A failed save (`error` set) keeps the bar and every change, and puts a small danger `Alert` with the message in its leading region ("Not saved. You are offline; check your connection and save again."); Save retries, and Discard emits `discard` so the page clears the error. The dirty state comes from `useLeaveGuard` (`@aziontech/ui/use-leave-guard`): it registers the editor with the app-wide route guard the app installs once with `installLeaveGuard(router)`, so any route change (the breadcrumb, the rail, a back button, an in-app link, which `ConsoleLayout` already sends through the router) first opens the `Unsaved changes` `ConfirmDialog` (Keep editing or Discard changes), and it asks the browser to confirm a reload or a tab close. The block intercepts no link itself. After a successful save the page that navigates away wraps it in `leaveWithoutAsking`.
 
-### K. Shortcut keycap — `Kbd` (optional)
+The `save-bar` slot replaces the bar, e.g. with a version lifecycle bar (Save draft, Save and build, Deploy) when the function is versioned. It receives `dirty`, `saving`, `error`, `save` (validates and emits `submit`, as Save does) and `discard` (restores the saved service and emits `discard`); left empty, the unsaved-changes bar above renders.
+
+### H. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
 ## Data
 
-The block takes the saved service and the request state through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorField`, `FunctionEditorValues` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service and fields the block renders when `service` or `fields` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue` with `function-field-item.vue` and `function-field-settings.vue`, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `composables/use-function-fields.ts` the field list behavior (names, expand, add, duplicate, remove, move), `composables/use-function-test-run.ts` the TestRun run and save simulation, and `lib/function-editor.ts` the Monaco loader, the option lists and the field helpers. `azion-ui add` copies them all.
+The block takes the saved service and the request state through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service the block renders when `service` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `composables/use-function-test-run.ts` the TestRun run and save simulation, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
 
-| Prop               | Type                             | What it does                                                                                        |
-| ------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and argument schema (JSON text).                |
-| `fields`           | `FunctionEditorField[]`          | The saved argument fields, in order. Pass `[]` for a service with no form.                          |
-| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                         |
-| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                               |
-| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.              |
-| `defaultOpenKeys`  | `string[]`                       | Ids of the fields that open expanded.                                                               |
-| `loading`          | `boolean`                        | The save is in flight; when it ends with no `error` the editor takes the draft as saved and toasts. |
-| `error`            | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                   |
+| Prop               | Type                             | What it does                                                                                             |
+| ------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and `defaultArgs` (the API's `default_args` object). |
+| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                              |
+| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                                    |
+| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.                   |
+| `loading`          | `boolean`                        | The save is in flight; when it ends with no `error` the editor takes the draft as saved and toasts.      |
+| `error`            | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                        |
 
-| Event          | Payload           | When                                                                                   |
-| -------------- | ----------------- | -------------------------------------------------------------------------------------- |
-| `submit`       | `(event, values)` | Save, once Name and Code are filled; `values` holds the fields too.                    |
-| `discard`      | `(event)`         | Discard; the draft is already back to the saved props.                                 |
-| `editor-ready` | `(editor)`        | The Code document's Monaco editor mounted; add commands to it, such as Run on ⌘ Enter. |
+| Event          | Payload           | When                                                                                                     |
+| -------------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `submit`       | `(event, values)` | Save, once Name and Code are filled and the arguments are a JSON object; `values.defaultArgs` is parsed. |
+| `discard`      | `(event)`         | Discard; the draft is already back to the saved props.                                                   |
+| `editor-ready` | `(editor)`        | The Code document's Monaco editor mounted; add commands to it, such as Run on ⌘ Enter.                   |
 
 | Slot             | What it holds                                                                                                                    |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `editor-actions` | Actions at the end of the editor toolbar, such as Run test.                                                                      |
 | `code-panel`     | A `ResizableHandle` and a `ResizablePane` under the Code document, such as the Test run pane; the editor becomes the first pane. |
+| `save-bar`       | Replaces the save bar, e.g. with a version lifecycle bar. Slot props: `dirty`, `saving`, `error`, `save`, `discard`.             |
 
 To go live, render the block from a page that owns the request:
 
@@ -103,14 +92,13 @@ To go live, render the block from a page that owns the request:
 <script setup lang="ts">
   import EditFunction from './edit-function.vue'
 
-  const { service, fields } = useFunction()
+  const { service } = useFunction()
   const { run, pending, error, reset } = useSaveFunction()
 </script>
 
 <template>
   <EditFunction
     :service="service"
-    :fields="fields"
     :loading="pending"
     :error="error ? 'Not saved. Check your connection and save again.' : ''"
     @submit="(event, values) => run(values)"
@@ -125,8 +113,7 @@ Then delete `sample.ts` and its import.
 
 - Let the editor fill the pane; the page scrolls inside the editor, not around it.
 - Mark the page root with `data-layout-fill`.
-- Show the schema JSON and the fields form side by side, so the user can check one against the other.
-- Keep collapsed fields as one-line summaries with their tags, and open settings only for the field being edited.
+- Keep the default arguments as the JSON object the API stores; check it on Save, not on every keystroke.
 - Lock fields that cannot change after creation, with a lock glyph and a description that says so.
 - Use one save bar for both tabs, and take the user to the tab that holds the error.
 - Show a test run under the code it ran, on the same page: the trace and the logs on one clock, the summary first.
@@ -137,9 +124,9 @@ Then delete `sample.ts` and its import.
 - Don't put the code editor inside a card, a drawer or a modal.
 - Don't add a page heading above the tabs; the layout's breadcrumb names the service.
 - Don't size the page with `calc(100dvh - …)`; it overflows under a notification.
-- Don't save from inside the Arguments pane or a field; Save lives in the bar.
-- Don't flag a new field's name before the user has touched it.
-- Don't let the schema pane squeeze the fields pane below a usable width; collapse it instead.
+- Don't save from inside the Arguments document; Save lives in the bar.
+- Don't build a schema or field builder around the arguments; the code reads a plain object.
+- Don't intercept link clicks in the page; the app-wide leave guard asks on every route change.
 - Don't open a test run in a dialog or a new page; it covers the code the user is about to fix.
 - Don't save as a side effect of Run test; a test runs the code in the editor, saved or not.
 - Don't report a test run with a toast; the result lives in the pane, where the user is looking.
@@ -147,20 +134,15 @@ Then delete `sample.ts` and its import.
 ## Copy
 
 - **Tabs and documents:** single nouns, e.g. the tabs "Code" and "Settings", the documents "Source" and "Arguments"; a document never repeats its tab's name.
-- **Field count:** a number and the noun, e.g. "1 field", "2 fields".
-- **Buttons:** verb first, three words or fewer, e.g. "Add field", "Remove form", "Discard", "Save".
-- **Empty state:** title states the fact, e.g. "This form has no fields"; description says what to do, e.g. "Add the first argument the service reads."
-- **Errors:** short and specific, e.g. "This field is required.", "Another field already uses this name."
+- **Buttons:** verb first, three words or fewer, e.g. "Discard", "Save".
+- **Errors:** short and specific, e.g. "This field is required.", "Enter a JSON object, such as { "quality": 80 }, or {} for none."
 - **Save bar:** "You have unsaved changes."
 - **Test run:** status as one word ("Completed", "Running", "Failed"); the outcome as the status code and what happened, e.g. "200, served from the transform and written to cache."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
 
-- Both editors have an `aria-label` that names the document, e.g. "Source code", "Argument form schema, as JSON".
-- The split is labeled "Argument form", its panes "Schema" and "Fields", and the handle "Resize the schema".
-- Each field has native Move up and Move down buttons named with the field ("Move quality up"); moves are announced in a polite live region.
-- The expand button sets `aria-expanded` and `aria-controls` and names the field it opens.
+- Both editors have an `aria-label` that names the document, e.g. "Source code", "Default arguments, as JSON"; the arguments error is linked to its editor as an invalid `FieldError`.
 - Every icon-only control has an `aria-label` that matches its `Tooltip`; decorative icons carry `aria-hidden="true"`.
 - The save bar's motion respects reduced motion.
 - In TestRun the vertical split is labeled "Code and test run", its panes "Source code" and "Test run", and the handle "Resize the test run". The pane is a `section` named by its Test run heading, with Trace and Logs as `h3`s.
@@ -171,11 +153,11 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Code: the default, `tab` `code`: the Code tab with the Code document filling the editor pane.
-- Arguments: `document` `arguments` with `defaultOpenKeys`: the Arguments document of image-optimizer, the schema on the left and two fields on the right, one expanded.
-- NoArguments: a `service` with an empty schema and `fields` `[]`: the Arguments document of a service with no form, the empty schema and the no fields empty state.
+- Arguments: `document` `arguments`: the Arguments document of image-optimizer, its `defaultArgs` as a JSON object in the editor.
+- NoArguments: a `service` with `defaultArgs` `{}`: the Arguments document of a service whose instances start with no arguments.
 - TestRun: the Code document with a finished test run of image-optimizer under it, the origin fetch selected in the trace; Run test shows the running state.
 - Settings: `tab` `settings`: the Settings tab with General, Runtime, Execution environment and Status; editing raises the save bar.
-- Saving: `loading` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the fields are disabled and the editors are read-only.
+- Saving: `loading` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only.
 
 ## Related
 
@@ -185,4 +167,4 @@ Then delete `sample.ts` and its import.
 - `view/view-events-explorer` — the events explorer, where the logs of every run land.
 - `Trace` — the span waterfall of the test run.
 - `detail/detail-version` — reading a deployed version of the code.
-- `ResizableRoot` — the split between schema and fields; see `skills/azion-ui-layout`.
+- `ResizableRoot` — the split between the code and the Test run pane; see `skills/azion-ui-layout`.

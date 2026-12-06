@@ -7,6 +7,7 @@
   import {
     sampleDefaultValues,
     sampleDependencyResources,
+    sampleDeployTargets,
     sampleNewProject,
     sampleProjectGroups
   } from '../sample'
@@ -86,6 +87,7 @@
 
 <template>
   <CreateDeployDrawer
+    v-bind="sampleDeployTargets"
     v-model:open="open"
     v-model:versions="versions"
     :default-values="defaults"

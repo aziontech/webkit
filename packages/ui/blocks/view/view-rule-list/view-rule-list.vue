@@ -5,9 +5,8 @@
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
-  import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
-  import SaveBar from '@aziontech/ui/save-bar'
+  import ScrollArea from '@aziontech/ui/scroll-area'
   import Skeleton from '@aziontech/ui/skeleton'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
@@ -26,6 +25,7 @@
     ruleColumns,
     type RuleListDraft
   } from './lib/rule-list'
+  import RuleListSaveBar from './parts/rule-list-save-bar.vue'
   import RulePhaseTable from './parts/rule-phase-table.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
   import { sampleApplicationRules, sampleFirewallRules } from './sample'
@@ -86,6 +86,10 @@
     saving?: boolean
     /** Why the save failed, shown at the top of the review dialog; Save reads Save again. */
     saveError?: string
+    /** The rules can be read, not changed: no Add rule, no order controls or switches, names in plain text, and the description says so. */
+    readonly?: boolean
+    /** The list sits in a tab or a panel of fixed height: it scrolls in a `ScrollArea` that fills it. */
+    scrollable?: boolean
   }
 
   const props = withDefaults(defineProps<RuleListProps>(), {
@@ -97,7 +101,9 @@
     defaultSearch: '',
     defaultReviewOpen: false,
     saving: false,
-    saveError: ''
+    saveError: '',
+    readonly: false,
+    scrollable: false
   })
 
   const emit = defineEmits<{
@@ -109,7 +115,7 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const SUBJECT = computed(() => props.subject)
-  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject))
+  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject, props.readonly))
   const PHASES = computed(() =>
     props.subject === 'firewall' ? ALL_PHASES.slice(0, 1) : ALL_PHASES
   )
@@ -176,11 +182,16 @@
 
   const listEl = ref<HTMLElement | null>(null)
   const { announcement, announce } = useRuleListAnnouncement()
-  const reorder = useRuleListReorder(draft, searching, saving, listEl, announce)
+  const reorder = useRuleListReorder(
+    draft,
+    { searching, saving, readonly: computed(() => props.readonly) },
+    listEl,
+    announce
+  )
   const positioning = useRuleListPosition(draft, reorder)
 
   const narrow = useNarrowViewport('(width < 48rem)')
-  const columns = computed(() => ruleColumns(narrow.value))
+  const columns = computed(() => ruleColumns(narrow.value, props.readonly))
 
   const setActive = (item: RuleListRule, value: boolean) => {
     item.active = value
@@ -198,7 +209,7 @@
     reviewOpen.value = true
   }
   const onSaveShortcut = () => {
-    if (!dirty.value || saving.value || reviewOpen.value) return
+    if (props.readonly || !dirty.value || saving.value || reviewOpen.value) return
     openReview()
   }
   const save = (event: MouseEvent) => {
@@ -237,7 +248,12 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <component
+    :is="scrollable ? ScrollArea : 'div'"
+    v-bind="scrollable ? { ariaLabel: 'Rules', fade: true } : {}"
+    class="layout-boundary"
+    :class="scrollable && 'h-full min-h-0'"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Rules"
@@ -255,6 +271,7 @@
             target="_blank"
           />
           <Button
+            v-if="!readonly"
             label="Add rule"
             icon="az az-plus"
             variant="outline"
@@ -351,6 +368,7 @@
                       :columns="columns"
                       :loading="loading"
                       :saving="saving"
+                      :readonly="readonly"
                       :narrow="narrow"
                       :search="search"
                       :reorder="reorder"
@@ -364,9 +382,16 @@
                       v-else
                       size="small"
                       :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="`Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`"
+                      :description="
+                        readonly
+                          ? `This ${SUBJECT} runs no rule in the ${group.label} phase.`
+                          : `Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`
+                      "
                     >
-                      <template #actions>
+                      <template
+                        v-if="!readonly"
+                        #actions
+                      >
                         <Button
                           label="Add rule"
                           icon="az az-plus"
@@ -393,46 +418,14 @@
         </p>
       </section>
 
-      <SaveBar
-        v-if="dirty"
-        shortcut="meta+s"
-        @save="onSaveShortcut"
-      >
-        {{ changeCount }} {{ changeCount === 1 ? 'change' : 'changes' }} to the rules, not saved
-        yet.
-        <template #actions>
-          <Button
-            type="button"
-            label="Discard"
-            variant="outline"
-            size="medium"
-            :disabled="saving"
-            @click="discard"
-          />
-          <Button
-            type="button"
-            variant="primary"
-            size="medium"
-            :disabled="saving"
-            @click="openReview"
-            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-          >
-            Review changes
-            <span
-              v-if="shortcutsEnabled"
-              class="pointer-coarse:hidden"
-              aria-hidden="true"
-              data-testid="shortcut-hint"
-            >
-              <Kbd
-                meta
-                size="small"
-                >S</Kbd
-              >
-            </span>
-          </Button>
-        </template>
-      </SaveBar>
+      <RuleListSaveBar
+        v-if="dirty && !readonly"
+        :change-count="changeCount"
+        :saving="saving"
+        @discard="discard"
+        @review="openReview"
+        @shortcut="onSaveShortcut"
+      />
     </div>
 
     <RuleReviewDialog
@@ -444,5 +437,5 @@
       :save-error="saveError"
       @save="save"
     />
-  </div>
+  </component>
 </template>

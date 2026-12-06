@@ -67,11 +67,18 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
+The block takes its records through props and emits every action; it fetches nothing. `TableViewRow`, `TableViewNoun` and `TableViewProps` are exported from `view-table.vue` (with `TableViewResource`, the sample's row type; no public prop needs it), and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The block is generic over its row (`TRow extends TableViewRow`): a row needs only `id` and `name`; `status` (with an optional `statusSeverity`), `owner`, `modifiedAt` and `domain`/`domains` show their columns and filter properties only when the rows carry them, and `columns` and `properties` replace the defaults for any other shape (a column without a cell slot renders its value). The row menu and the delete dialog are `parts/table-view-row-actions.vue` and `parts/table-view-delete-dialog.vue`; the default columns, properties and noun-based copy live in `lib/table-view.ts`. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
 | Prop          | Type                  | What it does                                                                                                                                |
 | ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resources`   | `TableViewResource[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                |
+| `resources`   | `TRow[]`              | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                |
+| `title`       | `string`              | The page title. `Resources`.                                                                                                                |
+| `description` | `string`              | The line under the title. `View and manage your resources.`                                                                                 |
+| `noun`        | `TableViewNoun`       | What a row is called, singular and plural, in Create, the filter, the empty states, the ID cell and the delete dialog. `resource`.          |
+| `basePath`    | `string`              | A row links to `basePath/id`, Create to `basePath/create`. `/resources`.                                                                    |
+| `docsHref`    | `string`              | The Documentation link; empty hides it.                                                                                                     |
+| `columns`     | `TableColumn[]`       | The columns. Left out: Name, ID and the row menu, plus Status, Domains and Last modified when the rows carry them.                          |
+| `properties`  | `FilteringProperty[]` | The filter properties. Left out: Name, plus Author, Status and Domain when the rows carry them.                                             |
 | `loading`     | `boolean`             | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh. |
 | `error`       | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                        |
 | `defaultText` | `string`              | Search text the filter starts with, shown as a free-text token.                                                                             |
@@ -80,7 +87,7 @@ The block takes its records through props and emits every action; it fetches not
 
 | Event        | Payload                        | When                                                                                                                         |
 | ------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create`     | `(event)`                      | Create resource, in the heading or the empty card.                                                                           |
+| `create`     | `(event)`                      | Create, in the heading or the empty card; a link to `basePath/create`, so `event.preventDefault()` to open a drawer instead. |
 | `refresh`    | `(event)`                      | Refresh.                                                                                                                     |
 | `retry`      | `(event)`                      | Retry in the error alert.                                                                                                    |
 | `row-action` | `(event, { value, resource })` | Deploy, View details or Clone in the row menu.                                                                               |
@@ -90,13 +97,13 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
-  import ViewTable, { type TableViewResource } from './view-table.vue'
+  import ViewTable, { type TableViewRow } from './view-table.vue'
 
   const { data, pending, error, refresh } = useResources()
   const { run: removeResource, pending: deleting, error: deleteError } = useDeleteResource()
   const loadError = "Couldn't load the resources. Check your connection and retry."
 
-  const onDelete = async (_event: Event, resource: TableViewResource) => {
+  const onDelete = async (_event: Event, resource: TableViewRow) => {
     await removeResource(resource.id)
     if (!deleteError.value) await refresh()
   }
@@ -104,6 +111,10 @@ To go live, render the block from a page that owns the request and pass what it 
 
 <template>
   <ViewTable
+    title="Firewalls"
+    description="Rules that guard your applications."
+    :noun="{ singular: 'firewall', plural: 'firewalls' }"
+    base-path="/firewalls"
     :resources="data ?? []"
     :loading="pending"
     :error="error ? loadError : ''"

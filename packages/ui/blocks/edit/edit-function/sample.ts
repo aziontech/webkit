@@ -1,7 +1,7 @@
 import type { LogViewerLine } from '@aziontech/ui/log-viewer-root'
 import type { TraceSpan } from '@aziontech/ui/trace'
 
-import type { FunctionEditorField, FunctionEditorService } from './edit-function.vue'
+import type { FunctionEditorService } from './edit-function.vue'
 
 const sampleCode = `const ALLOWED = ['webp', 'avif']
 
@@ -17,72 +17,13 @@ export async function handleRequest(request, args = {}) {
 }
 `
 
-const formSchema = {
-  type: 'object',
-  properties: {
-    defaultFormat: {
-      type: 'string',
-      title: 'Default format',
-      description:
-        'Used when the request does not ask for a format. Only these are rewritten. Anything else passes through untouched.',
-      enum: ['webp', 'avif'],
-      default: 'webp'
-    },
-    quality: {
-      type: 'integer',
-      title: 'Quality',
-      description: 'Compression quality applied to every rewritten image.',
-      minimum: 1,
-      maximum: 100,
-      default: 80
-    }
-  },
-  required: ['defaultFormat']
-}
-
 export const sampleService: FunctionEditorService = {
   name: 'image-optimizer',
   executionEnvironment: 'request',
   active: true,
   code: sampleCode,
-  schema: JSON.stringify(formSchema, null, 2)
+  defaultArgs: { defaultFormat: 'webp', quality: 80 }
 }
-
-export const sampleFields: FunctionEditorField[] = [
-  {
-    id: 'field-1',
-    key: 'defaultFormat',
-    type: 'select',
-    title: 'Default format',
-    description:
-      'Used when the request does not ask for a format. Only these are rewritten. Anything else passes through untouched.',
-    required: true,
-    default: 'webp',
-    minLength: '',
-    maxLength: '',
-    pattern: '',
-    minimum: '',
-    maximum: '',
-    options: ['webp', 'avif'],
-    itemType: 'string'
-  },
-  {
-    id: 'field-2',
-    key: 'quality',
-    type: 'integer',
-    title: 'Quality',
-    description: 'Compression quality applied to every rewritten image.',
-    required: false,
-    default: '80',
-    minLength: '',
-    maxLength: '',
-    pattern: '',
-    minimum: '1',
-    maximum: '100',
-    options: [],
-    itemType: 'string'
-  }
-]
 
 const authCode = `const SECRET = 'demo-only'
 
@@ -101,7 +42,7 @@ export const sampleServiceWithoutArguments: FunctionEditorService = {
   executionEnvironment: 'request',
   active: true,
   code: authCode,
-  schema: JSON.stringify({ type: 'object', properties: {} }, null, 2)
+  defaultArgs: {}
 }
 
 export const sampleRunRequest = 'GET /img/hero.jpg?format=avif'

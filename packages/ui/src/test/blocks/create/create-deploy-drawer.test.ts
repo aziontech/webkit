@@ -2,17 +2,22 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue
 import { describe, expect, it } from 'vitest'
 
 import CreateDeployDrawer from '../../../../blocks/create/create-deploy-drawer/create-deploy-drawer.vue'
+import {
+  sampleDeployTargets,
+  sampleResourceDeployments
+} from '../../../../blocks/create/create-deploy-drawer/sample'
 import Dependencies from '../../../../blocks/create/create-deploy-drawer/variants/dependencies.vue'
 import Environment from '../../../../blocks/create/create-deploy-drawer/variants/environment.vue'
 import LoadError from '../../../../blocks/create/create-deploy-drawer/variants/load-error.vue'
 import Loading from '../../../../blocks/create/create-deploy-drawer/variants/loading.vue'
 import NoEnvironment from '../../../../blocks/create/create-deploy-drawer/variants/no-environment.vue'
+import ResourceDeployments from '../../../../blocks/create/create-deploy-drawer/variants/resource-deployments.vue'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
 describe('create-deploy-drawer', () => {
   it('opens domains through Link in a new tab and names the version and overflow controls', async () => {
-    render(CreateDeployDrawer)
+    render(CreateDeployDrawer, { props: sampleDeployTargets })
     await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
     const dialog = await screen.findByRole('dialog')
     const external = within(dialog)
@@ -45,7 +50,9 @@ describe('create-deploy-drawer', () => {
         versions: [{ id: 'B1', name: 'B1', author: 'Jane Doe', createdAt: '2026-11-10T11:00:00Z' }]
       }
     ]
-    const view = render(CreateDeployDrawer, { props: { open: true, resources } })
+    const view = render(CreateDeployDrawer, {
+      props: { ...sampleDeployTargets, defaultValues: {}, open: true, resources }
+    })
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('acme-store')).toBeTruthy()
     expect(within(dialog).queryByText('web-app')).toBeNull()
@@ -75,7 +82,11 @@ describe('create-deploy-drawer', () => {
 
   it('shows the build it is given in place of the resources', async () => {
     render(CreateDeployDrawer, {
-      props: { open: true, build: { name: 'acme-store', version: 'C7', elapsed: 4 } }
+      props: {
+        ...sampleDeployTargets,
+        open: true,
+        build: { name: 'acme-store', version: 'C7', elapsed: 4 }
+      }
     })
     const dialog = await screen.findByRole('dialog', { name: 'Build and deployment' })
     expect(within(dialog).getByText('C7')).toBeTruthy()
@@ -109,7 +120,7 @@ const pressSubmitShortcut = (target: Element) =>
 describe('create-deploy-drawer keyboard', () => {
   it('moves focus into the drawer and deploys with Cmd or Ctrl Enter', async () => {
     const view = render(CreateDeployDrawer, {
-      props: { open: true, 'onUpdate:open': () => undefined }
+      props: { ...sampleDeployTargets, open: true, 'onUpdate:open': () => undefined }
     })
     const dialog = await screen.findByRole('dialog')
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
@@ -194,5 +205,43 @@ describe('create-deploy-drawer#Dependencies', () => {
       panel.getByLabelText(/^Shared, also referenced by checkout-api and account-api/)
     ).toBeTruthy()
     expect(panel.getByText('web-app-config references no other resources.')).toBeTruthy()
+  })
+})
+
+describe('create-deploy-drawer targets', () => {
+  it('renders no trigger when trigger is false and opens through v-model:open', async () => {
+    const view = render(CreateDeployDrawer, { props: { ...sampleDeployTargets, trigger: false } })
+    expect(screen.queryByRole('button', { name: 'Deploy' })).toBeNull()
+    await view.rerender({ open: true })
+    expect(await screen.findByRole('dialog', { name: 'Deploy' })).toBeTruthy()
+  })
+
+  it('hides Project and Projects impacted without projects, and names the targets', async () => {
+    render(ResourceDeployments)
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByRole('heading', { name: 'Project' })).toBeNull()
+    expect(within(dialog).queryByRole('heading', { name: 'Projects impacted' })).toBeNull()
+    expect(within(dialog).getByRole('heading', { name: 'Deployment' })).toBeTruthy()
+    expect(within(dialog).getByRole('radiogroup', { name: 'Deployment' })).toBeTruthy()
+  })
+
+  it('emits no project when the drawer has none', async () => {
+    const view = render(CreateDeployDrawer, {
+      props: {
+        open: true,
+        resources: sampleDeployTargets.resources,
+        environments: sampleResourceDeployments,
+        targetLabel: 'Deployment'
+      }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy' }))
+    const [, values] = view.emitted<unknown[]>('submit')?.[0] ?? []
+    expect(values).toMatchObject({
+      projectMode: 'existing',
+      projectId: '',
+      environment: 'web-app-production'
+    })
   })
 })

@@ -56,6 +56,10 @@ Each phase renders every rule, unpaged: paging an ordered list would hide the ne
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
+### I. Scroll container — `ScrollArea` (optional)
+
+With `scrollable`, the block's root is a `ScrollArea` named Rules, with fading edges, that fills its parent: the list scrolls on its own inside a tab or a panel of fixed height instead of scrolling the page.
+
 ## Data
 
 The block takes its rules through props and emits every action; it fetches nothing. `RuleListRule`, `RuleListEdit` and `RuleListProps` are exported from `view-rule-list.vue`, and `sample.ts` holds the sample application and firewall rules the block renders when `rules` is left out (and never while `loading` or `error` is set). Moves and switches stay a local draft until Save. A new `rules` list (a rule edited or added elsewhere) updates the rows and keeps the unsaved moves and switches on top of it; a rule that was not there before lands where the list puts it and opens its phase.
@@ -71,6 +75,8 @@ The block takes its rules through props and emits every action; it fetches nothi
 | `defaultEdits`      | `RuleListEdit[]`              | Unsaved moves and switches the list opens with.                                                              |
 | `defaultSearch`     | `string`                      | The search the list opens with.                                                                              |
 | `defaultReviewOpen` | `boolean`                     | Opens the Review changes dialog.                                                                             |
+| `readonly`          | `boolean`                     | Read-only: no Add rule, no order controls, switches or save bar; names are plain text and statuses are tags. |
+| `scrollable`        | `boolean`                     | The list sits in a tab or a panel of fixed height and scrolls in a `ScrollArea` that fills it.               |
 
 | Event    | Payload           | When                                                            |
 | -------- | ----------------- | --------------------------------------------------------------- |
@@ -78,6 +84,31 @@ The block takes its rules through props and emits every action; it fetches nothi
 | `create` | `(event, phase?)` | Add rule in the heading, or in an empty phase (with its phase). |
 | `retry`  | `(event)`         | Retry in the load error alert.                                  |
 | `save`   | `(event, rules)`  | Save in the review dialog; every rule of every phase, in order. |
+
+### Read-only
+
+Set `readonly` when the user may see the order but not change it (no permission, or a version that is not a draft). Add rule, the Position controls, the grip, the switches and the save bar are gone; the Position column shows the number, a rule's name is plain text (no `edit`), its status is an Active or Inactive `Tag`, an empty phase has no Add rule, and the header description ends with "This list is read-only: you can see the order, not change it." Never fake read-only with `saving`: that reads "Wait for the save to finish.".
+
+### Inside a tab
+
+The block is a page body by default and scrolls with the page. In a tab or a panel of fixed height (a detail page's Rules tab), set `scrollable`: the block becomes a `ScrollArea` (named Rules, with fading edges) that fills its parent, so give the parent a height and `min-h-0`, as InTab does.
+
+### Rule builder
+
+`parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It never saves: Save validates, then emits `submit` with the event and a copy of the form; the app saves it, drives `saving`, sets `error` on failure (a danger `Alert` at the top of the form, the drawer stays open) and closes the drawer through `v-model:open` on success. What the builder offers comes from `sources` (`RuleBuilderSources` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `operators`, `variables`, `phaseVariables`, `policies`, `cacheSettings` and `services`. Each one left out falls back to `sampleRuleSources` from `sample.ts`; pass all of them from the API before going live.
+
+| Drawer prop | Type                          | What it does                                                                    |
+| ----------- | ----------------------------- | ------------------------------------------------------------------------------- |
+| `open`      | `boolean` (`v-model:open`)    | The drawer is open. The app closes it after a successful save.                  |
+| `seed`      | `RuleSeed \| null`            | The rule being edited, or nothing for Add rule.                                 |
+| `newPhase`  | `RuleListPhase`               | The phase a new rule starts in.                                                 |
+| `saving`    | `boolean`                     | The save is in flight: the form locks and Save spins.                           |
+| `error`     | `string`                      | Why the save failed, in a danger `Alert` at the top of the form.                |
+| `sources`   | `Partial<RuleBuilderSources>` | The behaviors, operators, variables and argument options; left out, the sample. |
+
+| Drawer event | Payload         | When                                 |
+| ------------ | --------------- | ------------------------------------ |
+| `submit`     | `(event, form)` | Save (or ⌘ Enter) with a valid form. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -130,7 +161,8 @@ Then delete `sample.ts` and its import.
 
 - **Phase triggers:** "Request phase", "Response phase", with "5 rules" or "2 of 5" beside.
 - **Order control names:** "Reorder Docs rewrite, position 5 of 5" (the table's grip, described by its drag-or-arrow hint), "Position of Docs rewrite in the Request phase. Type a number from 2 to 5 to move it.", "Move Docs rewrite up", and when disabled "Move Default rule down. The default rule runs first and stays first."
-- **Disabled reasons:** "The default rule runs first and stays first.", "Clear the search to change the order rules run in.", "There is no other rule in this phase to move it past."
+- **Disabled reasons:** "The default rule runs first and stays first.", "Clear the search to change the order rules run in.", "There is no other rule in this phase to move it past.", "Wait for the save to finish." (only while saving), "This list is read-only."
+- **Read-only:** the description ends with "This list is read-only: you can see the order, not change it."; an empty phase says "This application runs no rule in the Request phase."
 - **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Changes discarded. The rules are back in their saved order."
 - **Save bar:** "3 changes to the rules, not saved yet." with Discard and Review changes.
 - **Review lines:** "<Rule> moves from position 5 to 3.", "<Rule> is turned on."
@@ -161,6 +193,8 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
+- ReadOnly: `readonly`: no Add rule, no order controls or switches, names in plain text, statuses as tags, the read-only description.
+- InTab: `scrollable` inside a fixed-height parent: the list scrolls in its own `ScrollArea`.
 - NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
 
 ## Related

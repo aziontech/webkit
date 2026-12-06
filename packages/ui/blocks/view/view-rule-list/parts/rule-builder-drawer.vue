@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DrawerContent from '@aziontech/ui/drawer-content'
@@ -21,18 +22,20 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, reactive, ref } from 'vue'
+  import { computed, reactive, ref, toRaw } from 'vue'
 
   import { useBehaviorDrag } from '../composables/use-behavior-drag'
   import { useRuleBehaviors } from '../composables/use-rule-behaviors'
   import { useRuleBuilderForm } from '../composables/use-rule-builder-form'
   import {
     BUILDER_PHASES,
+    type RuleBuilderSources,
+    ruleCatalog,
     type RuleForm,
     ruleFormFactory,
-    type RuleSeed,
-    variablesFor
+    type RuleSeed
   } from '../lib/rule-builder'
+  import { sampleRuleSources } from '../sample'
   import type { RuleListPhase } from '../view-rule-list.vue'
   import RuleBehaviorsCard from './rule-behaviors-card.vue'
   import RuleCriteriaEditor from './rule-criteria-editor.vue'
@@ -42,15 +45,24 @@
     seed?: RuleSeed | null
     /** The phase a new rule starts in. */
     newPhase?: RuleListPhase
+    /** The app is saving the rule: the form locks and Save spins. Close the drawer through `v-model:open` once it is saved. */
+    saving?: boolean
+    /** Why the save failed, shown in a danger alert at the top of the form; the drawer stays open. */
+    error?: string
+    /** The behaviors, operators, variables and argument options the builder offers. Each one left out renders the sample. */
+    sources?: Partial<RuleBuilderSources>
   }
 
   const props = withDefaults(defineProps<RuleBuilderDrawerProps>(), {
     seed: null,
-    newPhase: 'request'
+    newPhase: 'request',
+    saving: false,
+    error: '',
+    sources: () => ({})
   })
 
   const emit = defineEmits<{
-    apply: [form: RuleForm]
+    submit: [event: SubmitEvent, form: RuleForm]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -63,15 +75,21 @@
     () => BUILDER_PHASES.find((phase) => phase.value === form.phase)?.label ?? form.phase
   )
 
+  const catalog = computed(() => ruleCatalog({ ...sampleRuleSources, ...props.sources }))
+
   const { submitting, nameError, criteriaErrors, argumentMissing, submit } = useRuleBuilderForm(
     form,
     { open, seed: () => props.seed, newPhase: () => props.newPhase, formFor },
     formEl,
-    () => emit('apply', form)
+    {
+      saving: () => props.saving,
+      isValid: (value) => catalog.value.formIsValid(value),
+      onSubmit: (event) => emit('submit', event, structuredClone(toRaw(form)))
+    }
   )
-  const behaviorList = useRuleBehaviors(form, newBehavior)
+  const behaviorList = useRuleBehaviors(form, newBehavior, () => catalog.value)
   const drag = useBehaviorDrag(form)
-  const variablesForPhase = computed(() => variablesFor(form.phase))
+  const variablesForPhase = computed(() => catalog.value.variablesFor(form.phase))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   useShortcuts({
@@ -108,6 +126,12 @@
         </PanelHeader>
 
         <PanelBody>
+          <Alert
+            v-if="error"
+            class="mb-(--layout-group-gap)"
+            severity="danger"
+            :label="error"
+          />
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
@@ -198,6 +222,7 @@
                 :new-condition="newCondition"
                 :errors="criteriaErrors"
                 :variables="variablesForPhase"
+                :operators="catalog.operators"
                 :submitting="submitting"
               />
             </SettingsGroup>
@@ -212,6 +237,7 @@
                 :argument-missing="argumentMissing"
                 :list="behaviorList"
                 :drag="drag"
+                :catalog="catalog"
               />
             </SettingsGroup>
 

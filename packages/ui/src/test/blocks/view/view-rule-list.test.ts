@@ -2,6 +2,7 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
+import RuleBuilderDrawer from '../../../../blocks/view/view-rule-list/parts/rule-builder-drawer.vue'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
 import Searching from '../../../../blocks/view/view-rule-list/variants/searching.vue'
@@ -486,5 +487,52 @@ describe('view/view-rule-list block', () => {
         'API gateway'
       ])
     )
+  })
+
+  it('reads as read-only: no Add rule, order controls, switches or save bar', async () => {
+    const view = render(RulesList, { props: { readonly: true } })
+    expect(view.container.textContent).toContain('This list is read-only')
+    expect(view.queryByRole('button', { name: 'Add rule' })).toBeNull()
+    expect(view.queryByRole('switch')).toBeNull()
+    expect(view.queryByRole('button', { name: /^Move / })).toBeNull()
+    expect(view.queryByRole('button', { name: /^Edit / })).toBeNull()
+    expect(view.container.querySelectorAll('[data-reorder-handle]')).toHaveLength(0)
+    expect(view.container.textContent).not.toContain('Wait for the save to finish.')
+    expect(requestNames(view.container as HTMLElement)[0]).toBe('Default rule')
+  })
+
+  it('scrolls in its own ScrollArea when scrollable', () => {
+    const view = render(RulesList, { props: { scrollable: true } })
+    expect(view.getByRole('region', { name: 'Rules' }).dataset['slot']).toBe('scroll-area')
+  })
+
+  it('hands a valid rule to the app on Save and shows the save error, without closing itself', async () => {
+    const seed = {
+      name: 'Block bots',
+      description: '',
+      phase: 'request' as const,
+      status: 'Active',
+      criteria: [
+        { conditions: [{ join: null, variable: '${uri}', operator: 'is-equal', argument: '/' }] }
+      ],
+      behaviors: [{ type: 'deliver' }]
+    }
+    const view = render(RuleBuilderDrawer, {
+      props: {
+        open: true,
+        seed,
+        sources: { operators: [{ value: 'is-equal', label: 'equals exactly' }] }
+      }
+    })
+    const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+    await waitFor(() => expect(drawer.textContent).toContain('equals exactly'))
+    await fireEvent.submit(drawer.querySelector('form')!)
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    const [event, form] = view.emitted('submit')![0] as [Event, { name: string }]
+    expect(event).toBeInstanceOf(Event)
+    expect(form.name).toBe('Block bots')
+    expect(view.emitted('update:open')).toBeUndefined()
+    await view.rerender({ open: true, seed, error: 'The rule was not saved.' })
+    expect(within(drawer).getByRole('alert').textContent).toContain('The rule was not saved.')
   })
 })

@@ -1,41 +1,57 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="TRow extends TableViewRow = TableViewRow">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableColumn,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
-  import { computed, ref, watch } from 'vue'
+  import { computed, type Ref, ref, watch } from 'vue'
 
+  import { defaultColumns, defaultProperties, hasDomains, tableCopy } from './lib/table-view'
   import CollectionControls from './parts/collection-controls.vue'
+  import TableViewDeleteDialog from './parts/table-view-delete-dialog.vue'
+  import TableViewRowActions from './parts/table-view-row-actions.vue'
   import { sampleResources } from './sample'
+
+  /** One row: an id and a name; the other fields show only when the rows carry them. */
+  export interface TableViewRow {
+    /** Stable key, shown in the hidden ID column and in the row's href. */
+    id: string
+    /** Display name, linked to the row's page. */
+    name: string
+    /** The status the Status column shows. */
+    status?: string
+    /** The color of the status; `success` for Live and `neutral` otherwise when left out. */
+    statusSeverity?: TagSeverity
+    /** Who changed it last. */
+    owner?: string
+    /** When it changed last: a Date or an ISO 8601 string. */
+    modifiedAt?: Date | string
+    /** The first domain; the Domains column shows only when a row has one. */
+    domain?: string
+    /** Every domain, the first one included; the rest open from the row's more link. */
+    domains?: string[]
+  }
 
   /** Whether a resource serves traffic. */
   export type TableViewResourceStatus = 'Live' | 'Inactive'
 
-  /** One row of the table. */
-  export interface TableViewResource {
-    /** Stable key, shown in the hidden ID column. */
-    id: string
-    /** Display name, linked to the resource page. */
-    name: string
+  /** One row of the sample resource list. */
+  export interface TableViewResource extends TableViewRow {
     /** The first domain, shown in the row. */
     domain: string
-    /** Every domain, the first one included; the rest open from the row's more link. */
+    /** Every domain, the first one included. */
     domains: string[]
     /** Whether the resource serves traffic. */
     status: TableViewResourceStatus
@@ -45,12 +61,34 @@
     modifiedAt: Date
   }
 
-  export interface TableViewProps {
-    /** The resources to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
-    resources?: TableViewResource[]
+  /** What a row is called, e.g. `{ singular: 'firewall', plural: 'firewalls' }`. */
+  export interface TableViewNoun {
+    /** One row, lower case. */
+    singular: string
+    /** Several rows, lower case. */
+    plural: string
+  }
+
+  export interface TableViewProps<Row extends TableViewRow = TableViewRow> {
+    /** The rows to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    resources?: Row[]
+    /** The page title. */
+    title?: string
+    /** The one-line description under the title. */
+    description?: string
+    /** What a row is called, in the buttons, the filter, the empty states and the delete dialog. */
+    noun?: TableViewNoun
+    /** Where the rows live: a row links to `basePath/id` and Create to `basePath/create`. */
+    basePath?: string
+    /** The Documentation link; empty hides it. */
+    docsHref?: string
+    /** The columns; left out, Name, ID and actions, plus Status, Domains and Last modified when the rows carry them. */
+    columns?: TableColumn[]
+    /** The filter properties; left out, Name plus Author, Status and Domain when the rows carry them. */
+    properties?: FilteringProperty[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the resources could not load; a danger alert with Retry replaces the table. */
+    /** Why the rows could not load; a danger alert with Retry replaces the table. */
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
@@ -60,8 +98,15 @@
     deleteError?: string
   }
 
-  const props = withDefaults(defineProps<TableViewProps>(), {
+  const props = withDefaults(defineProps<TableViewProps<TRow>>(), {
     resources: undefined,
+    title: 'Resources',
+    description: 'View and manage your resources.',
+    noun: () => ({ singular: 'resource', plural: 'resources' }),
+    basePath: '/resources',
+    docsHref: 'https://example.com/docs/resources',
+    columns: undefined,
+    properties: undefined,
     loading: false,
     error: '',
     defaultText: '',
@@ -73,17 +118,16 @@
     create: [event: MouseEvent]
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
-    'row-action': [
-      event: Event,
-      payload: { value: DropdownMenuItemValue; resource: TableViewResource }
-    ]
-    delete: [event: Event, resource: TableViewResource]
+    'row-action': [event: Event, payload: { value: DropdownMenuItemValue; resource: TRow }]
+    delete: [event: Event, resource: TRow]
   }>()
 
-  const source = computed<TableViewResource[]>(
-    () => props.resources ?? (props.loading || props.error ? [] : sampleResources)
+  const source = computed<TRow[]>(
+    () =>
+      props.resources ??
+      (props.loading || props.error ? [] : (sampleResources as unknown as TRow[]))
   )
-  const items = ref<TableViewResource[]>([])
+  const items = ref([]) as Ref<TRow[]>
   watch(
     source,
     (next) => {
@@ -94,32 +138,13 @@
 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
-
-  const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    {
-      key: 'owner',
-      label: 'Author',
-      options: [...new Set(items.value.map((item) => item.owner))].map((value) => ({ value }))
-    },
-    { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
-    { key: 'domain', label: 'Domain' }
-  ])
-
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 104 },
-    { accessorKey: 'id', header: 'ID', minWidth: 80, narrow: false },
-    { accessorKey: 'domain', header: 'Domains', grow: 2, narrow: false },
-    {
-      accessorKey: 'modifiedAt',
-      header: 'Last modified',
-      sortable: true,
-      minWidth: 80,
-      narrow: false
-    },
-    { id: 'actions', type: 'action', hideable: false }
-  ]
+  const domains = computed(() => hasDomains(source.value))
+  const copy = computed(() => tableCopy(props.noun, domains.value))
+  const columns = computed(() => props.columns ?? defaultColumns(source.value))
+  const properties = computed(() => props.properties ?? defaultProperties(items.value))
+  const rowHref = (row: TRow) => `${props.basePath}/${row.id}`
+  const severityOf = (row: TRow): TagSeverity =>
+    row.statusSeverity ?? (row.status === 'Live' ? 'success' : 'neutral')
 
   const {
     paginationProps,
@@ -143,28 +168,28 @@
     },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
-      storageKey: 'resources-table',
+      storageKey: `${props.noun.plural}-table`,
       defaults: { columns: [{ id: 'id', visible: false }] }
     },
     url: true
   })
 
-  const resourcesTableEl = ref<TableExposed<TableViewResource> | null>(null)
-  const exportCsv = () => resourcesTableEl.value?.exportCsv({ filename: 'resources.csv' })
+  const tableEl = ref<TableExposed<TRow> | null>(null)
+  const exportCsv = () => tableEl.value?.exportCsv({ filename: `${props.noun.plural}.csv` })
 
-  const pending = ref<TableViewResource | null>(null)
+  const pending = ref(null) as Ref<TRow | null>
   const deleteOpen = ref(false)
 
-  const askDelete = (row: TableViewResource) => {
+  const askDelete = (row: TRow) => {
     pending.value = row
     deleteOpen.value = true
   }
 
-  const onRowOpen = (event: MouseEvent | KeyboardEvent, row: TableViewResource) => {
+  const onRowOpen = (event: MouseEvent | KeyboardEvent, row: TRow) => {
     if (event instanceof KeyboardEvent) emit('row-action', event, { value: 'view', resource: row })
   }
 
-  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: TableViewResource) => {
+  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: TRow) => {
     if (value !== 'delete') {
       emit('row-action', event, { value, resource: row })
       return
@@ -193,25 +218,28 @@
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Resources"
-        description="View and manage your resources."
+        :title="title"
+        :description="description"
       >
         <template #actions>
           <Button
+            v-if="docsHref"
             label="Documentation"
             aria-label="Documentation (opens in a new tab)"
             icon="az az-book"
             variant="outline"
             size="medium"
-            href="https://example.com/docs/resources"
+            :href="docsHref"
             target="_blank"
           />
           <Button
+            key="button-2"
             v-if="error || loading || status !== 'empty'"
-            label="Create resource"
+            :label="copy.create"
             icon="az az-plus"
             variant="primary"
             size="medium"
+            :href="`${basePath}/create`"
             @click="(event: MouseEvent) => emit('create', event)"
           />
         </template>
@@ -221,7 +249,7 @@
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
-            label="Filter resources"
+            :label="copy.filter"
             :loading="loading"
             :disabled="blocked"
             :download-disabled="blocked || !matchingItems.length"
@@ -245,15 +273,16 @@
                 <EmptyState
                   size="medium"
                   icon="az az-box"
-                  title="No resources yet"
-                  description="Create a resource to start serving traffic on your domains."
+                  :title="copy.emptyTitle"
+                  :description="copy.emptyDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Create resource"
+                      :label="copy.create"
                       icon="az az-plus"
                       variant="primary"
                       size="medium"
+                      :href="`${basePath}/create`"
                       @click="(event: MouseEvent) => emit('create', event)"
                     />
                   </template>
@@ -267,7 +296,7 @@
             >
               <template #default>
                 <DataTable
-                  ref="resourcesTableEl"
+                  ref="tableEl"
                   v-bind="tableProps"
                   :loading="loading || fetching"
                   sortable
@@ -278,98 +307,54 @@
                   <template #cell-name="{ row }">
                     <TableCellLink
                       :label="row.name"
-                      :to="`/resources/${row.id}`"
-                      destination="Resources"
+                      :to="rowHref(row)"
+                      :destination="copy.destination"
                     />
                   </template>
                   <template #cell-id="{ value }">
                     <TableCellId
                       :value="value"
-                      resource="resource"
+                      :resource="noun.singular"
                     />
                   </template>
                   <template #cell-domain="{ row }">
                     <TableCellLink
-                      :label="row.domain"
+                      :label="row.domain ?? ''"
                       :href="`https://${row.domain}`"
                       :more="
-                        row.domains.slice(1).map((label) => ({ label, href: `https://${label}` }))
+                        (row.domains ?? [])
+                          .slice(1)
+                          .map((label) => ({ label, href: `https://${label}` }))
                       "
                       :noun="{ one: 'domain', other: 'domains' }"
                       copyable
                       wrap-lines
                     />
                   </template>
-                  <template #cell-status="{ value }">
+                  <template #cell-status="{ row }">
                     <TableCellStatus
-                      :label="value"
-                      :severity="value === 'Live' ? 'success' : 'neutral'"
+                      :label="row.status ?? ''"
+                      :severity="severityOf(row)"
                     />
                   </template>
                   <template #cell-modifiedAt="{ row }">
                     <TableCellTime
-                      :value="row.modifiedAt"
+                      :value="row.modifiedAt ?? ''"
                       :author="row.owner"
                     />
                   </template>
                   <template #cell-actions="{ row }">
-                    <TableCellActions
+                    <TableViewRowActions
                       :name="row.name"
                       @select="(event, value) => onRowAction(event, value, row)"
-                    >
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="deploy"
-                          label="Deploy"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-cloud-upload"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          value="view"
-                          label="View details"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-eye"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          value="duplicate"
-                          label="Clone"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-copy"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="delete"
-                          label="Delete"
-                          severity="danger"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-trash"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                    </TableCellActions>
+                    />
                   </template>
                   <template #empty>
                     <EmptyState
                       size="medium"
                       icon="az az-filter-off"
-                      title="No matching resources"
-                      description="No resource matches these filters."
+                      :title="copy.noMatchTitle"
+                      :description="copy.noMatchDescription"
                     >
                       <template #actions>
                         <Button
@@ -394,32 +379,14 @@
         </section>
       </section>
     </div>
-    <ConfirmDialog
+    <TableViewDeleteDialog
       v-model:open="deleteOpen"
-      title="Delete resource"
-      size="medium"
-      confirm-label="Delete resource"
-      :loading="deleting"
-      :confirmation-phrase="pending?.name ?? ''"
+      :title="copy.deleteTitle"
+      :body="copy.deleteBody"
+      :phrase="pending?.name ?? ''"
+      :deleting="deleting"
+      :error="deleteError"
       @confirm="confirmDelete"
-    >
-      <div class="flex flex-col gap-(--spacing-md)">
-        <Alert
-          v-if="deleteError"
-          key="delete-error"
-          severity="danger"
-          :label="deleteError"
-        />
-        <Alert
-          v-else
-          key="delete-warning"
-          severity="warning"
-          label="Once confirmed, this action can't be reversed."
-        />
-        <p class="m-0 text-body-sm text-(--text-muted)">
-          The selected resource will be deleted, along with its domains and settings.
-        </p>
-      </div>
-    </ConfirmDialog>
+    />
   </div>
 </template>

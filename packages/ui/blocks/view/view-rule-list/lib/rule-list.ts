@@ -163,7 +163,7 @@ const modifiedColumn: TableColumn = { accessorKey: 'modified', header: 'Last mod
 const statusColumn: TableColumn = { id: 'status', header: 'Status' }
 const moveColumn: TableColumn = { id: 'move', header: 'Position', hideable: false }
 
-export const ruleColumns = (narrow: boolean): TableColumn[] =>
+const editableColumns = (narrow: boolean): TableColumn[] =>
   narrow
     ? [
         nameColumn,
@@ -178,10 +178,32 @@ export const ruleColumns = (narrow: boolean): TableColumn[] =>
         modifiedColumn
       ]
 
-export const pageDescription = (subject: string) =>
-  subject === 'firewall'
-    ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.'
-    : 'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.'
+const readonlyColumns = (narrow: boolean): TableColumn[] =>
+  narrow
+    ? [nameColumn, { ...statusColumn, width: 96, frozen: 'end' }]
+    : [
+        { id: 'position', header: 'Position', width: 96 },
+        nameColumn,
+        descriptionColumn,
+        { ...statusColumn, width: 120 },
+        modifiedColumn
+      ]
+
+export const ruleColumns = (narrow: boolean, readonly = false): TableColumn[] =>
+  readonly ? readonlyColumns(narrow) : editableColumns(narrow)
+
+const ORDER_NOTE = {
+  firewall:
+    'Rules run top to bottom on every request this firewall sees, until one of them refuses it.',
+  application: 'Rules run top to bottom within each phase, so their order is their behavior.'
+}
+
+export const pageDescription = (subject: string, readonly = false) =>
+  `${subject === 'firewall' ? ORDER_NOTE.firewall : ORDER_NOTE.application} ${
+    readonly
+      ? 'This list is read-only: you can see the order, not change it.'
+      : 'Turn a rule off to skip it without losing its place.'
+  }`
 
 export const phaseCount = (shown: number, total: number, searching: boolean) =>
   searching ? `${shown} of ${total}` : `${total} ${total === 1 ? 'rule' : 'rules'}`

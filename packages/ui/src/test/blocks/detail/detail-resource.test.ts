@@ -4,6 +4,7 @@ import { type Component, defineComponent, h } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
+import DeployAction from '../../../../blocks/detail/detail-resource/parts/deploy-action.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
@@ -275,5 +276,15 @@ describe('detail-resource drop hint', () => {
       expect(hint.classList.contains('hidden')).toBe(true)
       expect(hint.classList.contains('pointer-fine:inline')).toBe(true)
     }
+  })
+})
+
+describe('detail-resource DeployAction', () => {
+  it('reads Deploy by default and takes the label the version policy needs', async () => {
+    const view = render(DeployAction)
+    expect(view.getByRole('button', { name: 'Deploy' })).toBeTruthy()
+    await view.rerender({ label: 'Build and deploy' })
+    await fireEvent.click(view.getByRole('button', { name: 'Build and deploy' }))
+    expect(view.emitted<unknown[]>('deploy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 })

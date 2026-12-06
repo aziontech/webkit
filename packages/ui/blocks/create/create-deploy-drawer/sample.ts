@@ -813,3 +813,25 @@ export const sampleServiceEnvironments: DeployDrawerEnvironment[] = [
     tag: ''
   }
 ]
+
+export const sampleDeployTargets = {
+  resources: sampleResources,
+  projectGroups: sampleProjectGroups,
+  newProject: sampleNewProject,
+  environments: sampleEnvironments,
+  impacted: sampleImpacted,
+  defaultValues: sampleDefaultValues
+}
+
+export const sampleResourceDeployments: DeployDrawerEnvironment[] = [
+  {
+    name: 'web-app-production',
+    description: 'Serves app.example.com. Deploying replaces the version it runs.',
+    tag: 'Last used'
+  },
+  {
+    name: 'web-app-staging',
+    description: 'Serves staging.example.com, a rehearsal before production.',
+    tag: ''
+  }
+]

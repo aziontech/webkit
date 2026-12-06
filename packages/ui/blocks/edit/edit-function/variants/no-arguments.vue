@@ -6,7 +6,6 @@
 <template>
   <EditFunction
     :service="sampleServiceWithoutArguments"
-    :fields="[]"
     document="arguments"
   />
 </template>

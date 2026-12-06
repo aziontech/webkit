@@ -7,10 +7,16 @@ import { useFunctionTestRun } from '../../../../blocks/edit/edit-function/compos
 import EditFunction, {
   type FunctionEditorValues
 } from '../../../../blocks/edit/edit-function/edit-function.vue'
+import {
+  ARGUMENTS_ERROR,
+  argumentsText,
+  parseArguments
+} from '../../../../blocks/edit/edit-function/lib/function-editor'
 import FunctionEditorArguments from '../../../../blocks/edit/edit-function/variants/arguments.vue'
 import FunctionEditorSaving from '../../../../blocks/edit/edit-function/variants/saving.vue'
 import FunctionEditorTestRun from '../../../../blocks/edit/edit-function/variants/test-run.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
+import { installLeaveGuard } from '../../../composables/use-leave-guard'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -32,35 +38,48 @@ afterEach(() => {
   document.documentElement.style.overflow = ''
   document.body.style.overflow = ''
 })
-describe('edit-function#Arguments', () => {
-  it('reorders fields with native Move buttons and announces the move', async () => {
-    const view = render(FunctionEditorArguments)
-    const up = view.getByRole('button', { name: 'Move quality up' })
-    expect(up.tagName).toBe('BUTTON')
-    expect(
-      (view.getByRole('button', { name: 'Move defaultFormat up' }) as HTMLButtonElement).disabled
-    ).toBe(true)
-    await userEvent.click(up)
-    await waitFor(() =>
-      expect(view.container.textContent).toContain('quality moved to position 1 of 2.')
-    )
-    expect(view.container.querySelector('[role="button"]')).toBeNull()
-    await waitFor(() =>
-      expect(document.activeElement?.getAttribute('aria-label')).toBe('Move quality down')
-    )
+const draftProps = { defaultDraft: { defaultArgs: { defaultFormat: 'avif', quality: 80 } } }
+
+const argumentsInput = () =>
+  waitFor(() => {
+    const found = document.querySelector<HTMLTextAreaElement>('textarea#service-arguments')
+    expect(found).toBeTruthy()
+    return found!
   })
 
-  const argumentsProps = { document: 'arguments' as const, defaultOpenKeys: ['field-1'] }
+describe('edit-function#Arguments', () => {
+  it('shows the default arguments as a JSON object in a CodeEditor', async () => {
+    const view = render(FunctionEditorArguments)
+    expect((await argumentsInput()).value).toContain('"defaultFormat": "webp"')
+    expect(view.container.textContent).toContain('as a JSON object')
+    expect(parseArguments(argumentsText({ quality: 80 }))).toEqual({ quality: 80 })
+  })
 
-  it('emits submit with the values, then toasts when loading ends', async () => {
-    const view = render(EditFunction, { props: argumentsProps })
-    await userEvent.click(view.getByRole('button', { name: 'Move quality up' }))
+  it('refuses arguments that are not a JSON object', () => {
+    expect(parseArguments('{ "quality": 80 ')).toBeNull()
+    expect(parseArguments('[1, 2]')).toBeNull()
+    expect(parseArguments('42')).toBeNull()
+    expect(parseArguments('')).toEqual({})
+  })
+
+  it('shows the field error on Save when the arguments are not valid JSON', async () => {
+    const view = render(EditFunction, { props: { document: 'arguments' } })
+    const input = await argumentsInput()
+    await fireEvent.update(input, '{ "quality": ')
+    await fireEvent.click(await waitFor(() => buttonIn(document, 'Save')))
+    await waitFor(() => expect(view.container.textContent).toContain(ARGUMENTS_ERROR))
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
+  it('emits submit with the parsed default arguments, then toasts when loading ends', async () => {
+    const view = render(EditFunction, { props: { document: 'arguments', ...draftProps } })
     await fireEvent.click(await waitFor(() => buttonIn(document, 'Save')))
     const emitted = view.emitted<unknown[]>('submit') as [Event, FunctionEditorValues][]
     expect(emitted).toHaveLength(1)
     expect(emitted[0][0]).toBeInstanceOf(Event)
     expect(emitted[0][1].name).toBe('image-optimizer')
-    expect(emitted[0][1].fields.map((field) => field.key)).toEqual(['quality', 'defaultFormat'])
+    expect(emitted[0][1].defaultArgs).toEqual({ defaultFormat: 'avif', quality: 80 })
+    expect(emitted[0][1]).not.toHaveProperty('args')
     await view.rerender({ loading: true })
     await waitFor(() => expect(buttonIn(document, 'Discard').disabled).toBe(true))
     await view.rerender({ loading: false })
@@ -68,8 +87,7 @@ describe('edit-function#Arguments', () => {
   })
 
   it('keeps the bar with a danger alert when the save fails', async () => {
-    const view = render(EditFunction, { props: argumentsProps })
-    await userEvent.click(view.getByRole('button', { name: 'Move quality up' }))
+    const view = render(EditFunction, { props: draftProps })
     await fireEvent.click(await waitFor(() => buttonIn(document, 'Save')))
     await view.rerender({ loading: true })
     await view.rerender({
@@ -87,73 +105,44 @@ describe('edit-function#Arguments', () => {
     await fireEvent.click(buttonIn(document, 'Discard'))
     expect(view.emitted<unknown[]>('discard')).toHaveLength(1)
   })
+
+  it('renders a custom save bar from the save-bar slot with the dirty and saving state', async () => {
+    const view = render(EditFunction, {
+      props: draftProps,
+      slots: {
+        'save-bar': `<template #save-bar="{ dirty, saving, save }">
+          <button type="button" data-testid="lifecycle" @click="save">{{ dirty }} {{ saving }}</button>
+        </template>`
+      }
+    })
+    const custom = await waitFor(() => view.getByTestId('lifecycle'))
+    expect(custom.textContent).toBe('true false')
+    expect(document.querySelector('[data-testid="code-editor-save-error"]')).toBeNull()
+    await fireEvent.click(custom)
+    expect(view.emitted('submit')).toHaveLength(1)
+  })
 })
 
 describe('edit-function data contract', () => {
-  it('renders the service and fields it is given instead of the sample', async () => {
+  it('renders the service it is given instead of the sample', async () => {
     const view = render(EditFunction, {
       props: {
-        document: 'arguments',
+        tab: 'settings',
         service: {
           name: 'acme-router',
           executionEnvironment: 'gateway',
           active: false,
           code: 'export default () => fetch(request)',
-          schema: '{}'
-        },
-        fields: [
-          {
-            id: 'region',
-            key: 'region',
-            type: 'string',
-            title: 'Region',
-            description: '',
-            required: false,
-            default: '',
-            minLength: '',
-            maxLength: '',
-            pattern: '',
-            minimum: '',
-            maximum: '',
-            options: [],
-            itemType: 'string'
-          }
-        ]
+          defaultArgs: { region: 'sa-east' }
+        }
       }
     })
-    await waitFor(() => expect(view.getByRole('button', { name: 'Move region up' })).toBeTruthy())
-    expect(view.queryByRole('button', { name: 'Move quality up' })).toBeNull()
-    expect(view.container.textContent).toContain('1 field')
-  })
-
-  it('asks before Remove form wipes the fields', async () => {
-    const view = render(FunctionEditorArguments)
-    await userEvent.click(view.getByRole('button', { name: 'Remove form' }))
-    const dialog = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
-      expect(found).toBeTruthy()
-      return found!
-    }, wait)
-    expect(view.container.textContent).toContain('2 fields')
-    await userEvent.click(buttonIn(dialog, 'Cancel'))
-    await waitFor(() => expect(document.querySelector('[role="alertdialog"]')).toBeNull(), wait)
-    expect(view.container.textContent).toContain('2 fields')
-    await userEvent.click(view.getByRole('button', { name: 'Remove form' }))
-    const again = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
-      expect(found).toBeTruthy()
-      return found!
-    }, wait)
-    await userEvent.click(buttonIn(again, 'Remove form'))
-    await waitFor(
-      () => expect(view.container.textContent).toContain('This form has no fields'),
-      wait
+    await waitFor(() =>
+      expect((document.getElementById('service-name') as HTMLInputElement).value).toBe(
+        'acme-router'
+      )
     )
-  })
-
-  it('shows the empty form state for fields []', async () => {
-    const view = render(EditFunction, { props: { document: 'arguments', fields: [] } })
-    await waitFor(() => expect(view.container.textContent).toContain('This form has no fields'))
+    expect(view.container.textContent).not.toContain('image-optimizer')
   })
 })
 
@@ -181,33 +170,28 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 }
 
 describe('edit-function keyboard', () => {
-  const argumentsProps = { document: 'arguments' as const, defaultOpenKeys: ['field-1'] }
-
-  it('asks before a link on the page leaves the function with unsaved changes', async () => {
-    const view = render(EditFunction, { props: argumentsProps })
-    const link = document.createElement('a')
-    link.href = '/functions'
-    link.textContent = 'Functions'
-    document.body.appendChild(link)
-    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-    expect(document.body.textContent).not.toContain('Unsaved changes')
-
-    await userEvent.click(view.getByRole('button', { name: 'Move quality up' }))
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
-    link.dispatchEvent(click)
-    expect(click.defaultPrevented).toBe(true)
+  it('asks through the app-wide leave guard before a route change leaves unsaved changes', async () => {
+    let hook: ((to: { path: string }, from: { path: string }) => Promise<boolean>) | undefined
+    const uninstall = installLeaveGuard({
+      beforeEach: (next) => {
+        hook = next
+      }
+    })
+    render(EditFunction, { props: draftProps })
+    const leaving = hook!({ path: '/functions' }, { path: '/functions/1' })
     await waitFor(() => expect(document.body.textContent).toContain('Unsaved changes'))
     await fireEvent.click(buttonIn(document, 'Keep editing'))
-    await waitFor(() => expect(document.body.textContent).not.toContain('Unsaved changes'))
+    expect(await leaving).toBe(false)
     expect(buttonIn(document, 'Save')).toBeTruthy()
-    link.remove()
+    uninstall()
   })
 
   it('saves on Command S only while the function has changes', async () => {
-    const view = render(EditFunction, { props: argumentsProps })
+    const clean = render(EditFunction)
     expect(pressShortcut('s').defaultPrevented).toBe(false)
-    expect(view.emitted('submit')).toBeUndefined()
-    await userEvent.click(view.getByRole('button', { name: 'Move quality up' }))
+    expect(clean.emitted('submit')).toBeUndefined()
+    clean.unmount()
+    const view = render(EditFunction, { props: draftProps })
     const save = await waitFor(() => buttonIn(document, 'Save'))
     expect(save.getAttribute('aria-keyshortcuts')).toBe('Meta+S Control+S')
     expect(save.querySelector('[data-testid="kbd"]')).not.toBeNull()
