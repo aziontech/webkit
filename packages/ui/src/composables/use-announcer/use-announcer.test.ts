@@ -40,6 +40,15 @@ describe('useAnnouncer', () => {
     expect(regions()[0].textContent).toBe('Loading')
   })
 
+  it('withdraws a message only while the region still holds it', () => {
+    const { announce, withdraw } = useAnnouncer()
+    announce('Saving changes…')
+    withdraw('Saving')
+    expect(regions()[0].textContent).toBe('Saving changes…')
+    withdraw('Saving changes…')
+    expect(regions()[0].textContent).toBe('')
+  })
+
   it('ignores an empty message', () => {
     useAnnouncer().announce('')
     expect(regions()).toHaveLength(0)
