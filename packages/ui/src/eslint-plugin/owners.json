@@ -161,7 +161,7 @@
         "src/components/data/table": "Table and its parts: the native table, caption, header, body, rows and cells, and the body's list-state row (R1-TABLE-1, R1-TABLE-3).",
         "src/components/data/data-table": "DataTable: its grid is the native table it renders through the Table parts, with the virtual spacer rows and the long-list placeholder row (R1-TABLE-1, R1-TABLE-2).",
         "src/components/section/listing-index-section": "ListingIndexSection: an empty body stands in for a group of rows not yet mounted (R1-TABLE-2).",
-        "src/components/content/console-mockup/widgets/applications-rule-phases-fragment.vue": "The rule phases mock-up: each accordion panel holds its rules in its own table, since an accordion cannot sit inside one (R1-TABLE-1)."
+        "src/assets/visuals/applications-rule-phases-fragment.vue": "The rule phases mock-up: each accordion panel holds its rules in its own table, since an accordion cannot sit inside one (R1-TABLE-1)."
       }
     },
     "progress": {

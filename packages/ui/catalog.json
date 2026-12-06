@@ -4769,6 +4769,9 @@
   "svg/azion/min": "the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand and variant=\"reduced\"",
   "svg/azion/move-to-the-edge": "the \"Move to the Edge\" lockups are retired with no replacement; the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand (variant=\"extended\" for AZION technologies)",
   "svg/azion/technologies": "the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand and variant=\"extended\"",
+  "svg/error-403": "the error illustrations are retired with illustrations (ASSET-6); draw the page with EmptyState from @aziontech/ui/empty-state and icon=\"az az-lock\"",
+  "svg/error-404": "the error illustrations are retired with illustrations (ASSET-6); draw the page with EmptyState from @aziontech/ui/empty-state and icon=\"az az-search\"",
+  "svg/illustration-layers": "remove it; no replacement: illustrations are retired (ASSET-6); show the product with ConsoleMockup from @aziontech/ui/console-mockup",
   "table-applied-filters": "FilterMenu.ChipGroup with no fields in the DataTable filters slot (menu type); the property kind shows its own tokens",
   "table-column-selector": "CollectionPreferences with no columns in the DataTable toolbar (:sections=\"['columns']\" for columns only)",
   "use-case-links": "CapabilityGridSection from @aziontech/ui/capability-grid-section with title-variant=\"left\"; items keep icon, title, description and href",
@@ -9842,18 +9845,6 @@
    "examplesFile": "catalog/examples/config-provider.json",
    "docsFile": "catalog/components/config-provider.json"
   },
-  "svg/error-403": {
-   "import": "@aziontech/ui/svg/error-403",
-   "target": "./src/svg/error-403/error-403.vue",
-   "kind": "svg",
-   "treeShakeableImport": "@aziontech/ui/svg/error-403"
-  },
-  "svg/error-404": {
-   "import": "@aziontech/ui/svg/error-404",
-   "target": "./src/svg/error-404/error-404.vue",
-   "kind": "svg",
-   "treeShakeableImport": "@aziontech/ui/svg/error-404"
-  },
   "assets/agi-extended-color.svg": {
    "import": "@aziontech/ui/assets/agi-extended-color.svg",
    "target": "./src/assets/logos/clients/agi-extended-color.svg",
@@ -12930,12 +12921,6 @@
    "examplesFile": "catalog/examples/customer-use-cases-section.json",
    "docsFile": "catalog/components/customer-use-cases-section.json"
   },
-  "svg/illustration-layers": {
-   "import": "@aziontech/ui/svg/illustration-layers",
-   "target": "./src/svg/illustration-layers/illustration-layers.vue",
-   "kind": "svg",
-   "treeShakeableImport": "@aziontech/ui/svg/illustration-layers"
-  },
   "utils/cn": {
    "import": "@aziontech/ui/utils/cn",
    "target": "./src/utils/cn.ts",
@@ -13446,7 +13431,7 @@
    "title": "Brand marks",
    "summary": "Client, analyst and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, Zoop, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo.",
    "unknown": "An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.",
-   "registry": "src/assets/brands/registry.ts",
+   "registry": "src/assets/logos/marks/registry.ts",
    "usedBy": [
     "client-quotes-section",
     "hero",

@@ -11,7 +11,7 @@
     watch
   } from 'vue'
 
-  import { brandMarkLabel, resolveBrandMark } from '../../../assets/brands/registry'
+  import { brandMarkLabel, resolveBrandMark } from '../../../assets/logos/marks/registry'
   import { useAutoplayProgress } from '../../../composables/use-autoplay-progress'
   import { eventDirection, logicalArrowKey } from '../../../composables/use-direction'
   import IconButton from '../../action/icon-button/icon-button.vue'

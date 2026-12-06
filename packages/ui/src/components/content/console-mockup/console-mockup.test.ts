@@ -17,6 +17,8 @@ import { renderToString, type SSRContext } from 'vue/server-renderer'
 
 import Default from '../../../../examples/console-mockup/default.vue'
 import Types from '../../../../examples/console-mockup/variants.vue'
+import ObjectStorageBrowser from '../../../assets/visuals/object-storage-browser-fragment.vue'
+import WorkloadDeployFragment from '../../../assets/visuals/workload-deploy-fragment.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { useHydrationHost } from '../../../test/hydration-shared'
 import ConsoleMockup, { type ConsoleMockupName } from './console-mockup.vue'
@@ -24,8 +26,6 @@ import { ConsoleMockupInjectionKey } from './injection-key'
 import { APPLICATION_VERSION_TABS } from './lib/application-version-data'
 import DeploymentLogs from './parts/deployment-logs.vue'
 import { productWidgets } from './registry'
-import ObjectStorageBrowser from './widgets/object-storage-browser-fragment.vue'
-import WorkloadDeployFragment from './widgets/workload-deploy-fragment.vue'
 
 const TESTID = 'console-mockup'
 const FRAME_TESTID = 'console-mockup-shell'
@@ -680,7 +680,8 @@ describe('ConsoleMockup', () => {
       expect(status('Build')).toBe('error')
       expect(status('Upload')).toBe('skipped')
 
-      const { default: fragment } = await import('./widgets/edge-dns-record-fragment.vue')
+      const { default: fragment } =
+        await import('../../../assets/visuals/edge-dns-record-fragment.vue')
       const declared = Object.keys((fragment as { props?: object }).props ?? {})
       expect(declared).toContain('hovered')
       expect(declared).not.toContain('hover')
