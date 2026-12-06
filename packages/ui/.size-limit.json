@@ -1469,6 +1469,16 @@
     "limit": "1.89 KB"
   },
   {
+    "name": "use-leave-guard",
+    "path": "src/composables/use-leave-guard/index.ts",
+    "limit": "2.2 KB"
+  },
+  {
+    "name": "use-async-run",
+    "path": "src/composables/use-async-run/index.ts",
+    "limit": "3.25 KB"
+  },
+  {
     "name": "use-escape-to-cancel",
     "path": "src/composables/use-escape-to-cancel/index.ts",
     "limit": "0.91 KB"

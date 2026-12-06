@@ -13210,6 +13210,18 @@
    "kind": "composable",
    "treeShakeableImport": "@aziontech/ui/use-unsaved-changes"
   },
+  "use-leave-guard": {
+   "import": "@aziontech/ui/use-leave-guard",
+   "target": "./src/composables/use-leave-guard/index.ts",
+   "kind": "composable",
+   "treeShakeableImport": "@aziontech/ui/use-leave-guard"
+  },
+  "use-async-run": {
+   "import": "@aziontech/ui/use-async-run",
+   "target": "./src/composables/use-async-run/index.ts",
+   "kind": "composable",
+   "treeShakeableImport": "@aziontech/ui/use-async-run"
+  },
   "use-escape-to-cancel": {
    "import": "@aziontech/ui/use-escape-to-cancel",
    "target": "./src/composables/use-escape-to-cancel/index.ts",

@@ -2737,6 +2737,14 @@
       "types": "./types/composables/use-unsaved-changes/index.d.ts",
       "default": "./src/composables/use-unsaved-changes/index.ts"
     },
+    "./use-leave-guard": {
+      "types": "./types/composables/use-leave-guard/index.d.ts",
+      "default": "./src/composables/use-leave-guard/index.ts"
+    },
+    "./use-async-run": {
+      "types": "./types/composables/use-async-run/index.d.ts",
+      "default": "./src/composables/use-async-run/index.ts"
+    },
     "./use-escape-to-cancel": {
       "types": "./types/composables/use-escape-to-cancel/index.d.ts",
       "default": "./src/composables/use-escape-to-cancel/index.ts"
@@ -4456,6 +4464,12 @@
       ],
       "use-unsaved-changes": [
         "./types/composables/use-unsaved-changes/index.d.ts"
+      ],
+      "use-leave-guard": [
+        "./types/composables/use-leave-guard/index.d.ts"
+      ],
+      "use-async-run": [
+        "./types/composables/use-async-run/index.d.ts"
       ],
       "use-escape-to-cancel": [
         "./types/composables/use-escape-to-cancel/index.d.ts"

@@ -1551,6 +1551,18 @@ export const ptBR: Messages = {
     loadingChildren: 'Carregando',
     renameLabel: 'Renomear {label}'
   },
+  asyncRun: {
+    deploying: 'Implantando {label}…',
+    running: 'Executando {label}…',
+    keepsRunning: 'Continua em execução se você sair desta página.',
+    deployed: '{label} está no ar.',
+    succeeded: '{label} foi concluído.',
+    deployFailed: '{label} não foi implantado.',
+    failed: '{label} falhou.',
+    edit: 'Editar',
+    redeploy: 'Implantar de novo',
+    retry: 'Tentar novamente'
+  },
   unsavedChanges: {
     title: 'Alterações não salvas',
     description:

@@ -1552,6 +1552,18 @@ export const es: Messages = {
     loadingChildren: 'Cargando',
     renameLabel: 'Cambiar el nombre de {label}'
   },
+  asyncRun: {
+    deploying: 'Desplegando {label}…',
+    running: 'Ejecutando {label}…',
+    keepsRunning: 'Sigue en ejecución si sales de esta página.',
+    deployed: '{label} está en línea.',
+    succeeded: '{label} terminó.',
+    deployFailed: '{label} no se desplegó.',
+    failed: '{label} falló.',
+    edit: 'Editar',
+    redeploy: 'Volver a desplegar',
+    retry: 'Intentar de nuevo'
+  },
   unsavedChanges: {
     title: 'Cambios sin guardar',
     description: 'Esta página tiene cambios que no guardaste. Si sales ahora, se descartarán.',

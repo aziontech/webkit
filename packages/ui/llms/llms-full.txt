@@ -37185,6 +37185,42 @@ function useAnnouncer(): UseAnnouncerReturn
 
 ---
 
+<!-- composables/use-async-run.md -->
+
+# useAsyncRun
+
+Composable `@aziontech/ui/use-async-run`. The signatures and option tables below are read from its typed source, [`src/composables/use-async-run/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-async-run/index.ts).
+
+```ts
+import { useAsyncRun, installAsyncRuns } from '@aziontech/ui/use-async-run'
+import type { UseAsyncRunReturn, AsyncRun, AsyncRunKind, AsyncRunMessage, AsyncRunNavigator, AsyncRunOptions, AsyncRunOutcome, AsyncRunStatus } from '@aziontech/ui/use-async-run'
+```
+
+## `useAsyncRun`
+
+```ts
+function useAsyncRun(): UseAsyncRunReturn
+```
+
+## `UseAsyncRunReturn`
+
+What `useAsyncRun` returns.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `runs` | `Readonly<Ref<readonly AsyncRun[]>>` | yes | Every run since the app started, newest last; it outlives the page. |
+| `running` | `ComputedRef<readonly AsyncRun[]>` | yes | The runs still in flight. |
+| `startRun` | `(options: AsyncRunOptions, work?: () => Promise<unknown>) => AsyncRun` | yes | Starts a run of `work`, or reports one the app drives (no `work`, then `settleRun`). |
+| `settleRun` | `(id: string, outcome: AsyncRunOutcome) => void` | yes | Ends a run started without `work`. |
+| `restartRun` | `(id: string) => void` | yes | Runs it again under the same id and toast. |
+| `getRun` | `(id: string) => AsyncRun \| undefined` | yes | Reads one run. |
+
+## Other exports
+
+`installAsyncRuns` · `AsyncRun` · `AsyncRunKind` · `AsyncRunMessage` · `AsyncRunNavigator` · `AsyncRunOptions` · `AsyncRunOutcome` · `AsyncRunStatus`. Signatures and fields: [composables/use-async-run.md](composables/use-async-run.md).
+
+---
+
 <!-- composables/use-collection.md -->
 
 # useCollection
@@ -37500,6 +37536,45 @@ function useHeadingNavigation(): HeadingNavigate
 ## Other exports
 
 `provideHeadingNavigation` · `provideHeadingOutline` · `useHeadingOutline` · `HeadingNavigationItem` · `HeadingNavigate` · `HeadingOutlineItem` · `RegisterHeading`. Signatures and fields: [composables/use-heading-navigation.md](composables/use-heading-navigation.md).
+
+---
+
+<!-- composables/use-leave-guard.md -->
+
+# useLeaveGuard
+
+Composable `@aziontech/ui/use-leave-guard`. The signatures and option tables below are read from its typed source, [`src/composables/use-leave-guard/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-leave-guard/index.ts).
+
+```ts
+import { useLeaveGuard, hasUnsavedChanges, installLeaveGuard, leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
+import type { UseLeaveGuardOptions, UseLeaveGuardReturn, LeaveGuardHook, LeaveGuardRoute, LeaveGuardRouter } from '@aziontech/ui/use-leave-guard'
+```
+
+## `useLeaveGuard`
+
+```ts
+function useLeaveGuard<T>(source: MaybeRefOrGetter<T>, options: UseLeaveGuardOptions<T> = {}): UseLeaveGuardReturn<T>
+```
+
+## `UseLeaveGuardOptions<T>`
+
+Options of `useLeaveGuard`: the options of `useUnsavedChanges`.
+
+```ts
+type UseLeaveGuardOptions<T> = UseUnsavedChangesOptions<T>
+```
+
+## `UseLeaveGuardReturn<T>`
+
+What `useLeaveGuard` returns: the `useUnsavedChanges` state, its leave dialog included.
+
+```ts
+type UseLeaveGuardReturn<T> = UseUnsavedChangesReturn<T>
+```
+
+## Other exports
+
+`hasUnsavedChanges` · `installLeaveGuard` · `leaveWithoutAsking` · `LeaveGuardHook` · `LeaveGuardRoute` · `LeaveGuardRouter`. Signatures and fields: [composables/use-leave-guard.md](composables/use-leave-guard.md).
 
 ---
 

@@ -1419,6 +1419,19 @@ export const tree = {
   renameLabel: 'Rename {label}'
 } as const
 
+export const asyncRun = {
+  deploying: 'Deploying {label}…',
+  running: 'Running {label}…',
+  keepsRunning: 'It keeps running if you leave this page.',
+  deployed: '{label} is live.',
+  succeeded: '{label} is done.',
+  deployFailed: "{label} wasn't deployed.",
+  failed: '{label} failed.',
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  retry: 'Retry'
+} as const
+
 export const unsavedChanges = {
   title: 'Unsaved changes',
   description: "This page has changes you haven't saved. If you leave now, they're discarded.",
@@ -2030,6 +2043,7 @@ export const en = {
   tracker,
   contributionGraph,
   tree,
+  asyncRun,
   unsavedChanges,
   tutorialPanel,
   wizard,
