@@ -22,7 +22,7 @@ The page a first-level resource is created on one step at a time. It is the `Wiz
 
 ### A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 
-The `top-bar/top-bar-creation` header, with no sidebar: a back `IconButton` to the module, the `Brand` linking home, a `Breadcrumb` of the module and the create label, and the account `AppHeaderAccount`. The breadcrumb's last item repeats the create button's label exactly.
+The `top-bar/top-bar-creation` header, with no sidebar: a back `IconButton` to the module, the `Brand` linking home, a `Breadcrumb` of the module and the create label, and the account `AppHeaderAccount`. The brand links to `homeHref` (default `/home`) and the account shows `accountName`; pass both from the app session instead of editing the frame. The breadcrumb's last item repeats the create button's label exactly.
 
 ### B. Page heading — `PageHeader` (required)
 
@@ -62,26 +62,35 @@ Two steps, Project then Domain and deployment, with the last action reading "Cre
 
 - **Project.** The `create/create-resource-picker` band, copied from that block (the source of truth for the paged picker; change it there first): a flush `Card` titled Project, a lead sentence, a large fluid `ToggleGroup` of Existing project and New project, then either a searchable `Item` list paged five at a time with `Skeleton` rows and a Load more `Button`, or a Name `Field`. In New mode the project is configured in place: a Cache Settings `Card` whose policy `Switch`es open their fields, and an Add an origin `SettingsRow` whose `Switch` opens a `RadioGroup variant="card"` of origin types and the type's fields. Each opened field is required only while its switch is on.
 - **Domain and deployment.** A read-back `Item` of the bound project with a transparent Change `Button` back to step one (the answer is kept); a Domain `Card` with a `ToggleGroup` of Free platform domain and Your own domain and a preview line of the address traffic arrives on; Environment as a `RadioGroup variant="card"` and Certificate as a `Select`; a Deployment `Card` with Create one or Use existing (the paged picker again); and a collapsed `SettingsGroup` titled Advanced holding only fields that have defaults.
+- **Options.** `ServiceWizard` takes `projects` and `deployments`; each picker reads them through a getter (`useServicePicker(() => props.projects)`), so a list that arrives or changes after mount re-renders, keeps the chosen row in view and drops a choice that is no longer offered.
 - **After submit.** Create and deploy shows its loading state; the consumer then hands the column to `detail/detail-deployment-logs` (InCreateFlow) and ends on `create/create-deploy-success`.
 
-### K. Leaving with typed work — `useUnsavedChanges`, `ConfirmDialog` (required)
+### K. Leaving with typed work — `useLeaveGuard`, `ConfirmDialog` (required)
 
-The Wizard's Cancel and the header Back both leave the flow, so both ask first once the form or the chosen policy differs from what the flow opened with: `useUnsavedChanges(() => form)` tracks it, Cancel and Back `await guard.confirmLeave()` before the page emits `cancel`, and one `ConfirmDialog v-bind="guard.dialogProps"` asks "Unsaved changes" with Keep editing and Discard changes. A clean form leaves at once, with no dialog, and the browser's own prompt covers a reload or a tab close while dirty. In a router app pair it with `onBeforeRouteLeave(() => guard.confirmLeave())` so a link or the browser Back asks too. Escape runs the same Cancel path through `useEscapeToCancel(onCancel)`.
+The Wizard's Cancel and the header Back both leave the flow, so both ask first once the form or the chosen policy differs from what the flow opened with: `useLeaveGuard(() => form)` tracks it, Cancel and Back `await guard.confirmLeave()` before the page emits `cancel`, and one `ConfirmDialog v-bind="guard.dialogProps"` asks "Unsaved changes" with Keep editing and Discard changes. `leaveDescription` replaces the dialog's message when the flow loses more than a form (a half-provisioned resource, say). A clean form leaves at once, with no dialog, and the browser's own prompt covers a reload or a tab close while dirty. The guard registers with the app-wide route guard, so once the app calls `installLeaveGuard(router)` a link or the browser Back asks too; no `onBeforeRouteLeave` is needed. Escape runs the same Cancel path through `useEscapeToCancel(onCancel)`.
 
 CreateAndDeploy does the same: Cancel and Back to services ask once the project choice, the project's cache and origin settings or the domain and deployment fields differ from the opened page, and the page emits `cancel` only after a clean leave or Discard changes.
+
+### L. Pipeline — `Card`, `Item`, `Spinner` (optional)
+
+When `stages` is given, the Review step shows the provisioning progress in place of the summary: an ordered list in a flush `Card`, one small `Item` per stage with its label, an optional detail line and its status at the end. Pending shows an empty circle and Waiting, running a `Spinner` and Running, done a success mark and Done, failed a danger mark, Failed and the reason as the detail. The page owns the stages and updates them as its requests settle; keep `loading` on until the last stage ends, then hand off as after any create. A polite live region reads the running or failed stage.
 
 ## Data
 
 The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Retry; on success the page shows the toast and opens the list.
 
-| Prop            | Type                          | What it does                                                                        |
-| --------------- | ----------------------------- | ----------------------------------------------------------------------------------- |
-| `policies`      | `CreateWizardPolicy[]`        | The policies Where it runs offers; `ready` says whether IP filtering is on in each. |
-| `defaultStep`   | `CreateWizardStep`            | The step the wizard opens on; `where-it-runs` by default.                           |
-| `defaultPolicy` | `string`                      | The policy already picked; empty, Where it runs waits for an answer.                |
-| `defaultValues` | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from.                                       |
-| `loading`       | `boolean`                     | The create request is in flight; Create access list spins and the wizard locks.     |
-| `error`         | `string`                      | Why the request failed, the description of the error toast with Retry.              |
+| Prop               | Type                          | What it does                                                                         |
+| ------------------ | ----------------------------- | ------------------------------------------------------------------------------------ |
+| `policies`         | `CreateWizardPolicy[]`        | The policies Where it runs offers; `ready` says whether IP filtering is on in each.  |
+| `defaultStep`      | `CreateWizardStep`            | The step the wizard opens on; `where-it-runs` by default.                            |
+| `defaultPolicy`    | `string`                      | The policy already picked; empty, Where it runs waits for an answer.                 |
+| `defaultValues`    | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from.                                        |
+| `loading`          | `boolean`                     | The create request is in flight; Create access list spins and the wizard locks.      |
+| `error`            | `string`                      | Why the request failed, the description of the error toast with Retry.               |
+| `stages`           | `CreateWizardStage[]`         | The provisioning stages `{ id, label, status, detail? }`; shown on Review while set. |
+| `accountName`      | `string`                      | The account in the header; `name@example.com` by default.                            |
+| `homeHref`         | `string`                      | Where the brand links; `/home` by default.                                           |
+| `leaveDescription` | `string`                      | Replaces the message of the Unsaved changes dialog.                                  |
 
 | Event    | Payload           | When                                                                                                             |
 | -------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -164,6 +173,7 @@ Then delete `sample.ts` and its import.
 - ModuleOff: acme-staging was chosen with IP filtering off (`defaultStep="module"`, `defaultPolicy="acme-staging"`), so the IP filtering step shows the warning, the switch card and the note.
 - ListSettings: the settings step (`defaultStep="settings"`, a `defaultPolicy` and a Name in `defaultValues`); Type as radio choice cards and the List textarea, with Previous and Next (Review follows). Next with an empty list stays and shows the message.
 - Review: the last step (`defaultStep="review"` with a `defaultPolicy` and `defaultValues`), read-only, with the create action in the footer. Where it runs is one `Alert` whose severity says whether anything will read the resource; General and List settings list each value under its plain label (never the API property name) and shows long lists as their first five `Tag`s and a count; What can reference it names the consumers. Each band that maps to a step has an outlined Edit (`aria-label` names the band) that jumps back to that step. Create re-validates every step and, on a failure, opens the first step with an error; on success it emits `submit`, `loading` spins it and `error` raises the error toast with Retry.
+- Pipeline: Create access list pressed with `stages` set and `loading` on; Review lists the stages with one done, one running and one waiting.
 - CreateAndDeploy: Create service on its Project step with the paged project list; Next is gated on the project, and step two ends on Create and deploy with its loading state. Cancel and Back to services emit `cancel`, asking first once anything is answered.
 
 ## Review step

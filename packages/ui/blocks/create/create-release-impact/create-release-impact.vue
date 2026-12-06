@@ -11,14 +11,19 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 
   import { cloneResource, plural, resolvedVersion } from './lib/release-impact'
   import OutcomeActions from './parts/outcome-actions.vue'
   import ReleaseImpactPanel from './parts/release-impact-panel.vue'
   import ReleaseResourceCard from './parts/release-resource-card.vue'
+  import ResourcePicker from './parts/resource-picker.vue'
   import { sampleImpact, sampleResources } from './sample'
-  import type { ReleaseImpactResource, ReleaseImpactSettings } from './types'
+  import type {
+    ReleaseImpactResource,
+    ReleaseImpactResourceOption,
+    ReleaseImpactSettings
+  } from './types'
 
   export type {
     ReleaseImpactDependency,
@@ -26,6 +31,7 @@
     ReleaseImpactEnvironment,
     ReleaseImpactProject,
     ReleaseImpactResource,
+    ReleaseImpactResourceOption,
     ReleaseImpactResourceType,
     ReleaseImpactSettings,
     ReleaseImpactVersion
@@ -52,8 +58,10 @@
     failedResource?: string
     /** Why that resource was refused, shown under its Version field. */
     failedReason?: string
-    /** Where Cancel goes: the resource the release started from. */
+    /** Where Cancel goes: the resource the release started from. Left out, Cancel is a button that only emits `cancel`. */
     cancelHref?: string
+    /** The resources the release can start from; given, a Resource picker heads the page, bound with `v-model:resource`. */
+    resourceOptions?: ReleaseImpactResourceOption[]
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
@@ -70,7 +78,8 @@
     deployError: '',
     failedResource: '',
     failedReason: '',
-    cancelHref: '/services/web-app'
+    cancelHref: undefined,
+    resourceOptions: undefined
   })
 
   const emit = defineEmits<{
@@ -80,10 +89,15 @@
     retry: [event: MouseEvent]
     /** Edit in the outcome alert; focus moves to the resources. */
     edit: [event: MouseEvent]
+    /** Cancel was pressed; the page goes back to where the release started. */
+    cancel: [event: MouseEvent]
   }>()
 
+  /** The resource the release starts from, picked in the Resource picker. */
+  const resource = defineModel<string>('resource', { default: '' })
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const RUN_TOAST = 'release-impact-run'
+  const RUN_TOAST = `release-impact-run-${useId()}`
   const { startRun, settleRun } = useAsyncRun()
   const mounted = ref(true)
   const reportsInline = () => mounted.value && globalThis.document?.visibilityState !== 'hidden'
@@ -265,6 +279,13 @@
           size="large"
         />
 
+        <ResourcePicker
+          v-if="resourceOptions?.length"
+          v-model="resource"
+          :options="resourceOptions"
+          :disabled="deploying"
+        />
+
         <Alert
           key="alert-1"
           v-if="outcome === 'failed'"
@@ -367,6 +388,7 @@
                 size="medium"
                 :href="cancelHref"
                 :disabled="deploying"
+                @click="(event: MouseEvent) => emit('cancel', event)"
               />
             </div>
             <ConfirmDialog

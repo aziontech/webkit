@@ -20,7 +20,8 @@
     "deployment impact",
     "impacto do release",
     "revisar e implantar",
-    "impacto del despliegue"
+    "impacto del despliegue",
+    "pick the resource to release"
   ],
   "skills": ["azion-ui-create-surface", "azion-ui-form", "azion-ui-states", "azion-ui-errors"],
   "primary": {
@@ -33,7 +34,8 @@
     "parts/release-impact-panel.vue",
     "parts/release-resource-card.vue",
     "types.ts",
-    "parts/outcome-actions.vue"
+    "parts/outcome-actions.vue",
+    "parts/resource-picker.vue"
   ],
   "variants": [
     {
@@ -60,6 +62,11 @@
       "name": "Error",
       "summary": "The last run failed: no toast covers the bar; the danger `Alert` at the top says edge-policy was refused and nothing changed in traffic, with Edit (back to the resources) and Redeploy. Redeploy emits `deploy` again; the parent sets `deploying` and the toast follows the run.",
       "file": "variants/error.vue"
+    },
+    {
+      "name": "PickResource",
+      "summary": "The same page with `resourceOptions` given: a Resource `Select` under the page heading names the resource the release starts from (web-app picked, bound with `v-model:resource`), locked while the release deploys.",
+      "file": "variants/pick-resource.vue"
     }
   ]
 }
