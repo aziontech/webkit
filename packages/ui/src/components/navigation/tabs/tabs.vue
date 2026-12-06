@@ -99,9 +99,8 @@
   const unregisterTab = (tabValue: TabsValue) => {
     registry.unregister(tabValue)
 
-    if (activeValue.value === tabValue) {
-      const next = getEnabledTabs(tabs.value)[0]?.value ?? null
-      setValue(next)
+    if (!isControlled.value && internalValue.value === tabValue) {
+      internalValue.value = getEnabledTabs(tabs.value)[0]?.value ?? null
     }
   }
 
