@@ -1547,7 +1547,7 @@ export const VERSION_TABS: VersionDetailTabItem[] = [
   { value: 'rules-engine', label: 'Rules Engine' }
 ]
 
-export const BUILT_IN_TABS: VersionDetailTab[] = [
+const BUILT_IN_TABS: VersionDetailTab[] = [
   'source',
   'device-groups',
   'cache-settings',
