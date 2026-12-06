@@ -272,7 +272,7 @@ describe('detail-resource ResourceVersionsTable', () => {
     await waitFor(() => expect(view.container.textContent).not.toContain('First'))
   })
 
-  it('links each name with versionHref, a button when open is listened to, text otherwise', async () => {
+  it('links each name with versionHref, a button when openable, text otherwise', async () => {
     const linked = render(ResourceVersionsTable, {
       props: { versions: rows, versionHref: (version: { id: string }) => `/v/${version.id}` }
     })
@@ -287,6 +287,7 @@ describe('detail-resource ResourceVersionsTable', () => {
     const button = render(ResourceVersionsTable, {
       props: {
         versions: rows,
+        openable: true,
         onOpen: (event: Event, version: { id: string }) => opened.push([event, version])
       }
     })
@@ -382,7 +383,7 @@ describe('detail-resource loading and errors', () => {
       props: { error: { status: 403, requestId: 'req_42' } }
     })
     const state = view.getByTestId('resource-error-state')
-    expect(state.dataset['kind']).toBe('permission')
+    expect(state.dataset['type']).toBe('permission')
     expect(state.textContent).toContain("You don't have access to this resource")
     expect(state.textContent).toContain('req_42')
     expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
@@ -390,14 +391,14 @@ describe('detail-resource loading and errors', () => {
 
   it('renders not found for a 404', () => {
     const view = render(DetailsPage, { props: { error: { status: 404 } } })
-    expect(view.getByTestId('resource-error-state').dataset['kind']).toBe('not-found')
+    expect(view.getByTestId('resource-error-state').dataset['type']).toBe('not-found')
     expect(view.container.textContent).toContain("Couldn't find this resource")
   })
 
   it('renders any other failure with Retry, emitted as retry', async () => {
     const view = render(DetailsPage, { props: { error: 'The service is unavailable.' } })
     const state = view.getByTestId('resource-error-state')
-    expect(state.dataset['kind']).toBe('generic')
+    expect(state.dataset['type']).toBe('generic')
     expect(state.textContent).toContain('The service is unavailable.')
     expect(view.queryByText(/ID/)).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))

@@ -397,7 +397,7 @@ describe('detail-version loading and errors', () => {
       props: { versionId: 'AEO25I38', error: { status: 401, requestId: 'req_9' } }
     })
     const state = view.getByTestId('resource-error-state')
-    expect(state.dataset['kind']).toBe('permission')
+    expect(state.dataset['type']).toBe('permission')
     expect(state.textContent).toContain("You don't have access to version AEO25I38")
     expect(state.textContent).toContain('req_9')
     expect(view.queryByTestId('version-detail-bar')).toBeNull()
@@ -405,7 +405,7 @@ describe('detail-version loading and errors', () => {
 
   it('renders not found for a 404 and Retry for anything else', async () => {
     const view = render(DetailVersion, { props: { error: { status: 404 } } })
-    expect(view.getByTestId('resource-error-state').dataset['kind']).toBe('not-found')
+    expect(view.getByTestId('resource-error-state').dataset['type']).toBe('not-found')
     await view.rerender({ error: { status: 500, title: 'The version did not load' } })
     expect(view.getByTestId('resource-error-state').textContent).toContain(
       'The version did not load'

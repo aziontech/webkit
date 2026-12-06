@@ -13,7 +13,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, getCurrentInstance, ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import {
     type ResourceVersionRow,
@@ -45,8 +45,10 @@
     loading?: boolean
     /** Name of the Download CSV file. */
     exportName?: string
-    /** The link of a version's page; left out, the name is a button when `open` is listened to, otherwise text. */
+    /** The link of a version's page; left out, the name is a button when `openable`, otherwise text. */
     versionHref?: (version: ResourceVersionRow) => string
+    /** With no `versionHref`, the name is a link-styled button that emits `open`. */
+    openable?: boolean
   }
 
   const props = withDefaults(defineProps<ResourceVersionsTableProps>(), {
@@ -56,7 +58,8 @@
     deployableStates: () => ['ready', 'active'],
     loading: false,
     exportName: 'versions.csv',
-    versionHref: undefined
+    versionHref: undefined,
+    openable: false
   })
 
   const emit = defineEmits<{
@@ -64,9 +67,6 @@
     open: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
     deploy: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
   }>()
-
-  const instance = getCurrentInstance()
-  const listensToOpen = () => Boolean(instance?.vnode.props?.onOpen)
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -150,7 +150,7 @@
           <template #cell-name="{ value, row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <TableCellLink
-                v-if="versionHref || !listensToOpen()"
+                v-if="versionHref || !openable"
                 :label="value"
                 :href="versionHref?.(row)"
                 @click="(event: MouseEvent) => emit('open', event, row)"

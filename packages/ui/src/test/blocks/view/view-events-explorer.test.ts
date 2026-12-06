@@ -237,7 +237,7 @@ describe('view/view-events-explorer block', () => {
     const denied = render(ViewEventsExplorer, {
       props: { events: [], error: { status: 403, title: 'Forbidden' } }
     })
-    expect(denied.getByTestId('events-error').dataset.kind).toBe('permission')
+    expect(denied.getByTestId('events-error').dataset.type).toBe('permission')
     expect(denied.container.textContent).toContain("You can't view these events")
     expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
     denied.unmount()

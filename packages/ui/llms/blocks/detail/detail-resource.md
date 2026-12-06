@@ -66,7 +66,7 @@ For a resource made from the CLI, the `detail/detail-get-started` section follow
 - Bind, create and remove act on staged state only. Nothing reaches Production until Deploy, and the deploy drawer lists every staged change before it runs.
 - Show the staged count on the tab row next to Deploy, so it stays visible from every tab.
 - The tab row's Deploy is `parts/deploy-action.vue`; its `label` prop (default `Deploy`) reads `Build and deploy` when the resource follows the `latest` version policy, so one action builds the draft and deploys it.
-- The Versions table (`parts/resource-versions-table.vue`) takes its rows through `versions` (`ResourceVersionRow[]`, newest first) and falls back to the sample only when they are left out. `states` maps a state key to its tag (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows the table's loading rows and `versionHref` builds each name's `TableCellLink`; left out, the name is a link-styled `Button` that emits `open` when the parent listens to `open`, and plain text otherwise. Filter is a checkbox menu of the states, Search matches the text columns, Columns is a checkbox menu that hides Description, Status or Created, and Download CSV exports the rows shown. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
+- The Versions table (`parts/resource-versions-table.vue`) takes its rows through `versions` (`ResourceVersionRow[]`, newest first) and falls back to the sample only when they are left out. `states` maps a state key to its tag (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows the table's loading rows and `versionHref` builds each name's `TableCellLink`; left out, the name is a link-styled `Button` that emits `open` when `openable` is set, and plain text otherwise. Filter is a checkbox menu of the states, Search matches the text columns, Columns is a checkbox menu that hides Description, Status or Created, and Download CSV exports the rows shown. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
 - `azion-ui add detail/detail-resource` brings every part of this page (the Versions table `parts/resource-versions-table.vue` included) but not the version switcher: it lives in `detail/detail-version`, so run `azion-ui add detail/detail-version` for a version's own page and its switcher.
 - Report the deploy through the package run store (`@aziontech/ui/use-async-run`): one state-async-submit toast with Edit and Redeploy that keeps reporting after the page unmounts, and clear the staged marks once it succeeds.
 - A node that collects many resources adds to itself through the diagram's `actions` slot: the Domains node of ServiceOverview carries an outlined small `IconButton` (`az az-plus`) named Add domain inside a `Tooltip`, picked by `node.key === 'domains'`. Never hand-draw a node card to get the `+`.
@@ -4829,7 +4829,7 @@ jobs:
   import Tooltip from '@aziontech/ui/tooltip'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, getCurrentInstance, ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import {
     type ResourceVersionRow,
@@ -4861,8 +4861,10 @@ jobs:
     loading?: boolean
     /** Name of the Download CSV file. */
     exportName?: string
-    /** The link of a version's page; left out, the name is a button when `open` is listened to, otherwise text. */
+    /** The link of a version's page; left out, the name is a button when `openable`, otherwise text. */
     versionHref?: (version: ResourceVersionRow) => string
+    /** With no `versionHref`, the name is a link-styled button that emits `open`. */
+    openable?: boolean
   }
 
   const props = withDefaults(defineProps<ResourceVersionsTableProps>(), {
@@ -4872,7 +4874,8 @@ jobs:
     deployableStates: () => ['ready', 'active'],
     loading: false,
     exportName: 'versions.csv',
-    versionHref: undefined
+    versionHref: undefined,
+    openable: false
   })
 
   const emit = defineEmits<{
@@ -4880,9 +4883,6 @@ jobs:
     open: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
     deploy: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
   }>()
-
-  const instance = getCurrentInstance()
-  const listensToOpen = () => Boolean(instance?.vnode.props?.onOpen)
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -4966,7 +4966,7 @@ jobs:
           <template #cell-name="{ value, row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <TableCellLink
-                v-if="versionHref || !listensToOpen()"
+                v-if="versionHref || !openable"
                 :label="value"
                 :href="versionHref?.(row)"
                 @click="(event: MouseEvent) => emit('open', event, row)"
