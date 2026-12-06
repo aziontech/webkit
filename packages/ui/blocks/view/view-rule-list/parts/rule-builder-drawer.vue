@@ -17,12 +17,13 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, reactive, ref, toRaw } from 'vue'
+  import { computed, nextTick, reactive, ref, toRaw, watch } from 'vue'
 
   import { useBehaviorDrag } from '../composables/use-behavior-drag'
   import { useRuleBehaviors } from '../composables/use-rule-behaviors'
@@ -39,6 +40,7 @@
   import type { RuleListPhase } from '../view-rule-list.vue'
   import RuleBehaviorsCard from './rule-behaviors-card.vue'
   import RuleCriteriaEditor from './rule-criteria-editor.vue'
+  import RuleListLeaveDialog from './rule-list-leave-dialog.vue'
 
   export interface RuleBuilderDrawerProps {
     /** The rule being edited, or nothing for a new one. */
@@ -87,6 +89,23 @@
       onSubmit: (event) => emit('submit', event, structuredClone(toRaw(form)))
     }
   )
+  const guard = useLeaveGuard(() => form, {
+    enabled: () => open.value && !submitting.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  watch(open, (isOpen) => {
+    if (isOpen) nextTick(() => guard.commit())
+  })
+  watch(
+    () => props.saving,
+    (now, before) => {
+      if (before && !now && !props.error) guard.commit()
+    }
+  )
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await guard.confirmLeave()) open.value = false
+  }
   const behaviorList = useRuleBehaviors(form, newBehavior, () => catalog.value)
   const drag = useBehaviorDrag(form)
   const variablesForPhase = computed(() => catalog.value.variablesFor(form.phase))
@@ -104,9 +123,10 @@
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -274,7 +294,7 @@
               variant="outline"
               size="medium"
               :disabled="submitting"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               variant="primary"
@@ -294,6 +314,7 @@
           </div>
         </PanelFooter>
       </form>
+      <RuleListLeaveDialog :guard="guard" />
     </DrawerContent>
   </Drawer>
 </template>

@@ -532,6 +532,50 @@ describe('view/view-rule-list block', () => {
     expect(view.getByRole('region', { name: 'Rules' }).dataset['slot']).toBe('scroll-area')
   })
 
+  it('blocks a guarded route change while the rule builder drawer is open and edited', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(RuleBuilderDrawer, {
+        props: {
+          open: true,
+          seed: {
+            name: 'Block bots',
+            description: '',
+            phase: 'request' as const,
+            status: 'Active',
+            criteria: [
+              {
+                conditions: [
+                  { join: null, variable: '${uri}', operator: 'is-equal', argument: '/' }
+                ]
+              }
+            ],
+            behaviors: [{ type: 'deliver' }]
+          }
+        }
+      })
+      const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+      const name = await waitFor(() => within(drawer).getByRole('textbox', { name: /^Name\b/ }))
+      await fireEvent.update(name, 'Block crawlers')
+      const leaving = hooks[0]!({ path: '/applications/1/rules' }, { path: '/applications' })
+      const ask = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found?.textContent).toContain('Discard')
+        return found!
+      })
+      const keep = Array.from(ask.querySelectorAll('button')).find(
+        (button) => labelOf(button) === 'Keep editing'
+      )!
+      await fireEvent.click(keep)
+      expect(await leaving).toBe(false)
+      expect((name as HTMLInputElement).value).toBe('Block crawlers')
+      expect(view.emitted('update:open')).toBeUndefined()
+    } finally {
+      uninstall()
+    }
+  })
+
   it('hands a valid rule to the app on Save and shows the save error, without closing itself', async () => {
     const seed = {
       name: 'Block bots',

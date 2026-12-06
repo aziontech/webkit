@@ -144,3 +144,13 @@ export interface DeployDrawerValues {
   /** The environment it goes live in. */
   environment: string
 }
+
+/** One Deployment Setting a deploy goes live through; two or more hand the run to the progress dialog. */
+export interface DeployDrawerTarget {
+  /** Stable key. */
+  id: string
+  /** The Deployment Setting name. */
+  name: string
+  /** The environments and projects it reaches, already phrased. */
+  environments: string
+}

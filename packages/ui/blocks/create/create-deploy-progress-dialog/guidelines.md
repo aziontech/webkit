@@ -49,11 +49,13 @@ The run lives in the package run store (`@aziontech/ui/use-async-run`) under one
 
 The block takes the run through props and emits every action; it runs no deploy and fakes no progress. `DeployProgressDialogItem` and `DeployProgressDialogProps` are exported from `create-deploy-progress-dialog.vue`, and `sample.ts` holds the sample runs (`sampleRunningItems` renders when `items` is left out; `sampleDeployedItems` and `samplePartialItems` are what the variants pass). The page updates each row's `status` as the deploy reports it; the title, the bar, the filter counts and the toast follow from the rows.
 
-| Prop           | Type                         | What it does                                                                                                       |
-| -------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `items`        | `DeployProgressDialogItem[]` | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed) and the failure `message`. |
-| `resourceName` | `string`                     | The resource being deployed, the page heading and the toast description.                                           |
-| `v-model:open` | `boolean`                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                     |
+| Prop           | Type                                         | What it does                                                                                                                             |
+| -------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`        | `DeployProgressDialogTarget[]`               | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. |
+| `statuses`     | `Record<string, DeployProgressDialogStatus>` | The status per item id; it wins over the item's own, so the targets a drawer handed off pass unchanged.                                  |
+| `messages`     | `Record<string, string>`                     | The failure reason per item id; it wins over the item's own.                                                                             |
+| `resourceName` | `string`                                     | The resource being deployed, the page heading and the toast description.                                                                 |
+| `v-model:open` | `boolean`                                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                                           |
 
 | Event      | Payload          | When                                                       |
 | ---------- | ---------------- | ---------------------------------------------------------- |
@@ -84,6 +86,8 @@ To go live, render the block from a page that owns the deploy and pass its rows 
   />
 </template>
 ```
+
+From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `handoff` (event, targets) and closes: pass those targets as `items` as they are, open the dialog, and report each one's progress through `statuses` and `messages`. The page starts no run toast of its own for it, since this block's run store entry reports it (the drawer's ProgressHandoff variant wires the two).
 
 `useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and its import.
 
@@ -127,6 +131,6 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 ## Related
 
 - `state/state-async-submit` — the toast rule this block follows.
-- `create/create-deploy-drawer` — the standard way to deploy.
+- `create/create-deploy-drawer` — the standard way to deploy; its `handoff` opens this dialog for a multi-target deploy.
 - `create/create-release-impact` — what a release reaches, before it runs.
 - `OutcomeIcon` — the settled mark.

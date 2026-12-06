@@ -6,6 +6,7 @@ import type {
   DeployDrawerProject,
   DeployDrawerProjectGroup,
   DeployDrawerResource,
+  DeployDrawerTarget,
   DeployDrawerValues,
   DeployDrawerVersion
 } from './create-deploy-drawer.vue'
@@ -835,3 +836,19 @@ export const sampleResourceDeployments: DeployDrawerEnvironment[] = [
     tag: ''
   }
 ]
+
+export const sampleTargetsByEnvironment: Record<string, DeployDrawerTarget[]> = {
+  Production: [
+    {
+      id: 'shared-storefront',
+      name: 'shared-storefront',
+      environments: 'Production and Preview · 3 projects'
+    },
+    { id: 'storefront-cache', name: 'storefront-cache', environments: 'Production · 2 projects' },
+    { id: 'storefront-waf', name: 'storefront-waf', environments: 'Production · 1 project' }
+  ],
+  Preview: [{ id: 'web-app-preview', name: 'web-app-preview', environments: 'Preview · 1 project' }]
+}
+
+export const sampleHandoffFailure =
+  'A rule points at an integration that does not exist, so it kept its version.'

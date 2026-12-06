@@ -22,6 +22,7 @@
     DeployDrawerProjectGroup,
     DeployDrawerProjectMode,
     DeployDrawerResource,
+    DeployDrawerTarget,
     DeployDrawerValues,
     DeployDrawerVersion
   } from './types'
@@ -38,6 +39,7 @@
     DeployDrawerProjectGroup,
     DeployDrawerProjectMode,
     DeployDrawerResource,
+    DeployDrawerTarget,
     DeployDrawerValues,
     DeployDrawerVersion
   } from './types'
@@ -75,6 +77,8 @@
     impactedLoading?: boolean
     /** Why Deploy cannot run, said in the footer; empty leaves Deploy to the other states. */
     blocker?: string
+    /** The Deployment Settings the chosen environment goes live through; two or more make Deploy hand them off in `handoff`. */
+    targets?: DeployDrawerTarget[]
   }
 
   const props = withDefaults(defineProps<DeployDrawerProps>(), {
@@ -94,12 +98,14 @@
     dependenciesOpen: false,
     dependenciesLoadingKeys: () => [],
     impactedLoading: false,
-    blocker: ''
+    blocker: '',
+    targets: () => []
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: DeployDrawerValues]
     retry: [event: MouseEvent]
+    handoff: [event: Event, targets: DeployDrawerTarget[]]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -218,6 +224,7 @@
       projectId: hasProjects.value ? (project.value.id ?? '') : '',
       environment: environment.value
     })
+    if (props.targets.length > 1) emit('handoff', event, props.targets)
     open.value = false
   }
 </script>

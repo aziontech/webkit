@@ -223,7 +223,7 @@
     :open="open"
     :title="title"
     description="An instance runs a function on this resource with its own arguments."
-    :submit-label="editingId ? 'Save' : 'Add function instance'"
+    :submit-label="editingId ? 'Save' : 'Add'"
     :shortcut-label="editingId ? 'Save function instance' : 'Add function instance'"
     :busy="submitting"
     @update:open="onOpenChange"

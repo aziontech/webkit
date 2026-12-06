@@ -85,6 +85,11 @@
       "name": "ResourceDeployments",
       "summary": "Deploying a resource to the deployments that use it: `target-label=\"Deployment\"` with two deployments as the choice cards, no Project section and no Projects impacted, because neither is passed.",
       "file": "variants/resource-deployments.vue"
+    },
+    {
+      "name": "ProgressHandoff",
+      "summary": "A multi-target deploy handed to `create/create-deploy-progress-dialog`: Production goes live through three Deployment Settings, so Deploy emits `handoff` with them and closes, and the page opens the progress dialog on those targets with their per-target status; the last one fails on the first run and Retry failed sends it again. Preview has one Deployment Setting, so its Deploy reports through the drawer's run toast instead.",
+      "file": "variants/progress-handoff.vue"
     }
   ]
 }

@@ -80,11 +80,13 @@ The block takes the deploy targets through props and emits every action; it fetc
 | `blocker`                 | `string`                      | Why Deploy cannot run, said in the footer and tied to Deploy by `aria-describedby`.            |
 | `v-model:versions`        | `Record<string, string>`      | The picked version per resource key; every open resets it to `defaultValues`.                  |
 | `v-model:environment`     | `string`                      | The chosen environment; every open resets it to `defaultValues`.                               |
+| `targets`                 | `DeployDrawerTarget[]`        | The Deployment Settings the chosen environment goes live through; two or more hand off.        |
 
-| Event    | Payload           | When                                                                                     |
-| -------- | ----------------- | ---------------------------------------------------------------------------------------- |
-| `submit` | `(event, values)` | Deploy; `values` carry the picked version per resource, the project and the environment. |
-| `retry`  | `(event)`         | Retry in the load error.                                                                 |
+| Event     | Payload            | When                                                                                              |
+| --------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| `submit`  | `(event, values)`  | Deploy; `values` carry the picked version per resource, the project and the environment.          |
+| `retry`   | `(event)`          | Retry in the load error.                                                                          |
+| `handoff` | `(event, targets)` | Deploy of a multi-target deploy (two or more `targets`), right after `submit`; the drawer closes. |
 
 The `environment-alerts` slot renders under the environment choices with `{ environment, project }`, for alerts about what the chosen environment changes. A dependency with `sharedWith` carries a Shared `Tag` in a `Tooltip` naming the other services, and one info `Alert` above the list says it deploys at one version; Projects impacted shows only when there are projects, with an environment heading and a count per group once they span more than one environment.
 
@@ -120,6 +122,30 @@ Then delete `sample.ts`. The page reports the run through the toast (`state/stat
 ### Deployments that use this resource
 
 A resource that is not deployed through projects and environments (a function, an application or a firewall referenced by deployments) deploys to the deployments that use it. Pass those deployments as `environments`, leave out `projectGroups`, `newProject` and `impacted`, and set `target-label="Deployment"` with a `target-hint` that says where the version goes live: the Project and Projects impacted sections disappear and the choice cards list the deployments. `submit` carries `projectMode: 'existing'`, an empty `projectId` and the picked deployment in `environment`. ResourceDeployments shows it.
+
+### Multi-target handoff
+
+A deploy whose environment goes live through several Deployment Settings, each settling on its own, hands its run to `create/create-deploy-progress-dialog`. Pass the chosen environment's settings as `targets` (`DeployDrawerTarget`: `id`, `name`, `environments`); with two or more, Deploy emits `submit` and then `handoff` with those targets, and closes. The page opens the progress dialog on them: `:items="targets"` (each starts Queued), `:statuses` and `:messages` keyed by target id as the deploy reports, `v-model:open` set on `handoff`. The run reports through the progress dialog's one entry in the package run store (`@aziontech/ui/use-async-run`), so the page starts no run of its own for a handed-off deploy; a single-target deploy keeps the drawer's run toast. ProgressHandoff shows both.
+
+```vue
+<template>
+  <CreateDeployProgressDialog
+    v-model:open="progressOpen"
+    :items="handed"
+    :statuses="statuses"
+    :messages="messages"
+    @retry="(_event, failed) => retry(failed)"
+  >
+    <template #actions>
+      <CreateDeployDrawer
+        :targets="targetsOf(environment)"
+        @submit="(_event, values) => targetsOf(values.environment).length < 2 && deploy(values)"
+        @handoff="(_event, targets) => { handed = targets; progressOpen = true; deployEach(targets) }"
+      />
+    </template>
+  </CreateDeployProgressDialog>
+</template>
+```
 
 When the page already has its own Deploy button (a version page header, a save bar's Deploy), set `:trigger="false"` and open the drawer with `v-model:open`.
 
@@ -195,11 +221,13 @@ When the page already has its own Deploy button (a version page header, a save b
 - LoadError: the deploy targets failed to load (`error` on the Service drawer, with `retry`; this variant shows the project drawer); a danger `Alert` with Retry, which reloads them as Skeletons, and Deploy disabled.
 - NoEnvironment: nothing bound and no environment; a one-line empty Resources card, an `EmptyState` with Add environment, and Deploy disabled with the reason in the footer.
 - ResourceDeployments: a resource deployed to the deployments that use it; `target-label="Deployment"`, two deployments as the choices, no Project and no Projects impacted.
+- ProgressHandoff: Production goes live through three Deployment Settings, so Deploy emits `handoff` and closes, and the progress dialog opens on those targets with their per-target status; the last fails on the first run and Retry failed sends it again. Preview has one, so it reports through the run toast.
 - Dependencies: the open Dependencies disclosure with a Shared dependency, a not-versioned integration and a dependency with no ready version that blocks Deploy; changing the service version reloads the list. The first run fails and its toast offers Edit and Redeploy; Redeploy succeeds.
 
 ## Related
 
 - `create/create-drawer` — the drawer that creates items rather than deploying.
+- `create/create-deploy-progress-dialog` — where a multi-target deploy goes after `handoff`.
 - `detail/detail-deployment-logs` — the run a deploy streams once it starts.
 - `state/state-async-submit` — the toast and outcome rule every deploy started here follows.
 - `detail/detail-deployment-logs` — the logs of a deploy after it ran.

@@ -4,13 +4,15 @@ import { describe, expect, it } from 'vitest'
 import CreateDeployDrawer from '../../../../blocks/create/create-deploy-drawer/create-deploy-drawer.vue'
 import {
   sampleDeployTargets,
-  sampleResourceDeployments
+  sampleResourceDeployments,
+  sampleTargetsByEnvironment
 } from '../../../../blocks/create/create-deploy-drawer/sample'
 import Dependencies from '../../../../blocks/create/create-deploy-drawer/variants/dependencies.vue'
 import Environment from '../../../../blocks/create/create-deploy-drawer/variants/environment.vue'
 import LoadError from '../../../../blocks/create/create-deploy-drawer/variants/load-error.vue'
 import Loading from '../../../../blocks/create/create-deploy-drawer/variants/loading.vue'
 import NoEnvironment from '../../../../blocks/create/create-deploy-drawer/variants/no-environment.vue'
+import ProgressHandoff from '../../../../blocks/create/create-deploy-drawer/variants/progress-handoff.vue'
 import ResourceDeployments from '../../../../blocks/create/create-deploy-drawer/variants/resource-deployments.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -243,5 +245,54 @@ describe('create-deploy-drawer targets', () => {
       projectId: '',
       environment: 'web-app-production'
     })
+  })
+})
+
+describe('create-deploy-drawer multi-target handoff', () => {
+  it('emits handoff with the targets after submit and closes on a multi-target deploy', async () => {
+    const targets = sampleTargetsByEnvironment.Production!
+    const view = render(CreateDeployDrawer, {
+      props: { ...sampleDeployTargets, targets, open: true, 'onUpdate:open': () => undefined }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy' }))
+    await waitFor(() => expect(view.emitted('handoff')).toHaveLength(1))
+    const [event, handed] = view.emitted<[Event, unknown]>('handoff')![0]!
+    expect(event).toBeInstanceOf(Event)
+    expect(handed).toEqual(targets)
+    expect(view.emitted('submit')).toHaveLength(1)
+    expect(view.emitted<unknown[]>('update:open')?.at(-1)).toEqual([false])
+  })
+
+  it('emits no handoff for a single target', async () => {
+    const view = render(CreateDeployDrawer, {
+      props: {
+        ...sampleDeployTargets,
+        targets: sampleTargetsByEnvironment.Preview,
+        open: true,
+        'onUpdate:open': () => undefined
+      }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy' }))
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    expect(view.emitted('handoff')).toBeUndefined()
+  })
+
+  it('opens the progress dialog on the handed-off targets in ProgressHandoff', async () => {
+    render(ProgressHandoff)
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const drawer = await screen.findByRole('dialog')
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Deploy' }))
+    const progress = await waitFor(
+      () => {
+        const found = screen.getByRole('dialog')
+        expect(found.textContent).toContain('storefront-waf')
+        return found
+      },
+      { timeout: 4000 }
+    )
+    expect(progress.textContent).toContain('shared-storefront')
+    expect(progress.textContent).toContain('Deploying')
   })
 })
