@@ -5762,3 +5762,7 @@ Budget-raise: package unpacked 37,830,000 → 37,900,000 bytes (measured 37,848,
 Budget-raise: css-console 25.6 KB → 25.7 KB (integration of run R4): the theme lane's `focus-ring*` and `popup-*` utilities (R4-TH-2) and the bugs-a lane's container-query classes and fallback faces (R4-BA-1, R4-BA-5) each raised the same limit from 25.35 KB; together they need both raises. Re-measured in the integration run.
 
 Budget-raise: console-application-scene 125.4 KB → 125.5 KB (measured 125.46 KB, integration of run R4): the scene renders the DataTable of the bugs-a lane (R4-BA-1, raised to 125.4 KB there) and the `ConsoleMockupShell` of the i18n lane, whose labels come through `useTranslate` (R4-I18N-1, raised only on `console-trace-scene` there); together they need both raises (R4-INT-2).
+
+Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.24 KB): ConsoleLayout calls `useRouterLinks`, so every in-app `href` a console page renders (Button, IconButton, Link, a plain anchor) goes through the app's router instead of reloading the page, the most frequent gap of the console build (CNK-9). One listener in the layout costs less than router code in every link component.
+
+Budget-raise: console-layout 97.65 KB → 97.9 KB (measured 97.82 KB): the same `useRouterLinks` call (CNK-9).

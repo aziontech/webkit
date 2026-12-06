@@ -7,6 +7,7 @@
     useAppNavigation
   } from '../../../composables/use-app-navigation'
   import { useAppNavigationMenu } from '../../../composables/use-app-navigation-menu'
+  import { useRouterLinks } from '../../../composables/use-router-links'
   import { useShortcuts } from '../../../composables/use-shortcuts'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -174,6 +175,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'console-layout')
 
   const appNavigation = useAppNavigation()
+  useRouterLinks()
   const { currentPath, currentPage, hrefOf, follow } = appNavigation
 
   const appMenu = proxyRefs(
