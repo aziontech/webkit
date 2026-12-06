@@ -61,6 +61,23 @@ Copies the command, with an `aria-label` (`Copy the Via CLI command`) and a `cop
 
 While `loading` is set, `Skeleton`s draw the block's footprint in a busy status region: the empty-state band, one row per method and the two promo cards.
 
+## First use or no match — one rule
+
+The list page decides which empty moment it is in from what the API says, never from the rows on screen:
+
+| The collection                                    | Renders                                             |
+| ------------------------------------------------- | --------------------------------------------------- |
+| has never had an item (the unfiltered total is 0) | this block, in place of the whole table and its bar |
+| has items, but the filter or search matches none  | the table's own empty state, with Clear filters     |
+| is still loading, or failed to load               | the table's skeleton, or its error state with Retry |
+
+So the page renders this block only when the unfiltered request returns 0 and nothing is filtered; `view/view-table` keeps its filter bar and draws its no-match row in every other empty case. The two never show together.
+
+```vue
+<StateFirstUse v-if="!loading && !error && total === 0 && !filtered" />
+<TableView v-else :resources="rows" :loading="loading" :error="error" />
+```
+
 ## Data
 
 The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.

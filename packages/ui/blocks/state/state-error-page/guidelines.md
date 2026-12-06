@@ -44,7 +44,7 @@ Two at most, side by side, wrapping on narrow screens. The way out is secondary 
 
 ### D. Reference line — `CopyButton`, `Timestamp`
 
-Under the actions, in muted text: `Code` and the machine-readable error code, `ID` and the request ID with a `CopyButton`, and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state.
+Under the actions, in muted text: `Code` and the machine-readable error code, `ID` and the request ID with a `CopyButton`, and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state. Each piece shows only when the app passes it: no request ID hides the ID and its copy button, no `time` hides the time, and with neither and no `errorCode` the line is gone. The block never invents a reference.
 
 ## Data
 
@@ -56,10 +56,10 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 | `errorCode`   | `string` | Machine-readable code in the reference line (`NOT_FOUND`). |
 | `title`       | `string` | The `EmptyState` title (`Page not found`).                 |
 | `description` | `string` | The sentence under it: why, and what to do.                |
-| `requestId`   | `string` | The request ID, with its copy button.                      |
-| `time`        | `string` | When the request failed, ISO 8601, shown in UTC.           |
+| `requestId`   | `string` | The request ID, with its copy button; empty hides it.      |
+| `time`        | `string` | When the request failed, ISO 8601, in UTC; empty hides it. |
 | `homeHref`    | `string` | Where Go to home goes (`/`).                               |
-| `docsHref`    | `string` | Where Docs goes, in a new tab.                             |
+| `docsHref`    | `string` | Where Docs goes, in a new tab; empty hides Docs.           |
 
 | Slot      | What it does                                       |
 | --------- | -------------------------------------------------- |

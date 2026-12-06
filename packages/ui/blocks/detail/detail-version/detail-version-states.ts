@@ -64,3 +64,11 @@ export const saveActions = (deploysOnBuild: boolean): VersionDetailAction[] => [
 
 export const ADD_VERSION = '__create-version__'
 export const ADD_ENVIRONMENT = '__create-environment__'
+
+export const hasPanel = (tab: VersionDetailTab, slotted: boolean) =>
+  slotted || BUILT_IN_TABS.includes(tab)
+
+export const defaultTrail = (resource: { name: string; href: string }) => [
+  { label: 'Resources', href: '/resources' },
+  { label: resource.name, href: resource.href }
+]

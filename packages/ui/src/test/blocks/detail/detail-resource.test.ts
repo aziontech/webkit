@@ -342,3 +342,43 @@ describe('detail-resource DeployAction', () => {
     expect(view.emitted<unknown[]>('deploy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 })
+
+describe('detail-resource loading and errors', () => {
+  it('shows the resource page wire while loading, never the sample', () => {
+    const view = render(DetailsPage, { props: { loading: true, error: 'ignored' } })
+    const status = view.getByTestId('resource-page-skeleton')
+    expect(status).toHaveAttribute('role', 'status')
+    expect(status).toHaveAttribute('aria-busy', 'true')
+    expect(status.textContent).toContain('Loading resource.')
+    expect(view.queryByTestId('resource-error-state')).toBeNull()
+    expect(view.queryByRole('tab')).toBeNull()
+  })
+
+  it('renders the permission state with the request ID for a 403', () => {
+    const view = render(DetailsPage, {
+      props: { error: { status: 403, requestId: 'req_42' } }
+    })
+    const state = view.getByTestId('resource-error-state')
+    expect(state.dataset['kind']).toBe('permission')
+    expect(state.textContent).toContain("You don't have access to this resource")
+    expect(state.textContent).toContain('req_42')
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+
+  it('renders not found for a 404', () => {
+    const view = render(DetailsPage, { props: { error: { status: 404 } } })
+    expect(view.getByTestId('resource-error-state').dataset['kind']).toBe('not-found')
+    expect(view.container.textContent).toContain("Couldn't find this resource")
+  })
+
+  it('renders any other failure with Retry, emitted as retry', async () => {
+    const view = render(DetailsPage, { props: { error: 'The service is unavailable.' } })
+    const state = view.getByTestId('resource-error-state')
+    expect(state.dataset['kind']).toBe('generic')
+    expect(state.textContent).toContain('The service is unavailable.')
+    expect(view.queryByText(/ID/)).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    const [[event]] = view.emitted('retry') as [[MouseEvent]]
+    expect(event).toBeInstanceOf(MouseEvent)
+  })
+})

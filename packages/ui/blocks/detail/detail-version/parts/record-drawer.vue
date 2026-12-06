@@ -9,12 +9,15 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { ref, watch } from 'vue'
+
+  import VersionLeaveDialog from './version-leave-dialog.vue'
 
   export interface RecordDrawerProps {
     /** The drawer title, Add or Edit and the record kind. */
@@ -31,13 +34,16 @@
     saving?: boolean
     /** The record is only read: the fields are disabled and there is no submit. */
     readonly?: boolean
+    /** The fields as edited; while the drawer is open and they differ from how it opened, closing it or leaving the page asks first. */
+    draft?: unknown
   }
 
   const props = withDefaults(defineProps<RecordDrawerProps>(), {
     removeLabel: '',
     error: '',
     saving: false,
-    readonly: false
+    readonly: false,
+    draft: undefined
   })
 
   const emit = defineEmits<{
@@ -51,6 +57,23 @@
   }>()
 
   const drawerOpen = defineModel<boolean>('open', { required: true })
+
+  const leaveGuard = useLeaveGuard(() => props.draft, {
+    enabled: () => drawerOpen.value && !props.readonly && !props.saving
+  })
+
+  watch(
+    drawerOpen,
+    (isOpen) => {
+      if (isOpen) leaveGuard.commit()
+    },
+    { immediate: true }
+  )
+
+  const requestOpen = async (next: boolean) => {
+    if (next) drawerOpen.value = true
+    else if (await leaveGuard.confirmLeave()) drawerOpen.value = false
+  }
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
@@ -67,9 +90,10 @@
 
 <template>
   <Drawer
-    v-model:open="drawerOpen"
+    :open="drawerOpen"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -121,7 +145,7 @@
               :label="readonly ? 'Close' : 'Cancel'"
               variant="outline"
               size="medium"
-              @click="drawerOpen = false"
+              @click="requestOpen(false)"
             />
             <Button
               v-if="!readonly"
@@ -145,4 +169,5 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <VersionLeaveDialog :guard="leaveGuard" />
 </template>

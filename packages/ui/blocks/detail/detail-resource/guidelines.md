@@ -63,15 +63,18 @@ For a resource made from the CLI, the `detail/detail-get-started` section follow
 
 The primary (ResourceOverview) takes the resource through a prop, owns the open tab as a model and emits its actions; it fetches nothing. `ResourceDetailResource`, `ResourceDetailTab` and `ResourceDetailProps` are exported from `detail-resource.vue`, and `sample.ts` holds the sample resource the block renders when `resource` is left out. The other variants are whole screens of their own (a service, a policy, an application with working tabs); their records are in `sample.ts` too.
 
-| Prop / model  | Type                     | What it does                                                                                                     |
-| ------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `resource`    | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab routes. |
-| `v-model:tab` | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the route.                                 |
+| Prop / model  | Type                     | What it does                                                                                                                                                                               |
+| ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `resource`    | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab routes.                                                                           |
+| `v-model:tab` | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the route.                                                                                                           |
+| `loading`     | `boolean`                | True while the resource loads: the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page, never the sample. |
+| `error`       | `ResourceErrorInput`     | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access to the resource, with the request ID; 404: not found; anything else: the error with Retry.    |
 
 | Event                | Payload          | When                                                        |
 | -------------------- | ---------------- | ----------------------------------------------------------- |
 | `resource-action`    | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
 | `connect-repository` | `(event)`        | Connect Git repository under Source.                        |
+| `retry`              | `(event)`        | Retry in the error state.                                   |
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
@@ -87,7 +90,7 @@ To go live, render the block from a page that owns the request and the route:
 
   const route = useRoute()
   const router = useRouter()
-  const { data } = useResource(route.params.id)
+  const { data, pending, error, refresh } = useResource(route.params.id)
   const tab = computed({
     get: () => (route.params.tab ?? 'overview') as ResourceDetailTab,
     set: (next) => router.push(`/resources/${route.params.id}/${next}`)
@@ -96,9 +99,11 @@ To go live, render the block from a page that owns the request and the route:
 
 <template>
   <DetailResource
-    v-if="data"
     v-model:tab="tab"
     :resource="data"
+    :loading="pending && !data"
+    :error="error"
+    @retry="refresh()"
     @connect-repository="router.push(`/resources/${route.params.id}/build`)"
   />
 </template>
@@ -154,9 +159,11 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 - ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its own route.
 - Resource: the summary card alone, in its resource shape.
+- Loading (`loading`): the resource page wire, tab bands over a heading and a card of rows, in one `role="status"` region.
+- Error (`error`): the state-error-page look in the page body. A 401 or 403 reads You don't have access to the resource, with the request ID to quote; a 404 reads not found; anything else names the failure and offers Retry.
 - NoDeployment: the same page for a resource never deployed (`deploymentId: ''`): the summary reads Not deployed yet in place of the address, with None, None and Not deployed as muted values and no Visit.
 - FirstDeploy: the summary cards before and during the first deploy. A resource never deployed shows Not deployed yet in place of the address, None, Not deployed and Not yet as muted values, Connect Git repository and Project upload under Source, and no Visit; a service on its first deploy reads Deploying · Build with a loading `StatusIndicator`, and one that serves nothing reads Inactive.
-- ResourceVersions: the Versions tab, a small Versions heading with Add version over the controls row (Filter by status, Search, Refresh, Download CSV, Columns) and the versions table.
+- ResourceVersions: the Versions tab, a small Versions heading with New version over the controls row (Filter by status, Search, Refresh, Download CSV, Columns) and the versions table.
 - ResourceBuild: the Build tab, the Git repository, Build configuration and Deployment bands, with a save bar once a command changes.
 - ResourceBuildConnected: the Build tab of a resource with a connected repository, its link and a danger Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, and the save bar once a value changes.
 

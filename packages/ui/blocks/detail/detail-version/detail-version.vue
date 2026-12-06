@@ -1,14 +1,15 @@
 <script setup lang="ts">
   import ConfigProvider from '@aziontech/ui/config-provider'
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Resizable from '@aziontech/ui/resizable'
-  import { computed, ref, watch } from 'vue'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
+  import { computed, ref } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
+  import { useVersionDescription } from './composables/use-version-description'
   import { useVersionNavigation } from './composables/use-version-navigation'
   import { useVersionSettings } from './composables/use-version-settings'
   import type { VersionDetailItem, VersionDetailLists } from './detail-version-lists'
-  import { BUILT_IN_TABS, saveActions, VERSION_TABS } from './detail-version-states'
+  import { defaultTrail, hasPanel, saveActions, VERSION_TABS } from './detail-version-states'
   import {
     isEditableState,
     saveActionOf,
@@ -18,6 +19,8 @@
     type VersionState
   } from './lib/version-actions'
   import CreatingWire from './parts/creating-wire.vue'
+  import ResourceErrorState from './parts/resource-error-state.vue'
+  import ResourcePageSkeleton from './parts/resource-page-skeleton.vue'
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionExternalTab from './parts/version-external-tab.vue'
@@ -194,6 +197,10 @@
     lists?: VersionDetailLists
     /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
     now?: string | number | Date
+    /** True while the version loads: the resource page wire stands in for the workspace, never the sample. */
+    loading?: boolean
+    /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -211,7 +218,8 @@
     tabs: undefined,
     breadcrumbs: undefined,
     lists: () => ({}),
-    now: undefined
+    now: undefined,
+    error: null
   })
 
   const emit = defineEmits<{
@@ -227,6 +235,7 @@
     'version-change': [event: Event, versionId: string]
     'open-version': [event: Event, versionId: string]
     action: [event: MouseEvent | KeyboardEvent, request: VersionDetailActionRequest]
+    retry: [event: MouseEvent]
   }>()
 
   const versionId = defineModel<string>('versionId', { default: '' })
@@ -286,18 +295,10 @@
       revertTo: props.revertable && deployed.value ? viewed.value.name : undefined
     })
   )
-  const crumbs = computed(
-    () =>
-      props.breadcrumbs ?? [
-        { label: 'Resources', href: '/resources' },
-        { label: resource.value.name, href: resource.value.href }
-      ]
-  )
+  const crumbs = computed(() => props.breadcrumbs ?? defaultTrail(resource.value))
   const tabLabel = computed(
     () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
   )
-  const hasPanel = (tab: VersionDetailTab, slotted: boolean) =>
-    slotted || BUILT_IN_TABS.includes(tab)
 
   const { form, leaveGuard, snapshot } = useVersionSettings({
     model: settings,
@@ -307,19 +308,17 @@
   })
   const historyBasis = ref(348)
   const phone = usePhoneWidth()
-  const description = ref('')
   const draftText = ref('')
   const editing = ref(false)
+  const { description, openHistory, saveDescription } = useVersionDescription({
+    draftText,
+    editing,
+    comment: () => version.value.comment,
+    historyOpen: historyExpanded,
+    onSave: (event, text) => emit('save-description', event, text)
+  })
 
   const environmentName = computed(() => environment.value || environments.value[0]?.name || '')
-
-  watch(
-    () => version.value.comment,
-    (next) => {
-      description.value = next
-    },
-    { immediate: true }
-  )
 
   const { openVersion, pickVersion, pickEnvironment } = useVersionNavigation({
     viewedId: () => viewed.value.id,
@@ -331,20 +330,6 @@
     onChange: (event, id) => emit('version-change', event, id)
   })
 
-  const openHistory = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
-    if (value === 'history' && historyExpanded.value) {
-      historyExpanded.value = false
-      return
-    }
-    editing.value = value === 'edit'
-    if (editing.value) draftText.value = description.value
-    historyExpanded.value = true
-  }
-  const saveDescription = (event: MouseEvent) => {
-    description.value = draftText.value.trim()
-    editing.value = false
-    emit('save-description', event, description.value)
-  }
   const ACTION_EVENTS: Partial<Record<VersionActionId, (event: MouseEvent) => void>> = {
     'cancel-build': (event) => emit('cancel-build', event),
     'new-version': (event) => emit('add-version', event),
@@ -374,7 +359,20 @@
       :now="clock"
       class="min-h-0 flex-1"
     >
-      <div class="flex h-full min-h-0 flex-col">
+      <ResourcePageSkeleton
+        v-if="loading"
+        label="Loading version."
+      />
+      <ResourceErrorState
+        v-else-if="error"
+        :error="error"
+        :label="versionId ? `version ${versionId}` : 'this version'"
+        @retry="(event) => emit('retry', event)"
+      />
+      <div
+        v-else
+        class="flex h-full min-h-0 flex-col"
+      >
         <VersionTrail
           :items="crumbs"
           :resource="resource"

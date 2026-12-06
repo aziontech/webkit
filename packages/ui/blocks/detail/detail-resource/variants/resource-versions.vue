@@ -38,7 +38,7 @@
               >
                 <template #actions>
                   <Button
-                    label="Add version"
+                    label="New version"
                     icon="az az-plus"
                     variant="outline"
                     size="medium"

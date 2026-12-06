@@ -196,6 +196,7 @@
 
       <RecordDrawer
         v-model:open="drawerOpen"
+        :draft="form"
         :title="drawerTitle"
         description="How long browsers and the edge keep a response, and what makes two requests two cached objects."
         :submit-label="editingId ? 'Save' : 'Add cache settings'"

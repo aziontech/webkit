@@ -1,11 +1,13 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
 
+  import { sampleErrorReference } from '../sample'
   import StateErrorPage from '../state-error-page.vue'
 </script>
 
 <template>
   <StateErrorPage
+    v-bind="sampleErrorReference"
     :code="403"
     error-code="FORBIDDEN"
     title="You don't have access to this page"

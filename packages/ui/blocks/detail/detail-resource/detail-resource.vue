@@ -3,9 +3,12 @@
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed } from 'vue'
 
+  import ResourceErrorState from './parts/resource-error-state.vue'
   import ResourceGetStarted from './parts/resource-get-started.vue'
+  import ResourcePageSkeleton from './parts/resource-page-skeleton.vue'
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
@@ -41,10 +44,16 @@
   export interface ResourceDetailProps {
     /** The resource the page shows. Left out, the sample renders. */
     resource?: ResourceDetailResource
+    /** True while the resource loads: the resource page wire stands in for the page. */
+    loading?: boolean
+    /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<ResourceDetailProps>(), {
-    resource: undefined
+    resource: undefined,
+    loading: false,
+    error: null
   })
 
   const emit = defineEmits<{
@@ -53,11 +62,14 @@
       value: DropdownMenuItemValue
     ]
     'connect-repository': [event: MouseEvent]
+    retry: [event: MouseEvent]
   }>()
 
   const activeTab = defineModel<ResourceDetailTab>('tab', { default: 'overview' })
 
   const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
+
+  const subject = computed(() => props.resource?.name ?? 'this resource')
 
   const { formatRelativeTime } = useLocale()
   const created = computed(
@@ -70,7 +82,20 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <ResourcePageSkeleton
+    v-if="loading"
+    label="Loading resource."
+  />
+  <ResourceErrorState
+    v-else-if="error"
+    :error="error"
+    :label="subject"
+    @retry="(event) => emit('retry', event)"
+  />
+  <div
+    v-else
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <h1 class="sr-only">{{ resource.name }}</h1>
     <ResourceTabBar
       v-model="activeTab"

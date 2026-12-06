@@ -264,6 +264,7 @@
 
       <RecordDrawer
         v-model:open="drawerOpen"
+        :draft="form"
         :title="drawerTitle"
         description="Pick a function and the arguments it runs with on this resource."
         :submit-label="editingId ? 'Save' : 'Add function instance'"

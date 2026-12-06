@@ -187,6 +187,7 @@
 
       <RecordDrawer
         v-model:open="drawerOpen"
+        :draft="form"
         :title="drawerTitle"
         description="Requests whose User-Agent matches the expression belong to the group."
         :submit-label="editingId ? 'Save' : 'Add device group'"

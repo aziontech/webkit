@@ -381,3 +381,68 @@ describe('detail-version versionActions', () => {
     expect(shape('archived')).toEqual(['new-version', ['delete-version']])
   })
 })
+
+describe('detail-version loading and errors', () => {
+  it('shows the resource page wire while loading, never the sample', () => {
+    const view = render(DetailVersion, { props: { loading: true } })
+    const status = view.getByTestId('resource-page-skeleton')
+    expect(status).toHaveAttribute('role', 'status')
+    expect(status).toHaveAttribute('aria-busy', 'true')
+    expect(status.textContent).toContain('Loading version.')
+    expect(view.queryByTestId('version-detail-bar')).toBeNull()
+  })
+
+  it('names the version in the permission state and quotes the request ID', () => {
+    const view = render(DetailVersion, {
+      props: { versionId: 'AEO25I38', error: { status: 401, requestId: 'req_9' } }
+    })
+    const state = view.getByTestId('resource-error-state')
+    expect(state.dataset['kind']).toBe('permission')
+    expect(state.textContent).toContain("You don't have access to version AEO25I38")
+    expect(state.textContent).toContain('req_9')
+    expect(view.queryByTestId('version-detail-bar')).toBeNull()
+  })
+
+  it('renders not found for a 404 and Retry for anything else', async () => {
+    const view = render(DetailVersion, { props: { error: { status: 404 } } })
+    expect(view.getByTestId('resource-error-state').dataset['kind']).toBe('not-found')
+    await view.rerender({ error: { status: 500, title: 'The version did not load' } })
+    expect(view.getByTestId('resource-error-state').textContent).toContain(
+      'The version did not load'
+    )
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+  })
+})
+
+describe('detail-version list drawer leave guard', () => {
+  it('closes a clean drawer at once and asks before closing a dirty one', async () => {
+    render(DetailVersion, { props: { tab: 'device-groups' } })
+    await fireEvent.click(screen.getByRole('button', { name: 'Add device group' }))
+    let drawer = await screen.findByRole('dialog', { name: 'Add device group' })
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Add device group' })).toBeNull()
+    )
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Add device group' }))
+    drawer = await screen.findByRole('dialog', { name: 'Add device group' })
+    await fireEvent.update(within(drawer).getByRole('textbox', { name: 'Name' }), 'smart-tv')
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(screen.getByRole('dialog', { name: 'Add device group' })).toBeTruthy()
+
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }))
+    await fireEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Discard changes'
+      })
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Add device group' })).toBeNull()
+    )
+  })
+})
