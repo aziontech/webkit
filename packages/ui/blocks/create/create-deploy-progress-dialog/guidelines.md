@@ -43,7 +43,7 @@ Retry failed appears only when the run settled with failures, as a secondary but
 
 ### Outcome toast — through `toast`
 
-One toast id for the run, raised only while the dialog is hidden, so it never covers the dialog's own footer: `toast.loading` with "It keeps running if you leave." while the run goes on, then `toast.success` or `toast.error` (`duration: 0`, `closable`) with **Edit** and **Redeploy** when it settles. Opening the dialog dismisses the toast; a run that settled while the dialog was open already showed its outcome there, so closing it raises no toast. Edit reopens the dialog on the failed rows; Redeploy emits `redeploy` so the page runs every setting again. Never View deployments. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+The run lives in the package run store (`@aziontech/ui/use-async-run`) under one id, so it keeps reporting after the page unmounts. Its toast shows only while the dialog is hidden, so it never covers the dialog's own footer: the block starts the run in the store (`startRun`) as soon as a row leaves the queue, with `reportsInline` true while the dialog is open, so the loading toast ("It keeps running if you leave.") shows only while the dialog is hidden, and when the rows settle `settleRun` turns it into the success toast or the permanent failure toast (`closable`) with exactly **Edit** and **Redeploy**. Opening the dialog dismisses the progress toast and hiding it raises it again, and a run that settles while the dialog is open (`reportsInline`) already showed its outcome there, so closing it raises no toast. Leaving the page never dismisses the run's toast. Edit reopens the dialog on the failed rows; Redeploy emits `redeploy` so the page runs every setting again. Never View deployments. This page body raises its toasts only through the run store and `toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -72,7 +72,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 <script setup lang="ts">
   import CreateDeployProgressDialog from './create-deploy-progress-dialog.vue'
 
-  const { settings, retry, redeploy } = useDeployRun(deploymentId)
+  const { settings, retry, redeploy } = useDeployment(deploymentId)
 </script>
 
 <template>
@@ -85,7 +85,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+`useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and its import.
 
 ## Do
 

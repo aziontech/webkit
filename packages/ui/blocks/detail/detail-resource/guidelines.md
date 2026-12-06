@@ -53,7 +53,7 @@ For a resource made from the CLI, the `detail/detail-get-started` section follow
 - Count the service's hostnames from one list: the `+N` popover, its heading and the Domains node read the same `serviceDomains`. The aliases are generated hostnames, so Custom domains stays None until the user adds one.
 - Bind, create and remove act on staged state only. Nothing reaches Production until Deploy, and the deploy drawer lists every staged change before it runs.
 - Show the staged count on the tab row next to Deploy, so it stays visible from every tab.
-- Report the deploy through the state-async-submit toast (Edit and Redeploy) and clear the staged marks once it succeeds.
+- Report the deploy through the package run store (`@aziontech/ui/use-async-run`): one state-async-submit toast with Edit and Redeploy that keeps reporting after the page unmounts, and clear the staged marks once it succeeds.
 - A node that collects many resources adds to itself through the diagram's `actions` slot: the Domains node of ServiceOverview carries an outlined small `IconButton` (`az az-plus`) named Add domain inside a `Tooltip`, picked by `node.key === 'domains'`. Never hand-draw a node card to get the `+`.
 
 ## Data

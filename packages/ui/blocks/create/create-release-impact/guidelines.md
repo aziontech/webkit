@@ -23,7 +23,7 @@ The page opens with a large `PageHeader` (its `h1` reads Review and deploy) and 
 
 ### B. Outcome — `Alert`, `Button` (required after a run)
 
-When a run ends, one `Alert` above the columns says how it ended: `severity="danger"` with what was refused and that nothing changed in traffic, or `severity="success"` with what serves now. Both carry **Edit** and **Redeploy** in the `action` slot. The page `Alert` is the outcome; when the run ends the loading toast is dismissed and no outcome toast is raised, so nothing covers the docked bar and the user never meets the same message twice.
+When a run ends, one `Alert` above the columns says how it ended: `severity="danger"` with what was refused and that nothing changed in traffic, or `severity="success"` with what serves now. Both carry **Edit** and **Redeploy** in the `action` slot. While the page is on screen the page `Alert` is the outcome: the run store (`@aziontech/ui/use-async-run`) dismisses the loading toast instead of raising an outcome toast, so nothing covers the docked bar and the user never meets the same message twice. When the user has left the page or the tab is hidden, the store raises the outcome toast (a failure stays until closed) with **Edit** and **Redeploy**.
 
 ### C. Resource cards — `Card`, `Switch`, `Tag`, `Tooltip` (required)
 
@@ -51,11 +51,11 @@ The `Card` footer sums the reach in one sentence: projects, environments and Dep
 
 ### G. Footer and commit — `SaveBar`, `Button`, `ConfirmDialog` (required)
 
-`SaveBar variant="docked"` at the bottom of the page: the hint on the start side, replaced by the blocker with a warning icon when there is one, so each sits on one line; on the end side Cancel (outlined, back to the service) and Deploy release (primary, cloud icon). Deploy release opens a `ConfirmDialog` (`variant="primary"`) titled "Deploy this release?" that lists every resource and version and the reach. Confirm closes it and emits `deploy`; the parent sets `deploying`, then `deployed` or `deployError`, and the block shows the run as an async action (`state/state-async-submit`): one `toast.loading` ("Deploying release…", with "It keeps running if you leave.") follows the run, and when it ends that toast is dismissed and the page `Alert` takes over with **Edit** and **Redeploy**. Never View deployments. On a phone the hint is hidden and Cancel and Deploy release share one row, so the bar stays short. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+`SaveBar variant="docked"` at the bottom of the page: the hint on the start side, replaced by the blocker with a warning icon when there is one, so each sits on one line; on the end side Cancel (outlined, to `cancelHref`, the resource the release started from) and Deploy release (primary, cloud icon). Deploy release opens a `ConfirmDialog` (`variant="primary"`) titled "Deploy this release?" that lists every resource and version and the reach. Confirm closes it and emits `deploy`; the parent sets `deploying`, then `deployed` or `deployError`, and the block shows the run as an async action (`state/state-async-submit`): the block starts the run in the package run store (`useAsyncRun().startRun` under the id `release-impact-run`), whose loading toast ("Deploying release…", with "It keeps running if you leave.") follows the run; when it ends the page `Alert` takes over with **Edit** and **Redeploy** while the page is on screen, and the outcome toast reports it anywhere else. Leaving the page never dismisses the run's toast. Never View deployments. On a phone the hint is hidden and Cancel and Deploy release share one row, so the bar stays short. This page body raises its toasts only through the run store; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ### Before the review: choosing the Deployment Settings
 
-When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `Tag`, one sentence and a link to activate it. A search with no match shows a small `EmptyState` with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected.
+When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `Tag`, one sentence and a link to activate it. A search with no match shows a small `EmptyState` with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected; it emits `continue` with `(event, settingIds)` and the app moves to the review. Cancel goes to `cancelHref`.
 
 ### H. Shortcut keycap — `Kbd` (optional)
 
@@ -77,12 +77,15 @@ The block takes the release and its impact through props and emits every action;
 | `deployError`    | `string`                  | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy.                            |
 | `failedResource` | `string`                  | The resource the last run was refused on, by name; its card's Version field turns invalid.              |
 | `failedReason`   | `string`                  | Why that resource was refused, shown under its Version field; Edit focuses that field.                  |
+| `cancelHref`     | `string`                  | Where Cancel goes: the resource the release started from. `/services/web-app` in the sample.            |
 
 | Event    | Payload              | When                                                                          |
 | -------- | -------------------- | ----------------------------------------------------------------------------- |
 | `deploy` | `(event, resources)` | The confirm dialog was accepted, or Redeploy pressed; the included resources. |
 | `retry`  | `(event)`            | Retry in the unavailable impact alert.                                        |
 | `edit`   | `(event)`            | Edit in the outcome alert; the alert closes and focus moves to Resources.     |
+
+`parts/choose-settings-page.vue` (the ChooseSettings step) takes `cancelHref` too and emits `continue` with `(event, settingIds)`, the ids of the selected Deployment Settings.
 
 To go live, render the block from a page that owns the release, the impact request and the run:
 
@@ -121,7 +124,7 @@ Then delete `sample.ts` and its import.
 - Say what tracking the latest Ready version resolves to now.
 - Block Deploy release only for something the user can fix here, and say what it is in the footer.
 - Keep Deploy possible when the impact cannot be computed; say the impact is unknown.
-- Report the outcome in the page `Alert` with Edit and Redeploy; dismiss the loading toast when the run ends and raise no outcome toast over the docked bar.
+- Report the outcome in the page `Alert` with Edit and Redeploy while the page is on screen, and let the run store raise the outcome toast once the user has left; never dismiss the run's toast on unmount.
 
 ## Don't
 

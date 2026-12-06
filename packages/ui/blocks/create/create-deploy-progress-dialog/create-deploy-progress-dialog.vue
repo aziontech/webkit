@@ -13,8 +13,8 @@
   import Progress from '@aziontech/ui/progress'
   import Spinner from '@aziontech/ui/spinner'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
   import { sampleRunningItems } from './sample'
@@ -146,7 +146,6 @@
   )
 
   const edit = () => {
-    toast.dismiss(RUN_TOAST)
     filter.value = counts.value.failed ? 'failed' : 'all'
     open.value = true
   }
@@ -163,48 +162,43 @@
     emit('retry', event, failed)
   }
 
-  const outcomeSeen = ref(false)
+  const { startRun, settleRun } = useAsyncRun()
+  const mounted = ref(true)
+
+  const progress = computed(() => ({
+    title: `Deploying ${props.resourceName}…`,
+    description: `${props.resourceName} to every project these settings reach. It keeps running if you leave.`
+  }))
+
+  const reportProgress = () =>
+    startRun({
+      id: RUN_TOAST,
+      kind: 'deploy',
+      label: props.resourceName,
+      running: progress.value,
+      reportsInline: () => mounted.value && open.value,
+      onEdit: edit,
+      onRestart: () => redeploy(new MouseEvent('click'))
+    })
 
   const report = () => {
-    const { total, done, failed } = counts.value
-    if (!started.value) {
-      toast.dismiss(RUN_TOAST)
-      return
-    }
-    if (running.value) outcomeSeen.value = false
-    if (open.value) {
-      toast.dismiss(RUN_TOAST)
-      if (!running.value) outcomeSeen.value = true
-      return
-    }
+    if (!started.value) return
     if (running.value) {
-      toast.loading(title.value, {
-        description: `${props.resourceName} to every project these settings reach. It keeps running if you leave.`,
-        id: RUN_TOAST
-      })
+      reportProgress()
       return
     }
-    if (outcomeSeen.value) return
-    const actions = [
-      { label: 'Edit', onClick: edit },
-      { label: 'Redeploy', onClick: redeploy }
-    ]
-    if (failed) {
-      toast.error(`Deployed ${done} of ${total} ${noun(total)}.`, {
-        description: `${failed} failed and kept its version. The ones that succeeded stay live.`,
-        duration: 0,
-        closable: true,
-        actions,
-        id: RUN_TOAST
-      })
-      return
-    }
-    toast.success(`Deployed ${total} ${noun(total)}.`, {
-      description: `${props.resourceName} serves every project they reach.`,
-      duration: 0,
-      closable: true,
-      actions,
-      id: RUN_TOAST
+    const { total, done, failed } = counts.value
+    settleRun(RUN_TOAST, {
+      status: failed ? 'failed' : 'succeeded',
+      message: failed
+        ? {
+            title: `Deployed ${done} of ${total} ${noun(total)}.`,
+            description: `${failed} failed and kept its version. The ones that succeeded stay live.`
+          }
+        : {
+            title: `Deployed ${total} ${noun(total)}.`,
+            description: `${props.resourceName} serves every project they reach.`
+          }
     })
   }
 
@@ -225,7 +219,7 @@
   onMounted(report)
 
   onBeforeUnmount(() => {
-    toast.dismiss(RUN_TOAST)
+    mounted.value = false
   })
 </script>
 

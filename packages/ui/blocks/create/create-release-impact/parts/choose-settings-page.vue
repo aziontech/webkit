@@ -13,6 +13,18 @@
 
   import { type ReleaseImpactDeploymentSetting, sampleSettingsGroups as groups } from '../sample'
 
+  export interface ChooseSettingsPageProps {
+    /** Where Cancel goes: the resource the release started from. */
+    cancelHref?: string
+  }
+
+  withDefaults(defineProps<ChooseSettingsPageProps>(), { cancelHref: '/services/web-app' })
+
+  const emit = defineEmits<{
+    /** Continue was pressed; carries the ids of the selected Deployment Settings. */
+    continue: [event: MouseEvent, settingIds: string[]]
+  }>()
+
   const ENVIRONMENT_LIMIT = 3
 
   const search = ref('')
@@ -281,7 +293,7 @@
             label="Cancel"
             variant="outline"
             size="medium"
-            href="/services/web-app"
+            :href="cancelHref"
           />
           <Button
             label="Continue"
@@ -291,6 +303,7 @@
             icon-position="trailing"
             :disabled="!selected.length"
             aria-describedby="release-impact-settings-hint"
+            @click="(event: MouseEvent) => emit('continue', event, [...selected])"
           />
         </template>
       </SaveBar>

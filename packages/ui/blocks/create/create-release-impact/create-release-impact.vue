@@ -5,7 +5,7 @@
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
-  import { toast } from '@aziontech/ui/toast'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -52,6 +52,8 @@
     failedResource?: string
     /** Why that resource was refused, shown under its Version field. */
     failedReason?: string
+    /** Where Cancel goes: the resource the release started from. */
+    cancelHref?: string
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
@@ -67,7 +69,8 @@
     deployed: false,
     deployError: '',
     failedResource: '',
-    failedReason: ''
+    failedReason: '',
+    cancelHref: '/services/web-app'
   })
 
   const emit = defineEmits<{
@@ -81,7 +84,9 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const RUN_TOAST = 'release-impact-run'
-  const runToast = (description: string) => ({ id: RUN_TOAST, description })
+  const { startRun, settleRun } = useAsyncRun()
+  const mounted = ref(true)
+  const reportsInline = () => mounted.value && globalThis.document?.visibilityState !== 'hidden'
 
   const cards = ref<ReleaseImpactResource[]>([])
   watch(
@@ -169,7 +174,6 @@
   )
 
   const edit = async (event: MouseEvent) => {
-    toast.dismiss(RUN_TOAST)
     dismissed.value = true
     emit('edit', event)
     await nextTick()
@@ -210,24 +214,42 @@
     () => props.deploying,
     (running) => {
       if (!running) return
-      toast.loading(
-        'Deploying release…',
-        runToast(`${releaseLine.value}. It keeps running if you leave.`)
-      )
+      startRun({
+        id: RUN_TOAST,
+        kind: 'deploy',
+        label: 'release',
+        running: {
+          title: 'Deploying release…',
+          description: `${releaseLine.value}. It keeps running if you leave.`
+        },
+        reportsInline,
+        onEdit: () => emit('edit', new MouseEvent('click')),
+        onRestart: () => deploy(new MouseEvent('click'))
+      })
     },
     { immediate: true }
   )
 
-  watch(
-    outcome,
-    (next) => {
-      if (next === 'failed' || next === 'succeeded') toast.dismiss(RUN_TOAST)
-    },
-    { immediate: true }
-  )
+  watch(outcome, (next) => {
+    if (next === 'failed') {
+      settleRun(RUN_TOAST, {
+        status: 'failed',
+        error: props.deployError,
+        message: { title: "The release wasn't deployed.", description: props.deployError }
+      })
+    } else if (next === 'succeeded') {
+      settleRun(RUN_TOAST, {
+        status: 'succeeded',
+        message: {
+          title: 'Release deployed.',
+          description: `${releaseLine.value} serve traffic now.`
+        }
+      })
+    }
+  })
 
   onBeforeUnmount(() => {
-    toast.dismiss(RUN_TOAST)
+    mounted.value = false
   })
 </script>
 
@@ -343,7 +365,7 @@
                 label="Cancel"
                 variant="outline"
                 size="medium"
-                href="/services/web-app"
+                :href="cancelHref"
                 :disabled="deploying"
               />
             </div>
