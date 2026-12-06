@@ -1,9 +1,11 @@
 import userEvent from '@testing-library/user-event'
 import { render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h } from 'vue'
+import type { Router } from 'vue-router'
 
 import { expectNoA11yViolations } from '../../../test/axe'
+import { testRouter, withRouter } from '../../../test/test-router'
 import CommandGroup from '../../overlay/command/command-group/command-group.vue'
 import CommandItem from '../../overlay/command/command-item/command-item.vue'
 import SiteLayout, { type SiteLayoutFooter, type SiteLayoutNavigation } from './site-layout.vue'
@@ -41,15 +43,10 @@ const footer: SiteLayoutFooter = {
   statusLabel: 'All systems operational'
 }
 
-const fakeRouter = () => ({
-  push: vi.fn(),
-  currentRoute: ref({ path: '/' })
-})
-
 const mount = (
   props: Record<string, unknown> = {},
   slots: Record<string, unknown> = {},
-  router?: ReturnType<typeof fakeRouter>
+  router?: Router
 ) =>
   render(
     defineComponent({
@@ -60,7 +57,7 @@ const mount = (
           { default: () => h('h1', 'Build at the edge'), ...slots }
         )
     }),
-    router ? { global: { config: { globalProperties: { $router: router } } } } : {}
+    router ? withRouter(router) : {}
   )
 
 describe('SiteLayout', () => {
@@ -122,7 +119,7 @@ describe('SiteLayout', () => {
   })
 
   it('follows an in-site destination with the router and emits navigate', async () => {
-    const router = fakeRouter()
+    const router = await testRouter()
     const onNavigate = vi.fn()
     mount({ onNavigate, searchOpen: true }, {}, router)
     const dialog = await waitFor(() => within(document.body).getByRole('dialog'))
