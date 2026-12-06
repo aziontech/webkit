@@ -230,7 +230,8 @@
       status: action === 'deactivate' ? 'Inactive' : 'Active'
     })
     if (!updated) return
-    emit(action, event, updated)
+    if (action === 'deactivate') emit('deactivate', event, updated)
+    else emit('reactivate', event, updated)
     toast.success(
       action === 'deactivate'
         ? `${displayName(user)} is deactivated.`

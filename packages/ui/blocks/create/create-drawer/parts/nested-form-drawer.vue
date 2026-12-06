@@ -42,6 +42,7 @@
 
   const clone = (source: T): T => JSON.parse(JSON.stringify(source)) as T
   const values = reactive(clone(props.defaultValues)) as T
+  const slotProps = { values }
   const saveFailed = ref(false)
 
   const { guard, onOpenChange } = useDrawerGuard({
@@ -85,7 +86,7 @@
     @update:open="onOpenChange"
     @submit="submit"
   >
-    <slot :values="values" />
+    <slot :values="slotProps.values" />
     <template #alert>
       <div
         v-if="saveFailed && error"

@@ -325,7 +325,8 @@
             <RuleGeneral
               v-model:name="form.name"
               v-model:description="form.description"
-              v-model:phase="form.phase"
+              :phase="form.phase"
+              @update:phase="(value: string) => (form.phase = value)"
               :phases="phases"
               :editing="editing"
               :disabled="locked"

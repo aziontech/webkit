@@ -155,7 +155,7 @@
     <ConsoleLayout.Breadcrumb
       :items="[{ label: 'Teams and permissions', href: '/account/teams' }, { label: saved.name }]"
     />
-    <div class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
+    <div class="flex min-h-0 flex-1 flex-col">
       <form
         class="flex min-h-0 flex-1 flex-col"
         aria-labelledby="edit-team-title"

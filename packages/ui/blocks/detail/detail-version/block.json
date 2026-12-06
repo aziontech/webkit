@@ -70,7 +70,15 @@
     "composables/use-record-list.ts",
     "composables/use-version-settings.ts",
     "parts/version-external-tab.vue",
-    "composables/use-version-navigation.ts"
+    "composables/use-version-navigation.ts",
+    "parts/list-controls.vue",
+    "parts/list-tab-header.vue",
+    "parts/modified-by.vue",
+    "parts/table-empty.vue",
+    "parts/cache-browser-group.vue",
+    "parts/cache-edge-group.vue",
+    "parts/cache-general-group.vue",
+    "parts/cache-key-group.vue"
   ],
   "variants": [
     {

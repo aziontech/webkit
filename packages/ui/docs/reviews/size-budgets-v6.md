@@ -5800,3 +5800,4 @@ Budget-raise: use-bottom-bar-inset 0.6 KB → 0.7 KB (measured 0.65 KB): a new c
 Budget-raise: css-console 25.7 KB → 25.9 KB (measured 25.83 KB): the classes of the console blocks' new props and parts, and the `:root:has()` rule that lifts toasts above an open drawer's footer.
 
 Budget-raise: css-icons 16.1 KB → 16.15 KB (measured 16.12 KB): the shared `src/styles.css` gained the drawer-footer toast offset rule.
+Budget-raise: package unpacked 38,180,000 → 38,700,000 bytes (measured 38,642,254): the console navigation kit's new composables, block parts and variants (state machine, controlled lists, SecretOnce, pipeline step, nested drawer) and their catalog and llms pages.

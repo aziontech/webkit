@@ -123,9 +123,7 @@
   }>()
 
   const source = computed<TRow[]>(
-    () =>
-      props.resources ??
-      (props.loading || props.error ? [] : (sampleResources as unknown as TRow[]))
+    () => props.resources ?? (props.loading || props.error ? [] : (sampleResources as TRow[]))
   )
   const items = ref([]) as Ref<TRow[]>
   watch(

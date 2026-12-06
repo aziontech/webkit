@@ -40,8 +40,8 @@
   }>()
 
   const confirmOpen = ref(false)
-  const bar = ref<HTMLElement | null>(null)
-  useBottomBarInset(bar)
+  const barEl = ref<HTMLElement | null>(null)
+  useBottomBarInset(barEl)
   const busy = computed(
     () => props.creating || props.building || props.viewed.state === 'deploying'
   )
@@ -103,7 +103,7 @@
 
 <template>
   <footer
-    ref="bar"
+    ref="barEl"
     class="flex min-h-14 shrink-0 flex-col border-t border-(--border-default) bg-(--bg-surface)"
     data-testid="version-detail-bar"
   >

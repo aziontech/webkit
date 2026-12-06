@@ -182,9 +182,7 @@ The token card, `token-sign-in.vue` (`TokenSignInProps` and `TokenSignInFailure`
 </template>
 ```
 
-### Multi-factor authentication
-
-The MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code:
+Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code:
 
 | Prop / event | Type                                                                   | What it does                                                                                                                                                                                                                           |
 | ------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

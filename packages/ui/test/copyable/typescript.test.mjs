@@ -45,7 +45,9 @@ function vueFiles(dir) {
 }
 
 const isTypeScript = (file) =>
-  /<script\s+setup\s+lang="ts">/.test(readFileSync(join(PKG_DIR, file), 'utf8'))
+  /<script\s+setup\s+lang="ts"(?:\s+generic="[^"]*")?>/.test(
+    readFileSync(join(PKG_DIR, file), 'utf8')
+  )
 
 const copyable = [...vueFiles('blocks'), ...vueFiles('examples')]
 const typed = copyable.filter(isTypeScript)

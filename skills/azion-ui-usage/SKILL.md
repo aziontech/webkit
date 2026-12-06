@@ -458,7 +458,7 @@ The two installs wire the app-wide leave guard and the long-run toasts to the ro
 `IconButton`, `Link`, a menu row, a plain `<a>`) through the router, so a link never reloads the page
 and the leave guard runs. A modified click, `target="_blank"`, `download`, an external URL, a
 `data-native` anchor and a click whose handler called `preventDefault()` stay with the browser
-([Navigation](../azion-ui-navigation/SKILL.md), Commit navigation).
+(skill `azion-ui-navigation`, Commit navigation).
 
 Toasts stack above the bars pinned to the viewport bottom: a `SaveBar` and an open drawer's
 `PanelFooter` lift them by themselves. A bar of your own (a version bar, a sticky action row) calls
