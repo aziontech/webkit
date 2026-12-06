@@ -1589,7 +1589,10 @@ test('prefer-href-in-menu-node', () => {
       "const routes = [{ path: '/home', name: 'home', component: Home }]",
       "const crumbs = [{ label: 'Home', path: '/home' }]",
       "const node = { id: 'docs', label: 'Docs', path: 'relative' }",
-      "const node = { id: 'docs', label: 'Docs', to: someRoute }"
+      "const node = { id: 'docs', label: 'Docs', to: someRoute }",
+      "const products = [{ id: 'applications', label: 'Applications', path: '/applications' }]",
+      "export const product = { id: 'workloads', label: 'Workloads', path: '/workloads' }",
+      "const paths = (p) => ({ id: p.id, label: p.label, path: '/x' })"
     ],
     invalid: [
       {
@@ -1603,6 +1606,10 @@ test('prefer-href-in-menu-node', () => {
       {
         code: 'const node = { id: `x`, label: `X`, url: `/x/${id}` }',
         errors: [{ messageId: 'alias', data: { key: 'url' } }]
+      },
+      {
+        code: "const groups = [{ label: 'Build', items: [{ id: 'a', label: 'A', path: '/a' }] }]",
+        errors: [{ messageId: 'alias', data: { key: 'path' } }]
       }
     ]
   })
