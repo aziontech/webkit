@@ -11,7 +11,12 @@
   import type { TagSeverity } from '@aziontech/ui/tag'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, watch } from 'vue'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import CreateTokenDrawer from './parts/create-token-drawer.vue'
   import TokenSecretDialog from './parts/token-secret-dialog.vue'
@@ -90,8 +95,8 @@
     tokens?: PersonalTokensToken[]
     /** A request is in flight: with no tokens it is the first load, with tokens a refresh. */
     loading?: boolean
-    /** Why the tokens could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the tokens could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** The create request is in flight; the drawer's fields lock and its submit spins. */
     creating?: boolean
     /** Why the create request failed; a danger alert in the drawer, which stays open with the entries kept. */
@@ -100,7 +105,7 @@
     scopeFields?: PersonalTokensScopeField[]
     /** Offers Revoke on a live row; false for a credential that can only be deleted. */
     revocable?: boolean
-    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, the real clock with your tokens. */
+    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, and the real time (read on mount) with your tokens. */
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
@@ -134,10 +139,15 @@
   }
 
   const DAY = 86_400_000
-  const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
-  const clock = computed(
-    () => props.now ?? (props.tokens || props.loading || props.error ? undefined : sampleNow)
+  const usesSample = computed(() => !props.tokens && !props.loading && !props.error)
+  const mountedAt = ref(0)
+  onMounted(() => {
+    mountedAt.value = Date.now()
+  })
+  const referenceTime = computed(
+    () => props.now?.getTime() ?? (usesSample.value ? sampleNow.getTime() : mountedAt.value)
   )
+  const clock = computed(() => props.now ?? (usesSample.value ? sampleNow : undefined))
   const daysFrom = (days: number) => new Date(referenceTime.value + days * DAY)
 
   const { formatDate: formatLocaleDate } = useLocale()
@@ -225,7 +235,22 @@
   const tokensTableEl = ref<InstanceType<typeof TokensTable> | null>(null)
   const exportCsv = () => tokensTableEl.value?.exportCsv()
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view tokens",
+          description: 'Ask an account owner for access to personal tokens.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const createOpen = ref(false)
@@ -308,10 +333,10 @@
           />
 
           <Alert
-            v-if="loadFailed"
+            v-if="loadFailed && errorKind === 'generic'"
             severity="danger"
           >
-            {{ error }}
+            {{ errorMessage }}
             <template #actions>
               <Button
                 label="Retry"
@@ -321,6 +346,20 @@
               />
             </template>
           </Alert>
+          <Card
+            key="blocked"
+            v-else-if="loadFailed"
+            :padded="false"
+            data-testid="account-personal-tokens__blocked"
+            :data-type="errorKind"
+          >
+            <EmptyState
+              size="medium"
+              :icon="errorState.icon"
+              :title="errorState.title"
+              :description="errorState.description"
+            />
+          </Card>
 
           <Card
             key="card-1"

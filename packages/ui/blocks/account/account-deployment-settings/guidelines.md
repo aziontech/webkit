@@ -50,7 +50,7 @@ On the first load (`loading` with no `settings`), `Skeleton`s take the place of 
 
 ### Outcomes — through `toast`
 
-Saving defaults, rebinding, creating, editing, cloning and deleting end in a toast; a rebind onto a shared setting is a warning. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Saving defaults ends in a toast once `saving` turns off without `error`. With the sample, rebinding, creating, editing, cloning and deleting also toast (a rebind onto a shared setting is a warning); with your `settings` those only emit, and the page toasts once each request resolves. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ### I. Shortcut keycap — `Kbd` (optional)
 
@@ -60,17 +60,17 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes its records through props and emits every action; it fetches nothing. `DeploymentSettingsProps`, `DeploymentSettingsSetting`, `DeploymentSettingsService` and the other types are exported from `account-deployment-settings.vue`, and `sample.ts` holds the sample settings, services and defaults the block renders when those props are left out (and never while `loading` is set).
 
-| Prop           | Type                                        | What it does                                                                                                                        |
-| -------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `settings`     | `DeploymentSettingsSetting[]`               | Every Deployment Setting; the one with `system: true` is Default. Rebinds, creates, edits, clones and deletes apply to it locally.  |
-| `services`     | `DeploymentSettingsService[]`               | Every service with its environments and the setting each publishes with. Pass `[]` for an account with none.                        |
-| `defaults`     | `DeploymentSettingsDefaults`                | The saved new service defaults; Discard returns to them.                                                                            |
-| `defaultDraft` | `Partial<DeploymentSettingsDefaultsValues>` | Unsaved edits the defaults open with, so the SaveBar shows at once.                                                                 |
-| `currentUser`  | `string`                                    | Who local edits are stamped with in Last modified.                                                                                  |
-| `loading`      | `boolean`                                   | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins.       |
-| `saving`       | `boolean`                                   | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted. |
-| `error`        | `string`                                    | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept.                                               |
-| `loadError`    | `string`                                    | Why the page data could not load: a danger `Alert` with Retry (emits `retry`) replaces the defaults, services and table.            |
+| Prop           | Type                                        | What it does                                                                                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `settings`     | `DeploymentSettingsSetting[]`               | Every Deployment Setting; the one with `system: true` is Default. Rebinds, creates, edits, clones and deletes apply to it locally.                                                                                                                                                               |
+| `services`     | `DeploymentSettingsService[]`               | Every service with its environments and the setting each publishes with. Pass `[]` for an account with none.                                                                                                                                                                                     |
+| `defaults`     | `DeploymentSettingsDefaults`                | The saved new service defaults; Discard returns to them.                                                                                                                                                                                                                                         |
+| `defaultDraft` | `Partial<DeploymentSettingsDefaultsValues>` | Unsaved edits the defaults open with, so the SaveBar shows at once.                                                                                                                                                                                                                              |
+| `currentUser`  | `string`                                    | Who local edits are stamped with in Last modified.                                                                                                                                                                                                                                               |
+| `loading`      | `boolean`                                   | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins.                                                                                                                                                                    |
+| `saving`       | `boolean`                                   | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted.                                                                                                                                                              |
+| `error`        | `string`                                    | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept.                                                                                                                                                                                                            |
+| `loadError`    | `ResourceErrorInput`                        | Why the page data could not load: a danger `Alert` with Retry (emits `retry`) replaces the defaults, services and table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 
 | Event     | Payload                                   | When                                                                                        |
 | --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -113,6 +113,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 
 ## Do
 
+- Guard unsaved entries: while the create and edit drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Offer only settings whose deployment policy fits the environment's (Versioned with Versioned; Single with Single or Always latest), and an Always latest setting only while no other environment uses it.
 - Say when a setting is shared, in the table and on every environment row, and warn when a rebind makes a deploy reach more services.
 - Keep the defaults behind one SaveBar, and say that Default is never changed when Apply to existing is on.

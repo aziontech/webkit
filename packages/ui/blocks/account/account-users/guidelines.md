@@ -50,22 +50,22 @@ With only the owner, a small `EmptyState` under the table invites the first team
 
 ### Outcomes — through `toast`
 
-Invitations, team changes, resends and removals end in a success toast. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+With the sample, invitations, role and team changes, deactivations, resends and removals end in a success toast. With your `users` the block only emits: the page toasts once each request resolves (with Undo where this page offers it), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
 
-| Prop                | Type                  | What it does                                                                                                        |
-| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `users`             | `UsersUser[]`         | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state. |
-| `teams`             | `UsersTeam[]`         | Every team, the options of the Teams pickers.                                                                       |
-| `loading`           | `boolean`             | A request is in flight. With no rows it is the first load; with rows it is a refresh.                               |
-| `error`             | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.               |
-| `inviteTeams`       | `string[]`            | The team values an invitation starts with; left out, none (the sample preselects Developers).                       |
-| `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                   |
-| `defaultEditRoleId` | `string`              | Opens the Edit role dialog for the user with this id on mount.                                                      |
-| `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                    |
+| Prop                | Type                  | What it does                                                                                                                                                                                                                                                                  |
+| ------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`             | `UsersUser[]`         | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state.                                                                                                                                                           |
+| `teams`             | `UsersTeam[]`         | Every team, the options of the Teams pickers.                                                                                                                                                                                                                                 |
+| `loading`           | `boolean`             | A request is in flight. With no rows it is the first load; with rows it is a refresh.                                                                                                                                                                                         |
+| `error`             | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `inviteTeams`       | `string[]`            | The team values an invitation starts with; left out, none (the sample preselects Developers).                                                                                                                                                                                 |
+| `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                                                                                                                                                                             |
+| `defaultEditRoleId` | `string`              | Opens the Edit role dialog for the user with this id on mount.                                                                                                                                                                                                                |
+| `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                                                                                                                                                                              |
 
 | Event               | Payload                           | When                                                                                    |
 | ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
@@ -109,6 +109,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the Invite user drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show pending invitations in the same list, marked Invited, with Resend and Cancel.
 - Name the teams in the invitation toast and in every team change, and offer Undo for a team change.
 - Say what stays when a person is removed (their teams and the resources they created).

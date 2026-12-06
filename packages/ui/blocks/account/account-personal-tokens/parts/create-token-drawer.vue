@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DatePickerRoot from '@aziontech/ui/date-picker-root'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -16,6 +17,7 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -78,6 +80,18 @@
       : `The token stops working on ${props.formatDate(props.daysFrom(Number(form.expiresIn)))}. Create a new one before then.`
   )
 
+  const leaveGuard = useLeaveGuard(() => ({ form, scopes: scopes.value }), {
+    enabled: () => open.value && !props.submitting,
+    onDiscard: (baseline) => {
+      Object.assign(form, baseline.form)
+      scopes.value = baseline.scopes
+    }
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
+
   watch(open, (now) => {
     if (!now) return
     Object.assign(form, { name: '', description: '', expiresIn: '30', expiresAt: null })
@@ -85,6 +99,7 @@
     errors.expiresAt = ''
     scopes.value = Object.fromEntries(props.scopeFields.map((field) => [field.id, []]))
     scopeErrors.value = {}
+    leaveGuard.commit()
   })
 
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
@@ -142,9 +157,10 @@
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -291,7 +307,7 @@
               size="medium"
               type="button"
               :disabled="submitting"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               variant="primary"
@@ -313,4 +329,24 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>

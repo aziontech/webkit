@@ -1,11 +1,18 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import type { DateRangeValue } from '@aziontech/ui/date-range-picker'
+  import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
   import { type TableColumn } from '@aziontech/ui/table'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, ref } from 'vue'
 
   import ActivityControls from './parts/activity-controls.vue'
@@ -40,8 +47,8 @@
     now?: Date
     /** A request is in flight: with no events it is the first load, with events a refresh. */
     loading?: boolean
-    /** Why the events could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the events could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
   }
@@ -65,6 +72,21 @@
 
   const entries = computed<ActivityHistoryEvent[]>(
     () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
+  )
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view activity",
+          description: 'Ask an account owner for access to the activity history.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
   )
   const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
   const clock = computed(
@@ -164,10 +186,10 @@
           />
 
           <Alert
-            v-if="error"
+            v-if="error && errorKind === 'generic'"
             severity="danger"
           >
-            {{ error }}
+            {{ errorMessage }}
             <template #actions>
               <Button
                 label="Retry"
@@ -177,6 +199,20 @@
               />
             </template>
           </Alert>
+          <Card
+            key="blocked"
+            v-else-if="error"
+            :padded="false"
+            data-testid="account-activity-history__blocked"
+            :data-type="errorKind"
+          >
+            <EmptyState
+              size="medium"
+              :icon="errorState.icon"
+              :title="errorState.title"
+              :description="errorState.description"
+            />
+          </Card>
 
           <ActivityEmptyPeriod
             key="card-1"

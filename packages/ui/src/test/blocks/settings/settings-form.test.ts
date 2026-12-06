@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vu
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { countryCodes, countryOptions } from '../../../../blocks/settings/settings-form/countries'
 import ProfilePage from '../../../../blocks/settings/settings-form/parts/profile-page.vue'
 import SettingsForm from '../../../../blocks/settings/settings-form/settings-form.vue'
 import Profile from '../../../../blocks/settings/settings-form/variants/profile.vue'
@@ -15,6 +16,25 @@ useToastRegion()
 
 afterEach(() => cleanup())
 describe('settings/settings-form · Profile', () => {
+  it('names the selected country through Intl and takes a countries prop instead', () => {
+    const view = render(Profile)
+    expect(view.getByRole('combobox', { name: 'Country' }).textContent).toContain('United States')
+    view.unmount()
+    const narrowed = render(ProfilePage, {
+      props: { countries: [{ label: 'Estados Unidos', value: 'us' }] }
+    })
+    expect(narrowed.getByRole('combobox', { name: 'Country' }).textContent).toContain(
+      'Estados Unidos'
+    )
+  })
+
+  it('lists every ISO 3166 country, named by Intl', () => {
+    expect(countryCodes).toHaveLength(249)
+    const options = countryOptions('en')
+    expect(options.find((option) => option.value === 'pt')?.label).toBe('Portugal')
+    expect(options[0]?.label.localeCompare(options[1]?.label ?? '')).toBeLessThan(0)
+  })
+
   it('links to MFA management instead of a second enforcement switch', () => {
     const view = render(Profile)
     expect(view.queryByRole('switch', { name: /multi-factor/i })).toBeNull()
@@ -153,7 +173,7 @@ describe('settings/settings-form', () => {
     (Variant) => {
       const view = render(Variant)
       expect((view.getByLabelText('Email') as HTMLInputElement).value).toBe('')
-      expect(view.getByText('(UTC-05:00) New York')).toBeTruthy()
+      expect(view.getByText('Eastern Time (New York)')).toBeTruthy()
     }
   )
 })

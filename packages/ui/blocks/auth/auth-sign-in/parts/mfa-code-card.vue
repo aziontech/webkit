@@ -8,18 +8,19 @@
   import { computed, nextTick, onMounted, ref } from 'vue'
 
   import { type CodeCheckAnswer, useCodeCheck } from '../composables/use-code-check'
-  import { mfaAccount } from '../sample'
   import AuthCard from './auth-card.vue'
 
   export interface MfaCodeCardProps {
     /** The account the code is for. */
-    account?: string
+    account: string
+    /** Where Sign in with another account leads. */
+    signInHref?: string
     /** Checks the code with the server; left out, the sample server answers. */
     verify?: (code: string) => Promise<CodeCheckAnswer>
   }
 
   const props = withDefaults(defineProps<MfaCodeCardProps>(), {
-    account: mfaAccount,
+    signInHref: '/login',
     verify: undefined
   })
 
@@ -159,7 +160,7 @@
         <span class="text-body-sm">
           <Link
             inline
-            href="/login"
+            :href="signInHref"
             >Sign in with another account</Link
           >
         </span>

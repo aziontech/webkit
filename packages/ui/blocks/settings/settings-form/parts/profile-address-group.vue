@@ -5,11 +5,28 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
-  import { type ProfileAccountForm, profilePlaces as places } from '../sample'
+  import { type CountryOption, countryOptions } from '../countries'
+  import { type ProfileAccountForm, profilePlaces } from '../sample'
 
-  defineProps<{ saving: boolean }>()
+  const props = defineProps<{
+    saving: boolean
+    /** The Country choices; left out, every ISO 3166 country named in the page locale. */
+    countries?: CountryOption[]
+  }>()
   const form = defineModel<ProfileAccountForm>('form', { required: true })
+
+  const { locale } = useLocale()
+  const places = computed(() => [
+    {
+      key: 'country' as const,
+      label: 'Country',
+      options: props.countries ?? countryOptions(locale.value)
+    },
+    ...profilePlaces
+  ])
 </script>
 
 <template>

@@ -19,11 +19,14 @@
     defaultMethod?: BillingPaymentMethod
     /** A request is in flight. */
     loading: boolean
+    /** The account has no subscription: the card offers Choose a plan instead of the plan details. */
+    noSubscription?: boolean
   }
 
   withDefaults(defineProps<BillingPlanCardsProps>(), {
     subscription: undefined,
-    defaultMethod: undefined
+    defaultMethod: undefined,
+    noSubscription: false
   })
 
   const emit = defineEmits<{
@@ -50,8 +53,8 @@
           <div class="flex w-full min-w-0 items-center justify-between gap-(--spacing-md)">
             <h2 class="text-title-sm text-(--text-default)">Subscription plan</h2>
             <Button
-              label="Change plan"
-              variant="outline"
+              :label="noSubscription ? 'Choose a plan' : 'Change plan'"
+              :variant="noSubscription ? 'primary' : 'outline'"
               size="medium"
               :disabled="loading"
               @click="(event: MouseEvent) => emit('change-plan', event)"
@@ -59,7 +62,18 @@
           </div>
         </template>
         <template #default>
-          <div class="flex min-w-0 flex-col gap-(--spacing-md)">
+          <p
+            v-if="noSubscription"
+            class="text-body-sm text-(--text-muted)"
+            data-testid="billing-plan-cards__no-subscription"
+          >
+            This account has no subscription yet. Choose a plan to start deploying beyond the free
+            limits.
+          </p>
+          <div
+            v-else
+            class="flex min-w-0 flex-col gap-(--spacing-md)"
+          >
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <Skeleton
                 v-if="loading"

@@ -4,6 +4,7 @@
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import {
@@ -123,8 +124,8 @@
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
     error?: string
-    /** Why the page data could not load; a danger alert with Retry replaces the settings. */
-    loadError?: string
+    /** Why the page data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    loadError?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<DeploymentSettingsProps>(), {
@@ -250,6 +251,10 @@
     }
   )
 
+  const notify = (level: 'success' | 'warning', ...args: Parameters<typeof toast.success>) => {
+    if (!props.settings) toast[level](...args)
+  }
+
   const systemId = computed(() => settingList.value.find((setting) => setting.system)?.id ?? '')
   const settingById = (id: string) => settingList.value.find((setting) => setting.id === id)
   const settingName = (id: unknown): string => settingNameIn(settingList.value, id)
@@ -276,12 +281,12 @@
     const reach = boundTo(id).length
     const title = `${service.name} · ${environment.name} now publishes with ${settingName(id)}.`
     if (reach > 1) {
-      toast.warning(title, {
+      notify('warning', title, {
         description: `A deploy into ${settingName(id)} reaches ${reachLabel(reach)}.`
       })
       return
     }
-    toast.success(title, { description: 'It reaches this service only.' })
+    notify('success', title, { description: 'It reaches this service only.' })
   }
 
   const drawerEl = ref<InstanceType<typeof DeploymentSettingDrawer> | null>(null)
@@ -297,7 +302,7 @@
         setting.id === current.id ? next : setting
       )
       emit('update', event, next)
-      toast.success(`${name} saved.`, {
+      notify('success', `${name} saved.`, {
         description: 'Environments that publish with it use the change on their next deploy.'
       })
     } else {
@@ -308,7 +313,7 @@
       }
       settingList.value = [...settingList.value, created]
       emit('create', event, created)
-      toast.success(`${name} created.`, {
+      notify('success', `${name} created.`, {
         description: 'Point an environment at it under All services to start publishing with it.'
       })
     }
@@ -339,7 +344,7 @@
     settingList.value = settingList.value.filter((item) => item.id !== row.id)
     deleteOpen.value = false
     if (setting) emit('delete', event, setting)
-    toast.success(`${row.name} deleted.`)
+    notify('success', `${row.name} deleted.`)
   }
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: SettingsRowData) => {
@@ -360,7 +365,7 @@
       }
       settingList.value = [...settingList.value, copy]
       emit('clone', event, { source, copy })
-      toast.success(`${copy.name} created from ${row.name}.`, {
+      notify('success', `${copy.name} created from ${row.name}.`, {
         description: 'The copy has the same policies and no environment yet.'
       })
       return

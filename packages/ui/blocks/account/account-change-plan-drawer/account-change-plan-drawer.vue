@@ -7,6 +7,7 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import { type SelectOptionItem } from '@aziontech/ui/select'
   import { toast } from '@aziontech/ui/toast'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
@@ -16,6 +17,7 @@
   import UpgradeChargeCard from './parts/upgrade-charge-card.vue'
   import UpgradeFooter from './parts/upgrade-footer.vue'
   import UpgradeIncluded from './parts/upgrade-included.vue'
+  import UpgradeLeaveDialog from './parts/upgrade-leave-dialog.vue'
   import UpgradePaymentCard from './parts/upgrade-payment-card.vue'
   import UpgradeTermsField from './parts/upgrade-terms-field.vue'
   import {
@@ -303,6 +305,14 @@
     () => address.useAccountInformation,
     (useAccount) => Object.assign(address, useAccount ? startAddress.value : blankAddress())
   )
+  const leaveGuard = useLeaveGuard(
+    () => [upgradePeriod.value, address, editingCard.value && cardForm, termsAccepted.value],
+    { enabled: () => upgradeOpen.value && !submitting.value }
+  )
+  const requestUpgradeOpen = async (next: boolean) => {
+    if (next) upgradeOpen.value = true
+    else if (await leaveGuard.confirmLeave()) upgradeOpen.value = false
+  }
   watch(upgradeOpen, (isOpen) => {
     if (!isOpen) return
     upgradePeriod.value = 'yearly'
@@ -312,6 +322,7 @@
     termsError.value = ''
     editingCard.value = false
     clearCardErrors()
+    leaveGuard.commit()
   })
 
   const UPGRADE_TOAST = 'upgrade-result'
@@ -411,9 +422,10 @@
   />
 
   <Drawer
-    v-model:open="upgradeOpen"
+    :open="upgradeOpen"
     size="large"
     side="end"
+    @update:open="requestUpgradeOpen"
   >
     <DrawerContent>
       <form
@@ -476,9 +488,10 @@
         <UpgradeFooter
           :submitting="submitting"
           :shortcuts-enabled="shortcutsEnabled"
-          @cancel="upgradeOpen = false"
+          @cancel="requestUpgradeOpen(false)"
         />
       </form>
     </DrawerContent>
   </Drawer>
+  <UpgradeLeaveDialog :guard="leaveGuard" />
 </template>

@@ -58,11 +58,19 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const timezones = [
-    { label: '(UTC+00:00) UTC', value: 'utc' },
-    { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
-    { label: '(UTC-05:00) New York', value: 'america-new_york' },
-    { label: '(UTC-03:00) São Paulo', value: 'america-sao_paulo' },
-    { label: '(UTC+00:00) London', value: 'europe-london' }
+    { label: 'Coordinated Universal Time (UTC)', value: 'utc' },
+    { label: 'Pacific Time (Los Angeles)', value: 'america-los_angeles' },
+    { label: 'Mountain Time (Denver)', value: 'america-denver' },
+    { label: 'Central Time (Chicago)', value: 'america-chicago' },
+    { label: 'Eastern Time (New York)', value: 'america-new_york' },
+    { label: 'Brasília Time (São Paulo)', value: 'america-sao_paulo' },
+    { label: 'Argentina Time (Buenos Aires)', value: 'america-argentina-buenos_aires' },
+    { label: 'Greenwich Mean Time (London)', value: 'europe-london' },
+    { label: 'Central European Time (Berlin)', value: 'europe-berlin' },
+    { label: 'India Standard Time (Kolkata)', value: 'asia-kolkata' },
+    { label: 'Singapore Time (Singapore)', value: 'asia-singapore' },
+    { label: 'Japan Standard Time (Tokyo)', value: 'asia-tokyo' },
+    { label: 'Australian Eastern Time (Sydney)', value: 'australia-sydney' }
   ]
   const labelOf = (list: SelectOptionItem[]) => (value: string) =>
     list.find((option) => option.value === value)?.label ?? ''

@@ -179,4 +179,23 @@ describe('account/account-users', () => {
     await fireEvent.click(list.getByRole('button', { name: 'Refresh' }))
     expect(list.emitted('refresh')).toHaveLength(1)
   })
+
+  it('shows the permission state for a 403 instead of the table, without Retry', () => {
+    const view = render(AccountUsers, { props: { error: { status: 403, title: 'Forbidden' } } })
+    expect(view.getByTestId('account-users__blocked').dataset['type']).toBe('permission')
+    expect(view.container.textContent).toContain("You can't view users")
+    expect(view.queryByRole('table')).toBeNull()
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+
+  it('asks before Cancel discards a filled invitation', async () => {
+    render(AccountUsers, { props: { defaultInviteOpen: true, users: [] } })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    await fireEvent.update(dialog()!.querySelector<HTMLInputElement>('#invite-email')!, 'a@b.co')
+    await fireEvent.click(button(dialog()!, 'Cancel'))
+    await waitFor(() => expect(document.body.textContent).toContain('Unsaved changes'))
+    await fireEvent.click(button(document.body, 'Keep editing'))
+    await waitFor(() => expect(document.body.textContent).not.toContain('Unsaved changes'))
+    expect(document.querySelector<HTMLInputElement>('#invite-email')?.value).toBe('a@b.co')
+  })
 })

@@ -36,8 +36,10 @@
       saving?: boolean
       /** Why the create failed; set when the request ends, it keeps the form and its unsaved-changes guard. */
       error?: string
+      /** Where the product mark in the header leads. */
+      homeHref?: string
     }>(),
-    { saving: false, error: '' }
+    { saving: false, error: '', homeHref: '/home' }
   )
 
   const emit = defineEmits<{
@@ -80,7 +82,10 @@
 
 <template>
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-    <TeamFormHeader page="Create team" />
+    <TeamFormHeader
+      page="Create team"
+      :home-href="homeHref"
+    />
 
     <main
       class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"

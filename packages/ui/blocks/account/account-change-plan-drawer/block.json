@@ -55,7 +55,8 @@
     "parts/upgrade-footer.vue",
     "parts/upgrade-included.vue",
     "parts/upgrade-payment-card.vue",
-    "parts/upgrade-terms-field.vue"
+    "parts/upgrade-terms-field.vue",
+    "parts/upgrade-leave-dialog.vue"
   ],
   "variants": [
     {

@@ -20,18 +20,6 @@ export interface ProfilePlace {
 
 export const profilePlaces: ProfilePlace[] = [
   {
-    key: 'country',
-    label: 'Country',
-    options: [
-      { label: 'Brazil', value: 'br' },
-      { label: 'Canada', value: 'ca' },
-      { label: 'Germany', value: 'de' },
-      { label: 'Japan', value: 'jp' },
-      { label: 'United Kingdom', value: 'gb' },
-      { label: 'United States', value: 'us' }
-    ]
-  },
-  {
     key: 'state',
     label: 'State or region',
     options: [

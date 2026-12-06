@@ -30,7 +30,7 @@ When the billing data fails to load, a danger `Alert` with Retry takes the tab's
 
 ### D. Subscription plan — `Card`, `Skeleton`, `Tag`, `KeyValueList`, `CurrencyAmount`, `PaymentBrand` (required)
 
-A `Card` whose header holds the `Subscription plan` heading and the outlined `Change plan`, which emits `change-plan` (event); the app opens `account/account-change-plan-drawer` with `v-model:open` (and `show-trigger="false"`) or routes to its plans page. The body shows the plan name with a small secondary `Current plan` `Tag` (a `Skeleton` while loading), then split `KeyValueList` with Plan start date, Next charge date, Next charge value as `CurrencyAmount`, and the default card as a decorative `PaymentBrand` plate and its brand and last four. The footer says what an invoice includes. On wide containers it takes about half the row.
+A `Card` whose header holds the `Subscription plan` heading and the outlined `Change plan`, which emits `change-plan` (event); the app opens `account/account-change-plan-drawer` with `v-model:open` (and `show-trigger="false"`) or routes to its plans page. An account with no subscription (`subscription` is `null`, or left out while other data is passed) swaps the body for one sentence and the button for a primary `Choose a plan`, which emits the same `change-plan`. Otherwise the body shows the plan name with a small secondary `Current plan` `Tag` (a `Skeleton` while loading), then split `KeyValueList` with Plan start date, Next charge date, Next charge value as `CurrencyAmount`, and the default card as a decorative `PaymentBrand` plate and its brand and last four. The footer says what an invoice includes. On wide containers it takes about half the row.
 
 ### E. Upgrade card — `Card`, `Link` (required)
 
@@ -54,27 +54,27 @@ A `Subheader` with Update, which emits `update-payment-information` (event), ove
 
 ### J. Payment methods — `DropdownMenu`, `ConfirmDialog` (required on the Payment methods tab)
 
-A `Subheader` with Add payment method, which emits `add-payment-method` (event), over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default applies at once with a toast; Remove asks in a `ConfirmDialog` first.
+A `Subheader` with Add payment method, which emits `add-payment-method` (event), over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default applies at once; Remove asks in a `ConfirmDialog` first.
 
 ### Outcomes — through `toast`
 
-Set as default and Remove end in a success toast that names the card. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
+With the sample, Set as default and Remove end in a success toast that names the card. With your data the block only emits: the page toasts once its request resolves, so nothing claims success before the server does. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `BillingProps`, `BillingInvoice`, `BillingPaymentMethod`, `BillingSubscription` and `BillingPaymentInformation` are exported from `account-billing.vue`, and `sample.ts` holds the sample plan, invoices, cards and payment information the block renders when a prop is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `BillingProps`, `BillingInvoice`, `BillingPaymentMethod`, `BillingSubscription` and `BillingPaymentInformation` are exported from `account-billing.vue`, and `sample.ts` holds the sample plan, invoices, cards and payment information the block renders when every data prop is left out (and never while `loading` or `error` is set). Pass any of `invoices`, `paymentMethods`, `subscription` or `paymentInformation` and the block is in data mode: nothing else falls back to the sample, a missing plan shows Choose a plan, and a missing `updatedAt` hides the Updated time.
 
-| Prop                 | Type                         | What it does                                                                                         |
-| -------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `invoices`           | `BillingInvoice[]`           | The invoices; the filter, the sort and the pages run on them in the browser. `[]` shows No invoices. |
-| `paymentMethods`     | `BillingPaymentMethod[]`     | The cards on file; the one with `default` is charged and named in the plan card.                     |
-| `subscription`       | `BillingSubscription`        | The plan name, its start date and the next charge's date and amount.                                 |
-| `paymentInformation` | `BillingPaymentInformation`  | Billing email, auto-renewal, billing address and Tax ID.                                             |
-| `updatedAt`          | `Date`                       | When the data was fetched, shown beside Refresh.                                                     |
-| `defaultQuery`       | `PropertyFilterQuery`        | The filter the invoices open with.                                                                   |
-| `tab`                | `BillingTab` (`v-model:tab`) | The active tab, `bills` or `payment-methods`.                                                        |
-| `loading`            | `boolean`                    | A request is in flight: skeletons in the plan card and the tables' loading rows.                     |
-| `error`              | `string`                     | Why the billing data failed to load, shown in the danger `Alert` with Retry that replaces the tab.   |
+| Prop                 | Type                          | What it does                                                                                                                                                                                                                                                               |
+| -------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invoices`           | `BillingInvoice[]`            | The invoices; the filter, the sort and the pages run on them in the browser. `[]` shows No invoices.                                                                                                                                                                       |
+| `paymentMethods`     | `BillingPaymentMethod[]`      | The cards on file; the one with `default` is charged and named in the plan card.                                                                                                                                                                                           |
+| `subscription`       | `BillingSubscription \| null` | The plan name, its start date and the next charge's date and amount; `null` shows Choose a plan.                                                                                                                                                                           |
+| `paymentInformation` | `BillingPaymentInformation`   | Billing email, auto-renewal, billing address and Tax ID.                                                                                                                                                                                                                   |
+| `updatedAt`          | `Date`                        | When the data was fetched, shown beside Refresh.                                                                                                                                                                                                                           |
+| `defaultQuery`       | `PropertyFilterQuery`         | The filter the invoices open with.                                                                                                                                                                                                                                         |
+| `tab`                | `BillingTab` (`v-model:tab`)  | The active tab, `bills` or `payment-methods`.                                                                                                                                                                                                                              |
+| `loading`            | `boolean`                     | A request is in flight: skeletons in the plan card and the tables' loading rows.                                                                                                                                                                                           |
+| `error`              | `ResourceErrorInput`          | Why the billing data failed to load, shown in the danger `Alert` with Retry that replaces the tab. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 
 | Event                        | Payload           | When                                                                                  |
 | ---------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
@@ -82,15 +82,20 @@ The block takes its records through props and emits every action; it fetches not
 | `retry`                      | `(event)`         | Retry in the error alert.                                                             |
 | `set-default`                | `(event, method)` | Set as default in a card's menu; the table and the plan card already show the change. |
 | `remove`                     | `(event, method)` | The remove dialog was confirmed; the card is already gone from the table.             |
-| `change-plan`                | `(event)`         | Change plan on the Subscription plan card; open the plan drawer.                      |
-| `add-payment-method`         | `(event)`         | Add payment method; open the app's add-card drawer (no block ships one yet).          |
+| `change-plan`                | `(event)`         | Change plan, or Choose a plan with no subscription; open the plan drawer.             |
+| `add-payment-method`         | `(event)`         | Add payment method; the block only emits, the app opens its add-card drawer.          |
 | `update-payment-information` | `(event)`         | Update on Payment information; open the app's edit form.                              |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
   import AccountBilling from './account-billing.vue'
+  import AccountChangePlanDrawer from '../account-change-plan-drawer/account-change-plan-drawer.vue'
+
+  const planOpen = ref(false)
+  const addCardOpen = ref(false)
 
   const { data, pending, error, refresh } = useBilling()
   const loadError =
@@ -110,6 +115,12 @@ To go live, render the block from a page that owns the request and pass what it 
     @retry="refresh"
     @set-default="(event, method) => setDefaultCard(method.id)"
     @remove="(event, method) => removeCard(method.id)"
+    @change-plan="planOpen = true"
+    @add-payment-method="addCardOpen = true"
+  />
+  <AccountChangePlanDrawer
+    v-model:open="planOpen"
+    :show-trigger="false"
   />
 </template>
 ```
@@ -133,7 +144,7 @@ Then delete `sample.ts` and its import.
 ## Copy
 
 - **Title:** `Billing`. **Tabs:** `Bills`, `Payment methods`.
-- **Plan card:** `Subscription plan`, `Current plan`, `Change plan`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
+- **Plan card:** `Subscription plan`, `Current plan`, `Change plan`, `Choose a plan`, `This account has no subscription yet. Choose a plan to start deploying beyond the free limits.`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
 - **Invoices:** `Filter invoices`; statuses `Paid`, `Refunded`, `Overdue`; empty `No invoices yet`, `Your first invoice appears here when the first billing cycle closes.`; no match `No matching invoices`, `Clear filters`.
 - **Payment methods:** `Set as default`, `Remove`; confirm `Remove payment method`; toasts `Mastercard •••• 1702 is now the default.`, `Visa •••• 4431 removed.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -155,6 +166,7 @@ Then delete `sample.ts` and its import.
 - Error: the billing data did not load (`error` is set); a danger Alert with the message and Retry.
 - NoInvoices: no invoice yet (`invoices` is `[]`); a flush empty state says when the first one appears.
 - NoMatch: a filter that matches no invoice (`defaultQuery` is Status = Overdue); No matching invoices with Clear filters.
+- NoSubscription: data passed with `subscription` `null`; the plan card says so and offers Choose a plan.
 - PaymentMethods: the Payment methods tab (`tab` is `payment-methods`) with payment information and three cards.
 
 ## Related

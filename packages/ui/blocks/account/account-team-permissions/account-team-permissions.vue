@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
@@ -20,8 +19,10 @@
   import type { TagSeverity } from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
+  import TeamsLoadError from './parts/teams-load-error.vue'
   import { sampleTeams } from './sample'
 
   /** Whether a team grants its permissions. */
@@ -48,8 +49,8 @@
     teams?: TeamPermissionsTeam[]
     /** A request is in flight: with no teams it is the first load, with teams a refresh. */
     loading?: boolean
-    /** Why the teams could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the teams could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<TeamPermissionsProps>(), {
@@ -151,7 +152,7 @@
   const statusSeverity = (value: TeamPermissionsStatus): TagSeverity =>
     value === 'Active' ? 'success' : 'neutral'
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const pending = ref<TeamPermissionsTeam | null>(null)
@@ -254,20 +255,12 @@
           </div>
         </header>
 
-        <Alert
+        <TeamsLoadError
           v-if="loadFailed"
-          severity="danger"
-        >
-          {{ error }}
-          <template #actions>
-            <Button
-              label="Retry"
-              variant="secondary"
-              size="small"
-              @click="emit('retry', $event)"
-            />
-          </template>
-        </Alert>
+          key="blocked"
+          :error="error"
+          @retry="(event) => emit('retry', event)"
+        />
 
         <Card
           key="card-1"

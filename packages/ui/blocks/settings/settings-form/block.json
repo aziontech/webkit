@@ -58,7 +58,7 @@
     "name": "SaveAll",
     "file": "settings-form.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "countries.ts"],
   "variants": [
     {
       "name": "Saving",

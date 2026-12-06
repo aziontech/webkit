@@ -159,6 +159,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the upgrade checkout drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Disable every field and secondary action while the upgrade submits, and release the lock when it ends, on success and on failure.
 - Show the total and the period it is billed for before the Upgrade button.
 - Close both drawers once the upgrade succeeds.

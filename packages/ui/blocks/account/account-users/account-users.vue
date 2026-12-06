@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
@@ -9,6 +8,7 @@
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { displayName, teamsLabelOf } from './account-users-format'
@@ -16,6 +16,7 @@
   import UserProfileDialog from './parts/user-profile-dialog.vue'
   import UserRoleDialog from './parts/user-role-dialog.vue'
   import UsersControls from './parts/users-controls.vue'
+  import UsersLoadError from './parts/users-load-error.vue'
   import UsersTable from './parts/users-table.vue'
   import { sampleInviteTeams, sampleTeams, sampleUsers } from './sample'
 
@@ -63,14 +64,14 @@
   }
 
   export interface UsersProps {
-    /** The people of the account. Left out, the sample renders. */
+    /** The people of the account. Left out, the sample renders and the block raises its own success toasts; with your users it only emits, and the page toasts once each request resolves. */
     users?: UsersUser[]
     /** Every team of the account. Left out, the sample renders. */
     teams?: UsersTeam[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the users could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the users could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** The team values an invitation starts with; left out, the sample's Developers team, or none when `teams` is set. */
     inviteTeams?: string[]
     /** Opens the invite drawer on mount. */
@@ -163,6 +164,10 @@
 
   const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0].owner)
 
+  const notify = (...args: Parameters<typeof toast.success>) => {
+    if (!props.users) toast.success(...args)
+  }
+
   const replaceUser = (id: string, patch: Partial<UsersUser>): UsersUser | undefined => {
     let updated: UsersUser | undefined
     items.value = items.value.map((user) => {
@@ -182,7 +187,7 @@
     const next = selected.map(String)
     const before = [...user.teams]
     changeTeams(user.id, next)
-    toast.success(`Teams updated for ${displayName(user)}.`, {
+    notify(`Teams updated for ${displayName(user)}.`, {
       description: next.length
         ? `${teamsLabel(next)}. Access changes on their next request.`
         : 'They keep their seat but lose every permission until a team is added.',
@@ -219,7 +224,7 @@
     roleOpen.value = false
     if (before === after) return
     setRole(event, user.id, after)
-    toast.success(`${displayName(user)} is now ${after}.`, {
+    notify(`${displayName(user)} is now ${after}.`, {
       description: 'The new role applies on their next request.',
       actions: [{ label: 'Undo', onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }]
     })
@@ -232,7 +237,7 @@
     if (!updated) return
     if (action === 'deactivate') emit('deactivate', event, updated)
     else emit('reactivate', event, updated)
-    toast.success(
+    notify(
       action === 'deactivate'
         ? `${displayName(user)} is deactivated.`
         : `${displayName(user)} is active again.`,
@@ -262,7 +267,7 @@
     }
     if (value === 'resend') {
       emit('resend-invitation', event, user)
-      toast.success(`Invitation sent again to ${user.email}.`, {
+      notify(`Invitation sent again to ${user.email}.`, {
         description: 'The earlier link stops working.'
       })
       return
@@ -291,7 +296,7 @@
     items.value = items.value.filter((item) => item.id !== user.id)
     removeOpen.value = false
     emit('remove', event, user)
-    toast.success(
+    notify(
       user.status === 'Invited'
         ? `Invitation to ${user.email} cancelled.`
         : `${displayName(user)} removed from the account.`
@@ -318,7 +323,7 @@
     ]
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
-    toast.success(`Invitation sent to ${email}.`, {
+    notify(`Invitation sent to ${email}.`, {
       description: `They join as ${role} in ${teamsLabel(teams)} when they accept. The link expires in 7 days.`
     })
   }
@@ -362,20 +367,12 @@
           @export="exportCsv"
         />
 
-        <Alert
+        <UsersLoadError
           v-if="error"
-          severity="danger"
-        >
-          {{ error }}
-          <template #actions>
-            <Button
-              label="Retry"
-              variant="secondary"
-              size="small"
-              @click="emit('retry', $event)"
-            />
-          </template>
-        </Alert>
+          key="blocked"
+          :error="error"
+          @retry="(event) => emit('retry', event)"
+        />
 
         <UsersTable
           v-else

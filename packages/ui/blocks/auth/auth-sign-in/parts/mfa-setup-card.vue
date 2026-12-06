@@ -10,21 +10,23 @@
   import { computed, nextTick, onMounted, ref } from 'vue'
 
   import { type CodeCheckAnswer, useCodeCheck } from '../composables/use-code-check'
-  import { mfaAccount, mfaSetupKey, recoveryCodes } from '../sample'
   import AuthCard from './auth-card.vue'
 
   export interface MfaSetupCardProps {
     /** The account the authenticator is for. */
-    account?: string
-    /** The setup key the app takes when the QR code can't be scanned. */
-    setupKey?: string
+    account: string
+    /** The secret the API returns: the setup key the app takes when the QR code can't be scanned. */
+    setupKey: string
+    /** The one-time recovery codes the API returns with the secret. */
+    recoveryCodes: string[]
+    /** Where Continue to Console leads once the codes are saved. */
+    continueHref?: string
     /** Checks the first code with the server; left out, the sample server answers. */
     verify?: (code: string) => Promise<CodeCheckAnswer>
   }
 
   const props = withDefaults(defineProps<MfaSetupCardProps>(), {
-    account: mfaAccount,
-    setupKey: mfaSetupKey,
+    continueHref: '/home',
     verify: undefined
   })
 
@@ -38,14 +40,14 @@
       `otpauth://totp/Azion:${encodeURIComponent(props.account)}?secret=${props.setupKey.replaceAll(' ', '')}&issuer=Azion`
   )
 
-  const recoveryText = recoveryCodes.join('\n')
+  const recoveryText = computed(() => props.recoveryCodes.join('\n'))
   const codesSaved = ref(false)
   const continueHint = computed(() =>
     codesSaved.value ? '' : 'Confirm that you saved the recovery codes to continue.'
   )
 
   const downloadCodes = () => {
-    const url = URL.createObjectURL(new Blob([`${recoveryText}\n`], { type: 'text/plain' }))
+    const url = URL.createObjectURL(new Blob([`${recoveryText.value}\n`], { type: 'text/plain' }))
     const link = document.createElement('a')
     link.href = url
     link.download = 'azion-recovery-codes.txt'
@@ -260,7 +262,7 @@
             size="large"
             class="w-full"
             :disabled="!codesSaved"
-            :href="codesSaved ? '/home' : ''"
+            :href="codesSaved ? continueHref : ''"
             aria-describedby="mfa-setup-continue-hint"
           />
           <p
