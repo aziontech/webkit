@@ -46,7 +46,9 @@
                 </template>
               </PageHeader>
 
-              <ResourceVersionsTable />
+              <ResourceVersionsTable
+                :version-href="(version) => `/resources/analytics-app/versions/${version.id}`"
+              />
             </div>
           </div>
         </section>

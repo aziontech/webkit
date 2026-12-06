@@ -3,8 +3,14 @@
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
 
-  const methods = ['github', 'cli', 'scratch']
-  const promos = ['catalog', 'agent']
+  export interface FirstUseLoadingProps {
+    /** How many method rows to hold. */
+    methods: number
+    /** How many promo cards to hold. */
+    promos: number
+  }
+
+  defineProps<FirstUseLoadingProps>()
 </script>
 
 <template>
@@ -36,7 +42,10 @@
           />
         </div>
 
-        <div class="border-t border-(--border-muted)">
+        <div
+          v-if="methods"
+          class="border-t border-(--border-muted)"
+        >
           <Item.List>
             <Item
               v-for="method in methods"
@@ -72,7 +81,10 @@
       </template>
     </Card>
 
-    <div class="grid w-full gap-(--spacing-lg) md:grid-cols-2">
+    <div
+      v-if="promos"
+      class="grid w-full gap-(--spacing-lg) md:grid-cols-2"
+    >
       <Card
         v-for="promo in promos"
         :key="promo"

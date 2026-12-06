@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
@@ -12,7 +13,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref } from 'vue'
+  import { computed, getCurrentInstance, ref } from 'vue'
 
   import {
     type ResourceVersionRow,
@@ -44,7 +45,7 @@
     loading?: boolean
     /** Name of the Download CSV file. */
     exportName?: string
-    /** The link of a version's page. */
+    /** The link of a version's page; left out, the name is a button when `open` is listened to, otherwise text. */
     versionHref?: (version: ResourceVersionRow) => string
   }
 
@@ -55,7 +56,7 @@
     deployableStates: () => ['ready', 'active'],
     loading: false,
     exportName: 'versions.csv',
-    versionHref: (version: ResourceVersionRow) => `/resources/analytics-app/versions/${version.id}`
+    versionHref: undefined
   })
 
   const emit = defineEmits<{
@@ -63,6 +64,9 @@
     open: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
     deploy: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
   }>()
+
+  const instance = getCurrentInstance()
+  const listensToOpen = () => Boolean(instance?.vnode.props?.onOpen)
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -146,10 +150,20 @@
           <template #cell-name="{ value, row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <TableCellLink
+                v-if="versionHref || !listensToOpen()"
                 :label="value"
-                :href="versionHref(row)"
+                :href="versionHref?.(row)"
                 @click="(event: MouseEvent) => emit('open', event, row)"
               />
+              <Button
+                v-else
+                variant="link"
+                class="min-w-0 max-w-full"
+                :title="value"
+                @click="(event: MouseEvent) => emit('open', event, row)"
+              >
+                <span class="truncate">{{ value }}</span>
+              </Button>
               <span
                 v-if="row.id === latestId"
                 class="shrink-0 text-body-sm text-(--text-muted)"

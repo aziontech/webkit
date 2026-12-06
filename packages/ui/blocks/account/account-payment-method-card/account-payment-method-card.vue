@@ -1,11 +1,13 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import { computed } from 'vue'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import { computed, watch } from 'vue'
 
   import CardOnFile from './parts/card-on-file.vue'
   import PaymentMethodForm from './parts/payment-method-form.vue'
   import { sampleCard } from './sample'
-  import { useAccountPaymentMethodCard } from './use-account-payment-method-card'
+  import { blankPaymentCard, useAccountPaymentMethodCard } from './use-account-payment-method-card'
 
   /** The card on file, as the payment API returns it. */
   export interface PaymentMethodCardCard {
@@ -52,6 +54,8 @@
   }>()
 
   const editingCard = defineModel<boolean>('editing', { default: false })
+  const values = defineModel<PaymentMethodCardValues>({ default: () => blankPaymentCard() })
+  const dirtyModel = defineModel<boolean>('dirty', { default: false })
 
   const cardOnFile = computed<PaymentMethodCardCard>(() => props.card ?? sampleCard)
 
@@ -60,8 +64,12 @@
     errors: cardErrors,
     startEditing,
     cancelEditing,
-    submitValues
-  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading)
+    submitValues,
+    dirty,
+    leaveGuard
+  } = useAccountPaymentMethodCard(editingCard, values, () => props.disabled || props.loading)
+
+  watch(dirty, (next) => (dirtyModel.value = next), { immediate: true })
 
   const updateCard = (event: Event) => {
     const values = submitValues()
@@ -96,4 +104,24 @@
       </div>
     </template>
   </Card>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>

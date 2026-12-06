@@ -7,6 +7,38 @@
   import FirstUseMethods from './parts/first-use-methods.vue'
   import FirstUsePromos from './parts/first-use-promos.vue'
 
+  export interface FirstUseMethod {
+    /** Identifies the method in the `select` payload. */
+    id: string
+    /** The `az` glyph class in the method's media frame. */
+    icon: string
+    /** Two or three words for how: `From GitHub`. */
+    title: string
+    /** One sentence on what happens. */
+    description: string
+    /** The button's verb; left out, the row shows the command instead. */
+    action?: string
+    /** The one recommended method; its button is primary. */
+    primary?: boolean
+    /** The command the row shows and copies, in place of a button. */
+    command?: string
+  }
+
+  export interface FirstUsePromo {
+    /** Identifies the promo. */
+    id: string
+    /** Sentence case, product names capitalized. */
+    title: string
+    /** One sentence on the result. */
+    description: string
+    /** Where the card goes. */
+    href: string
+    /** Opens in a new tab with the external-link glyph. */
+    external?: boolean
+    /** The decorative marks stacked on the card. */
+    marks?: 'frameworks' | 'agents'
+  }
+
   export interface FirstUseProps {
     /** The account is still loading; skeletons draw the block's footprint. */
     loading?: boolean
@@ -16,10 +48,10 @@
     description?: string
     /** Where Documentation goes; it opens in a new tab. */
     docsHref?: string
-    /** The command the Via CLI row shows and copies. */
-    command?: string
-    /** Where Set up your coding agent goes. */
-    agentSetupHref?: string
+    /** The ways to create the first resource; empty hides the list. */
+    methods?: FirstUseMethod[]
+    /** The promo cards under the frame; empty hides them. */
+    promos?: FirstUsePromo[]
   }
 
   withDefaults(defineProps<FirstUseProps>(), {
@@ -27,13 +59,12 @@
     title: 'Create your first resource',
     description: 'Start from scratch, from a template or by importing your code.',
     docsHref: 'https://example.com/docs/resources',
-    command: 'azion deploy',
-    agentSetupHref: '/agent-setup'
+    methods: () => [],
+    promos: () => []
   })
 
   const emit = defineEmits<{
-    import: [event: MouseEvent]
-    create: [event: MouseEvent]
+    select: [event: MouseEvent, method: FirstUseMethod]
   }>()
 </script>
 
@@ -42,7 +73,11 @@
     mode="out-in"
     enter-active-class="animate-content-enter motion-reduce:animate-none"
   >
-    <FirstUseLoading v-if="loading" />
+    <FirstUseLoading
+      v-if="loading"
+      :methods="methods.length"
+      :promos="promos.length"
+    />
     <div
       v-else
       class="flex flex-col items-start gap-(--spacing-lg)"
@@ -67,14 +102,17 @@
           </EmptyState>
 
           <FirstUseMethods
-            :command="command"
-            @import="(event: MouseEvent) => emit('import', event)"
-            @create="(event: MouseEvent) => emit('create', event)"
+            v-if="methods.length"
+            :methods="methods"
+            @select="(event: MouseEvent, method: FirstUseMethod) => emit('select', event, method)"
           />
         </template>
       </Card>
 
-      <FirstUsePromos :agent-setup-href="agentSetupHref" />
+      <FirstUsePromos
+        v-if="promos.length"
+        :promos="promos"
+      />
     </div>
   </Transition>
 </template>

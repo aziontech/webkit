@@ -36,7 +36,7 @@ The resource glyph, a headline that names the first action, and one sentence on 
 
 `Documentation`, opening the docs for this resource in a new tab. One link, no button.
 
-### E. Methods — `Item` (required)
+### E. Methods — `Item` (optional)
 
 An `Item.List` under the `EmptyState`, one `Item` per way to create the first resource: the method glyph in `Item.Media type="icon"` (the component draws the frame), `Item.Title` and `Item.Description`, and one action in `Item.Actions`. List the methods in order of how most users start (repository import, CLI, from scratch).
 
@@ -59,7 +59,7 @@ Copies the command, with an `aria-label` (`Copy the Via CLI command`) and a `cop
 
 ### J. Placeholder — `Skeleton` (Loading)
 
-While `loading` is set, `Skeleton`s draw the block's footprint in a busy status region: the empty-state band, one row per method and the two promo cards.
+While `loading` is set, `Skeleton`s draw the block's footprint in a busy status region: the empty-state band, one row per method and one card per promo.
 
 ## First use or no match — one rule
 
@@ -80,29 +80,35 @@ So the page renders this block only when the unfiltered request returns 0 and no
 
 ## Data
 
-The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
+The block shows no records and fetches nothing: a real app sets the copy, the methods and the promos for its resource and listens for `select`. `FirstUseProps`, `FirstUseMethod` and `FirstUsePromo` are exported from `state-first-use.vue`; `sample.ts` holds the sample methods and promos the variants pass.
 
-| Prop             | Type      | What it does                                                          |
-| ---------------- | --------- | --------------------------------------------------------------------- |
-| `loading`        | `boolean` | The account is still loading; `Skeleton`s draw the block's footprint. |
-| `title`          | `string`  | The `EmptyState` title (`Create your first resource`).                |
-| `description`    | `string`  | The sentence under it.                                                |
-| `docsHref`       | `string`  | Where Documentation goes, in a new tab.                               |
-| `command`        | `string`  | The command the Via CLI row shows and copies (`azion deploy`).        |
-| `agentSetupHref` | `string`  | Where Set up your coding agent goes (`/agent-setup`).                 |
+| Prop          | Type               | What it does                                                          |
+| ------------- | ------------------ | --------------------------------------------------------------------- |
+| `loading`     | `boolean`          | The account is still loading; `Skeleton`s draw the block's footprint. |
+| `title`       | `string`           | The `EmptyState` title (`Create your first resource`).                |
+| `description` | `string`           | The sentence under it.                                                |
+| `docsHref`    | `string`           | Where Documentation goes, in a new tab.                               |
+| `methods`     | `FirstUseMethod[]` | The ways to create the first one; empty (the default) hides the list. |
+| `promos`      | `FirstUsePromo[]`  | The promo cards; empty (the default) hides them.                      |
 
-| Event    | Payload   | When                     |
-| -------- | --------- | ------------------------ |
-| `import` | `(event)` | Import, on From GitHub.  |
-| `create` | `(event)` | Create, on From scratch. |
+A `FirstUseMethod` is `{ id, icon, title, description, action?, primary?, command? }`: with `action` the row shows a button (`primary` marks the one recommended method), with only `command` it shows the read-only command and its copy button. A `FirstUsePromo` is `{ id, title, description, href, external?, marks? }`: `external` opens a new tab with the external-link glyph, `marks` stacks the `frameworks` or `agents` marks.
+
+| Event    | Payload           | When                            |
+| -------- | ----------------- | ------------------------------- |
+| `select` | `(event, method)` | A method's button is activated. |
 
 To go live, render the block while the list request is pending or returns nothing:
 
 ```vue
 <script setup lang="ts">
+  import type { FirstUseMethod } from './state-first-use.vue'
   import StateFirstUse from './state-first-use.vue'
+  import { sampleMethods, samplePromos } from './sample'
 
   const { data, pending } = useDomains()
+
+  const onSelect = (event: MouseEvent, method: FirstUseMethod) =>
+    method.id === 'import' ? openImport() : openCreate()
 </script>
 
 <template>
@@ -111,8 +117,9 @@ To go live, render the block while the list request is pending or returns nothin
     :loading="pending"
     title="Create your first domain"
     docs-href="https://example.com/docs/domains"
-    @import="openImport"
-    @create="openCreate"
+    :methods="sampleMethods"
+    :promos="samplePromos"
+    @select="onSelect"
   />
 </template>
 ```
@@ -154,8 +161,9 @@ To go live, render the block while the list request is pending or returns nothin
 
 ## States
 
-- Default: `title` and `description`, three create methods and the two promos.
-- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, three method rows, two promo cards) in a busy status region.
+- Default: `title`, `description` and the Documentation link; with no `methods` or `promos`, neither section renders.
+- WithMethods: the sample's three create methods and two promos.
+- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, one row per method, one card per promo) in a busy status region.
 
 ## Related
 

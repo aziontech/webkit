@@ -7,9 +7,11 @@
   import Item from '@aziontech/ui/item-root'
   import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
 
+  import type { FirstUsePromo } from '../state-first-use.vue'
+
   export interface FirstUsePromosProps {
-    /** Where Set up your coding agent goes. */
-    agentSetupHref: string
+    /** One card per promo, two columns from `md`. */
+    promos: FirstUsePromo[]
   }
 
   defineProps<FirstUsePromosProps>()
@@ -20,6 +22,8 @@
     { name: 'Gemini', src: geminiMark, mono: false },
     { name: 'Cursor', src: cursorMark, mono: true }
   ]
+
+  const frameworkMarks = ['az-nextjs', 'az-react', 'az-vue', 'az-svelte']
 
   const CARD_BODY_CLASS = 'flex w-full flex-col items-start gap-(--spacing-md) text-start'
 
@@ -40,108 +44,73 @@
 <template>
   <div class="grid w-full gap-(--spacing-lg) md:grid-cols-2">
     <Card
+      v-for="promo in promos"
+      :key="promo.id"
       :padded="false"
       class="w-full"
     >
       <template #default>
         <Item
-          href="https://www.azion.com/en/documentation/platform/marketplace/templates/"
-          target="_blank"
-          rel="noopener noreferrer"
+          :href="promo.href"
+          :target="promo.external ? '_blank' : undefined"
+          :rel="promo.external ? 'noopener noreferrer' : undefined"
           class="h-full"
         >
           <span :class="CARD_BODY_CLASS">
             <span
+              v-if="promo.marks"
               :class="MARK_STACK_CLASS"
               aria-hidden="true"
             >
-              <span :class="MARK_TILE_CLASS">
-                <i
-                  class="az-color az-nextjs text-body-lg leading-none text-(--text-default)"
-                  aria-hidden="true"
-                />
-              </span>
-              <span :class="MARK_TILE_CLASS">
-                <i
-                  class="az-color az-react text-body-lg leading-none text-(--text-default)"
-                  aria-hidden="true"
-                />
-              </span>
-              <span :class="MARK_TILE_CLASS">
-                <i
-                  class="az-color az-vue text-body-lg leading-none text-(--text-default)"
-                  aria-hidden="true"
-                />
-              </span>
-              <span :class="MARK_TILE_CLASS">
-                <i
-                  class="az-color az-svelte text-body-lg leading-none text-(--text-default)"
-                  aria-hidden="true"
-                />
-              </span>
+              <template v-if="promo.marks === 'agents'">
+                <span
+                  v-for="agent in agentMarks"
+                  :key="agent.name"
+                  :class="MARK_TILE_CLASS"
+                >
+                  <ThirdPartyLogo
+                    :name="agent.name"
+                    :src="agent.src"
+                    :variant="agent.mono ? 'current' : 'color'"
+                    decorative
+                    size="small"
+                  />
+                </span>
+              </template>
+              <template v-else>
+                <span
+                  v-for="mark in frameworkMarks"
+                  :key="mark"
+                  :class="MARK_TILE_CLASS"
+                >
+                  <i
+                    :class="['az-color', mark]"
+                    class="text-body-lg leading-none text-(--text-default)"
+                    aria-hidden="true"
+                  />
+                </span>
+              </template>
             </span>
 
             <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-heading-2xs text-(--text-default)"
-                >Start from a Catalog template</span
-              >
-              <span class="text-pretty text-body-sm text-(--text-muted)"
-                >Deploy a framework starter and the resource that serves it, in one step.</span
-              >
+              <span class="text-heading-2xs text-(--text-default)">{{ promo.title }}</span>
+              <span class="text-pretty text-body-sm text-(--text-muted)">{{
+                promo.description
+              }}</span>
             </span>
 
             <i
-              class="az az-external-link"
-              :class="CORNER_ICON_CLASS"
+              :class="[
+                promo.external ? 'az az-external-link' : 'az az-arrow-right rtl:-scale-x-100',
+                CORNER_ICON_CLASS
+              ]"
               aria-hidden="true"
             />
-            <span class="sr-only">(opens in a new tab)</span>
-          </span>
-        </Item>
-      </template>
-    </Card>
-
-    <Card
-      :padded="false"
-      class="w-full"
-    >
-      <template #default>
-        <Item
-          :href="agentSetupHref"
-          class="h-full"
-        >
-          <span :class="CARD_BODY_CLASS">
             <span
-              :class="MARK_STACK_CLASS"
-              aria-hidden="true"
+              v-if="promo.external"
+              class="sr-only"
+              >(opens in a new tab)</span
             >
-              <span
-                v-for="agent in agentMarks"
-                :key="agent.name"
-                :class="MARK_TILE_CLASS"
-              >
-                <ThirdPartyLogo
-                  :name="agent.name"
-                  :src="agent.src"
-                  :variant="agent.mono ? 'current' : 'color'"
-                  decorative
-                  size="small"
-                />
-              </span>
-            </span>
-
-            <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-heading-2xs text-(--text-default)">Set up your coding agent</span>
-              <span class="text-pretty text-body-sm text-(--text-muted)"
-                >Give your editor a prompt that teaches it to build and deploy here.</span
-              >
-            </span>
-
-            <i
-              class="az az-arrow-right rtl:-scale-x-100"
-              :class="CORNER_ICON_CLASS"
-              aria-hidden="true"
-            />
           </span>
         </Item>
       </template>

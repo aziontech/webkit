@@ -272,6 +272,29 @@ describe('detail-resource ResourceVersionsTable', () => {
     await waitFor(() => expect(view.container.textContent).not.toContain('First'))
   })
 
+  it('links each name with versionHref, a button when open is listened to, text otherwise', async () => {
+    const linked = render(ResourceVersionsTable, {
+      props: { versions: rows, versionHref: (version: { id: string }) => `/v/${version.id}` }
+    })
+    expect(linked.getByRole('link', { name: /V2/ }).getAttribute('href')).toBe('/v/V2')
+    linked.unmount()
+    const plain = render(ResourceVersionsTable, { props: { versions: rows } })
+    expect(plain.queryByRole('link', { name: /V2/ })).toBeNull()
+    expect(plain.queryByRole('button', { name: 'V2' })).toBeNull()
+    expect(plain.getByText('V2')).toBeTruthy()
+    plain.unmount()
+    const opened: [Event, { id: string }][] = []
+    const button = render(ResourceVersionsTable, {
+      props: {
+        versions: rows,
+        onOpen: (event: Event, version: { id: string }) => opened.push([event, version])
+      }
+    })
+    await fireEvent.click(button.getByRole('button', { name: 'V2' }))
+    expect(opened[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(opened[0]?.[1].id).toBe('V2')
+  })
+
   it('emits deploy from the row menu and refresh from the toolbar', async () => {
     const view = render(ResourceVersionsTable, { props: { versions: rows } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
