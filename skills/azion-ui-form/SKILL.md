@@ -499,7 +499,8 @@ The consumer lint backs this section beyond `prefer-value-control`: `azion-ui/pr
 date or time by its key (`*_at` / `*At` / `*date` / `*time`) or label (`Start date`), or a `Textarea` or native input with a date format, and
 `azion-ui/no-raw-id-input` on one that asks for an ID (key `*_id` / `*Id`, a label ending in `ID`, an
 opaque identifier as placeholder). An identifier from another system that people copy in (a tax ID,
-an OAuth client ID) is the one legitimate text field for an ID; the rule skips those names, and a
+an OAuth client ID, an engine rule number such as a WAF `Rule ID` or a signature ID) is the one
+legitimate text field for an ID; the rule skips those names, and a
 `readonly` field that only shows an ID.
 
 ## Label association — every control names itself (both approaches)
