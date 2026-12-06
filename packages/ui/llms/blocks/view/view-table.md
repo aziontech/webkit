@@ -906,8 +906,6 @@ export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
     ? `The selected ${noun.singular} will be deleted, along with its domains and settings.`
     : `The selected ${noun.singular} will be deleted, along with its settings.`
 })
-
-export type TableViewCopy = ReturnType<typeof tableCopy>
 ```
 
 ## `parts/collection-controls.vue`

@@ -66,9 +66,6 @@ export interface VersionDetailLists {
   functionInstances?: VersionDetailListState<FunctionInstance> & { functions?: FunctionOption[] }
 }
 
-/** The tab a list record belongs to. */
-export type VersionDetailListName = 'device-groups' | 'cache-settings' | 'functions-instances'
-
 /** The payload of `item-submit` and `item-remove`. */
 export type VersionDetailItem =
   | { list: 'device-groups'; record: DeviceGroup }
