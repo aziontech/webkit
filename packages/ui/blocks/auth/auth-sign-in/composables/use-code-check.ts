@@ -22,7 +22,12 @@ export interface UseCodeCheckOptions {
   onAccepted: (code: string) => void
   /** True while another request of the screen is in flight: the check does not start. */
   blocked?: () => boolean
+  /** Checks the code with the server. Left out, the sample server answers (all zeros rejected, all nines unreachable). */
+  verify?: (code: string) => Promise<CodeCheckAnswer>
 }
+
+/** How the server answered a code. */
+export type CodeCheckAnswer = 'accepted' | 'rejected' | 'unreachable'
 
 export interface UseCodeCheckReturn {
   /** The validation or rejection message; empty shows none. */
@@ -31,7 +36,7 @@ export interface UseCodeCheckReturn {
   checking: Readonly<Ref<boolean>>
   /** The check could not reach the server. */
   unreachable: Readonly<Ref<boolean>>
-  /** Checks the code: all zeros is rejected and all nines cannot be reached, as a sample server. */
+  /** Checks the code with `verify`, or with the sample server when it is left out. */
   check: () => void
   /** Clears the message, as the person types. */
   clearError: () => void
@@ -48,15 +53,18 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
 
   onScopeDispose(() => clearTimeout(timer))
 
-  const answer = (rejected: string) => {
+  const sampleAnswer = (value: string): CodeCheckAnswer =>
+    /^0+$/.test(value) ? 'rejected' : /^9+$/.test(value) ? 'unreachable' : 'accepted'
+
+  const answer = (rejected: string, result: CodeCheckAnswer = sampleAnswer(code.value)) => {
     checking.value = false
-    if (/^0+$/.test(code.value)) {
+    if (result === 'rejected') {
       error.value = rejected
       code.value = ''
       focus()
       return
     }
-    if (/^9+$/.test(code.value)) {
+    if (result === 'unreachable') {
       unreachable.value = true
       return
     }
@@ -74,6 +82,13 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
     }
     error.value = ''
     checking.value = true
+    if (options.verify) {
+      options.verify(code.value).then(
+        (result) => answer(messages.rejected, result),
+        () => answer(messages.rejected, 'unreachable')
+      )
+      return
+    }
     timer = setTimeout(() => answer(messages.rejected), 600)
   }
 

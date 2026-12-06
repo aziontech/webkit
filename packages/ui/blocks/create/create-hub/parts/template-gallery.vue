@@ -12,6 +12,8 @@
   export interface TemplateGalleryProps {
     /** The template sections. */
     sections: CreateHubTemplateSection[]
+    /** The link of a template card; defaults to `/create/templates/<slug>`. */
+    templateHref?: (template: CreateHubTemplate) => string
   }
 
   const props = defineProps<TemplateGalleryProps>()
@@ -36,7 +38,8 @@
     templateSearch.value = ''
   }
 
-  const templateHref = (item: CreateHubTemplate) => `/create/templates/${item.slug}`
+  const hrefOf = (item: CreateHubTemplate) =>
+    props.templateHref?.(item) ?? `/create/templates/${item.slug}`
 
   const TEMPLATE_GLOW_CLASS =
     'pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-(--shape-card) opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +
@@ -117,7 +120,7 @@
                     :logo="`${item.icon} ${item.markClass}`.trim()"
                     :vendor="item.vendor ?? ''"
                     :description="item.description"
-                    :href="templateHref(item)"
+                    :href="hrefOf(item)"
                   />
                 </div>
 
@@ -131,7 +134,7 @@
                     class="flex group relative min-h-(--size-44)"
                   >
                     <Card
-                      :href="templateHref(item)"
+                      :href="hrefOf(item)"
                       class="w-full"
                     >
                       <template #default>

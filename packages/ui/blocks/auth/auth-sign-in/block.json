@@ -186,12 +186,12 @@
     },
     {
       "name": "MfaSetup",
-      "summary": "Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that verifies on complete; wrong code on the field, no answer as a warning with Retry; on success, recovery codes to download or copy, confirmed saved before Continue.",
+      "summary": "Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that verifies on complete; wrong code on the field, no answer as a warning with Retry; on success, recovery codes to download or copy, confirmed saved before Continue. The card takes `account`, `setupKey` and a `verify(code)` check (the sample server answers when it is left out) and emits `verified`.",
       "file": "variants/mfa-setup.vue"
     },
     {
       "name": "MfaCode",
-      "summary": "The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that submits when full, a recovery-code mode (8 characters, grouped), and Sign in with another account.",
+      "summary": "The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that submits when full, a recovery-code mode (8 characters, grouped), and Sign in with another account. The card takes `account` and a `verify(code)` check (the sample server answers when it is left out) and emits `verified`.",
       "file": "variants/mfa-code.vue"
     },
     {

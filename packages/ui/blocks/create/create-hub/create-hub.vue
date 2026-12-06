@@ -18,7 +18,12 @@
   import RepositoryList from './parts/repository-list.vue'
   import TemplateGallery from './parts/template-gallery.vue'
   import { sampleNow, sampleRepositories, sampleTemplates } from './sample'
-  import type { CreateHubAccount, CreateHubRepository, CreateHubTemplateSection } from './types'
+  import type {
+    CreateHubAccount,
+    CreateHubRepository,
+    CreateHubTemplate,
+    CreateHubTemplateSection
+  } from './types'
 
   export type {
     CreateHubAccount,
@@ -43,6 +48,12 @@
     loading?: boolean
     /** Why the repositories failed to load; a danger alert with Retry replaces the list. */
     error?: string
+    /** Where Back leads: the page Create was opened from (`?from=`), else Home. */
+    backHref?: string
+    /** The signed-in account shown at the bar's end. */
+    accountName?: string
+    /** The link of a template card; defaults to `/create/templates/<slug>`. */
+    templateHref?: (template: CreateHubTemplate) => string
   }
 
   const props = withDefaults(defineProps<CreateHubProps>(), {
@@ -52,7 +63,10 @@
     connecting: false,
     connectError: '',
     loading: false,
-    error: ''
+    error: '',
+    backHref: '/home',
+    accountName: 'name@example.com',
+    templateHref: undefined
   })
 
   const emit = defineEmits<{
@@ -107,9 +121,10 @@
         <AppHeader.Start>
           <IconButton
             icon="az az-chevron-left"
-            aria-label="Back to home"
+            aria-label="Back"
             variant="outline"
             size="small"
+            :href="backHref"
           />
           <AppHeader.Brand
             href="/home"
@@ -125,7 +140,7 @@
         <AppHeader.Center />
         <AppHeader.End>
           <AppHeaderAccount
-            name="name@example.com"
+            :name="accountName"
             aria-label="Account settings"
           />
         </AppHeader.End>
@@ -306,7 +321,10 @@
                 </div>
               </section>
 
-              <TemplateGallery :sections="sections" />
+              <TemplateGallery
+                :sections="sections"
+                :template-href="templateHref"
+              />
             </div>
           </div>
         </div>
