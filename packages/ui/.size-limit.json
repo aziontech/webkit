@@ -783,12 +783,12 @@
   {
     "name": "chart-line",
     "path": "src/components/chart/chart/chart-line/chart-line.vue",
-    "limit": "2.3 KB"
+    "limit": "2.4 KB"
   },
   {
     "name": "chart-area",
     "path": "src/components/chart/chart/chart-area/chart-area.vue",
-    "limit": "2.55 KB"
+    "limit": "2.65 KB"
   },
   {
     "name": "chart-bar",
@@ -818,12 +818,12 @@
   {
     "name": "chart-legend",
     "path": "src/components/chart/chart/chart-legend/chart-legend.vue",
-    "limit": "1.55 KB"
+    "limit": "1.6 KB"
   },
   {
     "name": "chart-reference",
     "path": "src/components/chart/chart/chart-reference/chart-reference.vue",
-    "limit": "2.3 KB"
+    "limit": "2.35 KB"
   },
   {
     "name": "chart-scatter",
@@ -854,7 +854,7 @@
   {
     "name": "stat-tile",
     "path": "src/components/chart/stat-tile/stat-tile.vue",
-    "limit": "9.8 KB"
+    "limit": "9.95 KB"
   },
   {
     "name": "stat-tile-group",

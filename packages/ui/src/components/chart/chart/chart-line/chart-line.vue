@@ -45,6 +45,7 @@
         color: entry.color,
         delay: `calc(${duration['fast-01']} * ${order})`,
         stroke: linePath(points, props.curve),
+        dashed: entry.source.dashed === true,
         points
       }
     })

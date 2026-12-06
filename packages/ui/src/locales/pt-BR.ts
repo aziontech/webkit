@@ -370,7 +370,8 @@ export const ptBR: Messages = {
     total: 'Total',
     reference: 'Referência',
     referenceLine: '{label} em {value}.',
-    referenceBand: '{label} de {from} a {to}.'
+    referenceBand: '{label} de {from} a {to}.',
+    referenceCategory: '{label} em {at}.'
   },
   chartCard: {
     resize: 'Redimensionar cartão',
@@ -1283,7 +1284,9 @@ export const ptBR: Messages = {
     loadError: 'Não foi possível carregar',
     better: 'melhor',
     worse: 'pior',
-    unchanged: 'sem alteração'
+    unchanged: 'sem alteração',
+    points: 'p.p.',
+    pointsSpoken: 'pontos percentuais'
   },
   statusIndicator: {
     label: 'Status'

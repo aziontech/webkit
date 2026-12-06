@@ -30,6 +30,7 @@ export interface ChartMarkRegistration {
 }
 
 export interface ChartReferenceRegistration {
+  axis: 'value' | 'category'
   low: number
   high: number
   label: string

@@ -13,6 +13,8 @@
     from?: number
     /** The other bound of a reference band, used when `value` is unset. */
     to?: number
+    /** Category index the reference marks on the category axis, such as the last bucket with complete data; a line across the value axis, used when `value`, `from` and `to` are unset. */
+    index?: number
     /** Name of the reference, drawn at the end of the line or inside the band and read in the chart summary. */
     label?: string
     /** Colour of the line, band and label: neutral, the status that crossing it means, or a findings level; the same tone as a GaugeChart band. */
@@ -23,6 +25,7 @@
     value: undefined,
     from: undefined,
     to: undefined,
+    index: undefined,
     label: '',
     severity: 'neutral'
   })
@@ -35,13 +38,17 @@
   const ctx = useChartContext()
 
   const bounds = computed(() => {
-    if (isFiniteNumber(props.value)) return { low: props.value, high: props.value, band: false }
+    if (isFiniteNumber(props.value))
+      return { axis: 'value' as const, low: props.value, high: props.value, band: false }
     if (isFiniteNumber(props.from) && isFiniteNumber(props.to))
       return {
+        axis: 'value' as const,
         low: Math.min(props.from, props.to),
         high: Math.max(props.from, props.to),
         band: true
       }
+    if (isFiniteNumber(props.index))
+      return { axis: 'category' as const, low: props.index, high: props.index, band: false }
     return null
   })
 
@@ -50,7 +57,9 @@
   )
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'chart-reference')
-  const vertical = computed(() => ctx.orientation.value === 'vertical')
+  const vertical = computed(
+    () => (ctx.orientation.value === 'vertical') !== (bounds.value?.axis === 'category')
+  )
   const plot = computed(() => ctx.plot.value)
   const tone = computed(() => thresholdToken(props.severity))
 
@@ -60,8 +69,9 @@
     const box = plot.value
     const start = vertical.value ? box.top : box.left
     const end = vertical.value ? box.top + box.height : box.left + box.width
-    const a = ctx.valueScale.value(entry.low)
-    const b = ctx.valueScale.value(entry.high)
+    const scale = entry.axis === 'category' ? ctx.category.value.position : ctx.valueScale.value
+    const a = scale(entry.low)
+    const b = scale(entry.high)
     const lo = Math.min(a, b)
     const hi = Math.max(a, b)
     if (hi < start - 0.5 || lo > end + 0.5) return null
@@ -139,6 +149,7 @@
     data-slot="chart-reference"
     :data-severity="severity"
     :data-type="shape ? (shape.band ? 'band' : 'line') : null"
+    :data-axis="bounds?.axis"
     aria-hidden="true"
     direction="ltr"
     :width="ctx.size.value.width"

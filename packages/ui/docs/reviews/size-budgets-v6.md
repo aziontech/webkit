@@ -5766,3 +5766,13 @@ Budget-raise: console-application-scene 125.4 KB → 125.5 KB (measured 125.46 K
 Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.24 KB): ConsoleLayout calls `useRouterLinks`, so every in-app `href` a console page renders (Button, IconButton, Link, a plain anchor) goes through the app's router instead of reloading the page, the most frequent gap of the console build (CNK-9). One listener in the layout costs less than router code in every link component.
 
 Budget-raise: console-layout 97.65 KB → 97.9 KB (measured 97.82 KB): the same `useRouterLinks` call (CNK-9).
+
+Budget-raise: chart-line 2.3 KB → 2.4 KB (measured 2.38 KB): `ChartSeries.dashed` draws a forecast or the incomplete tail of the data as a dashed line, which the console Metrics page needs next to the solid line of complete data (CNK Batch D).
+
+Budget-raise: chart-area 2.55 KB → 2.65 KB (measured 2.61 KB): the same dashed top edge through the shared series layer.
+
+Budget-raise: chart-legend 1.55 KB → 1.6 KB (measured 1.59 KB): a dashed series gets a dashed legend key, so a solid and a dashed line of one color stay apart without relying on color.
+
+Budget-raise: chart-reference 2.3 KB → 2.35 KB (measured 2.31 KB): `Chart.Reference` takes `index` to mark a category (where complete data ends) on the category axis.
+
+Budget-raise: stat-tile 9.8 KB → 9.95 KB (measured 9.92 KB): `deltaUnit="points"` prints a change of a rate in percentage points (`+2 pp`) and reads the unit in full.

@@ -74,7 +74,8 @@
         color: entry.color,
         delay: `calc(${duration['fast-01']} * ${order})`,
         fill: areaPath(upper, lower, props.curve),
-        stroke: linePath(upper, props.curve)
+        stroke: linePath(upper, props.curve),
+        dashed: entry.source.dashed === true
       }
     })
   })
