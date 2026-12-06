@@ -2276,6 +2276,588 @@ export function useImportDrawer<T>(options: UseImportDrawerOptions<T>): UseImpor
 }
 ```
 
+## `parts/import-csv-page.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
+  import FileDropzone from '@aziontech/ui/file-dropzone'
+  import FileTokenGroup from '@aziontech/ui/file-token-group'
+  import Kbd from '@aziontech/ui/kbd'
+  import PanelBody from '@aziontech/ui/panel-body'
+  import PanelFooter from '@aziontech/ui/panel-footer'
+  import PanelHeader from '@aziontech/ui/panel-header'
+  import Select from '@aziontech/ui/select'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed, ref, watch } from 'vue'
+
+  import { useImportDrawer } from '../composables/use-import-drawer'
+  import { checkRows, type ImportFile, type ImportRow, parseCsv, SKIP } from '../lib/csv-import'
+  import { sampleCsvOnStart, sampleTablesWithSubscribers } from '../sample'
+  import ViewQueryEditor, {
+    type QueryEditorColumn,
+    type QueryEditorRow,
+    type QueryEditorTable
+  } from '../view-query-editor.vue'
+  import ImportPreview from './import-preview.vue'
+  import QueryLeaveDialog from './query-leave-dialog.vue'
+
+  export interface ImportCsvPageProps {
+    /** Opens the Import drawer on mount, with the sample CSV read. */
+    defaultOpen?: boolean
+    /** The tables of the database. Left out, the sample renders. */
+    tables?: QueryEditorTable[]
+    /** The insert is in flight: the drawer locks and Insert rows spins; it closes when the insert ends with no `error`. */
+    importing?: boolean
+    /** Why the insert failed; set when it ends, the drawer stays open with the file and mapping. */
+    error?: string
+  }
+
+  const props = withDefaults(defineProps<ImportCsvPageProps>(), {
+    defaultOpen: false,
+    tables: undefined,
+    importing: false,
+    error: ''
+  })
+
+  const emit = defineEmits<{
+    /** Insert rows: run the request, then pass `tables` with the rows added. `skipped` counts the rows with errors. */
+    'import-rows': [table: QueryEditorTable, rows: QueryEditorRow[], skipped: number]
+    /** Rows deleted from the table view. */
+    'delete-rows': [event: Event, payload: { table: QueryEditorTable; rows: QueryEditorRow[] }]
+    /** A table deleted from the table view. */
+    'delete-table': [event: Event, table: QueryEditorTable]
+  }>()
+
+  const tables = computed(() => props.tables ?? sampleTablesWithSubscribers)
+  const selectedTableId = ref<string | null>('tbl-subscribers')
+  const selectedTable = computed(
+    () =>
+      tables.value.find((table) => table.id === selectedTableId.value) ?? tables.value[0] ?? null
+  )
+  const onDeleteRows = (
+    event: Event,
+    payload: { table: QueryEditorTable; rows: QueryEditorRow[] }
+  ) => emit('delete-rows', event, payload)
+  const onDeleteTable = (event: Event, table: QueryEditorTable) =>
+    emit('delete-table', event, table)
+  const importOpen = ref(props.defaultOpen)
+  const csvPicker = useFilePicker({ accept: '.csv,text/csv' })
+  const importFile = ref<ImportFile | null>(null)
+  const importFileError = ref('')
+  const importHeaders = ref<string[]>([])
+  const importRows = ref<ImportRow[]>([])
+  const importMapping = ref<Record<string, string>>({})
+  const importSubmitted = ref(false)
+  const importing = computed(() => props.importing)
+  const importFormEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const clearImport = () => {
+    importFile.value = null
+    importFileError.value = ''
+    importHeaders.value = []
+    importRows.value = []
+    importMapping.value = {}
+    importSubmitted.value = false
+  }
+  const readCsv = (file: ImportFile, text: string) => {
+    clearImport()
+    importFile.value = file
+    const parsed = parseCsv(text)
+    if ('error' in parsed) {
+      importFileError.value = parsed.error
+      return
+    }
+    const { headers, rows } = parsed
+    importHeaders.value = headers
+    importRows.value = rows
+    const columns = selectedTable.value?.columns ?? []
+    importMapping.value = Object.fromEntries(
+      headers.map((header) => [
+        header,
+        columns.find((column) => column.name.toLowerCase() === header.toLowerCase())?.name ?? SKIP
+      ])
+    )
+  }
+  const onImportFiles = async (files: FileList | File[] | null | undefined) => {
+    const file = Array.from(files ?? [])[0]
+    if (!file) return
+    if (!/\.csv$/i.test(file.name)) {
+      clearImport()
+      importFile.value = { name: file.name, size: file.size, type: file.type }
+      importFileError.value = 'Choose a .csv file.'
+      return
+    }
+    readCsv({ name: file.name, size: file.size, type: 'text/csv' }, await file.text())
+  }
+  const pickCsv = async () => onImportFiles(await csvPicker.open())
+  const openImport = (files?: FileList | File[] | null) => {
+    clearImport()
+    importOpen.value = true
+    if (files?.length) onImportFiles(files)
+  }
+  const onImportCsv = (event: Event) =>
+    openImport(event instanceof DragEvent ? event.dataTransfer?.files : null)
+  const importTokens = computed(() =>
+    importFile.value ? [{ file: importFile.value, error: importFileError.value || undefined }] : []
+  )
+
+  const mappingLabel = (value: string) => (value === SKIP ? 'Skip' : value)
+  const columnByName = (name: string) =>
+    selectedTable.value?.columns.find((column) => column.name === name) ?? null
+  const mappedHeaders = computed(() =>
+    importHeaders.value.filter((header) => importMapping.value[header] !== SKIP)
+  )
+  const targetOf = (header: string) => columnByName(importMapping.value[header])
+  const duplicateTargets = computed(() => {
+    const seen = new Map<string, string[]>()
+    for (const header of mappedHeaders.value) {
+      const target = importMapping.value[header]
+      seen.set(target, [...(seen.get(target) ?? []), header])
+    }
+    return [...seen].filter(([, headers]) => headers.length > 1).map(([target]) => target)
+  })
+  const missingRequired = computed(() => {
+    const mapped = new Set(mappedHeaders.value.map((header) => importMapping.value[header]))
+    return (selectedTable.value?.columns ?? []).filter(
+      (column) => column.notNull && !column.primaryKey && !mapped.has(column.name)
+    )
+  })
+  const mappingError = computed(() => {
+    if (duplicateTargets.value.length)
+      return `Two CSV columns go to ${duplicateTargets.value.join(', ')}. Map each table column once.`
+    if (missingRequired.value.length)
+      return `Map a CSV column to ${missingRequired.value.map((column) => column.name).join(', ')}: ${missingRequired.value.length === 1 ? 'it cannot' : 'they cannot'} be empty.`
+    if (!mappedHeaders.value.length) return 'Map at least one CSV column to the table.'
+    return ''
+  })
+  const checkedRows = computed(() => checkRows(importRows.value, mappedHeaders.value, targetOf))
+  const validRows = computed(() => checkedRows.value.filter((row) => !row.problems.length))
+  const failedRows = computed(() => checkedRows.value.filter((row) => row.problems.length))
+  const importPreviewColumns = computed(() =>
+    mappedHeaders.value
+      .map((header) => targetOf(header))
+      .filter((column): column is QueryEditorColumn => Boolean(column))
+      .map((column) => ({ accessorKey: column.name, header: column.name, minWidth: 120 }))
+  )
+  const importPreview = computed(() =>
+    validRows.value.slice(0, 5).map((row) => ({ __row: `line-${row.line}`, ...row.values }))
+  )
+  const importFileMissing = computed(() =>
+    importSubmitted.value && !importRows.value.length && !importFileError.value
+      ? 'Choose a CSV file to import.'
+      : ''
+  )
+  const insertLabel = computed(() =>
+    validRows.value.length
+      ? `Insert ${validRows.value.length} ${validRows.value.length === 1 ? 'row' : 'rows'}`
+      : 'Insert rows'
+  )
+  const submitImport = () => {
+    importSubmitted.value = true
+    if (importing.value) return
+    if (!importRows.value.length || mappingError.value || !validRows.value.length) return
+    const table = tables.value.find((item) => item.id === selectedTable.value?.id)
+    if (!table) return
+    const inserted: QueryEditorRow[] = validRows.value.map((row, index) => ({
+      ...Object.fromEntries(table.columns.map((column) => [column.name, null])),
+      ...row.values,
+      __k: `import-${row.line}-${index}`
+    }))
+    emit('import-rows', table, inserted, failedRows.value.length)
+  }
+  const { guard, requestOpen, settle } = useImportDrawer({
+    open: importOpen,
+    busy: () => importing.value,
+    formEl: importFormEl,
+    source: () => ({ file: importFile.value?.name ?? null, mapping: importMapping.value }),
+    onDiscard: clearImport
+  })
+  watch(importing, (now, before) => {
+    if (!before || now || props.error) return
+    settle()
+    importOpen.value = false
+  })
+  readCsv(sampleCsvOnStart.file, sampleCsvOnStart.text)
+  settle()
+</script>
+
+<template>
+  <ViewQueryEditor
+    v-model:table="selectedTableId"
+    :tables="tables"
+    @import-csv="onImportCsv"
+    @delete-rows="onDeleteRows"
+    @delete-table="onDeleteTable"
+  />
+
+  <Drawer
+    :open="importOpen"
+    size="large"
+    side="end"
+    @update:open="requestOpen"
+  >
+    <DrawerContent>
+      <form
+        ref="importFormEl"
+        class="flex min-h-0 flex-1 flex-col"
+        :aria-label="`Import data into ${selectedTable?.name ?? 'the table'}`"
+        novalidate
+        @submit.prevent="submitImport"
+      >
+        <PanelHeader class="w-full">
+          <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+            <DrawerTitle>Import data into {{ selectedTable?.name }}</DrawerTitle>
+            <p class="text-body-sm text-(--text-muted)">
+              Read a CSV file, choose the table column each CSV column fills, check the rows, then
+              insert them. Rows with errors are skipped.
+            </p>
+          </div>
+        </PanelHeader>
+
+        <PanelBody>
+          <fieldset
+            class="m-0 flex min-w-0 flex-col border-0 p-0"
+            :disabled="importing"
+          >
+            <legend class="sr-only">Import data from CSV</legend>
+            <SettingsGroup
+              label="File"
+              hint="One .csv file whose first line names its columns."
+            >
+              <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
+                <FileDropzone
+                  v-if="!importFile"
+                  accept=".csv,text/csv"
+                  description="One .csv file, comma-separated, up to 10 MB."
+                  @drop="(_event, files) => onImportFiles(files)"
+                >
+                  <Button
+                    type="button"
+                    label="Browse files"
+                    variant="secondary"
+                    size="medium"
+                    @click="pickCsv"
+                  />
+                </FileDropzone>
+                <FileTokenGroup
+                  v-if="importFile"
+                  :items="importTokens"
+                  @remove="clearImport"
+                />
+                <p
+                  v-if="importFileMissing"
+                  class="m-0 text-body-sm text-(--danger-foreground)"
+                >
+                  {{ importFileMissing }}
+                </p>
+              </div>
+            </SettingsGroup>
+
+            <template v-if="importRows.length">
+              <SettingsGroup
+                label="Map columns"
+                :hint="`Choose the column of ${selectedTable?.name} each CSV column fills, or Skip it. Columns left out take NULL or their default.`"
+              >
+                <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
+                  <Alert
+                    v-if="importSubmitted && mappingError"
+                    severity="danger"
+                    size="small"
+                    :label="mappingError"
+                  />
+                  <ul
+                    aria-label="Column mapping"
+                    class="m-0 flex list-none flex-col overflow-hidden rounded-(--shape-control) border border-(--border-muted) p-0"
+                  >
+                    <li
+                      v-for="header in importHeaders"
+                      :key="header"
+                      class="flex flex-wrap items-center gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-sm) py-(--spacing-xs) first:border-t-0"
+                    >
+                      <span class="flex min-w-0 flex-[1_1_10rem] flex-col">
+                        <span class="truncate text-label-code-sm text-(--text-default)">{{
+                          header
+                        }}</span>
+                        <span class="truncate text-body-xs text-(--text-muted)"
+                          >e.g. {{ importRows[0].cells[header] || 'empty' }}</span
+                        >
+                      </span>
+                      <i
+                        class="az az-arrow-right shrink-0 text-(--text-muted) rtl:-scale-x-100"
+                        aria-hidden="true"
+                      />
+                      <div class="min-w-0 flex-[1_1_12rem]">
+                        <Select
+                          v-model="importMapping[header]"
+                          :display-value="mappingLabel"
+                          size="medium"
+                          class="w-full"
+                        >
+                          <Select.Trigger :aria-label="`Table column for ${header}`" />
+                          <Select.Content>
+                            <Select.Item :value="SKIP">Skip</Select.Item>
+                            <Select.Group :label="`Columns of ${selectedTable?.name}`">
+                              <Select.Item
+                                v-for="column in selectedTable?.columns ?? []"
+                                :key="column.id"
+                                :value="column.name"
+                              >
+                                <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+                                  <span class="text-label-code-sm">{{ column.name }}</span>
+                                  <span class="truncate text-body-xs text-(--text-muted)"
+                                    >{{ column.type
+                                    }}{{
+                                      column.notNull && !column.primaryKey ? ', required' : ''
+                                    }}</span
+                                  >
+                                </span>
+                              </Select.Item>
+                            </Select.Group>
+                          </Select.Content>
+                        </Select>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </SettingsGroup>
+
+              <ImportPreview
+                :preview="importPreview"
+                :columns="importPreviewColumns"
+                :total="checkedRows.length"
+                :valid-count="validRows.length"
+                :failed-rows="failedRows"
+                :submitted="importSubmitted"
+                :mapping-error="mappingError"
+              />
+            </template>
+          </fieldset>
+        </PanelBody>
+
+        <PanelFooter>
+          <div class="flex w-full justify-end gap-(--spacing-xs)">
+            <Button
+              type="button"
+              label="Cancel"
+              variant="outline"
+              size="medium"
+              :disabled="importing"
+              @click="requestOpen(false)"
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              size="medium"
+              :loading="importing"
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              {{ insertLabel }}
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
+          </div>
+        </PanelFooter>
+      </form>
+    </DrawerContent>
+  </Drawer>
+  <QueryLeaveDialog :guard="guard" />
+</template>
+```
+
+## `lib/csv-import.ts`
+
+```ts
+import { splitCsvLine } from '@aziontech/ui/utils/csv'
+
+import type { QueryEditorColumn } from '../types'
+
+export interface ImportFile {
+  name: string
+  size: number
+  type: string
+}
+
+export interface ImportRow {
+  line: number
+  cells: Record<string, string>
+}
+
+export type TypeCheck = [test: (value: string) => boolean, expected: string]
+
+export const SKIP = '__skip'
+
+const TYPE_CHECKS: Record<string, TypeCheck> = {
+  int2: [(value) => /^-?\d+$/.test(value), 'a whole number'],
+  int4: [(value) => /^-?\d+$/.test(value), 'a whole number'],
+  int8: [(value) => /^-?\d+$/.test(value), 'a whole number'],
+  numeric: [(value) => /^-?\d+(\.\d+)?$/.test(value), 'a number'],
+  bool: [(value) => /^(true|false|t|f|1|0)$/i.test(value), 'true or false'],
+  timestamptz: [
+    (value) =>
+      /^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?.*)?$/.test(value) &&
+      !Number.isNaN(Date.parse(value.replace(' ', 'T'))),
+    'a date as YYYY-MM-DD'
+  ]
+}
+
+/** A CSV whose header names every column and that holds rows, or why it does not. */
+export type ParsedCsv = { headers: string[]; rows: ImportRow[] } | { error: string }
+
+export function parseCsv(text: string): ParsedCsv {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim())
+  const headers = lines.length ? splitCsvLine(lines[0]) : []
+  if (!headers.length || headers.some((header) => !header))
+    return { error: 'The first line must name every column.' }
+  if (lines.length < 2) return { error: 'The file has a header but no rows.' }
+  const rows = lines.slice(1).map((line, index) => ({
+    line: index + 2,
+    cells: Object.fromEntries(splitCsvLine(line).map((value, cell) => [headers[cell], value]))
+  }))
+  return { headers, rows }
+}
+
+/** One CSV row checked against the table columns it maps to. */
+export interface CheckedRow {
+  line: number
+  values: Record<string, string | null>
+  problems: string[]
+}
+
+export function checkRows(
+  rows: ImportRow[],
+  headers: string[],
+  targetOf: (header: string) => QueryEditorColumn | null
+): CheckedRow[] {
+  return rows.map((row) => {
+    const values: Record<string, string | null> = {}
+    const problems: string[] = []
+    for (const header of headers) {
+      const column = targetOf(header)
+      if (!column) continue
+      const raw = row.cells[header] ?? ''
+      if (raw === '') {
+        if (column.notNull) problems.push(`${column.name} is empty and cannot be.`)
+        values[column.name] = null
+        continue
+      }
+      const check = TYPE_CHECKS[column.type]
+      if (check && !check[0](raw))
+        problems.push(`${column.name} “${raw}” is not ${check[1]} (${column.type}).`)
+      values[column.name] = raw
+    }
+    return { line: row.line, values, problems }
+  })
+}
+```
+
+## `parts/import-preview.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+
+  import type { CheckedRow } from '../lib/csv-import'
+
+  export interface ImportPreviewProps {
+    /** The first rows that will be inserted, keyed by table column. */
+    preview: Record<string, unknown>[]
+    /** The table columns the preview shows. */
+    columns: TableColumn[]
+    /** How many CSV rows were read. */
+    total: number
+    /** How many rows pass every check. */
+    validCount: number
+    /** The rows that fail a check, with their problems. */
+    failedRows: CheckedRow[]
+    /** Import was pressed. */
+    submitted?: boolean
+    /** Why the column mapping cannot import. */
+    mappingError?: string
+  }
+
+  withDefaults(defineProps<ImportPreviewProps>(), { submitted: false, mappingError: '' })
+</script>
+
+<template>
+  <SettingsGroup
+    label="Check rows"
+    hint="Each value is checked against its column's type, and required columns against empty values."
+  >
+    <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
+      <p
+        class="m-0 text-body-sm text-(--text-default)"
+        aria-live="polite"
+      >
+        {{ validCount }} of {{ total }} {{ total === 1 ? 'row is' : 'rows are' }} ready to insert.
+        <template v-if="failedRows.length"
+          >{{ failedRows.length }} {{ failedRows.length === 1 ? 'row has' : 'rows have' }} errors
+          and will be skipped.</template
+        >
+      </p>
+      <Alert
+        v-if="submitted && !mappingError && !validCount"
+        severity="danger"
+        size="small"
+        label="Every row has an error, so there is nothing to insert. Fix the file or the mapping."
+      />
+      <ul
+        v-if="failedRows.length"
+        aria-label="Rows with errors"
+        class="m-0 flex list-none flex-col gap-(--spacing-2xs) rounded-(--shape-control) border border-(--danger-border) p-(--spacing-sm)"
+      >
+        <li
+          v-for="row in failedRows.slice(0, 10)"
+          :key="row.line"
+          class="flex gap-(--spacing-xs) text-body-sm text-(--text-default)"
+        >
+          <i
+            class="az az-circle-x mt-(--spacing-2xs) shrink-0 text-(--danger-mark)"
+            aria-hidden="true"
+          />
+          <span
+            ><span class="text-label-sm">Line {{ row.line }}:</span>
+            {{ row.problems.join(' ') }}</span
+          >
+        </li>
+        <li
+          v-if="failedRows.length > 10"
+          class="text-body-xs text-(--text-muted)"
+        >
+          And {{ failedRows.length - 10 }} more.
+        </li>
+      </ul>
+      <template v-if="preview.length">
+        <p class="m-0 text-body-sm text-(--text-muted)">
+          The first {{ preview.length }} rows as they will be inserted.
+        </p>
+        <DataTable
+          :data="preview"
+          :columns="columns"
+          row-key="__row"
+          :bordered="true"
+          density="compact"
+          aria-label="Import preview"
+        />
+      </template>
+    </div>
+  </SettingsGroup>
+</template>
+```
+
 ## `parts/query-leave-dialog.vue`
 
 ```ts

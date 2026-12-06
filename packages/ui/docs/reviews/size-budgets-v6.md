@@ -5801,3 +5801,6 @@ Budget-raise: css-console 25.7 KB → 25.9 KB (measured 25.83 KB): the classes o
 
 Budget-raise: css-icons 16.1 KB → 16.15 KB (measured 16.12 KB): the shared `src/styles.css` gained the drawer-footer toast offset rule.
 Budget-raise: package unpacked 38,180,000 → 38,700,000 bytes (measured 38,642,254): the console navigation kit's new composables, block parts and variants (state machine, controlled lists, SecretOnce, pipeline step, nested drawer) and their catalog and llms pages.
+
+Budget-raise: package unpacked 38,700,000 → 39,000,000 bytes (measured 38,913,128): the conformance batch's typed resource errors, skeleton and error-state parts, the create-flow card, the progress hand-off variant, the first-use and resource-picker variants and their catalog and llms pages.
+Budget-raise: package packed 9,815,000 → 9,850,000 bytes (measured 9,819,693): the same conformance batch, compressed.
