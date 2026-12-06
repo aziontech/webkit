@@ -50,6 +50,24 @@ export interface UseSettingsDraftReturn<T> {
   leave: UseUnsavedChangesReturn<T>
 }
 
+const settled = (saving: Ref<boolean>) =>
+  new Promise<void>((resolve) => {
+    if (!saving.value) return resolve()
+    const stop = watch(saving, (next) => {
+      if (next) return
+      stop()
+      resolve()
+    })
+  })
+
+const raiseFailure = (title: string | undefined, error: unknown, retry: () => void) =>
+  toast.error(title ?? "Changes weren't saved.", {
+    description: error instanceof Error ? error.message : undefined,
+    duration: 0,
+    closable: true,
+    actions: [{ label: 'Retry', onClick: retry }]
+  })
+
 export function useSettingsDraft<T extends object>(
   record: T,
   options: UseSettingsDraftOptions<T> = {}
@@ -58,21 +76,11 @@ export function useSettingsDraft<T extends object>(
   const saving = ref(options.saving ?? false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const settled = () =>
-    new Promise<void>((resolve) => {
-      if (!saving.value) return resolve()
-      const stop = watch(saving, (next) => {
-        if (next) return
-        stop()
-        resolve()
-      })
-    })
-
   const leave = useLeaveGuard(() => form as T, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: () => {
       save()
-      return settled()
+      return settled(saving)
     }
   })
   leave.commit(structuredClone(record))
@@ -86,12 +94,7 @@ export function useSettingsDraft<T extends object>(
 
   const failed = (error: unknown) => {
     saving.value = false
-    toast.error(options.failureTitle ?? "Changes weren't saved.", {
-      description: error instanceof Error ? error.message : undefined,
-      duration: 0,
-      closable: true,
-      actions: [{ label: 'Retry', onClick: () => save() }]
-    })
+    raiseFailure(options.failureTitle, error, () => save())
   }
 
   const commit = () => {

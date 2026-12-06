@@ -19,21 +19,25 @@ function declaresNavigation(declarator, sourceCode) {
   return NAVIGATION_NAME.test(declarator.id.name)
 }
 
+const SCOPE_BOUNDARY =
+  /^(CallExpression|ReturnStatement|FunctionDeclaration|\w*FunctionExpression)$/
+
+function attributeNavigates(attribute) {
+  const name = attribute.key?.argument?.name ?? attribute.key?.name
+  return typeof name === 'string' && (NAVIGATION_KEYS.has(name) || NAVIGATION_NAME.test(name))
+}
+
+function verdict(current, sourceCode) {
+  if (current.type === 'Property' && NAVIGATION_KEYS.has(propertyName(current))) return true
+  if (current.type === 'VariableDeclarator') return declaresNavigation(current, sourceCode)
+  if (current.type === 'VAttribute') return attributeNavigates(current)
+  return SCOPE_BOUNDARY.test(current.type) ? false : undefined
+}
+
 function inNavigation(node, sourceCode) {
   for (let current = node.parent; current; current = current.parent) {
-    if (current.type === 'Property' && NAVIGATION_KEYS.has(propertyName(current))) return true
-    if (current.type === 'VariableDeclarator') return declaresNavigation(current, sourceCode)
-    if (current.type === 'VAttribute') {
-      const name = current.key?.argument?.name ?? current.key?.name
-      return typeof name === 'string' && (NAVIGATION_KEYS.has(name) || NAVIGATION_NAME.test(name))
-    }
-    if (
-      current.type === 'CallExpression' ||
-      current.type === 'ReturnStatement' ||
-      current.type.endsWith('FunctionExpression') ||
-      current.type === 'FunctionDeclaration'
-    )
-      return false
+    const found = verdict(current, sourceCode)
+    if (found !== undefined) return found
   }
   return false
 }
