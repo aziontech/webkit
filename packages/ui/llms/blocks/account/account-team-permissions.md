@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-team-permissions/account-team-permissions.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-team-permissions")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -79,14 +79,14 @@ The list emits Duplicate and Delete, and CreateTeam and EditTeam emit `submit` a
 
 The list takes its teams through props and emits every action; it fetches nothing. `TeamPermissionsTeam` and `TeamPermissionsProps` are exported from `account-team-permissions.vue`, and `sample.ts` holds the sample teams the block renders when `teams` is left out (and never while `loading` or `error` is set). CreateTeam and EditTeam are separate pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) with their own form state, props in and events out:
 
-- CreateTeam takes `saving` (the request is in flight) and `error` (set when it failed, so the unsaved-changes guard stays) and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
+- CreateTeam takes `saving` (the request is in flight), `error` (set when it failed, so the unsaved-changes guard stays) and `homeHref` (where the product mark leads, default `/home`), and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
 - EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, `sampleEditedTeam`), `users` (`EditTeamUser[]`, the account users Add member lists; left out, `sampleAccountUsers`), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
 
-| Prop      | Type                    | What it does                                                                                                             |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `teams`   | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.             |
-| `loading` | `boolean`               | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins. |
-| `error`   | `string`                | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.                    |
+| Prop      | Type                    | What it does                                                                                                                                                                                                                                                                  |
+| --------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `teams`   | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                  |
+| `loading` | `boolean`               | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins.                                                                                                                                                      |
+| `error`   | `ResourceErrorInput`    | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 
 | Event        | Payload                    | When                                                                     |
 | ------------ | -------------------------- | ------------------------------------------------------------------------ |
@@ -190,7 +190,6 @@ Each variant is the same screen in another state: `get_block("account/account-te
 
 ```vue
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
@@ -211,8 +210,10 @@ Each variant is the same screen in another state: `get_block("account/account-te
   import type { TagSeverity } from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
+  import TeamsLoadError from './parts/teams-load-error.vue'
   import { sampleTeams } from './sample'
 
   /** Whether a team grants its permissions. */
@@ -239,8 +240,8 @@ Each variant is the same screen in another state: `get_block("account/account-te
     teams?: TeamPermissionsTeam[]
     /** A request is in flight: with no teams it is the first load, with teams a refresh. */
     loading?: boolean
-    /** Why the teams could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the teams could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<TeamPermissionsProps>(), {
@@ -342,7 +343,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
   const statusSeverity = (value: TeamPermissionsStatus): TagSeverity =>
     value === 'Active' ? 'success' : 'neutral'
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const pending = ref<TeamPermissionsTeam | null>(null)
@@ -445,20 +446,12 @@ Each variant is the same screen in another state: `get_block("account/account-te
           </div>
         </header>
 
-        <Alert
+        <TeamsLoadError
           v-if="loadFailed"
-          severity="danger"
-        >
-          {{ error }}
-          <template #actions>
-            <Button
-              label="Retry"
-              variant="secondary"
-              size="small"
-              @click="emit('retry', $event)"
-            />
-          </template>
-        </Alert>
+          key="blocked"
+          :error="error"
+          @retry="(event) => emit('retry', event)"
+        />
 
         <Card
           key="card-1"
@@ -769,8 +762,10 @@ export const sampleEditedTeam: EditTeamRecord = {
       saving?: boolean
       /** Why the create failed; set when the request ends, it keeps the form and its unsaved-changes guard. */
       error?: string
+      /** Where the product mark in the header leads. */
+      homeHref?: string
     }>(),
-    { saving: false, error: '' }
+    { saving: false, error: '', homeHref: '/home' }
   )
 
   const emit = defineEmits<{
@@ -813,7 +808,10 @@ export const sampleEditedTeam: EditTeamRecord = {
 
 <template>
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-    <TeamFormHeader page="Create team" />
+    <TeamFormHeader
+      page="Create team"
+      :home-href="homeHref"
+    />
 
     <main
       class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"
@@ -1335,9 +1333,11 @@ export const sampleEditedTeam: EditTeamRecord = {
   export interface TeamFormHeaderProps {
     /** The page after the Teams and permissions crumb. */
     page: string
+    /** Where the product mark leads. */
+    homeHref?: string
   }
 
-  const props = defineProps<TeamFormHeaderProps>()
+  const props = withDefaults(defineProps<TeamFormHeaderProps>(), { homeHref: '/home' })
 
   const breadcrumb = computed(() => [
     { label: 'Teams and permissions', href: '/account/teams' },
@@ -1356,7 +1356,7 @@ export const sampleEditedTeam: EditTeamRecord = {
         href="/account/teams"
       />
       <AppHeader.Brand
-        href="/home"
+        :href="homeHref"
         aria-label="Azion home"
       >
         <Brand
@@ -1746,4 +1746,74 @@ export function validateTeam(name: string, permissions: string[], errors: TeamFo
   }
   return true
 }
+```
+
+## `parts/teams-load-error.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed } from 'vue'
+
+  const props = defineProps<{
+    /** Why the load failed, as a message or a `ResourceError`. */
+    error: ResourceErrorInput
+  }>()
+
+  const emit = defineEmits<{ retry: [event: MouseEvent] }>()
+
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view teams",
+          description: 'Ask an account owner for access to team permissions.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
+</script>
+
+<template>
+  <Alert
+    v-if="errorKind === 'generic'"
+    severity="danger"
+  >
+    {{ errorMessage }}
+    <template #actions>
+      <Button
+        label="Retry"
+        variant="secondary"
+        size="small"
+        @click="(event: MouseEvent) => emit('retry', event)"
+      />
+    </template>
+  </Alert>
+  <Card
+    v-else
+    :padded="false"
+    data-testid="account-team-permissions__blocked"
+    :data-type="errorKind"
+  >
+    <EmptyState
+      size="medium"
+      :icon="errorState.icon"
+      :title="errorState.title"
+      :description="errorState.description"
+    />
+  </Card>
+</template>
 ```

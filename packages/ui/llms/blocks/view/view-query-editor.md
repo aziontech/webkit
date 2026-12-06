@@ -80,7 +80,7 @@ The page the Databases list's Create opens, taken from the design sample's creat
 
 ### L. Import data from CSV — `Drawer`, `Alert`, `DataTable`, `Button` (optional)
 
-Variant ImportCsv only; it adds `FileDropzone`, `FileTokenGroup`, `Select`, `SettingsGroup` and `PanelFooter`. `parts/import-csv-page.vue` takes `tables`, `importing` and `error` and emits `import-rows` (table, rows, skipped count), `delete-rows` and `delete-table`; the drawer closes when `importing` ends with no `error`, and the app (here the variant) inserts the rows and raises the toast with Undo. The state is the page around the block, never a copy of it: it renders the query editor block with its own `tables` and `v-model:table`, opens the drawer on `import-csv`, and hands the inserted rows back through `tables`, so the row trash, Delete table and their confirmations, the shortcuts and the keycaps stay the block's own. It keeps `tables` in step on `delete-rows` and `delete-table`.
+Variant ImportCsv only; it adds `FileDropzone`, `FileTokenGroup`, `Select`, `SettingsGroup` and `PanelFooter`. `parts/import-csv-page.vue` takes `tables`, `importing` and `error` and emits `import-rows` (table, rows, skipped count), `delete-rows` and `delete-table`; the drawer closes when `importing` ends with no `error`, and the app (here the variant) inserts the rows and raises the toast with Undo. The state is the page around the block, never a copy of it: it renders the query editor block with its own `tables` and `v-model:table`, opens the drawer on `import-csv`, and hands the inserted rows back through `tables`, so the row trash, Delete table and their confirmations, the shortcuts and the keycaps stay the block's own. It keeps `tables` in step on `delete-rows` and `delete-table`. The drawer registers its file and mapping with the app's leave guard (`useLeaveGuard` through `composables/use-import-drawer.ts`, enabled while it is open and not inserting): once a file is picked or a mapping changed, Cancel, Escape, the overlay or a route change asks Keep editing or Discard in `parts/query-leave-dialog.vue`, and rows that were inserted close it without asking.
 
 An empty table's Data view offers Insert row and Import data from CSV, and accepts a CSV dropped on the empty state; both open a large drawer `Import data into <table>` in three sections. **File**: a `FileDropzone` with Browse files, then the file as a `FileTokenGroup` token (dismiss to pick another); a header with a blank name, a header with no rows or a file that is not `.csv` is an error on the token. **Map columns**: one row per CSV column with its first value as an example, an arrow, and a `Select` of the table's columns (name, type, `required` for NOT NULL ones) plus Skip; columns are matched by name, ignoring case, when the file is read, and everything else starts on Skip. **Check rows**: a polite sentence `4 of 7 rows are ready to insert. 3 rows have errors and will be skipped.`, the errors per line (`Line 4: active “maybe” is not true or false (bool).`; at most 10, then `And N more.`) and the first five valid rows as a `DataTable` named `Import preview` under the table's column names. The footer holds Cancel and the primary `Insert 4 rows`.
 
@@ -2208,5 +2208,113 @@ export interface QueryEditorHistoryEntry {
       </template>
     </EmptyState>
   </div>
+</template>
+```
+
+## `composables/use-import-drawer.ts`
+
+```ts
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
+import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+import { nextTick, type Ref, watch } from 'vue'
+
+export interface UseImportDrawerOptions<T> {
+  /** Whether the drawer is open. */
+  open: Ref<boolean>
+  /** The insert is in flight: the guard and the shortcut are off. */
+  busy: () => boolean
+  /** The form element Cmd+Enter submits. */
+  formEl: Ref<HTMLFormElement | null>
+  /** What the guard compares: the file and the mapping. */
+  source: () => T
+  /** Drops the file and mapping once leaving is confirmed. */
+  onDiscard: () => void
+}
+
+export interface UseImportDrawerReturn<T> {
+  /** The leave guard of the drawer's form. */
+  guard: UseLeaveGuardReturn<T>
+  /** Opens at once; closes only after the guard confirms leaving. */
+  requestOpen: (next: boolean) => Promise<void>
+  /** Makes the current file and mapping the baseline, as after opening or inserting. */
+  settle: () => void
+}
+
+export function useImportDrawer<T>(options: UseImportDrawerOptions<T>): UseImportDrawerReturn<T> {
+  const { open, busy, formEl, source, onDiscard } = options
+  const guard = useLeaveGuard(source, {
+    enabled: () => open.value && !busy(),
+    onDiscard: () => onDiscard()
+  })
+
+  const settle = () => {
+    nextTick(() => guard.commit())
+  }
+
+  const requestOpen = async (next: boolean) => {
+    if (next) {
+      open.value = true
+      return
+    }
+    if (await guard.confirmLeave()) open.value = false
+  }
+
+  watch(open, (isOpen) => {
+    if (isOpen) settle()
+  })
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Insert rows',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && !busy(),
+    handler: () => formEl.value?.requestSubmit()
+  })
+
+  return { guard, requestOpen, settle }
+}
+```
+
+## `parts/query-leave-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+
+  export interface QueryLeaveDialogProps {
+    /** The leave guard whose dialog this renders. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
+    >
+  }
+
+  defineProps<QueryLeaveDialogProps>()
+</script>
+
+<template>
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="guard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```

@@ -126,6 +126,7 @@ The block takes its figures and rows through props and emits every action; it fe
 | `domains`             | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
 | `recents`             | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel`.                                                           |
 | `domainAvailability`  | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
+| `checkingDomain`      | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.  |
 | `v-model:agent-setup` | `boolean`                         | Whether the agent card shows; Dismiss sets it to `false`, so persist it to dismiss the card for good.                           |
 | `loading`             | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
 | `error`               | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
@@ -137,7 +138,7 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 | `retry`             | `(event)`       | Retry in the page's error alert.                                                 |
 | `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                       |
 | `create-project`    | `(event)`       | Create project on the first-access screen.                                       |
-| `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `check-domain`      | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
 | `register-domain`   | `(event, name)` | Register under an available domain.                                              |
 | `copy-prompt`       | `(event)`       | Copy prompt on the agent door.                                                   |
 
@@ -151,8 +152,11 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
 
   const { data, pending, error, refresh } = useHome()
   const availability = ref<HomeDashboardDomainAvailability>()
-  const checkDomain = async (name: string) => {
+  const checking = ref(false)
+  const checkDomain = async (_event: Event, name: string) => {
+    checking.value = true
     availability.value = { name, registered: await isRegistered(name) }
+    checking.value = false
   }
 </script>
 
@@ -165,6 +169,7 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
     :domains="data?.domains ?? []"
     :recents="data?.recents ?? []"
     :domain-availability="availability"
+    :checking-domain="checking"
     :loading="pending"
     :error="error ? 'Check your connection and retry.' : ''"
     @retry="refresh"
@@ -330,6 +335,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     recents?: HomeDashboardResource[]
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight; the popover shows Checking until it ends with a matching answer. */
+    checkingDomain?: boolean
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
     loading?: boolean
     /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
@@ -347,6 +354,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
+    checkingDomain: false,
     loading: false,
     error: ''
   })
@@ -354,7 +362,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const emit = defineEmits<{
     retry: [event: MouseEvent]
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-prompt': [event: MouseEvent]
   }>()
@@ -452,8 +460,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     :greeting="greeting"
     :name="name"
     :domain-availability="domainAvailability"
+    :checking-domain="checkingDomain"
     @create-project="(event) => emit('create-project', event)"
-    @check-domain="(value) => emit('check-domain', value)"
+    @check-domain="(event, value) => emit('check-domain', event, value)"
     @register-domain="(event, value) => emit('register-domain', event, value)"
     @copy-prompt="(event) => emit('copy-prompt', event)"
   />
@@ -752,19 +761,21 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 
   import type { HomeDashboardDomainAvailability } from '../dashboard-home.vue'
-  import { sampleRegisteredDomains } from '../sample'
 
   export interface HomeDomainCheckProps {
     /** Answer to the last check-domain event; shown once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The check is in flight; the popover keeps Checking even when an older answer matches. */
+    checking?: boolean
   }
 
   const props = withDefaults(defineProps<HomeDomainCheckProps>(), {
-    domainAvailability: undefined
+    domainAvailability: undefined,
+    checking: false
   })
 
   const emit = defineEmits<{
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
   }>()
 
@@ -773,15 +784,17 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
 
   const domain = ref('')
   const check = reactive({ open: false, pending: false, name: '' })
-  const sampleVerdict = ref<HomeDashboardDomainAvailability | null>(null)
   const verdict = computed(() => {
-    const answer = props.domainAvailability ?? sampleVerdict.value
-    return !check.pending && answer?.name === check.name ? answer : null
+    const answer = props.domainAvailability
+    return !check.pending && !props.checking && answer?.name === check.name ? answer : null
   })
   const fieldWidth = ref(0)
   let checkTimer: ReturnType<typeof globalThis.setTimeout> | undefined
 
+  let lastInput: Event = new Event('input')
+
   const measureField = (event: Event) => {
+    lastInput = event
     const form = (event.target as Element | null)?.closest?.('form')
     if (form) fieldWidth.value = Math.round(form.offsetWidth)
   }
@@ -799,9 +812,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     check.name = next
     checkTimer = globalThis.setTimeout(() => {
       check.pending = false
-      if (props.domainAvailability === undefined)
-        sampleVerdict.value = { name: next, registered: sampleRegisteredDomains.includes(next) }
-      emit('check-domain', next)
+      emit('check-domain', lastInput, next)
     }, CHECK_DEBOUNCE_MS)
   })
 
@@ -906,13 +917,18 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     name: string
     /** Answer to the last check-domain event. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight. */
+    checkingDomain?: boolean
   }
 
-  withDefaults(defineProps<HomeFirstAccessProps>(), { domainAvailability: undefined })
+  withDefaults(defineProps<HomeFirstAccessProps>(), {
+    domainAvailability: undefined,
+    checkingDomain: false
+  })
 
   const emit = defineEmits<{
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-prompt': [event: MouseEvent]
   }>()
@@ -996,7 +1012,8 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
                 <div class="flex items-center gap-(--spacing-xs)">
                   <HomeDomainCheck
                     :domain-availability="domainAvailability"
-                    @check-domain="(value) => emit('check-domain', value)"
+                    :checking="checkingDomain"
+                    @check-domain="(event, value) => emit('check-domain', event, value)"
                     @register-domain="(event, value) => emit('register-domain', event, value)"
                   />
                 </div>

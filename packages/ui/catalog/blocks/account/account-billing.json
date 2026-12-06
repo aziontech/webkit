@@ -16,6 +16,11 @@
    "file": "blocks/account/account-billing/variants/no-invoices.vue"
   },
   {
+   "name": "NoSubscription",
+   "summary": "An account with no plan yet: the Subscription plan card says so and offers a primary Choose a plan that emits change-plan, over an empty invoice history.",
+   "file": "blocks/account/account-billing/variants/no-subscription.vue"
+  },
+  {
    "name": "NoMatch",
    "summary": "A Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
    "file": "blocks/account/account-billing/variants/no-match.vue"

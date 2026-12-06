@@ -85,6 +85,7 @@ The block keeps the form as a local draft, validates it and emits `submit` with 
 | `breadcrumb`           | `BreadcrumbItemData[]`      | The trail beside the brand: the list, then the page title.                                                                      |
 | `backLabel`            | `string`                    | The name of the header Back (default Back to domains).                                                                          |
 | `account`              | `string`                    | The signed-in account, the avatar label.                                                                                        |
+| `homeHref`             | `string`                    | Where the header `Brand` leads (default `/home`).                                                                               |
 | `errorTitle`           | `string`                    | The title of the failed-request `Alert`.                                                                                        |
 | `values`               | `object`                    | With your own fields: the values they edit, which the leave guard watches.                                                      |
 | `validate`             | `() => boolean`             | With your own fields: checks and flags them; false stops the submit and focuses the first invalid field.                        |
@@ -288,6 +289,8 @@ Each variant is the same screen in another state: `get_block("create/create-page
     backLabel?: string
     /** The signed-in account, the avatar label. */
     account?: string
+    /** Where the brand in the header leads, the console home. */
+    homeHref?: string
     /** The title of the inline error. */
     errorTitle?: string
     /** With your own fields in the default slot: the values they edit, which the leave guard watches. */
@@ -305,6 +308,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
     breadcrumb: () => [{ label: 'Domains', href: '/domains' }, { label: 'Create domain' }],
     backLabel: 'Back to domains',
     account: 'name@example.com',
+    homeHref: '/home',
     errorTitle: 'Could not create the domain.',
     values: undefined,
     validate: undefined
@@ -391,7 +395,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
           @click="onCancel"
         />
         <AppHeader.Brand
-          href="/home"
+          :href="homeHref"
           aria-label="Azion home"
         >
           <Brand

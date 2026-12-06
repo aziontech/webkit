@@ -6,7 +6,7 @@
 - Source: `blocks/account/account-user-profile/account-user-profile.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-user-profile")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [ContributionGraph](../../components/contribution-graph.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageTabs](../../components/page-tabs.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [PhoneInput](../../components/phone-input.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [ThemeSwitcher](../../components/theme-switcher.md), [Timeline](../../components/timeline.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `use-shortcuts`, `use-unsaved-changes`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [ContributionGraph](../../components/contribution-graph.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageTabs](../../components/page-tabs.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [PhoneInput](../../components/phone-input.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [ThemeSwitcher](../../components/theme-switcher.md), [Timeline](../../components/timeline.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`, `azion-ui-microcopy`
 
 ## Asked as
@@ -74,17 +74,17 @@ Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` wi
 
 The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` fills any record left out (and no activity while `loading`). The types live in `user-profile-model.ts`.
 
-| Prop                    | Type                              | What it does                                                           |
-| ----------------------- | --------------------------------- | ---------------------------------------------------------------------- |
-| `profile`               | `UserProfileData`                 | Identity, contact and visibility.                                      |
-| `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first.       |
-| `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary. |
-| `notifications`         | `UserProfileNotificationSettings` | Notification email, digests and alerts.                                |
-| `preferences`           | `UserProfilePreferences`          | Theme and keyboard shortcuts.                                          |
-| `loading`               | `boolean`                         | Skeletons in the header, metrics, graph, history and settings tabs.    |
-| `error`                 | `string`                          | A danger `Alert` with Retry replaces the page.                         |
-| `v-model:active-tab`    | `UserProfileTab`                  | The open tab.                                                          |
-| `v-model:selected-year` | `number`                          | The year of the overview; moves to the newest year when it has none.   |
+| Prop                    | Type                              | What it does                                                                                                                                                                                                           |
+| ----------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profile`               | `UserProfileData`                 | Identity, contact and visibility.                                                                                                                                                                                      |
+| `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first.                                                                                                                                                       |
+| `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary.                                                                                                                                                 |
+| `notifications`         | `UserProfileNotificationSettings` | Notification email, digests and alerts.                                                                                                                                                                                |
+| `preferences`           | `UserProfilePreferences`          | Theme and keyboard shortcuts.                                                                                                                                                                                          |
+| `loading`               | `boolean`                         | Skeletons in the header, metrics, graph, history and settings tabs.                                                                                                                                                    |
+| `error`                 | `ResourceErrorInput`              | A danger `Alert` with Retry replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `v-model:active-tab`    | `UserProfileTab`                  | The open tab.                                                                                                                                                                                                          |
+| `v-model:selected-year` | `number`                          | The year of the overview; moves to the newest year when it has none.                                                                                                                                                   |
 
 Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), update `securityPolicy.mfaEnabled` on `@mfa-change`, and delete `sample.ts`.
 
@@ -153,7 +153,9 @@ Each variant is the same screen in another state: `get_block("account/account-us
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Kbd from '@aziontech/ui/kbd'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SaveBar from '@aziontech/ui/save-bar'
@@ -161,6 +163,11 @@ Each variant is the same screen in another state: `get_block("account/account-us
   import Tabs from '@aziontech/ui/tabs'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, nextTick, ref, watch } from 'vue'
 
   import ProfileAbout from './parts/profile-about.vue'
@@ -203,8 +210,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     preferences?: UserProfilePreferences
     /** The profile is loading. */
     loading?: boolean
-    /** Load failure; replaces the page with a danger Alert and Retry. */
-    error?: string
+    /** Why the profile could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger Alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<UserProfileProps>(), {
@@ -216,6 +223,21 @@ Each variant is the same screen in another state: `get_block("account/account-us
     loading: false,
     error: ''
   })
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view this profile",
+          description: "Ask an account owner for access to this user's profile."
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Profile not found',
+          description: 'This user no longer exists or you followed an old link.'
+        }
+  )
 
   const emit = defineEmits<{
     save: [payload: UserProfileSavePayload]
@@ -363,13 +385,27 @@ Each variant is the same screen in another state: `get_block("account/account-us
     @focusin="onFocusin"
   >
     <Alert
-      v-if="error && !loading"
+      v-if="error && !loading && errorKind === 'generic'"
       severity="danger"
       title="Your profile didn't load"
-      :label="error"
+      :label="errorMessage"
       action-label="Retry"
       @action="emit('retry', $event)"
     />
+    <Card
+      key="blocked"
+      v-else-if="error && !loading"
+      :padded="false"
+      data-testid="account-user-profile__blocked"
+      :data-type="errorKind"
+    >
+      <EmptyState
+        size="medium"
+        :icon="errorState.icon"
+        :title="errorState.title"
+        :description="errorState.description"
+      />
+    </Card>
     <div
       v-else
       class="grid min-w-0 grid-cols-1 gap-(--layout-group-gap) @5xl/profile:grid-cols-[var(--container-3xs)_minmax(0,1fr)] @5xl/profile:gap-x-(--layout-section-gap)"

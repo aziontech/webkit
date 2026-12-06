@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-personal-tokens")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Textarea](../../components/textarea.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Textarea](../../components/textarea.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -88,18 +88,18 @@ Revoke asks in a danger `ConfirmDialog` that says what stops working and that it
 
 The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
 
-| Prop          | Type                           | What it does                                                                                                                                                     |
-| ------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                     |
-| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins.                                       |
-| `error`       | `string`                       | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.                                                            |
-| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                                                                  |
-| `createError` | `string`                       | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept.                                                |
-| `scopeFields` | `PersonalTokensScopeField[]`   | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`. |
-| `revocable`   | `boolean`                      | Offers Revoke on a live row (default `true`); `false` for a credential that can only be deleted.                                                                 |
-| `now`         | `Date`                         | The moment Status and the expiry hint count from.                                                                                                                |
-| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.                                                   |
-| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                                                                  |
+| Prop          | Type                           | What it does                                                                                                                                                                                                                                                                  |
+| ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                  |
+| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins.                                                                                                                                                    |
+| `error`       | `ResourceErrorInput`           | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                                                                                                                                                                               |
+| `createError` | `string`                       | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept.                                                                                                                                                             |
+| `scopeFields` | `PersonalTokensScopeField[]`   | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`.                                                                                                              |
+| `revocable`   | `boolean`                      | Offers Revoke on a live row (default `true`); `false` for a credential that can only be deleted.                                                                                                                                                                              |
+| `now`         | `Date`                         | The moment Status and the expiry hint count from.                                                                                                                                                                                                                             |
+| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.                                                                                                                                                                |
+| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                                               |
 
 | Event     | Payload                                                            | When                                                                     |
 | --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
@@ -151,6 +151,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the Create personal token drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show the secret once, masked by default, with a copy button and a warning that says it will not be shown again.
 - Say the exact expiry date while the person picks the duration.
 - Warn in the Status column a week before a token expires.
@@ -227,7 +228,12 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   import type { TagSeverity } from '@aziontech/ui/tag'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, watch } from 'vue'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import CreateTokenDrawer from './parts/create-token-drawer.vue'
   import TokenSecretDialog from './parts/token-secret-dialog.vue'
@@ -306,8 +312,8 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     tokens?: PersonalTokensToken[]
     /** A request is in flight: with no tokens it is the first load, with tokens a refresh. */
     loading?: boolean
-    /** Why the tokens could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the tokens could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** The create request is in flight; the drawer's fields lock and its submit spins. */
     creating?: boolean
     /** Why the create request failed; a danger alert in the drawer, which stays open with the entries kept. */
@@ -316,7 +322,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     scopeFields?: PersonalTokensScopeField[]
     /** Offers Revoke on a live row; false for a credential that can only be deleted. */
     revocable?: boolean
-    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, the real clock with your tokens. */
+    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, and the real time (read on mount) with your tokens. */
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
@@ -350,10 +356,15 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   }
 
   const DAY = 86_400_000
-  const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
-  const clock = computed(
-    () => props.now ?? (props.tokens || props.loading || props.error ? undefined : sampleNow)
+  const usesSample = computed(() => !props.tokens && !props.loading && !props.error)
+  const mountedAt = ref(0)
+  onMounted(() => {
+    mountedAt.value = Date.now()
+  })
+  const referenceTime = computed(
+    () => props.now?.getTime() ?? (usesSample.value ? sampleNow.getTime() : mountedAt.value)
   )
+  const clock = computed(() => props.now ?? (usesSample.value ? sampleNow : undefined))
   const daysFrom = (days: number) => new Date(referenceTime.value + days * DAY)
 
   const { formatDate: formatLocaleDate } = useLocale()
@@ -441,7 +452,22 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   const tokensTableEl = ref<InstanceType<typeof TokensTable> | null>(null)
   const exportCsv = () => tokensTableEl.value?.exportCsv()
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view tokens",
+          description: 'Ask an account owner for access to personal tokens.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const createOpen = ref(false)
@@ -524,10 +550,10 @@ Each variant is the same screen in another state: `get_block("account/account-pe
           />
 
           <Alert
-            v-if="loadFailed"
+            v-if="loadFailed && errorKind === 'generic'"
             severity="danger"
           >
-            {{ error }}
+            {{ errorMessage }}
             <template #actions>
               <Button
                 label="Retry"
@@ -537,6 +563,20 @@ Each variant is the same screen in another state: `get_block("account/account-pe
               />
             </template>
           </Alert>
+          <Card
+            key="blocked"
+            v-else-if="loadFailed"
+            :padded="false"
+            data-testid="account-personal-tokens__blocked"
+            :data-type="errorKind"
+          >
+            <EmptyState
+              size="medium"
+              :icon="errorState.icon"
+              :title="errorState.title"
+              :description="errorState.description"
+            />
+          </Card>
 
           <Card
             key="card-1"
@@ -701,6 +741,7 @@ export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DatePickerRoot from '@aziontech/ui/date-picker-root'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -716,6 +757,7 @@ export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -778,6 +820,18 @@ export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
       : `The token stops working on ${props.formatDate(props.daysFrom(Number(form.expiresIn)))}. Create a new one before then.`
   )
 
+  const leaveGuard = useLeaveGuard(() => ({ form, scopes: scopes.value }), {
+    enabled: () => open.value && !props.submitting,
+    onDiscard: (baseline) => {
+      Object.assign(form, baseline.form)
+      scopes.value = baseline.scopes
+    }
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
+
   watch(open, (now) => {
     if (!now) return
     Object.assign(form, { name: '', description: '', expiresIn: '30', expiresAt: null })
@@ -785,6 +839,7 @@ export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
     errors.expiresAt = ''
     scopes.value = Object.fromEntries(props.scopeFields.map((field) => [field.id, []]))
     scopeErrors.value = {}
+    leaveGuard.commit()
   })
 
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
@@ -842,9 +897,10 @@ export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -991,7 +1047,7 @@ export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
               size="medium"
               type="button"
               :disabled="submitting"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               variant="primary"
@@ -1013,6 +1069,26 @@ export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```
 

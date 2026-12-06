@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Deployed",
-   "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.",
+   "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, New version and Redeploy.",
    "file": "blocks/detail/detail-version/variants/deployed.vue"
   },
   {
@@ -12,7 +12,7 @@
   },
   {
    "name": "Revert",
-   "summary": "An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers Add version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.",
+   "summary": "An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers New version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.",
    "file": "blocks/detail/detail-version/variants/revert.vue"
   },
   {
@@ -22,7 +22,7 @@
   },
   {
    "name": "Creating",
-   "summary": "A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with Add version loading and Redeploy disabled.",
+   "summary": "A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with New version loading and Redeploy disabled.",
    "file": "blocks/detail/detail-version/variants/creating.vue"
   },
   {
@@ -61,6 +61,8 @@
  "fileSources": [
   "sample.ts",
   "lib/version-actions.ts",
+  "parts/resource-error-state.vue",
+  "parts/resource-page-skeleton.vue",
   "detail-version-cache.ts",
   "detail-version-states.ts",
   "parts/creating-wire.vue",
@@ -85,6 +87,7 @@
   "composables/use-version-settings.ts",
   "parts/version-external-tab.vue",
   "composables/use-version-navigation.ts",
+  "composables/use-version-description.ts",
   "parts/list-controls.vue",
   "parts/list-tab-header.vue",
   "parts/modified-by.vue",

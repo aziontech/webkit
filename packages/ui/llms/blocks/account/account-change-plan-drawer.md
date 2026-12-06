@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -171,6 +171,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the upgrade checkout drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Disable every field and secondary action while the upgrade submits, and release the lock when it ends, on success and on failure.
 - Show the total and the period it is billed for before the Upgrade button.
 - Close both drawers once the upgrade succeeds.
@@ -230,6 +231,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   import PanelHeader from '@aziontech/ui/panel-header'
   import { type SelectOptionItem } from '@aziontech/ui/select'
   import { toast } from '@aziontech/ui/toast'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
@@ -239,6 +241,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   import UpgradeChargeCard from './parts/upgrade-charge-card.vue'
   import UpgradeFooter from './parts/upgrade-footer.vue'
   import UpgradeIncluded from './parts/upgrade-included.vue'
+  import UpgradeLeaveDialog from './parts/upgrade-leave-dialog.vue'
   import UpgradePaymentCard from './parts/upgrade-payment-card.vue'
   import UpgradeTermsField from './parts/upgrade-terms-field.vue'
   import {
@@ -526,6 +529,14 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     () => address.useAccountInformation,
     (useAccount) => Object.assign(address, useAccount ? startAddress.value : blankAddress())
   )
+  const leaveGuard = useLeaveGuard(
+    () => [upgradePeriod.value, address, editingCard.value && cardForm, termsAccepted.value],
+    { enabled: () => upgradeOpen.value && !submitting.value }
+  )
+  const requestUpgradeOpen = async (next: boolean) => {
+    if (next) upgradeOpen.value = true
+    else if (await leaveGuard.confirmLeave()) upgradeOpen.value = false
+  }
   watch(upgradeOpen, (isOpen) => {
     if (!isOpen) return
     upgradePeriod.value = 'yearly'
@@ -535,6 +546,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     termsError.value = ''
     editingCard.value = false
     clearCardErrors()
+    leaveGuard.commit()
   })
 
   const UPGRADE_TOAST = 'upgrade-result'
@@ -634,9 +646,10 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   />
 
   <Drawer
-    v-model:open="upgradeOpen"
+    :open="upgradeOpen"
     size="large"
     side="end"
+    @update:open="requestUpgradeOpen"
   >
     <DrawerContent>
       <form
@@ -699,11 +712,12 @@ Each variant is the same screen in another state: `get_block("account/account-ch
         <UpgradeFooter
           :submitting="submitting"
           :shortcuts-enabled="shortcutsEnabled"
-          @cancel="upgradeOpen = false"
+          @cancel="requestUpgradeOpen(false)"
         />
       </form>
     </DrawerContent>
   </Drawer>
+  <UpgradeLeaveDialog :guard="leaveGuard" />
 </template>
 ```
 
@@ -1656,5 +1670,48 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
       <Field.Description v-if="termsError">{{ termsError }}</Field.Description>
     </Field.Content>
   </Field>
+</template>
+```
+
+## `parts/upgrade-leave-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+
+  export interface UpgradeLeaveDialogProps {
+    /** The leave guard of the upgrade checkout. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
+    >
+  }
+
+  defineProps<UpgradeLeaveDialogProps>()
+</script>
+
+<template>
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="guard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```

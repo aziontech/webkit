@@ -61,11 +61,13 @@ The run lives in the package run store (`@aziontech/ui/use-async-run`) under one
 
 The block takes the run through props and emits every action; it runs no deploy and fakes no progress. `DeployProgressDialogItem` and `DeployProgressDialogProps` are exported from `create-deploy-progress-dialog.vue`, and `sample.ts` holds the sample runs (`sampleRunningItems` renders when `items` is left out; `sampleDeployedItems` and `samplePartialItems` are what the variants pass). The page updates each row's `status` as the deploy reports it; the title, the bar, the filter counts and the toast follow from the rows.
 
-| Prop           | Type                         | What it does                                                                                                       |
-| -------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `items`        | `DeployProgressDialogItem[]` | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed) and the failure `message`. |
-| `resourceName` | `string`                     | The resource being deployed, the page heading and the toast description.                                           |
-| `v-model:open` | `boolean`                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                     |
+| Prop           | Type                                         | What it does                                                                                                                             |
+| -------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`        | `DeployProgressDialogTarget[]`               | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. |
+| `statuses`     | `Record<string, DeployProgressDialogStatus>` | The status per item id; it wins over the item's own, so the targets a drawer handed off pass unchanged.                                  |
+| `messages`     | `Record<string, string>`                     | The failure reason per item id; it wins over the item's own.                                                                             |
+| `resourceName` | `string`                                     | The resource being deployed, the page heading and the toast description.                                                                 |
+| `v-model:open` | `boolean`                                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                                           |
 
 | Event      | Payload          | When                                                       |
 | ---------- | ---------------- | ---------------------------------------------------------- |
@@ -96,6 +98,8 @@ To go live, render the block from a page that owns the deploy and pass its rows 
   />
 </template>
 ```
+
+From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `handoff` (event, targets) and closes: pass those targets as `items` as they are, open the dialog, and report each one's progress through `statuses` and `messages`. The page starts no run toast of its own for it, since this block's run store entry reports it (the drawer's ProgressHandoff variant wires the two).
 
 `useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and its import.
 
@@ -139,7 +143,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 ## Related
 
 - `state/state-async-submit` — the toast rule this block follows.
-- `create/create-deploy-drawer` — the standard way to deploy.
+- `create/create-deploy-drawer` — the standard way to deploy; its `handoff` opens this dialog for a multi-target deploy.
 - `create/create-release-impact` — what a release reaches, before it runs.
 - `OutcomeIcon` — the settled mark.
 
@@ -163,17 +167,18 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   import DialogTitle from '@aziontech/ui/dialog-title'
   import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
-  import OutcomeIcon, { type OutcomeIconSeverity } from '@aziontech/ui/outcome-icon'
+  import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Progress from '@aziontech/ui/progress'
   import Spinner from '@aziontech/ui/spinner'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+  import { MARK, STATUS_TAG } from './lib/status-meta'
   import { sampleRunningItems } from './sample'
 
   /** Where one Deployment Setting is in the run. */
@@ -193,21 +198,28 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     message?: string
   }
 
+  /** A Deployment Setting as `create/create-deploy-drawer` hands it off, before the run reports on it. */
+  export interface DeployProgressDialogTarget extends Omit<DeployProgressDialogItem, 'status'> {
+    /** Where it is in the run; `statuses` wins over it, and left out it is queued. */
+    status?: DeployProgressDialogStatus
+  }
+
   export interface DeployProgressDialogProps {
     /** The resource being deployed, shown as the page heading. */
     resourceName?: string
-    /** Every Deployment Setting of the run with its status. Left out, the sample renders. */
-    items?: DeployProgressDialogItem[]
-  }
-
-  interface StatusMeta {
-    label: string
-    severity: TagSeverity
+    /** Every Deployment Setting of the run, with its status or as the drawer handed it off. Left out, the sample renders. */
+    items?: DeployProgressDialogTarget[]
+    /** The status per item id, for a page that tracks the run apart from the target list. */
+    statuses?: Record<string, DeployProgressDialogStatus>
+    /** The failure reason per item id. */
+    messages?: Record<string, string>
   }
 
   const props = withDefaults(defineProps<DeployProgressDialogProps>(), {
     resourceName: 'web-app',
-    items: undefined
+    items: undefined,
+    statuses: () => ({}),
+    messages: () => ({})
   })
 
   const emit = defineEmits<{
@@ -224,19 +236,13 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
   const RUN_TOAST = 'deploy-progress-dialog-run'
 
-  const STATUS_TAG: Record<DeployProgressDialogStatus, StatusMeta> = {
-    queued: { label: 'Queued', severity: 'neutral' },
-    deploying: { label: 'Deploying', severity: 'info' },
-    done: { label: 'Done', severity: 'success' },
-    failed: { label: 'Failed', severity: 'danger' }
-  }
-
-  const MARK: Partial<Record<DeployProgressDialogStatus, OutcomeIconSeverity>> = {
-    done: 'success',
-    failed: 'danger'
-  }
-
-  const items = computed<DeployProgressDialogItem[]>(() => props.items ?? sampleRunningItems)
+  const items = computed<DeployProgressDialogItem[]>(() =>
+    (props.items ?? sampleRunningItems).map((item) => ({
+      ...item,
+      status: props.statuses[item.id] ?? item.status ?? 'queued',
+      message: props.messages[item.id] ?? item.message
+    }))
+  )
 
   const filter = ref('all')
 
@@ -606,4 +612,33 @@ export const sampleDroppedFiles = [
   { path: 'dist/assets/logo.svg', size: 2_946 },
   { path: 'dist/robots.txt', size: 68 }
 ]
+```
+
+## `lib/status-meta.ts`
+
+```ts
+import type { OutcomeIconSeverity } from '@aziontech/ui/outcome-icon'
+import type { TagSeverity } from '@aziontech/ui/tag'
+
+import type { DeployProgressDialogStatus } from '../create-deploy-progress-dialog.vue'
+
+/** The status tag of a row. */
+export interface DeployStatusMeta {
+  /** The tag text. */
+  label: string
+  /** The tag color. */
+  severity: TagSeverity
+}
+
+export const STATUS_TAG: Record<DeployProgressDialogStatus, DeployStatusMeta> = {
+  queued: { label: 'Queued', severity: 'neutral' },
+  deploying: { label: 'Deploying', severity: 'info' },
+  done: { label: 'Done', severity: 'success' },
+  failed: { label: 'Failed', severity: 'danger' }
+}
+
+export const MARK: Partial<Record<DeployProgressDialogStatus, OutcomeIconSeverity>> = {
+  done: 'success',
+  failed: 'danger'
+}
 ```

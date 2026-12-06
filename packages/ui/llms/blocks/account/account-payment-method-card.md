@@ -1,11 +1,11 @@
 # AccountPaymentMethodCard (`account/account-payment-method-card`)
 
-> The Payment method card of the Upgrade to Pro drawer: the card on file as one bordered row with the Visa plate, the last four digits and a Change action, which swaps the row for the card form until Cancel or Update. The drawer disables it while the upgrade is submitting. Built from `Card`, `Field` with `Input` and `Select`, `Alert`, `Button` and `PaymentBrand` (the monochrome card-brand plate in theme tokens).
+> The Payment method card of the Upgrade to Pro drawer: the card on file as one bordered row with the Visa plate, the last four digits and a Change action, which swaps the row for the card form until Cancel or Update. The drawer disables it while the upgrade is submitting. The form's values are a `v-model`, `v-model:dirty` reports a changed form, and while editing `useLeaveGuard` asks before a route change drops it. Built from `Card`, `Field` with `Input` and `Select`, `Alert`, `Button`, `ConfirmDialog` and `PaymentBrand` (the monochrome card-brand plate in theme tokens).
 
 - Surface: app
 - Source: `blocks/account/account-payment-method-card/account-payment-method-card.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-payment-method-card")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Field](../../components/field.md), [Input](../../components/input.md), [PaymentBrand](../../components/payment-brand.md), [Select](../../components/select.md), `use-escape-to-cancel`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [Field](../../components/field.md), [Input](../../components/input.md), [PaymentBrand](../../components/payment-brand.md), [Select](../../components/select.md), `use-escape-to-cancel`, `use-leave-guard`
 - Skills: `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -55,6 +55,10 @@ The PCI notice, `severity="info"`, `size="small"`, under the fields. A declined 
 
 The plate before `Ending in 8888`, `brand` as the payment API returns it. It is named after the brand (`Visa`) because the row text says only the last four digits.
 
+### H. Unsaved changes — `ConfirmDialog` (required)
+
+The leave guard's dialog, bound with `v-bind="leaveGuard.dialogProps.value"`: a route change while the open form is dirty asks first, with Keep editing (`ghost`, focused) and Discard (`danger`).
+
 ## Data
 
 The block takes the card on file through props and emits the new card; it fetches nothing and never sends card data itself. `PaymentMethodCardCard`, `PaymentMethodCardValues` and `PaymentMethodCardProps` are exported from `account-payment-method-card.vue`, and `sample.ts` holds the sample card the block renders when `card` is left out.
@@ -66,6 +70,13 @@ The block takes the card on file through props and emits the new card; it fetche
 | `disabled` | `boolean`                     | Disables Change and the form, for example while the hosting drawer submits.                   |
 | `loading`  | `boolean`                     | The new card is being saved: Update spins and the form is locked.                             |
 | `error`    | `string`                      | Why the card was not changed (a decline), in a danger `Alert` at the top of the form.         |
+
+| Model           | Type                      | What it does                                                                                                           |
+| --------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `v-model`       | `PaymentMethodCardValues` | The form's values as the person types them; Change resets them to blank. Never persist it: it holds the raw card data. |
+| `v-model:dirty` | `boolean`                 | True while the open form differs from the blank card it opened with. The block writes it; the parent only reads it.    |
+
+While the form is open, the block registers `useLeaveGuard` (`@aziontech/ui/use-leave-guard`): a route change with a changed form opens the unsaved-changes `ConfirmDialog` (Keep editing or Discard). It needs `installLeaveGuard(router)` once in the app; Cancel and Escape close the form without asking.
 
 | Event    | Payload                                              | When                                        |
 | -------- | ---------------------------------------------------- | ------------------------------------------- |
@@ -80,6 +91,7 @@ To go live, hand the values to the payment partner's SDK and pass the result bac
   } from './account-payment-method-card.vue'
 
   const editing = ref(false)
+  const dirty = ref(false)
   const { card, saving, error, save } = usePaymentMethod()
   const declined =
     'The card was declined, so the payment method was not changed. Check the number or use another card.'
@@ -92,6 +104,7 @@ To go live, hand the values to the payment partner's SDK and pass the result bac
 <template>
   <AccountPaymentMethodCard
     v-model:editing="editing"
+    v-model:dirty="dirty"
     :card="card"
     :loading="saving"
     :error="error ? declined : ''"
@@ -130,7 +143,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: the card on file (`card`) as one row with Change.
-- Editing: after Change (`editing`), the card form over the PCI notice, with Cancel and Update. Update validates every field, focuses the first one in error and emits `submit`; `error` shows the decline.
+- Editing: after Change (`editing`), the card form over the PCI notice, with Cancel and Update. Update validates every field, focuses the first one in error and emits `submit`; `error` shows the decline. Once a field changes, `dirty` turns true and leaving the route asks first.
 - Disabled: while the upgrade submits (`disabled`), the Change action is disabled.
 
 ## Related
@@ -150,13 +163,15 @@ Each variant is the same screen in another state: `get_block("account/account-pa
 
 ```vue
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import { computed } from 'vue'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import { computed, watch } from 'vue'
 
   import CardOnFile from './parts/card-on-file.vue'
   import PaymentMethodForm from './parts/payment-method-form.vue'
   import { sampleCard } from './sample'
-  import { useAccountPaymentMethodCard } from './use-account-payment-method-card'
+  import { blankPaymentCard, useAccountPaymentMethodCard } from './use-account-payment-method-card'
 
   /** The card on file, as the payment API returns it. */
   export interface PaymentMethodCardCard {
@@ -203,6 +218,8 @@ Each variant is the same screen in another state: `get_block("account/account-pa
   }>()
 
   const editingCard = defineModel<boolean>('editing', { default: false })
+  const values = defineModel<PaymentMethodCardValues>({ default: () => blankPaymentCard() })
+  const dirtyModel = defineModel<boolean>('dirty', { default: false })
 
   const cardOnFile = computed<PaymentMethodCardCard>(() => props.card ?? sampleCard)
 
@@ -211,8 +228,12 @@ Each variant is the same screen in another state: `get_block("account/account-pa
     errors: cardErrors,
     startEditing,
     cancelEditing,
-    submitValues
-  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading)
+    submitValues,
+    dirty,
+    leaveGuard
+  } = useAccountPaymentMethodCard(editingCard, values, () => props.disabled || props.loading)
+
+  watch(dirty, (next) => (dirtyModel.value = next), { immediate: true })
 
   const updateCard = (event: Event) => {
     const values = submitValues()
@@ -247,6 +268,26 @@ Each variant is the same screen in another state: `get_block("account/account-pa
       </div>
     </template>
   </Card>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```
 
@@ -262,7 +303,8 @@ export const sampleCard: PaymentMethodCardCard = { brand: 'visa', last4: '8888' 
 
 ```ts
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-import { nextTick, reactive, type Ref, watch } from 'vue'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
+import { computed, type ComputedRef, nextTick, reactive, type Ref, watch } from 'vue'
 
 import type { PaymentMethodCardValues } from './account-payment-method-card.vue'
 
@@ -279,7 +321,7 @@ export const paymentCardFieldIds: Record<PaymentMethodCardField, string> = {
   code: 'card-code'
 }
 
-const blankCard = (): PaymentMethodCardValues => ({
+export const blankPaymentCard = (): PaymentMethodCardValues => ({
   holder: '',
   country: undefined,
   number: '',
@@ -321,13 +363,42 @@ export interface UseAccountPaymentMethodCardReturn {
   cancelEditing: () => void
   /** Checks the form; returns the cleaned values, or null and focuses the first invalid field. */
   submitValues: () => PaymentMethodCardValues | null
+  /** True while the open form differs from the blank card it opened with. */
+  dirty: ComputedRef<boolean>
+  /** Asks before a route change leaves an edited form; bind its dialog. */
+  leaveGuard: UseLeaveGuardReturn<PaymentMethodCardValues>
+}
+
+const sameCard = (a: PaymentMethodCardValues, b: PaymentMethodCardValues) =>
+  JSON.stringify(a) === JSON.stringify(b)
+
+function useSyncedCardForm(values: Ref<PaymentMethodCardValues>): PaymentMethodCardValues {
+  const form = reactive<PaymentMethodCardValues>({ ...blankPaymentCard(), ...values.value })
+  watch(
+    form,
+    (next) => {
+      if (!sameCard(next, values.value)) values.value = { ...next }
+    },
+    { deep: true }
+  )
+  watch(values, (next) => {
+    if (!sameCard(next, form)) Object.assign(form, next)
+  })
+  return form
 }
 
 export function useAccountPaymentMethodCard(
   editing: Ref<boolean>,
+  values: Ref<PaymentMethodCardValues>,
   locked: () => boolean
 ): UseAccountPaymentMethodCardReturn {
-  const form = reactive(blankCard())
+  const form = useSyncedCardForm(values)
+
+  const leaveGuard = useLeaveGuard(() => form, {
+    enabled: () => editing.value && !locked(),
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  const dirty = computed(() => editing.value && leaveGuard.isDirty.value)
   const errors = reactive<PaymentMethodCardErrors>({
     holder: '',
     number: '',
@@ -351,8 +422,9 @@ export function useAccountPaymentMethodCard(
   }
 
   const startEditing = () => {
-    Object.assign(form, blankCard())
+    Object.assign(form, blankPaymentCard())
     clearErrors()
+    leaveGuard.commit()
     editing.value = true
     focusById(paymentCardFieldIds.holder)
   }
@@ -379,7 +451,7 @@ export function useAccountPaymentMethodCard(
     }
   }
 
-  return { form, errors, startEditing, cancelEditing, submitValues }
+  return { form, errors, startEditing, cancelEditing, submitValues, dirty, leaveGuard }
 }
 ```
 

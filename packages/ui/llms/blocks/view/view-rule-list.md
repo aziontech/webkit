@@ -109,7 +109,7 @@ The block is a page body by default and scrolls with the page. In a tab or a pan
 
 ### Rule builder
 
-`parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It never saves: Save validates, then emits `submit` with the event and a copy of the form; the app saves it, drives `saving`, sets `error` on failure (a danger `Alert` at the top of the form, the drawer stays open) and closes the drawer through `v-model:open` on success. What the builder offers comes from `sources` (`RuleBuilderSources` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `operators`, `variables`, `phaseVariables`, `policies`, `cacheSettings` and `services`. Each one left out falls back to `sampleRuleSources` from `sample.ts`; pass all of them from the API before going live.
+`parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It never saves: Save validates, then emits `submit` with the event and a copy of the form; the app saves it, drives `saving`, sets `error` on failure (a danger `Alert` at the top of the form, the drawer stays open) and closes the drawer through `v-model:open` on success. The form registers with the app's leave guard (`useLeaveGuard`, enabled while the drawer is open and not saving, its baseline taken on every open and after a save): once edited, Cancel, Escape, the overlay or a route change asks Keep editing or Discard changes in `parts/rule-list-leave-dialog.vue`. What the builder offers comes from `sources` (`RuleBuilderSources` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `operators`, `variables`, `phaseVariables`, `policies`, `cacheSettings` and `services`. Each one left out falls back to `sampleRuleSources` from `sample.ts`; pass all of them from the API before going live.
 
 | Drawer prop | Type                          | What it does                                                                    |
 | ----------- | ----------------------------- | ------------------------------------------------------------------------------- |
@@ -2725,12 +2725,13 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, reactive, ref, toRaw } from 'vue'
+  import { computed, nextTick, reactive, ref, toRaw, watch } from 'vue'
 
   import { useBehaviorDrag } from '../composables/use-behavior-drag'
   import { useRuleBehaviors } from '../composables/use-rule-behaviors'
@@ -2747,6 +2748,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import type { RuleListPhase } from '../view-rule-list.vue'
   import RuleBehaviorsCard from './rule-behaviors-card.vue'
   import RuleCriteriaEditor from './rule-criteria-editor.vue'
+  import RuleListLeaveDialog from './rule-list-leave-dialog.vue'
 
   export interface RuleBuilderDrawerProps {
     /** The rule being edited, or nothing for a new one. */
@@ -2795,6 +2797,23 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
       onSubmit: (event) => emit('submit', event, structuredClone(toRaw(form)))
     }
   )
+  const guard = useLeaveGuard(() => form, {
+    enabled: () => open.value && !submitting.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  watch(open, (isOpen) => {
+    if (isOpen) nextTick(() => guard.commit())
+  })
+  watch(
+    () => props.saving,
+    (now, before) => {
+      if (before && !now && !props.error) guard.commit()
+    }
+  )
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await guard.confirmLeave()) open.value = false
+  }
   const behaviorList = useRuleBehaviors(form, newBehavior, () => catalog.value)
   const drag = useBehaviorDrag(form)
   const variablesForPhase = computed(() => catalog.value.variablesFor(form.phase))
@@ -2812,9 +2831,10 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -2982,7 +3002,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
               variant="outline"
               size="medium"
               :disabled="submitting"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               variant="primary"
@@ -3002,6 +3022,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           </div>
         </PanelFooter>
       </form>
+      <RuleListLeaveDialog :guard="guard" />
     </DrawerContent>
   </Drawer>
 </template>

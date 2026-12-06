@@ -36,6 +36,7 @@
   "parts/team-leave-dialog.vue",
   "parts/team-permissions-field.vue",
   "parts/team-status-group.vue",
-  "lib/team-form.ts"
+  "lib/team-form.ts",
+  "parts/teams-load-error.vue"
  ]
 }

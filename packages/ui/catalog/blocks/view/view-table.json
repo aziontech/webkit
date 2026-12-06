@@ -36,6 +36,7 @@
   "parts/deployments-page.vue",
   "parts/deployments-table.vue",
   "parts/table-view-delete-dialog.vue",
-  "parts/table-view-row-actions.vue"
+  "parts/table-view-row-actions.vue",
+  "parts/table-view-error.vue"
  ]
 }

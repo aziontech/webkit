@@ -6,6 +6,11 @@
    "file": "blocks/create/create-resource-picker/variants/new.vue"
   },
   {
+   "name": "OwnCreateFlow",
+   "summary": "New with the `#create` slot filled: the inline Name field gives way to a Create project button that emits `create(event)`, so the app opens its own create flow.",
+   "file": "blocks/create/create-resource-picker/variants/own-create-flow.vue"
+  },
+  {
    "name": "Loading",
    "summary": "Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the load button spins.",
    "file": "blocks/create/create-resource-picker/variants/loading.vue"

@@ -1,6 +1,6 @@
 # EditDeleteDialog (`edit/edit-delete-dialog`)
 
-> The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource and a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title reads Delete plus the resource kind, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast (`:notify="false"` leaves the toast to the page); a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row opens the same `ConfirmDialog` with the same typed name.
+> The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource (`consequence`) and, when `docsHref` is set, a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title and Delete read Delete plus `noun`, the resource kind as written, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast (`:notify="false"` leaves the toast to the page); a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row opens the same `ConfirmDialog` with the same typed name.
 
 - Surface: app
 - Source: `blocks/edit/edit-delete-dialog/edit-delete-dialog.vue` in `@aziontech/ui`
@@ -36,7 +36,7 @@ The last stop before a resource is gone for good. The user chose Delete from a r
 
 ### B. Consequence — `Alert`, `Link` (required)
 
-A `severity="warning"` `Alert` first in the body states that the action cannot be reversed. Below it, one muted sentence names what goes with the resource and links the Help Center with a `Link inline`. When the server refuses the delete, the same slot shows a `severity="danger"` `Alert` that says what blocks it and how to fix it. A container that holds other items (a folder, a database) passes its own consequence sentence instead of the generic one.
+A `severity="warning"` `Alert` first in the body states that the action cannot be reversed. Below it, one muted sentence names what goes with the resource (`consequence`) and, when `docsHref` is set, links the Help Center with a `Link inline`. When the server refuses the delete, the same slot shows a `severity="danger"` `Alert` that says what blocks it and how to fix it. A container that holds other items (a folder, a database) passes its own consequence sentence instead of the generic one.
 
 ### C. Typed confirmation — `ConfirmDialog` `confirmation-phrase` (required)
 
@@ -44,7 +44,7 @@ Pass the resource name as `confirmation-phrase`; never hand-write the field. `Co
 
 ### D. Trigger — `Button` (required)
 
-The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer carries Cancel and `variant="danger"` Delete resource (the title repeated), `:disabled` until the typed name matches and `:loading` while the request runs; while it loads Cancel and the input are disabled and the dialog cannot be dismissed. On success the dialog closes and a toast says `resource-01 was deleted.`
+The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer carries Cancel and `variant="danger"` Delete resource (the title repeated), `:disabled` until the typed name matches and `:loading` while the request runs; while it loads Cancel and the input are disabled and the dialog cannot be dismissed. On success the dialog closes and a toast says `resource-01 deleted.`
 
 ## Data
 
@@ -59,6 +59,9 @@ The block takes the resource name and the request state through props and emits 
 | `notify`       | `boolean`         | Raises the success toast when the delete lands (default `true`). Pass `:notify="false"` when the page raises its own toast, so the user doesn't see two. |
 | `defaultOpen`  | `boolean`         | Whether the dialog starts open when `v-model:open` is not bound.                                                                                         |
 | `v-model:open` | `boolean`         | Whether the dialog is open.                                                                                                                              |
+| `noun`         | `string`          | The resource kind as it reads mid-sentence, acronyms kept (`WAF rule`); the title and Delete read `Delete <noun>`. Default `resource`.                   |
+| `consequence`  | `string`          | The sentence that says what is lost with the resource; left out, a generic one names the noun.                                                           |
+| `docsHref`     | `string`          | Where the Help Center explains the delete; left out, the link is not shown.                                                                              |
 
 | Event    | Payload         | When                                                           |
 | -------- | --------------- | -------------------------------------------------------------- |
@@ -171,6 +174,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
     usedBy?: DeleteDialogUsage
     /** Raises the success toast when the delete lands; pass false when the page raises its own. */
     notify?: boolean
+    /** What is deleted, as it reads mid-sentence, acronyms kept, e.g. WAF rule; the title and Delete read Delete <noun>. */
+    noun?: string
+    /** The sentence that says what is lost with it; left out, a generic one names the noun. */
+    consequence?: string
+    /** Where the Help Center explains the delete; left out, the link is not shown. */
+    docsHref?: string
   }
 
   /** A place that still uses the resource. */
@@ -187,7 +196,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
     error: '',
     defaultOpen: false,
     usedBy: undefined,
-    notify: true
+    notify: true,
+    noun: 'resource',
+    consequence: '',
+    docsHref: ''
   })
 
   const emit = defineEmits<{
@@ -201,6 +213,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
   const deleting = computed(() => props.loading)
   const deleteError = computed(() => props.error)
   const inUse = computed(() => Boolean(props.error && props.usedBy))
+  const action = computed(() => `Delete ${props.noun}`)
+  const lost = computed(
+    () =>
+      props.consequence ||
+      `The selected ${props.noun} will be deleted, along with all associated settings or instances.`
+  )
 
   watch(
     () => props.loading,
@@ -208,7 +226,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
       if (!before || now || props.error || !open.value) return
       open.value = false
       if (!props.notify) return
-      toast.success(`${name.value} was deleted.`, { id: 'delete-resource-result' })
+      toast.success(`${name.value} deleted.`, { id: 'delete-resource-result' })
     }
   )
 
@@ -221,9 +239,9 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
 <template>
   <ConfirmDialog
     v-model:open="open"
-    title="Delete resource"
+    :title="action"
     size="medium"
-    confirm-label="Delete resource"
+    :confirm-label="action"
     cancel-label="Cancel"
     :loading="deleting"
     :disabled="inUse"
@@ -232,7 +250,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
   >
     <template #trigger>
       <Button
-        label="Delete resource"
+        :label="action"
         variant="danger"
         size="medium"
       />
@@ -263,14 +281,16 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
         label="Once confirmed, this action can't be reversed."
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        The selected resource will be deleted, along with all associated settings or instances.
-        Check the
-        <Link
-          href="https://example.com/docs"
-          inline
-          >Help Center</Link
-        >
-        for more details.
+        {{ lost }}
+        <template v-if="docsHref">
+          Check the
+          <Link
+            :href="docsHref"
+            inline
+            >Help Center</Link
+          >
+          for more details.
+        </template>
       </p>
     </div>
   </ConfirmDialog>

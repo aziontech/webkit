@@ -49,6 +49,7 @@
  "sfcFile": "blocks/settings/settings-form/settings-form.vue",
  "guidelinesFile": "blocks/settings/settings-form/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "countries.ts"
  ]
 }

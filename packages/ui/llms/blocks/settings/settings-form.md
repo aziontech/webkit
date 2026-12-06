@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-form")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-shortcuts`, `use-unsaved-changes`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -52,7 +52,7 @@ SaveAll ends with one full-bleed sticky `SaveBar variant="plain"` holding an out
 
 The Profile variant adds `SettingsGroup`, `Textarea`, `Tag`, `ConfirmDialog`, `Skeleton` and `Alert` to these parts.
 
-The Profile variant stacks one `SettingsGroup` per group (General, Company information, Address information, Login settings, Source control, Appearance, Danger zone), each with a `hint` and an `anchor` over a flush `Card` whose `Item.List` holds the rows. Client ID is plain text in the code face with a ghost `CopyButton` beside it and no field border (read-only, so it never looks like the editable fields around it; support asks for it); the source-control actions that open the provider carry the external-link glyph and say (opens in a new tab); Billing emails is a three-row `Textarea` that starts empty (an editable contact field never carries sample data) and is required; address rows use `postal-code`, `address-line1` and `address-line2` autocomplete. Requiring MFA is not a switch here: `account/account-mfa-settings` owns it, and the Multi-factor authentication row links there with `Manage MFA`. Source-control providers are `Item`s with `Item.Media`, a success `Tag` (`Active`) when connected, and `Manage` or `Connect` opening the provider in a new tab. The unsaved-changes `SaveBar` rises with a motion-reduced transition once the form differs from the saved copy. The danger Delete account opens a `variant="danger"` `ConfirmDialog` with a warning `Alert` and the typed confirmation from `confirmation-phrase` (`Type <account name> to confirm.`); its confirm stays disabled until the typed name matches exactly. ProfileLoading puts three `Card`s of `Skeleton` rows in place of the sections (`aria-busy`); ProfileError puts a danger `Alert` with Retry there; the heading stays in both.
+The Profile variant stacks one `SettingsGroup` per group (General, Company information, Address information, Login settings, Source control, Appearance, Danger zone), each with a `hint` and an `anchor` over a flush `Card` whose `Item.List` holds the rows. Client ID is plain text in the code face with a ghost `CopyButton` beside it and no field border (read-only, so it never looks like the editable fields around it; support asks for it); the source-control actions that open the provider carry the external-link glyph and say (opens in a new tab); Billing emails is a three-row `Textarea` that starts empty (an editable contact field never carries sample data) and is required; address rows use `postal-code`, `address-line1` and `address-line2` autocomplete. Country lists every ISO 3166-1 country, named in the page locale through `Intl.DisplayNames` (`countries.ts`), with lower-case alpha-2 codes as values; pass `countries` to narrow or rename them. Requiring MFA is not a switch here: `account/account-mfa-settings` owns it, and the Multi-factor authentication row links there with `Manage MFA`. Source-control providers are `Item`s with `Item.Media`, a success `Tag` (`Active`) when connected, and `Manage` or `Connect` opening the provider in a new tab. The unsaved-changes `SaveBar` rises with a motion-reduced transition once the form differs from the saved copy. The danger Delete account opens a `variant="danger"` `ConfirmDialog` with a warning `Alert` and the typed confirmation from `confirmation-phrase` (`Type <account name> to confirm.`); its confirm stays disabled until the typed name matches exactly. ProfileLoading puts three `Card`s of `Skeleton` rows in place of the sections (`aria-busy`); ProfileError puts a danger `Alert` with Retry there; the heading stays in both.
 
 ### F. Shortcut keycap — `Kbd` (optional)
 
@@ -60,7 +60,7 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Retry emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends).
+The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Retry emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year.
 
 | Prop           | Type                           | What it does                                                                                                                                                                          |
 | -------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -254,11 +254,19 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const timezones = [
-    { label: '(UTC+00:00) UTC', value: 'utc' },
-    { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
-    { label: '(UTC-05:00) New York', value: 'america-new_york' },
-    { label: '(UTC-03:00) São Paulo', value: 'america-sao_paulo' },
-    { label: '(UTC+00:00) London', value: 'europe-london' }
+    { label: 'Coordinated Universal Time (UTC)', value: 'utc' },
+    { label: 'Pacific Time (Los Angeles)', value: 'america-los_angeles' },
+    { label: 'Mountain Time (Denver)', value: 'america-denver' },
+    { label: 'Central Time (Chicago)', value: 'america-chicago' },
+    { label: 'Eastern Time (New York)', value: 'america-new_york' },
+    { label: 'Brasília Time (São Paulo)', value: 'america-sao_paulo' },
+    { label: 'Argentina Time (Buenos Aires)', value: 'america-argentina-buenos_aires' },
+    { label: 'Greenwich Mean Time (London)', value: 'europe-london' },
+    { label: 'Central European Time (Berlin)', value: 'europe-berlin' },
+    { label: 'India Standard Time (Kolkata)', value: 'asia-kolkata' },
+    { label: 'Singapore Time (Singapore)', value: 'asia-singapore' },
+    { label: 'Japan Standard Time (Tokyo)', value: 'asia-tokyo' },
+    { label: 'Australian Eastern Time (Sydney)', value: 'australia-sydney' }
   ]
   const labelOf = (list: SelectOptionItem[]) => (value: string) =>
     list.find((option) => option.value === value)?.label ?? ''
@@ -583,18 +591,6 @@ export interface ProfilePlace {
 
 export const profilePlaces: ProfilePlace[] = [
   {
-    key: 'country',
-    label: 'Country',
-    options: [
-      { label: 'Brazil', value: 'br' },
-      { label: 'Canada', value: 'ca' },
-      { label: 'Germany', value: 'de' },
-      { label: 'Japan', value: 'jp' },
-      { label: 'United Kingdom', value: 'gb' },
-      { label: 'United States', value: 'us' }
-    ]
-  },
-  {
     key: 'state',
     label: 'State or region',
     options: [
@@ -712,5 +708,35 @@ export const sampleProfileAccount: ProfileAccountForm = {
   address: '100 Market Street',
   apartment: 'Suite 400',
   allowSocialLogin: true
+}
+```
+
+## `countries.ts`
+
+```ts
+/** One country choice: the ISO 3166-1 alpha-2 code in lower case, and its name. */
+export interface CountryOption {
+  label: string
+  value: string
+}
+
+/** Every assigned ISO 3166-1 alpha-2 code. */
+export const countryCodes = (
+  'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS ' +
+  'BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE ' +
+  'EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM ' +
+  'HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC ' +
+  'LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA ' +
+  'NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW ' +
+  'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO ' +
+  'TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'
+).split(' ')
+
+/** The countries named in `locale` by `Intl.DisplayNames`, sorted by name. */
+export function countryOptions(locale: string): CountryOption[] {
+  const names = new Intl.DisplayNames([locale, 'en'], { type: 'region' })
+  return countryCodes
+    .map((code) => ({ label: names.of(code) ?? code, value: code.toLowerCase() }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale))
 }
 ```

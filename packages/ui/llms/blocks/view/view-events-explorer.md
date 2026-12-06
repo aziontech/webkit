@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-events-explorer/view-events-explorer.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-events-explorer")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [Checkbox](../../components/checkbox.md), [Chip](../../components/chip.md), [CodeBlock](../../components/code-block.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTableLoadMore`, `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FilterMenu](../../components/filter-menu.md), [FilterMenu](../../components/filter-menu.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), `PanelHeader`, [Popover](../../components/popover.md), [PropertyFilter](../../components/property-filter.md), [Resizable](../../components/resizable.md), [Select](../../components/select.md), [Sidebar](../../components/sidebar.md), [Skeleton](../../components/skeleton.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [Trace](../../components/trace.md), `use-collection`, `use-locale`, `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [Checkbox](../../components/checkbox.md), [Chip](../../components/chip.md), [CodeBlock](../../components/code-block.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTableLoadMore`, `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FilterMenu](../../components/filter-menu.md), [FilterMenu](../../components/filter-menu.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), `PanelHeader`, [Popover](../../components/popover.md), [PropertyFilter](../../components/property-filter.md), [Resizable](../../components/resizable.md), [Select](../../components/select.md), [Sidebar](../../components/sidebar.md), [Skeleton](../../components/skeleton.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [Trace](../../components/trace.md), `use-collection`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -52,7 +52,7 @@ A resizable, collapsible start `Sidebar` named Fields with its own Search fields
 
 ### E. Log — `Chart`, `Skeleton`, `DataTable`, `Tag`, `EmptyState`, `Alert` (required)
 
-Above the table, a summary `dl` of Events, Errors and Avg request time, and the stacked volume `Chart` by level (`Chart.Bar type="histogram" stacked`: solid columns that touch, one per time bucket, with `Chart.Brush`, bound to `v-model:range`). Each level wears its step of the severity ramp (Error `severity-critical`, Warning `severity-medium`, Info `severity-low`, Debug `severity-info`), a `Chart.Legend` under the bars names each level (so a touch reader, who never sees the tooltip, still reads the colours), and `Chart.Tooltip total` lists every level in the bucket with a Total row under them and a footer hint: Click to filter to this bucket, or drag to select a span. Dragging across the chart selects a span and filters the period to it; from the keyboard the arrow keys step through buckets, Shift with the arrows extends a span and Enter applies it. The primary and every variant (Query, Sessions, EventDocument included) use this same `Chart`; no variant draws its own bars. Below it the event `DataTable`, `paginated` at 25 rows, with a detail column first, Level as a small `Tag` in the level's severity, and the columns chosen in the fields panel. While the explorer is too narrow for the document pane, Time, Level and Source fold into the Event cell: Level `Tag`, the clock time and the source on top, the event message wrapped under them, so a phone or tablet reads what happened without scrolling sideways. Its empty slot picks one small `EmptyState`: no traffic yet, no match for the search (with a Clear search `Button` that empties it), or nothing in the window; while no event matches, the pagination footer hides. When `error` is set, a danger `Alert` with the message and Retry takes the place of the summary, the chart and the table; the fields panel stays.
+Above the table, a summary `dl` of Events, Errors and Avg request time, and the stacked volume `Chart` by level (`Chart.Bar type="histogram" stacked`: solid columns that touch, one per time bucket, with `Chart.Brush`, bound to `v-model:range`). Each level wears its step of the severity ramp (Error `severity-critical`, Warning `severity-medium`, Info `severity-low`, Debug `severity-info`), a `Chart.Legend` under the bars names each level (so a touch reader, who never sees the tooltip, still reads the colours), and `Chart.Tooltip total` lists every level in the bucket with a Total row under them and a footer hint: Click to filter to this bucket, or drag to select a span. Dragging across the chart selects a span and filters the period to it; from the keyboard the arrow keys step through buckets, Shift with the arrows extends a span and Enter applies it. The primary and every variant (Query, Sessions, EventDocument included) use this same `Chart`; no variant draws its own bars. Below it the event `DataTable`, `paginated` at 25 rows, with a detail column first, Level as a small `Tag` in the level's severity, and the columns chosen in the fields panel. While the explorer is too narrow for the document pane, Time, Level and Source fold into the Event cell: Level `Tag`, the clock time and the source on top, the event message wrapped under them, so a phone or tablet reads what happened without scrolling sideways. Its empty slot picks one small `EmptyState`: no traffic yet, no match for the search (with a Clear search `Button` that empties it), or nothing in the window; while no event matches, the pagination footer hides. When `error` is set it takes the place of the summary, the chart and the table, and the fields panel stays: a 401 or 403 shows a bordered `EmptyState` saying the role can't view events (no Retry, it would fail again), a 404 or 410 one saying the events are not found, and anything else a danger `Alert` with the message, the request ID when there is one, and Retry.
 
 ### F. Event document — `Resizable`, `Tooltip`, `IconButton`, `Tag`, `Trace`, `CodeBlock` (required)
 
@@ -90,7 +90,7 @@ The document lists every field of the event. Search in this event narrows the li
 
 ## Data
 
-The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the sample events, fields and clock the block renders when `events` is left out (and never while `loading` or `error` is set). The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
+The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the sample events, fields and clock. The block never imports it statically: only when `events` or `fields` is left out does it load the file with `import('../sample')` (holding its loading state until the sample events arrive, and never rendering them while `loading` or `error` is set), so a page that passes both ships no sample. The variants import the sample and pass it as props. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
 
 | Prop / model              | Type                            | What it does                                                                                                                                                                                                                                                                                  |
 | ------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,11 +100,11 @@ The block takes its events through props and emits every action; it fetches noth
 | `buckets`                 | `EventsExplorerBucket[]`        | The volume chart bars, per level. Left out, the block counts them from the events in the period.                                                                                                                                                                                              |
 | `summary`                 | `EventsExplorerSummary`         | Events, Errors and Avg request time. Left out, counted from the events that match.                                                                                                                                                                                                            |
 | `total`                   | `number`                        | Server mode: every match on the server. `events` is then the page the server filtered, the block does not filter, search or slice it, and the pages follow `page` and `pageSize`.                                                                                                             |
-| `now`                     | `Date`                          | Where relative periods end (Last hour ends now). Left out, the sample clock; a live page passes the time of its request.                                                                                                                                                                      |
+| `now`                     | `Date`                          | Where relative periods end (Last hour ends now). Left out, the sample clock with the sample events, else the time the block mounted; a live page passes the time of its request.                                                                                                              |
 | `paging`                  | `'pages' \| 'more'`             | How the log reaches older events, one mode at a time. `pages` (default) shows the pagination footer and follows `page` and `pageSize`; `more` drops the footer and shows one growing list that emits `load-more` at its end.                                                                  |
 | `moreRows`, `loadingMore` | `boolean`                       | With `paging="more"`: more events exist after the last one, and the next ones are loading; the table offers to load more and emits `load-more`. Ignored with `pages`.                                                                                                                         |
 | `loading`                 | `boolean`                       | A request is in flight: `Skeleton`s hold the summary and the chart, the table shows its loading rows and Refresh spins.                                                                                                                                                                       |
-| `error`                   | `string`                        | Why the events failed to load, shown in the danger `Alert` with Retry that replaces the log.                                                                                                                                                                                                  |
+| `error`                   | `ResourceErrorInput`            | Why the events failed to load, a message or a typed API error: 401/403 shows the permission state, 404/410 the not-found state, anything else the danger `Alert` with Retry.                                                                                                                  |
 | `v-model:filters`         | `EventsExplorerFilters`         | Applied values per field id, as `FilterMenu` writes them. `period` holds the range: `15m`, `1h`, `6h`, `24h` or `{ start, end }` (the chart brush writes one). Starts at `24h`.                                                                                                               |
 | `v-model:search`          | `string`                        | The search text.                                                                                                                                                                                                                                                                              |
 | `v-model:page`            | `number`                        | The table page, 1-based, back to `1` when the filters or the search change.                                                                                                                                                                                                                   |
@@ -162,7 +162,7 @@ To go live, render the block from a page that owns the query and pass what it re
 </template>
 ```
 
-Then delete `sample.ts` and its import, and give `fields` its own list. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
+Pass `events` and `fields` (its own list) and the sample never loads; then delete `sample.ts`. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
 
 **The four core columns.** Every `fields` list starts with these four, marked `core: true`, so the log always says when, how bad, from where and what:
 
@@ -242,7 +242,7 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 - Loading: the first load (`loading` with no `events`); `Skeleton`s hold the summary values and the chart band and the table shows its loading rows.
 - Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); the Filter button counts three fields and each shows as a `FilterMenu.ChipGroup` chip.
 - Empty: a workspace with no traffic yet (`events` is `[]`); the summary reads zero, the chart is flat and the log shows No events yet.
-- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows a danger `Alert` with the message and Retry, which emits `retry`. The filter menu and the search stay, disabled, Download CSV is disabled and Refresh stays live. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows the permission or not-found `EmptyState` for a 401/403 or 404/410, else a danger `Alert` with the message and Retry, which emits `retry`. The filter menu and the search stay, disabled, Download CSV is disabled and Refresh stays live. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Query: `level = Error AND host = api.example.com` over the last 24 hours, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
@@ -274,7 +274,6 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
 
 ```vue
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import type { TableColumn } from '@aziontech/ui/data-table'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -285,6 +284,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceSpan, TraceView } from '@aziontech/ui/trace'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { useEventsExplorerColumns } from './composables/use-events-explorer-columns'
@@ -298,6 +298,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
   import { useEventsExplorerSelection } from './composables/use-events-explorer-selection'
   import { useEventsExplorerVolume } from './composables/use-events-explorer-volume'
   import EventDocument from './parts/event-document.vue'
+  import EventsError from './parts/events-error.vue'
   import EventsTable from './parts/events-table.vue'
   import EventsToolbar from './parts/events-toolbar.vue'
   import FieldsPanel from './parts/fields-panel.vue'
@@ -403,9 +404,9 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
   }
 
   export interface EventsExplorerProps {
-    /** The events. Left out, the sample renders. Filtered, searched and paged in the browser unless total is set. */
+    /** The events. Left out, the sample loads and renders. Filtered, searched and paged in the browser unless total is set. */
     events?: EventsExplorerEvent[]
-    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the sample fields. */
+    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the sample fields load. */
     fields?: EventsExplorerField[]
     /** The categories of the fields panel, in order. Left out, derived from the fields. */
     categories?: EventsExplorerFieldCategory[]
@@ -415,7 +416,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     summary?: EventsExplorerSummary
     /** Every event that matches on the server: events is then one page the server already filtered, and the pages follow page and pageSize. */
     total?: number
-    /** The moment relative periods end at. Left out, the sample clock. */
+    /** The moment relative periods end at. Left out, the real time, or the sample clock with the sample events. */
     now?: Date
     /** How the log reaches older events: `pages` shows the pagination footer (page and pageSize), `more` one growing list that emits load-more at its end (moreRows and loadingMore). Never both. */
     paging?: EventsExplorerPaging
@@ -425,8 +426,8 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     loadingMore?: boolean
     /** A request is in flight: skeletons hold the numbers and the chart, and the table shows its loading rows. */
     loading?: boolean
-    /** Why the events could not load; a danger alert with Retry replaces the log. */
-    error?: string
+    /** Why the events could not load, a message or a typed API error: 401/403 shows a permission state, 404 a not-found state, anything else a danger alert with Retry in place of the log. */
+    error?: ResourceErrorInput
     /** IANA time zone the times, the chart and the period are written in. */
     timeZone?: string
     /** An extra test every event must pass besides the filters, such as a typed query. */
@@ -445,7 +446,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     moreRows: false,
     loadingMore: false,
     loading: false,
-    error: '',
+    error: undefined,
     timeZone: 'UTC',
     match: undefined
   })
@@ -482,6 +483,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
   const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format)
   const { matchedEvents, eventFields, eventFieldCategories, menuFields, exclusionChips } = log
   const volume = useEventsExplorerVolume(props, filters, matchedEvents, log.nowDate, format)
+  const busy = computed(() => props.loading || log.samplePending.value)
 
   const fieldsOpen = ref(true)
   const fieldsWidth = ref(defaultFieldsWidth)
@@ -551,9 +553,9 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
           v-model:search="search"
           :menu-fields="menuFields"
           :time-zone="timeZone"
-          :loading="loading"
+          :loading="busy"
           :export-disabled="!tableEl"
-          :disabled="error !== ''"
+          :disabled="!!error"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
           @export="exportCsv"
         />
@@ -591,7 +593,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 :categories="eventFieldCategories"
                 :events="matchedEvents"
                 :shown-columns="shownColumns"
-                :count-state="loading ? 'loading' : error ? 'unknown' : 'ready'"
+                :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
                 @toggle-column="toggleColumn"
               />
             </div>
@@ -600,11 +602,9 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
               v-if="error"
               class="flex min-w-0 flex-1 flex-col overflow-hidden p-(--spacing-md)"
             >
-              <Alert
-                severity="danger"
-                :label="error"
-                action-label="Retry"
-                @action="(event: MouseEvent) => emit('retry', event)"
+              <EventsError
+                :error="error"
+                @retry="(event: MouseEvent) => emit('retry', event)"
               />
             </div>
             <div
@@ -612,7 +612,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
               class="flex min-w-0 flex-1 flex-col overflow-hidden"
             >
               <LogSummary
-                :loading="loading"
+                :loading="busy"
                 :summary="volume.summary.value"
                 :error-share-label="volume.errorShareLabel.value"
                 :series="volume.volumeSeries.value"
@@ -636,7 +636,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 :paging="paging"
                 :more-rows="moreRows"
                 :loading-more="loadingMore"
-                :loading="loading"
+                :loading="busy"
                 :no-traffic="noTraffic"
                 :searching="Boolean(search.trim())"
                 :format-clock="format.formatEventClockSeconds"
@@ -1795,7 +1795,7 @@ export function useEventsExplorerLayout(panes: EventsExplorerPanes): UseEventsEx
 
 ```ts
 import type { FilterMenuField, FilterMenuValue } from '@aziontech/ui/filter-menu'
-import { computed, type ComputedRef, type Ref, watch } from 'vue'
+import { computed, type ComputedRef, type Ref, type ShallowRef, shallowRef, watch } from 'vue'
 
 import {
   eventLevelOptions,
@@ -1808,7 +1808,6 @@ import {
   matchPeriod,
   searchEvents
 } from '../lib/event-log'
-import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
 import type {
   EventsExplorerEvent,
   EventsExplorerField,
@@ -1858,6 +1857,8 @@ export interface UseEventsExplorerLogReturn {
   optionalFields: ComputedRef<EventsExplorerField[]>
   /** Finds a field by id. */
   eventField: (id: string) => EventsExplorerField | undefined
+  /** The sample is still loading; the block shows its loading state meanwhile. */
+  samplePending: ComputedRef<boolean>
   /** The events given, or the sample. */
   sourceEvents: ComputedRef<EventsExplorerEvent[]>
   /** The events that match the filters, the exclusions, the match test and the search. */
@@ -1872,11 +1873,26 @@ export interface UseEventsExplorerLogReturn {
   serverMode: ComputedRef<boolean>
 }
 
-const fieldsOf = (props: EventsExplorerProps) => {
-  const eventFields = computed(() => props.fields ?? sampleFields)
+type Sample = typeof import('../sample')
+
+const sampleOf = (props: EventsExplorerProps) => {
+  const sample = shallowRef<Sample>()
+  if (props.events === undefined || props.fields === undefined)
+    import('../sample').then((module) => (sample.value = module))
+  const samplePending = computed(() => props.events === undefined && !sample.value)
+  const mountedAt = new Date()
+  const nowDate = computed(
+    () =>
+      props.now ?? (props.events === undefined ? sample.value?.sampleNow : undefined) ?? mountedAt
+  )
+  return { sample, samplePending, nowDate }
+}
+
+const fieldsOf = (props: EventsExplorerProps, sample: ShallowRef<Sample | undefined>) => {
+  const eventFields = computed(() => props.fields ?? sample.value?.sampleFields ?? [])
   const eventFieldCategories = computed<EventsExplorerFieldCategory[]>(() => {
     if (props.categories) return props.categories
-    if (!props.fields) return sampleCategories
+    if (!props.fields) return sample.value?.sampleCategories ?? []
     const ids = [...new Set(props.fields.map((field) => field.category ?? ''))].filter(Boolean)
     return ids.map((category) => ({ label: category, id: category }))
   })
@@ -1989,10 +2005,14 @@ const exclusionsOf = (
   return { exclusionChips, removeExclusion }
 }
 
-const rowsOf = (props: EventsExplorerProps, format: UseEventsExplorerFormatReturn) => {
+const rowsOf = (
+  props: EventsExplorerProps,
+  format: UseEventsExplorerFormatReturn,
+  sample: ShallowRef<Sample | undefined>
+) => {
   const serverMode = computed(() => props.total !== undefined)
   const sourceEvents = computed<EventsExplorerEvent[]>(
-    () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
+    () => props.events ?? (props.loading || props.error ? [] : (sample.value?.sampleEvents ?? []))
   )
   const eventRows = computed<EventRow[]>(() =>
     sourceEvents.value.map((event) => ({
@@ -2010,11 +2030,11 @@ export function useEventsExplorerLog(
   format: UseEventsExplorerFormatReturn
 ): UseEventsExplorerLogReturn {
   const { filters, exclusions, search, page } = models
-  const nowDate = computed(() => props.now ?? sampleNow)
-  const fields = fieldsOf(props)
+  const { sample, samplePending, nowDate } = sampleOf(props)
+  const fields = fieldsOf(props, sample)
   const { eventFields, eventField } = fields
 
-  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format)
+  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format, sample)
 
   const { filterFields, menuFields } = filterFieldsOf(
     filters,
@@ -2060,6 +2080,7 @@ export function useEventsExplorerLog(
 
   return {
     nowDate,
+    samplePending,
     ...fields,
     sourceEvents,
     matchedEvents,
@@ -4961,5 +4982,70 @@ export const zoneLabel = (zone: string, at: Date = new Date()) => {
       </div>
     </Popover.Content>
   </Popover>
+</template>
+```
+
+## `parts/events-error.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage,
+    toResourceError
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed } from 'vue'
+
+  const props = defineProps<{
+    error: ResourceErrorInput
+  }>()
+
+  const emit = defineEmits<{ retry: [event: MouseEvent] }>()
+
+  const kind = computed(() => resourceErrorKind(props.error))
+  const typed = computed(() => toResourceError(props.error))
+  const message = computed(() => {
+    const text = resourceErrorMessage(props.error) || "The events didn't load."
+    const id = typed.value?.requestId
+    return id ? `${text} Request ID ${id}.` : text
+  })
+  const blocked = computed(() =>
+    kind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view these events",
+          description:
+            "Your role doesn't include access to events. Ask an account owner for access."
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Events not found',
+          description: 'The workload or the data source of these events no longer exists.'
+        }
+  )
+</script>
+
+<template>
+  <Alert
+    v-if="kind === 'generic'"
+    severity="danger"
+    :title="typed?.detail ? (typed.title ?? '') : ''"
+    :label="message"
+    action-label="Retry"
+    @action="(event: MouseEvent) => emit('retry', event)"
+  />
+  <EmptyState
+    v-else
+    bordered
+    size="medium"
+    data-testid="events-error"
+    :data-type="kind"
+    :icon="blocked.icon"
+    :title="blocked.title"
+    :description="blocked.description"
+  />
 </template>
 ```

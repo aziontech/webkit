@@ -194,18 +194,21 @@ The token card, `token-sign-in.vue` (`TokenSignInProps` and `TokenSignInFailure`
 </template>
 ```
 
-Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code:
+Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code. `account`, `setupKey` and `recoveryCodes` are required: the cards hold no sample secret, QR code or recovery codes, and only their variants pass the sample ones:
 
-| Prop / event | Type                                                                   | What it does                                                                                                                                                                                                                           |
-| ------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`    | `string`                                                               | The account the code is for, in the help text (and, on setup, the QR code's name and the `otpauth://` URI).                                                                                                                            |
-| `setupKey`   | `string`                                                               | MfaSetup only: the secret the API returns, shown as the setup key and encoded in the QR code.                                                                                                                                          |
-| `verify`     | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Retry. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
-| `verified`   | `(code)`                                                               | The server accepted the code: MfaCode signs in (route on it), MfaSetup moves on to the recovery codes.                                                                                                                                 |
+| Prop / event                 | Type                                                                   | What it does                                                                                                                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`                    | `string`                                                               | The account the code is for, in the help text (and, on setup, the QR code's name and the `otpauth://` URI).                                                                                                                            |
+| `setupKey`                   | `string`                                                               | MfaSetup only: the secret the API returns, shown as the setup key and encoded in the QR code.                                                                                                                                          |
+| `recoveryCodes`              | `string[]`                                                             | MfaSetup only: the one-time recovery codes the API returns with the secret, listed with Download and Copy.                                                                                                                             |
+| `continueHref`, `signInHref` | `string`                                                               | Where MfaSetup's Continue to Console (default `/home`) and MfaCode's Sign in with another account (default `/login`) lead.                                                                                                             |
+| `verify`                     | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Retry. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
+| `verified`                   | `(code)`                                                               | The server accepted the code: MfaCode signs in (route on it), MfaSetup moves on to the recovery codes.                                                                                                                                 |
 
 ```vue
 <MfaCodeCard
   :account="challenge.email"
+  sign-in-href="/sign-in"
   :verify="(code) => session.verifyMfa(challenge.id, code)"
   @verified="router.replace(next ?? '/')"
 />
@@ -2610,18 +2613,19 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import { computed, nextTick, onMounted, ref } from 'vue'
 
   import { type CodeCheckAnswer, useCodeCheck } from '../composables/use-code-check'
-  import { mfaAccount } from '../sample'
   import AuthCard from './auth-card.vue'
 
   export interface MfaCodeCardProps {
     /** The account the code is for. */
-    account?: string
+    account: string
+    /** Where Sign in with another account leads. */
+    signInHref?: string
     /** Checks the code with the server; left out, the sample server answers. */
     verify?: (code: string) => Promise<CodeCheckAnswer>
   }
 
   const props = withDefaults(defineProps<MfaCodeCardProps>(), {
-    account: mfaAccount,
+    signInHref: '/login',
     verify: undefined
   })
 
@@ -2761,7 +2765,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         <span class="text-body-sm">
           <Link
             inline
-            href="/login"
+            :href="signInHref"
             >Sign in with another account</Link
           >
         </span>
@@ -2786,21 +2790,23 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import { computed, nextTick, onMounted, ref } from 'vue'
 
   import { type CodeCheckAnswer, useCodeCheck } from '../composables/use-code-check'
-  import { mfaAccount, mfaSetupKey, recoveryCodes } from '../sample'
   import AuthCard from './auth-card.vue'
 
   export interface MfaSetupCardProps {
     /** The account the authenticator is for. */
-    account?: string
-    /** The setup key the app takes when the QR code can't be scanned. */
-    setupKey?: string
+    account: string
+    /** The secret the API returns: the setup key the app takes when the QR code can't be scanned. */
+    setupKey: string
+    /** The one-time recovery codes the API returns with the secret. */
+    recoveryCodes: string[]
+    /** Where Continue to Console leads once the codes are saved. */
+    continueHref?: string
     /** Checks the first code with the server; left out, the sample server answers. */
     verify?: (code: string) => Promise<CodeCheckAnswer>
   }
 
   const props = withDefaults(defineProps<MfaSetupCardProps>(), {
-    account: mfaAccount,
-    setupKey: mfaSetupKey,
+    continueHref: '/home',
     verify: undefined
   })
 
@@ -2814,14 +2820,14 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       `otpauth://totp/Azion:${encodeURIComponent(props.account)}?secret=${props.setupKey.replaceAll(' ', '')}&issuer=Azion`
   )
 
-  const recoveryText = recoveryCodes.join('\n')
+  const recoveryText = computed(() => props.recoveryCodes.join('\n'))
   const codesSaved = ref(false)
   const continueHint = computed(() =>
     codesSaved.value ? '' : 'Confirm that you saved the recovery codes to continue.'
   )
 
   const downloadCodes = () => {
-    const url = URL.createObjectURL(new Blob([`${recoveryText}\n`], { type: 'text/plain' }))
+    const url = URL.createObjectURL(new Blob([`${recoveryText.value}\n`], { type: 'text/plain' }))
     const link = document.createElement('a')
     link.href = url
     link.download = 'azion-recovery-codes.txt'
@@ -3036,7 +3042,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             size="large"
             class="w-full"
             :disabled="!codesSaved"
-            :href="codesSaved ? '/home' : ''"
+            :href="codesSaved ? continueHref : ''"
             aria-describedby="mfa-setup-continue-hint"
           />
           <p
