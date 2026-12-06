@@ -96,8 +96,12 @@ describe('useAsyncRun', () => {
     const runs = setup()
     let inline = true
     runs.startRun({ id: 'deploy-d', kind: 'deploy', label: 'web', reportsInline: () => inline })
+    expect(toastOf('deploy-d')).toBeUndefined()
     runs.startRun({ id: 'deploy-d', kind: 'deploy', label: 'web' })
     expect(runs.getRun('deploy-d')?.attempt).toBe(1)
+    expect(toastOf('deploy-d')).toMatchObject({ loading: true })
+    runs.startRun({ id: 'deploy-d', kind: 'deploy', label: 'web', reportsInline: () => inline })
+    expect(toastOf('deploy-d')).toBeUndefined()
     runs.settleRun('deploy-d', { status: 'failed', error: 'Refused.' })
     expect(toastOf('deploy-d')).toBeUndefined()
     inline = false

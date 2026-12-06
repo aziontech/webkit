@@ -1,4 +1,4 @@
-import { computed, type ComputedRef, readonly, type Ref, shallowRef } from 'vue'
+import { computed, type ComputedRef, type Ref, shallowRef } from 'vue'
 
 import {
   toast,
@@ -144,7 +144,8 @@ const outcomeMessage = (entry: RunEntry, outcome: AsyncRunOutcome, value: unknow
 const outcomeActions = (entry: RunEntry): ToastAction[] => {
   const { options, run, t } = entry
   const actions: ToastAction[] = []
-  const edit = options.onEdit ?? (options.href ? () => navigator?.push(options.href!) : null)
+  const href = options.href
+  const edit = options.onEdit ?? (href ? () => navigator?.push(href) : null)
   if (edit) {
     actions.push({
       label: t('asyncRun.edit'),
@@ -181,14 +182,22 @@ const report = (entry: RunEntry, outcome: AsyncRunOutcome, value?: unknown) => {
   }
 }
 
+const raiseProgress = (entry: RunEntry) => {
+  if (entry.options.reportsInline?.()) {
+    toast.dismiss(entry.run.id)
+    return
+  }
+  const progress = runningMessage(entry)
+  toast.loading(progress.title, { id: entry.run.id, description: progress.description })
+}
+
 const launch = (entry: RunEntry) => {
   const { run } = entry
   const attempt = run.attempt + 1
   Object.assign(run, { status: 'running', attempt, error: undefined, startedAt: Date.now() })
   run.endedAt = undefined
   publish()
-  const progress = runningMessage(entry)
-  toast.loading(progress.title, { id: run.id, description: progress.description })
+  raiseProgress(entry)
   if (!entry.work) return
   entry.work().then(
     (value) => {
@@ -212,7 +221,11 @@ function restart(id: string) {
 const start = (t: Translate, options: AsyncRunOptions, work?: () => Promise<unknown>) => {
   const id = options.id ?? `run-${Date.now()}-${++sequence}`
   const existing = entries.get(id)
-  if (existing && existing.run.status === 'running' && !work) return { ...existing.run }
+  if (existing && existing.run.status === 'running' && !work) {
+    existing.options = options
+    raiseProgress(existing)
+    return { ...existing.run }
+  }
   const run: AsyncRun = existing?.run ?? {
     id,
     kind: options.kind ?? 'task',
@@ -239,7 +252,7 @@ export function installAsyncRuns(router: AsyncRunNavigator): () => void {
 export function useAsyncRun(): UseAsyncRunReturn {
   const { t } = useTranslate({ asyncRun: en.asyncRun })
   return {
-    runs: readonly(runsList) as Readonly<Ref<readonly AsyncRun[]>>,
+    runs: computed(() => runsList.value),
     running: computed(() => runsList.value.filter((run) => run.status === 'running')),
     startRun: (options, work) => start(t, options, work),
     settleRun: (id, outcome) => {
