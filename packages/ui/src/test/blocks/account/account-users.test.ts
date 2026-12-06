@@ -134,6 +134,7 @@ describe('account/account-users', () => {
       props: {
         defaultInviteOpen: true,
         teams: [{ value: 'ops', label: 'Operations' }],
+        inviteTeams: ['ops'],
         users: [
           {
             id: 'u-9',
@@ -163,7 +164,7 @@ describe('account/account-users', () => {
     expect(values).toEqual({
       email: 'john.smith@example.com',
       role: 'Developer',
-      teams: ['developers']
+      teams: ['ops']
     })
   })
 

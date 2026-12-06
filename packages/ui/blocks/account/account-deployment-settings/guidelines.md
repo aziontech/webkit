@@ -1,6 +1,6 @@
 # Build and deployment
 
-How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, or a URL per version); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, a URL per version, or Always latest: every build of a resource it uses is deployed automatically, with no manual deploy or rollback and one environment only); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -22,7 +22,7 @@ Title `Build and deployment` and one sentence that says every environment is lin
 
 ### B. What a Deployment Setting is — `Alert` (required)
 
-A small info `Alert`, closable, that says what a setting holds (a binding policy, a deployment policy and rollout defaults) and that only a setting with an environment's own deployment policy can be chosen. The page description already says the automatic link and what sharing a setting does; the alert never repeats it. It closes for the session. It sits in the page's parent section, one section gap (`--layout-section-gap`) above the first `SettingsGroup`, never flush against its heading.
+A small info `Alert`, closable, that says what a setting holds (a binding policy, a deployment policy and rollout defaults) and which settings an environment can choose: a Versioned environment a Versioned setting, a Single one a Single or an Always latest setting. The page description already says the automatic link and what sharing a setting does; the alert never repeats it. It closes for the session. It sits in the page's parent section, one section gap (`--layout-section-gap`) above the first `SettingsGroup`, never flush against its heading.
 
 ### C. New service defaults — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Select`, `Switch`, `SaveBar` (required)
 
@@ -70,6 +70,7 @@ The block takes its records through props and emits every action; it fetches not
 | `loading`      | `boolean`                                   | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins.       |
 | `saving`       | `boolean`                                   | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted. |
 | `error`        | `string`                                    | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept.                                               |
+| `loadError`    | `string`                                    | Why the page data could not load: a danger `Alert` with Retry (emits `retry`) replaces the defaults, services and table.            |
 
 | Event     | Payload                                   | When                                                                                        |
 | --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -81,6 +82,7 @@ The block takes its records through props and emits every action; it fetches not
 | `update`  | `(event, setting)`                        | The drawer saved an edited setting; the table already shows the change.                     |
 | `clone`   | `(event, { source, copy })`               | Clone in the row menu; the copy is already in the table.                                    |
 | `delete`  | `(event, setting)`                        | The delete dialog was confirmed; the row is gone and its environments fell back to Default. |
+| `retry`   | `(event)`                                 | Retry in the load error `Alert`.                                                            |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -111,7 +113,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 
 ## Do
 
-- Offer only settings whose deployment policy matches the environment's; an environment cannot publish with any other.
+- Offer only settings whose deployment policy fits the environment's (Versioned with Versioned; Single with Single or Always latest), and an Always latest setting only while no other environment uses it.
 - Say when a setting is shared, in the table and on every environment row, and warn when a rebind makes a deploy reach more services.
 - Keep the defaults behind one SaveBar, and say that Default is never changed when Apply to existing is on.
 - Say how many services fall back to Default before a setting is deleted.
@@ -127,7 +129,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 - **Title:** `Build and deployment`. **Action:** `Create deployment setting`; the drawer titles `Create deployment setting` and `Edit deployment setting`, the submits `Create deployment setting` and `Save changes`. The label does not change on the way in.
 - **No match:** `No matching services`, `No service or setting matches “…”.`, `Clear search`.
 - **Sections:** `New service defaults`, `All services`, `Deployment Settings`.
-- **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`.
+- **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`, `Always latest`.
 - **Tags:** `System`, `Shared`, `Linked automatically`, `Shared · 2 services`, `1 on a shared setting`.
 - **Toasts:** `Deployment defaults saved.`, `checkout-api · Production now publishes with storefront-production.`, `preview-versioned created.`, `legacy-rollout deleted.`
 - **Errors:** `This field is required.`, `A Deployment Setting with this name already exists.`
@@ -150,6 +152,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 - UnsavedChanges: the binding policy default changed (`defaultDraft`); the SaveBar with Discard and Save.
 - Empty: no service yet (`services` is `[]` and `settings` holds only Default); All services shows an EmptyState and the table holds only Default.
 - Loading: the first load (`loading` with no `settings`); Skeletons and the table's loading rows.
+- LoadError: `loadError` is set; a danger `Alert` with the reason and Retry replaces the page's groups.
 
 ## Related
 

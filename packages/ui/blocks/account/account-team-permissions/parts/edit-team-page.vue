@@ -4,6 +4,7 @@
   import Card from '@aziontech/ui/card'
   import Combobox from '@aziontech/ui/combobox'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import ConsoleLayout from '@aziontech/ui/console-layout'
   import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
@@ -12,13 +13,12 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
 
-  import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { focusById, validateTeam } from '../lib/team-form'
   import { sampleAccountUsers, sampleEditedTeam } from '../sample'
-  import TeamFormHeader from './team-form-header.vue'
   import TeamLeaveDialog from './team-leave-dialog.vue'
   import TeamPermissionsField from './team-permissions-field.vue'
   import TeamStatusGroup from './team-status-group.vue'
@@ -90,12 +90,7 @@
       members: members.value
     })
   const dirty = computed(() => snapshot() !== baseline.value)
-  const pageEl = ref<HTMLElement | null>(null)
-  const guard = useTeamLeaveGuard(
-    pageEl,
-    () => dirty.value,
-    () => !submitting.value
-  )
+  const guard = useLeaveGuard(() => dirty.value, { enabled: () => !submitting.value })
 
   const candidate = ref('')
   const candidateOptions = computed(() =>
@@ -156,15 +151,11 @@
 </script>
 
 <template>
-  <div
-    ref="pageEl"
-    class="flex h-dvh flex-col bg-(--bg-canvas)"
-  >
-    <TeamFormHeader page="Edit team" />
-
-    <main
-      class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"
-    >
+  <div class="flex min-h-full flex-col">
+    <ConsoleLayout.Breadcrumb
+      :items="[{ label: 'Teams and permissions', href: '/account/teams' }, { label: saved.name }]"
+    />
+    <div class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
       <form
         class="flex min-h-0 flex-1 flex-col"
         aria-labelledby="edit-team-title"
@@ -388,7 +379,7 @@
           </template>
         </SaveBar>
       </form>
-    </main>
+    </div>
 
     <ConfirmDialog
       v-model:open="deleteOpen"

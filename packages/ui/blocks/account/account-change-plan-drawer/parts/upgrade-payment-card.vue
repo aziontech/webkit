@@ -21,6 +21,8 @@
     declined: boolean
     /** The upgrade request is in flight. */
     submitting: boolean
+    /** The name of the plan the account is on, named when the card is declined. */
+    currentPlanName: string
   }
 
   defineProps<UpgradePaymentCardProps>()
@@ -69,7 +71,7 @@
             v-if="declined"
             severity="danger"
             size="small"
-            label="The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again."
+            :label="`The card was declined, so the account is still on ${currentPlanName}. Check the number or use another card, then select Upgrade again.`"
           />
           <fieldset
             class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"

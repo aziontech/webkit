@@ -20,6 +20,7 @@
   } from '../account-deployment-settings.vue'
   import {
     deploymentLabel,
+    fitsEnvironment,
     reachLabel,
     servicesBoundTo,
     settingNameIn
@@ -48,6 +49,10 @@
 
   const settingName = (id: unknown): string => settingNameIn(props.settingList, id)
   const boundTo = (id: string) => servicesBoundTo(props.serviceList, id)
+  const environmentsOn = (id: string) =>
+    props.serviceList
+      .flatMap((service) => service.environments)
+      .filter((env) => env.settingId === id).length
 
   const serviceRows = computed(() =>
     props.serviceList.map((service) => ({
@@ -78,8 +83,9 @@
   const optionsFor = (environment: DeploymentSettingsEnvironment) =>
     props.settingList.filter(
       (setting) =>
-        setting.deploymentPolicy === environment.deploymentPolicy ||
-        setting.id === environment.settingId
+        setting.id === environment.settingId ||
+        (fitsEnvironment(setting, environment) &&
+          (setting.deploymentPolicy !== 'latest' || !environmentsOn(setting.id)))
     )
 
   const rebind = (

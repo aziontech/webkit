@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
@@ -18,6 +17,7 @@
     withBindingPolicy
   } from './deployment-policies'
   import DeploymentDefaultsGroup from './parts/deployment-defaults-group.vue'
+  import DeploymentNotices from './parts/deployment-notices.vue'
   import DeploymentSaveBar from './parts/deployment-save-bar.vue'
   import DeploymentServicesGroup from './parts/deployment-services-group.vue'
   import DeploymentSettingDrawer, {
@@ -28,8 +28,13 @@
 
   /** Whether a version locks the resource IDs it shipped with. */
   export type DeploymentSettingsBindingPolicy = 'STRICT' | 'FLEXIBLE'
-  /** One live version, or a URL per version. */
-  export type DeploymentSettingsDeploymentPolicy = 'single_version' | 'versioned_urls'
+  /** One live version, a URL per version, or every build deployed automatically. */
+  export type DeploymentSettingsDeploymentPolicy = 'single_version' | 'versioned_urls' | 'latest'
+  /** The policy of an environment: one live version or a URL per version. */
+  export type DeploymentSettingsEnvironmentPolicy = Exclude<
+    DeploymentSettingsDeploymentPolicy,
+    'latest'
+  >
   /** Whether environments can choose the setting. */
   export type DeploymentSettingsStatus = 'Active' | 'Inactive'
 
@@ -59,8 +64,8 @@
   export interface DeploymentSettingsEnvironment {
     /** Environment name, unique in its service. */
     name: string
-    /** The environment's own policy; only matching settings can be chosen. */
-    deploymentPolicy: DeploymentSettingsDeploymentPolicy
+    /** The environment's own policy; only compatible settings can be chosen. */
+    deploymentPolicy: DeploymentSettingsEnvironmentPolicy
     /** The id of the setting it publishes with. */
     settingId: string
     /** The link was made automatically and never changed. */
@@ -118,6 +123,8 @@
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
     error?: string
+    /** Why the page data could not load; a danger alert with Retry replaces the settings. */
+    loadError?: string
   }
 
   const props = withDefaults(defineProps<DeploymentSettingsProps>(), {
@@ -128,7 +135,8 @@
     currentUser: undefined,
     loading: false,
     saving: false,
-    error: ''
+    error: '',
+    loadError: ''
   })
 
   const emit = defineEmits<{
@@ -143,15 +151,16 @@
       payload: { source: DeploymentSettingsSetting; copy: DeploymentSettingsSetting }
     ]
     delete: [event: Event, setting: DeploymentSettingsSetting]
+    retry: [event: MouseEvent]
   }>()
 
   const SAVE_TOAST = 'deployment-defaults-save'
 
   const settingsSource = computed<DeploymentSettingsSetting[]>(
-    () => props.settings ?? (props.loading ? [] : sampleSettings)
+    () => props.settings ?? (props.loading || props.loadError ? [] : sampleSettings)
   )
   const servicesSource = computed<DeploymentSettingsService[]>(
-    () => props.services ?? (props.loading ? [] : sampleServices)
+    () => props.services ?? (props.loading || props.loadError ? [] : sampleServices)
   )
   const settingList = ref<DeploymentSettingsSetting[]>([])
   const serviceList = ref<DeploymentSettingsService[]>([])
@@ -361,9 +370,6 @@
       deleteOpen.value = true
     }
   }
-
-  const INFO_ALERT_LABEL =
-    'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults. Only a setting with the same deployment policy as an environment can be chosen for it.'
 </script>
 
 <template>
@@ -394,16 +400,16 @@
       </PageHeader>
 
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <Alert
-          v-if="infoOpen"
-          severity="info"
-          size="small"
-          closable
-          :label="INFO_ALERT_LABEL"
-          @close="infoOpen = false"
+        <DeploymentNotices
+          v-model:info-open="infoOpen"
+          :load-error="loadError"
+          @retry="(event) => emit('retry', event)"
         />
 
-        <div class="flex min-w-0 flex-col">
+        <div
+          v-if="!loadError"
+          class="flex min-w-0 flex-col"
+        >
           <DeploymentDefaultsGroup
             :form="form"
             :first-load="firstLoad"

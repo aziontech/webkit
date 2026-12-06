@@ -22,7 +22,11 @@
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
   import { teamsLabelOf, USERS_ROLES } from '../account-users-format'
 
-  const props = defineProps<{ teamOptions: UsersTeam[]; emails: string[] }>()
+  const props = defineProps<{
+    teamOptions: UsersTeam[]
+    defaultTeams: string[]
+    emails: string[]
+  }>()
 
   const emit = defineEmits<{ send: [event: Event, invitation: UsersInvitation] }>()
 
@@ -33,7 +37,7 @@
   const invite = reactive<{ email: string; role: Exclude<UsersRole, 'Owner'>; teams: string[] }>({
     email: '',
     role: 'Developer',
-    teams: ['developers']
+    teams: [...props.defaultTeams]
   })
   const roleHint = computed(
     () => USERS_ROLES.find((role) => role.value === invite.role)?.hint ?? ''
@@ -56,7 +60,7 @@
     if (!now) return
     invite.email = ''
     invite.role = 'Developer'
-    invite.teams = ['developers']
+    invite.teams = [...props.defaultTeams]
     submitted.value = false
   })
 

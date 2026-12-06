@@ -1,16 +1,13 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
+  import { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
@@ -18,8 +15,9 @@
   import InviteUserDrawer from './parts/invite-user-drawer.vue'
   import UserProfileDialog from './parts/user-profile-dialog.vue'
   import UserRoleDialog from './parts/user-role-dialog.vue'
+  import UsersControls from './parts/users-controls.vue'
   import UsersTable from './parts/users-table.vue'
-  import { sampleTeams, sampleUsers } from './sample'
+  import { sampleInviteTeams, sampleTeams, sampleUsers } from './sample'
 
   /** Whether a person can sign in yet. */
   export type UsersStatus = 'Active' | 'Invited' | 'Inactive'
@@ -73,6 +71,8 @@
     loading?: boolean
     /** Why the users could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** The team values an invitation starts with; left out, the sample's Developers team, or none when `teams` is set. */
+    inviteTeams?: string[]
     /** Opens the invite drawer on mount. */
     defaultInviteOpen?: boolean
     /** Opens the Edit role dialog for the user with this id on mount. */
@@ -86,6 +86,7 @@
     teams: undefined,
     loading: false,
     error: '',
+    inviteTeams: undefined,
     defaultInviteOpen: false,
     defaultEditRoleId: '',
     defaultQuery: undefined
@@ -99,6 +100,8 @@
     'teams-change': [payload: { user: UsersUser; teams: string[] }]
     'resend-invitation': [event: Event, user: UsersUser]
     remove: [event: Event, user: UsersUser]
+    deactivate: [event: Event, user: UsersUser]
+    reactivate: [event: Event, user: UsersUser]
   }>()
 
   const source = computed<UsersUser[]>(
@@ -113,6 +116,9 @@
     { immediate: true }
   )
   const teamOptions = computed<UsersTeam[]>(() => props.teams ?? sampleTeams)
+  const inviteTeams = computed(
+    () => props.inviteTeams ?? (props.teams === undefined ? sampleInviteTeams : [])
+  )
 
   const teamsLabel = (values: string[]): string => teamsLabelOf(teamOptions.value, values)
 
@@ -219,6 +225,25 @@
     })
   }
 
+  const setAccess = (event: Event, user: UsersUser, action: 'deactivate' | 'reactivate') => {
+    const updated = replaceUser(user.id, {
+      status: action === 'deactivate' ? 'Inactive' : 'Active'
+    })
+    if (!updated) return
+    emit(action, event, updated)
+    toast.success(
+      action === 'deactivate'
+        ? `${displayName(user)} is deactivated.`
+        : `${displayName(user)} is active again.`,
+      {
+        description:
+          action === 'deactivate'
+            ? "They can't sign in, and keep their role and teams until you reactivate them."
+            : 'They can sign in again with the same role and teams.'
+      }
+    )
+  }
+
   const editOnStart = props.defaultEditRoleId
     ? items.value.find((user) => user.id === props.defaultEditRoleId)
     : undefined
@@ -245,6 +270,7 @@
       pending.value = user
       removeOpen.value = true
     }
+    if (value === 'deactivate' || value === 'reactivate') setAccess(event, user, value)
   }
   const ROW_CONTROLS = 'a, button, input, select, textarea, [role="combobox"], [role="button"]'
   const fromRowControl = (event: MouseEvent | KeyboardEvent): boolean =>
@@ -325,50 +351,15 @@
       </PageHeader>
 
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <header
+        <UsersControls
           v-if="!error"
-          class="flex flex-wrap items-start gap-(--layout-group-gap)"
-        >
-          <div class="flex min-w-0 grow basis-(--container-2xs)">
-            <PropertyFilter
-              v-bind="propertyFilterProps"
-              placeholder="Filter users"
-              aria-label="Filter users"
-            />
-          </div>
-          <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-            <Tooltip
-              content="Refresh"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-refresh"
-                variant="outline"
-                size="medium"
-                :loading="loading"
-                aria-label="Refresh"
-                @click="emit('refresh', $event)"
-              />
-            </Tooltip>
-            <Tooltip
-              content="Download CSV"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-download"
-                variant="outline"
-                size="medium"
-                :disabled="!matchingItems.length"
-                aria-label="Download CSV"
-                @click="exportCsv"
-              />
-            </Tooltip>
-            <CollectionPreferences
-              v-bind="preferencesProps"
-              title="Table preferences"
-            />
-          </div>
-        </header>
+          :property-filter-props="propertyFilterProps"
+          :preferences-props="preferencesProps"
+          :loading="loading"
+          :export-disabled="!matchingItems.length"
+          @refresh="(event) => emit('refresh', event)"
+          @export="exportCsv"
+        />
 
         <Alert
           v-if="error"
@@ -422,6 +413,7 @@
     <InviteUserDrawer
       v-model:open="inviteOpen"
       :team-options="teamOptions"
+      :default-teams="inviteTeams"
       :emails="items.map((user) => user.email)"
       @send="sendInvite"
     />

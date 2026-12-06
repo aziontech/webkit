@@ -26,6 +26,10 @@
     defaultMethod: undefined
   })
 
+  const emit = defineEmits<{
+    'change-plan': [event: MouseEvent]
+  }>()
+
   const { formatDate: formatLocaleDate } = useLocale()
   const formatDate = (value: Date): string =>
     formatLocaleDate(value, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
@@ -49,8 +53,8 @@
               label="Change plan"
               variant="outline"
               size="medium"
-              href="/account/account-billing/plans"
               :disabled="loading"
+              @click="(event: MouseEvent) => emit('change-plan', event)"
             />
           </div>
         </template>

@@ -17,6 +17,10 @@
   withDefaults(defineProps<BillingPaymentDetailsProps>(), {
     paymentInformation: undefined
   })
+
+  const emit = defineEmits<{
+    'update-payment-information': [event: MouseEvent]
+  }>()
 </script>
 
 <template>
@@ -31,8 +35,8 @@
           label="Update"
           variant="outline"
           size="medium"
-          href="/account/account-billing/payment-information"
           :disabled="loading"
+          @click="(event: MouseEvent) => emit('update-payment-information', event)"
         />
       </template>
     </Subheader>
