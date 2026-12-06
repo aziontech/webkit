@@ -439,7 +439,20 @@ installLeaveGuard(router)
 installAsyncRuns(router)
 ```
 
-The two installs wire the app-wide leave guard and the long-run toasts to the router
+```vue
+<!-- src/App.vue -->
+<script setup lang="ts">
+  import { useRouterLinks } from '@aziontech/ui/use-router-links'
+
+  useRouterLinks()
+</script>
+```
+
+The two installs wire the app-wide leave guard and the long-run toasts to the router, and
+`useRouterLinks()` in `App.vue` sends every in-app `href` the components render (`Button`,
+`IconButton`, `Link`, a menu row, a plain `<a>`) through the router, so a link never reloads the page
+and the leave guard runs. A modified click, `target="_blank"`, `download`, an external URL, a
+`data-native` anchor and a click whose handler called `preventDefault()` stay with the browser
 ([Navigation](../azion-ui-navigation/SKILL.md), Commit navigation).
 
 ## Quality Checklist

@@ -1006,6 +1006,10 @@ installLeaveGuard(router)
 installAsyncRuns(router)
 ```
 
+In `App.vue`, `useRouterLinks()` from `@aziontech/ui/use-router-links` sends every in-app `href`
+a component renders through the router, so a `Button href` never reloads the page and the leave
+guard runs.
+
 `installLeaveGuard` takes any object with `beforeEach` (Vue Router's `Router` fits); every form,
 version editor and drawer form calls `useLeaveGuard(form)` instead of `useUnsavedChanges` and binds
 its `dialogProps` to one `ConfirmDialog` with **Keep editing**, **Discard changes** and, when it can

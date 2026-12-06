@@ -1479,6 +1479,11 @@
     "limit": "3.25 KB"
   },
   {
+    "name": "use-router-links",
+    "path": "src/composables/use-router-links/index.ts",
+    "limit": "0.6 KB"
+  },
+  {
     "name": "use-escape-to-cancel",
     "path": "src/composables/use-escape-to-cancel/index.ts",
     "limit": "0.91 KB"

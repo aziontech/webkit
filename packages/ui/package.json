@@ -2745,6 +2745,10 @@
       "types": "./types/composables/use-async-run/index.d.ts",
       "default": "./src/composables/use-async-run/index.ts"
     },
+    "./use-router-links": {
+      "types": "./types/composables/use-router-links/index.d.ts",
+      "default": "./src/composables/use-router-links/index.ts"
+    },
     "./use-escape-to-cancel": {
       "types": "./types/composables/use-escape-to-cancel/index.d.ts",
       "default": "./src/composables/use-escape-to-cancel/index.ts"
@@ -4470,6 +4474,9 @@
       ],
       "use-async-run": [
         "./types/composables/use-async-run/index.d.ts"
+      ],
+      "use-router-links": [
+        "./types/composables/use-router-links/index.d.ts"
       ],
       "use-escape-to-cancel": [
         "./types/composables/use-escape-to-cancel/index.d.ts"
