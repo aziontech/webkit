@@ -19,6 +19,8 @@
     defaultOpen?: boolean
     /** What still uses the resource when the delete is refused; set, the alert links there and Delete stays disabled until it is free. */
     usedBy?: DeleteDialogUsage
+    /** Raises the success toast when the delete lands; pass false when the page raises its own. */
+    notify?: boolean
   }
 
   /** A place that still uses the resource. */
@@ -34,7 +36,8 @@
     loading: false,
     error: '',
     defaultOpen: false,
-    usedBy: undefined
+    usedBy: undefined,
+    notify: true
   })
 
   const emit = defineEmits<{
@@ -54,6 +57,7 @@
     (now, before) => {
       if (!before || now || props.error || !open.value) return
       open.value = false
+      if (!props.notify) return
       toast.success(`${name.value} was deleted.`, { id: 'delete-resource-result' })
     }
   )

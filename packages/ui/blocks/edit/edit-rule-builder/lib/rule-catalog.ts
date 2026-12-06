@@ -1,11 +1,14 @@
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
+import type { RuleBuilderSources } from '../edit-rule-builder.vue'
 import {
   catalog,
+  LIST_OPERATORS,
+  networkLists,
   OPERATORS,
   phaseVariables,
   policies,
-  sources,
+  sources as sampleOptions,
   variables
 } from './rule-behavior-data'
 
@@ -15,6 +18,7 @@ export const operatorLabel = (value: string) =>
   OPERATORS.find((o) => o.value === value)?.label ?? ''
 export const takesArgument = (operator: string) =>
   operator !== 'exists' && operator !== 'does-not-exist'
+export const takesNetworkList = (operator: string) => LIST_OPERATORS.includes(operator)
 export const behaviorLabel = (value: string) => byValue[value]?.label ?? ''
 export const behaviorArgument = (value: string) => byValue[value]?.argument ?? null
 export const behaviorsFor = (phase: string) =>
@@ -23,19 +27,29 @@ export const behaviorAllowedIn = (value: string, phase: string) =>
   Boolean(byValue[value]?.phases.includes(phase))
 export const isTerminalBehavior = (value: string | undefined) =>
   ['deliver', 'deny', 'no-content', 'redirect-301', 'redirect-302'].includes(value ?? '')
-export const behaviorOptions = (source: string, phase: string): SelectOptionItem[] => {
-  if (source === 'policies') {
-    return policies
-      .filter((policy) => phase !== 'response' || policy.scope === 'any')
-      .map(({ value, label }) => ({ value, label }))
-  }
-  return sources[source] ?? []
-}
 export const behaviorArgumentNote = (source: string, phase: string) =>
   source === 'policies' && phase === 'response'
     ? 'Only policies scoped to any phase run in the response phase.'
     : ''
-export const variablesFor = (phase: string) =>
-  [...variables, ...phaseVariables[phase]]
-    .sort((a, b) => a.localeCompare(b))
-    .map((value) => ({ value }))
+
+export type RuleCatalog = ReturnType<typeof createCatalog>
+
+export const createCatalog = (read: () => RuleBuilderSources) => {
+  const behaviorOptions = (source: string, phase: string): SelectOptionItem[] => {
+    if (source === 'policies') {
+      return (read().policies ?? policies)
+        .filter((policy) => phase !== 'response' || policy.scope === 'any')
+        .map(({ value, label }) => ({ value, label }))
+    }
+    return read().options?.[source] ?? sampleOptions[source] ?? []
+  }
+  const variablesFor = (phase: string) =>
+    [
+      ...(read().variables ?? variables),
+      ...((read().phaseVariables ?? phaseVariables)[phase] ?? [])
+    ]
+      .sort((a, b) => a.localeCompare(b))
+      .map((value) => ({ value }))
+  const networkListOptions = () => read().networkLists ?? networkLists
+  return { behaviorOptions, variablesFor, networkListOptions }
+}

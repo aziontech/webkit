@@ -7,6 +7,7 @@ import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
 import Searching from '../../../../blocks/view/view-rule-list/variants/searching.vue'
 import RulesList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { useToastRegion } from '../../toast-region'
 
 const labelOf = (button: Element) => {
@@ -166,6 +167,31 @@ describe('view/view-rule-list block', () => {
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('aria-label')).toBe('Rules by phase')
     )
+  })
+
+  it('asks the route guard before leaving an unsaved order, and Discard restores it', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(RulesList, {
+        props: { defaultEdits: [{ phase: 'request', id: 're-docs', to: 2 }] }
+      })
+      const before = requestNames(view.container as HTMLElement)
+      const leaving = hooks[0]!({ path: '/applications' }, { path: '/applications/1/rules' })
+      const dialog = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+        expect(found?.textContent).toContain('Discard')
+        return found!
+      })
+      const discard = Array.from(dialog.querySelectorAll('button')).find(
+        (button) => labelOf(button) === 'Discard changes'
+      )!
+      await fireEvent.click(discard)
+      expect(await leaving).toBe(true)
+      await waitFor(() => expect(requestNames(view.container as HTMLElement)).not.toEqual(before))
+    } finally {
+      uninstall()
+    }
   })
 
   it('keeps the review dialog open with Save again when the save fails', async () => {

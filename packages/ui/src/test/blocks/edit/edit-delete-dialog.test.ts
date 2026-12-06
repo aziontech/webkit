@@ -38,6 +38,19 @@ describe('edit/edit-delete-dialog', () => {
     await waitFor(() => expect(panel.isConnected).toBe(false), { timeout: 3000 })
   })
 
+  it('closes without its own toast when notify is false', async () => {
+    const view = render(DeleteWithConfirmation, {
+      props: { name: 'quiet-01', notify: false, defaultOpen: true }
+    })
+    const panel = await confirmPanel()
+    await fireEvent.update(panel.querySelector('input')!, 'quiet-01')
+    await fireEvent.click(deleteButton(panel))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false })
+    await waitFor(() => expect(panel.isConnected).toBe(false), { timeout: 3000 })
+    expect(document.body.textContent).not.toContain('quiet-01 was deleted.')
+  })
+
   it('asks for the name it is given instead of the sample', async () => {
     const view = render(DeleteWithConfirmation, { props: { name: 'acme-store', open: true } })
     const panel = await confirmPanel()

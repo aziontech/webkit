@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import CreateInDrawer from '../../../../blocks/create/create-drawer/create-drawer.vue'
 import AddRecordDrawer from '../../../../blocks/create/create-drawer/parts/add-record-drawer.vue'
+import FunctionInstanceDrawer from '../../../../blocks/create/create-drawer/parts/function-instance-drawer.vue'
 import Certificate from '../../../../blocks/create/create-drawer/variants/certificate.vue'
 import CreateEnvironment from '../../../../blocks/create/create-drawer/variants/create-environment.vue'
 import FunctionInstance from '../../../../blocks/create/create-drawer/variants/function-instance.vue'
@@ -410,6 +411,38 @@ describe('create-drawer#FunctionInstance', () => {
     expect(panel.getByRole('heading', { name: 'Edit function instance' })).toBeTruthy()
     expect((panel.getByLabelText(/Width/) as HTMLInputElement).value).toBe('800')
     expect(panel.getByRole('radiogroup', { name: 'Arguments view' })).toBeTruthy()
+  })
+
+  it('takes its functions, shows JSON only for a function with no schema, and keeps the drawer with the error', async () => {
+    const view = render(FunctionInstanceDrawer, {
+      props: {
+        instances: [
+          { id: 'i-1', name: 'edge-auth', functionId: 'fn-auth', args: { realm: 'api' } }
+        ],
+        functions: [{ value: 'fn-auth', label: 'auth-check', runtime: 'JavaScript' }]
+      }
+    })
+    expect(screen.getByText('auth-check')).toBeTruthy()
+    await fireEvent.click(screen.getByRole('button', { name: 'Delete edge-auth' }))
+    const [[deleteEvent, deleted]] = view.emitted('delete') as [[Event, { id: string }]]
+    expect(deleteEvent).toBeInstanceOf(Event)
+    expect(deleted.id).toBe('i-1')
+    await fireEvent.click(screen.getByRole('button', { name: 'Edit edge-auth' }))
+    const drawer = await waitFor(() => {
+      expect(dialogs()).toHaveLength(1)
+      return lastDialog()
+    })
+    const panel = within(drawer)
+    expect(panel.queryByRole('radiogroup', { name: 'Arguments view' })).toBeNull()
+    expect(panel.getByText(/declares no argument fields/)).toBeTruthy()
+    await fireEvent.click(panel.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    const [[event, record]] = view.emitted('submit') as [[Event, { args: unknown }]]
+    expect(event).toBeInstanceOf(Event)
+    expect(record.args).toEqual({ realm: 'api' })
+    await view.rerender({ error: "The instance wasn't saved." })
+    expect(await panel.findByText("The instance wasn't saved.")).toBeTruthy()
+    expect(dialogs()).toHaveLength(1)
   })
 
   it('closes an untouched edit at once on Escape', async () => {

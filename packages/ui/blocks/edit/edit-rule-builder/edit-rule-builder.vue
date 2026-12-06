@@ -6,15 +6,12 @@
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import DrawerTrigger from '@aziontech/ui/drawer-trigger'
-  import Field from '@aziontech/ui/field'
-  import FieldDescription from '@aziontech/ui/field-description'
-  import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import RadioGroup from '@aziontech/ui/radio-group'
+  import type { SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
@@ -27,10 +24,11 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { PHASES } from './lib/rule-behavior-data'
-  import { behaviorAllowedIn, behaviorArgument, behaviorOptions } from './lib/rule-catalog'
+  import { behaviorAllowedIn, behaviorArgument, createCatalog } from './lib/rule-catalog'
   import { createIds, criteriaErrorsOf, isValid, valuesOf } from './lib/rule-form'
   import RuleBehaviors from './parts/rule-behaviors.vue'
   import RuleCriteria from './parts/rule-criteria.vue'
+  import RuleGeneral from './parts/rule-general.vue'
   import RuleLeaveDialog from './parts/rule-leave-dialog.vue'
 
   /** One condition: a variable compared with an argument. */
@@ -57,7 +55,7 @@
     name: string
     /** A note for whoever reads the rule next. */
     description: string
-    /** request or response. */
+    /** The phase the rule runs in, one of `phases`. */
     phase: string
     /** Groups of conditions: every condition in a group must match, any one group is enough. */
     criteria: RuleBuilderCondition[][]
@@ -65,6 +63,40 @@
     behaviors: RuleBuilderBehavior[]
     /** Whether the rule runs. */
     active: boolean
+  }
+
+  /** A phase a rule can run in, such as an application's request and response or a firewall's single phase. */
+  export interface RuleBuilderPhase {
+    /** Sent as the rule's `phase`. */
+    value: string
+    /** The choice card title, e.g. Request phase. */
+    label: string
+    /** One sentence on what rules in this phase act on. */
+    description: string
+  }
+
+  /** A policy a policy behavior can pick; `scope: 'any'` also runs in the response phase. */
+  export interface RuleBuilderPolicy {
+    /** The policy id. */
+    value: string
+    /** The policy name. */
+    label: string
+    /** request, or any. */
+    scope: string
+  }
+
+  /** The option lists the select arguments read; each left out uses the sample list. */
+  export interface RuleBuilderSources {
+    /** Options per select argument source, keyed by source (`cache-settings`, `services`). */
+    options?: Record<string, SelectOptionItem[]>
+    /** The policies a policy behavior picks from. */
+    policies?: RuleBuilderPolicy[]
+    /** The variables every phase offers to a condition. */
+    variables?: string[]
+    /** The variables only one phase offers, keyed by phase. */
+    phaseVariables?: Record<string, string[]>
+    /** The network lists an is-in-list or is-not-in-list condition picks from. */
+    networkLists?: SelectOptionItem[]
   }
 
   export interface RuleBuilderProps {
@@ -76,17 +108,30 @@
     error?: string
     /** The drawer starts open when `v-model:open` is not bound. */
     defaultOpen?: boolean
+    /** The phases a rule can run in; one phase shows it locked. Left out, an application's request and response. */
+    phases?: RuleBuilderPhase[]
+    /** The option lists for select arguments, variables and network lists. */
+    sources?: RuleBuilderSources
+    /** Shows the rule without editing: every field is locked, Save and Delete rule are gone and Cancel reads Close. */
+    readonly?: boolean
+    /** Renders the Add rule or Edit rule trigger; false when the app opens the drawer through `v-model:open`. */
+    trigger?: boolean
   }
 
   const props = withDefaults(defineProps<RuleBuilderProps>(), {
     rule: null,
     loading: false,
     error: '',
-    defaultOpen: false
+    defaultOpen: false,
+    phases: () => PHASES,
+    sources: () => ({}),
+    readonly: false,
+    trigger: true
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: RuleBuilderRule]
+    delete: [event: Event, rule: RuleBuilderRule]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -95,15 +140,17 @@
 
   const { newCondition, newBehavior, blankForm, formFor } = createIds()
 
-  const form = reactive(blankForm())
+  const form = reactive(blankForm(props.phases[0]?.value ?? ''))
+  const catalog = createCatalog(() => props.sources)
   const submitted = ref(false)
   const submitting = computed(() => props.loading)
+  const locked = computed(() => submitting.value || props.readonly)
   const pending = ref(false)
   const saveError = ref('')
   const nameError = computed(() => submitted.value && !form.name.trim())
   const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form) : []))
   const leaveGuard = useLeaveGuard(() => form, {
-    enabled: () => open.value && !submitting.value,
+    enabled: () => open.value && !locked.value,
     onDiscard: (baseline) => Object.assign(form, baseline)
   })
   const close = () => {
@@ -119,7 +166,7 @@
     open,
     (isOpen) => {
       if (!isOpen) return
-      Object.assign(form, formFor(props.rule))
+      Object.assign(form, formFor(props.rule, props.phases[0]?.value ?? ''))
       leaveGuard.commit()
       submitted.value = false
       pending.value = false
@@ -128,8 +175,10 @@
     { immediate: true }
   )
 
-  const title = computed(() => (editing.value ? 'Edit rule' : 'Add rule'))
-  const lockedPhase = computed(() => PHASES.find((phase) => phase.value === form.phase))
+  const title = computed(() => {
+    if (props.readonly) return 'Rule'
+    return editing.value ? 'Edit rule' : 'Add rule'
+  })
 
   watch(
     () => form.phase,
@@ -141,9 +190,9 @@
         }
         const argument = behaviorArgument(behavior.type)
         if (argument?.kind !== 'select') return
-        const stillOffered = behaviorOptions(argument.source, phase).some(
-          (option) => option.value === behavior[argument.field]
-        )
+        const stillOffered = catalog
+          .behaviorOptions(argument.source, phase)
+          .some((option) => option.value === behavior[argument.field])
         if (!stillOffered) behavior[argument.field] = ''
       })
     }
@@ -169,9 +218,13 @@
       close()
     }
   )
+  const remove = (event: Event) => {
+    if (props.rule) emit('delete', event, props.rule)
+  }
+
   const submit = async (event: Event) => {
     submitted.value = true
-    if (submitting.value) return
+    if (locked.value) return
     if (!isValid(form)) {
       nextTick(() =>
         formEl.value
@@ -203,7 +256,7 @@
     label: 'Save rule',
     group: 'Drawer',
     element: formEl,
-    when: () => open.value && !submitting.value,
+    when: () => open.value && !locked.value,
     handler: () => formEl.value?.requestSubmit()
   })
 </script>
@@ -215,7 +268,7 @@
     side="end"
     @update:open="requestOpen"
   >
-    <DrawerTrigger>
+    <DrawerTrigger v-if="trigger">
       <Button
         v-if="editing"
         label="Edit rule"
@@ -266,102 +319,35 @@
           </div>
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
-            :disabled="submitting"
+            :disabled="locked"
           >
             <legend class="sr-only">{{ title }}</legend>
-            <SettingsGroup
-              label="General"
-              hint="Names the rule in the list and in the deployment log."
-            >
-              <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-                <Field
-                  :disabled="submitting"
-                  required
-                  :invalid="nameError"
-                >
-                  <Field.Label for="rule-name">Name</Field.Label>
-                  <Input
-                    id="rule-name"
-                    v-model="form.name"
-                    size="large"
-                    placeholder="My rule"
-                  />
-                  <Field.Error v-if="nameError">Name is required.</Field.Error>
-                </Field>
-
-                <Field :disabled="submitting">
-                  <Field.Label for="rule-description">Description</Field.Label>
-                  <Input
-                    id="rule-description"
-                    v-model="form.description"
-                    size="large"
-                    placeholder="Optional"
-                  />
-                  <Field.Description
-                    >For whoever reads this rule next. It never affects what the rule
-                    does.</Field.Description
-                  >
-                </Field>
-              </div>
-            </SettingsGroup>
-
-            <SettingsGroup
-              label="Phase"
-              hint="When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave."
-            >
-              <Card :padded="false">
-                <template #default>
-                  <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
-                    <div class="flex flex-col gap-(--spacing-xs)">
-                      <Item
-                        v-if="editing"
-                        data-testid="edit-rule-builder__phase"
-                      >
-                        <Item.Content>
-                          <Item.Title>{{ lockedPhase?.label }}</Item.Title>
-                          <Item.Description>{{ lockedPhase?.description }}</Item.Description>
-                        </Item.Content>
-                      </Item>
-                      <RadioGroup
-                        v-else
-                        v-model="form.phase"
-                        variant="card"
-                        name="rule-phase"
-                        aria-label="Phase"
-                        :disabled="submitting"
-                      >
-                        <RadioGroup.Item
-                          v-for="phase in PHASES"
-                          :key="phase.value"
-                          :value="phase.value"
-                          :description="phase.description"
-                          >{{ phase.label }}</RadioGroup.Item
-                        >
-                      </RadioGroup>
-                      <FieldDescription v-if="editing"
-                        >A rule’s phase is set when it is created. Create a rule in the other phase
-                        to run these behaviors there.</FieldDescription
-                      >
-                    </div>
-                  </div>
-                </template>
-              </Card>
-            </SettingsGroup>
+            <RuleGeneral
+              v-model:name="form.name"
+              v-model:description="form.description"
+              v-model:phase="form.phase"
+              :phases="phases"
+              :editing="editing"
+              :disabled="locked"
+              :name-error="nameError"
+            />
 
             <RuleCriteria
               v-model:criteria="form.criteria"
               :phase="form.phase"
-              :disabled="submitting"
+              :disabled="locked"
               :errors="criteriaErrors"
               :new-item="newCondition"
+              :catalog="catalog"
             />
 
             <RuleBehaviors
               v-model:behaviors="form.behaviors"
               :phase="form.phase"
-              :disabled="submitting"
+              :disabled="locked"
               :submitted="submitted"
               :new-item="newBehavior"
+              :catalog="catalog"
             />
 
             <SettingsGroup
@@ -379,7 +365,7 @@
                       <Switch
                         v-model="form.active"
                         aria-label="Active"
-                        :disabled="submitting"
+                        :disabled="locked"
                       />
                     </SettingsRow>
                   </Item.List>
@@ -392,14 +378,27 @@
         <PanelFooter>
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
+              v-if="editing && !readonly"
               type="button"
-              label="Cancel"
+              label="Delete rule"
+              variant="ghost"
+              size="medium"
+              icon="az az-trash"
+              class="me-auto"
+              :disabled="submitting"
+              @click="remove"
+            />
+            <Button
+              type="button"
+              :label="readonly ? 'Close' : 'Cancel'"
               variant="outline"
               size="medium"
               :disabled="submitting"
               @click="requestOpen(false)"
             />
             <Button
+              key="button-2"
+              v-if="!readonly"
               variant="primary"
               size="medium"
               :loading="submitting"

@@ -185,4 +185,51 @@ describe('edit-rule-builder data contract', () => {
     await rerender({ rule: given, loading: false })
     await waitFor(() => expect(dialog()).toBeNull(), wait)
   })
+
+  it('locks a single phase it is given, picks network lists from sources and has no trigger when told', async () => {
+    render(EditRuleBuilder, {
+      props: {
+        open: true,
+        trigger: false,
+        phases: [{ value: 'default', label: 'Firewall', description: 'Runs on every request.' }],
+        sources: { networkLists: [{ value: 'nl-1', label: 'office-ips' }] }
+      }
+    })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    const panel = dialog() as HTMLElement
+    expect(buttonIn(document.body, 'Add rule')).toBeUndefined()
+    expect(panel.querySelector('[data-testid="edit-rule-builder__phase"]')?.textContent).toContain(
+      'Firewall'
+    )
+    const operator = Array.from(
+      panel.querySelectorAll<HTMLElement>('button, [role="combobox"]')
+    ).find((node) => node.textContent?.trim() === 'is equal')!
+    await userEvent.click(operator)
+    await userEvent.click(
+      await within(document.body).findByRole('option', { name: 'is in network list' })
+    )
+    await userEvent.click(await within(panel).findByRole('combobox', { name: 'Network list' }))
+    expect(await within(document.body).findByRole('option', { name: 'office-ips' })).toBeTruthy()
+  })
+
+  it('shows a readonly rule with Close only, and emits delete from an editable one', async () => {
+    const readonlyView = render(EditRuleBuilder, {
+      props: { rule: given, open: true, readonly: true }
+    })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    const footer = dialog()!.querySelector('[data-testid="panel-footer"]') as HTMLElement
+    expect(
+      Array.from(footer.querySelectorAll('button')).map((button) => labelOf(button).trim())
+    ).toEqual(['Close'])
+    expect((dialog()!.querySelector('#rule-name') as HTMLInputElement).disabled).toBe(true)
+    readonlyView.unmount()
+    await waitFor(() => expect(dialog()).toBeNull(), wait)
+
+    const view = render(EditRuleBuilder, { props: { rule: given, open: true } })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    await userEvent.click(buttonIn(dialog()!, 'Delete rule'))
+    const [[event, rule]] = view.emitted('delete') as [[Event, RuleBuilderRule]]
+    expect(event).toBeInstanceOf(Event)
+    expect(rule).toEqual(given)
+  })
 })

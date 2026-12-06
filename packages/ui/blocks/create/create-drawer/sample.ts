@@ -1,6 +1,5 @@
-import type { SchemaFormSchema } from '@aziontech/ui/schema-form'
-
 import type { CreateDrawerCertificate, CreateDrawerEnvironment } from './create-drawer.vue'
+import type { FunctionInstanceFunction, FunctionInstanceRecord } from './lib/function-instance'
 
 export const sampleEnvironments: CreateDrawerEnvironment[] = [
   { value: 'Production', label: 'Production', deploymentPolicy: 'single_version' },
@@ -30,20 +29,6 @@ HSMEGDAWgBTXOAjUcHzQoG4oJOPNrSvBx3vxPjAKBggqhkjOPQQDAgNIADBFAiB3
 v7BjiqHLNSigs9mHSq+kIKiq1syEkbuiq3g9yuLAFwIhAMLeH4vwZC+ftGD+p6Z9
 mr+L2DBwFXtW2qJfNedf/9rU
 -----END CERTIFICATE-----`
-
-export interface FunctionInstanceFunction {
-  value: string
-  label: string
-  runtime: string
-  schema: SchemaFormSchema
-}
-
-export interface FunctionInstanceRecord {
-  id: string
-  name: string
-  functionId: string
-  args: Record<string, unknown>
-}
 
 export const sampleFunctions: FunctionInstanceFunction[] = [
   {

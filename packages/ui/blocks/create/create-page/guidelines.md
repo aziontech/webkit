@@ -64,16 +64,47 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Retry under the page heading; on success the page lands on the new domain and toasts its name (After Create).
 
-| Prop            | Type                        | What it does                                                                        |
-| --------------- | --------------------------- | ----------------------------------------------------------------------------------- |
-| `defaultValues` | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on. |
-| `loading`       | `boolean`                   | The create request is in flight; the `fieldset` locks and Save spins.               |
-| `error`         | `string`                    | Why the request failed, shown in the danger `Alert` with Retry under the heading.   |
+| Prop                   | Type                        | What it does                                                                                                                    |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `defaultValues`        | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on.                                             |
+| `loading`              | `boolean`                   | The create request is in flight; the `fieldset` locks and Save spins.                                                           |
+| `error`                | `string`                    | Why the request failed, shown in the danger `Alert` with Retry under the heading.                                               |
+| `title`, `description` | `string`                    | The heading and the line under it (default Create domain). The title also names the form, the fieldset and the submit shortcut. |
+| `breadcrumb`           | `BreadcrumbItemData[]`      | The trail beside the brand: the list, then the page title.                                                                      |
+| `backLabel`            | `string`                    | The name of the header Back (default Back to domains).                                                                          |
+| `account`              | `string`                    | The signed-in account, the avatar label.                                                                                        |
+| `errorTitle`           | `string`                    | The title of the failed-request `Alert`.                                                                                        |
+| `values`               | `object`                    | With your own fields: the values they edit, which the leave guard watches.                                                      |
+| `validate`             | `() => boolean`             | With your own fields: checks and flags them; false stops the submit and focuses the first invalid field.                        |
 
 | Event    | Payload           | When                                                                               |
 | -------- | ----------------- | ---------------------------------------------------------------------------------- |
 | `submit` | `(event, values)` | Save on a valid form, and Retry in the error `Alert`; `values` are trimmed.        |
+| `create` | `(event)`         | Save on valid fields of the default slot; the app already holds their `values`.    |
 | `cancel` | `(event)`         | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
+
+### Your own fields
+
+The Create domain fields (`parts/create-domain-fields.vue`) are the default content of the page's default slot. Another first-level resource reuses the page by passing its own sections in that slot (`#default="{ disabled }"`, where `disabled` is true while `loading`), its reactive `values` for the leave guard, a `validate` that flags its fields, and the copy props; Save then emits `create` instead of `submit`, and the page still owns the header, the heading, the failed-request `Alert`, the leave guard, the shortcuts and the commit bar.
+
+```vue
+<CreatePage
+  title="Create bucket"
+  description="A bucket holds the objects an application serves."
+  :breadcrumb="[{ label: 'Buckets', href: '/buckets' }, { label: 'Create bucket' }]"
+  back-label="Back to buckets"
+  :values="bucket"
+  :validate="validateBucket"
+  :loading="pending"
+  :error="error"
+  @create="createBucket"
+  @cancel="toList"
+>
+  <template #default="{ disabled }">
+    <SettingsGroup label="General">…</SettingsGroup>
+  </template>
+</CreatePage>
+```
 
 To go live, render the block from a page that owns the request:
 

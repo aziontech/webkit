@@ -25,6 +25,7 @@
     ruleColumns,
     type RuleListDraft
   } from './lib/rule-list'
+  import RuleListLeaveDialog from './parts/rule-list-leave-dialog.vue'
   import RuleListSaveBar from './parts/rule-list-save-bar.vue'
   import RulePhaseTable from './parts/rule-phase-table.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
@@ -137,8 +138,15 @@
     changes,
     changeCount,
     markSaved,
-    discard: discardDraft
-  } = useRuleListDraft(draft, source, PHASES, () => props.defaultEdits)
+    discard: discardDraft,
+    leave
+  } = useRuleListDraft(
+    draft,
+    source,
+    PHASES,
+    () => props.defaultEdits,
+    () => !props.readonly && !props.saving
+  )
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
@@ -428,6 +436,7 @@
       />
     </div>
 
+    <RuleListLeaveDialog :guard="leave" />
     <RuleReviewDialog
       v-model:open="reviewOpen"
       :changes="changes"

@@ -87,6 +87,7 @@
     "sample.ts",
     "composables/use-drawer-guard.ts",
     "lib/certificate-match.ts",
+    "lib/function-instance.ts",
     "parts/form-drawer.vue",
     "parts/nested-form-drawer.vue",
     "parts/submit-button.vue",
@@ -143,7 +144,7 @@
     },
     {
       "name": "FunctionInstance",
-      "summary": "Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments.",
+      "summary": "Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments. A function with no schema properties takes JSON only. The drawer is controlled (`functions`, `saving`, `error` with Retry), and each row's Delete emits `delete`, confirmed here in a `ConfirmDialog`.",
       "file": "variants/function-instance.vue"
     },
     {

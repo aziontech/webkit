@@ -34,7 +34,15 @@ export const OPERATORS = [
   { value: 'matches', label: 'matches' },
   { value: 'does-not-match', label: 'does not match' },
   { value: 'exists', label: 'exists' },
-  { value: 'does-not-exist', label: 'does not exist' }
+  { value: 'does-not-exist', label: 'does not exist' },
+  { value: 'is-in-list', label: 'is in network list' },
+  { value: 'is-not-in-list', label: 'is not in network list' }
+]
+export const LIST_OPERATORS = ['is-in-list', 'is-not-in-list']
+export const networkLists: SelectOptionItem[] = [
+  { value: '3301', label: 'office-ips' },
+  { value: '3302', label: 'blocked-countries' },
+  { value: '3303', label: 'partner-asns' }
 ]
 export const catalog: BehaviorDefinition[] = [
   {
