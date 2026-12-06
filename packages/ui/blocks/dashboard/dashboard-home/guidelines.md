@@ -40,8 +40,9 @@ Four chartless tiles joined in one `StatTileGroup` card (the group draws the sur
 in an aside labelled `Usage`, each with a numeric `value`, a unit and a numeric `delta`, and a `Hint`
 in the aside slot that explains the metric (`Share of traffic served from cache instead of your origin.`);
 `Hint` is focusable, so keyboard and touch readers reach the definition. Beside them,
-the dismissible `Set up your coding agent` card. Home shows at most these four figures; the rest
-belongs on a dashboard.
+the dismissible `Set up your coding agent` card. Home shows four figures by default and at most five
+(pass `tiles`; a sixth and later are not drawn); the rest belongs on a dashboard. With five tiles the
+agent card moves under the band until the widest screens (`2xl`), so each tile keeps room for its figure.
 
 ### D. Agent onboarding — `Card`, `Item`, `ThirdPartyLogo` (optional)
 
@@ -100,12 +101,13 @@ is an outlined `Copy prompt` `Button`.
 
 ## Data
 
-The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The tile labels, units and hints and the panel headings stay in the SFC.
+The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels, units and hints live in `home-metrics.ts` and the panel headings in the SFC; pass `tiles` to change the tiles.
 
 | Prop                  | Type                              | What it does                                                                                                                    |
 | --------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `userName`            | `string`                          | The first name in the greeting.                                                                                                 |
 | `greeting`            | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                 |
+| `tiles`               | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.       |
 | `metrics`             | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                      |
 | `projects`            | `HomeDashboardResource[]`         | The Projects panel rows, each with its `href` and preset icon.                                                                  |
 | `resources`           | `HomeDashboardResource[]`         | The Resources panel rows.                                                                                                       |

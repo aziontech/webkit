@@ -61,6 +61,21 @@ describe('dashboard/dashboard-home data', () => {
     typeLabel: 'Project'
   }
 
+  it('draws up to five tiles it is given, and moves the agent card under a band of five', () => {
+    const tile = (id: string) => ({ id, label: `Tile ${id}`, unit: 'GB', hint: `Defines ${id}.` })
+    const view = render(Home, {
+      props: {
+        tiles: ['a', 'b', 'c', 'd', 'e', 'f'].map(tile),
+        metrics: { e: { value: 12, delta: 3 } }
+      }
+    })
+    const usage = view.getByRole('complementary', { name: 'Usage' })
+    expect(usage.textContent).toContain('Tile e')
+    expect(usage.textContent).not.toContain('Tile f')
+    expect(usage.textContent).not.toContain('Data transferred')
+    expect(usage.hasAttribute('data-crowded')).toBe(true)
+  })
+
   it('renders the rows and figures it is given instead of the sample', () => {
     const view = render(Home, {
       props: {

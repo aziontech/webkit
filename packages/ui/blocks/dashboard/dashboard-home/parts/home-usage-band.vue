@@ -11,6 +11,7 @@
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { HomeMetricDefinition } from '../home-metrics'
 
@@ -23,7 +24,7 @@
   }
 
   export interface HomeUsageBandProps {
-    /** The usage tiles, in the order they render. */
+    /** The usage tiles, in the order they render; a fifth moves the agent card under them until the widest screens. */
     tiles: HomeUsageTile[]
     /** What every delta compares against. */
     comparison: string
@@ -33,7 +34,9 @@
     error: string
   }
 
-  defineProps<HomeUsageBandProps>()
+  const props = defineProps<HomeUsageBandProps>()
+
+  const crowded = computed(() => props.tiles.length > 4)
 
   const agentSetup = defineModel<boolean>('agentSetup', { required: true })
 
@@ -57,7 +60,9 @@
 
 <template>
   <aside
-    class="flex w-full shrink-0 flex-col gap-(--layout-group-gap) xl:flex-row xl:items-stretch xl:gap-(--layout-section-gap)"
+    class="flex w-full shrink-0 flex-col gap-(--layout-group-gap) xl:items-stretch xl:gap-(--layout-section-gap)"
+    :class="crowded ? '2xl:flex-row' : 'xl:flex-row'"
+    :data-crowded="crowded || null"
     aria-label="Usage"
   >
     <div class="min-w-0 xl:flex-1">
@@ -92,7 +97,12 @@
     >
       <div
         v-if="agentSetup"
-        class="relative w-full shrink-0 xl:w-[30%] xl:max-w-(--container-xs)"
+        class="relative w-full shrink-0"
+        :class="
+          crowded
+            ? '2xl:w-[30%] 2xl:max-w-(--container-xs)'
+            : 'xl:w-[30%] xl:max-w-(--container-xs)'
+        "
       >
         <Card
           :padded="false"

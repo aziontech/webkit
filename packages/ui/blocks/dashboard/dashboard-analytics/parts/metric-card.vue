@@ -26,8 +26,8 @@
     span: number
     /** The card title. */
     title: string
-    /** One sentence that defines the metric. */
-    hint: string
+    /** One sentence that defines the metric, shown in a Hint beside the title; empty hides the Hint. */
+    hint?: string
     /** The aggregation, written as muted text beside the title. */
     aggregation?: string
     /** The change tag; null hides it. */
@@ -53,6 +53,7 @@
   }
 
   withDefaults(defineProps<MetricCardProps>(), {
+    hint: '',
     aggregation: 'Sum',
     variation: null,
     forms: () => [],
@@ -81,7 +82,10 @@
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
         <ChartCard.Title>{{ title }}</ChartCard.Title>
-        <Hint :content="hint" />
+        <Hint
+          v-if="hint"
+          :content="hint"
+        />
       </span>
       <ChartCard.Action>
         <span

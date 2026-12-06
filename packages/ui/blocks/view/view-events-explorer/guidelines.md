@@ -89,7 +89,8 @@ The block takes its events through props and emits every action; it fetches noth
 | `summary`                 | `EventsExplorerSummary`         | Events, Errors and Avg request time. Left out, counted from the events that match.                                                                                                                                                                                                            |
 | `total`                   | `number`                        | Server mode: every match on the server. `events` is then the page the server filtered, the block does not filter, search or slice it, and the pages follow `page` and `pageSize`.                                                                                                             |
 | `now`                     | `Date`                          | Where relative periods end (Last hour ends now). Left out, the sample clock; a live page passes the time of its request.                                                                                                                                                                      |
-| `moreRows`, `loadingMore` | `boolean`                       | More events exist after the last one, and the next ones are loading; the table offers to load more and emits `load-more`.                                                                                                                                                                     |
+| `paging`                  | `'pages' \| 'more'`             | How the log reaches older events, one mode at a time. `pages` (default) shows the pagination footer and follows `page` and `pageSize`; `more` drops the footer and shows one growing list that emits `load-more` at its end.                                                                  |
+| `moreRows`, `loadingMore` | `boolean`                       | With `paging="more"`: more events exist after the last one, and the next ones are loading; the table offers to load more and emits `load-more`. Ignored with `pages`.                                                                                                                         |
 | `loading`                 | `boolean`                       | A request is in flight: `Skeleton`s hold the summary and the chart, the table shows its loading rows and Refresh spins.                                                                                                                                                                       |
 | `error`                   | `string`                        | Why the events failed to load, shown in the danger `Alert` with Retry that replaces the log.                                                                                                                                                                                                  |
 | `v-model:filters`         | `EventsExplorerFilters`         | Applied values per field id, as `FilterMenu` writes them. `period` holds the range: `15m`, `1h`, `6h`, `24h` or `{ start, end }` (the chart brush writes one). Starts at `24h`.                                                                                                               |
@@ -106,12 +107,12 @@ The block takes its events through props and emits every action; it fetches noth
 | `toolbar`         | `{ exportCsv, exportDisabled }` | The controls row and the filter chips. Query puts its time range, zone, query bar and saved and recent queries here; `exportCsv` downloads the log shown.                |
 | `document-fields` | `{ event, fields }`             | The fields of the open event in its document. `fields` lists every field with a value (`EventsExplorerDocumentField`); EventDocument adds search, Filter by and Exclude. |
 
-| Event       | Payload           | When                                                        |
-| ----------- | ----------------- | ----------------------------------------------------------- |
-| `refresh`   | `(event)`         | Refresh in the controls row.                                |
-| `retry`     | `(event)`         | Retry in the error alert.                                   |
-| `select`    | `(event, record)` | An event was opened, from its detail button or a row click. |
-| `load-more` | `(event)`         | The end of the loaded events neared, with `moreRows` set.   |
+| Event       | Payload           | When                                                                          |
+| ----------- | ----------------- | ----------------------------------------------------------------------------- |
+| `refresh`   | `(event)`         | Refresh in the controls row.                                                  |
+| `retry`     | `(event)`         | Retry in the error alert.                                                     |
+| `select`    | `(event, record)` | An event was opened, from its detail button or a row click.                   |
+| `load-more` | `(event)`         | The end of the loaded events neared, with `paging="more"` and `moreRows` set. |
 
 To go live, render the block from a page that owns the query and pass what it returns:
 
@@ -149,7 +150,28 @@ To go live, render the block from a page that owns the query and pass what it re
 </template>
 ```
 
-Then delete `sample.ts` and its import, and give `fields` its own list. A log that streams instead of paging passes `moreRows` and appends the next events on `load-more`.
+Then delete `sample.ts` and its import, and give `fields` its own list. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
+
+**The four core columns.** Every `fields` list starts with these four, marked `core: true`, so the log always says when, how bad, from where and what:
+
+| Field id      | Column | Read from                                                                                                                                                          |
+| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `time`        | Time   | Derived from the event's `at`, written in `timeZone`; don't put a `time` key on the event.                                                                         |
+| `level`       | Level  | The event's `level` (`Error`, `Warning`, `Info`, `Debug`), drawn as a small `Tag` in its severity.                                                                 |
+| `sourceLabel` | Source | Derived from the event's `source` (`http` reads HTTP Requests, `security` Security, `services` Services, `access` Access Control; any other key shows as written). |
+| `message`     | Event  | The event's `message`; mark it `principal: true` so it takes the spare width.                                                                                      |
+
+```ts
+const fields: EventsExplorerField[] = [
+  { id: 'time', label: 'Time', core: true, minWidth: 80, mono: true },
+  { id: 'level', label: 'Level', core: true, minWidth: 104 },
+  { id: 'sourceLabel', label: 'Source', core: true, minWidth: 80 },
+  { id: 'message', label: 'Event', core: true, principal: true, grow: 3 },
+  { id: 'host', label: 'Host', category: 'request', minWidth: 160, mono: true }
+]
+```
+
+The time zones the Query variant's Time zone `Select` offers come from `lib/time-zones.ts` (`defaultTimeZones`, `zoneLabel`), not from `sample.ts`; pass the console's own list through the `timeZones` prop of `parts/query-toolbar.vue`.
 
 ## Do
 

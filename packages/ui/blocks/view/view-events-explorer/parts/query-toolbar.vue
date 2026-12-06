@@ -8,7 +8,8 @@
   import type { UseEventQueryReturn } from '../composables/use-event-query'
   import type { UseEventQueryRangeReturn } from '../composables/use-event-query-range'
   import type { UseSavedQueriesReturn } from '../composables/use-saved-queries'
-  import { queryProperties, timeZones, zoneLabel } from '../lib/event-query'
+  import { queryProperties } from '../lib/event-query'
+  import { defaultTimeZones, zoneLabel } from '../lib/time-zones'
   import RecentQueries from './recent-queries.vue'
   import SavedQueries from './saved-queries.vue'
 
@@ -23,11 +24,14 @@
     loading?: boolean
     /** Nothing to export. */
     exportDisabled?: boolean
+    /** IANA time zones the Time zone Select offers. */
+    timeZones?: string[]
   }
 
   const props = withDefaults(defineProps<QueryToolbarProps>(), {
     loading: false,
-    exportDisabled: false
+    exportDisabled: false,
+    timeZones: () => defaultTimeZones
   })
 
   const emit = defineEmits<{
@@ -53,6 +57,8 @@
     applyRecentQuery,
     clearRecentQueries
   } = props.savedQueries
+
+  const labelZone = (zone: string) => zoneLabel(zone, rangeNow)
 
   const setTimeZone = (zone: string | undefined) => {
     if (zone) timeZone.value = zone
@@ -84,7 +90,7 @@
       <div class="flex shrink-0 items-center">
         <Select
           :model-value="timeZone"
-          :display-value="zoneLabel"
+          :display-value="labelZone"
           size="medium"
           variant="ghost"
           aria-label="Time zone"
@@ -105,7 +111,7 @@
               :key="zone"
               :value="zone"
             >
-              {{ zoneLabel(zone) }}
+              {{ labelZone(zone) }}
             </Select.Item>
           </Select.Content>
         </Select>

@@ -107,6 +107,9 @@
     avgRequestTimeMs: number | null
   }
 
+  /** How the log reaches older events: numbered pages, or one growing list that loads more at its end. */
+  export type EventsExplorerPaging = 'pages' | 'more'
+
   /** Applied values per filter field; period holds the time range. */
   export type EventsExplorerFilters = FilterMenuModel
 
@@ -139,9 +142,11 @@
     total?: number
     /** The moment relative periods end at. Left out, the sample clock. */
     now?: Date
-    /** More events exist after the last one; the table offers to load more. */
+    /** How the log reaches older events: `pages` shows the pagination footer (page and pageSize), `more` one growing list that emits load-more at its end (moreRows and loadingMore). Never both. */
+    paging?: EventsExplorerPaging
+    /** With paging more: more events exist after the last one; the table offers to load more. */
     moreRows?: boolean
-    /** The next events are loading. */
+    /** With paging more: the next events are loading. */
     loadingMore?: boolean
     /** A request is in flight: skeletons hold the numbers and the chart, and the table shows its loading rows. */
     loading?: boolean
@@ -161,6 +166,7 @@
     summary: undefined,
     total: undefined,
     now: undefined,
+    paging: 'pages',
     moreRows: false,
     loadingMore: false,
     loading: false,
@@ -352,6 +358,7 @@
                 :selected-key="selectedKey"
                 :compact="compactLog"
                 :total="total"
+                :paging="paging"
                 :more-rows="moreRows"
                 :loading-more="loadingMore"
                 :loading="loading"

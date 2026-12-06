@@ -31,6 +31,20 @@ const record = (id: string, message: string, extra: Record<string, unknown> = {}
   }) as EventsExplorerEvent
 
 describe('view/view-events-explorer block', () => {
+  it('pages with the pagination footer by default and only loads more with paging more', async () => {
+    const events = Array.from({ length: 30 }, (_, index) => record(`e-${index}`, `Event ${index}`))
+    const paged = render(ViewEventsExplorer, { props: { events, now, moreRows: true } })
+    await waitFor(() => expect(paged.queryByTestId('data-table-pagination')).not.toBeNull())
+    expect(paged.queryByRole('button', { name: 'Load more' })).toBeNull()
+    paged.unmount()
+
+    const streamed = render(ViewEventsExplorer, {
+      props: { events, now, paging: 'more', moreRows: true }
+    })
+    await waitFor(() => expect(streamed.getByRole('button', { name: 'Load more' })).toBeTruthy())
+    expect(streamed.queryByTestId('data-table-pagination')).toBeNull()
+  })
+
   it('states the time zone in the toolbar, outside the time range picker', async () => {
     const view = render(ViewEventsExplorer)
     expect(view.getByTestId('events-time-zone').textContent?.trim()).toBe('Times in UTC')
