@@ -720,7 +720,6 @@ export interface CountryOption {
   value: string
 }
 
-/** Every assigned ISO 3166-1 alpha-2 code. */
 export const countryCodes = (
   'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS ' +
   'BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE ' +
@@ -732,7 +731,6 @@ export const countryCodes = (
   'TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'
 ).split(' ')
 
-/** The countries named in `locale` by `Intl.DisplayNames`, sorted by name. */
 export function countryOptions(locale: string): CountryOption[] {
   const names = new Intl.DisplayNames([locale, 'en'], { type: 'region' })
   return countryCodes
