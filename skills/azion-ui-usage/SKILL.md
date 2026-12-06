@@ -3,7 +3,7 @@ name: azion-ui-usage
 description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — compose the app layout once (ConsoleLayout, SiteLayout, DocLayout) and start each screen from a block, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-12-02
+last_updated: 2026-12-06
 enforced_by:
   [
     azion-ui-imports,
@@ -290,7 +290,7 @@ In your own components, `useLocale()` from `@aziontech/ui/use-locale` returns th
 - ✅ One `ConfigProvider` at the app root with the user's locale and the catalogs of every language the app offers.
 - ✅ Color, spacing, radius, and typography from `@aziontech/theme` tokens (`var(--primary)`, `var(--spacing-md)`, `text-button-lg`).
 - ✅ `import './azion-ui.css'` (the theme, the fonts and `./azion-ui.sources.css`, as `azion-ui init` writes it) and `import '@aziontech/icons'` once near the app entry (e.g. `src/main.ts`).
-- ✅ `azionUi()` from `@aziontech/ui/vite-plugin` in `vite.config`: it keeps `src/azion-ui.sources.css`, the Azion UI files Tailwind compiles, in step with your imports. Without Vite, run `npx @aziontech/ui css` after adding or removing an Azion UI import.
+- ✅ `azionUi()` from `@aziontech/ui/vite-plugin` in `vite.config`: it keeps `src/azion-ui.sources.css`, the Azion UI files Tailwind compiles, in step with your imports and keeps the package out of the dev pre-bundle. Without Vite, run `npx @aziontech/ui css` after adding or removing an Azion UI import.
 - ✅ The tree-shakeable `<name>-root` path (or specific sub-components) when you only need the root.
 - ✅ Icons via the `@aziontech/icons` font: side-effect import once (`import '@aziontech/icons'`) + the icon CSS classes.
 - ✅ Colour logos (`az-color az-<name>`) need no import: `./azion-ui.css` compiles the ones your sources name, so write the whole class in the code (`'az-color az-react'`, never `` `az-color az-${name}` ``). A logo named only in fetched data goes in `@source inline("az-react");` in `azion-ui.css`; the whole set (`import '@aziontech/icons/azionicons-color'`, about 85 KB gzip) is only for a page that shows every logo.
@@ -413,6 +413,34 @@ import '@aziontech/icons'
 `src/azion-ui.css` imports `./azion-ui.sources.css`, one `@source` per Azion UI file the app imports, so
 the stylesheet holds only the classes of the components you use. A bare `import '@aziontech/theme'`
 compiles no component class: the components render unstyled.
+
+```ts
+// vite.config.ts
+import vue from '@vitejs/plugin-vue'
+import azionUi from '@aziontech/ui/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({ plugins: [vue(), azionUi()] })
+```
+
+`azionUi()` also keeps `@aziontech/ui` out of Vite's dev pre-bundle (`optimizeDeps.exclude`). The
+package holds app-wide singletons (the toast store, the leave guard, the run store); a pre-bundled
+second copy splits them, and a page's `toast.*` never reaches the `Toaster` the shell mounted. Without
+the plugin, set `optimizeDeps: { exclude: ['@aziontech/ui'] }` yourself.
+
+```ts
+// src/main.ts
+import { installAsyncRuns } from '@aziontech/ui/use-async-run'
+import { installLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import { createRouter, createWebHistory } from 'vue-router'
+
+const router = createRouter({ history: createWebHistory(), routes: [] })
+installLeaveGuard(router)
+installAsyncRuns(router)
+```
+
+The two installs wire the app-wide leave guard and the long-run toasts to the router
+([Navigation](../azion-ui-navigation/SKILL.md), Commit navigation).
 
 ## Quality Checklist
 

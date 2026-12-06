@@ -996,9 +996,12 @@ One contract for every product, so no screen invents its own landing. Install th
 pieces **once**, in `main.ts`, beside the router:
 
 ```ts
+// src/main.ts
 import { installAsyncRuns } from '@aziontech/ui/use-async-run'
 import { installLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import { createRouter, createWebHistory } from 'vue-router'
 
+const router = createRouter({ history: createWebHistory(), routes: [] })
 installLeaveGuard(router)
 installAsyncRuns(router)
 ```
