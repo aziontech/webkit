@@ -233,6 +233,33 @@ describe('view/view-events-explorer block', () => {
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
+  it('tells a permission error and missing events from a server error', async () => {
+    const denied = render(ViewEventsExplorer, {
+      props: { events: [], error: { status: 403, title: 'Forbidden' } }
+    })
+    expect(denied.getByTestId('events-error').dataset.kind).toBe('permission')
+    expect(denied.container.textContent).toContain("You can't view these events")
+    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    denied.unmount()
+    const missing = render(ViewEventsExplorer, { props: { events: [], error: { status: 404 } } })
+    expect(missing.container.textContent).toContain('Events not found')
+    missing.unmount()
+    const failed = render(ViewEventsExplorer, {
+      props: {
+        events: [],
+        error: { status: 500, detail: 'The API answered 500.', requestId: 'r1' }
+      }
+    })
+    expect(failed.container.textContent).toContain('The API answered 500. Request ID r1.')
+    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    expect(failed.emitted('retry')).toHaveLength(1)
+  })
+
+  it('loads the sample only when no events are given', async () => {
+    const view = render(ViewEventsExplorer)
+    await waitFor(() => expect(view.container.textContent).toContain('Delivered from cache'))
+  })
+
   it('emits refresh, select and the filter model instead of faking them', async () => {
     const given = record('ev-acme', 'Acme checkout failed')
     const view = render(ViewEventsExplorer, { props: { now, events: [given] } })

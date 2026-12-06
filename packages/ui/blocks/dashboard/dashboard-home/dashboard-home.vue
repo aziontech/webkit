@@ -87,6 +87,8 @@
     recents?: HomeDashboardResource[]
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight; the popover shows Checking until it ends with a matching answer. */
+    checkingDomain?: boolean
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
     loading?: boolean
     /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
@@ -104,6 +106,7 @@
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
+    checkingDomain: false,
     loading: false,
     error: ''
   })
@@ -111,7 +114,7 @@
   const emit = defineEmits<{
     retry: [event: MouseEvent]
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-prompt': [event: MouseEvent]
   }>()
@@ -209,8 +212,9 @@
     :greeting="greeting"
     :name="name"
     :domain-availability="domainAvailability"
+    :checking-domain="checkingDomain"
     @create-project="(event) => emit('create-project', event)"
-    @check-domain="(value) => emit('check-domain', value)"
+    @check-domain="(event, value) => emit('check-domain', event, value)"
     @register-domain="(event, value) => emit('register-domain', event, value)"
     @copy-prompt="(event) => emit('copy-prompt', event)"
   />

@@ -15,13 +15,18 @@
     name: string
     /** Answer to the last check-domain event. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight. */
+    checkingDomain?: boolean
   }
 
-  withDefaults(defineProps<HomeFirstAccessProps>(), { domainAvailability: undefined })
+  withDefaults(defineProps<HomeFirstAccessProps>(), {
+    domainAvailability: undefined,
+    checkingDomain: false
+  })
 
   const emit = defineEmits<{
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-prompt': [event: MouseEvent]
   }>()
@@ -105,7 +110,8 @@
                 <div class="flex items-center gap-(--spacing-xs)">
                   <HomeDomainCheck
                     :domain-availability="domainAvailability"
-                    @check-domain="(value) => emit('check-domain', value)"
+                    :checking="checkingDomain"
+                    @check-domain="(event, value) => emit('check-domain', event, value)"
                     @register-domain="(event, value) => emit('register-domain', event, value)"
                   />
                 </div>

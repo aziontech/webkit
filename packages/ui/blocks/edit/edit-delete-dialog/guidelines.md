@@ -24,7 +24,7 @@ The last stop before a resource is gone for good. The user chose Delete from a r
 
 ### B. Consequence — `Alert`, `Link` (required)
 
-A `severity="warning"` `Alert` first in the body states that the action cannot be reversed. Below it, one muted sentence names what goes with the resource and links the Help Center with a `Link inline`. When the server refuses the delete, the same slot shows a `severity="danger"` `Alert` that says what blocks it and how to fix it. A container that holds other items (a folder, a database) passes its own consequence sentence instead of the generic one.
+A `severity="warning"` `Alert` first in the body states that the action cannot be reversed. Below it, one muted sentence names what goes with the resource (`consequence`) and, when `docsHref` is set, links the Help Center with a `Link inline`. When the server refuses the delete, the same slot shows a `severity="danger"` `Alert` that says what blocks it and how to fix it. A container that holds other items (a folder, a database) passes its own consequence sentence instead of the generic one.
 
 ### C. Typed confirmation — `ConfirmDialog` `confirmation-phrase` (required)
 
@@ -32,7 +32,7 @@ Pass the resource name as `confirmation-phrase`; never hand-write the field. `Co
 
 ### D. Trigger — `Button` (required)
 
-The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer carries Cancel and `variant="danger"` Delete resource (the title repeated), `:disabled` until the typed name matches and `:loading` while the request runs; while it loads Cancel and the input are disabled and the dialog cannot be dismissed. On success the dialog closes and a toast says `resource-01 was deleted.`
+The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer carries Cancel and `variant="danger"` Delete resource (the title repeated), `:disabled` until the typed name matches and `:loading` while the request runs; while it loads Cancel and the input are disabled and the dialog cannot be dismissed. On success the dialog closes and a toast says `resource-01 deleted.`
 
 ## Data
 
@@ -47,6 +47,9 @@ The block takes the resource name and the request state through props and emits 
 | `notify`       | `boolean`         | Raises the success toast when the delete lands (default `true`). Pass `:notify="false"` when the page raises its own toast, so the user doesn't see two. |
 | `defaultOpen`  | `boolean`         | Whether the dialog starts open when `v-model:open` is not bound.                                                                                         |
 | `v-model:open` | `boolean`         | Whether the dialog is open.                                                                                                                              |
+| `noun`         | `string`          | The resource kind as it reads mid-sentence, acronyms kept (`WAF rule`); the title and Delete read `Delete <noun>`. Default `resource`.                   |
+| `consequence`  | `string`          | The sentence that says what is lost with the resource; left out, a generic one names the noun.                                                           |
+| `docsHref`     | `string`          | Where the Help Center explains the delete; left out, the link is not shown.                                                                              |
 
 | Event    | Payload         | When                                                           |
 | -------- | --------------- | -------------------------------------------------------------- |

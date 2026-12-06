@@ -1,5 +1,4 @@
 <script setup lang="ts" generic="TRow extends TableViewRow = TableViewRow">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable, {
@@ -16,11 +15,20 @@
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { TagSeverity } from '@aziontech/ui/tag'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, type Ref, ref, watch } from 'vue'
 
-  import { defaultColumns, defaultProperties, hasDomains, tableCopy } from './lib/table-view'
+  import {
+    defaultColumns,
+    defaultProperties,
+    hasDomains,
+    nounKey,
+    resolveNoun,
+    tableCopy
+  } from './lib/table-view'
   import CollectionControls from './parts/collection-controls.vue'
   import TableViewDeleteDialog from './parts/table-view-delete-dialog.vue'
+  import TableViewError from './parts/table-view-error.vue'
   import TableViewRowActions from './parts/table-view-row-actions.vue'
   import { sampleResources } from './sample'
 
@@ -61,11 +69,11 @@
     modifiedAt: Date
   }
 
-  /** What a row is called, e.g. `{ singular: 'firewall', plural: 'firewalls' }`. */
+  /** What a row is called, e.g. `{ singular: 'WAF rule', plural: 'WAF rules' }`; written as it reads mid-sentence, acronyms kept. */
   export interface TableViewNoun {
-    /** One row, lower case. */
+    /** One row, as it reads mid-sentence (`firewall`, `WAF rule`). */
     singular: string
-    /** Several rows, lower case. */
+    /** Several rows, as it reads mid-sentence (`firewalls`, `WAF rules`). */
     plural: string
   }
 
@@ -76,10 +84,16 @@
     title?: string
     /** The one-line description under the title. */
     description?: string
-    /** What a row is called, in the buttons, the filter, the empty states and the delete dialog. */
-    noun?: TableViewNoun
-    /** Where the rows live: a row links to `basePath/id` and Create to `basePath/create`. */
+    /** What a row is called, in the buttons, the filter, the empty states and the delete dialog; used as written, so `DNS zone` keeps its acronym. A string is the singular. */
+    noun?: TableViewNoun | string
+    /** The plural of `noun`; left out, the noun's own plural, or the singular plus `s`. */
+    plural?: string
+    /** Where the rows live: Create links to `basePath/create`, and a row to `basePath/id` unless `hrefFor` says otherwise. */
     basePath?: string
+    /** The page a row's name links to; left out, `basePath/id`. */
+    hrefFor?: (row: Row) => string
+    /** The collection has never had an item: the `#first-use` slot (render `state/state-first-use` there) replaces the table. Left out, an empty list with no filter counts as first use. */
+    firstUse?: boolean
     /** The Documentation link; empty hides it. */
     docsHref?: string
     /** The columns; left out, Name, ID and actions, plus Status, Domains and Last modified when the rows carry them. */
@@ -88,8 +102,8 @@
     properties?: FilteringProperty[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the rows could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the rows could not load: a message or a typed error. A 401 or 403 shows a permission state, a 404 a not-found state, anything else a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
     /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. */
@@ -103,16 +117,24 @@
     title: 'Resources',
     description: 'View and manage your resources.',
     noun: () => ({ singular: 'resource', plural: 'resources' }),
+    plural: '',
     basePath: '/resources',
-    docsHref: 'https://example.com/docs/resources',
+    hrefFor: undefined,
+    firstUse: undefined,
+    docsHref: '',
     columns: undefined,
     properties: undefined,
     loading: false,
-    error: '',
+    error: undefined,
     defaultText: '',
     deleting: false,
     deleteError: ''
   })
+
+  defineSlots<{
+    /** What the page shows before the collection has ever had an item; render `state/state-first-use` here. Left empty, a small empty state with Create. */
+    'first-use'(): unknown
+  }>()
 
   const emit = defineEmits<{
     create: [event: MouseEvent]
@@ -135,12 +157,13 @@
   )
 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
-  const blocked = computed(() => firstLoad.value || props.error !== '')
+  const blocked = computed(() => firstLoad.value || !!props.error)
   const domains = computed(() => hasDomains(source.value))
-  const copy = computed(() => tableCopy(props.noun, domains.value))
+  const noun = computed(() => resolveNoun(props.noun, props.plural))
+  const copy = computed(() => tableCopy(noun.value, domains.value))
   const columns = computed(() => props.columns ?? defaultColumns(source.value))
   const properties = computed(() => props.properties ?? defaultProperties(items.value))
-  const rowHref = (row: TRow) => `${props.basePath}/${row.id}`
+  const rowHref = (row: TRow) => props.hrefFor?.(row) ?? `${props.basePath}/${row.id}`
   const severityOf = (row: TRow): TagSeverity =>
     row.statusSeverity ?? (row.status === 'Live' ? 'success' : 'neutral')
 
@@ -166,14 +189,17 @@
     },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
-      storageKey: `${props.noun.plural}-table`,
+      storageKey: `${nounKey(noun.value)}-table`,
       defaults: { columns: [{ id: 'id', visible: false }] }
     },
     url: true
   })
 
   const tableEl = ref<TableExposed<TRow> | null>(null)
-  const exportCsv = () => tableEl.value?.exportCsv({ filename: `${props.noun.plural}.csv` })
+  const exportCsv = () => tableEl.value?.exportCsv({ filename: `${nounKey(noun.value)}.csv` })
+  const emptyList = computed(() => status.value === 'empty' && !props.loading)
+  const showFirstUse = computed(() => props.firstUse ?? emptyList.value)
+  const showEmpty = computed(() => showFirstUse.value || emptyList.value)
 
   const pending = ref(null) as Ref<TRow | null>
   const deleteOpen = ref(false)
@@ -255,16 +281,22 @@
             @download="exportCsv"
           />
           <section class="flex min-h-0 flex-col">
-            <Alert
+            <TableViewError
               v-if="error"
-              severity="danger"
-              :label="error"
-              action-label="Retry"
-              @action="(event: MouseEvent) => emit('retry', event)"
+              :error="error"
+              :permission-title="copy.permissionTitle"
+              :permission-description="copy.permissionDescription"
+              :not-found-title="copy.notFoundTitle"
+              :not-found-description="copy.notFoundDescription"
+              @retry="(event: MouseEvent) => emit('retry', event)"
+            />
+            <slot
+              v-else-if="showFirstUse && $slots['first-use']"
+              name="first-use"
             />
             <Card
               key="card-1"
-              v-else-if="status === 'empty' && !loading"
+              v-else-if="showEmpty"
               :padded="false"
             >
               <template #default>

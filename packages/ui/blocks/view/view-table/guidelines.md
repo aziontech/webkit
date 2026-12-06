@@ -18,7 +18,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - People on the account: use `account/account-users`. Teams and their permissions: use `account/account-team-permissions`. API tokens: use `account/account-personal-tokens`. The audit log: use `account/account-activity-history`.
 - Files and folders of a storage resource: use `view/view-file-browser`.
 - Events or logs explored over time with a chart and a document pane: use `view/view-events-explorer`.
-- An account that has never created the resource: use `state/state-first-use`, which teaches the module before any list exists.
+- An account that has never created the resource: render `state/state-first-use` in this block's `#first-use` slot, which teaches the module before any list exists.
 - Choosing one existing resource inside a form: use `create/create-resource-picker`.
 
 ## Building blocks
@@ -61,7 +61,9 @@ When `status` is `no-match`, the table's `#empty` slot holds a medium `EmptyStat
 
 ### J. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
 
-When `status` is `error`, a danger `Alert` ("Couldn't load the resources. Check your connection and retry.") with a Retry action bound to the collection's `refresh` takes the table's place; the heading and the controls row stay.
+When `error` is set, the error's kind picks the state (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`): a 401 or 403 is a permission state (a flush `Card` with a lock `EmptyState`, "You can't view these resources", no Retry, since retrying will not help), a 404 or 410 a not-found state, and anything else a danger `Alert` with the message, the request ID when the error carries one, and a Retry action bound to the app's reload. The heading and the controls row stay.
+
+First use and no match are two moments with one owner each. An empty collection with no filter (or `firstUse`) is first use: the page renders `state/state-first-use` in the `#first-use` slot, which replaces the table; left empty, the slot falls back to the small empty card below. `:first-use="false"` marks an account that had items and deleted them all: the empty card shows, never the teaching. A filter or search that matches nothing is no match (I): the table stays and its own `#empty` state says so with Clear filters. Never show the first-use teaching for a filter that hid every row, and never the no-match state for an account that has none.
 
 When `status` is `empty`, the table and its header and footer give way to a flush `Card :padded="false"` holding only a medium `EmptyState`: the resource glyph, one sentence, then the primary medium `Create <Object>` with the heading's label. The empty state owns the call to action, so the heading hides its own Create while the list is empty and keeps only Documentation: one Create and one Documentation on the page, never two of each.
 
@@ -69,21 +71,24 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 The block takes its records through props and emits every action; it fetches nothing. `TableViewRow`, `TableViewNoun` and `TableViewProps` are exported from `view-table.vue` (with `TableViewResource`, the sample's row type; no public prop needs it), and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The block is generic over its row (`TRow extends TableViewRow`): a row needs only `id` and `name`; `status` (with an optional `statusSeverity`), `owner`, `modifiedAt` and `domain`/`domains` show their columns and filter properties only when the rows carry them, and `columns` and `properties` replace the defaults for any other shape (a column without a cell slot renders its value). The row menu and the delete dialog are `parts/table-view-row-actions.vue` and `parts/table-view-delete-dialog.vue`; the default columns, properties and noun-based copy live in `lib/table-view.ts`. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
-| Prop          | Type                  | What it does                                                                                                                                |
-| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resources`   | `TRow[]`              | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                |
-| `title`       | `string`              | The page title. `Resources`.                                                                                                                |
-| `description` | `string`              | The line under the title. `View and manage your resources.`                                                                                 |
-| `noun`        | `TableViewNoun`       | What a row is called, singular and plural, in Create, the filter, the empty states, the ID cell and the delete dialog. `resource`.          |
-| `basePath`    | `string`              | A row links to `basePath/id`, Create to `basePath/create`. `/resources`.                                                                    |
-| `docsHref`    | `string`              | The Documentation link; empty hides it.                                                                                                     |
-| `columns`     | `TableColumn[]`       | The columns. Left out: Name, ID and the row menu, plus Status, Domains and Last modified when the rows carry them.                          |
-| `properties`  | `FilteringProperty[]` | The filter properties. Left out: Name, plus Author, Status and Domain when the rows carry them.                                             |
-| `loading`     | `boolean`             | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh. |
-| `error`       | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                        |
-| `defaultText` | `string`              | Search text the filter starts with, shown as a free-text token.                                                                             |
-| `deleting`    | `boolean`             | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.             |
-| `deleteError` | `string`              | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                     |
+| Prop          | Type                      | What it does                                                                                                                                                                                                               |
+| ------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resources`   | `TRow[]`                  | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                               |
+| `title`       | `string`                  | The page title. `Resources`.                                                                                                                                                                                               |
+| `description` | `string`                  | The line under the title. `View and manage your resources.`                                                                                                                                                                |
+| `noun`        | `TableViewNoun \| string` | What a row is called, singular and plural, in Create, the filter, the empty states, the ID cell and the delete dialog, used as written so an acronym stays (`WAF rule`, `DNS zone`). A string is the singular. `resource`. |
+| `plural`      | `string`                  | The plural of `noun`; left out, the noun's own plural, or the singular plus `s`.                                                                                                                                           |
+| `hrefFor`     | `(row) => string`         | The page a row's name links to; left out, `basePath/id`.                                                                                                                                                                   |
+| `firstUse`    | `boolean`                 | The collection has never had an item: the `#first-use` slot replaces the table. Left out, an empty list with no filter counts as first use.                                                                                |
+| `basePath`    | `string`                  | A row links to `basePath/id`, Create to `basePath/create`. `/resources`.                                                                                                                                                   |
+| `docsHref`    | `string`                  | The Documentation link; empty hides it.                                                                                                                                                                                    |
+| `columns`     | `TableColumn[]`           | The columns. Left out: Name, ID and the row menu, plus Status, Domains and Last modified when the rows carry them.                                                                                                         |
+| `properties`  | `FilteringProperty[]`     | The filter properties. Left out: Name, plus Author, Status and Domain when the rows carry them.                                                                                                                            |
+| `loading`     | `boolean`                 | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh.                                                                                |
+| `error`       | `ResourceErrorInput`      | Why the load failed: a message or a typed `ResourceError` (`status`, `title`, `detail`, `requestId`). 403 shows the permission state, 404 not-found, anything else the danger `Alert` with Retry.                          |
+| `defaultText` | `string`                  | Search text the filter starts with, shown as a free-text token.                                                                                                                                                            |
+| `deleting`    | `boolean`                 | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                                                                                            |
+| `deleteError` | `string`                  | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                                                                                                    |
 
 | Event        | Payload                        | When                                                                                                                         |
 | ------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -136,7 +141,7 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - Set `url: true` so the tokens, the sort and the page live in the query string and a filtered list can be shared or reloaded.
 - Give the list a `storageKey` of its own and lock the column that names the row.
 - Keep `CollectionPreferences` the last control of the row and every control on it medium.
-- Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for a danger `Alert` with Retry, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
+- Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for the permission or not-found state (403, 404) or a danger `Alert` with Retry, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
 - Give every icon-only control a `Tooltip` and an `aria-label` with the same words.
 - Put Delete last in the row menu, in its own group, and always behind the confirmation dialog.
 
@@ -159,7 +164,7 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "Row actions". Preferences title: "Table preferences".
 - **Column headers:** one or two words without punctuation, e.g. "Name", "Status", "ID", "Domains", "Last modified".
 - **No match:** "No matching resources", then "No resource matches these filters.", and the action "Clear filters".
-- **Empty:** title states the fact, e.g. "No resources yet"; description is one sentence with what to do, e.g. "Create a resource to start serving traffic on your domains."
+- **Empty:** title states the fact, e.g. "No resources yet"; description is one sentence with what to do, e.g. "Create your first resource to start serving traffic on your domains." The noun is used as written, so acronyms keep their capitals ("No DNS zones yet").
 - **Copy buttons:** name what they copy, e.g. "Copy resource ID", "Copy domain name".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -179,9 +184,9 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 ## States
 
 - Default: resources exist; the table shows them with the property filter, refresh, export, preferences, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
-- Empty: every resource was deleted on an account that is not new (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resource and Documentation replaces the table.
+- Empty: `resources` is `[]` with no filter; `useCollection` reports `empty`, the heading and controls stay, and the `#first-use` slot (when the page fills it and `firstUse` is not `false`) or a flush card with Create resource replaces the table.
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and the table's place goes to a permission state for a 401/403 (no Retry), a not-found state for a 404/410, or else a danger `Alert` with the message, the request ID and Retry. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 

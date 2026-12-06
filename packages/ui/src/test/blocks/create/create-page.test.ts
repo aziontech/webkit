@@ -41,6 +41,14 @@ describe('create-page', () => {
     })
   })
 
+  it('links the brand to the home it is given', async () => {
+    const view = render(SinglePageCreate, { props: { homeHref: '/console/home' } })
+    expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe(
+      '/console/home'
+    )
+    view.unmount()
+  })
+
   it('starts from the values it is given, locks while loading and shows the error', async () => {
     const view = render(SinglePageCreate, {
       props: { defaultValues: { name: 'docs-site', domain: 'example.org' }, loading: true }

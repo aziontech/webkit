@@ -53,14 +53,32 @@ export const defaultProperties = (rows: readonly TableViewRow[]): FilteringPrope
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
+export const resolveNoun = (
+  noun: TableViewNoun | string,
+  plural: string | undefined
+): TableViewNoun =>
+  typeof noun === 'string'
+    ? { singular: noun, plural: plural || `${noun}s` }
+    : { singular: noun.singular, plural: plural || noun.plural }
+
+export const nounKey = (noun: TableViewNoun) =>
+  noun.plural
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
 export const tableCopy = (noun: TableViewNoun, domains: boolean) => ({
   create: `Create ${noun.singular}`,
   filter: `Filter ${noun.plural}`,
   destination: capitalize(noun.plural),
   emptyTitle: `No ${noun.plural} yet`,
   emptyDescription: domains
-    ? `Create a ${noun.singular} to start serving traffic on your domains.`
-    : `Create a ${noun.singular} to get started.`,
+    ? `Create your first ${noun.singular} to start serving traffic on your domains.`
+    : `Create your first ${noun.singular} to get started.`,
+  permissionTitle: `You can't view these ${noun.plural}`,
+  permissionDescription: `Your role doesn't include access to ${noun.plural}. Ask an account owner for access.`,
+  notFoundTitle: `${capitalize(noun.plural)} not found`,
+  notFoundDescription: `This list is no longer available. Check the address or go back to the start.`,
   noMatchTitle: `No matching ${noun.plural}`,
   noMatchDescription: `No ${noun.singular} matches these filters.`,
   deleteTitle: `Delete ${noun.singular}`,

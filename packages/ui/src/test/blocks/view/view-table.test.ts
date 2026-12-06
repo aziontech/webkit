@@ -78,9 +78,66 @@ describe('view/view-table block', () => {
     const empty = render(TableViewEmpty)
     await waitFor(() => expect(empty.container.textContent).toContain('No resources yet'))
     expect(empty.getAllByRole('link', { name: 'Create resource' })).toHaveLength(1)
-    expect(empty.getAllByRole('link', { name: 'Documentation (opens in a new tab)' })).toHaveLength(
-      1
+    expect(empty.queryByRole('link', { name: 'Documentation (opens in a new tab)' })).toBeNull()
+  })
+
+  it('keeps an acronym noun as written and links each row through hrefFor', async () => {
+    const view = render(ViewTable, {
+      props: {
+        noun: 'WAF rule',
+        resources: [{ id: '7', name: 'Block bots' }],
+        hrefFor: (row: { id: string }) => `/waf/12/rules/${row.id}`
+      }
+    })
+    await waitFor(() => expect(view.getByRole('link', { name: 'Create WAF rule' })).toBeTruthy())
+    expect(view.getByLabelText('Filter WAF rules')).toBeTruthy()
+    expect(view.getByRole('link', { name: /Block bots/ }).getAttribute('href')).toBe(
+      '/waf/12/rules/7'
     )
+  })
+
+  it('tells a permission error and a missing list from a server error', async () => {
+    const denied = render(ViewTable, {
+      props: { noun: 'DNS zone', error: { status: 403, title: 'Forbidden' } }
+    })
+    expect(denied.container.textContent).toContain("You can't view these DNS zones")
+    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    denied.unmount()
+    const gone = render(ViewTable, { props: { error: { status: 404 } } })
+    expect(gone.container.textContent).toContain('Resources not found')
+    gone.unmount()
+    const failed = render(ViewTable, {
+      props: { error: { status: 500, detail: 'The API answered 500.', requestId: 'req_1' } }
+    })
+    expect(failed.container.textContent).toContain('The API answered 500. Request ID req_1.')
+    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    expect(failed.emitted('retry')).toHaveLength(1)
+  })
+
+  it('renders the first-use slot on an empty collection and its own empty state on no match', async () => {
+    const first = render(ViewTable, {
+      props: { resources: [] },
+      slots: { 'first-use': '<p>Create your first application</p>' }
+    })
+    await waitFor(() =>
+      expect(first.container.textContent).toContain('Create your first application')
+    )
+    expect(first.container.textContent).not.toContain('No resources yet')
+    first.unmount()
+    const emptied = render(ViewTable, {
+      props: { resources: [], firstUse: false },
+      slots: { 'first-use': '<p>Create your first application</p>' }
+    })
+    await waitFor(() => expect(emptied.container.textContent).toContain('Create resource'))
+    expect(emptied.container.textContent).not.toContain('Create your first application')
+    expect(emptied.container.textContent).not.toContain('No matching resources')
+    emptied.unmount()
+    const noMatch = render(ViewTable, {
+      props: { resources: [{ id: '1', name: 'shop' }], defaultText: 'nothing-like-this' },
+      slots: { 'first-use': '<p>Create your first application</p>' }
+    })
+    await waitFor(() => expect(noMatch.container.textContent).toContain('No matching resources'))
+    expect(noMatch.container.textContent).not.toContain('Create your first application')
   })
 
   it('emits create, refresh and the row actions instead of faking them', async () => {

@@ -73,6 +73,7 @@ The block keeps the form as a local draft, validates it and emits `submit` with 
 | `breadcrumb`           | `BreadcrumbItemData[]`      | The trail beside the brand: the list, then the page title.                                                                      |
 | `backLabel`            | `string`                    | The name of the header Back (default Back to domains).                                                                          |
 | `account`              | `string`                    | The signed-in account, the avatar label.                                                                                        |
+| `homeHref`             | `string`                    | Where the header `Brand` leads (default `/home`).                                                                               |
 | `errorTitle`           | `string`                    | The title of the failed-request `Alert`.                                                                                        |
 | `values`               | `object`                    | With your own fields: the values they edit, which the leave guard watches.                                                      |
 | `validate`             | `() => boolean`             | With your own fields: checks and flags them; false stops the submit and focuses the first invalid field.                        |

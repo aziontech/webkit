@@ -114,6 +114,7 @@ The block takes its figures and rows through props and emits every action; it fe
 | `domains`             | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
 | `recents`             | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel`.                                                           |
 | `domainAvailability`  | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
+| `checkingDomain`      | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.  |
 | `v-model:agent-setup` | `boolean`                         | Whether the agent card shows; Dismiss sets it to `false`, so persist it to dismiss the card for good.                           |
 | `loading`             | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
 | `error`               | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
@@ -125,7 +126,7 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 | `retry`             | `(event)`       | Retry in the page's error alert.                                                 |
 | `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                       |
 | `create-project`    | `(event)`       | Create project on the first-access screen.                                       |
-| `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `check-domain`      | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
 | `register-domain`   | `(event, name)` | Register under an available domain.                                              |
 | `copy-prompt`       | `(event)`       | Copy prompt on the agent door.                                                   |
 
@@ -139,8 +140,11 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
 
   const { data, pending, error, refresh } = useHome()
   const availability = ref<HomeDashboardDomainAvailability>()
-  const checkDomain = async (name: string) => {
+  const checking = ref(false)
+  const checkDomain = async (_event: Event, name: string) => {
+    checking.value = true
     availability.value = { name, registered: await isRegistered(name) }
+    checking.value = false
   }
 </script>
 
@@ -153,6 +157,7 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
     :domains="data?.domains ?? []"
     :recents="data?.recents ?? []"
     :domain-availability="availability"
+    :checking-domain="checking"
     :loading="pending"
     :error="error ? 'Check your connection and retry.' : ''"
     @retry="refresh"

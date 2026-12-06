@@ -10,6 +10,7 @@ import { expectNoA11yViolations } from '../../axe'
 describe('create-hub', () => {
   it('links every template tile and keeps the heading outline, with no button roles', async () => {
     const view = render(CreateHub)
+    expect(await screen.findByRole('link', { name: 'Static Site' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: 'Start from template' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 3, name: 'Recommended' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Static Site' }).getAttribute('href')).toBe(
@@ -25,6 +26,7 @@ describe('create-hub', () => {
 
   it('filters the templates and offers Clear search when nothing matches', async () => {
     render(CreateHub)
+    await screen.findByRole('link', { name: 'Static Site' })
     const search = screen.getByRole('textbox', { name: 'Search templates' })
     await fireEvent.update(search, 'zzz')
     expect(screen.getByText('No templates match')).toBeTruthy()
@@ -89,6 +91,34 @@ describe('create-hub', () => {
     const [event, payload] = view.emitted<unknown[]>('import')?.[0] ?? []
     expect(event).toBeInstanceOf(MouseEvent)
     expect(payload).toEqual(repository)
+  })
+
+  it('takes its home, providers link and clock as props, and dates against the real time by default', async () => {
+    const view = render(CreateHub, {
+      props: {
+        accounts: sampleAccounts,
+        repositories: [
+          {
+            name: 'fresh',
+            pushedAt: new Date(Date.now() - 3 * 3600_000).toISOString(),
+            icon: 'az az-code'
+          }
+        ],
+        templates: [],
+        homeHref: '/console'
+      }
+    })
+    expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/console')
+    const row = () =>
+      within(screen.getByRole('list', { name: 'Repositories in jane-doe' })).getByRole('listitem')
+    expect(row().textContent).toContain('3 hours ago')
+    await view.rerender({ now: Date.now() + 2 * 3600_000 })
+    expect(row().textContent).toContain('5 hours ago')
+    view.unmount()
+    render(CreateHub, { props: { providersHref: '/settings/integrations', templates: [] } })
+    expect(
+      screen.getByRole('link', { name: 'Manage connected providers' }).getAttribute('href')
+    ).toBe('/settings/integrations')
   })
 
   it('emits connect from Continue with GitHub and shows the connect error it is given', async () => {

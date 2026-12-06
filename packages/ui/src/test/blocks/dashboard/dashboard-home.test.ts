@@ -116,11 +116,17 @@ describe('dashboard/dashboard-home data', () => {
       }
     })
     await fireEvent.update(view.getByRole('textbox', { name: 'Domain to add' }), 'acme.example.com')
-    await waitFor(() => expect(view.emitted('check-domain')).toEqual([['acme.example.com']]), {
-      timeout: 3000
+    await waitFor(() => expect(view.emitted('check-domain')).toHaveLength(1), { timeout: 3000 })
+    const [event, name] = view.emitted<[Event, string]>('check-domain')[0]
+    expect(event).toBeInstanceOf(Event)
+    expect(name).toBe('acme.example.com')
+    expect(document.body.textContent).toContain('Checking acme.example.com...')
+    await view.rerender({
+      checkingDomain: true,
+      domainAvailability: { name: 'acme.example.com', registered: false }
     })
     expect(document.body.textContent).toContain('Checking acme.example.com...')
-    await view.rerender({ domainAvailability: { name: 'acme.example.com', registered: false } })
+    await view.rerender({ checkingDomain: false })
     await waitFor(() =>
       expect(document.body.textContent).toContain('acme.example.com is available.')
     )

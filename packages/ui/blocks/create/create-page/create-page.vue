@@ -53,6 +53,8 @@
     backLabel?: string
     /** The signed-in account, the avatar label. */
     account?: string
+    /** Where the brand in the header leads, the console home. */
+    homeHref?: string
     /** The title of the inline error. */
     errorTitle?: string
     /** With your own fields in the default slot: the values they edit, which the leave guard watches. */
@@ -70,6 +72,7 @@
     breadcrumb: () => [{ label: 'Domains', href: '/domains' }, { label: 'Create domain' }],
     backLabel: 'Back to domains',
     account: 'name@example.com',
+    homeHref: '/home',
     errorTitle: 'Could not create the domain.',
     values: undefined,
     validate: undefined
@@ -156,7 +159,7 @@
           @click="onCancel"
         />
         <AppHeader.Brand
-          href="/home"
+          :href="homeHref"
           aria-label="Azion home"
         >
           <Brand

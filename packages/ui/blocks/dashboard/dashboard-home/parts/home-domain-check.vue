@@ -6,19 +6,21 @@
   import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 
   import type { HomeDashboardDomainAvailability } from '../dashboard-home.vue'
-  import { sampleRegisteredDomains } from '../sample'
 
   export interface HomeDomainCheckProps {
     /** Answer to the last check-domain event; shown once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The check is in flight; the popover keeps Checking even when an older answer matches. */
+    checking?: boolean
   }
 
   const props = withDefaults(defineProps<HomeDomainCheckProps>(), {
-    domainAvailability: undefined
+    domainAvailability: undefined,
+    checking: false
   })
 
   const emit = defineEmits<{
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
   }>()
 
@@ -27,15 +29,17 @@
 
   const domain = ref('')
   const check = reactive({ open: false, pending: false, name: '' })
-  const sampleVerdict = ref<HomeDashboardDomainAvailability | null>(null)
   const verdict = computed(() => {
-    const answer = props.domainAvailability ?? sampleVerdict.value
-    return !check.pending && answer?.name === check.name ? answer : null
+    const answer = props.domainAvailability
+    return !check.pending && !props.checking && answer?.name === check.name ? answer : null
   })
   const fieldWidth = ref(0)
   let checkTimer: ReturnType<typeof globalThis.setTimeout> | undefined
 
+  let lastInput: Event = new Event('input')
+
   const measureField = (event: Event) => {
+    lastInput = event
     const form = (event.target as Element | null)?.closest?.('form')
     if (form) fieldWidth.value = Math.round(form.offsetWidth)
   }
@@ -53,9 +57,7 @@
     check.name = next
     checkTimer = globalThis.setTimeout(() => {
       check.pending = false
-      if (props.domainAvailability === undefined)
-        sampleVerdict.value = { name: next, registered: sampleRegisteredDomains.includes(next) }
-      emit('check-domain', next)
+      emit('check-domain', lastInput, next)
     }, CHECK_DEBOUNCE_MS)
   })
 

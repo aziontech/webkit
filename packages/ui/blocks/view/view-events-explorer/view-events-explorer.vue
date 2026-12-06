@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import type { TableColumn } from '@aziontech/ui/data-table'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -10,6 +9,7 @@
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceSpan, TraceView } from '@aziontech/ui/trace'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { useEventsExplorerColumns } from './composables/use-events-explorer-columns'
@@ -23,6 +23,7 @@
   import { useEventsExplorerSelection } from './composables/use-events-explorer-selection'
   import { useEventsExplorerVolume } from './composables/use-events-explorer-volume'
   import EventDocument from './parts/event-document.vue'
+  import EventsError from './parts/events-error.vue'
   import EventsTable from './parts/events-table.vue'
   import EventsToolbar from './parts/events-toolbar.vue'
   import FieldsPanel from './parts/fields-panel.vue'
@@ -128,9 +129,9 @@
   }
 
   export interface EventsExplorerProps {
-    /** The events. Left out, the sample renders. Filtered, searched and paged in the browser unless total is set. */
+    /** The events. Left out, the sample loads and renders. Filtered, searched and paged in the browser unless total is set. */
     events?: EventsExplorerEvent[]
-    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the sample fields. */
+    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the sample fields load. */
     fields?: EventsExplorerField[]
     /** The categories of the fields panel, in order. Left out, derived from the fields. */
     categories?: EventsExplorerFieldCategory[]
@@ -140,7 +141,7 @@
     summary?: EventsExplorerSummary
     /** Every event that matches on the server: events is then one page the server already filtered, and the pages follow page and pageSize. */
     total?: number
-    /** The moment relative periods end at. Left out, the sample clock. */
+    /** The moment relative periods end at. Left out, the real time, or the sample clock with the sample events. */
     now?: Date
     /** How the log reaches older events: `pages` shows the pagination footer (page and pageSize), `more` one growing list that emits load-more at its end (moreRows and loadingMore). Never both. */
     paging?: EventsExplorerPaging
@@ -150,8 +151,8 @@
     loadingMore?: boolean
     /** A request is in flight: skeletons hold the numbers and the chart, and the table shows its loading rows. */
     loading?: boolean
-    /** Why the events could not load; a danger alert with Retry replaces the log. */
-    error?: string
+    /** Why the events could not load, a message or a typed API error: 401/403 shows a permission state, 404 a not-found state, anything else a danger alert with Retry in place of the log. */
+    error?: ResourceErrorInput
     /** IANA time zone the times, the chart and the period are written in. */
     timeZone?: string
     /** An extra test every event must pass besides the filters, such as a typed query. */
@@ -170,7 +171,7 @@
     moreRows: false,
     loadingMore: false,
     loading: false,
-    error: '',
+    error: undefined,
     timeZone: 'UTC',
     match: undefined
   })
@@ -207,6 +208,7 @@
   const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format)
   const { matchedEvents, eventFields, eventFieldCategories, menuFields, exclusionChips } = log
   const volume = useEventsExplorerVolume(props, filters, matchedEvents, log.nowDate, format)
+  const busy = computed(() => props.loading || log.samplePending.value)
 
   const fieldsOpen = ref(true)
   const fieldsWidth = ref(defaultFieldsWidth)
@@ -276,9 +278,9 @@
           v-model:search="search"
           :menu-fields="menuFields"
           :time-zone="timeZone"
-          :loading="loading"
+          :loading="busy"
           :export-disabled="!tableEl"
-          :disabled="error !== ''"
+          :disabled="!!error"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
           @export="exportCsv"
         />
@@ -316,7 +318,7 @@
                 :categories="eventFieldCategories"
                 :events="matchedEvents"
                 :shown-columns="shownColumns"
-                :count-state="loading ? 'loading' : error ? 'unknown' : 'ready'"
+                :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
                 @toggle-column="toggleColumn"
               />
             </div>
@@ -325,11 +327,9 @@
               v-if="error"
               class="flex min-w-0 flex-1 flex-col overflow-hidden p-(--spacing-md)"
             >
-              <Alert
-                severity="danger"
-                :label="error"
-                action-label="Retry"
-                @action="(event: MouseEvent) => emit('retry', event)"
+              <EventsError
+                :error="error"
+                @retry="(event: MouseEvent) => emit('retry', event)"
               />
             </div>
             <div
@@ -337,7 +337,7 @@
               class="flex min-w-0 flex-1 flex-col overflow-hidden"
             >
               <LogSummary
-                :loading="loading"
+                :loading="busy"
                 :summary="volume.summary.value"
                 :error-share-label="volume.errorShareLabel.value"
                 :series="volume.volumeSeries.value"
@@ -361,7 +361,7 @@
                 :paging="paging"
                 :more-rows="moreRows"
                 :loading-more="loadingMore"
-                :loading="loading"
+                :loading="busy"
                 :no-traffic="noTraffic"
                 :searching="Boolean(search.trim())"
                 :format-clock="format.formatEventClockSeconds"

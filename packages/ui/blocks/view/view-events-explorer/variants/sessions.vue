@@ -2,7 +2,7 @@
   import { useInvestigationSessions } from '../composables/use-investigation-sessions'
   import { useSimulatedRefresh } from '../composables/use-simulated-refresh'
   import InvestigationTabs from '../parts/investigation-tabs.vue'
-  import { sampleEvents } from '../sample'
+  import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
   import ViewEventsExplorer from '../view-events-explorer.vue'
 
   const investigations = useInvestigationSessions()
@@ -30,6 +30,9 @@
       v-model:filters="filters"
       v-model:search="search"
       :events="sampleEvents"
+      :fields="sampleFields"
+      :categories="sampleCategories"
+      :now="sampleNow"
       :loading="loading"
       class="min-h-0 flex-1"
       @refresh="refresh"

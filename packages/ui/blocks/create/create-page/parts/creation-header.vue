@@ -12,10 +12,13 @@
     breadcrumb: BreadcrumbItemData[]
     /** The signed-in account, the avatar label. */
     accountLabel?: string
+    /** Where the brand leads, the console home. */
+    homeHref?: string
   }
 
   withDefaults(defineProps<CreationHeaderProps>(), {
-    accountLabel: 'name@example.com'
+    accountLabel: 'name@example.com',
+    homeHref: '/home'
   })
 
   const emit = defineEmits<{
@@ -34,7 +37,7 @@
         @click="(event: MouseEvent) => emit('back', event)"
       />
       <AppHeader.Brand
-        href="/home"
+        :href="homeHref"
         aria-label="Azion home"
       >
         <Brand
