@@ -2621,6 +2621,10 @@
       "types": "./types/utils/csv.d.ts",
       "default": "./src/utils/csv.ts"
     },
+    "./utils/resource-error": {
+      "types": "./types/utils/resource-error.d.ts",
+      "default": "./src/utils/resource-error.ts"
+    },
     "./utils/focus-invalid": {
       "types": "./types/utils/focus-invalid.d.ts",
       "default": "./src/utils/focus-invalid.ts"
@@ -4385,6 +4389,9 @@
       ],
       "utils/csv": [
         "./types/utils/csv.d.ts"
+      ],
+      "utils/resource-error": [
+        "./types/utils/resource-error.d.ts"
       ],
       "utils/focus-invalid": [
         "./types/utils/focus-invalid.d.ts"
