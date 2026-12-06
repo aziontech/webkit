@@ -22,13 +22,13 @@
       "empty-state",
       "chart"
     ],
-    "limit": "25.7 KB"
+    "limit": "25.9 KB"
   },
   {
     "name": "css-icons",
     "imports": ["button"],
     "entries": ["@aziontech/icons"],
     "markup": "<i class=\"az az-check\"></i><i class=\"az-color az-github\"></i>",
-    "limit": "16.1 KB"
+    "limit": "16.15 KB"
   }
 ]

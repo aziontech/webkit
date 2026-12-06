@@ -5776,3 +5776,27 @@ Budget-raise: chart-legend 1.55 KB → 1.6 KB (measured 1.59 KB): a dashed serie
 Budget-raise: chart-reference 2.3 KB → 2.35 KB (measured 2.31 KB): `Chart.Reference` takes `index` to mark a category (where complete data ends) on the category axis.
 
 Budget-raise: stat-tile 9.8 KB → 9.95 KB (measured 9.92 KB): `deltaUnit="points"` prints a change of a rate in percentage points (`+2 pp`) and reads the unit in full.
+
+## 2026-12-06 — console navigation kit, later raises
+
+Budget-raise: feature-scroll-section 25.65 KB → 25.75 KB (measured 25.68 KB): the StatTile `deltaUnit` and chart `formatSignedNumber` it pulls in through the dashboard tiles.
+
+Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.40 KB): the chart format helpers it shares gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: dashboard-grid 4.1 KB → 4.15 KB (measured 4.10 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: dashboard-grid-root 2.85 KB → 2.9 KB (measured 2.85 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: bar-list 9.5 KB → 9.55 KB (measured 9.50 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: config-provider 15.7 KB → 15.8 KB (measured 15.77 KB): the locale catalog gained the run-store, chart reference and StatTile points strings.
+
+Budget-raise: locales-pt-BR 14.05 KB → 14.2 KB (measured 14.17 KB): the run-store, chart reference and StatTile points strings.
+
+Budget-raise: locales-es 14.2 KB → 14.35 KB (measured 14.29 KB): the run-store, chart reference and StatTile points strings.
+
+Budget-raise: use-bottom-bar-inset 0.6 KB → 0.7 KB (measured 0.65 KB): a new composable; a bar on the viewport bottom publishes its height as `--bottom-bar-height` so toasts stack above it.
+
+Budget-raise: css-console 25.7 KB → 25.9 KB (measured 25.83 KB): the classes of the console blocks' new props and parts, and the `:root:has()` rule that lifts toasts above an open drawer's footer.
+
+Budget-raise: css-icons 16.1 KB → 16.15 KB (measured 16.12 KB): the shared `src/styles.css` gained the drawer-footer toast offset rule.

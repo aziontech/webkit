@@ -26,3 +26,9 @@
     scale: -1 1;
   }
 }
+
+@layer base {
+  :root:has([data-slot='drawer-content'] [data-slot='panel-footer']) {
+    --bottom-bar-height: 4rem;
+  }
+}

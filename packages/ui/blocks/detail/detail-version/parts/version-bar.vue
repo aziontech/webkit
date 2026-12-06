@@ -4,6 +4,7 @@
   import Spinner from '@aziontech/ui/spinner'
   import SplitButton from '@aziontech/ui/split-button'
   import Tag from '@aziontech/ui/tag'
+  import { useBottomBarInset } from '@aziontech/ui/use-bottom-bar-inset'
   import { computed, ref } from 'vue'
 
   import type { VersionDetailRevertDiff, VersionDetailVersion } from '../detail-version.vue'
@@ -39,6 +40,8 @@
   }>()
 
   const confirmOpen = ref(false)
+  const bar = ref<HTMLElement | null>(null)
+  useBottomBarInset(bar)
   const busy = computed(
     () => props.creating || props.building || props.viewed.state === 'deploying'
   )
@@ -100,6 +103,7 @@
 
 <template>
   <footer
+    ref="bar"
     class="flex min-h-14 shrink-0 flex-col border-t border-(--border-default) bg-(--bg-surface)"
     data-testid="version-detail-bar"
   >

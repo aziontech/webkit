@@ -455,6 +455,16 @@ and the leave guard runs. A modified click, `target="_blank"`, `download`, an ex
 `data-native` anchor and a click whose handler called `preventDefault()` stay with the browser
 ([Navigation](../azion-ui-navigation/SKILL.md), Commit navigation).
 
+Toasts stack above the bars pinned to the viewport bottom: a `SaveBar` and an open drawer's
+`PanelFooter` lift them by themselves. A bar of your own (a version bar, a sticky action row) calls
+`useBottomBarInset(barRef)` from `@aziontech/ui/use-bottom-bar-inset`, which publishes its height as
+`--bottom-bar-height` while it touches the bottom edge; `--toast-offset-bottom` stays yours for
+fixed app chrome.
+
+A routed page renders one root element. When the app wraps `RouterView` in a `<Transition>` (a
+page fade in the shell), Vue warns about, and does not animate, a page whose template has several
+roots or starts with a comment: wrap the page in one `<div>`.
+
 ## Quality Checklist
 
 Before you finish UI work in this project:
