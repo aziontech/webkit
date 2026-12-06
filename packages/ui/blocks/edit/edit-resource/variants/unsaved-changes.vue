@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import PolicyGroups from '../parts/policy-groups.vue'
@@ -23,7 +23,7 @@
       }, 900)
     })
 
-  const guard = useUnsavedChanges(() => form, {
+  const guard = useLeaveGuard(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: commitSave
   })

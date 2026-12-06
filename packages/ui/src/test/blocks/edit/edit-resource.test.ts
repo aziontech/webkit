@@ -129,9 +129,10 @@ describe('edit-resource#DangerZone', () => {
       return el!
     })
     const confirm = Array.from(dialog.querySelectorAll('button')).find(
-      (el) => el.textContent?.trim() === 'Delete project'
+      (el) => el.textContent?.trim() === 'Delete web-app'
     )!
     expect(confirm.hasAttribute('disabled')).toBe(true)
+    expect(screen.getAllByRole('button', { name: 'Delete project' })).toHaveLength(1)
     await fireEvent.update(dialog.querySelector('input')!, 'web-app')
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
   })

@@ -79,7 +79,7 @@
         v-model:open="deleteOpen"
         title="Delete project"
         size="medium"
-        confirm-label="Delete project"
+        :confirm-label="`Delete ${sampleProject.name}`"
         :confirmation-phrase="sampleProject.name"
         :loading="deleting"
         @confirm="confirmDelete"
