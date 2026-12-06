@@ -68,6 +68,12 @@ missing any is not done.
 | **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a `Alert` in the view (or a `toast` for a transient action) with what failed + a retry    |
 | **Success** (transient)                  | a mutation completed                            | optional toast; don't leave the user guessing whether it worked                           |
 
+**One rule between first use and empty.** A collection that has **never** had an item shows
+`state/state-first-use` (the ways to create the first one), in place of the table, not inside it. A
+collection that had items and is now empty, or a filter that matches nothing, shows an `EmptyState`.
+The app knows which: `view/view-table` takes `firstUse` (and renders the `#first-use` slot), and
+left out it treats an empty list with no filter as first use.
+
 Field-level validation is **not** in this matrix — a bad email or a required value stays inline next
 to the field (see [Forms](../azion-ui-form/SKILL.md) and the toast-vs-field boundary below). This pattern is about the
 **view's** data states, not a single input's.
