@@ -190,7 +190,7 @@
         :draft="form"
         :title="drawerTitle"
         description="Requests whose User-Agent matches the expression belong to the group."
-        :submit-label="editingId ? 'Save' : 'Add device group'"
+        :submit-label="editingId ? 'Save' : 'Add'"
         :remove-label="editingId ? 'Remove' : ''"
         :error="error"
         :saving="saving"

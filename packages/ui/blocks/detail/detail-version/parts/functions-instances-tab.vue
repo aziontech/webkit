@@ -267,7 +267,7 @@
         :draft="form"
         :title="drawerTitle"
         description="Pick a function and the arguments it runs with on this resource."
-        :submit-label="editingId ? 'Save' : 'Add function instance'"
+        :submit-label="editingId ? 'Save' : 'Add'"
         :remove-label="editingId ? 'Remove' : ''"
         :error="error"
         :saving="saving"

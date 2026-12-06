@@ -178,7 +178,7 @@
           </fieldset>
         </PanelBody>
         <DrawerFormFooter
-          submit-label="Add column"
+          submit-label="Add"
           :submitting="submitting"
           @cancel="open = false"
         />
