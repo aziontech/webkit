@@ -41,16 +41,20 @@ a signed-out screen (`auth/auth-sign-in`): route it outside the layout; it keeps
 ### Start every screen from a block
 
 A whole screen — login, signup, settings, a list, a create flow, a detail page — is never built from
-scratch. Find its block with `npx @aziontech/ui search <the screen in plain words>` (or the
-`azion-ui` MCP: `search_blocks`), read it with `npx @aziontech/ui view <block-id>` (or
+scratch. For an Azion console screen, take its block and variant from the map in the
+`azion-ui-azion-resources` skill: block names are generic (`Service`, `Policy`, `DeployableSettings`)
+and the map says which Azion product each draws, and which products have no block yet. For any
+other screen, find its block with `npx @aziontech/ui search <the screen in plain words>` (or the
+`azion-ui` MCP: `search_blocks`). A detail page is several blocks, one per tab. Search each tab.
+Read the block with `npx @aziontech/ui view <block-id>` (or
 `get_block`), then copy it with `npx @aziontech/ui add <block-id>`: it writes the SFC into the
 views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the route to add.
 A block takes its records, `loading` and `error` as props and emits its actions: feed it from the
 routed page that owns the request instead of rewriting it, and delete its `.sample.ts` once real
 data flows. Change only the content (copy, handlers); keep the components, their order, the props and the
 classes. Block ids are grouped by job (`create/…`, `view/…`,
-`detail/…`, `edit/…`, `edit/…`, `settings/…`,
-`state/…`, `dashboard/…`, `account/…`, `auth/auth-sign-in`); each is one job
+`detail/…`, `edit/…`, `settings/…`,
+`state/…`, `dashboard/…`, `account/…`, `ai/…`, `auth/auth-sign-in`); each is one job
 whose states are its variants (`add --variant <state>`, or `variant` on `get_block`). Use `suggest_component` / `get_component` only for pieces the block does
 not cover. A marketing band is a page section: `suggest_component` returns it (rule `azion-ui-sections`).
 Every export and block carries a `surface`: `app` (console and apps), `site` (the azion.com site) or
@@ -61,6 +65,44 @@ Portuguese and Spanish ("cadastro", "crear cuenta"). Without the MCP, read
 foundation, a JSON API per component, and `llms-full.txt` with the foundations, blocks and
 product components in one file (`llms-full-site.txt` for the site and docs components).
 
+### One engine, many resources
+
+An app with many similar resources (a console over a whole API) may share one engine, and the rule
+above still holds. The engine owns data: the service, the cache, the typed records, the routes. Its
+pages are the blocks, copied once (`view/view-table`, `create/create-page`,
+`detail/detail-resource`, `edit/edit-resource`) and parameterized by a typed definition a person
+writes per resource: the noun in each form the copy needs, the columns with their cell recipes, one
+label map per API code, the form sections and the control of each field. Every lettered section and
+every state of the block stays. A resource with a block of its own (rules, function code,
+variables, versions, deploy, the file browser, the query editor, purge, Data Stream, certificates)
+leaves the engine and starts from that block. When a request covers more resources than fit at that
+depth, ask which come first; never trade the blocks for coverage silently. The full section is in
+the `azion-ui-azion-resources` skill.
+
+### On Nuxt
+
+The instructions here name a Vite single-page app. In a Nuxt app the same contract lands in other
+files (`<src>` is the app's `srcDir`: `app/` in Nuxt 4):
+
+| This block says                                   | In Nuxt                                                                                                                                                                                            |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `App.vue` around `RouterView`                     | `<src>/app.vue`: `ConfigProvider` around `<NuxtLayout><NuxtPage /></NuxtLayout>`; the console layout is `<src>/layouts/default.vue`, with `<slot />` as the page body                              |
+| A route outside the layout (create flows, auth)   | a layout of its own per shell (`layouts/create.vue` headed by `top-bar/top-bar-creation`, `layouts/auth.vue`), each with its bar and `<main>`; the page picks it with `definePageMeta({ layout })` |
+| A catch-all route and an error boundary           | `<src>/error.vue` rendering `state/state-error-page` from `error.statusCode`; it replaces `app.vue`, so it mounts `ConfigProvider` and `<NuxtLayout>` itself to keep the shell                     |
+| `src/main.ts`: `.use(ToastPlugin)`, the icons     | a plugin in `<src>/plugins/`: `nuxtApp.vueApp.use(ToastPlugin)` and `import '@aziontech/icons'`                                                                                                    |
+| `src/azion-ui.css` imported at the entry          | `<src>/azion-ui.css`, listed in `css` in `nuxt.config`                                                                                                                                             |
+| `azionUi()` in `vite.config`                      | `vite.plugins` in `nuxt.config`: the Tailwind plugin and `azionUi({ file: 'azion-ui.sources.css' })` (the path is relative to `<src>`), plus `vite.ssr.noExternal: ['@aziontech/ui']`              |
+| `add` into the views folder, then a route entry   | `add <block-id> --dest <src>/<a folder outside pages/>`; the file in `pages/` is the routed page that feeds the block, and file routing needs no route entry                                       |
+| `<html data-theme>`, the page language            | `app.head.htmlAttrs` in `nuxt.config`, or `useHead({ htmlAttrs: { lang } })` when the locale can change; every page needs `lang`                                                                   |
+| Focus on the `h1` or the first field on each page | one place for every route (a plugin on `page:finish`, or the layout), not an `onMounted` per page                                                                                                  |
+
+Server rendering: leave `now` unset on `ConfigProvider` or pass one fixed moment from the server,
+never `Date.now()` in setup; pass `url: { adapter: routerAdapter(useRouter()) }` to `useCollection`.
+`init`, `doctor`, `add` and `css` look under `src/` and do not read `nuxt.config`: apply the
+`init --dry-run` plan by hand to the files above, pass `--dest` to `add`, and read a `doctor` line
+about `src/azion-ui.css`, the Vite plugin or the config provider as not checked, not as failed
+(`docs/toolkit/CLI.md`, "Nuxt").
+
 ### Invariants — always follow
 
 - **One layout, composed once.** `ConsoleLayout`, `SiteLayout` or `DocLayout` in `App.vue` or in
@@ -70,12 +112,22 @@ product components in one file (`llms-full-site.txt` for the site and docs compo
   resources on level 1 when it has 3 or fewer, a drill level when it has more); a page has only its
   `PageTabs` and no menu; a destination appears once per screen; the rail never routes into a resource (rule `azion-ui-navigation-levels`).
 - **A drawer is never the way in.** Opening, configuring or editing a product or a resource goes to
-  its page (Configure → the resource page, on its settings tab); a drawer opens only over the screen
+  its page (Configure → the resource page, opened on its Settings tab, which stays the last tab after
+  Overview); a drawer opens only over the screen
   that owns its item (a tab of that page). The first drawer is `size="large"`, at most one
   `size="medium"` drawer stacks on it, never a third (`/azion-ui-navigation`, Drawers).
 - **A form creates what it is missing.** A field that needs a resource that does not exist yet (the
   certificate of a new workload) offers `Create <noun>`, which opens that resource's create form in a
   drawer over the form and selects it on save. Never send the reader away to create it.
+- **An OpenAPI schema is not a form design.** A resource's create page, settings tab or rule drawer
+  starts from its block, with each field written by hand on the control its value takes
+  (`azion-ui-form`, "From an API schema to controls"). `SchemaForm` is only for a schema the app
+  learns at run time (a function's arguments, a template's inputs). A JSON textarea is never the
+  fallback for a shape with no control, and an API description is never help text.
+- **Every app ships a catch-all and an error boundary.** An unknown route, a record that does not
+  exist, a 403, a 429 and a 5xx each render `state/state-error-page` (its variant per status) inside
+  the shell, on the address the person asked for; a page that is still arriving renders
+  `state/state-page-skeleton` (`azion-ui-states`, "Whole-page states").
 - **API data shows its meaning.** A reference renders the referenced resource's name, never its bare
   ID (embedded name, then the loaded options, then one batched fetch, then `Unknown <noun> (ID n)`);
   a selected value is always listed in its picker; options loaded from an API are revalidated when a
@@ -174,7 +226,7 @@ that follows it. Before composing a screen, read its pattern (a `SKILL.md` in
 `node_modules/@aziontech/ui/skills/`, the same file as its `/patterns/<name>` docs page), then
 start from its block. `azion-ui-usage` lists every pattern by job.
 
-- **End to end:** `azion-ui-product-screens` (a product screen, with the problem → pattern → enforcement routing table) · `azion-ui-site-pages` (an Azion web page under the Web Design Guide, rule `azion-ui-site-pages`, SD-01 to SD-25)
+- **End to end:** `azion-ui-product-screens` (a product screen, with the problem → pattern → enforcement routing table) · `azion-ui-azion-resources` (which block and variant draws each Azion console screen, the products with no block, one engine for many resources) · `azion-ui-site-pages` (an Azion web page under the Web Design Guide, rule `azion-ui-site-pages`, SD-01 to SD-25)
 - **Forms and create flows:** `azion-ui-form` · `azion-ui-create-surface` (where a create lives: page vs drawer, Advanced, the commit bar)
 - **Data:** `azion-ui-tables` (data-driven `<Table>` + cell recipes) · `azion-ui-lists` (the index page around it + the filter system) · `azion-ui-data-viz` · `azion-ui-architecture-maps` (a whole architecture, an attack path, a topology) · `azion-ui-api-data` (references by name, remote pickers that keep the selected values, revalidated lookups, typed records and one formatter per shape, server-owned lists)
 - **Feedback and states:** `azion-ui-states` (state surface + async behavior) · `azion-ui-errors` (where a failure goes: field, section Alert, toast, auth card) · `azion-ui-in-product-help` (a description first, a `Hint` that opens a short note on click, an Info trigger + `HelpPanel` for a page; a `Tooltip` only names a control)

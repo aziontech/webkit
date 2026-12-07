@@ -554,6 +554,7 @@ test('planInit copies the .claude/rules/azion-ui-*.md bundle', () => {
       '.agents/skills/azion-ui-verify/SKILL.md',
       '.agents/skills/azion-ui-adoption/SKILL.md',
       '.agents/skills/azion-ui-azion-api/SKILL.md',
+      '.agents/skills/azion-ui-azion-resources/SKILL.md',
       '.agents/skills/azion-ui-query-explorer/SKILL.md',
       '.agents/skills/azion-ui-in-product-help/SKILL.md',
       '.agents/skills/azion-ui-api-data/SKILL.md',

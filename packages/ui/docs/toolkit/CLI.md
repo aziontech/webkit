@@ -294,6 +294,62 @@ FENCE  AGENTS.md (fragment stale)
 
 Consumers are expected to keep their `.agents/` files (and `.claude/` pointers) **committed**, and to run `sync --check` in CI (it is read-only and exits non-zero on drift) so an upstream Azion UI update is caught instead of silently going stale.
 
+## Nuxt
+
+The CLI and the `AGENTS.md` block describe a Vite single-page app: `src/main.*`, `src/App.vue`,
+`src/azion-ui.css`, `vite.config` and a router file. A Nuxt app meets the same contract in other
+files. `<src>` is the app's `srcDir` (`app/` in Nuxt 4, the project root in Nuxt 3).
+
+| Vite SPA                                              | Nuxt                                                                                                                                                                        |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/App.vue` around `RouterView`                     | `<src>/app.vue` with `ConfigProvider` around `<NuxtLayout><NuxtPage /></NuxtLayout>`; `<src>/layouts/default.vue` holds the console layout and renders `<slot />`           |
+| A route outside the layout (a create flow, sign in)   | one layout per shell (`layouts/create.vue` with `top-bar/top-bar-creation`, `layouts/auth.vue`), each with its own bar and `<main>`; `definePageMeta({ layout: 'create' })` |
+| A catch-all route and an error boundary               | `<src>/error.vue` rendering `state/state-error-page` from `error.statusCode`. It replaces `app.vue`, so it mounts `ConfigProvider` and `<NuxtLayout>` itself                |
+| `src/main.*`: `.use(ToastPlugin)`, `@aziontech/icons` | a plugin in `<src>/plugins/`: `nuxtApp.vueApp.use(ToastPlugin)` and `import '@aziontech/icons'`                                                                             |
+| `import './azion-ui.css'` at the entry                | `css: ['~/azion-ui.css']` in `nuxt.config`, the file in `<src>`                                                                                                             |
+| `azionUi()` in `vite.config`                          | `vite: { plugins: [tailwindcss(), azionUi({ file: 'azion-ui.sources.css' })], ssr: { noExternal: ['@aziontech/ui'] } }` in `nuxt.config`; `file` is relative to `<src>`     |
+| `add` into the views folder, plus a route entry       | `add <block-id> --dest <src>/<folder outside pages/>`; the file under `pages/` is the routed page that feeds the block, and there is no route entry to add                  |
+| `<html lang>` and `data-theme` in `index.html`        | `app.head.htmlAttrs` in `nuxt.config`, or `useHead({ htmlAttrs: { lang } })` when the locale can change                                                                     |
+| Focus on the `h1` or the first field after navigation | one handler for every route (a plugin on the `page:finish` hook, or the layout), not an `onMounted` in each page                                                            |
+
+<!-- snippet: partial -->
+
+```ts
+import tailwindcss from '@tailwindcss/vite'
+import azionUi from '@aziontech/ui/vite-plugin'
+
+export default defineNuxtConfig({
+  css: ['~/azion-ui.css'],
+  app: { head: { htmlAttrs: { lang: 'en' } } },
+  vite: {
+    plugins: [tailwindcss(), azionUi({ file: 'azion-ui.sources.css' })],
+    ssr: { noExternal: ['@aziontech/ui'] }
+  }
+})
+```
+
+Server rendering:
+
+- Leave `now` unset on `ConfigProvider`, or pass one fixed moment the server and the browser share;
+  never `Date.now()` in setup.
+- `useCollection` takes `url: { adapter: routerAdapter(useRouter()) }`; its saved preferences are
+  read after mount, so the server and the browser render the same first page.
+- `CodeEditor` renders its plain editor on the server and upgrades in the browser.
+
+What the commands do in a Nuxt app today:
+
+- **`init`** writes the Vite paths (`src/azion-ui.css`, `src/azion-ui.sources.css`, the entry
+  import in `src/main.*`). Run `init --dry-run` and apply each step to the file in the table. The
+  steps that do not depend on the framework apply as printed: `eslint.config.mjs`,
+  `.stylelintrc.json`, `.mcp.json`, the pre-commit hook, the `.agents/` files and the `AGENTS.md`
+  block. They are the enforcement, so they are not optional because the app already renders.
+- **`doctor`** reads `src/azion-ui.css` and looks for the Vite config and a `ConfigProvider` under
+  `src/`. In a Nuxt app the theme import, `azion-ui.css`, css sources, Vite plugin and config
+  provider lines report on files that are not there: treat them as not checked and check the table
+  by hand. The lint, Stylelint, MCP, hook and agent-file lines are right.
+- **`add`** defaults to `src/views` and prints a route entry: pass `--dest`, and ignore the route.
+- **`css`** rewrites `src/azion-ui.sources.css`; in Nuxt the Vite plugin keeps the list in `<src>`.
+
 ## Project contract
 
 Every repository that builds Azion product screens or web pages on Azion UI meets these conditions

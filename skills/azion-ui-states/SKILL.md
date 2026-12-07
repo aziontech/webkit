@@ -66,6 +66,7 @@ missing any is not done.
 | **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `EmptyState` with a "clear filters" action — distinct copy from first-run empty           |
 | **Partial**                              | some rows loaded, more paging in                | render what arrived + an inline `Spinner`/"load more"; never blank the list               |
 | **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a `Alert` in the view (or a `toast` for a transient action) with what failed + a retry    |
+| **Missing** (the page's own subject)     | unknown route, record 404, 403, a failed page   | a whole-page state, not an `Alert` with Retry (Whole-page states, below)                  |
 | **Success** (transient)                  | a mutation completed                            | optional toast; don't leave the user guessing whether it worked                           |
 
 **One rule between first use and empty.** A collection that has **never** had an item shows
@@ -77,6 +78,50 @@ left out it treats an empty list with no filter as first use.
 Field-level validation is **not** in this matrix — a bad email or a required value stays inline next
 to the field (see [Forms](../azion-ui-form/SKILL.md) and the toast-vs-field boundary below). This pattern is about the
 **view's** data states, not a single input's.
+
+## Whole-page states: the page itself cannot be shown
+
+The matrix above is about a view inside a page that rendered. A different case is the page whose
+own subject is missing: the address matches nothing, the record behind the route does not exist,
+the person may not see it, or the server failed before the page had anything to show. That is never
+an `Alert` with Retry over an empty frame, and never the framework's default error screen. It is one
+of the whole-page blocks:
+
+| What happened                                         | Status | Render                                                                                                             |
+| ----------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| The address matches no route                          | 404    | `state/state-error-page` (the primary: Go to home and Docs)                                                        |
+| The route is valid and its record does not exist      | 404    | `state/state-error-page` `ResourceNotFound`, naming the resource and its ID, with the way back to its list         |
+| A version link that points nowhere                    | 404    | `detail/detail-version` `NotFound`                                                                                 |
+| The person's role does not include the page           | 403    | `state/state-error-page` `Forbidden`                                                                               |
+| The account sent too many requests                    | 429    | `state/state-error-page` `RateLimited`                                                                             |
+| The page failed on the server                         | 500    | `state/state-error-page` `ServerError`                                                                             |
+| Scheduled maintenance                                 | 503    | `state/state-error-page` `Maintenance`                                                                             |
+| The session ended while the person was away           | 401    | `state/state-error-page` `SessionExpired`, signed out, without the rail                                            |
+| The whole page or shell is still arriving             |        | `state/state-page-skeleton`: `Session` over a list, `SessionDetail`, `SessionForm`, `SessionHome`, `VersionDetail` |
+| A first-level list before the account owns a resource |        | `state/state-first-use` ([List pages](../azion-ui-lists/SKILL.md), Empty is not no-match)                          |
+
+- **Every app ships a catch-all and an error boundary** that render `state/state-error-page`
+  inside the shell (every state but `SessionExpired` keeps the rail, so the person can move on).
+  With Vue Router that is a last `/:pathMatch(.*)*` route, plus an `ErrorBoundary` around the page
+  slot whose `fallback` slot renders the block's `ServerError`; in Nuxt it is `error.vue` (the
+  "On Nuxt" table of the `AGENTS.md` block).
+- **Render it on the address the person asked for.** No redirect to `/404`, so a reload tries the
+  real address again; when the server renders the page, it answers with the matching HTTP status.
+- **A missing record takes the page's place.** When the request for the record behind a detail
+  route answers 404, the page renders `ResourceNotFound` and nothing of the record's own chrome: no
+  tabs, no page actions, no Delete, no form. The raw ID is never the page title.
+- **A 403 is not a 404.** Inside the product, say that the page exists and who can grant access;
+  use 404 only where naming the page would leak information.
+- **A failed session lookup is not "signed out".** When the request that checks the session fails
+  with a 5xx or no answer, render `ServerError` with Try again; route to sign-in only on an answer
+  that says the session ended.
+- **A first paint has the page's shape.** `state/state-page-skeleton` draws the real page's grid
+  (list, detail, form, Home); five full-width bars are not a detail page.
+
+Two answers are still open in the package, so pick one per app and keep it everywhere: an ended
+session is drawn both as this block's `SessionExpired` and as the notice on the sign-in card
+(`auth/auth-sign-in` `SessionExpired`), and [Calling the Azion API](../azion-ui-azion-api/SKILL.md)
+signs a personal-token app out on a 403 where this block draws `Forbidden`.
 
 ## Loading: pick by the direction of the flow
 
@@ -421,6 +466,9 @@ if you leave.' })`, not closable, no action. The failure is `toast.error` with `
 - Hand-rolled "Nothing here" strings or bespoke spinners are forbidden when `EmptyState` / `Skeleton`
   / `Spinner` exist — resolve them via the MCP/catalog.
 - Field validation is inline (`Field` + `message`), never in this matrix and never a toast.
+- A page whose subject is missing (unknown route, missing record, 403, 429, 5xx) renders
+  `state/state-error-page` inside the shell, never an `Alert` over an empty frame and never the
+  framework's default error screen; every app ships the catch-all and the error boundary for it.
 - A build or deploy run reports through one toast per run, on success and failure, and its outcome
   toasts carry **Edit** and **Redeploy**, never _View deployments_ (`state/state-async-submit`).
 
@@ -453,6 +501,7 @@ End with: `states + async sound` or `N gaps — fix before polish`.
 - Every data-backed view renders loading, empty, and error — plus partial where it paginates.
 - Skeleton reserves the arriving layout; controls show their own loading; no blank async panels.
 - First-run empty ≠ no-results empty (distinct copy + action).
+- An unknown address and a detail route with a deleted record each render `state/state-error-page` inside the shell, with the rail still usable and no tabs or actions of the missing record.
 - Every async action locks its scope off **one** flag: trigger `:loading`, every field `:disabled`.
 - The handler guards on the flag and releases it in `finally` (success **and** failure).
 - `<Toaster>` is mounted once, at the app root, and no page or view renders one; request/API errors raise `toast.error` / `toast.promise` with what failed + how to recover (Retry where it applies).
