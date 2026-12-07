@@ -151,8 +151,6 @@ export function collectAzionUiImports(appDir) {
   return { files: files.map((f) => relative(appDir, f).split('\\').join('/')), imports }
 }
 
-// A reviewed block lays its form fields in `SettingsRow` (label, control, `FieldError`), so a page
-// started from such a block does the `Field` job without importing `Field` (R4-OD-2).
 export const SAME_JOB = { field: ['settings-row'] }
 
 export function importedAs(scan, id) {
