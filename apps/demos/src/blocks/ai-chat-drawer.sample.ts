@@ -163,10 +163,10 @@ export const sampleSuggestions: SuggestionGroupItem[] = [
 
 export const sampleProviders: PromptInputMenuOption[] = [
   { value: 'azion', label: 'Azion AI', icon: 'az az-azion' },
-  { value: 'google', label: 'Google', icon: 'az az-gemini' },
-  { value: 'anthropic', label: 'Anthropic', icon: 'az az-claude' },
-  { value: 'openai', label: 'OpenAI', icon: 'az az-openai' },
-  { value: 'meta', label: 'Meta', icon: 'az az-meta' }
+  { value: 'google', label: 'Google', icon: 'az-color az-gemini' },
+  { value: 'anthropic', label: 'Anthropic', icon: 'az-color az-claude' },
+  { value: 'openai', label: 'OpenAI', icon: 'az-color az-openai' },
+  { value: 'meta', label: 'Meta', icon: 'az-color az-meta' }
 ]
 
 export const sampleModels: PromptInputMenuOption[] = [
@@ -174,50 +174,50 @@ export const sampleModels: PromptInputMenuOption[] = [
     value: 'gemini-4-neon',
     label: 'Gemini 4 Neon',
     provider: 'google',
-    icon: 'az az-gemini',
+    icon: 'az-color az-gemini',
     shortcut: '⌘1'
   },
   {
     value: 'gemini-4-carbon',
     label: 'Gemini 4 Carbon',
     provider: 'google',
-    icon: 'az az-gemini',
+    icon: 'az-color az-gemini',
     shortcut: '⌘2'
   },
   {
     value: 'gemini-3-8-flash',
     label: 'Gemini 3.8 Flash',
     provider: 'google',
-    icon: 'az az-gemini',
+    icon: 'az-color az-gemini',
     shortcut: '⌘3'
   },
   {
     value: 'claude-opus-4-5',
     label: 'Claude Opus 4.5',
     provider: 'anthropic',
-    icon: 'az az-claude',
+    icon: 'az-color az-claude',
     shortcut: '⌘4'
   },
   {
     value: 'claude-sonnet-4',
     label: 'Claude Sonnet 4',
     provider: 'anthropic',
-    icon: 'az az-claude',
+    icon: 'az-color az-claude',
     shortcut: '⌘5'
   },
-  { value: 'gpt-5-2', label: 'GPT-5.2', provider: 'openai', icon: 'az az-openai', shortcut: '⌘6' },
+  { value: 'gpt-5-2', label: 'GPT-5.2', provider: 'openai', icon: 'az-color az-openai', shortcut: '⌘6' },
   {
     value: 'gpt-5-mini',
     label: 'GPT-5 Mini',
     provider: 'openai',
-    icon: 'az az-openai',
+    icon: 'az-color az-openai',
     shortcut: '⌘7'
   },
   {
     value: 'llama-4-maverick',
     label: 'Llama 4 Maverick',
     provider: 'meta',
-    icon: 'az az-meta',
+    icon: 'az-color az-meta',
     shortcut: '⌘8'
   },
   {
