@@ -121,6 +121,7 @@ type SourcePage = {
   title: string
   summary: string
   extra?: AreaPage['extra']
+  english?: true
 }
 
 const SOURCE_PAGES: SourcePage[] = [
@@ -168,6 +169,36 @@ const SOURCE_PAGES: SourcePage[] = [
     title: 'Writing style',
     summary:
       'Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.'
+  },
+  {
+    path: '/marketing/slides',
+    area: 'marketing',
+    source: 'templates/slides',
+    copy: 'templatesSlides',
+    title: 'Slide decks',
+    summary:
+      'The Azion deck model for PowerPoint and Google Slides: canvas, grid, theme, type, the twelve layouts, charts and tables.',
+    english: true
+  },
+  {
+    path: '/marketing/documents',
+    area: 'marketing',
+    source: 'templates/documents',
+    copy: 'templatesDocuments',
+    title: 'Documents',
+    summary:
+      'The Azion document model for Word and Google Docs: page, named styles, cover, header and footer, tables and the four kinds.',
+    english: true
+  },
+  {
+    path: '/marketing/spreadsheets',
+    area: 'marketing',
+    source: 'templates/spreadsheets',
+    copy: 'templatesSpreadsheets',
+    title: 'Spreadsheets',
+    summary:
+      'The Azion spreadsheet model for Excel and Google Sheets: workbook, About sheet, cell styles, number formats and charts.',
+    english: true
   }
 ]
 
@@ -350,9 +381,6 @@ export const PLANNED_PAGES: PlannedPage[] = [
   { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
   { path: '/product-ui/releases', area: 'product-ui', key: 'productUiReleases' },
   { path: '/marketing/website/page-files', area: 'marketing', key: 'websitePageFiles' },
-  template('slides', 'templatesSlides'),
-  template('documents', 'templatesDocuments'),
-  template('spreadsheets', 'templatesSpreadsheets'),
   template('social', 'templatesSocial'),
   template('events', 'templatesEvents')
 ]
@@ -499,6 +527,12 @@ export const BRAND_CONTENT = [
   '/brand/interface-text'
 ]
 
+export const OFFICE_TEMPLATES = [
+  '/marketing/slides',
+  '/marketing/documents',
+  '/marketing/spreadsheets'
+]
+
 export const FOUNDATIONS_CONTENT = [
   '/foundations/visual-language',
   '/foundations/messages',
@@ -546,7 +580,10 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
     },
     {
       label: 'marketingTemplates',
-      paths: PLANNED_PAGES.filter((page) => page.team).map((page) => page.path)
+      paths: [
+        ...OFFICE_TEMPLATES,
+        ...PLANNED_PAGES.filter((page) => page.team).map((page) => page.path)
+      ]
     }
   ],
   ai: [{ paths: ['/ai', '/ai/generative-ui'] }]

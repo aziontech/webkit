@@ -439,18 +439,21 @@ export const en = {
     },
     templatesSlides: {
       title: 'Slide decks',
-      summary: 'The Azion presentation master.',
-      lead: 'The presentation master, with cover, section, content, chart and closing slides, in PowerPoint and Google Slides, with a preview of each slide.'
+      summary:
+        'The Azion deck model for PowerPoint and Google Slides: canvas, grid, theme, type, the twelve layouts, charts and tables.',
+      lead: 'One 16:9 dark canvas, one grid, one theme and twelve named layouts, with the exact values a person or an agent builds a deck from.'
     },
     templatesDocuments: {
       title: 'Documents',
-      summary: 'Letterhead, proposals and administrative documents.',
-      lead: 'Letterhead, proposal and administrative documents, where the extended technologies lockup belongs, in Word and Google Docs.'
+      summary:
+        'The Azion document model for Word and Google Docs: page, named styles, cover, header and footer, tables and the four kinds.',
+      lead: 'Proposals, reports, letterheads and administrative documents on one page model and one set of named styles, with the exact values a person or an agent builds from.'
     },
     templatesSpreadsheets: {
       title: 'Spreadsheets',
-      summary: 'Spreadsheets with the Azion brand.',
-      lead: 'Spreadsheet templates with the Azion brand, in Excel and Google Sheets.'
+      summary:
+        'The Azion spreadsheet model for Excel and Google Sheets: workbook, About sheet, cell styles, number formats and charts.',
+      lead: 'One workbook structure, one set of cell styles and number formats, with the exact values a person or an agent builds a spreadsheet from.'
     },
     templatesSocial: {
       title: 'Social',

@@ -23,6 +23,7 @@ import {
   isEnglishOnlyPlanned,
   isWebsiteCategory,
   MOVED,
+  OFFICE_TEMPLATES,
   PAGE_FRAME_COMPONENTS,
   PAGE_SOURCES,
   pathLang,
@@ -257,7 +258,9 @@ test('a page still being written has its own body file with a Coming soon state'
     for (const key of keys.filter((name) => translated || !isEnglishOnlyPlanned(name)))
       assert.match(
         text,
-        new RegExp(`\\b${key}: \\{\\s*title:\\s*${quoted},\\s*summary:\\s*${quoted},\\s*lead:\\s*${quoted}`),
+        new RegExp(
+          `\\b${key}: \\{\\s*title:\\s*${quoted},\\s*summary:\\s*${quoted},\\s*lead:\\s*${quoted}`
+        ),
         `${catalog} ${key}`
       )
     for (const key of ['comingSoon', 'plannedNote', 'aiBrandContentTitle', 'aiBrandContentLead'])
@@ -280,7 +283,7 @@ test('a Marketing template is a team-only notice: no files, no downloads, no ind
   assert.match(planned, /'noindex, nofollow'/)
   const team = PLANNED_PAGES.filter((entry) => entry.team)
   assert.deepEqual(
-    team.map((entry) => entry.path),
+    [...OFFICE_TEMPLATES, ...team.map((entry) => entry.path)],
     AREA_SECTIONS.marketing[1]?.paths
   )
   for (const item of team) {
@@ -299,11 +302,12 @@ const SOURCES = readdirSync(new URL('../content/', import.meta.url), {
   recursive: true,
   encoding: 'utf8'
 })
-  .filter((name) => /^(brand|content)\/[a-z-]+\.md$/.test(name))
+  .filter((name) => /^(brand|content|templates)\/[a-z-]+\.md$/.test(name))
+  .filter((name) => name !== 'templates/agent-skill.md')
   .map((name) => ({ markdown: `${CONTENT_ROOT}/${name}`, text: read(`content/${name}`) }))
 
 test('every Brand Book source is wired into the page its front matter names', () => {
-  assert.equal(SOURCES.length, 10)
+  assert.equal(SOURCES.length, 13)
   const wired = new Map([
     ...AREA_PAGES.map((page) => [page.markdown, page.path] as const),
     ...PAGE_SOURCES.map((page) => [page.markdown, page.path] as const)
@@ -436,7 +440,7 @@ test('Brand and the English-only pages elsewhere: no translated strings, pages r
 test('Brand and Content Markdown lives on the site, never in the npm package', () => {
   const index = brandContentLlms()
   assert.match(index, /^## Brand and content$/m)
-  for (const group of ['brand', 'content'])
+  for (const group of ['brand', 'content', 'templates'])
     for (const name of readdirSync(new URL(`../content/${group}/`, import.meta.url)).filter(
       (file) => file.endsWith('.md')
     ))

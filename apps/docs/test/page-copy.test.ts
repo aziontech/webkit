@@ -101,7 +101,7 @@ test('a page still being written takes every word from the three catalogs', () =
     'components/planned-notice.vue',
     ...vueFiles('pages/planned/')
   ]
-  assert.ok(files.length > 10)
+  assert.ok(files.length >= 10)
   for (const file of files) {
     const template = read(file).split('<template>')[1] ?? ''
     assert.doesNotMatch(template, />\s*[A-Za-z][^<{]*</, file)

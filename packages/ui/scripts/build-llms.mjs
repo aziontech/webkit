@@ -1206,7 +1206,7 @@ function header(catalog) {
     '',
     `Installed copy: \`node_modules/${catalog.package}/llms/\`. Every component also has a JSON API next to its page (\`components/<name>.json\`).`,
     '',
-    `Brand and content (logo use, color, typography, imagery, partners, voice and tone, messaging, writing style) are not in this package: the text is English only and changes between releases. Read it from the live site, ${SITE_URL}/llms.txt (section "Brand and content"), where each page is Markdown at \`${SITE_URL}/llms/brand/<page>.md\` or \`${SITE_URL}/llms/content/<page>.md\`.`,
+    `Brand and content (logo use, color, typography, imagery, partners, voice and tone, messaging, writing style) are not in this package: the text is English only and changes between releases. Read it from the live site, ${SITE_URL}/llms.txt (section "Brand and content"), where each page is Markdown at \`${SITE_URL}/llms/brand/<page>.md\` or \`${SITE_URL}/llms/content/<page>.md\`. Slide decks, documents and spreadsheets (PowerPoint, Word, Excel, Google Slides, Docs, Sheets) follow the models at \`${SITE_URL}/llms/templates/slides.md\`, \`documents.md\` and \`spreadsheets.md\`; the agent skill for them is \`${SITE_URL}/llms/templates/agent-skill.md\`.`,
     ''
   ].join('\n')
 }

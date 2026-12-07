@@ -333,7 +333,7 @@ await check(
       ['/foundations/messages', 'Messages and errors', false],
       ['/product-ui/releases', 'Releases', false],
       ['/marketing/website/page-files', 'Writing a page file', false],
-      ['/marketing/spreadsheets', 'Spreadsheets', true],
+      ['/marketing/social', 'Social', true],
       ['/marketing/events', 'Events', true]
     ]) {
       await open(path)

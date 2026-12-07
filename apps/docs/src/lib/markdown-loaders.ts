@@ -5,6 +5,7 @@ export const foundationDocs = import.meta.glob<MarkdownDoc>(
     '../../../../rules/*.md',
     '../../content/brand/*.md',
     '../../content/content/*.md',
+    '../../content/templates/*.md',
     '../../../../packages/ui/README.md',
     '../../../../packages/ui/docs/AI.md',
     '../../../../packages/ui/docs/GENERATIVE_UI.md',
