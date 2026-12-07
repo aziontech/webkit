@@ -98,10 +98,17 @@ function createSlideTimer(
   return { start, stop, reset }
 }
 
+function useReducedMotionAfterMount(): ComputedRef<boolean> {
+  const preference = usePreferredReducedMotion()
+  const mounted = ref(false)
+  onMounted(() => (mounted.value = true))
+  return computed(() => mounted.value && preference.value === 'reduce')
+}
+
 export function useAutoplayProgress(
   options: UseAutoplayProgressOptions
 ): UseAutoplayProgressReturn {
-  const reducedMotion = usePreferredReducedMotion()
+  const reducedMotion = useReducedMotionAfterMount()
   const { t } = useTranslate({ common: en.common })
 
   const paused = ref(false)
@@ -111,14 +118,7 @@ export function useAutoplayProgress(
 
   const { visible, disconnect } = observeVisibility(() => toValue(options.target))
 
-  // The server cannot read prefers-reduced-motion, so it renders autoplay on. Reading the
-  // preference only after mount keeps the first client render equal to the server HTML
-  // (no hydration mismatch on the pause button and progress bar); the timer never starts before then.
-  const mounted = ref(false)
-
-  const autoplayEnabled = computed(
-    () => toValue(options.enabled) && !(mounted.value && reducedMotion.value === 'reduce')
-  )
+  const autoplayEnabled = computed(() => toValue(options.enabled) && !reducedMotion.value)
 
   const autoplayRunning = computed(
     () => autoplayEnabled.value && !paused.value && !pointerInside.value && !focusInside.value
@@ -153,7 +153,6 @@ export function useAutoplayProgress(
   watch(playing, (on) => (on ? start() : stop()))
 
   onMounted(() => {
-    mounted.value = true
     if (playing.value) start()
   })
 
