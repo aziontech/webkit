@@ -119,4 +119,41 @@ describe('useAutoplayProgress', () => {
     await wait(450)
     expect(onAdvance).not.toHaveBeenCalled()
   })
+
+  it('renders autoplay on before mount like the server, then turns it off under reduced motion', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (media: string) =>
+        ({
+          matches: media.includes('prefers-reduced-motion: reduce'),
+          media,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false
+        }) as MediaQueryList
+    )
+    let beforeMount: boolean | undefined
+    const { api, onAdvance, unmount } = (() => {
+      const onAdvanceFn = vi.fn()
+      let created: UseAutoplayProgressReturn | undefined
+      const view = render(
+        defineComponent({
+          setup() {
+            created = useAutoplayProgress({ enabled: true, interval: 100, onAdvance: onAdvanceFn })
+            beforeMount = created.autoplayEnabled.value
+            return () => h('div')
+          }
+        })
+      )
+      return { api: created!, onAdvance: onAdvanceFn, unmount: view.unmount }
+    })()
+    expect(beforeMount).toBe(true)
+    await nextTick()
+    expect(api.autoplayEnabled.value).toBe(false)
+    await wait(250)
+    expect(onAdvance).not.toHaveBeenCalled()
+    unmount()
+  })
 })

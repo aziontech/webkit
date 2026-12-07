@@ -111,8 +111,13 @@ export function useAutoplayProgress(
 
   const { visible, disconnect } = observeVisibility(() => toValue(options.target))
 
+  // The server cannot read prefers-reduced-motion, so it renders autoplay on. Reading the
+  // preference only after mount keeps the first client render equal to the server HTML
+  // (no hydration mismatch on the pause button and progress bar); the timer never starts before then.
+  const mounted = ref(false)
+
   const autoplayEnabled = computed(
-    () => toValue(options.enabled) && reducedMotion.value !== 'reduce'
+    () => toValue(options.enabled) && !(mounted.value && reducedMotion.value === 'reduce')
   )
 
   const autoplayRunning = computed(
@@ -148,6 +153,7 @@ export function useAutoplayProgress(
   watch(playing, (on) => (on ? start() : stop()))
 
   onMounted(() => {
+    mounted.value = true
     if (playing.value) start()
   })
 
