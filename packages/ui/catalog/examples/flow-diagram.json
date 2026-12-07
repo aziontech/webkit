@@ -1,0 +1,19 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "The data-driven default draws every field it is given: an icon and type over the name, a location, a status dot and text, metrics in the footer, details that open, and labelled edges with their timing. The edges also set the columns, so the two services that serve in parallel share one.",
+   "file": "examples/flow-diagram/default.vue"
+  },
+  {
+   "name": "Architecture",
+   "summary": "A whole architecture: customers, devices and attackers on one side, Azion in the middle, clouds and their data on the other. `groups` frame the nodes, `type` picks each icon, and `show-controls` adds the Graph and List switch and the zoom buttons. Select a node to light everything it reaches and everything that reaches it.",
+   "file": "examples/flow-diagram/architecture.vue"
+  },
+  {
+   "name": "Edit the architecture",
+   "summary": "The `actions` and `group-actions` slots put a + and a remove button on nodes and groups. Here + opens a menu that adds a database, cache, storage or queue below the store or inside the cloud; a new resource carries a `badge` and a dashed outline until it is deployed.",
+   "file": "examples/flow-diagram/edit-architecture.vue"
+  }
+ ]
+}

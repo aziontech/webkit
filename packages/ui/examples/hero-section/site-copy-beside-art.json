@@ -1,0 +1,28 @@
+{
+  "_id": "hero-section",
+  "props": {
+    "variant": "copy-beside-art",
+    "eyebrow": "AWS Alternative Comparison",
+    "title": "Stop being the integrator",
+    "description": "Azion delivers one platform, distributed by default: one configuration, one bill, security included.",
+    "primaryAction": {
+      "label": "Talk to sales",
+      "href": "https://www.azion.com/en/contact/",
+      "trailing": true
+    },
+    "illustration": "global-network",
+    "illustrationAriaLabel": "Stop being the integrator",
+    "marqueeLabel": "Trusted by teams running critical workloads",
+    "marqueeMarks": [
+      "agibank",
+      "radware",
+      "america-movil",
+      "gpa",
+      "fourbank",
+      "global-fashion-group",
+      "herospark",
+      "itau",
+      "magalu"
+    ]
+  }
+}

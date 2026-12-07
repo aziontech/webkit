@@ -1,0 +1,8 @@
+{
+ "variants": [],
+ "sfcFile": "blocks/page/page-product/page-product.vue",
+ "guidelinesFile": "blocks/page/page-product/guidelines.md",
+ "fileSources": [
+  "sample.ts"
+ ]
+}

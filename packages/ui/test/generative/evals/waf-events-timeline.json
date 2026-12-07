@@ -1,0 +1,56 @@
+{
+  "id": "waf-events-timeline",
+  "prompt": "What did the WAF block on acme-store this morning?",
+  "tree": [
+    {
+      "component": "Timeline",
+      "key": "waf",
+      "props": {
+        "ariaLabel": "WAF events this morning",
+        "timeFormat": "utc"
+      },
+      "children": [
+        {
+          "component": "TimelineGroup",
+          "key": "today",
+          "props": {
+            "label": "Today"
+          },
+          "children": [
+            {
+              "component": "TimelineItem",
+              "key": "sqli",
+              "props": {
+                "title": "SQL injection blocked",
+                "description": "12 requests to /api/search from 203.0.113.24",
+                "time": "2026-12-03T09:12:00Z",
+                "severity": "danger"
+              }
+            },
+            {
+              "component": "TimelineItem",
+              "key": "xss",
+              "props": {
+                "title": "Cross-site scripting blocked",
+                "description": "3 requests to /comments",
+                "time": "2026-12-03T08:40:00Z",
+                "severity": "warning"
+              }
+            },
+            {
+              "component": "TimelineItem",
+              "key": "rule",
+              "props": {
+                "title": "Rule set updated",
+                "actor": "Jane Doe",
+                "time": "2026-12-03T08:00:00Z",
+                "severity": "info"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": "valid"
+}

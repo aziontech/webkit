@@ -1,0 +1,24 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "The domains are loading: the card keeps its footer and the table shows its loading rows with aria-busy.",
+   "file": "blocks/detail/detail-domains-card/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "A resource with no domains: the table shows its empty state and the footer counts 0 domains beside Add domain.",
+   "file": "blocks/detail/detail-domains-card/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The domains could not load: a danger Alert with Retry takes the table's place, and the footer keeps Add domain.",
+   "file": "blocks/detail/detail-domains-card/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-domains-card/detail-domains-card.vue",
+ "guidelinesFile": "blocks/detail/detail-domains-card/guidelines.md",
+ "fileSources": [
+  "sample.ts"
+ ]
+}

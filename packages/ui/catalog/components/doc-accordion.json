@@ -1,0 +1,42 @@
+{
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The question the trigger shows inside a `DocAccordionGroup`."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Opens this entry on first render."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The answer shown when the entry is open."
+  }
+ ],
+ "purpose": "One collapsible entry inside a `DocAccordionGroup`. Inside a group it renders its own `Accordion` entry (the trigger with its title and the panel with its body) and, with `defaultOpen`, opens itself through the Accordion context; the group owns the open-state model. Rendered on its own it is a `display: contents` wrapper around its body.",
+ "useWhen": [
+  "As a direct child of `DocAccordionGroup`."
+ ],
+ "avoidWhen": [
+  "Outside a `DocAccordionGroup` — it renders no trigger of its own."
+ ],
+ "related": [
+  "`DocAccordionGroup` — the group it renders an entry of."
+ ],
+ "bestPractices": [
+  "Keep the title a question; keep the body prose."
+ ],
+ "channels": [
+  "app",
+  "docs"
+ ]
+}

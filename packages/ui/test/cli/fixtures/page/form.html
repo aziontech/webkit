@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Create resource</title>
+  </head>
+  <body>
+    <main>
+      <h1>Create resource</h1>
+      <form id="form">
+        <label for="name">Name</label>
+        <input id="name" />
+        <label for="region">Region</label>
+        <select id="region">
+          <option>United States</option>
+          <option>Europe</option>
+        </select>
+        <span id="plan-label">Plan</span>
+        <button type="button" id="plan" role="combobox" aria-labelledby="plan-label" aria-expanded="false" aria-controls="plans">Free</button>
+        <ul id="plans" role="listbox" hidden>
+          <li role="option" aria-selected="true">Free</li>
+          <li role="option" aria-selected="false">Business</li>
+        </ul>
+        <label for="owner">Owner</label>
+        <input id="owner" role="combobox" aria-expanded="false" aria-controls="owners" autocomplete="off" />
+        <ul id="owners" role="listbox" aria-label="Owner" hidden>
+          <li role="option">Alex Morgan alex.morgan@example.com</li>
+          <li role="option">Sam Lee sam.lee@example.com</li>
+        </ul>
+        <button type="button" id="help" aria-expanded="false">Help</button>
+        <div id="help-dialog" role="dialog" aria-label="Help" hidden><p>Names are unique.</p></div>
+        <button type="button" id="dead">Does nothing</button>
+        <button type="submit">Save</button>
+      </form>
+      <p id="status" role="status"></p>
+      <button type="button">Copy</button>
+      <button type="button">Copy</button>
+    </main>
+    <script>
+      const plan = document.getElementById('plan')
+      const plans = document.getElementById('plans')
+      plan.addEventListener('click', () => {
+        plans.hidden = false
+        plan.setAttribute('aria-expanded', 'true')
+      })
+      for (const option of plans.querySelectorAll('[role=option]')) {
+        option.addEventListener('click', () => {
+          plan.textContent = option.textContent
+          plans.hidden = true
+          plan.setAttribute('aria-expanded', 'false')
+        })
+      }
+      const owner = document.getElementById('owner')
+      const owners = document.getElementById('owners')
+      owner.addEventListener('input', () => {
+        owners.hidden = !owner.value
+        owner.setAttribute('aria-expanded', String(!owners.hidden))
+      })
+      for (const option of owners.querySelectorAll('[role=option]')) {
+        option.addEventListener('click', () => {
+          owner.value = option.textContent.split(' ').slice(0, 2).join(' ')
+          owners.hidden = true
+          owner.setAttribute('aria-expanded', 'false')
+        })
+      }
+      const help = document.getElementById('help')
+      const dialog = document.getElementById('help-dialog')
+      help.addEventListener('click', () => {
+        dialog.hidden = false
+        help.setAttribute('aria-expanded', 'true')
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          dialog.hidden = true
+          help.setAttribute('aria-expanded', 'false')
+        }
+      })
+      document.getElementById('form').addEventListener('submit', (event) => {
+        event.preventDefault()
+        const name = document.getElementById('name').value
+        const region = document.getElementById('region').value
+        document.getElementById('status').textContent = name
+          ? `${name} was created in ${region} on ${plan.textContent} for ${owner.value || 'nobody'}.`
+          : 'Name is required.'
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,220 @@
+# Azion UI visual suite
+
+`@aziontech/ui-visual` is the styled visual regression of Azion UI: Playwright screenshots, with
+the real theme CSS, of the docs site's examples and blocks and of the demos. The browser unit
+suite (`packages/ui`, Vitest) runs without CSS and owns behavior, structure and ARIA; this
+suite owns pixels: layout, color, contrast in context, focus rings, overflow.
+
+```bash
+pnpm build:docs && pnpm build:demos   # the suite serves apps/docs/dist and apps/demos/dist
+pnpm test:visual                      # compare with apps/visual/baselines
+pnpm update:visual                    # rewrite the baselines (only inside the Playwright image)
+```
+
+## What it covers
+
+| Spec                             | Pages                                                                                                                              | Matrix                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/examples.spec.ts`         | `/example?path=<dir>/<file>` — the first example of every component                                                                | light 1280, dark 1280, light 390                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `tests/blocks.spec.ts`           | `/frame/<state>/<id>` — the primary state of every block                                                                           | light 1280, dark 1280, dark 390; every state of `ai/*` in light and dark at 320 and 1280 and right to left, and their `ToolViews` states also at 390                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `tests/demos.spec.ts`            | every demo route, plus the flows end to end                                                                                        | light 1280, dark 1280, dark 390; resource routes also light 1280 right to left in pt-BR                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `tests/agent-tasks.spec.ts`      | one task per demo flow from `apps/demos/agent-tasks.json` (create, filter, edit, delete, deploy, chat, tickets, keys, onboarding)  | dark 1280: runs the steps the way an agent does, by role and accessible name (`@aziontech/ui/page-check`, the engine of `azion-ui page`), and fails on a step it cannot finish                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `tests/chat-views.spec.ts`       | the demos' `/assistant` and `/workloads/storefront` (the `ai/ai-chat-drawer` block), and the `ToolViews` frame of both chat blocks | light and dark at 390 and 1280 (the drawer at light 390 and dark 1280): an AI chat asked something answers with Azion UI components, by suggestion and by a prompt sent with Enter. `get_metrics` shows loading stat tiles under its row, then the values; a text answer and the deploy approval draw none; a structured answer streams into a `KeyValueList` and its JSON never shows; the drawer opens and closes from the keyboard, as a modal sheet on a phone. Fails on a script or console error and on an axe violation in the drawn views                                                                                                                             |
+| `tests/generative-chat.spec.ts`  | the demos' `/assistant` and `/workloads/storefront`, and the `Generative` frame of both chat blocks                                | light and dark at 390 and 1280 (the drawer at light 390 and dark 1280): the model answers with a `render_ui` tree that `GenerativeView` draws after the call's row. Placeholders show while the tree streams, then tiles, a chart, a list and a button; a typed prompt draws a timeline and a table. Tab reaches the generated Purge the cache button, Enter asks for approval, approving with the keyboard reports the result; an action off the allow-list only shows a toast; a hostile tree (an unknown component, an `onClick` prop, markup in strings) shows notices and fires no dialog. Fails on a script or console error and on an axe violation in the drawn views |
+| `tests/geometry.spec.ts`         | styled geometry that the unstyled unit suite cannot see                                                                            | `Table` cell presets at 360 / 768 / 1280, a reorder mid-drag beside frozen columns, the open `OverflowCount`, `OtpInput` at 320, team permissions, the token reveal and the account switcher at 320 / 1920 / right to left                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `tests/doubled-lines.spec.ts`    | the docs home and foundation pages, the first example of every component, the primary state of every block                         | light 390 and 1280: fails on two visible borders flush or 1px apart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `tests/region-gaps.spec.ts`      | the same pages                                                                                                                     | light 390 and 1280: fails on two page regions (a surface over a surface or a heading) closer than `--layout-group-gap`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `tests/text-on-line.spec.ts`     | the same pages, plus the component and block indexes                                                                               | light 390 and 1280: fails on a line of text closer than `--spacing-2xs` to a border or divider that is not its own control's outline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `tests/keyboard.spec.ts`         | the same pages, plus every demo route                                                                                              | light 1280: presses Tab through the page and fails on a control Tab never reaches, a stop with no visible focus ring, focus trapped outside a modal, the wrong entry focus, or Esc that skips the unsaved-changes guard, unless `keyboard-baseline.json` lists it                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `tests/audit-probe.spec.ts`      | the same pages, plus the component and block indexes and every demo route                                                          | phone (390, light, touch), phone right to left (390, dark) and desktop (1280, light): the audit's measurement probe (tap targets, page overflow, off-screen controls, small text, iOS-zoom fields, keyboard hints on touch, cut labels, unannounced new tabs, controls over text, broken images, values that reorder in right to left), unless `audit-probe-baseline.json` lists the hit                                                                                                                                                                                                                                                                                      |
+| `tests/toolbar-outlines.spec.ts` | the same pages, the docs home also in light                                                                                        | light 390 and 1280: fails on two outlined controls side by side in one header or toolbar (same row, same height) with different border colours; a text field keeps the field outline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+## Every engine
+
+`tests/engines.spec.ts` runs with its own config, `playwright.engines.config.ts`, and takes no
+screenshots (the baselines stay Chromium only). It opens every example of every component and every
+state of every block on eight projects:
+
+| Project            | Engine and profile                                  |
+| ------------------ | --------------------------------------------------- |
+| `desktop-chromium` | Chromium, 1280 px                                   |
+| `desktop-edge`     | Microsoft Edge (the `msedge` channel), 1280 px      |
+| `desktop-firefox`  | Firefox, 1280 px                                    |
+| `desktop-webkit`   | WebKit, the Safari engine, 1280 px                  |
+| `phone-chromium`   | Pixel 7, 412 px, touch, mobile user agent           |
+| `phone-webkit`     | iPhone 15, 393 px, touch, mobile user agent         |
+| `tablet-chromium`  | Galaxy Tab S9, 640 px, touch (Playwright has no S8) |
+| `tablet-webkit`    | iPad (gen 11), 820 px, touch                        |
+
+A page fails on a script error, a console error, a hydration warning, a failed request to the site,
+an example that renders nothing within 3 s, or sideways scrolling. The first example of each
+component and the primary state of each block also run the doubled-line and region-gap checks, and
+the docs home the band-edge check. The touch paths open and close Select, Combobox, DropdownMenu,
+Dialog, Drawer, Popover and DatePicker by tap (by click on the desktop projects), type in an Input
+and swipe a Carousel (a real touch drag on Chromium, the Next button elsewhere).
+
+Known findings are listed per project (or `*` for every project) and page in
+`engines-baseline.json`, with the reason under `why`; the list only shrinks, and a fixed entry is
+reported as an annotation. One Linux-only artifact is ignored: the WebKit build logs its media
+control icons as failed (`Button failed to load, iconName = …`), which Safari never does.
+
+```bash
+pnpm build:docs
+docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/playwright:v1.65.2-noble \
+  sh -c 'npx playwright install msedge && npx playwright test -c playwright.engines.config.ts'
+ENGINES_SCOPE=first npx playwright test -c playwright.engines.config.ts --project=phone-webkit   # first example only
+```
+
+`.github/workflows/cross-browser.yml` runs it sharded per project on every pull request that
+touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night, beside the
+component suite on Firefox and WebKit.
+
+## Audit probe
+
+`tests/audit-probe.spec.ts` is the deterministic part of the design audit (ROADMAP 1.12, the
+analysis in `packages/ui/docs/reviews/audit-in-ci.md`). Its rules and help text are in
+`tests/audit-probe.ts`; two fixture tests prove every rule fires on a broken page and none on a
+sound one. Hits are listed per page and pass in `audit-probe-baseline.json`, which only shrinks.
+While `armed` is `false` the test reports hits without failing; record the baseline and arm it
+once, against built sites:
+
+```bash
+node scripts/audit-probe.mjs --write-baseline --init --arm   # first run: record and arm
+node scripts/audit-probe.mjs --all --json report.json        # every example and block state
+node scripts/audit-probe.mjs --write-baseline                # drop entries that pass now
+```
+
+The workflow `audit-sweep.yml` runs the `--all` sweep every night and on the release pull request.
+
+**Changed-only probing.** On a pull request the visual job writes the probe scope first:
+`scripts/changed-scope.mjs --base HEAD^1` diffs the merge commit against its base, follows the
+import graph of `packages/ui` (sources, examples and blocks, `@aziontech/ui/<name>` resolved
+through `package.json#exports`) from each changed file to every file that imports it, and lists
+the example groups and blocks it reaches. With `VISUAL_PROBE_SCOPE` pointing at that file, the
+probe specs (audit probe, keyboard, doubled lines, region gaps, text on line, toolbar heights and
+outlines, texture backdrop) visit only those; the screenshots (`examples`, `blocks`, `demos`), the
+docs pages and the demo routes always run in full. A change to the theme, the icons, the shared
+styles, the docs site, the visual tests, the lockfile or a `packages/ui/src` file outside a
+component folder that nothing resolves probes everything. Without the variable (locally, nightly)
+every spec visits every page.
+
+## Scroll probe
+
+`scripts/scroll-probe.mjs` measures the long animation frames while it scrolls a docs page on a
+phone (390 px, 4x CPU throttling by default) and names the example section each slow frame
+mounted (audit finding A6-278, budget 100 ms). It needs a built docs site and a quiet host: on a
+loaded machine every frame grows.
+
+```bash
+pnpm build:docs && node ../docs/scripts/serve.mjs &              # PORT=4173
+node scripts/scroll-probe.mjs                                    # /components/data-table
+node scripts/scroll-probe.mjs --pages /components/data-table,/components/tree --runs 3 --json scroll.json
+node scripts/scroll-probe.mjs --cpu 1 --desktop --fail           # exit 1 on a frame over --budget
+```
+
+## Keyboard sweep
+
+`tests/keyboard.spec.ts` checks the console keyboard standard (owner decision 2026-11-20) on every
+page it visits:
+
+- **Reach**: every visible, enabled control (`button`, `a[href]`, a field, `[tabindex]` of 0 or
+  more, `role=button|link|tab|menuitem|checkbox|switch|combobox`) is a Tab stop, outside inert or
+  hidden regions. In a roving group (`radiogroup`, `tablist`, `toolbar`, `menu`, `listbox`, `grid`,
+  `tree`) and among radios of one name, one member reached counts for the group. The sweep stops
+  after 200 stops or when focus wraps.
+- **Ring**: at every stop the control, its `::before` / `::after`, an ancestor (`focus-within`) or a
+  neighbour (`peer-` and `group-` styles) shows an outline, a box shadow or a ring layer that it did
+  not show before focus.
+- **Trap**: focus never cycles without leaving the page, unless a modal is open. A text area or an
+  editor gets one Escape before Tab, the way `CodeEditor` lets focus out; an iframe is stepped through.
+- **Entry**: a task starts with focus in its first field; a page you browse starts on the body or
+  the `h1`, or inside the overlay it opens. A block is a task when it is in the `create` group, and
+  its `block.json` can say otherwise with `"keyboard": { "entry": "field" | "page" }`.
+- **Esc**: a block whose `block.json` has `"keyboard": { "escape": "cancel" }`, and the demo's
+  Create resource page, open the unsaved-changes guard when Esc is pressed on a dirty form; the demo
+  also leaves on Esc when the form is clean.
+
+Known violations are listed per page in `keyboard-baseline.json`, which only shrinks: a new
+violation fails the test, and a fixed one is reported as an annotation so the entry can go. The full
+sweep runs against built sites and rewrites the baseline, keeping only what still fails (`--init`
+records everything, for a first run only):
+
+```bash
+pnpm build:docs && pnpm build:demos
+node ../docs/scripts/serve.mjs &   # PORT=4173
+(cd ../demos && node node_modules/vite/bin/vite.js preview --port 4174) &
+node scripts/keyboard.mjs                    # the CI scope at 1280
+node scripts/keyboard.mjs --all --widths 390,1280   # every example and block state
+node scripts/keyboard.mjs --write-baseline   # drop entries that pass now
+```
+
+New examples, blocks and demo routes are picked up from the files: add an example to
+`packages/ui/examples/<name>/` and the docs page and its visual test exist; the only manual
+step is the baseline.
+
+Each test fixes the clock (2026-11-10 12:00 UTC), the time zone (UTC) and the locale, reduces
+motion, waits for fonts, and blocks every request that is not to `localhost` (remote avatars and
+fonts render their fallback), so a screenshot changes only when Azion UI does. States that
+animate on timers (the `streaming` states of the AI blocks) run on Playwright's fake clock,
+advanced a fixed 1.5 s. A comparison fails above 100 differing pixels (`maxDiffPixels`), small
+enough to catch a legend swatch.
+
+## Baselines
+
+`baselines/` is committed and is the CI contract. Screenshots differ between machines (font
+rasterization), so baselines are generated only in `mcr.microsoft.com/playwright:v1.65.2-noble`,
+the image the `visual` job in `.github/workflows/governance.yml` runs in. To regenerate them for a
+branch, dispatch `.github/workflows/visual-baselines.yml` (`pnpm update:baselines`) and
+commit the artifact after reviewing it; the `baselines-regenerate` skill describes the flow. The
+workflow answers 404 until it is on `main`; until then, and whenever CI is not at hand,
+`pnpm update:baselines:local [--grep <pattern>] [--all]` (`scripts/regenerate-baselines.mjs`) runs
+the same image, with its digest read from the workflow, rewrites the screenshots that differ and
+writes the review page to `baseline-review/`. To only compare, run the suite inside the same image:
+
+```bash
+docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual \
+  mcr.microsoft.com/playwright:v1.65.2-noble npx playwright test
+```
+
+## Reviewing a change
+
+Each place the suite runs leaves a page to review, linked from the run's job summary:
+
+| Run                                                        | Artifact                  | What it shows                                                                         |
+| ---------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
+| `visual` job, a comparison fails                           | `visual-report-shard-<n>` | The Playwright HTML report: expected, actual and diff image of each failed screenshot |
+| `visual` job, the pull request changes `baselines/`        | `visual-report-shard-<n>` | The same report for the shard, to confirm the new baselines pass                      |
+| `visual-review` job, the pull request changes `baselines/` | `visual-baseline-review`  | Every added, modified and removed baseline, before and after, side by side            |
+| `visual-baselines.yml` with `update_baselines=true`        | `visual-baseline-review`  | The committed and the regenerated baselines, side by side, for the files that changed |
+
+Download the artifact, unzip it, and open `index.html` (for the Playwright report, run
+`npx playwright show-report playwright-report`). The page comes from `scripts/review-baselines.mjs`,
+which compares two folders of images; locally, after mirroring new baselines:
+
+```bash
+mkdir -p /tmp/before && git archive HEAD apps/visual/baselines | tar -x -C /tmp/before
+node apps/visual/scripts/review-baselines.mjs --before /tmp/before/apps/visual/baselines \
+  --after apps/visual/baselines --out apps/visual/baseline-review
+```
+
+## Proving a change moves no pixel
+
+A refactor that promises no visible change proves it with `scripts/compare-builds.mjs`. It builds
+the docs site at a base commit (in a git worktree under `~/.cache/azion-ui-compare/`, installed
+from the pnpm store; `--base-tree` moves it, never under a `node_modules` folder, whose files the
+docs CSS does not scan) and compares it with this checkout's build: every example of each
+touched component, in light, dark, 390px and right to left, with timers frozen. A capture passes
+only when its screenshot bytes and its accessibility tree are identical; the two images (and the two
+trees) of each difference land in `node_modules/.cache/compare-builds/report/`.
+
+```bash
+pnpm build:docs                                                    # this checkout
+node apps/visual/scripts/compare-builds.mjs --base origin/main     # components touched since the base
+node apps/visual/scripts/compare-builds.mjs --base HEAD~3 --components table,data-table --modes light,rtl
+node apps/visual/scripts/compare-builds.mjs --base-dist /tmp/a --head-dist /tmp/b --base HEAD --components button
+```
+
+`--build` rebuilds both sides; without it an existing base build is reused. An example the base
+does not have is listed as new, and the script exits 1 on any difference or error.
+`apps/docs/scripts/serve.mjs` serves a rebuilt `dist` without a restart: it keys its cache by each
+file's modification time and size.

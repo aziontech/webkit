@@ -9,6 +9,8 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import unusedImports from 'eslint-plugin-unused-imports'
 import vuejsAccessibility from 'eslint-plugin-vuejs-accessibility'
 
+import azionUiPlugin from './packages/ui/src/eslint-plugin/index.js'
+
 export default [
   {
     ignores: ['dist/**', 'node_modules/**', '**/*.d.ts', '**/*.d.ts.map']
@@ -67,11 +69,14 @@ export default [
           shallowOnly: false
         }
       ],
-      "vue/no-reserved-component-names": ['error', {
-        "disallowVueBuiltInComponents": true,
-        "disallowVue3BuiltInComponents": true,
-        "htmlElementCaseSensitive": true,
-      }],
+      'vue/no-reserved-component-names': [
+        'error',
+        {
+          disallowVueBuiltInComponents: true,
+          disallowVue3BuiltInComponents: true,
+          htmlElementCaseSensitive: true
+        }
+      ],
       'vue/no-restricted-syntax': 'error',
       'vue/no-reserved-keys': [
         'error',
@@ -135,6 +140,15 @@ export default [
           project: './tsconfig.json'
         }
       }
+    }
+  },
+  {
+    files: ['**/*.vue'],
+    plugins: { 'azion-ui': azionUiPlugin },
+    rules: {
+      'azion-ui/no-physical-direction': 'error',
+      'azion-ui/require-stable-slot-forwarding': 'error',
+      'vue/no-undef-components': ['error', { ignorePatterns: ['^Router(Link|View)$'] }]
     }
   }
 ]

@@ -1,0 +1,128 @@
+{
+  "id": "too-deep",
+  "prompt": "Group the metrics by region, then city, then node.",
+  "tree": [
+    {
+      "component": "Card",
+      "key": "level-11",
+      "props": {
+        "title": "Level 11"
+      },
+      "children": [
+        {
+          "component": "Card",
+          "key": "level-10",
+          "props": {
+            "title": "Level 10"
+          },
+          "children": [
+            {
+              "component": "Card",
+              "key": "level-9",
+              "props": {
+                "title": "Level 9"
+              },
+              "children": [
+                {
+                  "component": "Card",
+                  "key": "level-8",
+                  "props": {
+                    "title": "Level 8"
+                  },
+                  "children": [
+                    {
+                      "component": "Card",
+                      "key": "level-7",
+                      "props": {
+                        "title": "Level 7"
+                      },
+                      "children": [
+                        {
+                          "component": "Card",
+                          "key": "level-6",
+                          "props": {
+                            "title": "Level 6"
+                          },
+                          "children": [
+                            {
+                              "component": "Card",
+                              "key": "level-5",
+                              "props": {
+                                "title": "Level 5"
+                              },
+                              "children": [
+                                {
+                                  "component": "Card",
+                                  "key": "level-4",
+                                  "props": {
+                                    "title": "Level 4"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Card",
+                                      "key": "level-3",
+                                      "props": {
+                                        "title": "Level 3"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Card",
+                                          "key": "level-2",
+                                          "props": {
+                                            "title": "Level 2"
+                                          },
+                                          "children": [
+                                            {
+                                              "component": "Card",
+                                              "key": "level-1",
+                                              "props": {
+                                                "title": "Level 1"
+                                              },
+                                              "children": [
+                                                {
+                                                  "component": "Card",
+                                                  "key": "level-0",
+                                                  "props": {
+                                                    "title": "Level 0"
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "component": "StatTile",
+                                                      "key": "leaf",
+                                                      "props": {
+                                                        "label": "Requests",
+                                                        "value": 1
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "message": "levels"
+    }
+  ]
+}

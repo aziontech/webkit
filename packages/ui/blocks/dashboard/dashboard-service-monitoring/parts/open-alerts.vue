@@ -1,0 +1,107 @@
+<script setup lang="ts">
+  import EmptyState from '@aziontech/ui/empty-state'
+  import Item from '@aziontech/ui/item'
+  import Skeleton from '@aziontech/ui/skeleton'
+  import Tag from '@aziontech/ui/tag'
+  import { useLocale } from '@aziontech/ui/use-locale'
+
+  import type { ServiceMonitoringAlert } from '../dashboard-service-monitoring.vue'
+
+  export interface OpenAlertsProps {
+    /** The alerts still open. */
+    alerts: ServiceMonitoringAlert[]
+    /** The alerts are loading. */
+    loading?: boolean
+    /** Why the alerts could not load; the rail shows a quiet gray band. */
+    error?: string
+  }
+
+  withDefaults(defineProps<OpenAlertsProps>(), {
+    loading: false,
+    error: ''
+  })
+
+  const relativeTime = useLocale().formatRelativeTime
+  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+</script>
+
+<template>
+  <aside
+    id="open-alerts"
+    aria-labelledby="open-alerts-title"
+    class="flex min-h-0 min-w-0 flex-col border-t border-(--border-muted) bg-(--bg-surface) xl:w-(--container-sm) xl:shrink-0 xl:border-t-0 xl:border-s"
+  >
+    <div
+      class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-md)"
+    >
+      <h2
+        id="open-alerts-title"
+        class="m-0 text-label-lg text-(--text-default)"
+      >
+        Open alerts
+      </h2>
+      <Tag
+        v-if="!loading && alerts.length"
+        :label="String(alerts.length)"
+        severity="neutral"
+        size="small"
+      />
+    </div>
+    <div
+      class="min-h-0 flex-1 p-(--spacing-md) focus-ring-inset xl:overflow-y-auto"
+      role="region"
+      aria-labelledby="open-alerts-title"
+      tabindex="0"
+    >
+      <div
+        v-if="error"
+        data-slot="unavailable-band"
+        aria-hidden="true"
+        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+      />
+      <div
+        v-else-if="loading"
+        class="flex flex-col gap-(--spacing-lg)"
+      >
+        <Skeleton
+          v-for="row in 4"
+          :key="row"
+          width="100%"
+          height="3rem"
+        />
+      </div>
+      <Item.Group
+        v-else-if="alerts.length"
+        aria-label="Open alerts"
+      >
+        <Item
+          v-for="alert in alerts"
+          :key="alert.id"
+          :href="`/alerts/${alert.id}`"
+          size="small"
+        >
+          <Item.Content>
+            <Item.Title>{{ alert.title }}</Item.Title>
+            <Item.Description>{{ alert.service }}</Item.Description>
+            <Item.Description>Opened {{ ago(alert.openedAt) }}</Item.Description>
+          </Item.Content>
+          <Item.Actions>
+            <Tag
+              :label="alert.level"
+              :severity="alert.severity"
+              size="small"
+            />
+          </Item.Actions>
+        </Item>
+      </Item.Group>
+      <EmptyState
+        :heading-level="3"
+        v-else
+        size="small"
+        icon="az az-circle-check"
+        title="No open alerts"
+        description="Alerts appear here when a service crosses a threshold."
+      />
+    </div>
+  </aside>
+</template>

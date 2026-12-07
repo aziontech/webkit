@@ -1,0 +1,18 @@
+<script setup lang="ts">
+  import SitePage, { type SitePageProps } from '@aziontech/ui/site-page'
+
+  import { sampleProductPage } from './sample'
+
+  export interface PageProductProps {
+    /** The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the sample product page renders. */
+    page?: SitePageProps
+  }
+
+  withDefaults(defineProps<PageProductProps>(), {
+    page: () => sampleProductPage
+  })
+</script>
+
+<template>
+  <SitePage v-bind="page" />
+</template>

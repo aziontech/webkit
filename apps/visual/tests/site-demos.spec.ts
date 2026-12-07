@@ -1,0 +1,82 @@
+import { expect, test } from '@playwright/test'
+
+import { DEMOS, label, type Mode, prepare, query, settle, shot } from './lib'
+
+const ROUTES = [
+  { name: 'site-home', path: '/site', heading: 'globally, with no ops' },
+  { name: 'site-pricing', path: '/site/pricing', heading: 'Plans that grow with your traffic' },
+  {
+    name: 'site-product',
+    path: '/site/products/sql-database',
+    heading: 'Relational data, next to every user'
+  },
+  { name: 'site-blog', path: '/site/blog', heading: 'News, guides and engineering notes' },
+  { name: 'site-contact', path: '/site/contact', heading: 'Talk to our sales team' }
+]
+
+const MODES: Mode[] = [
+  { theme: 'light', width: 1280 },
+  { theme: 'dark', width: 1280 },
+  { theme: 'dark', width: 390 }
+]
+
+for (const route of ROUTES) {
+  for (const mode of MODES) {
+    test(`site demo ${route.name} ${label(mode)}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await prepare(page, mode)
+      await page.goto(`${DEMOS}${route.path}${query(mode)}`)
+      await settle(page)
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(route.heading)
+      await expect(page.getByRole('main')).toHaveCount(1)
+      await expect(page).toHaveScreenshot(shot(`demos/${route.name}--${label(mode)}.png`))
+      expect(errors).toEqual([])
+    })
+  }
+}
+
+test.describe('site demo journeys', () => {
+  test.beforeEach(async ({ page }) => {
+    await prepare(page, { theme: 'dark', width: 1280 })
+  })
+
+  test('home → pricing from the site bar', async ({ page }) => {
+    await page.goto(`${DEMOS}/site`)
+    await settle(page)
+    await page.getByRole('banner').getByRole('link', { name: 'Pricing', exact: true }).click()
+    await expect(page).toHaveURL(/\/site\/pricing$/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Plans that grow with your traffic'
+    )
+  })
+
+  test('product page follows the product pattern', async ({ page }) => {
+    await page.goto(`${DEMOS}/site/products/sql-database`)
+    await settle(page)
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'What teams use SQL Database for' })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Frequently asked questions' })
+    ).toBeVisible()
+  })
+
+  test('blog → subscribe to the newsletter', async ({ page }) => {
+    await page.goto(`${DEMOS}/site/blog`)
+    await settle(page)
+    await page.getByPlaceholder('Your email').fill('jane.doe@example.com')
+    await page.getByRole('button', { name: 'Subscribe' }).click()
+    await expect(page.getByText('Thanks for subscribing to the Azion newsletter')).toBeVisible()
+  })
+
+  test('contact → an empty form asks for the required fields and sends nothing', async ({
+    page
+  }) => {
+    await page.goto(`${DEMOS}/site/contact`)
+    await settle(page)
+    await page.getByRole('button', { name: 'Contact sales' }).click()
+    await expect(page.getByText('This field is required.').first()).toBeVisible()
+    await expect(page.getByText('Thanks, we received your request.')).toHaveCount(0)
+  })
+})

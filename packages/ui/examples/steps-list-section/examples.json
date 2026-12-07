@@ -1,0 +1,30 @@
+{
+  "component": "steps-list-section",
+  "title": "Components/Marketing/Sections/StepsListSection",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Four onboarding stages under a centred header, each a numbered row with its name and one sentence; with no scene the list runs the full width.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Site JSON",
+      "summary": "The Careers entry of the marketing site's page JSON, rendered by `SitePage` with no code: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.",
+      "file": "page-entry.vue",
+      "json": "site-careers.json"
+    }
+  ],
+  "site": [
+    {
+      "name": "Careers",
+      "summary": "The Careers page hiring process: five stages with the brand globe scene beside the list from the large breakpoint up.",
+      "file": "site-careers.vue",
+      "json": "site-careers.json"
+    }
+  ],
+  "sitePreview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "siteStories": ["Careers", "CareersJson"]
+}

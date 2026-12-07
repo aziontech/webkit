@@ -1,0 +1,31 @@
+{
+  "component": "list-state",
+  "title": "Components/Feedback/ListState",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "A list with no rows yet: the empty title and its description.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "summary": "The no-match state at both sizes: one line for a picker panel (small) and the centred block for a table or tree (medium), with a description and Clear search in `no-match-actions`.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "The loading row, announced once through the page's live region.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "A failed load with its message; Try again emits `retry` and loads the list again.",
+      "file": "error.vue"
+    },
+    {
+      "name": "WithLoadMore",
+      "summary": "Rows above a Load more button; a click emits `load-more`, shows the loading-more row and appends the next rows.",
+      "file": "with-load-more.vue"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "Records",
+   "summary": "The Records tab with the zone’s one A record, the ID column hidden by default.",
+   "file": "blocks/detail/detail-dns-zone/variants/records.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The Records tab on its first load: the heading and its actions stay, the controls disable, Refresh spins, and the table shows its loading rows with aria-busy.",
+   "file": "blocks/detail/detail-dns-zone/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "A zone with no records: the heading and the controls stay, and the table says No records yet with Add record and Import zone file.",
+   "file": "blocks/detail/detail-dns-zone/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The records could not load: the heading stays, the controls disable, and a danger Alert with Retry takes the table's place.",
+   "file": "blocks/detail/detail-dns-zone/variants/error.vue"
+  },
+  {
+   "name": "ImportZoneFile",
+   "summary": "The Records tab with Import zone file open: a large `Drawer` that takes one BIND zone file from a `FileDropzone` (or Browse files) or pasted into a `Textarea`, parses it once typing pauses ($ORIGIN, $TTL with units, inherited names, quoted TXT) and previews every line in a `DataTable` paginated at 10 with its line number, name, type, value and a Ready, Skipped or Error `Tag`, the reason under the value. A polite status line counts ready, skipped and errors; errors raise a danger `Alert` saying the ready records still import. The SOA, the apex NS and unsupported types are skipped with their reason; a bad address or a missing value is an error. Import N records adds the ready ones to the table and reports through a toast that counts what was left out.",
+   "file": "blocks/detail/detail-dns-zone/variants/import-zone-file.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-dns-zone/detail-dns-zone.vue",
+ "guidelinesFile": "blocks/detail/detail-dns-zone/guidelines.md",
+ "fileSources": [
+  "sample.ts",
+  "dns-zone-policy.ts",
+  "parts/dns-zone-records-tab.vue",
+  "parts/dns-zone-settings-tab.vue"
+ ]
+}
