@@ -2,6 +2,7 @@
 title: Spreadsheets
 description: The Azion spreadsheet model for Excel and Google Sheets — workbook structure, the About sheet, data and report sheets, cell styles, number formats and charts — with the exact values an agent builds from.
 page: /marketing/spreadsheets
+last_updated: 2026-12-07
 source: Brand › Color, Typography, Logo and Writing style; Azion UI 6.0 theme
 ---
 
@@ -41,7 +42,7 @@ Set these as the workbook's theme (Page Layout › Themes in Excel), so new cell
 | Hyperlink             | Near black    | `#121212`, underlined |
 | Heading and body font | Rubik         |                       |
 
-The default font of the workbook (Normal style) is Rubik 10 pt. Rubik and Roboto Mono are in Google Sheets under "More fonts".
+The default font of the workbook (Normal style) is Rubik 10 pt. In PowerPoint, Word and Excel each weight is its own font name: pick **Rubik Light**, **Rubik**, **Rubik Medium** and **Roboto Mono Medium** from the font list, never Bold on Rubik. Install the static font files (Light, Regular, Medium) on the computer that edits the file. Rubik and Roboto Mono are in Google Sheets under "More fonts".
 
 ## About sheet
 
@@ -63,7 +64,8 @@ Gridlines off. Column A is 2 characters wide as a margin; content starts in B.
 Gridlines off, column A 2 characters wide, content from column B.
 
 - Rows 2 to 4 hold the title block: Azion Eyebrow, Azion Title, Azion Subtitle (the period and the source).
-- Key figures from row 6: one figure per cell in Azion Big number, its label in Azion Label under it, side by side with one empty column between them.
+- Key figures from row 6: one figure per cell in Azion Big number, its label in Azion Label under it, side by side with one empty column between them. A figure column is at least 26 characters wide and the spacer columns 4; big numbers drop the decimals (`"$"#,##0`), so a figure never shows `###`.
+- Inputs that drive the sheet (a budget, a target) sit under the figures: their label in Azion Label, the value in an Input cell under it, and a Check cell beside it that says the result.
 - Charts and small tables below, aligned to the same columns, one empty row between blocks.
 - Every figure on a report sheet is a formula pointing to a data sheet, never a typed copy.
 
@@ -93,7 +95,7 @@ Create these as named cell styles (Excel: Home › Cell Styles › New Cell Styl
 | Check            | Rubik Medium             | 10 pt | Deep orange `#CB4D17` | None                 | None                              | A cell that warns when a value is out of range            |
 | Total            | Rubik Medium             | 10 pt | Near black            | None                 | 1 pt near black above             | The total row of a table                                  |
 
-The "Azion Table" table style: header row in Azion Header, body rows in Normal with a 0.5 pt warm-gray line under each row, no vertical lines, no banded rows, total row in Total.
+The "Azion Table" table style: header row in Azion Header, body rows in Normal with a 0.5 pt warm-gray line under each row, no vertical lines, no banded rows, total row in Total. A tool that cannot write a custom table style (openpyxl, Google Sheets) uses a built-in style without banded rows and applies the named cell styles to the cells.
 
 Orange appears in two places only: the 3 pt border of a big number and the About tab. Red, yellow and green fills are not part of the model; a value out of range is a Check cell that says why ("Over budget by 12%").
 
@@ -196,7 +198,7 @@ workbook:
 
 ## Build it with an agent
 
-Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder: it sends the agent to this page before it writes anything, and it works the same for decks, documents and spreadsheets.
+Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `spreadsheets.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
 1. Read this page and Brand › Writing style. Settle what the workbook is for, who types in it, where its data comes from and who owns it.
 2. Plan the sheets: About, then the report sheets, then one data sheet per table, then the lists behind drop-downs.

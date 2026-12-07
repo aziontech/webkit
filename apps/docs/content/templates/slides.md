@@ -2,6 +2,7 @@
 title: Slide decks
 description: The Azion deck model for PowerPoint and Google Slides — canvas, grid, theme, type, the twelve layouts, charts and tables — with the exact values an agent builds from.
 page: /marketing/slides
+last_updated: 2026-12-07
 source: Brand › Color, Typography, Logo and Imagery; Azion UI 6.0 theme
 ---
 
@@ -13,16 +14,16 @@ The master files (`.potx` and the Google Slides master) are for the Azion team a
 
 ## Canvas and grid
 
-| Property       | Value                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| Aspect         | 16:9, widescreen                                                                         |
-| Size           | 13.333 × 7.5 in (33.867 × 19.05 cm); Google Slides "Widescreen 16:9"                     |
-| Reference grid | 1920 × 1080 px; 1 px = 0.5 pt = 1/144 in = 6,350 EMU                                     |
-| Margins        | 96 px on every side; nothing but a full-bleed picture crosses them                       |
-| Columns        | 12 columns of 112 px with 32 px gutters across the 1,728 px content width                |
-| Title zone     | Eyebrow at y 96 (28 px tall), title at y 140 (up to two lines, 144 px)                   |
-| Body zone      | y 320 to y 936                                                                           |
-| Footer row     | y 1000 to y 1032: logo on the left, footer text in the middle, slide number on the right |
+| Property       | Value                                                                     |
+| -------------- | ------------------------------------------------------------------------- |
+| Aspect         | 16:9, widescreen                                                          |
+| Size           | 13.333 × 7.5 in (33.867 × 19.05 cm); Google Slides "Widescreen 16:9"      |
+| Reference grid | 1920 × 1080 px; 1 px = 0.5 pt = 1/144 in = 6,350 EMU                      |
+| Margins        | 96 px on every side; nothing but a full-bleed picture crosses them        |
+| Columns        | 12 columns of 112 px with 32 px gutters across the 1,728 px content width |
+| Title zone     | Eyebrow at y 96 (28 px tall), title at y 140 (up to two lines, 160 px)    |
+| Body           | Rubik Regular                                                             | 20 pt | 28 pt | Warm gray `#CBC7C8` | 6 lines or 40 words at most per text box |
+| Footer         | Roboto Mono Regular                                                       | 10 pt | 12 pt | Warm gray `#CBC7C8` | Deck name, classification, slide number  |
 
 Positions below are in reference pixels (x, y, width, height). Divide by 144 for inches.
 
@@ -53,21 +54,23 @@ The background is black on every layout. The deck has no light variant: a handou
 
 Rubik for everything you read, Roboto Mono for eyebrows, big numbers, the footer and code. A template that leaves the Azion team never depends on Proto Mono, which is licensed: Roboto Mono stands in for it (Brand › Typography).
 
-| Style         | Font                     | Size  | Line | Color                    | Notes                                                           |
-| ------------- | ------------------------ | ----- | ---- | ------------------------ | --------------------------------------------------------------- |
-| Cover title   | Rubik Regular            | 60 pt | 1.05 | Light gray `#F4F0F2`     | Up to three lines                                               |
-| Section title | Rubik Regular            | 54 pt | 1.05 | Light gray `#F4F0F2`     | One line, two at most                                           |
-| Slide title   | Rubik Regular            | 36 pt | 1.1  | Light gray `#F4F0F2`     | Up to two lines; a sentence, in sentence case                   |
-| Eyebrow       | Roboto Mono Medium, CAPS | 14 pt | 1.2  | Light gray `#F4F0F2`     | Letter spacing +10%; a 12 × 12 px orange square 12 px before it |
-| Subtitle      | Rubik Regular            | 24 pt | 1.25 | Warm gray `#CBC7C8`      |                                                                 |
-| Body          | Rubik Regular            | 20 pt | 1.35 | Warm gray `#CBC7C8`      | 6 lines or 40 words at most per text box                        |
-| Small body    | Rubik Regular            | 16 pt | 1.35 | Warm gray `#CBC7C8`      | Captions, table cells, chart labels                             |
-| Big number    | Roboto Mono Regular      | 96 pt | 1.0  | Light gray `#F4F0F2`     | One figure; its label in Small body below                       |
-| Quote         | Rubik Light              | 36 pt | 1.2  | Light gray `#F4F0F2`     | No quotation-mark artwork; an orange bar on its left            |
-| Footer        | Roboto Mono Regular      | 10 pt | 1.0  | Warm gray `#CBC7C8`      | Deck name, classification, slide number                         |
-| Code          | Roboto Mono Regular      | 16 pt | 1.4  | Light gray on near black | In a near-black `#121212` box, 24 px padding                    |
+In PowerPoint, Word and Excel each weight is its own font name: pick **Rubik Light**, **Rubik**, **Rubik Medium** and **Roboto Mono Medium** from the font list, never Bold on Rubik. Install the static font files (Light, Regular, Medium) on the computer that edits the file.
 
-Nothing on a slide is smaller than 14 pt except the footer. Headings stay at regular weight and running text carries no bold.
+| Style         | Font                     | Size  | Leading | Color                    | Notes                                                           |
+| ------------- | ------------------------ | ----- | ------- | ------------------------ | --------------------------------------------------------------- |
+| Cover title   | Rubik Regular            | 60 pt | 64 pt   | Light gray `#F4F0F2`     | Two lines at most                                               |
+| Section title | Rubik Regular            | 54 pt | 58 pt   | Light gray `#F4F0F2`     | One line, two at most                                           |
+| Slide title   | Rubik Regular            | 36 pt | 40 pt   | Light gray `#F4F0F2`     | Two lines at most; a sentence, in sentence case                 |
+| Eyebrow       | Roboto Mono Medium, CAPS | 14 pt | 18 pt   | Light gray `#F4F0F2`     | Letter spacing +10%; a 12 × 12 px orange square 12 px before it |
+| Subtitle      | Rubik Regular            | 24 pt | 30 pt   | Warm gray `#CBC7C8`      |                                                                 |
+| Body          | Rubik Regular            | 20 pt | 1.35    | Warm gray `#CBC7C8`      | 6 lines or 40 words at most per text box                        |
+| Small body    | Rubik Regular            | 16 pt | 22 pt   | Warm gray `#CBC7C8`      | Captions, table cells, chart labels                             |
+| Big number    | Roboto Mono Regular      | 72 pt | 72 pt   | Light gray `#F4F0F2`     | One figure of five characters at most; its label in Small body  |
+| Quote         | Rubik Light              | 36 pt | 44 pt   | Light gray `#F4F0F2`     | No quotation-mark artwork; an orange bar on its left            |
+| Footer        | Roboto Mono Regular      | 10 pt | 1.0     | Warm gray `#CBC7C8`      | Deck name, classification, slide number                         |
+| Code          | Roboto Mono Regular      | 16 pt | 22 pt   | Light gray on near black | In a near-black `#121212` box, 24 px padding                    |
+
+Leading is an exact value in points (PowerPoint: Line Spacing › Exactly; Google Slides: Custom spacing), never a multiple: Rubik's tall line metrics make a 1.1 multiple render about 30% taller in PowerPoint and LibreOffice than the same multiple on the web, and titles then run into the body. Nothing on a slide is smaller than 14 pt except the footer. Headings stay at regular weight and running text carries no bold.
 
 ## Logo on the deck
 
@@ -75,7 +78,7 @@ Nothing on a slide is smaller than 14 pt except the footer. Headings stay at reg
 | ----------------- | --------------------------------------------- | ----------------------------------------------------------- |
 | Cover             | Default, orange                               | 40 px tall (200 px wide) at x 96, y 96                      |
 | Every other slide | Default, orange                               | 24 px tall (120 px wide) at x 96, y 1004, in the footer row |
-| Closing slide     | Tagline, orange on dark                       | 40 px tall (740 px wide), centered at y 520                 |
+| Closing slide     | Tagline, orange on dark                       | 56 px tall (1,036 px wide), centered at y 480               |
 | Partner slide     | Azion first, then partners (Brand › Partners) | Logos on one baseline, each in its own equal box            |
 
 Take the files from Brand › Logo (`/logos/azion-logo-<lockup>-<ink>.svg`); never retype "AZION" or crop the "A" out of the wordmark. Keep half the logo's height clear on every side. The extended "technologies" lockup never goes on a slide.
@@ -84,20 +87,20 @@ Take the files from Brand › Logo (`/logos/azion-logo-<lockup>-<ink>.svg`); nev
 
 Every slide uses one of these layouts. Name them in the master exactly as below, so an agent and a person pick the same one.
 
-| #   | Layout         | Use it for                                      | Placeholders (x, y, w, h in px)                                                                                                                            |
-| --- | -------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Cover          | The first slide                                 | Logo (96, 96); eyebrow (96, 560, 1200, 28); title (96, 604, 1392, 240); subtitle (96, 868, 1200, 40); date and speaker in Footer style (96, 960, 1200, 24) |
-| 2   | Agenda         | What the deck covers, 3 to 6 items              | Title zone; numbered list (96, 320, 1056, 616), each item a Roboto Mono `01` plus a Body line                                                              |
-| 3   | Section        | Opens each part of the deck                     | Eyebrow with the section number `02` (96, 440, 600, 28); section title (96, 484, 1392, 140); an orange bar 96 × 8 px at (96, 404)                          |
-| 4   | Title and body | One message and up to 6 lines of support        | Title zone; body (96, 320, 1056, 616); the right third stays empty or holds one small visual                                                               |
-| 5   | Two columns    | Two related points, before and after, two lists | Title zone; left (96, 320, 848, 616); right (976, 320, 848, 616)                                                                                           |
-| 6   | Statement      | One sentence that must land                     | Eyebrow (96, 380, 1200, 28); statement in Section title style (96, 424, 1584, 300)                                                                         |
-| 7   | Big numbers    | One to three figures                            | Title zone; one to three columns of 544 px at y 400: big number (96 px tall) with its label 24 px below                                                    |
-| 8   | Product visual | A screen of the product                         | Title zone; visual frame (96, 320, 1728, 616), the visual centered and never stretched                                                                     |
-| 9   | Chart          | One chart with one takeaway                     | Title zone, the title saying the takeaway; chart (96, 320, 1728, 560); source line in Footer style (96, 904, 1728, 24)                                     |
-| 10  | Table          | Up to 6 rows and 5 columns                      | Title zone; table (96, 320, 1728, 560); source line as on Chart                                                                                            |
-| 11  | Quote          | A customer or a partner in their words          | Orange bar 8 × 240 px at (96, 360); quote (136, 360, 1392, 360); name and role in Small body (136, 760, 1200, 56)                                          |
-| 12  | Closing        | The last slide                                  | Tagline lockup centered; call to action in Subtitle style centered at y 640; contact or URL in Footer style at y 720                                       |
+| #   | Layout         | Use it for                                      | Placeholders (x, y, w, h in px)                                                                                                                                                          |
+| --- | -------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Cover          | The first slide                                 | Logo (96, 96); eyebrow (96, 548, 1200, 28); title (96, 592, 1392, 256); subtitle, one line (96, 872, 1392, 40); date and speaker in Footer style in the footer row (264, 1006, 1200, 24) |
+| 2   | Agenda         | What the deck covers, 3 to 6 items              | Title zone; numbered list (96, 320, 1056, 616), each item a Roboto Mono `01` plus a Body line                                                                                            |
+| 3   | Section        | Opens each part of the deck                     | Eyebrow with the section number `02` (96, 440, 600, 28); section title (96, 484, 1392, 140); an orange bar 96 × 8 px at (96, 404)                                                        |
+| 4   | Title and body | One message and up to 6 lines of support        | Title zone; body (96, 320, 1056, 616); the right third stays empty or holds one small visual                                                                                             |
+| 5   | Two columns    | Two related points, before and after, two lists | Title zone; left (96, 320, 848, 616); right (976, 320, 848, 616)                                                                                                                         |
+| 6   | Statement      | One sentence that must land                     | Eyebrow (96, 380, 1200, 28); statement in Section title style (96, 424, 1584, 300)                                                                                                       |
+| 7   | Big numbers    | One to three figures                            | Title zone; one to three columns of 544 px at y 400: an 8 px orange bar 160 px tall, the big number (144 px) 32 px right of it, its label 24 px below                                    |
+| 8   | Product visual | A screen of the product                         | Title zone; visual frame (96, 320, 1728, 616), the visual centered and never stretched                                                                                                   |
+| 9   | Chart          | One chart with one takeaway                     | Title zone, the title saying the takeaway; chart (96, 320, 1728, 560); source line in Footer style (96, 904, 1728, 24)                                                                   |
+| 10  | Table          | Up to 6 rows and 5 columns                      | Title zone; table (96, 320, 1728, 560); source line as on Chart                                                                                                                          |
+| 11  | Quote          | A customer or a partner in their words          | Orange bar 8 × 240 px at (96, 360); quote (136, 360, 1392, 360); name and role in Small body (136, 760, 1200, 56)                                                                        |
+| 12  | Closing        | The last slide                                  | Tagline lockup centered; call to action in Subtitle style centered at y 640; contact or URL in Footer style at y 720                                                                     |
 
 A thirteenth, **Blank** (footer only), is for a full-bleed picture or a layout the twelve do not cover; use it rarely.
 
@@ -151,7 +154,8 @@ deck:
   canvas: { width_in: 13.333, height_in: 7.5, reference_px: [1920, 1080], px_to_pt: 0.5, px_to_emu: 6350 }
   margins_px: 96
   grid: { columns: 12, column_px: 112, gutter_px: 32 }
-  zones_px: { eyebrow_y: 96, title_y: 140, title_h: 144, body_y: 320, body_bottom: 936, footer_y: 1000 }
+  zones_px: { eyebrow_y: 96, title_y: 140, title_h: 160, body_y: 320, body_bottom: 936, footer_y: 1000 }
+  leading: exact_points
   background: '#0A0A0C'
   theme:
     dk1: '#0A0A0C'
@@ -162,21 +166,21 @@ deck:
     hyperlink: '#B8B5FF'
     fonts: { major: Rubik, minor: Rubik, mono: Roboto Mono }
   styles:
-    cover_title: { font: Rubik, weight: 400, pt: 60, line: 1.05, color: '#F4F0F2' }
-    section_title: { font: Rubik, weight: 400, pt: 54, line: 1.05, color: '#F4F0F2' }
-    slide_title: { font: Rubik, weight: 400, pt: 36, line: 1.1, color: '#F4F0F2', max_lines: 2 }
+    cover_title: { font: Rubik, weight: 400, pt: 60, leading_pt: 64, color: '#F4F0F2', max_lines: 2 }
+    section_title: { font: Rubik, weight: 400, pt: 54, leading_pt: 58, color: '#F4F0F2' }
+    slide_title: { font: Rubik, weight: 400, pt: 36, leading_pt: 40, color: '#F4F0F2', max_lines: 2 }
     eyebrow: { font: Roboto Mono, weight: 500, pt: 14, caps: true, tracking: 0.1, color: '#F4F0F2', marker: { size_px: 12, color: '#F3652B' } }
-    subtitle: { font: Rubik, weight: 400, pt: 24, line: 1.25, color: '#CBC7C8' }
-    body: { font: Rubik, weight: 400, pt: 20, line: 1.35, color: '#CBC7C8', max_lines: 6 }
-    small: { font: Rubik, weight: 400, pt: 16, line: 1.35, color: '#CBC7C8' }
-    big_number: { font: Roboto Mono, weight: 400, pt: 96, color: '#F4F0F2' }
-    quote: { font: Rubik, weight: 300, pt: 36, line: 1.2, color: '#F4F0F2' }
+    subtitle: { font: Rubik, weight: 400, pt: 24, leading_pt: 30, color: '#CBC7C8' }
+    body: { font: Rubik, weight: 400, pt: 20, leading_pt: 28, color: '#CBC7C8', max_lines: 6 }
+    small: { font: Rubik, weight: 400, pt: 16, leading_pt: 22, color: '#CBC7C8' }
+    big_number: { font: Roboto Mono, weight: 400, pt: 72, leading_pt: 72, color: '#F4F0F2', max_chars: 5 }
+    quote: { font: Rubik, weight: 300, pt: 36, leading_pt: 44, color: '#F4F0F2' }
     footer: { font: Roboto Mono, weight: 400, pt: 10, color: '#CBC7C8' }
   min_pt: 14
   logo:
     cover: { file: azion-logo-default-orange.svg, height_px: 40, at: [96, 96] }
     slide: { file: azion-logo-default-orange.svg, height_px: 24, at: [96, 1004] }
-    closing: { file: azion-logo-tagline-orange-on-dark.svg, height_px: 40, align: center, y: 520 }
+    closing: { file: azion-logo-tagline-orange-on-dark.svg, height_px: 56, align: center, y: 480 }
     source: https://design.azion.com/logos/
   layouts: [Cover, Agenda, Section, Title and body, Two columns, Statement, Big numbers, Product visual, Chart, Table, Quote, Closing, Blank]
   chart: { series: ['#F3652B', '#B8B5FF', '#F4F0F2', '#6F6F6F'], max_series: 4, gridline: '#6F6F6F', text_pt: 16 }
@@ -186,7 +190,7 @@ deck:
 
 ## Build it with an agent
 
-Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder: it sends the agent to this page before it writes anything, and it works the same for decks, documents and spreadsheets.
+Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `slides.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
 1. Read this page and Brand › Writing style. Ask for the topic, the audience, the date and the owner if the request does not say.
 2. Outline the deck as a list of slides, each with its layout from the twelve and its one message. Open with Cover, close with Closing, put a Section before each part of a deck longer than ten slides.

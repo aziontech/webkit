@@ -87,9 +87,7 @@ async function main() {
         'and check the tree with validate_generative_tree; render_ui shows a valid tree to the ' +
         'reader in hosts that support MCP Apps. ' +
         'Brand and writing questions (logo use, colors, voice, product names) are not in this ' +
-        'catalog: read https://design.azion.com/llms.txt, section Brand and content. ' +
-        'A slide deck, a document or a spreadsheet follows its model at ' +
-        'https://design.azion.com/llms/templates/<slides|documents|spreadsheets>.md.'
+        'catalog: read https://design.azion.com/llms.txt, section Brand and content.'
     }
   )
 

@@ -39,11 +39,12 @@ that body file; the route, sidebar and strings stay. A page still being written 
 search, llms, the catalog or the MCP until it has content. The Marketing templates
 `/marketing/slides`, `/documents` and `/spreadsheets` are written models (`OFFICE_TEMPLATES`, sources in
 `content/templates/`, TPL-1): every value of the deck, document and workbook masters, a "Spec for agents"
-block and the `azion-office-templates` agent skill at `/llms/templates/agent-skill.md`. They hold no files.
+block and the `azion-office-templates` agent skill. They are for the Azion team (`team: true`): `noindex,
+nofollow`, out of site search and out of the public `/llms.txt` (`TEAM_CONTENT_GROUPS`), until the Azion SSO
+gate (JumpCloud, as in the intranet) protects them and their `/llms/templates/` Markdown (TPL-2).
 `/marketing/social` and `/events` (`team: true` in `PLANNED_PAGES`) still say "Coming soon, for the Azion
-team", carry `noindex, nofollow` and hold no files. The template files themselves will be protected by
-Azion SSO only, for the Azion team (owner decision OD-1201-3, narrowed to the files by TPL-2): no other
-sign-in and no guest or agency access.
+team" and hold no files. Templates are protected by Azion SSO only, for the Azion team (owner decision
+OD-1201-3): no other sign-in and no guest or agency access.
 
 The Brand and Content pages that have content are written in Markdown under `content/` (one file
 per page, its `page:` front matter names the address; see `content/README.md`) and rendered by the

@@ -62,7 +62,10 @@
 
   useHead({
     title: computed(() => (page.value ? pageTitle(title.value) : pageTitle())),
-    meta: [{ name: 'description', content: summary }]
+    meta: [
+      { name: 'description', content: summary },
+      ...(page.value?.team ? [{ name: 'robots', content: 'noindex, nofollow' }] : [])
+    ]
   })
 </script>
 

@@ -35,6 +35,7 @@ import {
   LLMS,
   readCatalog,
   SKILLS,
+  TEAM_CONTENT_GROUPS,
   THEME,
   walk
 } from './paths.ts'
@@ -157,7 +158,7 @@ export function brandContentLlms(): string {
     'English only, and the text changes, so these pages live on this site and not in the npm package. Read them here, at their live address.',
     ''
   ]
-  for (const group of CONTENT_GROUPS) {
+  for (const group of CONTENT_GROUPS.filter((name) => !TEAM_CONTENT_GROUPS.includes(name))) {
     const dir = join(DOCS_CONTENT, group)
     if (!existsSync(dir)) continue
     for (const name of readdirSync(dir)

@@ -440,7 +440,7 @@ test('Brand and the English-only pages elsewhere: no translated strings, pages r
 test('Brand and Content Markdown lives on the site, never in the npm package', () => {
   const index = brandContentLlms()
   assert.match(index, /^## Brand and content$/m)
-  for (const group of ['brand', 'content', 'templates'])
+  for (const group of ['brand', 'content'])
     for (const name of readdirSync(new URL(`../content/${group}/`, import.meta.url)).filter(
       (file) => file.endsWith('.md')
     ))

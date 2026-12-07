@@ -10,18 +10,23 @@ Use this skill whenever you make or change an Azion slide deck, document or spre
 
 ## The model
 
-Each format has one model, published on the Azion Design site with every value an agent needs (canvas, grid, theme slots, named styles, layouts, charts, tables, file name) and a "Spec for agents" block with the same values as data.
+Each format has one model on the Azion Design site, in Marketing › Templates, with every value an agent needs (canvas, grid, theme slots, named styles, layouts, charts, tables, file name) and a "Spec for agents" block with the same values as data. The template pages are for the Azion team, behind Azion SSO, so an agent cannot fetch them on its own: keep a copy of each model next to this file.
 
-| You are making                       | Read first                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------ |
-| A deck (PowerPoint, Google Slides)   | https://design.azion.com/llms/templates/slides.md                        |
-| A document (Word, Google Docs)       | https://design.azion.com/llms/templates/documents.md                     |
-| A spreadsheet (Excel, Google Sheets) | https://design.azion.com/llms/templates/spreadsheets.md                  |
-| Any of them: the words               | https://design.azion.com/llms/content/style.md                           |
-| Any of them: colors, type, logo      | https://design.azion.com/llms/brand/color.md, `typography.md`, `logo.md` |
-| The logo files                       | https://design.azion.com/logos/ (`azion-logo-<lockup>-<ink>.svg`)        |
+| You are making                       | Model file next to this skill | Where to download it (Azion SSO)                        |
+| ------------------------------------ | ----------------------------- | ------------------------------------------------------- |
+| A deck (PowerPoint, Google Slides)   | `slides.md`                   | https://design.azion.com/llms/templates/slides.md       |
+| A document (Word, Google Docs)       | `documents.md`                | https://design.azion.com/llms/templates/documents.md    |
+| A spreadsheet (Excel, Google Sheets) | `spreadsheets.md`             | https://design.azion.com/llms/templates/spreadsheets.md |
 
-Fetch the page for the format before you write anything, every time: the values change between versions, and the live page is the only source. If you cannot reach it, say so and stop; don't rebuild the model from memory or from an old Azion file.
+These are public and the agent may fetch them live:
+
+| Any of them        | Read                                                                     |
+| ------------------ | ------------------------------------------------------------------------ |
+| The words          | https://design.azion.com/llms/content/style.md                           |
+| Colors, type, logo | https://design.azion.com/llms/brand/color.md, `typography.md`, `logo.md` |
+| The logo files     | https://design.azion.com/logos/ (`azion-logo-<lockup>-<ink>.svg`)        |
+
+Read the model file for the format before you write anything, every time. If it is missing, ask the person to download it (the "View Markdown" button on the template page) and stop; don't rebuild the model from memory or from an old Azion file. Each model starts with its `last_updated` date: when the person says the page changed, ask for a fresh copy.
 
 ## Workflow
 

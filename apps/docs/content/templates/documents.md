@@ -2,25 +2,34 @@
 title: Documents
 description: The Azion document model for Word and Google Docs — page, styles, cover, header and footer, tables and the four document kinds — with the exact values an agent builds from.
 page: /marketing/documents
+last_updated: 2026-12-07
 source: Brand › Color, Typography, Logo and Writing style; Azion UI 6.0 theme
 ---
 
 # Documents
 
-Every Azion document is built from one model: a white page, one set of named styles, one cover, one header and footer. A proposal written in Word, a policy written in Google Docs and a report an agent writes as `.docx` come out the same, because each starts from the values on this page. The brand rules behind each value live in Brand › Color, Typography and Logo; this page turns them into a document.
+Every Azion document is built from one model: a white page, one set of named styles, one cover, one header and footer, in four families. A proposal written in Word, a contract the other party redlines, a policy written in Google Docs and a report an agent writes as `.docx` come out the same, because each starts from the values on this page. The brand rules behind each value live in Brand › Color, Typography and Logo; this page turns them into a document.
 
 The master files (`.dotx` and the Google Docs template) are for the Azion team and come with Azion SSO. Until then, build from this page: every value a master holds is written here.
 
-## The four kinds
+## The four families
 
-| Kind           | What it is                                             | Logo                      | Cover |
-| -------------- | ------------------------------------------------------ | ------------------------- | ----- |
-| Proposal       | A commercial or technical proposal for a customer      | Default, orange           | Yes   |
-| Report         | A report, a white paper, a study, a technical guide    | Default, orange           | Yes   |
-| Letterhead     | A letter, a statement, a short notice on company paper | Extended, orange on light | No    |
-| Administrative | A contract, a policy, an invoice, a form, minutes      | Extended, orange on light | No    |
+Pick the family first: it sets the logo, the typeface, the cover and the header and footer.
 
-The extended "technologies" lockup belongs only to company and administrative documents (Brand › Logo). A proposal or a report uses the default wordmark.
+| Family     | Kinds                                                                                                    | Logo                      | Typeface              | Cover             |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------- | ----------------- |
+| Commercial | Proposal, quote, business case, solution design                                                          | Default, orange           | Rubik and Roboto Mono | Yes               |
+| Report     | Report, white paper, case study, study, technical guide, post-incident report                            | Default, orange           | Rubik and Roboto Mono | Yes               |
+| Legal      | Contract, master services agreement, statement of work, NDA, amendment, terms, data processing agreement | Extended, orange on light | Georgia               | No; a title block |
+| Corporate  | Letter, memo, policy, procedure, minutes, declaration                                                    | Extended, orange on light | Rubik and Roboto Mono | No                |
+
+The extended "technologies" lockup belongs only to company documents: the Legal and Corporate families (Brand › Logo). Commercial documents and reports use the default wordmark.
+
+Invoices, receipts and payslips come out of the finance and HR systems with their own layouts; this model does not cover them.
+
+### Why contracts use Georgia
+
+A contract is read closely, printed, signed and edited by people outside Azion, on computers that don't have Rubik. Georgia is installed on every Windows and Mac computer and is in Google Docs, so the other party sees and redlines the same text Azion sent, and its serif design reads well across long clauses in print. Legal documents therefore set every line, headings included, in Georgia; the brand shows in the extended logo and the page model, not in the typeface. When Georgia is missing, Times New Roman is the fallback.
 
 ## Page
 
@@ -57,6 +66,8 @@ Links are near black and underlined: orange on white is 3.1:1, too weak for text
 
 ## Styles
 
+In PowerPoint, Word and Excel each weight is its own font name: pick **Rubik Light**, **Rubik**, **Rubik Medium** and **Roboto Mono Medium** from the font list, never Bold on Rubik. Install the static font files (Light, Regular, Medium) on the computer that edits the file.
+
 Use the built-in style names, so the navigation pane, the table of contents and an export to PDF with bookmarks all work. Change the style, never one paragraph's formatting.
 
 | Style (Word name) | Font                     | Size    | Line | Space before / after | Color                              | Notes                                             |
@@ -78,6 +89,32 @@ Use the built-in style names, so the navigation pane, the table of contents and 
 
 Headings stay at regular weight; Heading 3 is the one Medium, because at text size weight is the only thing that sets it apart. Running text carries no bold and no italics for emphasis; write the sentence so the important word comes first. Nothing in a document is orange except the logo, the 2 mm bar on the cover and the 3 pt borders of a quote or a callout.
 
+## Legal documents
+
+Legal documents keep the page, the theme, the tables and the file rules above and replace the styles with these. Every one is Georgia, near black `#121212`.
+
+| Style (Word name)          | Size  | Line | Space before / after | Notes                                                                               |
+| -------------------------- | ----- | ---- | -------------------- | ----------------------------------------------------------------------------------- |
+| Title                      | 16 pt | 1.2  | 0 / 4 pt             | Bold, CAPS: `MASTER SERVICES AGREEMENT`                                             |
+| Subtitle                   | 11 pt | 1.4  | 0 / 18 pt            | The contract number and the date, mid gray `#6F6F6F`                                |
+| Heading 1 (clause)         | 11 pt | 1.5  | 18 / 6 pt            | Bold, CAPS, numbered `1.`; keep with next                                           |
+| List Number 2 (sub-clause) | 11 pt | 1.5  | 0 / 6 pt             | Numbered `1.1`, hanging indent 10 mm                                                |
+| List Number 3 (item)       | 11 pt | 1.5  | 0 / 6 pt             | Numbered `1.1.1`, indent 14 mm; `(a)`, `(b)` below that                             |
+| Normal                     | 11 pt | 1.5  | 0 / 6 pt             | Left aligned, never justified                                                       |
+| Defined term (character)   | 11 pt | —    | —                    | Bold, in quotes, where the term is defined ("**Services**"); plain everywhere after |
+| Footer                     | 8 pt  | 1.0  | 0 / 0                | Mid gray                                                                            |
+
+- **Title block, not a cover.** The extended lockup 12 mm tall at the top left of page 1, then Title, Subtitle and the parties paragraph. Clauses start on page 1.
+- **Numbering** is real multilevel list numbering tied to the styles (`1.`, `1.1`, `1.1.1`, `(a)`), never typed by hand, so cross references ("see clause 4.2") survive edits.
+- **Header** from page 2: the extended lockup 8 mm tall at the left; the contract number at the right, Footer style.
+- **Footer**: version and "Page X of Y" at the right; on a contract signed on paper in Brazil, an initials line at the left on every page (`Initials: ______ / ______`).
+- **Signature block**: a two-column borderless table that never splits across pages, one column per party: a signature line, then name, title and date, each on its own line.
+- **Tables** inside a contract (prices, service levels) use "Azion Table" with Georgia in place of Rubik and Roboto Mono.
+- **Fonts are not embedded** in a legal document: Georgia is already on the other party's computer, and an embedded font can block their edits.
+- **Track changes** stay on once a draft leaves Azion; accept or reject every change before signature.
+
+The Legal team owns the text of every clause, the parties' legal names, addresses and tax IDs and the contract number. An agent never writes a clause from memory or makes up any of these: it leaves the field marked (`[PARTY LEGAL NAME]`) for Legal to fill.
+
 ## Cover
 
 Proposals and reports open with a cover page that carries no header or footer.
@@ -92,13 +129,16 @@ Proposals and reports open with a cover page that carries no header or footer.
 
 ## Header and footer
 
-| Kind             | Header                                                                                              | Footer                                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Proposal, report | From page 2: default orange logo 5 mm tall at the left; the short title at the right, Footer style  | Classification and date at the left; "Page X of Y" at the right                                              |
-| Letterhead       | First page: extended lockup, orange on light, 12 mm tall at the left; later pages: none             | First page: the legal line (legal name, address, tax ID), Footer style, centered; later pages: "Page X of Y" |
-| Administrative   | Every page: extended lockup, orange on light, 8 mm tall at the left; the document code at the right | Classification, version and "Page X of Y"                                                                    |
+| Family     | Header                                                                                                                 | Footer                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Commercial | From page 2: default orange logo 5 mm tall at the left; the short title at the right, Footer style                     | Classification and date at the left; "Page X of Y" at the right                                                                         |
+| Report     | As Commercial                                                                                                          | As Commercial                                                                                                                           |
+| Legal      | Page 1: the title block; from page 2: extended lockup 8 mm tall at the left, the contract number at the right          | Version and "Page X of Y" at the right; the initials line at the left where a paper signature asks for it                               |
+| Corporate  | Page 1: extended lockup 12 mm tall at the left; from page 2: extended lockup 8 mm tall, the document code at the right | Page 1 of a letter: the legal line (legal name, address, tax ID), centered; every other page: classification, version and "Page X of Y" |
 
-The legal line and the document code come from the Legal and Finance teams. Never write them from memory or make them up: leave the field marked until the owner fills it.
+A policy or a procedure opens, under its title, with a document control table: code, version, owner, approved by, effective date, next review.
+
+The legal line, the document code and the contract number come from the Legal and Finance teams. Never write them from memory or make them up: leave the field marked until the owner fills it.
 
 ## Tables
 
@@ -112,6 +152,8 @@ The legal line and the document code come from the Legal and Finance teams. Neve
 | Alignment  | Text left, numbers right, the unit in the header ("Latency (ms)")                                                          |
 | Width      | The full text width; a table wider than seven columns goes in a landscape section                                          |
 | Emphasis   | One row at most, with a 3 pt orange left border on its first cell, never a fill                                            |
+
+Google Docs has no table styles, and some editors ignore the header-row part of a Word table style: format the header row directly with the same values as well, so the table reads the same everywhere.
 
 Every table and every figure has a caption under it, numbered in order.
 
@@ -174,11 +216,25 @@ document:
     vertical_lines: false
     padding_pt: { vertical: 4, horizontal: 6 }
   chart: { series: ['#F3652B', '#121212', '#6F6F6F'], other: '#CBC7C8', text_pt: 8.5, gridline: { pt: 0.5, color: '#CBC7C8' } }
-  kinds:
-    proposal: { logo: azion-logo-default-orange.svg, cover: true }
-    report: { logo: azion-logo-default-orange.svg, cover: true }
-    letterhead: { logo: azion-logo-extended-orange-on-light.svg, cover: false, legal_line: required_from_owner }
-    administrative: { logo: azion-logo-extended-orange-on-light.svg, cover: false, document_code: required_from_owner }
+  families:
+    commercial: { kinds: [proposal, quote, business case, solution design], logo: azion-logo-default-orange.svg, cover: true, fonts: brand }
+    report: { kinds: [report, white paper, case study, study, technical guide, post-incident report], logo: azion-logo-default-orange.svg, cover: true, fonts: brand }
+    legal: { kinds: [contract, master services agreement, statement of work, nda, amendment, terms, data processing agreement], logo: azion-logo-extended-orange-on-light.svg, cover: false, title_block: true, fonts: legal, embed_fonts: false, owner_fields: [party legal names, addresses, tax IDs, contract number, clause text] }
+    corporate: { kinds: [letter, memo, policy, procedure, minutes, declaration], logo: azion-logo-extended-orange-on-light.svg, cover: false, fonts: brand, owner_fields: [legal line, document code] }
+  legal_styles:
+    font: Georgia
+    fallback: Times New Roman
+    color: '#121212'
+    Title: { pt: 16, bold: true, caps: true, line: 1.2, after: 4 }
+    Subtitle: { pt: 11, line: 1.4, after: 18, color: '#6F6F6F' }
+    Heading 1: { pt: 11, bold: true, caps: true, line: 1.5, before: 18, after: 6, numbering: '1.', keep_with_next: true }
+    List Number 2: { pt: 11, line: 1.5, after: 6, numbering: '1.1', hanging_mm: 10 }
+    List Number 3: { pt: 11, line: 1.5, after: 6, numbering: '1.1.1', indent_mm: 14 }
+    Normal: { pt: 11, line: 1.5, after: 6, align: left }
+    Defined term: { bold: true, quoted: true, first_use_only: true }
+    Footer: { pt: 8, color: '#6F6F6F' }
+    signature_block: { columns: 2, borders: false, keep_together: true, lines: [signature, name, title, date] }
+    initials_line: 'Initials: ______ / ______'
   cover: { logo_mm: 10, bar_mm: [24, 2], bar_top_mm: 120, control_table: [Prepared for, Prepared by, Date, Version, Classification] }
   header_logo_mm: { default: 5, extended_first_page: 12, extended_every_page: 8 }
   logo_source: https://design.azion.com/logos/
@@ -187,9 +243,9 @@ document:
 
 ## Build it with an agent
 
-Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder: it sends the agent to this page before it writes anything, and it works the same for decks, documents and spreadsheets.
+Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `documents.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
-1. Read this page and Brand › Writing style. Settle the kind (proposal, report, letterhead, administrative), the language, the reader and the owner before writing.
+1. Read this page and Brand › Writing style. Settle the family (commercial, report, legal, corporate) and the kind, the language, the reader and the owner before writing.
 2. Build the theme and every named style first, then the cover, header and footer of that kind, then the text.
 3. Write headings as Heading 1 to 3, lists as List Bullet or List Number, tables with "Azion Table" and a caption. Never format one paragraph by hand.
 4. Take the logo files from `/logos/` and place them at the sizes above.
@@ -197,9 +253,10 @@ Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md
 
 ## Before you share a document
 
-- The kind carries its logo: default on a proposal or a report, extended on a letterhead or an administrative document.
+- The family carries its logo: default on commercial documents and reports, extended on legal and corporate ones.
+- A legal document is all Georgia, numbered with real list numbering, with every owner field marked for Legal.
 - Only the named styles are used; the navigation pane shows a clean outline.
-- Only Rubik and Roboto Mono; body text 10.5 pt, left aligned.
+- Only Rubik and Roboto Mono (Georgia in a legal document); body text left aligned.
 - Nothing but the logo, the cover bar and quote or callout borders is orange.
 - Every table uses "Azion Table" and has a numbered caption; numbers are right aligned.
 - The header, footer and page numbers match the kind; the legal line and codes come from their owners.
@@ -209,7 +266,8 @@ Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md
 
 - Start every document from the master, or from this page's values when the master is not at hand.
 - Use the built-in style names, so the outline, the table of contents and the PDF bookmarks work.
-- Put the extended lockup only on letterheads and administrative documents.
+- Put the extended lockup only on legal and corporate documents.
+- Set contracts in Georgia, so the other party reads and edits the same text.
 
 ## Don't
 

@@ -38,7 +38,7 @@
   })
 
   const areaPages = (area: AreaId) =>
-    AREA_PAGES.filter((item) => item.area === area).map((item) =>
+    AREA_PAGES.filter((item) => item.area === area && !item.team).map((item) =>
       page(item.path, item.title, item.summary)
     )
 

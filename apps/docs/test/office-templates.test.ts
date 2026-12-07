@@ -4,6 +4,7 @@ import { test } from 'node:test'
 
 import { brandColors } from '@aziontech/theme/brand-palette'
 
+import { brandContentLlms } from '../plugins/docs-plugin.ts'
 import { AREA_PAGES, OFFICE_TEMPLATES } from '../src/lib/areas.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -21,6 +22,7 @@ test('each office template is a written model page with a spec block and a share
     assert.equal(page?.markdown, `apps/docs/content/templates/${name}.md`, name)
     assert.equal(page?.llms, `/llms/templates/${name}.md`, name)
     assert.ok(page?.english, name)
+    assert.ok(page?.team, `${name} is for the Azion team`)
     const text = read(`content/templates/${name}.md`)
     assert.match(text, new RegExp(`^page: /marketing/${name}$`, 'm'), name)
     assert.match(text, /^## Spec for agents$/m, name)
@@ -48,4 +50,18 @@ test('the agent skill sends the agent to every live model and carries no values 
     assert.ok(skill.includes(`https://design.azion.com/llms/templates/${name}.md`), name)
   assert.doesNotMatch(skill, /#[0-9A-Fa-f]{6}\b/)
   assert.doesNotMatch(skill, /^page: /m)
+})
+
+test('the office templates stay behind Azion SSO: noindex, not in site search or the public llms index', () => {
+  assert.doesNotMatch(brandContentLlms(), /\/llms\/templates\//)
+  assert.match(
+    read('src/pages/area-doc-page.vue'),
+    /page\.value\?\.team \? \[\{ name: 'robots', content: 'noindex, nofollow' \}\]/
+  )
+  assert.match(read('src/components/search-command.vue'), /item\.area === area && !item\.team/)
+  for (const file of [
+    '../../packages/ui/scripts/build-llms.mjs',
+    '../../packages/ui-mcp/src/server.js'
+  ])
+    assert.doesNotMatch(read(file), /llms\/templates/, file)
 })

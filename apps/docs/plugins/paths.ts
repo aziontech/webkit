@@ -13,6 +13,8 @@ export const SKILLS = join(REPO, 'skills')
 export const DOCS_CONTENT = join(APP, 'content')
 export const CONTENT_GROUPS = ['brand', 'content', 'templates']
 
+export const TEAM_CONTENT_GROUPS = ['templates']
+
 export function walk(dir: string, match: (name: string) => boolean, out: string[] = []): string[] {
   if (!existsSync(dir)) return out
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>

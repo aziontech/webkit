@@ -109,6 +109,7 @@ export type AreaPage = {
   copy?: PlannedKey
   extra?: 'brand-palette'
   english?: true
+  team?: true
 }
 
 export const CONTENT_ROOT = 'apps/docs/content'
@@ -122,6 +123,7 @@ type SourcePage = {
   summary: string
   extra?: AreaPage['extra']
   english?: true
+  team?: true
 }
 
 const SOURCE_PAGES: SourcePage[] = [
@@ -178,7 +180,8 @@ const SOURCE_PAGES: SourcePage[] = [
     title: 'Slide decks',
     summary:
       'The Azion deck model for PowerPoint and Google Slides: canvas, grid, theme, type, the twelve layouts, charts and tables.',
-    english: true
+    english: true,
+    team: true
   },
   {
     path: '/marketing/documents',
@@ -188,7 +191,8 @@ const SOURCE_PAGES: SourcePage[] = [
     title: 'Documents',
     summary:
       'The Azion document model for Word and Google Docs: page, named styles, cover, header and footer, tables and the four kinds.',
-    english: true
+    english: true,
+    team: true
   },
   {
     path: '/marketing/spreadsheets',
@@ -198,7 +202,8 @@ const SOURCE_PAGES: SourcePage[] = [
     title: 'Spreadsheets',
     summary:
       'The Azion spreadsheet model for Excel and Google Sheets: workbook, About sheet, cell styles, number formats and charts.',
-    english: true
+    english: true,
+    team: true
   }
 ]
 
