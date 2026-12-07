@@ -1,11 +1,13 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import Accordion from '../../components/content/accordion/index'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import { SAMPLE_CACHE_KEYS } from '../../components/content/console-mockup/lib/sample-values'
-  import CacheVaryHeading from '../../components/content/console-mockup/parts/cache-vary-heading.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
+  import MockupAccordionCard from '../../components/content/console-mockup/parts/mockup-accordion-card.vue'
+  import MockupCardHeading from '../../components/content/console-mockup/parts/mockup-card-heading.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import MockupSelect from '../../components/content/console-mockup/parts/mockup-select.vue'
   import FieldDescription from '../../components/input/field/field-description/field-description.vue'
@@ -80,18 +82,20 @@
     cursor-name="Jane"
     :pressed="frame.press"
   >
-    <div class="flex flex-col gap-(--spacing-md) py-(--spacing-xs)">
+    <Accordion
+      :model-value="['open']"
+      type="multiple"
+      icon-position="leading"
+      class="gap-(--spacing-md) py-(--spacing-xs)"
+    >
       <ConsoleMockupShellItem :order="0">
-        <div class="flex flex-col rounded-(--shape-card) border border-(--border-default)">
-          <div
-            class="flex items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-          >
-            <CacheVaryHeading open>
-              <template #title>Cache vary by Cookies</template>
-              <template #label>Behavior:</template>
-              <template #value>Allowlist</template>
-            </CacheVaryHeading>
-          </div>
+        <MockupAccordionCard value="open">
+          <template #title>
+            <MockupCardHeading
+              title="Cache vary by Cookies"
+              :pairs="[{ label: 'Behavior:', value: 'Allowlist' }]"
+            />
+          </template>
 
           <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
             <ConsoleMockupShellItem :order="1">
@@ -134,20 +138,19 @@
               </div>
             </ConsoleMockupShellItem>
           </div>
-        </div>
+        </MockupAccordionCard>
       </ConsoleMockupShellItem>
 
       <ConsoleMockupShellItem :order="3">
-        <div
-          class="flex items-center gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-        >
-          <CacheVaryHeading>
-            <template #title>Cache vary by Devices</template>
-            <template #label>Behavior:</template>
-            <template #value>Allowlist</template>
-          </CacheVaryHeading>
-        </div>
+        <MockupAccordionCard value="closed">
+          <template #title>
+            <MockupCardHeading
+              title="Cache vary by Devices"
+              :pairs="[{ label: 'Behavior:', value: 'Allowlist' }]"
+            />
+          </template>
+        </MockupAccordionCard>
       </ConsoleMockupShellItem>
-    </div>
+    </Accordion>
   </MockupFragment>
 </template>

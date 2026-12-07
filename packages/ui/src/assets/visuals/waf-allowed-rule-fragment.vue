@@ -2,11 +2,13 @@
   import { computed } from 'vue'
 
   import Button from '../../components/action/button/button.vue'
-  import IconButton from '../../components/action/icon-button/icon-button.vue'
+  import Accordion from '../../components/content/accordion/index'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import { option, pickOption } from '../../components/content/console-mockup/lib/pick-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
+  import MockupAccordionCard from '../../components/content/console-mockup/parts/mockup-accordion-card.vue'
+  import MockupCardHeading from '../../components/content/console-mockup/parts/mockup-card-heading.vue'
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
   import MockupSelect from '../../components/content/console-mockup/parts/mockup-select.vue'
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
@@ -156,28 +158,23 @@
       data-anchor
       class="flex flex-col gap-(--spacing-md)"
     >
-      <div class="flex flex-col">
+      <Accordion
+        :model-value="['added']"
+        type="multiple"
+        icon-position="leading"
+      >
         <ConsoleMockupShellItem :order="2">
-          <div
-            class="flex items-center gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+          <MockupAccordionCard
+            value="query"
+            :remove-label="t('consoleMockup.removeCondition')"
           >
-            <i
-              class="az az-chevron-right text-body-xs text-(--text-muted) rtl:-scale-x-100"
-              aria-hidden="true"
-            />
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate text-label-md text-(--text-default)">
-                Match Specific Query String Value
-              </span>
-              <span class="text-body-xs text-(--text-muted)">Value: q</span>
-            </span>
-            <IconButton
-              icon="az az-trash"
-              variant="outline"
-              size="small"
-              :ariaLabel="t('consoleMockup.removeCondition')"
-            />
-          </div>
+            <template #title>
+              <MockupCardHeading
+                title="Match Specific Query String Value"
+                :pairs="[{ label: 'Value:', value: 'q' }]"
+              />
+            </template>
+          </MockupAccordionCard>
         </ConsoleMockupShellItem>
 
         <Transition
@@ -189,50 +186,38 @@
           <div
             v-if="frame.added"
             :data-state="frame.open ? 'open' : 'closed'"
-            class="overflow-hidden [interpolate-size:allow-keywords] data-[state=open]:overflow-visible"
+            class="relative pt-(--spacing-md) data-[state=open]:z-1"
           >
-            <div class="pt-(--spacing-md)">
-              <div class="flex flex-col rounded-(--shape-card) border border-(--border-default)">
-                <span
-                  class="flex items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+            <MockupAccordionCard
+              value="added"
+              :remove-label="t('consoleMockup.removeCondition')"
+            >
+              <template #title>
+                <MockupCardHeading :title="`Match ${frame.condition}`" />
+              </template>
+
+              <span class="flex flex-col gap-(--spacing-xs) p-(--spacing-md)">
+                <FieldLabel
+                  for="waf-allowed-condition"
+                  required
+                  >Condition</FieldLabel
                 >
-                  <i
-                    class="az az-chevron-down text-body-xs text-(--text-muted)"
-                    aria-hidden="true"
-                  />
-                  <span class="min-w-0 flex-1 truncate text-label-md text-(--text-default)">
-                    Match {{ frame.condition }}
-                  </span>
-                  <IconButton
-                    icon="az az-trash"
-                    variant="outline"
-                    size="small"
-                    :ariaLabel="t('consoleMockup.removeCondition')"
-                  />
-                </span>
-                <span class="flex flex-col gap-(--spacing-xs) p-(--spacing-md)">
-                  <FieldLabel
-                    for="waf-allowed-condition"
-                    required
-                    >Condition</FieldLabel
-                  >
-                  <MockupSelect
-                    :value="frame.condition"
-                    :options="CONDITIONS"
-                    :open="frame.open"
-                    :highlighted-index="frame.highlight"
-                    :focused="frame.focused"
-                    side="top"
-                    data-cursor="condition"
-                    control-id="waf-allowed-condition"
-                    :aria-label="t('consoleMockup.condition')"
-                  />
-                </span>
-              </div>
-            </div>
+                <MockupSelect
+                  :value="frame.condition"
+                  :options="CONDITIONS"
+                  :open="frame.open"
+                  :highlighted-index="frame.highlight"
+                  :focused="frame.focused"
+                  side="top"
+                  data-cursor="condition"
+                  control-id="waf-allowed-condition"
+                  :aria-label="t('consoleMockup.condition')"
+                />
+              </span>
+            </MockupAccordionCard>
           </div>
         </Transition>
-      </div>
+      </Accordion>
 
       <ConsoleMockupShellItem :order="3">
         <span

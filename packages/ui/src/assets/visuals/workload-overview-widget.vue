@@ -9,17 +9,16 @@
   import { SAMPLE_WORKLOAD } from '../../components/content/console-mockup/lib/sample-values'
   import {
     WORKLOAD_OVERVIEW_FACTS,
-    WORKLOAD_OVERVIEW_LINKS,
-    WORKLOAD_OVERVIEW_NODES,
-    WORKLOAD_OVERVIEW_TABS
+    WORKLOAD_OVERVIEW_TABS,
+    workloadOverviewTopology
   } from '../../components/content/console-mockup/lib/workload-overview-data'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade
   } from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import WorkloadDeployDrawer from '../../components/content/console-mockup/parts/workload-deploy-drawer.vue'
-  import Tag from '../../components/content/tag/tag.vue'
   import type { TextureVariant } from '../../components/content/texture/texture.vue'
+  import FlowDiagram from '../../components/data/flow-diagram/flow-diagram.vue'
   import StatusIndicator from '../../components/feedback/status-indicator/status-indicator.vue'
   import Select from '../../components/input/select/index'
   import Tabs from '../../components/navigation/tabs'
@@ -72,11 +71,7 @@
 
   const shown = (value: unknown) => String(value)
 
-  const NODE_CLASS =
-    'min-w-0 self-start rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) shadow-sm ' +
-    'data-dashed:border-dashed ' +
-    'data-focused:border-(--primary) ' +
-    'data-gap:mb-(--spacing-sm)'
+  const topology = computed(() => workloadOverviewTopology(t))
 </script>
 
 <template>
@@ -253,122 +248,20 @@
           <div ref="topologyEl">
             <ConsoleMockupShellItem :order="2">
               <div class="flex flex-col gap-(--layout-group-gap)">
-                <h2 class="m-0 text-heading-xs text-(--text-default)">Deployment topology</h2>
+                <h2 class="m-0 text-heading-xs text-(--text-default)">
+                  {{ t('consoleMockup.deploymentTopology') }}
+                </h2>
                 <Card
                   :padded="false"
                   class="overflow-hidden bg-(--bg-surface-raised)"
                 >
                   <template #default>
-                    <div
-                      class="grid grid-cols-[1fr_1.5rem_1fr_1.5rem_1fr_1.5rem_1fr_1.5rem] p-(--spacing-md)"
-                    >
-                      <div
-                        v-for="column in WORKLOAD_OVERVIEW_LINKS"
-                        :key="column"
-                        :style="{ gridColumn: column, gridRow: 1 }"
-                        class="relative mt-5 h-px border-t border-dashed border-(--accent)"
-                      >
-                        <span
-                          class="absolute top-1/2 start-0 size-2 -translate-y-1/2 rounded-(--radius-sm) border border-(--border-muted) bg-(--accent)"
-                        />
-                        <span
-                          class="absolute top-1/2 end-0 size-2 -translate-y-1/2 rounded-(--radius-sm) border border-(--border-muted) bg-(--accent)"
-                        />
-                      </div>
-                      <div
-                        class="relative"
-                        style="grid-column: 6; grid-row: 1"
-                      >
-                        <span
-                          class="absolute top-5 start-0 w-3/4 border-t border-dashed border-(--accent)"
-                        />
-                        <span
-                          class="absolute top-5 bottom-0 start-3/4 border-s border-dashed border-(--accent)"
-                        />
-                        <span
-                          class="absolute top-5 start-0 size-2 -translate-y-1/2 rounded-(--radius-sm) border border-(--border-muted) bg-(--accent)"
-                        />
-                        <span
-                          class="absolute top-5 end-0 size-2 -translate-y-1/2 rounded-(--radius-sm) border border-(--border-muted) bg-(--accent)"
-                        />
-                      </div>
-                      <div
-                        class="relative"
-                        style="grid-column: 6; grid-row: 2"
-                      >
-                        <span
-                          class="absolute top-0 start-3/4 h-5 border-s border-dashed border-(--accent)"
-                        />
-                        <span
-                          class="absolute top-5 end-0 start-3/4 border-t border-dashed border-(--accent)"
-                        />
-                        <span
-                          class="absolute top-5 end-0 size-2 -translate-y-1/2 rounded-(--radius-sm) border border-(--border-muted) bg-(--accent)"
-                        />
-                      </div>
-                      <div
-                        class="relative mt-5 h-px border-t border-dashed border-(--accent)"
-                        style="grid-column: 8; grid-row: 1"
-                      >
-                        <span
-                          class="absolute top-1/2 start-0 size-2 -translate-y-1/2 rounded-(--radius-sm) border border-(--border-muted) bg-(--accent)"
-                        />
-                      </div>
-                      <div
-                        v-for="node in WORKLOAD_OVERVIEW_NODES"
-                        :key="node.key"
-                        :style="{ gridColumn: node.column, gridRow: node.row }"
-                        :data-dashed="node.dashed || null"
-                        :data-focused="(tab === 'topology' && node.key === 'workload') || null"
-                        :data-gap="node.key === 'application' || null"
-                        :class="NODE_CLASS"
-                      >
-                        <div
-                          class="flex w-full items-center gap-(--spacing-2xs) px-(--spacing-md) pt-(--spacing-sm) pb-(--spacing-2xs)"
-                        >
-                          <i
-                            :class="node.icon"
-                            class="shrink-0 text-body-xs leading-none text-(--text-muted)"
-                            aria-hidden="true"
-                          />
-                          <span class="truncate text-label-sm text-(--text-muted)">{{
-                            node.kind
-                          }}</span>
-                          <Tag
-                            class="ms-auto shrink-0"
-                            :severity="node.severity"
-                            :label="node.status"
-                            size="small"
-                          />
-                          <i
-                            class="az az-chevron-down shrink-0 text-(--text-muted)"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <div
-                          class="flex min-w-0 items-center gap-(--spacing-xs) px-(--spacing-md) pb-(--spacing-sm)"
-                        >
-                          <span
-                            class="inline-flex min-w-0 items-center gap-(--spacing-2xs) text-body-sm text-(--text-default)"
-                          >
-                            <span class="truncate">{{ node.name || '—' }}</span>
-                            <i
-                              v-if="node.link"
-                              class="az az-external-link shrink-0 text-body-xs leading-none"
-                              aria-hidden="true"
-                            />
-                          </span>
-                          <IconButton
-                            v-if="node.status !== 'Live' && node.status !== 'Active'"
-                            class="ms-auto shrink-0"
-                            icon="az az-plus"
-                            variant="outline"
-                            size="small"
-                            :ariaLabel="t('consoleMockup.bind')"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    <FlowDiagram
+                      :nodes="topology.nodes"
+                      :edges="topology.edges"
+                      :selected-key="tab === 'topology' ? 'workload' : null"
+                      :aria-label="t('consoleMockup.deploymentTopology')"
+                    />
                   </template>
                 </Card>
               </div>

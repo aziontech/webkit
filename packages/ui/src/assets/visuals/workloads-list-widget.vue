@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import Avatar from '../../components/content/avatar/avatar.vue'
   import Card from '../../components/content/card/card.vue'
@@ -8,6 +10,7 @@
   } from '../../components/content/console-mockup/lib/window-widget'
   import ConsoleMockupShell from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
+  import DataTable from '../../components/data/data-table/data-table.vue'
   import StatusIndicator, {
     type StatusIndicatorSeverity
   } from '../../components/feedback/status-indicator/status-indicator.vue'
@@ -106,8 +109,17 @@
     }
   ]
 
-  const ROW_GRID =
-    'grid grid-cols-[1.1fr_6.5rem] items-center gap-(--spacing-sm) md:grid-cols-[1.1fr_1.4fr_6.5rem_1fr]'
+  const COLUMNS = computed(() => [
+    { accessorKey: 'name', header: t('consoleMockup.name'), principal: true, resizable: false },
+    { accessorKey: 'domain', header: t('consoleMockup.domains'), narrow: false, resizable: false },
+    { accessorKey: 'status', header: t('consoleMockup.status'), resizable: false },
+    {
+      accessorKey: 'time',
+      header: t('consoleMockup.lastModified'),
+      narrow: false,
+      resizable: false
+    }
+  ])
 </script>
 
 <template>
@@ -156,57 +168,40 @@
           class="h-full overflow-hidden"
         >
           <template #default>
-            <div
-              :class="ROW_GRID"
-              class="shrink-0 border-b border-(--border-default) px-(--spacing-md) py-(--spacing-xs) text-label-sm text-(--text-muted)"
+            <DataTable
+              :data="ROWS"
+              :columns="COLUMNS"
+              row-key="name"
             >
-              <span>Name</span>
-              <span class="hidden md:block">Domains</span>
-              <span>Status</span>
-              <span class="hidden md:block">Last modified</span>
-            </div>
-
-            <ConsoleMockupShellItem
-              v-for="(row, index) in ROWS"
-              :key="row.name"
-              :order="2 + index"
-              class="flex flex-1 flex-col"
-            >
-              <div
-                :class="ROW_GRID"
-                :data-last="index === ROWS.length - 1 || null"
-                class="flex-1 border-b border-(--border-muted) px-(--spacing-md) py-(--spacing-sm) data-last:border-b-0"
-              >
-                <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                  <i
-                    class="az az-workloads shrink-0 text-body-md leading-none text-(--text-muted)"
-                    aria-hidden="true"
-                  />
-                  <span class="truncate text-body-sm text-(--text-default)">{{ row.name }}</span>
-                </span>
-                <span class="hidden min-w-0 items-center gap-(--spacing-xs) md:flex">
-                  <i
-                    class="az az-domains shrink-0 text-body-md leading-none text-(--text-muted)"
-                    aria-hidden="true"
-                  />
-                  <span class="truncate text-body-sm text-(--text-muted)">{{ row.domain }}</span>
-                </span>
-                <span class="inline-flex">
-                  <StatusIndicator
-                    :label="row.status"
-                    :severity="row.severity"
-                    :loading="row.loading"
-                  />
-                </span>
-                <span class="hidden min-w-0 items-center gap-(--spacing-xs) md:flex">
-                  <Avatar
-                    :label="row.owner"
-                    size="small"
-                  />
-                  <span class="truncate text-body-sm text-(--text-muted)">{{ row.time }}</span>
-                </span>
-              </div>
-            </ConsoleMockupShellItem>
+              <template #cell-name="{ value }">
+                <i
+                  class="az az-workloads shrink-0 text-body-md leading-none text-(--text-muted)"
+                  aria-hidden="true"
+                />
+                <span class="truncate">{{ value }}</span>
+              </template>
+              <template #cell-domain="{ value }">
+                <i
+                  class="az az-domains shrink-0 text-body-md leading-none text-(--text-muted)"
+                  aria-hidden="true"
+                />
+                <span class="truncate text-(--text-muted)">{{ value }}</span>
+              </template>
+              <template #cell-status="{ row }">
+                <StatusIndicator
+                  :label="row.status"
+                  :severity="row.severity"
+                  :loading="row.loading"
+                />
+              </template>
+              <template #cell-time="{ row }">
+                <Avatar
+                  :label="row.owner"
+                  size="small"
+                />
+                <span class="truncate text-(--text-muted)">{{ row.time }}</span>
+              </template>
+            </DataTable>
           </template>
         </Card>
       </ConsoleMockupShellItem>

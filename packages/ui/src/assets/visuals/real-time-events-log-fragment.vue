@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
@@ -6,6 +8,7 @@
   import EventsSearchBar from '../../components/content/console-mockup/parts/events-search-bar.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Tag from '../../components/content/tag/tag.vue'
+  import DataTable from '../../components/data/data-table/data-table.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
@@ -113,45 +116,25 @@
     hovered: () => props.hovered
   })
 
-  const selected = (index: number) => index === 0 && frame.value.selected
+  const COLUMNS = computed(() => [
+    { id: 'expand', width: 40, resizable: false },
+    { accessorKey: 'time', header: t('consoleMockup.time'), minWidth: 136, resizable: false },
+    { accessorKey: 'level', header: t('consoleMockup.level'), resizable: false },
+    { accessorKey: 'source', header: t('consoleMockup.source'), resizable: false },
+    { accessorKey: 'message', header: t('consoleMockup.event'), principal: true, resizable: false }
+  ])
+
+  const selectedKeys = computed(() => (frame.value.selected ? [EVENTS[0].time] : []))
 
   const BUTTON_RING_CLASS =
     'inline-flex shrink-0 rounded-(--shape-button) ring-(--ring-color) ring-offset-(--bg-surface) transition-shadow duration-fast-02 ease-productive-entrance ' +
     'data-pressed:ring-2 data-pressed:ring-offset-2 ' +
     'motion-reduce:transition-none'
 
-  const EXPAND_CELL_CLASS =
-    'flex min-h-12 items-center justify-center border-b border-(--border-default) px-(--spacing-xs) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'data-selected:bg-(--bg-selected) ' +
-    'motion-reduce:transition-none'
-
   const EXPAND_CHEVRON_CLASS =
     'az az-chevron-right text-(--text-muted) transition-[rotate,scale] duration-fast-02 ease-productive-entrance ' +
     'data-[state=open]:rotate-90 data-[state=open]:text-(--primary) ' +
     'motion-reduce:transition-none rtl:-scale-x-100 rtl:data-[state=open]:-rotate-90'
-
-  const TIME_CELL_CLASS =
-    'flex min-h-12 items-center border-b border-(--border-default) px-(--spacing-xs) text-label-code-sm whitespace-nowrap tabular-nums text-(--text-muted) transition-colors ' +
-    'duration-fast-02 ease-productive-entrance ' +
-    'data-selected:bg-(--bg-selected) ' +
-    'motion-reduce:transition-none'
-
-  const LEVEL_CELL_CLASS =
-    'flex min-h-12 items-center border-b border-(--border-default) px-(--spacing-xs) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'data-selected:bg-(--bg-selected) ' +
-    'motion-reduce:transition-none'
-
-  const SOURCE_CELL_CLASS =
-    'flex min-h-12 items-center border-b border-(--border-default) px-(--spacing-xs) text-label-md whitespace-nowrap text-(--text-default) transition-colors duration-fast-02 ' +
-    'ease-productive-entrance ' +
-    'data-selected:bg-(--bg-selected) ' +
-    'motion-reduce:transition-none'
-
-  const MESSAGE_CELL_CLASS =
-    'flex min-h-12 min-w-0 items-center border-b border-(--border-default) px-(--spacing-xs) text-label-md text-(--text-default) transition-colors duration-fast-02 ' +
-    'ease-productive-entrance ' +
-    'data-selected:bg-(--bg-selected) ' +
-    'motion-reduce:transition-none'
 </script>
 
 <template>
@@ -193,65 +176,38 @@
     </ConsoleMockupShellItem>
 
     <ConsoleMockupShellItem :order="1">
-      <div
-        class="grid grid-cols-[auto_auto_auto_auto_minmax(0,1fr)] border-t border-(--border-default)"
+      <DataTable
+        :data="EVENTS"
+        :columns="COLUMNS"
+        :selected-keys="selectedKeys"
+        row-key="time"
       >
-        <span class="flex h-9 items-center border-b border-(--border-default) px-(--spacing-xs)">
-          <span class="sr-only">Open the event document</span>
-        </span>
-        <span
-          v-for="heading in ['Time', 'Level', 'Source', 'Event']"
-          :key="heading"
-          class="flex h-9 items-center border-b border-(--border-default) px-(--spacing-xs) text-label-sm text-(--text-muted)"
-        >
-          {{ heading }}
-        </span>
-
-        <template
-          v-for="(event, index) in EVENTS"
-          :key="event.time"
-        >
+        <template #header-expand>
+          <span class="sr-only">{{ t('consoleMockup.openEventDocument') }}</span>
+        </template>
+        <template #cell-expand="{ row }">
           <span
-            :data-selected="selected(index) || null"
-            :data-cursor="`row-${index}`"
-            :class="EXPAND_CELL_CLASS"
+            :data-cursor="`row-${EVENTS.indexOf(row)}`"
+            class="flex w-full justify-center"
           >
             <i
-              :data-state="selected(index) ? 'open' : 'closed'"
+              :data-state="selectedKeys.includes(row.time) ? 'open' : 'closed'"
               :class="EXPAND_CHEVRON_CLASS"
               aria-hidden="true"
             />
           </span>
-          <span
-            :data-selected="selected(index) || null"
-            :class="TIME_CELL_CLASS"
-          >
-            {{ event.time }}
-          </span>
-          <span
-            :data-selected="selected(index) || null"
-            :class="LEVEL_CELL_CLASS"
-          >
-            <Tag
-              :label="event.level"
-              :severity="LEVEL_SEVERITY[event.level]"
-              size="medium"
-            />
-          </span>
-          <span
-            :data-selected="selected(index) || null"
-            :class="SOURCE_CELL_CLASS"
-          >
-            {{ event.source }}
-          </span>
-          <span
-            :data-selected="selected(index) || null"
-            :class="MESSAGE_CELL_CLASS"
-          >
-            <span class="min-w-0 truncate">{{ event.message }}</span>
-          </span>
         </template>
-      </div>
+        <template #cell-time="{ value }">
+          <span class="text-label-code-sm tabular-nums text-(--text-muted)">{{ value }}</span>
+        </template>
+        <template #cell-level="{ value }">
+          <Tag
+            :label="String(value)"
+            :severity="LEVEL_SEVERITY[String(value)]"
+            size="medium"
+          />
+        </template>
+      </DataTable>
     </ConsoleMockupShellItem>
   </MockupFragment>
 </template>

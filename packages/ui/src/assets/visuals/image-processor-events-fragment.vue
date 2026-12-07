@@ -7,6 +7,7 @@
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Tag from '../../components/content/tag/tag.vue'
+  import Table from '../../components/data/table/index'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
@@ -86,7 +87,8 @@
   })
 
   const pressed = computed(() => frame.value.pressed && !goingBack.value)
-  const records = computed(() => EVENTS.length + (frame.value.added ? 1 : 0))
+  const rows = computed(() => (frame.value.added ? [ARRIVAL, ...EVENTS] : EVENTS))
+  const records = computed(() => rows.value.length)
   const BUTTON_RING_CLASS =
     'inline-flex rounded-(--shape-button) ring-(--ring-color) ring-offset-(--bg-surface) transition-shadow duration-fast-02 ease-productive-entrance ' +
     'data-pressed:ring-2 data-pressed:ring-offset-2 ' +
@@ -127,62 +129,44 @@
     </ConsoleMockupShellItem>
 
     <ConsoleMockupShellItem :order="1">
-      <div
-        class="flex flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default)"
+      <Table
+        bordered
+        wrap-lines
       >
-        <span
-          class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-(--spacing-md) bg-(--bg-surface-raised) px-(--spacing-md) py-(--spacing-sm) text-label-sm text-(--text-default)"
-        >
-          <span>Time</span>
-          <span>Log Body</span>
-        </span>
-
-        <Transition
-          enter-from-class="-translate-y-1 opacity-0"
-          enter-active-class="transition-[opacity,translate] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
-          leave-to-class="-translate-y-1 opacity-0"
-          leave-active-class="transition-[opacity,translate] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-        >
-          <div
-            v-if="frame.added"
-            class="overflow-hidden [interpolate-size:allow-keywords]"
+        <Table.Header>
+          <Table.Row>
+            <Table.HeadCell>{{ t('consoleMockup.time') }}</Table.HeadCell>
+            <Table.HeadCell :grow="3">{{ t('consoleMockup.logBody') }}</Table.HeadCell>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          <TransitionGroup
+            enter-from-class="-translate-y-1 opacity-0"
+            enter-active-class="transition-[opacity,translate]! duration-moderate-02! ease-productive-entrance! motion-reduce:transition-none!"
+            leave-to-class="-translate-y-1 opacity-0"
+            leave-active-class="transition-[opacity,translate]! duration-fast-02! ease-productive-exit! motion-reduce:transition-none!"
           >
-            <span
-              class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-(--spacing-md) border-t border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+            <Table.Row
+              v-for="row in rows"
+              :key="row.time"
             >
-              <span class="text-body-xs text-(--text-default)">{{ ARRIVAL.time }}</span>
-              <span class="line-clamp-4 text-body-code-sm wrap-anywhere text-(--text-default)">
-                <span
-                  v-for="item in ARRIVAL.body"
-                  :key="item.key"
-                  class="me-(--spacing-xs)"
-                >
-                  <span class="bg-(--bg-surface-raised)">{{ item.key }}:</span>
-                  {{ formatValue(item.value) }}
+              <Table.Cell class="text-body-xs">{{ row.time }}</Table.Cell>
+              <Table.Cell :grow="3">
+                <span class="line-clamp-4 text-body-code-sm wrap-anywhere">
+                  <span
+                    v-for="item in row.body"
+                    :key="item.key"
+                    class="me-(--spacing-xs)"
+                  >
+                    <span class="bg-(--bg-surface-raised)">{{ item.key }}:</span>
+                    {{ formatValue(item.value) }}
+                  </span>
                 </span>
-              </span>
-            </span>
-          </div>
-        </Transition>
-
-        <span
-          v-for="row in EVENTS"
-          :key="row.time"
-          class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-(--spacing-md) border-t border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-        >
-          <span class="text-body-xs text-(--text-default)">{{ row.time }}</span>
-          <span class="line-clamp-4 text-body-code-sm wrap-anywhere text-(--text-default)">
-            <span
-              v-for="item in row.body"
-              :key="item.key"
-              class="me-(--spacing-xs)"
-            >
-              <span class="bg-(--bg-surface-raised)">{{ item.key }}:</span>
-              {{ formatValue(item.value) }}
-            </span>
-          </span>
-        </span>
-      </div>
+              </Table.Cell>
+            </Table.Row>
+          </TransitionGroup>
+        </Table.Body>
+      </Table>
     </ConsoleMockupShellItem>
   </MockupFragment>
 </template>

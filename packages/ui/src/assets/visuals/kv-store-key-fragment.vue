@@ -2,9 +2,9 @@
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
-  import LegacySwitch from '../../components/content/console-mockup/parts/legacy-switch.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import MockupSelect from '../../components/content/console-mockup/parts/mockup-select.vue'
+  import MockupSwitchField from '../../components/content/console-mockup/parts/mockup-switch-field.vue'
   import FieldDescription from '../../components/input/field/field-description/field-description.vue'
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import Input from '../../components/input/input/input.vue'
@@ -85,18 +85,12 @@
 
       <ConsoleMockupShellItem :order="1">
         <div class="flex flex-col">
-          <span class="flex items-start gap-(--spacing-sm)">
-            <LegacySwitch
-              :checked="frame.expiring"
-              data-cursor="expiration"
-            />
-            <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-label-md text-(--text-default)">Expiration</span>
-              <span class="text-body-xs text-(--text-muted)">
-                Expire the key automatically after a set time.
-              </span>
-            </span>
-          </span>
+          <MockupSwitchField
+            title="Expiration"
+            description="Expire the key automatically after a set time."
+            :checked="frame.expiring"
+            cursor-key="expiration"
+          />
 
           <Transition
             enter-from-class="-translate-y-1 opacity-0"

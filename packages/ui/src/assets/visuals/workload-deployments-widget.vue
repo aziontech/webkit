@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import { SAMPLE_WORKLOAD } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShell, {
@@ -6,6 +8,7 @@
   } from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import Tag, { type TagSeverity } from '../../components/content/tag/tag.vue'
+  import DataTable from '../../components/data/data-table/data-table.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
@@ -59,6 +62,19 @@
       action: 'Rollback'
     }
   ]
+
+  const COLUMNS = computed(() => [
+    { accessorKey: 'version', header: t('consoleMockup.version'), resizable: false },
+    {
+      accessorKey: 'application',
+      header: t('consoleMockup.application'),
+      principal: true,
+      resizable: false
+    },
+    { accessorKey: 'status', header: t('consoleMockup.status'), resizable: false },
+    { accessorKey: 'time', header: t('consoleMockup.deployed'), narrow: false, resizable: false },
+    { accessorKey: 'action', align: 'end' as const, narrow: false, resizable: false }
+  ])
 </script>
 
 <template>
@@ -74,7 +90,9 @@
           class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
         >
           <div class="flex items-center gap-(--spacing-sm)">
-            <span class="text-label-sm text-(--text-default)">Traffic split</span>
+            <span class="text-label-sm text-(--text-default)">{{
+              t('consoleMockup.trafficSplit')
+            }}</span>
             <Tag
               class="ms-auto"
               :label="t('consoleMockup.rollingOut')"
@@ -93,46 +111,43 @@
         </div>
       </ConsoleMockupShellItem>
 
-      <div
-        class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface)"
-      >
-        <ConsoleMockupShellItem
-          v-for="(row, index) in ROWS"
-          :key="row.version"
-          :order="1 + index"
+      <ConsoleMockupShellItem :order="1">
+        <DataTable
+          :data="ROWS"
+          :columns="COLUMNS"
+          row-key="version"
+          bordered
         >
-          <div
-            class="grid grid-cols-[3rem_1fr_6rem] items-center gap-(--spacing-sm) border-b border-(--border-muted) px-(--spacing-md) py-(--spacing-sm) md:grid-cols-[3rem_1fr_6rem_1fr_6rem]"
-          >
-            <span class="text-label-sm text-(--text-default)">{{ row.version }}</span>
-            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <i
-                class="az az-applications shrink-0 text-body-md leading-none text-(--text-muted)"
-                aria-hidden="true"
-              />
-              <span class="truncate text-body-sm text-(--text-default)">{{ row.application }}</span>
-            </span>
-            <span class="inline-flex">
-              <Tag
-                :label="row.status"
-                :severity="row.severity"
-                size="small"
-              />
-            </span>
-            <span class="hidden truncate text-body-sm text-(--text-muted) md:block">{{
-              row.time
-            }}</span>
-            <span class="hidden justify-end md:flex">
-              <Button
-                v-if="row.action"
-                :label="row.action"
-                variant="ghost"
-                size="small"
-              />
-            </span>
-          </div>
-        </ConsoleMockupShellItem>
-      </div>
+          <template #header-action>
+            <span class="sr-only">{{ t('consoleMockup.actions') }}</span>
+          </template>
+          <template #cell-application="{ value }">
+            <i
+              class="az az-applications shrink-0 text-body-md leading-none text-(--text-muted)"
+              aria-hidden="true"
+            />
+            <span class="truncate">{{ value }}</span>
+          </template>
+          <template #cell-status="{ row }">
+            <Tag
+              :label="row.status"
+              :severity="row.severity"
+              size="small"
+            />
+          </template>
+          <template #cell-time="{ value }">
+            <span class="truncate text-(--text-muted)">{{ value }}</span>
+          </template>
+          <template #cell-action="{ value }">
+            <Button
+              v-if="value"
+              :label="String(value)"
+              variant="ghost"
+              size="small"
+            />
+          </template>
+        </DataTable>
+      </ConsoleMockupShellItem>
     </div>
   </ConsoleMockupShell>
 </template>

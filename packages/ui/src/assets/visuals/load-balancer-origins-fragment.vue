@@ -2,9 +2,11 @@
   import { computed } from 'vue'
 
   import Button from '../../components/action/button/button.vue'
-  import IconButton from '../../components/action/icon-button/icon-button.vue'
+  import Accordion from '../../components/content/accordion/index'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
+  import MockupAccordionCard from '../../components/content/console-mockup/parts/mockup-accordion-card.vue'
+  import MockupCardHeading from '../../components/content/console-mockup/parts/mockup-card-heading.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
@@ -70,42 +72,29 @@
     :active="active"
   >
     <div class="flex flex-col gap-(--spacing-md) py-(--spacing-xs)">
-      <div class="flex flex-col">
-        <div class="flex flex-col gap-(--spacing-xs)">
-          <ConsoleMockupShellItem
-            v-for="(row, index) in ADDRESSES"
-            :key="row.address"
-            :order="index"
+      <Accordion
+        :model-value="[]"
+        type="multiple"
+        icon-position="leading"
+      >
+        <ConsoleMockupShellItem
+          v-for="(row, index) in ADDRESSES"
+          :key="row.address"
+          :order="index"
+          class="not-first:pt-(--spacing-xs)"
+        >
+          <MockupAccordionCard
+            :value="row.address"
+            :remove-label="t('consoleMockup.removeAddress')"
           >
-            <div
-              class="flex items-center gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-            >
-              <i
-                class="az az-chevron-right shrink-0 text-body-xs leading-none text-(--text-muted) rtl:-scale-x-100"
-                aria-hidden="true"
+            <template #title>
+              <MockupCardHeading
+                :title="row.address"
+                :pairs="meta(row)"
               />
-              <span class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs)">
-                <span class="truncate text-body-sm text-(--text-default)">{{ row.address }}</span>
-                <span class="flex flex-wrap gap-x-(--spacing-xs)">
-                  <span
-                    v-for="pair in meta(row)"
-                    :key="pair.label"
-                    class="flex gap-(--spacing-2xs)"
-                  >
-                    <span class="text-body-xs text-(--text-muted)">{{ pair.label }}</span>
-                    <span class="text-label-sm text-(--text-default)">{{ pair.value }}</span>
-                  </span>
-                </span>
-              </span>
-              <IconButton
-                icon="az az-trash"
-                variant="outline"
-                size="small"
-                :ariaLabel="t('consoleMockup.removeAddress')"
-              />
-            </div>
-          </ConsoleMockupShellItem>
-        </div>
+            </template>
+          </MockupAccordionCard>
+        </ConsoleMockupShellItem>
 
         <Transition
           enter-from-class="-translate-y-1 opacity-0"
@@ -115,42 +104,22 @@
         >
           <div
             v-if="frame.added"
-            class="overflow-hidden [interpolate-size:allow-keywords]"
+            class="pt-(--spacing-xs)"
           >
-            <div class="pt-(--spacing-xs)">
-              <div
-                class="flex items-center gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-              >
-                <i
-                  class="az az-chevron-down shrink-0 text-body-xs leading-none text-(--text-muted)"
-                  aria-hidden="true"
+            <MockupAccordionCard
+              :value="ADDED.address"
+              :remove-label="t('consoleMockup.removeAddress')"
+            >
+              <template #title>
+                <MockupCardHeading
+                  :title="ADDED.address"
+                  :pairs="meta(ADDED)"
                 />
-                <span class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs)">
-                  <span class="truncate text-body-sm text-(--text-default)">
-                    {{ ADDED.address }}
-                  </span>
-                  <span class="flex flex-wrap gap-x-(--spacing-xs)">
-                    <span
-                      v-for="pair in meta(ADDED)"
-                      :key="pair.label"
-                      class="flex gap-(--spacing-2xs)"
-                    >
-                      <span class="text-body-xs text-(--text-muted)">{{ pair.label }}</span>
-                      <span class="text-label-sm text-(--text-default)">{{ pair.value }}</span>
-                    </span>
-                  </span>
-                </span>
-                <IconButton
-                  icon="az az-trash"
-                  variant="outline"
-                  size="small"
-                  :ariaLabel="t('consoleMockup.removeAddress')"
-                />
-              </div>
-            </div>
+              </template>
+            </MockupAccordionCard>
           </div>
         </Transition>
-      </div>
+      </Accordion>
 
       <ConsoleMockupShellItem :order="2">
         <span class="flex">

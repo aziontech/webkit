@@ -1,17 +1,5 @@
-import type { TagSeverity } from '../../tag/tag.vue'
-
-export interface WorkloadOverviewNode {
-  key: string
-  kind: string
-  icon: string
-  name: string
-  status: string
-  severity: TagSeverity
-  link?: boolean
-  dashed?: boolean
-  column: number
-  row: number
-}
+import type { UseTranslateReturn } from '../../../../composables/use-translate'
+import type { FlowDiagramEdgeData, FlowDiagramNodeData } from '../../../data/flow-diagram/types'
 
 export const WORKLOAD_OVERVIEW_TABS = [
   { value: 'overview', label: 'Overview' },
@@ -26,64 +14,58 @@ export const WORKLOAD_OVERVIEW_FACTS = {
   owner: 'JA'
 }
 
-export const WORKLOAD_OVERVIEW_NODES: WorkloadOverviewNode[] = [
-  {
-    key: 'domains',
-    kind: 'Domains',
-    icon: 'az az-domains',
-    name: WORKLOAD_OVERVIEW_FACTS.domain,
-    status: '1 domain',
-    severity: 'neutral',
-    column: 1,
-    row: 1
-  },
-  {
-    key: 'workload',
-    kind: 'Workload',
-    icon: 'az az-workloads',
-    name: 'storefront-prod',
-    status: 'Live',
-    severity: 'success',
-    link: true,
-    column: 3,
-    row: 1
-  },
-  {
-    key: 'firewall',
-    kind: 'Firewall',
-    icon: 'az az-firewall',
-    name: '',
-    status: 'Not bound',
-    severity: 'neutral',
-    dashed: true,
-    column: 5,
-    row: 1
-  },
-  {
-    key: 'application',
-    kind: 'Application',
-    icon: 'az az-applications',
-    name: 'storefront-prod',
-    status: 'Active',
-    severity: 'success',
-    link: true,
-    column: 7,
-    row: 1
-  },
-  {
-    key: 'custom-page',
-    kind: 'Custom Page',
-    icon: 'az az-custom-pages',
-    name: '',
-    status: 'Not bound',
-    severity: 'neutral',
-    dashed: true,
-    column: 7,
-    row: 2
-  }
-]
-
-export const WORKLOAD_OVERVIEW_LINKS = [2, 4]
+export function workloadOverviewTopology(t: UseTranslateReturn['t']): {
+  nodes: FlowDiagramNodeData[]
+  edges: FlowDiagramEdgeData[]
+} {
+  const nodes: FlowDiagramNodeData[] = [
+    {
+      id: 'domains',
+      eyebrow: t('consoleMockup.domains'),
+      icon: 'az az-domains',
+      title: WORKLOAD_OVERVIEW_FACTS.domain,
+      status: t('consoleMockup.oneDomain'),
+      severity: 'neutral'
+    },
+    {
+      id: 'workload',
+      eyebrow: t('consoleMockup.workload'),
+      icon: 'az az-workloads',
+      title: 'storefront-prod',
+      href: '#',
+      status: t('consoleMockup.live'),
+      severity: 'success'
+    },
+    {
+      id: 'firewall',
+      eyebrow: t('consoleMockup.firewall'),
+      icon: 'az az-firewall',
+      bindable: true
+    },
+    {
+      id: 'application',
+      eyebrow: t('consoleMockup.application'),
+      icon: 'az az-applications',
+      title: 'storefront-prod',
+      href: '#',
+      status: t('consoleMockup.active'),
+      severity: 'success'
+    },
+    {
+      id: 'custom-page',
+      eyebrow: t('consoleMockup.customPage'),
+      icon: 'az az-custom-pages',
+      bindable: true
+    }
+  ]
+  const edges = [
+    { from: 'domains', to: 'workload' },
+    { from: 'workload', to: 'firewall' },
+    { from: 'firewall', to: 'application' },
+    { from: 'firewall', to: 'custom-page' }
+  ]
+  return { nodes, edges }
+}
 
 export const WORKLOAD_OVERVIEW_SELECTED_ENVIRONMENT = 'Production'
 

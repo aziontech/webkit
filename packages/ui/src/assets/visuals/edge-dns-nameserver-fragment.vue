@@ -16,11 +16,9 @@
   interface Props {
     /** Whether this fragment is the one showing. */
     active?: boolean
-    /** Whether the pointer is over the fragment's card; this fragment holds still either way. */
-    hovered?: boolean
   }
 
-  withDefaults(defineProps<Props>(), { active: true, hover: false })
+  withDefaults(defineProps<Props>(), { active: true })
 
   const NAMESERVERS = ['ns1.aziondns.net', 'ns2.aziondns.com', 'ns3.aziondns.org']
 </script>

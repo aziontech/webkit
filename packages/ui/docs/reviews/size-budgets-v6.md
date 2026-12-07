@@ -5776,3 +5776,25 @@ Budget-raise: feature-widgets-section 21.5 KB → 21.55 KB (measured 21.52 KB): 
 Budget-raise: locales-console-mockup-pt-BR 2.15 KB → 2.2 KB (measured 2.16 KB): five new console-mockup strings (changeVersion, environment, lastFiveMinutes, readOnly, recordsFound) for the widgets that now draw a real Button, Select and Tag instead of hand-built look-alikes.
 
 Budget-raise: locales-console-mockup-es 2.15 KB → 2.2 KB (measured 2.15 KB): five new console-mockup strings (changeVersion, environment, lastFiveMinutes, readOnly, recordsFound) for the widgets that now draw a real Button, Select and Tag instead of hand-built look-alikes.
+
+## Product visuals built from real components (2026-12-06)
+
+ASSET-10 rebuilt the product visuals from the real components. Each visual stays a lazy chunk; what grows in every ConsoleMockup host is the shared English string module, which Rollup keeps whole across the chunks that read it.
+
+Budget-raise: doc-markdown 45 KB → 47.05 KB (measured 46.95 KB): the product visuals now draw real Table, DataTable, DataGrid, FilterMenu, Chart, Accordion, Breadcrumb and AI components (ASSET-10), and those components read their English strings from `src/locales/en.ts`, one module that lands in the chunk every ConsoleMockup host loads, so it keeps the union of the strings its lazy widgets use; the widgets themselves stay lazy.
+
+Budget-raise: media-split-section 22.3 KB → 24.45 KB (measured 24.36 KB): the product visuals now draw real Table, DataTable, DataGrid, FilterMenu, Chart, Accordion, Breadcrumb and AI components (ASSET-10), and those components read their English strings from `src/locales/en.ts`, one module that lands in the chunk every ConsoleMockup host loads, so it keeps the union of the strings its lazy widgets use; the widgets themselves stay lazy.
+
+Budget-raise: feature-scroll-section 25.75 KB → 27.85 KB (measured 27.77 KB): the product visuals now draw real Table, DataTable, DataGrid, FilterMenu, Chart, Accordion, Breadcrumb and AI components (ASSET-10), and those components read their English strings from `src/locales/en.ts`, one module that lands in the chunk every ConsoleMockup host loads, so it keeps the union of the strings its lazy widgets use; the widgets themselves stay lazy.
+
+Budget-raise: feature-widgets-section 21.55 KB → 23.65 KB (measured 23.58 KB): the product visuals now draw real Table, DataTable, DataGrid, FilterMenu, Chart, Accordion, Breadcrumb and AI components (ASSET-10), and those components read their English strings from `src/locales/en.ts`, one module that lands in the chunk every ConsoleMockup host loads, so it keeps the union of the strings its lazy widgets use; the widgets themselves stay lazy.
+
+Budget-raise: cli-terminal-section 45.6 KB → 48.2 KB (measured 48.09 KB): the product visuals now draw real Table, DataTable, DataGrid, FilterMenu, Chart, Accordion, Breadcrumb and AI components (ASSET-10), and those components read their English strings from `src/locales/en.ts`, one module that lands in the chunk every ConsoleMockup host loads, so it keeps the union of the strings its lazy widgets use; the widgets themselves stay lazy.
+
+Budget-raise: feature-tabs-section 57.65 KB → 59.75 KB (measured 59.65 KB): the product visuals now draw real Table, DataTable, DataGrid, FilterMenu, Chart, Accordion, Breadcrumb and AI components (ASSET-10), and those components read their English strings from `src/locales/en.ts`, one module that lands in the chunk every ConsoleMockup host loads, so it keeps the union of the strings its lazy widgets use; the widgets themselves stay lazy.
+
+Budget-raise: generative-view 20 KB → 22.05 KB (measured 21.95 KB): the product visuals now draw real Table, DataTable, DataGrid, FilterMenu, Chart, Accordion, Breadcrumb and AI components (ASSET-10), and those components read their English strings from `src/locales/en.ts`, one module that lands in the chunk every ConsoleMockup host loads, so it keeps the union of the strings its lazy widgets use; the widgets themselves stay lazy.
+
+Budget-raise: locales-console-mockup-pt-BR 2.2 KB → 2.75 KB (measured 2.71 KB): 38 console-mockup strings for the rebuilt product visuals (table headers, chart labels, topology nodes, the agent composer) and the application version and deployments copy that was hard-coded English (ASSET-10).
+
+Budget-raise: locales-console-mockup-es 2.2 KB → 2.75 KB (measured 2.71 KB): 38 console-mockup strings for the rebuilt product visuals (table headers, chart labels, topology nodes, the agent composer) and the application version and deployments copy that was hard-coded English (ASSET-10).

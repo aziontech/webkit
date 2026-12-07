@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import Button from '../../components/action/button/button.vue'
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import {
@@ -6,18 +8,22 @@
     APPLICATION_VERSION_MODULES,
     APPLICATION_VERSION_TABLES,
     APPLICATION_VERSION_TABS,
-    type ApplicationVersionColumn
+    type ApplicationVersionRow
   } from '../../components/content/console-mockup/lib/application-version-data'
   import ConsoleMockupShell, {
     type ConsoleMockupShellFade
   } from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
-  import LegacySwitch from '../../components/content/console-mockup/parts/legacy-switch.vue'
+  import MockupSwitchField from '../../components/content/console-mockup/parts/mockup-switch-field.vue'
   import Tag from '../../components/content/tag/tag.vue'
   import type { TextureVariant } from '../../components/content/texture/texture.vue'
+  import DataTable from '../../components/data/data-table/data-table.vue'
+  import DataTablePagination from '../../components/data/data-table/data-table-pagination/data-table-pagination.vue'
   import FieldDescription from '../../components/input/field/field-description/field-description.vue'
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import Input from '../../components/input/input/input.vue'
+  import Breadcrumb from '../../components/navigation/breadcrumb/breadcrumb.vue'
+  import Tabs from '../../components/navigation/tabs/index'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
@@ -39,22 +45,50 @@
     active?: boolean
   }
 
-  withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<Props>(), {
     tab: 'main-settings',
     fade: 'none',
     texture: 'none',
     active: true
   })
 
-  const gridOf = (columns: ApplicationVersionColumn[]) => ({
-    gridTemplateColumns: columns.map((column) => column.width).join(' ')
-  })
+  const BREADCRUMB = computed(() => [
+    { label: t('consoleMockup.applications'), href: '#' },
+    { label: 'qa-p-app', href: '#' },
+    { label: 'A7TEE0XR' }
+  ])
 
-  const TAB_CLASS =
-    'inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-(--shape-control) px-3 text-body-sm font-semibold text-(--text-muted) ' +
-    'transition-colors duration-fast-02 ease-productive-entrance ' +
-    'data-active:bg-(--bg-contrast) data-active:font-bold data-active:text-(--text-contrast) ' +
-    'motion-reduce:transition-none'
+  const table = computed(() => APPLICATION_VERSION_TABLES[props.tab])
+
+  const columns = computed(() =>
+    (table.value?.columns ?? []).map((column) => ({
+      accessorKey: column.key,
+      header: column.label,
+      width: column.width.endsWith('px') ? Number.parseInt(column.width, 10) : undefined,
+      resizable: false
+    }))
+  )
+
+  interface VersionRecord extends Record<string, unknown> {
+    id: string
+    children?: VersionRecord[]
+  }
+
+  const recordOf = (row: ApplicationVersionRow): VersionRecord => ({ id: row.key, ...row.cells })
+
+  const rows = computed(() =>
+    (table.value?.rows ?? []).reduce<VersionRecord[]>((list, row) => {
+      const group = list.at(-1)
+      if (row.group) list.push({ ...recordOf(row), children: [] })
+      else if (group?.children) group.children.push(recordOf(row))
+      else list.push(recordOf(row))
+      return list
+    }, [])
+  )
+
+  const subRowsOf = (row: VersionRecord) => row.children
+
+  const openKeys = computed(() => rows.value.filter((row) => row.children).map((row) => row.id))
 </script>
 
 <template>
@@ -71,23 +105,12 @@
         <div
           class="flex min-h-16 items-center justify-between gap-(--spacing-md) px-(--spacing-xl) pt-(--spacing-md)"
         >
-          <nav
+          <Breadcrumb
+            :items="BREADCRUMB"
             :aria-label="t('consoleMockup.breadcrumb')"
             data-slot="application-version-breadcrumb"
-            class="flex min-w-0 items-center gap-(--spacing-xs) whitespace-nowrap text-body-lg font-medium"
-          >
-            <span class="px-0.5 text-(--text-muted)">Applications</span>
-            <i
-              class="az az-chevron-right text-body-sm text-(--text-muted) rtl:-scale-x-100"
-              aria-hidden="true"
-            />
-            <span class="px-0.5 text-(--text-default)">qa-p-app</span>
-            <i
-              class="az az-chevron-right text-body-sm text-(--text-muted) rtl:-scale-x-100"
-              aria-hidden="true"
-            />
-            <span class="truncate px-0.5 text-(--text-default)">A7TEE0XR</span>
-          </nav>
+            class="min-w-0 flex-1"
+          />
           <div class="flex shrink-0 items-center gap-(--spacing-sm)">
             <span class="whitespace-nowrap text-body-xs text-(--text-muted)">
               Created Sep 24, 2026 · by {{ APPLICATION_VERSION_EDITOR }}
@@ -105,16 +128,18 @@
       <ConsoleMockupShellItem :order="1">
         <div
           data-slot="application-version-tabs"
-          class="flex items-center gap-(--spacing-xs) overflow-hidden px-(--spacing-xl) pt-(--spacing-md)"
+          class="px-(--spacing-xl) pt-(--spacing-md)"
         >
-          <span
-            v-for="item in APPLICATION_VERSION_TABS"
-            :key="item.value"
-            :data-active="item.value === tab || null"
-            :class="TAB_CLASS"
-          >
-            {{ item.label }}
-          </span>
+          <Tabs :model-value="tab">
+            <Tabs.List>
+              <Tabs.Trigger
+                v-for="item in APPLICATION_VERSION_TABS"
+                :key="item.value"
+                :value="item.value"
+                :label="item.label"
+              />
+            </Tabs.List>
+          </Tabs>
         </div>
       </ConsoleMockupShellItem>
 
@@ -133,23 +158,22 @@
                 class="m-0 flex min-w-0 gap-16 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-14"
               >
                 <div class="flex w-107.5 shrink-0 flex-col gap-(--spacing-xs)">
-                  <div class="text-heading-md font-medium text-(--text-default)">General</div>
+                  <div class="text-heading-md font-medium text-(--text-default)">
+                    {{ t('consoleMockup.appVersionGeneral') }}
+                  </div>
                   <div class="text-body-sm text-(--text-muted)">
-                    Create an Application to deliver your content close to users.
+                    {{ t('consoleMockup.appVersionGeneralHint') }}
                   </div>
                 </div>
                 <div class="flex w-full max-w-lg flex-col gap-(--spacing-xs)">
-                  <FieldLabel required>Name</FieldLabel>
+                  <FieldLabel required>{{ t('consoleMockup.name') }}</FieldLabel>
                   <Input
                     model-value="qa-p-app"
                     size="medium"
                     :aria-label="t('consoleMockup.name')"
                     disabled
                   />
-                  <FieldDescription
-                    >Give a unique and descriptive name to identify the
-                    Application.</FieldDescription
-                  >
+                  <FieldDescription>{{ t('consoleMockup.appVersionNameHint') }}</FieldDescription>
                 </div>
               </fieldset>
 
@@ -157,27 +181,28 @@
                 class="m-0 flex min-w-0 gap-16 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-14"
               >
                 <div class="flex w-107.5 shrink-0 flex-col gap-(--spacing-xs)">
-                  <div class="text-heading-md font-medium text-(--text-default)">Modules</div>
+                  <div class="text-heading-md font-medium text-(--text-default)">
+                    {{ t('consoleMockup.appVersionModules') }}
+                  </div>
                   <div class="text-body-sm text-(--text-muted)">
-                    Activate modules to extend the configuration possibilities of the Application.
-                    Some modules require subscription.
+                    {{ t('consoleMockup.appVersionModulesHint') }}
                   </div>
                 </div>
                 <div class="flex w-full max-w-3xl flex-col gap-(--spacing-sm)">
-                  <span class="text-label-lg text-(--text-default)">Default Modules</span>
+                  <span class="text-label-lg text-(--text-default)">{{
+                    t('consoleMockup.appVersionDefaultModules')
+                  }}</span>
                   <div
                     v-for="module in APPLICATION_VERSION_MODULES"
                     :key="module.key"
                     class="flex items-start gap-(--spacing-sm) rounded-(--shape-control) border border-[color-mix(in_srgb,var(--primary)_32%,transparent)] bg-(--bg-surface-raised) p-(--spacing-md)"
                   >
-                    <LegacySwitch
+                    <MockupSwitchField
+                      :title="module.label"
+                      :description="module.description"
                       checked
                       disabled
-                      class="mt-0.5"
-                    />
-                    <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                      <span class="text-label-lg text-(--text-default)">{{ module.label }}</span>
-                      <span class="text-body-sm text-(--text-muted)">{{ module.description }}</span>
+                    >
                       <span
                         v-if="module.locked"
                         class="mt-1 flex"
@@ -189,10 +214,10 @@
                           size="small"
                         />
                       </span>
-                    </span>
+                    </MockupSwitchField>
                   </div>
                   <span class="mt-(--spacing-sm) text-label-lg text-(--text-default)">
-                    Subscription modules
+                    {{ t('consoleMockup.appVersionSubscriptionModules') }}
                   </span>
                   <span class="inline-flex w-fit">
                     <Button
@@ -250,93 +275,27 @@
                 </span>
               </div>
 
-              <div
-                :style="gridOf(APPLICATION_VERSION_TABLES[tab].columns)"
-                class="grid h-11 items-center bg-(--bg-surface-raised) text-body-sm font-semibold text-(--text-default)"
+              <DataTable
+                :data="rows"
+                :columns="columns"
+                :get-sub-rows="openKeys.length ? subRowsOf : undefined"
+                :open-keys="openKeys"
               >
-                <span
-                  v-for="column in APPLICATION_VERSION_TABLES[tab].columns"
-                  :key="column.key"
-                  class="px-3.5"
-                  >{{ column.label }}</span
-                >
-              </div>
-
-              <div
-                v-for="row in APPLICATION_VERSION_TABLES[tab].rows"
-                :key="row.key"
-                :style="gridOf(APPLICATION_VERSION_TABLES[tab].columns)"
-                class="grid h-11 items-center border-t border-(--border-default) bg-(--bg-surface) text-body-sm text-(--text-default)"
-              >
-                <template v-if="row.group">
-                  <span class="inline-flex items-center gap-(--spacing-xs) px-3.5 font-medium">
-                    <i
-                      class="az az-chevron-down text-body-xs"
-                      aria-hidden="true"
-                    />
-                    {{ row.cells['name'] }}
-                  </span>
+                <template #cell-status="{ value }">
+                  <Tag
+                    v-if="value"
+                    :label="String(value)"
+                    severity="success"
+                    size="small"
+                  />
                 </template>
-                <template v-else>
-                  <span
-                    v-for="column in APPLICATION_VERSION_TABLES[tab].columns"
-                    :key="column.key"
-                    class="truncate px-3.5"
-                  >
-                    <Tag
-                      v-if="row.status && column.key === 'status'"
-                      :label="row.cells['status']"
-                      severity="success"
-                      size="small"
-                    />
-                    <template v-else>{{ row.cells[column.key] }}</template>
-                  </span>
+                <template #pagination>
+                  <DataTablePagination
+                    :page-size="50"
+                    :page-size-options="[50]"
+                  />
                 </template>
-              </div>
-
-              <div
-                class="flex h-12 items-center justify-between border-t border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) text-body-xs text-(--text-muted)"
-              >
-                <span
-                  >Showing 1 to {{ APPLICATION_VERSION_TABLES[tab].rows.length }} of
-                  {{ APPLICATION_VERSION_TABLES[tab].rows.length }} entries</span
-                >
-                <span class="inline-flex items-center gap-(--spacing-sm)">
-                  <i
-                    class="az az-chevrons-left rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
-                  <i
-                    class="az az-chevron-left rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
-                  <span
-                    class="inline-flex h-8 w-9 items-center justify-center rounded-(--shape-control) bg-(--bg-hover) text-(--text-default)"
-                    >1</span
-                  >
-                  <i
-                    class="az az-chevron-right rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
-                  <i
-                    class="az az-chevrons-right rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
-                  <span
-                    class="inline-flex h-8 w-16 items-center justify-between rounded-(--shape-control) border border-(--border-default) px-(--spacing-xs) text-(--text-default)"
-                  >
-                    50
-                    <i
-                      class="az az-chevron-down"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span
-                    class="inline-flex h-8 w-9 items-center justify-center rounded-(--shape-control) bg-(--bg-hover) text-(--text-default)"
-                    >1</span
-                  >
-                </span>
-              </div>
+              </DataTable>
             </div>
           </div>
         </Transition>
@@ -358,7 +317,7 @@
             <span
               class="flex items-center gap-(--spacing-xs) text-body-sm font-medium text-(--text-default)"
             >
-              Viewing a Ready version
+              {{ t('consoleMockup.appVersionViewingReady') }}
               <Tag
                 :label="t('consoleMockup.ready')"
                 severity="success"
@@ -373,8 +332,7 @@
               />
             </span>
             <span class="text-body-xs text-(--text-muted)">
-              This version is read-only. Create a new version to make changes, or deploy it to go
-              live.
+              {{ t('consoleMockup.appVersionReadOnlyHint') }}
             </span>
           </div>
           <span class="ms-auto inline-flex shrink-0 items-center gap-(--spacing-sm)">

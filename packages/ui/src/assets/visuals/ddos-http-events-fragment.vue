@@ -5,6 +5,7 @@
   import MockupElevator from '../../components/content/console-mockup/parts/mockup-elevator.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Tag from '../../components/content/tag/tag.vue'
+  import Table from '../../components/data/table/index'
   import Input from '../../components/input/input/input.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
@@ -138,28 +139,34 @@
 
       <ConsoleMockupShellItem
         :order="1"
-        class="min-h-0 flex-1"
+        class="min-h-0 flex-1 [container-type:size]"
       >
-        <div class="flex h-full flex-col rounded-(--shape-card) border border-(--border-default)">
-          <span
-            class="flex items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+        <Table
+          bordered
+          wrap-lines
+        >
+          <Table.Header>
+            <Table.Row>
+              <Table.HeadCell>{{ t('consoleMockup.time') }}</Table.HeadCell>
+              <Table.HeadCell :grow="3">{{ t('consoleMockup.logBody') }}</Table.HeadCell>
+            </Table.Row>
+          </Table.Header>
+          <MockupElevator
+            tag="tbody"
+            :count="EVENTS.length"
+            :active="hovered"
+            class="h-[calc(100cqh-2.75rem-3*var(--border-width-default))]"
           >
-            <span class="w-24 shrink-0 text-label-sm text-(--text-default)">Time</span>
-            <span class="text-label-sm text-(--text-default)">Log Body</span>
-          </span>
-          <div class="min-h-0 flex-1 px-(--spacing-md)">
-            <MockupElevator
-              :count="EVENTS.length"
-              :active="hovered"
-            >
-              <template #default="{ index }">
-                <div class="flex items-start gap-(--spacing-sm) py-(--spacing-2xs)">
-                  <span class="w-24 shrink-0 text-body-xs text-(--text-muted)">
-                    {{ EVENTS[index].time }}
-                  </span>
-                  <span
-                    class="line-clamp-3 min-w-0 flex-1 break-all text-body-code-sm text-(--text-default)"
-                  >
+            <template #default="{ index, row }">
+              <Table.Row v-bind="row">
+                <Table.Cell class="items-start text-body-xs text-(--text-muted)">
+                  {{ EVENTS[index].time }}
+                </Table.Cell>
+                <Table.Cell
+                  :grow="3"
+                  class="items-start"
+                >
+                  <span class="line-clamp-3 min-w-0 break-all text-body-code-sm">
                     <span
                       v-for="field in summary(index)"
                       :key="field.key"
@@ -169,11 +176,11 @@
                       <span class="ms-(--spacing-2xs)">{{ field.value }}</span>
                     </span>
                   </span>
-                </div>
-              </template>
-            </MockupElevator>
-          </div>
-        </div>
+                </Table.Cell>
+              </Table.Row>
+            </template>
+          </MockupElevator>
+        </Table>
       </ConsoleMockupShellItem>
     </div>
   </MockupFragment>

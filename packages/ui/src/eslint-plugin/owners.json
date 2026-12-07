@@ -57,7 +57,8 @@
         "src/components/ai/suggestion-group": "SuggestionGroup: each prompt is a suggestion chip whose label wraps to the reader's whole question, a group of buttons Button cannot draw (one line, fixed height).",
         "src/components/content/avatar-group": "AvatarGroup: the +N overflow is the last circle of the overlapping avatar stack and the disclosure button (popovertarget) of the hidden names.",
         "src/components/ai/prompt-queue/prompt-queue.vue": "PromptQueue: the Show more toggle of a clamped message, a native button so the entry stays small (A5P3-050).",
-        "src/components/ai/prompt-input/prompt-input-model-picker": "PromptInput.ModelPicker: the provider rail tabs and the model and mode rows of its picker panel (rows with an icon, a trailing check and a shortcut or description)."
+        "src/components/ai/prompt-input/prompt-input-model-picker": "PromptInput.ModelPicker: the provider rail tabs and the model and mode rows of its picker panel (rows with an icon, a trailing check and a shortcut or description).",
+        "src/components/content/console-mockup/parts/mockup-filter-menu.vue": "MockupFilterMenu: draws FilterMenu's open panel inert inside a product visual and repeats FilterMenu's own clear row, which is a native button there too (ASSET-10)."
       }
     },
     "a": {
@@ -161,7 +162,8 @@
         "src/components/data/table": "Table and its parts: the native table, caption, header, body, rows and cells, and the body's list-state row (R1-TABLE-1, R1-TABLE-3).",
         "src/components/data/data-table": "DataTable: its grid is the native table it renders through the Table parts, with the virtual spacer rows and the long-list placeholder row (R1-TABLE-1, R1-TABLE-2).",
         "src/components/section/listing-index-section": "ListingIndexSection: an empty body stands in for a group of rows not yet mounted (R1-TABLE-2).",
-        "src/assets/visuals/applications-rule-phases-fragment.vue": "The rule phases mock-up: each accordion panel holds its rules in its own table, since an accordion cannot sit inside one (R1-TABLE-1)."
+        "src/assets/visuals/applications-rule-phases-fragment.vue": "The rule phases mock-up: each accordion panel holds its rules in its own table, since an accordion cannot sit inside one (R1-TABLE-1).",
+        "src/components/content/console-mockup/parts/mockup-elevator.vue": "MockupElevator: with tag=\"tbody\" it scrolls a mock event log's rows as one body, measuring its own row children, which TableBody's list-state row would add to (ASSET-10)."
       }
     },
     "progress": {

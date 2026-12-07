@@ -1,15 +1,17 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import Accordion from '../../components/content/accordion/index'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import { openAndPick, option } from '../../components/content/console-mockup/lib/pick-frames'
   import { SAMPLE_CACHE_KEYS } from '../../components/content/console-mockup/lib/sample-values'
-  import CacheVaryHeading from '../../components/content/console-mockup/parts/cache-vary-heading.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
-  import LegacySwitch from '../../components/content/console-mockup/parts/legacy-switch.vue'
+  import MockupAccordionCard from '../../components/content/console-mockup/parts/mockup-accordion-card.vue'
+  import MockupCardHeading from '../../components/content/console-mockup/parts/mockup-card-heading.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import MockupSelect from '../../components/content/console-mockup/parts/mockup-select.vue'
+  import MockupSwitchField from '../../components/content/console-mockup/parts/mockup-switch-field.vue'
   import FieldDescription from '../../components/input/field/field-description/field-description.vue'
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import Textarea from '../../components/input/textarea/textarea.vue'
@@ -115,18 +117,20 @@
     cursor-name="Sam"
     :pressed="frame.press"
   >
-    <div class="flex flex-col py-(--spacing-xs)">
+    <Accordion
+      :model-value="['open']"
+      type="multiple"
+      icon-position="leading"
+      class="py-(--spacing-xs)"
+    >
       <ConsoleMockupShellItem :order="0">
-        <div class="flex flex-col rounded-(--shape-card) border border-(--border-default)">
-          <div
-            class="flex items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-          >
-            <CacheVaryHeading open>
-              <template #title>Cache vary by Query String</template>
-              <template #label>Behavior:</template>
-              <template #value>{{ frame.behavior }}</template>
-            </CacheVaryHeading>
-          </div>
+        <MockupAccordionCard value="open">
+          <template #title>
+            <MockupCardHeading
+              title="Cache vary by Query String"
+              :pairs="[{ label: 'Behavior:', value: frame.behavior }]"
+            />
+          </template>
 
           <div class="flex flex-col p-(--spacing-md)">
             <ConsoleMockupShellItem
@@ -191,20 +195,16 @@
             </Transition>
 
             <ConsoleMockupShellItem :order="2">
-              <span class="flex items-start gap-(--spacing-sm) pt-(--spacing-lg)">
-                <LegacySwitch :checked="true" />
-                <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                  <span class="text-label-md text-(--text-default)">Sort</span>
-                  <span class="text-body-xs text-(--text-muted)">
-                    Enable sorting of query string parameters to ensure consistent cache behavior
-                    regardless of parameter order.
-                  </span>
-                </span>
-              </span>
+              <MockupSwitchField
+                class="pt-(--spacing-lg)"
+                title="Sort"
+                description="Enable sorting of query string parameters to ensure consistent cache behavior regardless of parameter order."
+                checked
+              />
             </ConsoleMockupShellItem>
           </div>
-        </div>
+        </MockupAccordionCard>
       </ConsoleMockupShellItem>
-    </div>
+    </Accordion>
   </MockupFragment>
 </template>

@@ -4166,12 +4166,6 @@
       "config-provider": [
         "./types/components/layout/config-provider/config-provider.vue.d.ts"
       ],
-      "svg/error-403": [
-        "./types/svg/error-403/error-403.vue.d.ts"
-      ],
-      "svg/error-404": [
-        "./types/svg/error-404/error-404.vue.d.ts"
-      ],
       "assets/brand-globe-scene": [
         "./types/assets/globe/brand-globe-scene.vue.d.ts"
       ],
@@ -4333,9 +4327,6 @@
       ],
       "customer-use-cases-section": [
         "./types/components/section/customer-use-cases-section/customer-use-cases-section.vue.d.ts"
-      ],
-      "svg/illustration-layers": [
-        "./types/svg/illustration-layers/illustration-layers.vue.d.ts"
       ],
       "utils/cn": [
         "./types/utils/cn.d.ts"

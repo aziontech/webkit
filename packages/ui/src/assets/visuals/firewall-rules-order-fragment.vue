@@ -12,6 +12,7 @@
   import MockupCursor from '../../components/content/console-mockup/parts/mockup-cursor.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
   import Tag from '../../components/content/tag/tag.vue'
+  import Table from '../../components/data/table/index'
   import NumberInput from '../../components/input/number-input/number-input.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
@@ -75,11 +76,9 @@
 
   const alteredCount = computed(() => SAVED.filter(altered).length)
 
-  const RULE_ROW_CLASS =
-    'grid h-11 grid-cols-[8.5rem_1fr_auto] items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) transition-colors duration-moderate-01 ' +
-    'ease-productive-entrance ' +
-    'data-altered:bg-(--bg-surface-raised) ' +
-    'motion-reduce:transition-none'
+  const POSITION_CELL_STYLE = { flex: '0 0 9rem' }
+
+  const ALTERED_ROW_CLASS = 'data-altered:[--table-row-bg:var(--bg-selected)]'
 
   const REVIEW_BAR_CLASS =
     'flex h-14 items-center justify-end gap-(--spacing-sm) border-t border-(--border-default) px-(--spacing-sm) opacity-0 transition-opacity duration-moderate-01 ' +
@@ -101,54 +100,57 @@
       class="relative flex flex-col py-(--spacing-xs) transition-[translate] duration-slow-01 ease-productive-entrance data-lifted:-translate-y-14 motion-reduce:transition-none"
     >
       <ConsoleMockupShellItem :order="0">
-        <div
-          class="grid h-11 grid-cols-[8.5rem_1fr_auto] items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) text-label-sm text-(--text-muted)"
-        >
-          <span />
-          <span>Name</span>
-          <span>Status</span>
-        </div>
-      </ConsoleMockupShellItem>
-
-      <ConsoleMockupShellItem :order="1">
-        <TransitionGroup
-          tag="div"
-          move-class="transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
-          class="flex flex-col"
-        >
-          <div
-            v-for="(name, index) in frame.order"
-            :key="name"
-            :data-altered="altered(name) || null"
-            :class="RULE_ROW_CLASS"
-          >
-            <span class="flex items-center gap-(--spacing-sm)">
-              <i
-                class="az az-menu text-body-sm leading-none text-(--text-muted)"
-                aria-hidden="true"
-              />
-              <span
-                class="flex w-24"
-                :data-cursor="name === 'qa-qc-fw-waf' ? 'raise' : undefined"
+        <Table>
+          <Table.Header>
+            <Table.Row>
+              <Table.HeadCell :style="POSITION_CELL_STYLE" />
+              <Table.HeadCell>{{ t('consoleMockup.name') }}</Table.HeadCell>
+              <Table.HeadCell>{{ t('consoleMockup.status') }}</Table.HeadCell>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            <TransitionGroup
+              move-class="transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+            >
+              <Table.Row
+                v-for="(name, index) in frame.order"
+                :key="name"
+                :data-altered="altered(name) || null"
+                :class="ALTERED_ROW_CLASS"
               >
-                <NumberInput
-                  :model-value="index + 1"
-                  :min="1"
-                  :max="SAVED.length"
-                  size="small"
-                  show-buttons
-                  :aria-label="`${name} position`"
-                />
-              </span>
-            </span>
-            <span class="truncate text-body-sm text-(--text-default)">{{ name }}</span>
-            <Tag
-              :label="t('consoleMockup.active')"
-              severity="success"
-              size="small"
-            />
-          </div>
-        </TransitionGroup>
+                <Table.Cell :style="POSITION_CELL_STYLE">
+                  <i
+                    class="az az-menu text-body-sm leading-none text-(--text-muted)"
+                    aria-hidden="true"
+                  />
+                  <span
+                    class="flex w-24"
+                    :data-cursor="name === 'qa-qc-fw-waf' ? 'raise' : undefined"
+                  >
+                    <NumberInput
+                      :model-value="index + 1"
+                      :min="1"
+                      :max="SAVED.length"
+                      size="small"
+                      show-buttons
+                      :aria-label="t('consoleMockup.rulePosition', { rule: name })"
+                    />
+                  </span>
+                </Table.Cell>
+                <Table.Cell>
+                  <span class="truncate">{{ name }}</span>
+                </Table.Cell>
+                <Table.Cell>
+                  <Tag
+                    :label="t('consoleMockup.active')"
+                    severity="success"
+                    size="small"
+                  />
+                </Table.Cell>
+              </Table.Row>
+            </TransitionGroup>
+          </Table.Body>
+        </Table>
       </ConsoleMockupShellItem>
 
       <div

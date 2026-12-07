@@ -14,13 +14,15 @@
     hold?: number
     /** Whether the elevator is the one running; it parks on the centered row while false. */
     active?: boolean
+    /** Element the window renders as; `tbody` lets each slot render a table row, which binds `row`. */
+    tag?: 'div' | 'tbody'
   }
 
-  const props = withDefaults(defineProps<Props>(), { hold: 900, active: true })
+  const props = withDefaults(defineProps<Props>(), { hold: 900, active: true, tag: 'div' })
 
   defineSlots<{
-    /** One row; receives its index and whether it holds the center. */
-    default(props: { index: number; active: boolean }): unknown
+    /** One row; receives its index, whether it holds the center and, under `tag="tbody"`, the attributes its row element binds. */
+    default(props: { index: number; active: boolean; row: Record<string, unknown> }): unknown
   }>()
 
   const COPIES = 4
@@ -39,7 +41,7 @@
   let observer: globalThis.ResizeObserver | null = null
 
   const measure = () => {
-    const rows = trackEl.value?.children
+    const rows = (props.tag === 'tbody' ? windowEl.value : trackEl.value)?.children
     const box = windowEl.value?.offsetHeight ?? 0
     if (!rows || rows.length < 2 || !box) return
     const [first, second] = [rows[0] as globalThis.HTMLElement, rows[1] as globalThis.HTMLElement]
@@ -73,6 +75,24 @@
         ? 'none'
         : `translate ${duration['moderate-02']} ${curve['productive-entrance']}`
   }))
+
+  const rowStyle = computed(() => ({
+    translate: trackStyle.value.translate,
+    transition: reduced.value
+      ? 'none'
+      : [jump.value ? '' : 'translate', 'opacity']
+          .filter(Boolean)
+          .map(
+            (property) => `${property} ${duration['moderate-02']} ${curve['productive-entrance']}`
+          )
+          .join(', ')
+  }))
+
+  const rowOf = (position: number) => ({
+    style: rowStyle.value,
+    class: ITEM_CLASS,
+    'data-active': position === at.value || null
+  })
 
   const park = () => {
     jump.value = true
@@ -127,12 +147,35 @@
       }
     }
   })
+
+  const WINDOW_CLASS =
+    'min-w-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_26%,black_74%,transparent)] [mask-mode:alpha]'
+
+  const ITEM_CLASS =
+    'min-w-0 opacity-45 transition-opacity duration-moderate-02 ease-productive-entrance data-active:opacity-100 motion-reduce:opacity-100 motion-reduce:transition-none'
 </script>
 
 <template>
-  <div
+  <tbody
+    v-if="tag === 'tbody'"
     ref="windowEl"
-    class="h-full min-w-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_26%,black_74%,transparent)] [mask-mode:alpha]"
+    :class="['flex flex-col', WINDOW_CLASS]"
+  >
+    <template
+      v-for="position in slots"
+      :key="position"
+    >
+      <slot
+        :index="position % count"
+        :active="position === at"
+        :row="rowOf(position)"
+      />
+    </template>
+  </tbody>
+  <div
+    v-else
+    ref="windowEl"
+    :class="['h-full', WINDOW_CLASS]"
   >
     <div
       ref="trackEl"
@@ -143,11 +186,12 @@
         v-for="position in slots"
         :key="position"
         :data-active="position === at || null"
-        class="min-w-0 opacity-45 transition-opacity duration-moderate-02 ease-productive-entrance data-active:opacity-100 motion-reduce:opacity-100 motion-reduce:transition-none"
+        :class="ITEM_CLASS"
       >
         <slot
           :index="position % count"
           :active="position === at"
+          :row="{}"
         />
       </div>
     </div>

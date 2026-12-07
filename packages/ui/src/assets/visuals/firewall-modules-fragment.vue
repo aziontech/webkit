@@ -2,8 +2,8 @@
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import { FIREWALL_MODULES } from '../../components/content/console-mockup/lib/firewall-modules'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
-  import LegacySwitch from '../../components/content/console-mockup/parts/legacy-switch.vue'
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
+  import MockupSwitchField from '../../components/content/console-mockup/parts/mockup-switch-field.vue'
   import ModuleSwitchCard from '../../components/content/console-mockup/parts/module-switch-card.vue'
   import Tag from '../../components/content/tag/tag.vue'
   import { useTranslate } from '../../composables/use-translate'
@@ -90,15 +90,10 @@
     </ConsoleMockupShellItem>
 
     <span class="mt-(--spacing-sm) text-label-md text-(--text-default)">Debug Rules</span>
-    <span class="flex items-start gap-(--spacing-sm)">
-      <LegacySwitch :checked="true" />
-      <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-        <span class="text-label-md text-(--text-default)">Active</span>
-        <span class="text-body-xs text-(--text-muted)">
-          Rules that were successfully executed will be shown under the $traceback field in Data
-          Streaming and Real-Time Events or the $stacktrace variable in GraphQL.
-        </span>
-      </span>
-    </span>
+    <MockupSwitchField
+      title="Active"
+      description="Rules that were successfully executed will be shown under the $traceback field in Data Stream and Real-Time Events or the $stacktrace variable in GraphQL."
+      checked
+    />
   </MockupScrollColumn>
 </template>

@@ -6,6 +6,7 @@
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
   import LogViewer from '../../../code/log-viewer/log-viewer.vue'
   import LogViewerContent from '../../../code/log-viewer/log-viewer-content.vue'
+  import OutcomeIcon from '../../../feedback/outcome-icon/outcome-icon.vue'
   import Progress from '../../../feedback/progress/progress.vue'
   import Spinner from '../../../feedback/spinner/spinner.vue'
   import Accordion from '../../accordion/index'
@@ -128,7 +129,6 @@
   }
 
   const stepStatus = (i: number) => stepStatusOf(phase.value, activeStep.value, i)
-  const stepTag = (i: number) => STEP_TAGS[stepStatus(i)] ?? null
 
   const heading = computed(() => props.label || t('consoleMockup.deploymentLogs'))
 
@@ -152,7 +152,6 @@
   })
 
   const failedTitle = computed(() => stepList.value[failIndex.value]?.title ?? '')
-
   const activeTitle = computed(() => stepList.value[activeStep.value]?.title ?? '')
 
   const progressLabel = computed(() => {
@@ -250,7 +249,6 @@
   })
 
   onBeforeUnmount(clearAll)
-
   const STEP_DESCRIPTION_CLASS =
     'min-w-0 truncate text-body-sm text-(--text-muted) ' +
     'data-[status=error]:whitespace-normal data-[status=error]:text-pretty data-[status=error]:text-(--text-danger) data-[status=running]:text-(--text-default)'
@@ -316,19 +314,15 @@
         <Accordion.Trigger>
           <span class="flex min-h-10 flex-1 items-center gap-(--spacing-sm)">
             <span class="flex size-5 shrink-0 items-center justify-center">
-              <i
+              <OutcomeIcon
+                key="outcome-icon-1"
                 v-if="stepStatus(i) === 'success'"
-                class="az az-circle-check text-(--success-mark)"
-                aria-hidden="true"
+                severity="success"
               />
-              <i
-                v-else-if="stepStatus(i) === 'error'"
-                class="az az-circle-x text-(--danger-mark)"
-                aria-hidden="true"
-              />
-              <i
-                v-else-if="stepStatus(i) === 'skipped'"
-                class="az az-circle-minus text-(--text-muted) opacity-60"
+              <OutcomeIcon
+                key="outcome-icon-2"
+                v-else-if="stepStatus(i) === 'error' || stepStatus(i) === 'skipped'"
+                :severity="stepStatus(i) === 'error' ? 'danger' : 'neutral'"
                 aria-hidden="true"
               />
               <Spinner
@@ -353,9 +347,9 @@
                 {{ step.title }}
               </span>
               <Tag
-                v-if="stepTag(i)"
-                :label="stepTag(i)?.label"
-                :severity="stepTag(i)?.severity"
+                v-if="STEP_TAGS[stepStatus(i)]"
+                :label="STEP_TAGS[stepStatus(i)]?.label"
+                :severity="STEP_TAGS[stepStatus(i)]?.severity"
                 size="small"
               />
               <span

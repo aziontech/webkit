@@ -1,21 +1,18 @@
 <script setup lang="ts">
-  import Button from '../../components/action/button/button.vue'
-  import IconButton from '../../components/action/icon-button/icon-button.vue'
-  import Badge from '../../components/content/badge/badge.vue'
+  import { computed } from 'vue'
+
   import Card from '../../components/content/card/card.vue'
   import type { MockupCursorTarget } from '../../components/content/console-mockup/composables/use-mockup-cursor'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
   import { pickOption } from '../../components/content/console-mockup/lib/pick-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
+  import MockupFilterMenu from '../../components/content/console-mockup/parts/mockup-filter-menu.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
-  import Chip from '../../components/input/chip/chip.vue'
-  import Input from '../../components/input/input/input.vue'
-  import { useTranslate } from '../../composables/use-translate'
-  import { consoleMockup } from '../../locales/console-mockup/en'
+  import FilterMenu from '../../components/data/filter-menu/filter-menu.vue'
+  import FilterMenuChipGroup from '../../components/data/filter-menu/filter-menu-chip-group/filter-menu-chip-group.vue'
+  import type { FilterMenuField } from '../../components/data/filter-menu/types'
 
   defineOptions({ name: 'RealTimeMetricsFilterFragment' })
-
-  const { t } = useTranslate({ consoleMockup })
 
   interface Props {
     /** Whether this fragment is the one showing. */
@@ -24,9 +21,9 @@
     hovered?: boolean
   }
 
-  const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
+  const props = withDefaults(defineProps<Props>(), { active: true, hovered: false })
 
-  const PERIODS = ['Last hour', 'Last 24 hours', 'Last 7 days', 'Last 30 days']
+  const FIELDS: FilterMenuField[] = [{ id: 'period', label: 'Period', type: 'date' }]
 
   const STRIP = [
     { label: 'Requests', value: '48.2', unit: 'M' },
@@ -53,7 +50,7 @@
     press: false,
     open: false,
     highlight: -1,
-    period: 'Last 24 hours'
+    period: '24h'
   }
 
   const PICKING = { ...REST, open: true }
@@ -65,12 +62,12 @@
     ...pickOption(
       PICKING,
       [
-        [1, 200, 300],
-        [2, 460, 420]
+        [0, 200, 300],
+        [1, 460, 420]
       ],
-      { period: 'Last 7 days' }
+      { period: '7d' }
     ),
-    { ...REST, cursor: CHIP, period: 'Last 7 days', forward: 260, back: 260 }
+    { ...REST, cursor: CHIP, period: '7d', forward: 260, back: 260 }
   ]
 
   const { frame } = useMockupFrames(FRAMES, {
@@ -78,15 +75,7 @@
     hovered: () => props.hovered
   })
 
-  const MENU_CLASS =
-    'absolute top-full start-0 z-1 mt-1 flex min-w-(--container-3xs) flex-col overflow-hidden rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) ' +
-    'shadow-(--shadow-sm) [--popup-origin:top_left]'
-
-  const OPTION_CLASS =
-    'flex w-full items-center gap-(--spacing-sm) rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) text-label-sm text-(--text-default) transition-colors duration-fast-02 ' +
-    'ease-productive-entrance ' +
-    'data-highlighted:bg-(--bg-hover) ' +
-    'motion-reduce:transition-none'
+  const model = computed(() => ({ period: [frame.value.period] }))
 </script>
 
 <template>
@@ -101,107 +90,37 @@
       <ConsoleMockupShellItem
         :order="0"
         :data-state="frame.open ? 'open' : 'closed'"
-        class="relative data-[state=open]:z-1"
+        class="relative data-[state=open]:z-2"
       >
-        <span class="relative inline-flex">
-          <Button
-            :label="t('consoleMockup.filter')"
-            variant="outline"
-            size="medium"
-            icon="az az-filter"
-          />
-          <span class="pointer-events-none absolute -top-2 -end-2 flex">
-            <Badge
-              label="1"
-              variant="primary"
-              size="small"
-            />
-          </span>
-        </span>
+        <FilterMenu
+          :fields="FIELDS"
+          :model-value="model"
+        />
 
         <Transition
           enter-active-class="popup-enter"
           leave-active-class="popup-leave"
         >
-          <div
+          <MockupFilterMenu
             v-if="frame.open"
-            :class="MENU_CLASS"
-          >
-            <div
-              class="flex items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
-            >
-              <IconButton
-                icon="az az-chevron-left"
-                variant="outline"
-                size="small"
-                :ariaLabel="t('consoleMockup.backToFilters')"
-              />
-              <span class="truncate text-label-sm text-(--text-default)">Period</span>
-            </div>
-
-            <div class="flex flex-col border-b border-(--border-default) p-(--spacing-xs)">
-              <Input
-                model-value=""
-                size="medium"
-                :placeholder="t('consoleMockup.filterPeriod')"
-                :aria-label="t('consoleMockup.searchPeriodValues')"
-              >
-                <template #leading>
-                  <i
-                    class="az az-search"
-                    aria-hidden="true"
-                  />
-                </template>
-              </Input>
-            </div>
-
-            <div class="flex flex-col gap-(--spacing-2xs) p-(--spacing-2xs)">
-              <span
-                v-for="(period, index) in PERIODS"
-                :key="period"
-                :data-cursor="`option-${index}`"
-                :data-highlighted="frame.highlight === index || null"
-                :class="OPTION_CLASS"
-              >
-                <span class="grow truncate">{{ period }}</span>
-                <i
-                  :data-selected="frame.period === period || null"
-                  class="az az-check invisible shrink-0 text-(--text-default) data-selected:visible"
-                  aria-hidden="true"
-                />
-              </span>
-            </div>
-
-            <div class="border-t border-(--border-default) p-(--spacing-2xs)">
-              <span
-                class="flex w-full items-center gap-(--spacing-sm) rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) text-label-sm text-(--text-default)"
-              >
-                <i
-                  class="az az-filter-off text-(--text-muted)"
-                  aria-hidden="true"
-                />
-                Clear Period
-              </span>
-            </div>
-          </div>
+            class="absolute top-full start-0 z-1 mt-1 [--popup-origin:top_left]"
+            :fields="FIELDS"
+            :applied="model"
+            field="period"
+            :highlighted="frame.highlight"
+          />
         </Transition>
       </ConsoleMockupShellItem>
 
       <ConsoleMockupShellItem :order="1">
-        <span class="flex">
-          <Chip
-            :label="t('consoleMockup.period')"
-            variant="filled"
-            size="medium"
-            clickable
-            removable
-            data-cursor="chip"
-          >
-            <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-              <span class="truncate text-(--text-muted)">Period</span>
-              <span class="truncate">{{ frame.period }}</span>
-            </span>
-          </Chip>
+        <span
+          data-cursor="chip"
+          class="inline-flex"
+        >
+          <FilterMenuChipGroup
+            :fields="FIELDS"
+            :model-value="model"
+          />
         </span>
       </ConsoleMockupShellItem>
 

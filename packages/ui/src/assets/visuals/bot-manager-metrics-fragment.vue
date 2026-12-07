@@ -2,10 +2,12 @@
   import { computed } from 'vue'
 
   import ToggleGroup from '../../components/action/toggle-group/toggle-group.vue'
+  import BarList, { type BarListItem } from '../../components/chart/bar-list/bar-list.vue'
   import Card from '../../components/content/card/card.vue'
   import { useMockupMotion } from '../../components/content/console-mockup/composables/use-mockup-motion'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
+  import { useLocale } from '../../composables/use-locale'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
@@ -20,9 +22,10 @@
     hovered?: boolean
   }
 
-  const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
+  const props = withDefaults(defineProps<Props>(), { active: true, hovered: false })
 
   const { hoverable: canHover } = useMockupMotion()
+  const { formatNumber } = useLocale()
 
   const DASHBOARDS = [
     { label: 'Overview', value: 'overview' },
@@ -52,11 +55,11 @@
     }
   ]
 
-  const IMPACTED_URLS = [
-    { url: '/login', requests: '118,204', share: 100 },
-    { url: '/checkout', requests: '61,950', share: 52 },
-    { url: '/api/cart', requests: '40,377', share: 34 },
-    { url: '/account/reset', requests: '21,880', share: 19 }
+  const IMPACTED_URLS: BarListItem[] = [
+    { name: '/login', value: 118204 },
+    { name: '/checkout', value: 61950 },
+    { name: '/api/cart', value: 40377 },
+    { name: '/account/reset', value: 21880 }
   ]
 
   const dashboard = computed(() =>
@@ -138,28 +141,11 @@
               <template #default>
                 <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
                   <span class="text-label-sm text-(--text-default)">Top Impacted URLs</span>
-                  <ul class="flex flex-col gap-(--spacing-xs)">
-                    <li
-                      v-for="row in IMPACTED_URLS"
-                      :key="row.url"
-                      class="flex flex-col gap-(--spacing-2xs)"
-                    >
-                      <span class="flex items-baseline justify-between gap-(--spacing-xs)">
-                        <span class="truncate text-body-xs text-(--text-default)">
-                          {{ row.url }}
-                        </span>
-                        <span class="shrink-0 text-body-xs text-(--text-muted)">
-                          {{ row.requests }}
-                        </span>
-                      </span>
-                      <span class="h-1.5 rounded-(--shape-control) bg-(--bg-hover)">
-                        <span
-                          :style="{ width: `${row.share}%` }"
-                          class="block h-full rounded-(--shape-control) bg-(--primary)"
-                        />
-                      </span>
-                    </li>
-                  </ul>
+                  <BarList
+                    :key="dashboard"
+                    :items="IMPACTED_URLS"
+                    :format-value="formatNumber"
+                  />
                 </div>
               </template>
             </Card>

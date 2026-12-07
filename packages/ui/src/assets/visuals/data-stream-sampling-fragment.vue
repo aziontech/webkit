@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
-  import LegacySwitch from '../../components/content/console-mockup/parts/legacy-switch.vue'
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
+  import MockupSwitchField from '../../components/content/console-mockup/parts/mockup-switch-field.vue'
   import FieldDescription from '../../components/input/field/field-description/field-description.vue'
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import NumberInput from '../../components/input/number-input/number-input.vue'
@@ -99,16 +99,11 @@
       data-anchor
     >
       <div class="flex flex-col">
-        <span class="flex items-start gap-(--spacing-sm)">
-          <LegacySwitch :checked="frame.sampling" />
-          <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <span class="text-label-md text-(--text-default)">Sampling</span>
-            <span class="text-body-xs text-(--text-muted)">
-              Enable sampling to collect a percentage of the data instead of the entire dataset,
-              optimizing resource usage.
-            </span>
-          </span>
-        </span>
+        <MockupSwitchField
+          title="Sampling"
+          description="Enable sampling to collect a percentage of the data instead of the entire dataset, optimizing resource usage."
+          :checked="frame.sampling"
+        />
 
         <Transition
           enter-from-class="-translate-y-1 opacity-0"

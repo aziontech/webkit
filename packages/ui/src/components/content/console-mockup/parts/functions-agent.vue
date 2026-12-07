@@ -11,9 +11,10 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import { consoleMockup } from '../../../../locales/console-mockup/en'
-  import IconButton from '../../../action/icon-button/icon-button.vue'
-  import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
-  import Tag from '../../tag/tag.vue'
+  import ChatMessage from '../../../ai/chat-message/chat-message.vue'
+  import PromptInput from '../../../ai/prompt-input/prompt-input.vue'
+  import ToolCall from '../../../ai/tool-call/tool-call.vue'
+  import KeyValueList from '../../key-value-list/index'
   import { useMockupMotion } from '../composables/use-mockup-motion'
   import { typeInto, useSceneScript } from '../composables/use-scene-script'
   import {
@@ -40,12 +41,6 @@
     client: 'claude',
     paused: undefined
   })
-
-  const STATUSES = {
-    preview: { label: 'Dry run', severity: 'info' },
-    running: { label: 'Running', severity: 'neutral' },
-    success: { label: 'Done', severity: 'success' }
-  } as const
 
   const rootEl = ref<HTMLElement | null>(null)
   const windowEl = ref<HTMLElement | null>(null)
@@ -138,22 +133,16 @@
     }
   })
 
-  const USER_MESSAGE_CLASS =
-    'm-0 ms-(--spacing-xl) rounded-(--shape-control) [border:var(--illustration-rim-width,var(--border-width-2))_solid_transparent] ' +
-    '[background-image:var(--illustration-rim-layers,linear-gradient(var(--illustration-fill,var(--bg-surface)),var(--illustration-fill,var(--bg-surface))),var(--illustration-rim,linear-gradient(135deg,var(--border-default)_0%,var(--border-default)_18%,transparent_45%,transparent_55%,var(--border-default)_82%,var(--border-default)_100%)),linear-gradient(var(--illustration-fill,var(--bg-surface)),var(--illustration-fill,var(--bg-surface))))] ' +
-    '[background-origin:var(--illustration-rim-boxes,padding-box,border-box,border-box)] [background-clip:var(--illustration-rim-boxes,padding-box,border-box,border-box)] ' +
-    'px-(--spacing-md) py-(--spacing-sm) text-body-sm text-(--text-default)'
+  const toolName = (entry: AgentTranscriptEntry) =>
+    (entry.action ?? '').toLowerCase().replaceAll(' ', '_')
 
-  const TOOL_CARD_CLASS =
-    'ms-(--spacing-lg) flex flex-col overflow-hidden rounded-(--shape-control) [border:var(--illustration-rim-width,var(--border-width-2))_solid_transparent] ' +
-    '[background-image:var(--illustration-rim-layers,linear-gradient(var(--illustration-fill,var(--bg-surface)),var(--illustration-fill,var(--bg-surface))),var(--illustration-rim,linear-gradient(135deg,var(--border-default)_0%,var(--border-default)_18%,transparent_45%,transparent_55%,var(--border-default)_82%,var(--border-default)_100%)),linear-gradient(var(--illustration-fill,var(--bg-surface)),var(--illustration-fill,var(--bg-surface))))] ' +
-    '[background-origin:var(--illustration-rim-boxes,padding-box,border-box,border-box)] [background-clip:var(--illustration-rim-boxes,padding-box,border-box,border-box)]'
+  const toolTitle = (entry: AgentTranscriptEntry) =>
+    entry.status === 'preview'
+      ? t('consoleMockup.dryRunOf', { action: entry.action ?? '' })
+      : (entry.action ?? '')
 
-  const COMPOSER_CLASS =
-    'flex shrink-0 items-end gap-(--spacing-sm) rounded-(--shape-control) [border:var(--illustration-rim-width,var(--border-width-2))_solid_transparent] ' +
-    '[background-image:var(--illustration-rim-layers,linear-gradient(var(--illustration-fill,var(--bg-surface)),var(--illustration-fill,var(--bg-surface))),var(--illustration-rim,linear-gradient(135deg,var(--border-default)_0%,var(--border-default)_18%,transparent_45%,transparent_55%,var(--border-default)_82%,var(--border-default)_100%)),linear-gradient(var(--illustration-fill,var(--bg-surface)),var(--illustration-fill,var(--bg-surface))))] ' +
-    '[background-origin:var(--illustration-rim-boxes,padding-box,border-box,border-box)] [background-clip:var(--illustration-rim-boxes,padding-box,border-box,border-box)] ' +
-    'py-(--spacing-sm) ps-(--spacing-md) pe-(--spacing-sm)'
+  const toolStatus = (entry: AgentTranscriptEntry) =>
+    entry.status === 'running' ? 'running' : 'success'
 </script>
 
 <template>
@@ -178,90 +167,59 @@
           :data-active="index === shown.length - 1 || null"
           class="opacity-45 transition-opacity duration-moderate-02 ease-productive-entrance data-active:opacity-100 motion-reduce:opacity-100 motion-reduce:transition-none"
         >
-          <p
+          <ChatMessage
+            key="chat-message-1"
             v-if="entry.kind === 'user'"
-            :class="USER_MESSAGE_CLASS"
+            from="user"
           >
             {{ entry.text }}
-          </p>
+          </ChatMessage>
 
-          <p
+          <ChatMessage
+            key="chat-message-2"
             v-else-if="entry.kind === 'agent'"
-            class="m-0 flex gap-(--spacing-xs) text-body-sm text-(--text-default)"
+            :author="agent.name"
           >
-            <i
-              :class="agent.icon"
-              class="mt-[0.2em] shrink-0 text-label-sm leading-none"
-              aria-hidden="true"
-            />
-            <span class="min-w-0">{{ entry.text }}</span>
-          </p>
-
-          <div
-            v-else
-            :class="TOOL_CARD_CLASS"
-          >
-            <div class="flex items-center gap-(--spacing-xs) px-(--spacing-md) py-(--spacing-xs)">
+            <p class="m-0 flex gap-(--spacing-xs)">
               <i
-                class="az az-azion text-label-sm leading-none text-(--primary)"
+                :class="agent.icon"
+                class="mt-[0.2em] shrink-0 text-label-sm leading-none"
                 aria-hidden="true"
               />
-              <span class="min-w-0 truncate text-label-sm text-(--text-default)">
-                <span class="text-(--text-muted)">Azion {{ entry.server }}</span>
-                {{ entry.action }}
-              </span>
-              <span class="ms-auto flex shrink-0">
-                <StatusIndicator
-                  v-if="entry.status === 'running'"
-                  severity="neutral"
-                  :label="STATUSES.running.label"
-                  loading
-                />
-                <Tag
-                  v-else
-                  size="small"
-                  :label="STATUSES[entry.status ?? 'success'].label"
-                  :severity="STATUSES[entry.status ?? 'success'].severity"
-                />
-              </span>
-            </div>
-            <dl
+              <span class="min-w-0">{{ entry.text }}</span>
+            </p>
+          </ChatMessage>
+
+          <ToolCall
+            v-else
+            :name="toolName(entry)"
+            :title="toolTitle(entry)"
+            :status="toolStatus(entry)"
+            :open="entry.status !== 'running'"
+          >
+            <template
               v-if="entry.status !== 'running'"
-              class="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-(--spacing-md) gap-y-(--spacing-2xs) border-t border-(--border-default) px-(--spacing-md) py-(--spacing-sm) text-label-code-sm"
+              #output
             >
-              <template
-                v-for="[term, value] in entry.detail"
-                :key="term"
-              >
-                <dt class="text-(--text-muted)">{{ term }}</dt>
-                <dd class="m-0 truncate text-(--text-default)">{{ value }}</dd>
-              </template>
-            </dl>
-          </div>
+              <KeyValueList variant="split">
+                <KeyValueList.Item
+                  v-for="[term, value] in entry.detail"
+                  :key="term"
+                  :label="term"
+                >
+                  {{ value }}
+                </KeyValueList.Item>
+              </KeyValueList>
+            </template>
+          </ToolCall>
         </li>
       </TransitionGroup>
     </div>
 
-    <div :class="COMPOSER_CLASS">
-      <p class="m-0 min-h-10 min-w-0 flex-1 self-center text-body-sm">
-        <span
-          v-if="draft"
-          class="text-(--text-default)"
-          >{{ draft }}</span
-        >
-        <span
-          v-else
-          class="text-(--text-muted)"
-          >Ask {{ agent.name }} to build something</span
-        >
-      </p>
-      <IconButton
-        icon="az az-arrow-up"
-        variant="primary"
-        size="small"
-        :ariaLabel="t('consoleMockup.send')"
-        :disabled="!draft"
-      />
-    </div>
+    <PromptInput
+      class="shrink-0"
+      :model-value="draft"
+      :placeholder="t('consoleMockup.askAgent', { agent: agent.name })"
+    />
   </div>
 </template>

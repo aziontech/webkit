@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { useMockupScrollFrames } from '../../components/content/console-mockup/composables/use-mockup-scroll-frames'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
-  import LegacySwitch from '../../components/content/console-mockup/parts/legacy-switch.vue'
   import MockupScrollColumn from '../../components/content/console-mockup/parts/mockup-scroll-column.vue'
+  import MockupSwitchField from '../../components/content/console-mockup/parts/mockup-switch-field.vue'
   import FieldDescription from '../../components/input/field/field-description/field-description.vue'
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import NumberInput from '../../components/input/number-input/number-input.vue'
@@ -141,32 +141,22 @@
       :order="2"
       data-anchor
     >
-      <span class="flex items-start gap-(--spacing-sm)">
-        <LegacySwitch :checked="frame.stale" />
-        <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-          <span class="text-label-md text-(--text-default)">Stale cache</span>
-          <span class="text-body-xs text-(--text-muted)">
-            Enable stale cache to serve expired content temporarily while fetching updated content
-            from the origin.
-          </span>
-        </span>
-      </span>
+      <MockupSwitchField
+        title="Stale cache"
+        description="Enable stale cache to serve expired content temporarily while fetching updated content from the origin."
+        :checked="frame.stale"
+      />
     </ConsoleMockupShellItem>
 
     <div
       data-anchor
       class="flex flex-col gap-(--spacing-lg)"
     >
-      <span class="flex items-start gap-(--spacing-sm)">
-        <LegacySwitch :checked="true" />
-        <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-          <span class="text-label-md text-(--text-default)">Large file optimization</span>
-          <span class="text-body-xs text-(--text-muted)">
-            Optimize caching for large files by splitting them into smaller fragments for efficient
-            delivery.
-          </span>
-        </span>
-      </span>
+      <MockupSwitchField
+        title="Large file optimization"
+        description="Optimize caching for large files by splitting them into smaller fragments for efficient delivery."
+        checked
+      />
       <div class="flex flex-col gap-(--spacing-xs)">
         <FieldLabel for="cache-offset">Offset (KB)</FieldLabel>
         <NumberInput
