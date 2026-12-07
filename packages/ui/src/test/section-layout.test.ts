@@ -103,9 +103,11 @@ describe('page section layouts (styled)', () => {
       return found
     })
     const cell = cards[0]!.closest<HTMLElement>('[class*="group/media"]')!
-    for (const card of cards) {
-      expect(box(card).bottom, card.textContent ?? '').toBeLessThanOrEqual(box(cell).bottom)
-    }
+    await vi.waitFor(() => {
+      for (const card of cards) {
+        expect(box(card).bottom, card.textContent ?? '').toBeLessThanOrEqual(box(cell).bottom)
+      }
+    })
   })
 
   it('ProcessScrollSection under reduced motion fits every stage in the row on desktop', async () => {

@@ -211,7 +211,8 @@
   const ROOT_CLASS =
     'relative m-0 h-full w-full min-w-0 overflow-hidden select-none pointer-events-none ' +
     'data-interactive:pointer-events-auto data-interactive:select-auto ' +
-    'data-[variant=bare]:overflow-x-visible data-[variant=bare]:overflow-y-clip data-[variant=window]:rounded-(--shape-card) data-[variant=window]:bg-(--bg-canvas) ' +
+    'data-[variant=bare]:overflow-x-visible data-[variant=bare]:overflow-y-clip data-[variant=bare]:contain-layout ' +
+    'data-[variant=window]:rounded-(--shape-card) data-[variant=window]:bg-(--bg-canvas) ' +
     'data-[variant=window]:[background-clip:var(--illustration-rim-boxes,padding-box,border-box,border-box)] ' +
     'data-[variant=window]:[background-image:linear-gradient(var(--bg-canvas),var(--bg-canvas)),var(--illustration-rim,linear-gradient(135deg,var(--border-default)_0%,var(--border-default)_18%,transparent_45%,transparent_55%,var(--border-default)_82%,var(--border-default)_100%)),linear-gradient(var(--bg-canvas),var(--bg-canvas))] ' +
     'data-[variant=window]:[background-origin:var(--illustration-rim-boxes,padding-box,border-box,border-box)] ' +
