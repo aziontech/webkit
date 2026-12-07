@@ -2092,6 +2092,16 @@
       "legacy": ["ai ai-json"]
     },
     {
+      "name": "markdown",
+      "set": "mono",
+      "group": "interface",
+      "category": "file",
+      "shows": "An M and a down arrow in a rounded box",
+      "means": "Markdown text or file",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "json-text",
       "set": "mono",
       "group": "interface",
@@ -5817,6 +5827,26 @@
       "legacy": []
     },
     {
+      "name": "bigquery",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Google BigQuery logo",
+      "means": "Google BigQuery (data warehouse)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "kafka",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Apache Kafka logo",
+      "means": "Apache Kafka (event streaming)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "elasticsearch",
       "set": "color",
       "group": "external",
@@ -6947,6 +6977,16 @@
       "legacy": []
     },
     {
+      "name": "jwt",
+      "set": "color",
+      "group": "external",
+      "category": "identity",
+      "shows": "The JWT logo",
+      "means": "JSON Web Token (signed tokens)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "keycloak",
       "set": "color",
       "group": "external",
@@ -7147,6 +7187,26 @@
       "legacy": []
     },
     {
+      "name": "aws",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS logo: the wordmark over its smile",
+      "means": "Amazon Web Services (cloud)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Microsoft Azure logo",
+      "means": "Microsoft Azure (cloud)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "oracle",
       "set": "color",
       "group": "external",
@@ -7343,6 +7403,16 @@
       "category": "security",
       "shows": "The HashiCorp Vault logo",
       "means": "HashiCorp Vault (secrets)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "saffe",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The Saffe logo",
+      "means": "Saffe (identity verification)",
       "status": "stable",
       "legacy": []
     },

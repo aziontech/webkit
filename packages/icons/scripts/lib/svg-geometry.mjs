@@ -46,7 +46,8 @@ export const INTENTIONALLY_NON_SQUARE = {
   'az-color/az-ory.svg': 'the Ory logo, a tall mark',
   'az-color/az-splunk.svg': 'the Splunk wordmark, a wide logo',
   'az-color/az-azure-virtual-network.svg': 'the Azure Virtual Network brackets, a wide mark',
-  'az-color/az-axur.svg': 'the Axur slashes, a wide mark'
+  'az-color/az-axur.svg': 'the Axur slashes, a wide mark',
+  'az-color/az-aws.svg': 'the AWS wordmark over its smile, a wide logo'
 }
 
 const EPSILON = 0.05
@@ -252,38 +253,69 @@ export const pathBounds = (d) => {
   return { x: Math.min(...xs), y: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) }
 }
 
-const translation = (transform) => {
-  const match = transform?.match(/^\s*translate\(\s*([^)]*)\)\s*$/)
-  if (!match) return [0, 0]
-  const [tx = 0, ty = 0] = numbers(match[1])
-  return [tx, ty]
+const IDENTITY = [1, 0, 0, 1, 0, 0]
+
+const multiply = ([a, b, c, d, e, f], [g, h, i, j, k, l]) => [
+  a * g + c * h,
+  b * g + d * h,
+  a * i + c * j,
+  b * i + d * j,
+  a * k + c * l + e,
+  b * k + d * l + f
+]
+
+const affine = (transform) => {
+  let matrix = IDENTITY
+  for (const [, name, body] of (transform ?? '').matchAll(/(translate|scale|matrix)\(([^)]*)\)/g)) {
+    const values = numbers(body)
+    if (name === 'translate') matrix = multiply(matrix, [1, 0, 0, 1, values[0] ?? 0, values[1] ?? 0])
+    if (name === 'scale') matrix = multiply(matrix, [values[0], 0, 0, values[1] ?? values[0], 0, 0])
+    if (name === 'matrix' && values.length === 6) matrix = multiply(matrix, values)
+  }
+  return matrix
 }
+
+const mapBounds = (bounds, [a, b, c, d, e, f]) => {
+  const corners = [
+    [bounds.x, bounds.y],
+    [bounds.right, bounds.y],
+    [bounds.x, bounds.bottom],
+    [bounds.right, bounds.bottom]
+  ].map(([x, y]) => [a * x + c * y + e, b * x + d * y + f])
+  const xs = corners.map(([x]) => x)
+  const ys = corners.map(([, y]) => y)
+  return { x: Math.min(...xs), y: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) }
+}
+
+const union = (box, next) =>
+  box
+    ? {
+        x: Math.min(box.x, next.x),
+        y: Math.min(box.y, next.y),
+        right: Math.max(box.right, next.right),
+        bottom: Math.max(box.bottom, next.bottom)
+      }
+    : next
 
 export const drawnBounds = (svg) => {
   const visible = svg
     .replace(/<defs[\s\S]*?<\/defs>/g, '')
     .replace(/<clipPath[\s\S]*?<\/clipPath>/g, '')
+  const groups = [IDENTITY]
   let box = null
-  for (const [tag] of visible.matchAll(/<path\b[^>]*>/g)) {
-    const d = attribute(tag, 'd')
-    if (!d) continue
-    const bounds = pathBounds(d)
-    if (!bounds) continue
-    const [tx, ty] = translation(attribute(tag, 'transform'))
-    const shifted = {
-      x: bounds.x + tx,
-      y: bounds.y + ty,
-      right: bounds.right + tx,
-      bottom: bounds.bottom + ty
+  for (const [tag] of visible.matchAll(/<\/g\s*>|<g\b[^>]*>|<path\b[^>]*>/g)) {
+    if (tag.startsWith('</g')) {
+      if (groups.length > 1) groups.pop()
+      continue
     }
-    box = box
-      ? {
-          x: Math.min(box.x, shifted.x),
-          y: Math.min(box.y, shifted.y),
-          right: Math.max(box.right, shifted.right),
-          bottom: Math.max(box.bottom, shifted.bottom)
-        }
-      : shifted
+    const matrix = multiply(groups[groups.length - 1], affine(attribute(tag, 'transform')))
+    if (tag.startsWith('<g')) {
+      if (!tag.endsWith('/>')) groups.push(matrix)
+      continue
+    }
+    const d = attribute(tag, 'd')
+    const bounds = d && pathBounds(d)
+    if (bounds) box = union(box, mapBounds(bounds, matrix))
   }
   return box && { ...box, width: box.right - box.x, height: box.bottom - box.y }
 }

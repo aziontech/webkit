@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-756 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+763 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -12,11 +12,11 @@
   - Platform (9) — The Azion brand, its tools (CLI, API, Ask Azion) and the platform pillars.
   - Solutions (8) — The Azion Solutions, one icon each: the five By Need Solutions and the three By Industry Solutions, named after the Solution's short name.
   - Services (8) — Support plans and professional services.
-- **Interface** (341) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
+- **Interface** (342) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
   - Arrows (50) — Arrows, chevrons, carets, sorting and moving.
   - Actions (37) — Things a person does: edit, copy, delete, search, share, download, zoom.
   - Status (27) — Alerts, information, success, help and states such as on, off or loading.
-  - Files (19) — Files, folders, documents and attachments.
+  - Files (20) — Files, folders, documents and attachments.
   - Media (24) — Playback, sound, images, video and recording.
   - Communication (13) — Mail, chat, notifications, calls, feeds and webhooks.
   - Commerce (18) — Money, currencies, carts, shops, payment and billing.
@@ -26,7 +26,7 @@
   - Layout (24) — Alignment, grids, columns, windows, menus and controls.
   - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
-- **External** (349) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
+- **External** (355) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
   - Frameworks (51) — Web frameworks and site generators an app can be built with.
   - Languages (17) — Programming and markup languages.
   - AI models (38) — AI models and the labs that make them: language, vision, embedding, speech and audio models, open and closed.
@@ -34,11 +34,11 @@
   - Developer tools (22) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
   - Databases (38) — Databases, data platforms and the ORMs an app connects to them with.
   - Content management (8) — Headless CMSs and site builders an app reads its content from.
-  - Observability and data (45) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
-  - Identity and sign-in (10) — Identity providers for single sign-on, commercial and open source.
-  - Security services (11) — Bot protection, captcha, device identification, validation and leak detection services that Marketplace integrations call.
+  - Observability and data (47) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
+  - Identity and sign-in (11) — Identity providers for single sign-on, commercial and open source.
+  - Security services (12) — Bot protection, captcha, device identification, validation and leak detection services that Marketplace integrations call.
   - Online services (29) — Social networks, video and community sites, and online APIs such as payments and email.
-  - Clouds and runtimes (61) — Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
+  - Clouds and runtimes (63) — Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
 
 Pick an icon by what it stands for, not by how it looks. A product icon names only that product; for a generic idea (a database, a table, a route) use an Interface icon. Never use an External logo to stand for an Azion product.
 
@@ -307,6 +307,7 @@ Files, folders, documents and attachments.
 | `az az-folder-open` | Open folder | An open folder |  |
 | `az az-folder-plus` | Create a new folder | A folder with a plus sign at the bottom right |  |
 | `az az-json` | JSON or code object | Curly braces with dots |  |
+| `az az-markdown` | Markdown text or file | An M and a down arrow in a rounded box |  |
 | `az az-json-text` | JSON as a file type | The word JSON |  |
 | `az az-paperclip` | Attachment | A paperclip |  |
 | `az az-archive` | A backup or an archive | An archive box |  |
@@ -837,6 +838,8 @@ Log, metrics, streaming, storage and analytics platforms that Data Stream sends 
 | --- | --- | --- | --- |
 | `az-color az-datadog` | Datadog (observability) | The Datadog logo |  |
 | `az-color az-splunk` | Splunk (observability) | The Splunk logo |  |
+| `az-color az-bigquery` | Google BigQuery (data warehouse) | The Google BigQuery logo |  |
+| `az-color az-kafka` | Apache Kafka (event streaming) | The Apache Kafka logo |  |
 | `az-color az-elasticsearch` | Elasticsearch (observability) | The Elasticsearch logo |  |
 | `az-color az-grafana` | Grafana (observability) | The Grafana logo |  |
 | `az-color az-apache-kafka` | Apache Kafka (data streaming) | The Apache Kafka logo |  |
@@ -892,6 +895,7 @@ Identity providers for single sign-on, commercial and open source.
 | `az-color az-okta` | Okta (identity provider) | The Okta logo |  |
 | `az-color az-microsoft-entra` | Microsoft Entra ID (identity provider) | The Microsoft Entra ID logo |  |
 | `az-color az-auth0` | Auth0 by Okta (identity provider) | The Auth0 logo |  |
+| `az-color az-jwt` | JSON Web Token (signed tokens) | The JWT logo |  |
 | `az-color az-keycloak` | Keycloak (open source identity provider) | The Keycloak logo |  |
 | `az-color az-authentik` | authentik (open source identity provider) | The authentik logo |  |
 | `az-color az-authelia` | Authelia (open source identity provider) | The Authelia logo |  |
@@ -915,6 +919,7 @@ Bot protection, captcha, device identification, validation and leak detection se
 | `az-color az-ipqualityscore` | IPQualityScore, IPQS (IP, phone and URL validation) | The IPQualityScore flame |  |
 | `az-color az-axur` | Axur (Cardstream and Leakstream, leak and fraud detection) | The Axur logo: three orange slashes |  |
 | `az-color az-hashicorp-vault` | HashiCorp Vault (secrets) | The HashiCorp Vault logo |  |
+| `az-color az-saffe` | Saffe (identity verification) | The Saffe logo |  |
 
 ### External · Online services
 
@@ -1008,6 +1013,8 @@ Cloud providers and the platforms that run an app in them: containers, clusters 
 | `az-color az-google-cloud-category-developer-tools` | Google Cloud developer tools: a Google Cloud product without its own icon | The Google Cloud category icon for developer tools |  |
 | `az-color az-amazon-web-services` | Amazon Web Services (cloud) | The Amazon Web Services logo |  |
 | `az-color az-google-cloud` | Google Cloud (cloud) | The Google Cloud logo |  |
+| `az-color az-aws` | Amazon Web Services (cloud) | The AWS logo: the wordmark over its smile |  |
+| `az-color az-azure` | Microsoft Azure (cloud) | The Microsoft Azure logo |  |
 | `az-color az-oracle` | Oracle (cloud and databases) | The Oracle logo |  |
 | `az-color az-digitalocean` | DigitalOcean (cloud) | The DigitalOcean logo |  |
 | `az-color az-kubernetes` | Kubernetes (containers) | The Kubernetes logo |  |

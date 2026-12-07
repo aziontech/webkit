@@ -2462,6 +2462,17 @@
    ]
   },
   {
+   "name": "az-markdown",
+   "class": "az az-markdown",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "file",
+   "label": "Markdown text or file",
+   "keywords": [
+    "file"
+   ]
+  },
+  {
    "name": "az-json-text",
    "class": "az az-json-text",
    "set": "azionicons",
@@ -6920,6 +6931,28 @@
    ]
   },
   {
+   "name": "az-bigquery",
+   "class": "az-color az-bigquery",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Google BigQuery (data warehouse)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-kafka",
+   "class": "az-color az-kafka",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Apache Kafka (event streaming)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
    "name": "az-elasticsearch",
    "class": "az-color az-elasticsearch",
    "set": "color",
@@ -8370,6 +8403,17 @@
    ]
   },
   {
+   "name": "az-jwt",
+   "class": "az-color az-jwt",
+   "set": "color",
+   "group": "external",
+   "category": "identity",
+   "label": "JSON Web Token (signed tokens)",
+   "keywords": [
+    "identity"
+   ]
+  },
+  {
    "name": "az-keycloak",
    "class": "az-color az-keycloak",
    "set": "color",
@@ -8598,6 +8642,29 @@
    ]
   },
   {
+   "name": "az-aws",
+   "class": "az-color az-aws",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon Web Services (cloud)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-azure",
+   "class": "az-color az-azure",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Microsoft Azure (cloud)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
    "name": "az-oracle",
    "class": "az-color az-oracle",
    "set": "color",
@@ -8816,6 +8883,17 @@
    "group": "external",
    "category": "security",
    "label": "HashiCorp Vault (secrets)",
+   "keywords": [
+    "security"
+   ]
+  },
+  {
+   "name": "az-saffe",
+   "class": "az-color az-saffe",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "Saffe (identity verification)",
    "keywords": [
     "security"
    ]

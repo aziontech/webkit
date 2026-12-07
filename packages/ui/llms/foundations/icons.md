@@ -4,7 +4,7 @@
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-756 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+763 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: [Alert](../components/alert.md), [ArtifactPreview](../components/artifact-preview.md), [Avatar](../components/avatar.md), [Button](../components/button.md), [Combobox](../components/combobox.md), [CopyButton](../components/copy-button.md), [DocCard](../components/doc-card.md), [DocItem](../components/doc-item.md), [DocPrompt](../components/doc-prompt.md), [EmptyState](../components/empty-state.md), [FeatureItem](../components/feature-item.md), [FileDropzone](../components/file-dropzone.md), [HighlightButton](../components/highlight-button.md), [IconButton](../components/icon-button.md), [Link](../components/link.md), [SettingsGroup](../components/settings-group.md), [SplitButton](../components/split-button.md), [Tag](../components/tag.md).
 
@@ -273,6 +273,7 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-folder-open` | Open folder | directory, files |
 | `az az-folder-plus` | Create a new folder | directory, files, add |
 | `az az-json` | JSON or code object | data, format |
+| `az az-markdown` | Markdown text or file | file |
 | `az az-json-text` | JSON as a file type | data, format, code |
 | `az az-paperclip` | Attachment | attach |
 | `az az-archive` | A backup or an archive | file |
@@ -769,6 +770,8 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | --- | --- | --- |
 | `az-color az-datadog` | Datadog (observability) | observability |
 | `az-color az-splunk` | Splunk (observability) | observability |
+| `az-color az-bigquery` | Google BigQuery (data warehouse) | observability |
+| `az-color az-kafka` | Apache Kafka (event streaming) | observability |
 | `az-color az-elasticsearch` | Elasticsearch (observability) | observability |
 | `az-color az-grafana` | Grafana (observability) | observability |
 | `az-color az-apache-kafka` | Apache Kafka (data streaming) | observability |
@@ -822,6 +825,7 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-okta` | Okta (identity provider) | identity |
 | `az-color az-microsoft-entra` | Microsoft Entra ID (identity provider) | brand, logo |
 | `az-color az-auth0` | Auth0 by Okta (identity provider) | identity |
+| `az-color az-jwt` | JSON Web Token (signed tokens) | identity |
 | `az-color az-keycloak` | Keycloak (open source identity provider) | identity |
 | `az-color az-authentik` | authentik (open source identity provider) | identity |
 | `az-color az-authelia` | Authelia (open source identity provider) | identity |
@@ -843,6 +847,7 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-ipqualityscore` | IPQualityScore, IPQS (IP, phone and URL validation) | security |
 | `az-color az-axur` | Axur (Cardstream and Leakstream, leak and fraud detection) | security |
 | `az-color az-hashicorp-vault` | HashiCorp Vault (secrets) | security |
+| `az-color az-saffe` | Saffe (identity verification) | security |
 
 #### External · Online services
 
@@ -932,6 +937,8 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-google-cloud-category-developer-tools` | Google Cloud developer tools: a Google Cloud product without its own icon | hosting, storage, brand, logo |
 | `az-color az-amazon-web-services` | Amazon Web Services (cloud) | aws, brand, logo |
 | `az-color az-google-cloud` | Google Cloud (cloud) | hosting, storage, brand, logo |
+| `az-color az-aws` | Amazon Web Services (cloud) | cloud |
+| `az-color az-azure` | Microsoft Azure (cloud) | brand, logo |
 | `az-color az-oracle` | Oracle (cloud and databases) | cloud |
 | `az-color az-digitalocean` | DigitalOcean (cloud) | cloud |
 | `az-color az-kubernetes` | Kubernetes (containers) | cloud |
