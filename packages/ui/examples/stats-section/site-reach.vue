@@ -23,7 +23,7 @@
 
   const primaryAction = {
     label: 'See the network',
-    href: 'https://www.azion.com/en/network/',
+    href: 'https://www.azion.com/en/products/our-network/',
     trailing: true
   }
 </script>
