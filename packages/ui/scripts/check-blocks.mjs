@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -43,7 +43,9 @@ const SKILL_DIRS = [resolve(REPO_ROOT, 'skills')]
 function blockTestSources(dir = BLOCK_TESTS_DIR) {
   if (!existsSync(dir)) return []
   return readdirSync(dir, { recursive: true })
-    .filter((name) => String(name).endsWith('.test.ts'))
+    .filter(
+      (name) => String(name).endsWith('.test.ts') && statSync(join(dir, String(name))).isFile()
+    )
     .map((name) => readFileSync(join(dir, String(name)), 'utf-8'))
 }
 
