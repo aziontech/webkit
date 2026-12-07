@@ -166,4 +166,5 @@ Then delete `sample.ts` and its import.
 - `top-bar/top-bar-auth` — the bar this screen renders.
 - `auth/auth-sign-in` — the screen before it.
 - `account/account-change-plan-drawer` — the upgrade drawer the Plan step opens.
-- `state/state-first-use` — what the new organization lands on.
+- `create/create-agent-onboarding` — the screen after Create organization: onboard the person's coding agent.
+- `state/state-first-use` — what each empty list shows once the person is in the console.

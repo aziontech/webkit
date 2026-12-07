@@ -1954,6 +1954,7 @@
       "account/account-onboarding-form",
       "account/account-team-permissions",
       "auth/auth-sign-in",
+      "create/create-agent-onboarding",
       "create/create-deploy-template",
       "create/create-hub",
       "create/create-page",
@@ -15634,6 +15635,86 @@
     }
    ],
    "file": "catalog/blocks/auth/auth-sign-in.json"
+  },
+  "create/create-agent-onboarding": {
+   "name": "CreateAgentOnboarding",
+   "title": "Blocks/Create/CreateAgentOnboarding",
+   "source": "blocks/create/create-agent-onboarding/create-agent-onboarding.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The first page a new account lands on after sign-in: onboard the coding agent the person already uses so it builds and deploys on the platform. A focused header (brand, a single Get started crumb, Skip to Home and the account control), a centred welcome and heading, then two columns from the large breakpoint. On the left, one flush Card holds four numbered steps: pick the agent in a card RadioGroup (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, OpenCode), create a personal token for it (a secondary Create token button, a danger Alert when it fails, a success Alert once it exists), connect the Azion MCP server with a CodeBlock whose command or config file is written for the picked agent with the token already in it, and copy a first-task prompt with CopyPromptButton over a live status row that waits for the agent's first signed call and turns into Connected with Go to Home. On the right, an aside offers to start without an agent: import a repository, start from a template or deploy with the CLI, each an Item with an outline button, and names the MCP endpoint for any other client. Built from AppHeader, Brand, Breadcrumb, Button, AppHeaderAccount, ConfigProvider, Card, RadioGroup, Alert, CodeBlock, CopyPromptButton, StatusIndicator, Timestamp, Item and Link.",
+   "intents": [
+    "agent onboarding",
+    "onboard your agent",
+    "first login",
+    "first page after sign up",
+    "get started",
+    "welcome page",
+    "connect coding agent",
+    "connect mcp server",
+    "set up claude code",
+    "set up cursor",
+    "new account onboarding",
+    "primeiro acesso",
+    "boas-vindas",
+    "conectar agente",
+    "configurar agente de código",
+    "onboarding do agente"
+   ],
+   "skills": [
+    "azion-ui-create-surface",
+    "azion-ui-ai-surfaces",
+    "azion-ui-states",
+    "azion-ui-microcopy"
+   ],
+   "components": [
+    "Alert",
+    "AppHeader",
+    "AppHeaderAccount",
+    "Brand",
+    "Breadcrumb",
+    "Button",
+    "Card",
+    "CodeBlock",
+    "ConfigProvider",
+    "CopyPromptButton",
+    "Item",
+    "Link",
+    "RadioGroup",
+    "StatusIndicator",
+    "Timestamp"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/app-header",
+    "@aziontech/ui/app-header-account",
+    "@aziontech/ui/brand",
+    "@aziontech/ui/breadcrumb-root",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/code-block",
+    "@aziontech/ui/config-provider",
+    "@aziontech/ui/copy-prompt-button",
+    "@aziontech/ui/item",
+    "@aziontech/ui/link",
+    "@aziontech/ui/radio-group-root",
+    "@aziontech/ui/status-indicator",
+    "@aziontech/ui/timestamp"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The first page a new account lands on after it signs in. The person already works with a coding agent (Claude Code, Cursor, Codex, Copilot, Gemini CLI, Windsurf, OpenCode), and the fastest way to their first deploy is to hand the platform to that agent, not to teach them the console. The page does one job in four numbered steps on one card: pick the agent, create a personal token for it, connect the Azion MCP server with a command written for that agent with the token already in it, and copy a first-task prompt. A status row under the prompt waits for the agent's first signed call and turns into Connected with Go to Home. An aside offers the ways to start without an agent (a repository, a template, the CLI), so nobody is forced through it. It is a full page with its own focused header, like the Creation Center: the app routes it outside `ConsoleLayout`, never into the layout's default slot.",
+   "variants": [
+    {
+     "name": "TokenCreated"
+    },
+    {
+     "name": "TokenError"
+    },
+    {
+     "name": "Connected"
+    }
+   ],
+   "file": "catalog/blocks/create/create-agent-onboarding.json"
   },
   "create/create-deploy-drawer": {
    "name": "CreateDeployDrawer",

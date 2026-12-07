@@ -45,7 +45,7 @@ belongs on a dashboard.
 
 ### D. Agent onboarding — `Card`, `Item`, `ThirdPartyLogo` (optional)
 
-A whole-card link (`Item` with `href` to the agent setup page): the agent marks, `Set up your coding agent` and one sentence. Each mark is a
+A whole-card link (`Item` with `href` to the agent onboarding page, `create/create-agent-onboarding`): the agent marks, `Set up your coding agent` and one sentence. Each mark is a
 decorative `ThirdPartyLogo` at `size="small"` in a bordered tile; a mono mark takes `variant="current"` and the
 tile's text colour, a coloured one `variant="color"`. Its dismiss `IconButton` sits outside the button
 so the two controls never nest.
@@ -118,14 +118,14 @@ The block takes its figures and rows through props and emits every action; it fe
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
-| Event               | Payload         | When                                                                             |
-| ------------------- | --------------- | -------------------------------------------------------------------------------- |
-| `retry`             | `(event)`       | Retry in the page's error alert.                                                 |
-| `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                       |
-| `create-project`    | `(event)`       | Create project on the first-access screen.                                       |
-| `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
-| `register-domain`   | `(event, name)` | Register under an available domain.                                              |
-| `copy-prompt`       | `(event)`       | Copy prompt on the agent door.                                                   |
+| Event               | Payload         | When                                                                                                                         |
+| ------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `retry`             | `(event)`       | Retry in the page's error alert.                                                                                             |
+| `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                                                                   |
+| `create-project`    | `(event)`       | Create project on the first-access screen.                                                                                   |
+| `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`.                                             |
+| `register-domain`   | `(event, name)` | Register under an available domain.                                                                                          |
+| `copy-prompt`       | `(event)`       | Copy prompt on the agent door. An app with an agent onboarding page routes there instead (`create/create-agent-onboarding`). |
 
 Every row, panel heading and the agent card are links (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -212,4 +212,5 @@ Then delete `sample.ts` and its import.
 - `shell/shell-console` — the shell Home renders inside.
 - `state/state-page-skeleton` — the Overview and Onboarding wires that hold Home while it loads.
 - `state/state-first-use` — the state-first-use state of one resource list.
+- `create/create-agent-onboarding` — the page a new account sees before Home; Skip and Go to Home land here, and the agent door links back to it.
 - `dashboard/dashboard-analytics` — where usage detail lives.

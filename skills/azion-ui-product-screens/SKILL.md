@@ -3,7 +3,7 @@ name: azion-ui-product-screens
 description: Design, build or review Azion product UI on @aziontech/ui end to end — console screens and flows, signed-out pages (sign in, sign up, password reset, onboarding), settings, lists, create and edit flows, drawers and dialogs, the Marketplace and internal tools. Holds the routing table that binds each product design problem (component choice, states, forms, create surfaces, errors, tables, lists, navigation, copy, layout, cleanup, style overrides, themes, charts, accessibility, motion, polish, verification, adoption, consumption, a missing component, agents) to the skill or rule that owns it and what enforces it, then runs the stages — check the wiring, classify, start each screen from a block, decide structure from the owning skills, build, copy, polish, verify, report. Use for any product screen task, or when a layout, screenshot or Figma frame of product UI has to be built. Azion web pages use azion-ui-site-pages.
 scope: general
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-07
 enforced_by:
   [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-accessibility, ui-verify, review]
 ---
@@ -56,6 +56,7 @@ Read the whole owning file before deciding. **Enforced by** is the owning skill'
 | A component the system does not ship                                            | rule `azion-ui-construction-standards`, after `/azion-ui-adoption` files the gap                               | the construction rules it lists                                               |
 | The Azion API from the browser; a Metrics or Events explorer                    | [Calling the Azion API](../azion-ui-azion-api/SKILL.md), [Query explorer](../azion-ui-query-explorer/SKILL.md) | example-data, component-states, prefer-over-custom, review                    |
 | API data: references by name, remote pickers, fresh lookups, typed records      | [Showing API data](../azion-ui-api-data/SKILL.md), rule [Showing API data](../azion-ui-api-data/SKILL.md)      | api-data, component-states, ui-verify, review                                 |
+| A console's first run: sign-up, organization, agent onboarding, first Home      | [First run of a console](#first-run-of-a-console) below                                                        | review, ui-verify                                                             |
 
 Which component exists, its API and import: the MCP (`suggest_component`, `get_component`) or
 `catalog.json`. A component that is not there does not exist.
@@ -63,6 +64,35 @@ Which component exists, its API and import: the MCP (`suggest_component`, `get_c
 Agents to delegate to: `azion-ui-advisor` (which component and how), `azion-ui-reviewer` (review a
 diff), `azion-ui-verifier` (drive the finished screen), `azion-ui-adopter` (set up the package),
 `azion-ui-adoption-auditor` (how much of an app renders through Azion UI).
+
+## First run of a console
+
+Every console built on Azion UI greets a new account the same way, so the first minutes look and
+work alike everywhere. The flow has four screens, each owned by one block; copy each block and
+change only its content.
+
+| Order | Screen                         | Block                              | Shell        | Leaves to                           |
+| ----- | ------------------------------ | ---------------------------------- | ------------ | ----------------------------------- |
+| 1     | Sign up, then check your inbox | `auth/auth-sign-in` (SignUp)       | signed out   | the verified link, signed in        |
+| 2     | Organization, plan and profile | `account/account-onboarding-form`  | signed out   | Create organization                 |
+| 3     | Onboard your agent             | `create/create-agent-onboarding`   | focused page | Go to Home once connected, or Skip  |
+| 4     | Home, first access             | `dashboard/dashboard-home` (Empty) | console      | the three doors, the command prompt |
+
+- **Where a signed-in account lands.** An account that owns no resource and has neither finished
+  nor skipped onboarding lands on step 3, whatever URL it asked for at sign-in, except a deep link
+  to a resource, which wins. Store the finished or skipped flag on the server (a user preference),
+  never in local storage only, so it holds on every device.
+- **Agent first, never agent only.** Step 3 always offers Skip to Home and the ways to start without
+  an agent (a repository, a template, the CLI). Home's first-access screen keeps its Onboard your
+  agent door, which links back to step 3.
+- **The token.** Step 3 creates a personal token named for the agent with an expiry, shows it once
+  in the setup snippet and never stores it in the page, the URL or browser storage. An app whose API
+  cannot create tokens links to its Personal tokens page instead and keeps the placeholder.
+- **Connected means a signed call.** The status turns to Connected only when the platform saw a
+  call signed with that token. A copy event is not a connection.
+- **An app with no sign-up of its own** (it signs in with a personal token or a company login)
+  starts the flow at step 3: its sign-in page links to the platform's own sign-up and the person
+  comes back with a token.
 
 ## Workflow
 

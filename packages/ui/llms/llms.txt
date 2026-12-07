@@ -81,6 +81,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Blocks: Create
 
+- [CreateAgentOnboarding (create/create-agent-onboarding)](blocks/create/create-agent-onboarding.md): Preview. The first page a new account lands on after it signs in.
 - [CreateDeployDrawer (create/create-deploy-drawer)](blocks/create/create-deploy-drawer.md): The drawer a platform deploys from, opened by Deploy on a service or a project.
 - [CreateDeployProgressDialog (create/create-deploy-progress-dialog)](blocks/create/create-deploy-progress-dialog.md): The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it.
 - [CreateDeploySuccess (create/create-deploy-success)](blocks/create/create-deploy-success.md): The screen a create flow ends on.
