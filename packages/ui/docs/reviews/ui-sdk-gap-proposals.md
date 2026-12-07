@@ -11,13 +11,13 @@ Benchmarks were read, never copied: Cloudscape
 (`https://ui.shadcn.com/docs/components/<x>`) and UI SDK (`github.com/vercel-labs/ui` at `ae79760`,
 the docs page and `packages/core/src/components/<x>/`).
 
-| Gap     | Proposed name | Status                               | Decision row |
-| ------- | ------------- | ------------------------------------ | ------------ |
-| `meter` | `meter`       | proposed, waiting for owner approval | UI-18        |
+| Gap     | Proposed name | Status                        | Decision row |
+| ------- | ------------- | ----------------------------- | ------------ |
+| `meter` | `meter`       | approved 2026-12-07 (R4-OD-5) | UI-18        |
 
 ## Meter
 
-**Status:** proposed, waiting for owner approval.
+**Status:** approved 2026-12-07 (DECISIONS R4-OD-5); built in its own lane.
 
 ### What it is
 

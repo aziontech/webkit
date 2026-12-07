@@ -151,6 +151,10 @@ export function collectAzionUiImports(appDir) {
   return { files: files.map((f) => relative(appDir, f).split('\\').join('/')), imports }
 }
 
+// A reviewed block lays its form fields in `SettingsRow` (label, control, `FieldError`), so a page
+// started from such a block does the `Field` job without importing `Field` (R4-OD-2).
+export const SAME_JOB = { field: ['settings-row'] }
+
 export function importedAs(scan, id) {
   const where = [...(scan.imports.get(id) ?? []), ...(scan.imports.get(`${id}-root`) ?? [])]
   return where.length ? [...new Set(where)] : null
@@ -189,9 +193,11 @@ export function evaluateUsage({
     })
   }
   for (const subpath of also) {
-    const where = importedAs(scan, subpath)
+    const where = [subpath, ...(SAME_JOB[subpath] ?? [])]
+      .map((id) => importedAs(scan, id))
+      .find(Boolean)
     checks.push({
-      name: `imports @aziontech/ui/${subpath}`,
+      name: `imports @aziontech/ui/${[subpath, ...(SAME_JOB[subpath] ?? [])].join(' or ')}`,
       pass: Boolean(where),
       detail: where ? where.join(', ') : 'not imported by any src/**/*.vue'
     })
