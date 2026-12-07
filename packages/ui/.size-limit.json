@@ -701,7 +701,7 @@
   {
     "name": "architecture-tabs-section",
     "path": "src/components/section/architecture-tabs-section/architecture-tabs-section.vue",
-    "limit": "19.4 KB",
+    "limit": "19.45 KB",
     "entryOnly": true
   },
   {

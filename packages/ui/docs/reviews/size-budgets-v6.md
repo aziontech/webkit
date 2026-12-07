@@ -5798,3 +5798,7 @@ Budget-raise: generative-view 20 KB → 22.05 KB (measured 21.95 KB): the produc
 Budget-raise: locales-console-mockup-pt-BR 2.2 KB → 2.75 KB (measured 2.71 KB): 38 console-mockup strings for the rebuilt product visuals (table headers, chart labels, topology nodes, the agent composer) and the application version and deployments copy that was hard-coded English (ASSET-10).
 
 Budget-raise: locales-console-mockup-es 2.2 KB → 2.75 KB (measured 2.71 KB): 38 console-mockup strings for the rebuilt product visuals (table headers, chart labels, topology nodes, the agent composer) and the application version and deployments copy that was hard-coded English (ASSET-10).
+
+Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.42 KB): `useAutoplayProgress` reads prefers-reduced-motion only after mount, so its MediaTabs hydrate the server HTML under reduced motion (the QuoteTabs hydration mismatch on page/page-home and page/page-product, run R4 integration).
+
+Budget-raise: package unpacked 38,180,000 → 38,190,000 bytes (measured 38,187,026): the run R4 lanes and the asset-library commits each fit the budget, merged they do not (R4-INT-2, raises added at merge).
