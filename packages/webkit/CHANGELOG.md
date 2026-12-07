@@ -5,6 +5,13 @@
 - **theme:** restore theme to @aziontech/theme@2.6.0 ([#1022](https://github.com/aziontech/webkit/issues/1022)) ([3882556](https://github.com/aziontech/webkit/commit/3882556539000cd660ad891700cf4fa5746141ae))
 - **webkit:** link field-multi-select option labels to their checkbox input ([#1041](https://github.com/aziontech/webkit/issues/1041)) ([194bf55](https://github.com/aziontech/webkit/commit/194bf559b7484730a25773a26a6ab3379971d267))
 
+## [3.9.8](https://github.com/aziontech/webkit/compare/@aziontech/webkit@3.9.7...@aziontech/webkit@3.9.8) (2026-12-07)
+
+
+### Bug Fixes
+
+* **webkit:** position the SegmentedButton indicator inside the container border (ENG-50303) ([#1232](https://github.com/aziontech/webkit/issues/1232)) ([690caa5](https://github.com/aziontech/webkit/commit/690caa55d2c613270b89d298f7b249fa28a3d709))
+
 ## [3.9.7](https://github.com/aziontech/webkit/compare/@aziontech/webkit@3.9.6...@aziontech/webkit@3.9.7) (2026-12-04)
 
 
