@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
-  import { useMediaQuery } from '../../../../composables/use-media-query'
   import { useTranslate } from '../../../../composables/use-translate'
   import { consoleMockup } from '../../../../locales/console-mockup/en'
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
   import Card from '../../card/card.vue'
+  import { useMockupMotion } from '../composables/use-mockup-motion'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
 
@@ -22,7 +22,7 @@
 
   const props = withDefaults(defineProps<Props>(), { active: true, hover: false })
 
-  const canHover = useMediaQuery('(hover: hover)', true)
+  const { hoverable: canHover } = useMockupMotion()
 
   const DASHBOARDS = [
     { label: 'Overview', value: 'overview' },

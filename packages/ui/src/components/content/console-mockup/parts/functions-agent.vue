@@ -9,12 +9,12 @@
     shallowRef
   } from 'vue'
 
-  import { useMediaQuery } from '../../../../composables/use-media-query'
   import { useTranslate } from '../../../../composables/use-translate'
   import { consoleMockup } from '../../../../locales/console-mockup/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
   import Tag from '../../tag/tag.vue'
+  import { useMockupMotion } from '../composables/use-mockup-motion'
   import { typeInto, useSceneScript } from '../composables/use-scene-script'
   import {
     AGENT_CLIENTS,
@@ -55,7 +55,7 @@
   const heights = ref({ window: 0, track: 0 })
   const glide = ref(false)
 
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const { still: reduced } = useMockupMotion()
 
   let observer: globalThis.ResizeObserver | null = null
 

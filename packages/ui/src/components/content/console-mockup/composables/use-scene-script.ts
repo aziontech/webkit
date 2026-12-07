@@ -1,6 +1,6 @@
 import { type MaybeRefOrGetter, onScopeDispose, readonly, type Ref, ref, toValue, watch } from 'vue'
 
-import { useMediaQuery } from '../../../../composables/use-media-query'
+import { useMockupMotion } from './use-mockup-motion'
 
 export type SceneWait = (ms: number) => Promise<void>
 
@@ -103,10 +103,10 @@ export function useSceneScript(
     return playForever(wait, reset, play, lead, hold)
   }
 
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const { still } = useMockupMotion()
 
   const onScreen = ref(false)
-  const halted = () => paused() ?? reduced.value
+  const halted = () => paused() ?? still.value
 
   const start = () => {
     if (halted()) {

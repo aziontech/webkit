@@ -1,13 +1,16 @@
 <script setup lang="ts">
   import Brand from '@aziontech/ui/brand'
+  import Button from '@aziontech/ui/button'
   import CopyText from '@aziontech/ui/copy-text'
   import DocPageHeader from '@aziontech/ui/doc-page-header'
   import { useHead } from '@unhead/vue'
+  import logos from 'virtual:docs-logos'
   import { computed } from 'vue'
 
   import EnglishOnly from '../components/english-only.vue'
   import SourceDoc from '../components/source-doc.vue'
-  import { pageMessages, pageTitle } from '../lib/i18n'
+  import { format, pageMessages, pageTitle } from '../lib/i18n'
+  import { logoLockups } from '../lib/logo-downloads'
 
   const t = pageMessages(() => true)
   useHead({
@@ -50,6 +53,10 @@
       text: t.value.brandKnockout
     }
   ])
+
+  const downloads = logoLockups(logos)
+  const filesOf = (variant: string) =>
+    downloads.find((group) => group.lockup === variant)?.files ?? []
 
   const snippet = (variant: string) => `<Brand variant="${variant}" />`
   const treatmentSnippet = (treatment: string) =>
@@ -113,6 +120,26 @@
                 />
               </div>
             </div>
+            <div
+              v-if="filesOf(lockup.variant).length"
+              class="flex flex-wrap items-center gap-(--spacing-xs) border-t border-(--border-default) bg-(--bg-surface) px-(--spacing-lg) py-(--spacing-sm)"
+              data-docs-logo-lockup
+            >
+              <span class="me-(--spacing-xs) text-label-sm text-(--text-muted)">
+                {{ t.brandDownloadsAction }} SVG
+              </span>
+              <Button
+                v-for="file in filesOf(lockup.variant)"
+                :key="file.name"
+                :href="file.href"
+                :label="`${file.ink} · ${file.ground === 'dark' ? t.brandOnDark : t.brandOnLight}`"
+                :aria-label="format(t.brandDownloadsFile, { name: file.name })"
+                :download="file.name"
+                variant="outline"
+                size="small"
+                icon="az az-download"
+              />
+            </div>
           </li>
         </ul>
         <div class="flex flex-col gap-(--spacing-2xs)">
@@ -149,6 +176,12 @@
             </div>
           </li>
         </ul>
+        <p
+          id="downloads"
+          class="max-w-3xl scroll-mt-20 text-body-sm text-(--text-muted)"
+        >
+          {{ t.brandDownloadsLead }} {{ t.brandDownloadsFonts }}
+        </p>
       </section>
       <SourceDoc route="brand-logo" />
     </div>

@@ -14,6 +14,7 @@
   import Avatar from '../../avatar/avatar.vue'
   import Brand from '../../brand/brand.vue'
   import Kbd from '../../kbd/kbd.vue'
+  import { useMockupMotion } from '../composables/use-mockup-motion'
   import { ConsoleMockupShellInjectionKey } from '../injection-key'
   import {
     CONSOLE_MOCKUP_SHELL_FADE_CLASS,
@@ -96,7 +97,7 @@
   const rootEl = ref<globalThis.HTMLElement | null>(null)
   const frame = ref({ width: props.width, height: 600, scale: 1 })
 
-  const reduced = ref(false)
+  const { still: reduced } = useMockupMotion()
 
   const entered = ref(!props.animated)
   const onScreen = ref(false)
@@ -124,7 +125,6 @@
   }))
 
   onMounted(() => {
-    reduced.value = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
     if (reduced.value) entered.value = true
     if (typeof globalThis.ResizeObserver === 'function') {
       observer = new globalThis.ResizeObserver(measure)
@@ -134,6 +134,10 @@
   })
 
   watch(() => [props.width, props.mobileWidth], measure)
+
+  watch(reduced, (value) => {
+    if (value) entered.value = true
+  })
 
   watch(
     () => props.active,

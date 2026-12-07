@@ -24,7 +24,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Using Azion UI in an app](foundations/usage.md): Start from a block, find a component, import it tree-shakeably, app-level setup and the quality checklist.
 - [Ways to use a component](foundations/ways-to-use.md): One component, four ways in: an app in Vue, a docs page in Markdown, a site page in JSON and an AI agent, with the kinds of component each way takes.
 - [Generative UI](foundations/generative-ui.md): A model answers with Azion UI components: the controlled, declarative and open-ended levels, the tree, the generative catalog, actions, the chat convention, the MCP tools and the A2UI adapter.
-- [Illustrations](foundations/illustrations.md): The official product illustration scenes, drawn into the page as inline SVG and repainted from the theme.
+- [Illustrations](foundations/illustrations.md): Deprecated: the product illustration scenes, drawn into the page as inline SVG and repainted from the theme.
 - [Diagrams](foundations/diagrams.md): The registered product architecture diagrams.
 - [Brand marks](foundations/brand-marks.md): Client, analyst and framework marks drawn as theme-aware SVG.
 - [Product visuals](foundations/product-visuals.md): The official product visuals: small, animated mocks of an Azion Console screen or fragment, built from real Azion UI components and sample data, that a marketing band or a feature card shows next to its claim.

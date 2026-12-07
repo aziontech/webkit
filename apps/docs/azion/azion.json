@@ -3,7 +3,7 @@
   "bucket": "design-docs",
   "preset": "html",
   "env": "production",
-  "prefix": "20261205032055",
+  "prefix": "20261206210007",
   "rotate-prefix": true,
   "not-first-run": true,
   "environments": [
@@ -19,7 +19,7 @@
       "name": "azion-design-docs",
       "policy": "single_version",
       "release": {
-        "id": "A62H4NCP",
+        "id": "AHSK2ZI2",
         "state": "ready",
         "activated": true
       }
@@ -37,7 +37,7 @@
     {
       "id": 1796397631,
       "name": "azion-design-docs",
-      "version-id": "ARUPWHAK",
+      "version-id": "ATEPRQJP",
       "version-state": "ready"
     }
   ],
@@ -45,7 +45,7 @@
     {
       "id": 240229,
       "name": "azion-design-docs",
-      "version-id": "AS9SAJC9",
+      "version-id": "A7Z9H6B5",
       "version-state": "ready"
     }
   ]

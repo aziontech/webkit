@@ -2,7 +2,7 @@
  "props": [
   {
    "name": "name",
-   "type": "'ai-inference-function' | 'ai-inference-model' | 'ai-inference-template' | 'application-accelerator-cookie' | 'application-accelerator-method' | 'application-accelerator-query-string' | 'application-cache' | 'application-function' | 'application-rule' | 'application-version' | 'applications-create-method' | 'applications-device-group' | 'applications-rule-phases' | 'bot-manager-metrics' | 'bot-manager-rule' | 'bot-manager-traffic' | 'cli-terminal-deploy' | 'cli-terminal-start' | 'data-stream-connector' | 'data-stream-sampling' | 'data-stream-source' | 'ddos-firewall-modules' | 'ddos-http-events' | 'ddos-requests-metric' | 'edge-dns-dnssec' | 'edge-dns-nameserver' | 'edge-dns-record' | 'firewall-function' | 'firewall-modules' | 'firewall-rules-order' | 'function-code' | 'functions-start' | 'image-processor-events' | 'image-processor-module' | 'image-processor-rule' | 'kv-store-function' | 'kv-store-key' | 'kv-store-security-list' | 'load-balancer-address' | 'load-balancer-method' | 'load-balancer-origins' | 'network-shield-ip-list' | 'network-shield-lists' | 'network-shield-rule' | 'object-storage-access' | 'object-storage-browser' | 'object-storage-buckets' | 'real-time-events-filter' | 'real-time-events-log' | 'real-time-events-volume' | 'real-time-metrics-dashboard' | 'real-time-metrics-filter' | 'real-time-metrics-panel' | 'sql-database-query' | 'sql-database-row' | 'sql-database-table' | 'waf-allowed-rule' | 'waf-firewall-rule' | 'waf-threat' | 'workload-deploy' | 'workload-deploy-logs' | 'workload-deployments' | 'workload-domain' | 'workload-domains' | 'workload-overview' | 'workload-rollout-rows' | 'workload-topology-chain' | 'workload-topology' | 'workload-topology-flow' | 'workloads-list'",
+   "type": "'ai-inference-function' | 'ai-inference-model' | 'ai-inference-template' | 'application-accelerator-cookie' | 'application-accelerator-method' | 'application-accelerator-query-string' | 'application-cache' | 'application-function' | 'application-rule' | 'application-version' | 'applications-create-method' | 'applications-device-group' | 'applications-rule-phases' | 'bot-manager-metrics' | 'bot-manager-rule' | 'bot-manager-traffic' | 'cli-terminal-deploy' | 'cli-terminal-start' | 'data-stream-connector' | 'data-stream-sampling' | 'data-stream-source' | 'ddos-firewall-modules' | 'ddos-http-events' | 'ddos-requests-metric' | 'edge-dns-dnssec' | 'edge-dns-nameserver' | 'edge-dns-record' | 'firewall-function' | 'firewall-modules' | 'firewall-rules-order' | 'function-code' | 'functions-start' | 'image-processor-events' | 'image-processor-module' | 'image-processor-rule' | 'kv-store-function' | 'kv-store-key' | 'kv-store-security-list' | 'load-balancer-address' | 'load-balancer-method' | 'load-balancer-origins' | 'network-shield-ip-list' | 'network-shield-lists' | 'network-shield-rule' | 'object-storage-access' | 'object-storage-browser' | 'object-storage-buckets' | 'real-time-events-filter' | 'real-time-events-log' | 'real-time-events-volume' | 'real-time-metrics-dashboard' | 'real-time-metrics-error-rate' | 'real-time-metrics-filter' | 'real-time-metrics-panel' | 'real-time-metrics-performance-score' | 'real-time-metrics-status-codes' | 'sql-database-query' | 'sql-database-row' | 'sql-database-table' | 'waf-allowed-rule' | 'waf-firewall-rule' | 'waf-threat' | 'workload-deploy' | 'workload-deploy-logs' | 'workload-deployments' | 'workload-domain' | 'workload-domains' | 'workload-overview' | 'workload-rollout-rows' | 'workload-topology-chain' | 'workload-topology' | 'workload-topology-flow' | 'workloads-list'",
    "default": "—",
    "required": "true",
    "doc": "Name of the console widget to draw."
@@ -20,6 +20,13 @@
    "default": "false",
    "required": "false",
    "doc": "Whether the pointer is over the host; a fragment plays its beat while it is."
+  },
+  {
+   "name": "motion",
+   "type": "'play' | 'hover' | 'still'",
+   "default": "'play'",
+   "required": "false",
+   "doc": "How the widget moves: play loops its beat while in view, hover plays it while hovered (play on touch screens), still holds the last beat for print, PDF and slides."
   },
   {
    "name": "variant",
@@ -78,13 +85,13 @@
    "doc": "Milliseconds between revealed log lines in the deploy logs widget; unset keeps its own pace."
   }
  ],
- "purpose": "Draws one of the **official console widgets**: a scaled, inert mock of an Azion Console screen or fragment, built from real Azion UI components inside an internal `ConsoleMockupShell` frame (not exported), that marketing bands use to show the product. `name` selects the widget from a closed registry of 70 drawings, loaded on demand, so a page can only render mocks that already exist and the same screen is the same drawing on every page that shows it. The remaining props pass through to the widget that declares them, and a widget that does not declare one keeps its own value.",
+ "purpose": "Draws one of the **official console widgets**: a scaled, inert mock of an Azion Console screen or fragment, built from real Azion UI components inside an internal `ConsoleMockupShell` frame (not exported), that marketing bands use to show the product. `name` selects the widget from a closed registry of 73 drawings, loaded on demand, so a page can only render mocks that already exist and the same screen is the same drawing on every page that shows it. The remaining props pass through to the widget that declares them, and a widget that does not declare one keeps its own value.",
  "useWhen": [
   "Use ConsoleMockup to show an official console screen on a marketing band.",
   "A product band (hero, media split, feature tab, widget grid cell) needs to show a console screen or a fragment of one.",
   "The same console screen appears on more than one page and must be the same drawing on each.",
   "Several widgets share one slot (tabs), and only the one showing should play: drive `active` from the host.",
-  "A grid cell plays its fragment's beat while the pointer is over it: drive `hovered` from the host."
+  "Every widget plays on its own by default (`motion=\"play\"`): a fragment loops its beat while it is in view, on touch screens too. A grid cell that should play only under the pointer sets `motion=\"hover\"` and drives `hovered` from the host. Print, PDF and slide exports set `motion=\"still\"`, which holds every widget on its last beat."
  ],
  "avoidWhen": [
   "The screen you need is not in the registry → add it to the registry inside Azion UI (drawn in the internal `ConsoleMockupShell` frame). Do not approximate it at the call site.",

@@ -102,6 +102,7 @@ export const en = {
   install: 'Add to your project',
   states: 'States',
   stabilityPreview: 'Preview',
+  deprecated: 'Deprecated',
   waysIn: 'Ways in',
   waysInApp: 'App (Vue)',
   waysInDocs: 'Docs (Markdown)',

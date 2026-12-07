@@ -6,10 +6,12 @@ extend-exclude = [
   # Translation catalogs: pt-BR and es product strings, not English.
   "packages/ui/src/locales/pt-BR.ts",
   "packages/ui/src/locales/es.ts",
-  "packages/ui/src/locales/console-mockup/pt-BR.ts",
-  "packages/ui/src/locales/console-mockup/es.ts",
+  "packages/ui/src/locales/*/pt-BR.ts",
+  "packages/ui/src/locales/*/es.ts",
   "packages/ui/messages/pt-BR/",
   "packages/ui/messages/es/",
+  # Sample sign-in copy of the demos in pt-BR and es.
+  "apps/demos/src/blocks/auth-sign-in.sign-in-copy.ts",
   "apps/docs/src/lib/i18n.ts",
   "apps/docs/src/lib/i18n-pt-br.ts",
   "apps/docs/src/lib/i18n-es.ts",
@@ -50,8 +52,6 @@ extend-ignore-re = [
   "[A-Za-z0-9+/]{40,}={0,2}",
   # Unicode ranges in @font-face (U+0100-02BA).
   "U\\+[0-9A-Fa-f]{4,6}(-[0-9A-Fa-f]{4,6})?",
-  # "Fale conosco" (pt-BR "contact us") in block search intents; matched as a phrase so a "fale" typo for "false" is still caught.
-  "(?i)fale conosco",
 ]
 
 [default.extend-identifiers]
@@ -63,6 +63,8 @@ ALF0CLL8 = "ALF0CLL8"
 [default.extend-words]
 # Portuguese words a user types to ask for a component; the auto-invoke triggers in contributing/ match them.
 componente = "componente"
+# pt-BR "fale conosco" (contact us), a search keyword of the page-contact block.
+fale = "fale"
 # A raw icon name the icons-add command normalizes ("svelt" becomes "svelte"), quoted as input.
 svelt = "svelt"
 # "Look-alikes": the look-alike component check (check:look-alikes) and its reports.
@@ -98,17 +100,13 @@ emai = "emai"
 vulnerabilit = "vulnerabilit"
 # pt-BR words in block search intents, pt-BR UI strings of the demos app and of the sign-in block, and pt-BR test assertions.
 argumentos = "argumentos"
-atual = "atual"
-caracteres = "caracteres"
 cliente = "cliente"
 clientes = "clientes"
 comando = "comando"
-confirme = "confirme"
 conter = "conter"
 controle = "controle"
 controles = "controles"
 copie = "copie"
-corporativo = "corporativo"
 datas = "datas"
 erro = "erro"
 erros = "erros"

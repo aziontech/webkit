@@ -10,7 +10,7 @@ import {
   watch
 } from 'vue'
 
-import { useMediaQuery } from '../../../../composables/use-media-query'
+import { useMockupMotion } from './use-mockup-motion'
 
 export interface MockupFrameTiming {
   forward: number
@@ -35,13 +35,12 @@ export function useMockupFrames<T extends MockupFrameTiming>(
   frames: readonly T[],
   { active, hovered, stepOnTouch = false, onAdvance, beforeStep }: UseMockupFramesOptions
 ): UseMockupFramesReturn<T> {
-  const canHover = useMediaQuery('(hover: hover)', true)
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const { still, hoverable } = useMockupMotion()
 
   const last = frames.length - 1
 
-  const wanted = () => toValue(active) && (toValue(hovered) || !canHover.value)
-  const instant = () => reduced.value || (!stepOnTouch && !canHover.value)
+  const wanted = () => toValue(active) && (toValue(hovered) || !hoverable.value)
+  const instant = () => still.value || (!stepOnTouch && !hoverable.value)
 
   const step = ref(0)
   const goingBack = ref(false)

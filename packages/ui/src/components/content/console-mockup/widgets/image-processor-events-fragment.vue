@@ -4,6 +4,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import { consoleMockup } from '../../../../locales/console-mockup/en'
   import Button from '../../../action/button/button.vue'
+  import Tag from '../../tag/tag.vue'
   import type { MockupCursorTarget } from '../composables/use-mockup-cursor'
   import { useMockupFrames } from '../composables/use-mockup-frames'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
@@ -116,11 +117,12 @@
             icon="az az-refresh"
           />
         </span>
-        <span
-          class="rounded-(--shape-control) border border-(--border-default) px-(--spacing-xs) py-(--spacing-2xs) text-body-xs text-(--text-default) tabular-nums"
-        >
-          {{ records }} records found
-        </span>
+        <Tag
+          class="tabular-nums"
+          :label="t('consoleMockup.recordsFound', { count: records })"
+          severity="neutral"
+          size="small"
+        />
       </span>
     </ConsoleMockupShellItem>
 

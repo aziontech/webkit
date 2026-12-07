@@ -81,15 +81,14 @@
               </span>
               <span class="text-body-sm text-(--text-muted)">AWFBBZ1Q</span>
             </span>
-            <span
-              class="ms-auto flex h-8 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) px-(--spacing-sm) text-label-sm text-(--text-default)"
-            >
-              Change Version
-              <i
-                class="az az-chevron-down text-(--text-muted)"
-                aria-hidden="true"
-              />
-            </span>
+            <Button
+              class="ms-auto shrink-0"
+              :label="t('consoleMockup.changeVersion')"
+              icon="az az-chevron-down"
+              icon-position="trailing"
+              variant="outline"
+              size="medium"
+            />
           </div>
           <div
             class="flex items-center border-y border-(--border-default) bg-(--bg-canvas) px-(--spacing-sm) py-(--spacing-xs) text-label-sm text-(--text-default)"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Spinner from '../../../feedback/spinner/spinner.vue'
+  import Item from '../../item/index'
   import ConsoleMockupShellItem from '../parts/console-mockup-shell-item.vue'
   import MockupElevator from '../parts/mockup-elevator.vue'
   import MockupFragment from '../parts/mockup-fragment.vue'
@@ -36,19 +37,26 @@
   >
     <div class="flex h-full flex-col gap-(--spacing-sm) p-(--spacing-xs)">
       <ConsoleMockupShellItem :order="0">
-        <div
-          class="flex items-center gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
+        <Item
+          variant="outline"
+          size="small"
         >
-          <i
-            class="az az-cloud-upload shrink-0 text-body-md leading-none text-(--text-muted)"
-            aria-hidden="true"
-          />
-          <span class="flex min-w-0 flex-col">
-            <span class="truncate text-body-sm text-(--text-default)">Deploying v42</span>
-            <span class="truncate text-label-sm text-(--text-muted)">storefront-prod</span>
-          </span>
-          <Spinner class="ms-auto size-6 shrink-0 text-(--text-default)" />
-        </div>
+          <Item.Media>
+            <i
+              class="az az-cloud-upload text-body-md leading-none text-(--text-muted)"
+              aria-hidden="true"
+            />
+          </Item.Media>
+          <Item.Content>
+            <Item.Title>
+              <span class="truncate">Deploying v42</span>
+            </Item.Title>
+            <Item.Description class="truncate">storefront-prod</Item.Description>
+          </Item.Content>
+          <Item.Actions>
+            <Spinner class="size-6 text-(--text-default)" />
+          </Item.Actions>
+        </Item>
       </ConsoleMockupShellItem>
 
       <ConsoleMockupShellItem
@@ -60,21 +68,26 @@
           :active="hovered"
         >
           <template #default="{ index }">
-            <div
-              class="flex items-center gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
+            <Item
+              variant="outline"
+              size="small"
             >
-              <i
-                :class="EVENTS[index].icon"
-                class="shrink-0 text-body-sm leading-none text-(--text-muted)"
-                aria-hidden="true"
-              />
-              <span class="truncate text-body-sm text-(--text-default)">
-                {{ EVENTS[index].label }}
-              </span>
-              <span class="ms-auto truncate text-label-sm text-(--text-muted)">
+              <Item.Media>
+                <i
+                  :class="EVENTS[index].icon"
+                  class="text-body-sm leading-none text-(--text-muted)"
+                  aria-hidden="true"
+                />
+              </Item.Media>
+              <Item.Content>
+                <Item.Title>
+                  <span class="truncate">{{ EVENTS[index].label }}</span>
+                </Item.Title>
+              </Item.Content>
+              <Item.Actions class="text-label-sm text-(--text-muted)">
                 {{ EVENTS[index].note }}
-              </span>
-            </div>
+              </Item.Actions>
+            </Item>
           </template>
         </MockupElevator>
       </ConsoleMockupShellItem>

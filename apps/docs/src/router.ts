@@ -59,11 +59,6 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('./pages/brand-logo-page.vue')
   },
   {
-    path: '/brand/downloads',
-    name: 'brand-downloads',
-    component: () => import('./pages/brand-downloads-page.vue')
-  },
-  {
     path: '/brand/voice-and-tone',
     name: 'brand-voice',
     component: () => import('./pages/brand-voice-page.vue')
@@ -88,6 +83,11 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/marketing/assets/:kind',
     name: 'asset-kind',
+    component: () => import('./pages/assets-page.vue')
+  },
+  {
+    path: '/marketing/assets/product-visuals/:category',
+    name: 'asset-category',
     component: () => import('./pages/assets-page.vue')
   },
   {

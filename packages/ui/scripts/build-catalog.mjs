@@ -556,8 +556,9 @@ export async function build() {
 const ASSET_KINDS = {
   illustrations: {
     title: 'Illustrations',
+    deprecated: true,
     summary:
-      'The official product illustration scenes, drawn into the page as inline SVG and repainted from the theme. Pass the name to `Illustration` (`name`) or to a section that shows one (`illustration`).',
+      'Deprecated: the product illustration scenes, drawn into the page as inline SVG and repainted from the theme. Do not add new ones or put them on new pages: show a screen with a product visual (`ConsoleMockup`) and a concept with a diagram (`Diagram`). The names still render so existing page data keeps working, and each moves to a product visual as one is built (`replacedBy`). Pass the name to `Illustration` (`name`) or to a section that shows one (`illustration`).',
     markers: [
       'assets/illustrations/registry.ts',
       'components/content/illustration/illustration.vue'
@@ -619,6 +620,39 @@ const ASSET_KINDS = {
   }
 }
 
+const VISUAL_CATEGORIES = [
+  { id: 'workloads', title: 'Workloads', products: ['workloads'] },
+  {
+    id: 'applications',
+    title: 'Applications',
+    products: ['applications', 'application-accelerator', 'image-processor', 'load-balancer']
+  },
+  { id: 'functions', title: 'Functions', products: ['functions'] },
+  {
+    id: 'firewall',
+    title: 'Firewall and WAF',
+    products: [
+      'firewall',
+      'web-application-firewall',
+      'ddos-protection',
+      'bot-manager',
+      'network-shield'
+    ]
+  },
+  { id: 'metrics', title: 'Metrics', products: ['real-time-metrics'] },
+  { id: 'events', title: 'Events', products: ['real-time-events', 'data-stream'] },
+  { id: 'storage', title: 'Storage', products: ['object-storage', 'sql-database', 'kv-store'] },
+  { id: 'dns', title: 'Edge DNS', products: ['edge-dns'] },
+  { id: 'ai', title: 'AI Inference', products: ['ai-inference'] },
+  { id: 'platform', title: 'Platform', products: ['cli', 'platform'] }
+]
+
+const ILLUSTRATION_REPLACEMENTS = {
+  'improve-application-performance-and-reliability': 'real-time-metrics-performance-score',
+  'real-time-metrics-error-rate': 'real-time-metrics-error-rate',
+  'real-time-metrics-status-codes': 'real-time-metrics-status-codes'
+}
+
 const VISUAL_PRODUCTS = [
   'ai-inference',
   'application-accelerator',
@@ -657,7 +691,8 @@ const VISUAL_PRODUCT_NAMES = {
 function visualItem(name, type) {
   const prefix = VISUAL_PRODUCTS.find((p) => name === p || name.startsWith(`${p}-`))
   const product = prefix ? (VISUAL_PRODUCT_NAMES[prefix] ?? prefix) : 'platform'
-  return { name, type, product }
+  const category = VISUAL_CATEGORIES.find((c) => c.products.includes(product))?.id ?? 'platform'
+  return { name, type, product, category }
 }
 
 const SCENE_ITEMS = [
@@ -863,7 +898,11 @@ export function buildAssets(imports) {
         ({ name }) => ({
           name,
           canvas: canvasOf(name),
-          ...(labels.get(name) ? { label: labels.get(name) } : {})
+          ...(labels.get(name) ? { label: labels.get(name) } : {}),
+          deprecated: true,
+          ...(ILLUSTRATION_REPLACEMENTS[name]
+            ? { replacedBy: ILLUSTRATION_REPLACEMENTS[name] }
+            : {})
         })
       )
     })().sort((a, b) => a.name.localeCompare(b.name)),
@@ -923,6 +962,9 @@ export function buildAssets(imports) {
     assets[kind] = {
       ...rest,
       ...(registry ? { registry } : {}),
+      ...(kind === 'productVisuals'
+        ? { categories: VISUAL_CATEGORIES.map(({ id, title }) => ({ id, title })) }
+        : {}),
       usedBy: usedBy.sort(),
       count: items[kind].length,
       items: items[kind]

@@ -623,7 +623,7 @@ test('list_assets lists every registered illustration, the shipped tiles include
   assert.equal(res.items.find((i) => i.name === 'runtime').canvas, '592x300')
 })
 
-test('list_assets lists only the renamed illustration scenes, never the old names', () => {
+test('list_assets lists only the renamed illustration scenes, never the old names, all deprecated', () => {
   const items = listAssets(catalog, { kind: 'illustrations' }).items
   const byName = new Map(items.map((i) => [i.name, i]))
   for (const [retired, current] of [
@@ -637,11 +637,15 @@ test('list_assets lists only the renamed illustration scenes, never the old name
     ['stay-in-control', 'traffic-and-cost-bar-chart']
   ]) {
     assert.equal(byName.has(retired), false, retired)
-    assert.equal(byName.get(current)?.deprecated, undefined, current)
+    assert.equal(byName.get(current)?.deprecated, true, current)
   }
   assert.deepEqual(
-    items.filter((i) => i.deprecated),
+    items.filter((i) => !i.deprecated),
     []
+  )
+  assert.equal(
+    byName.get('improve-application-performance-and-reliability')?.replacedBy,
+    'real-time-metrics-performance-score'
   )
 })
 

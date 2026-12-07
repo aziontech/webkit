@@ -13402,7 +13402,8 @@
  "assets": {
   "illustrations": {
    "title": "Illustrations",
-   "summary": "The official product illustration scenes, drawn into the page as inline SVG and repainted from the theme. Pass the name to `Illustration` (`name`) or to a section that shows one (`illustration`).",
+   "deprecated": true,
+   "summary": "Deprecated: the product illustration scenes, drawn into the page as inline SVG and repainted from the theme. Do not add new ones or put them on new pages: show a screen with a product visual (`ConsoleMockup`) and a concept with a diagram (`Diagram`). The names still render so existing page data keeps working, and each moves to a product visual as one is built (`replacedBy`). Pass the name to `Illustration` (`name`) or to a section that shows one (`illustration`).",
    "unknown": "An unknown name renders a \"PLACE DESIGN ASSET\" placeholder and warns in the console.",
    "registry": "src/assets/illustrations/registry.ts",
    "usedBy": [
@@ -13464,6 +13465,48 @@
    "summary": "The official product visuals: small, animated mocks of an Azion Console screen or fragment, built from real Azion UI components and sample data, that a marketing band or a feature card shows next to its claim. Pass the name to `ConsoleMockup` (`name`) or to a section that shows one (`widget` on a `FeatureWidgetsSection` item). A `screen` is a full console page; a `fragment` is the one part of a screen a sentence talks about.",
    "unknown": "An unknown name renders nothing and warns in the console.",
    "registry": "src/components/content/console-mockup/registry.ts",
+   "categories": [
+    {
+     "id": "workloads",
+     "title": "Workloads"
+    },
+    {
+     "id": "applications",
+     "title": "Applications"
+    },
+    {
+     "id": "functions",
+     "title": "Functions"
+    },
+    {
+     "id": "firewall",
+     "title": "Firewall and WAF"
+    },
+    {
+     "id": "metrics",
+     "title": "Metrics"
+    },
+    {
+     "id": "events",
+     "title": "Events"
+    },
+    {
+     "id": "storage",
+     "title": "Storage"
+    },
+    {
+     "id": "dns",
+     "title": "Edge DNS"
+    },
+    {
+     "id": "ai",
+     "title": "AI Inference"
+    },
+    {
+     "id": "platform",
+     "title": "Platform"
+    }
+   ],
    "usedBy": [
     "cli-terminal-section",
     "console-mockup",
@@ -13476,7 +13519,7 @@
     "media-split-stack-section",
     "site-page"
    ],
-   "count": 70,
+   "count": 73,
    "file": "catalog/assets/product-visuals.json"
   },
   "scenes": {

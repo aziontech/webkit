@@ -2,7 +2,7 @@
   import { curve, duration } from '@aziontech/theme/animations'
   import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 
-  import { useMediaQuery } from '../../../../composables/use-media-query'
+  import { useMockupMotion } from '../composables/use-mockup-motion'
   import { useSceneScript } from '../composables/use-scene-script'
 
   defineOptions({ name: 'MockupElevator' })
@@ -58,7 +58,7 @@
 
   onScopeDispose(() => observer?.disconnect())
 
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const { still: reduced } = useMockupMotion()
 
   const offset = computed(() => {
     const { pitch, row, box } = metrics.value
