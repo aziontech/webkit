@@ -16,20 +16,20 @@ The master files (`.dotx` and the Google Docs template) are for the Azion team a
 
 Pick the family first: it sets the logo, the typeface, the cover and the header and footer.
 
-| Family     | Kinds                                                                                                    | Logo                      | Typeface              | Cover             |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------- | ----------------- |
-| Commercial | Proposal, quote, business case, solution design                                                          | Default, orange           | Rubik and Roboto Mono | Yes               |
-| Report     | Report, white paper, case study, study, technical guide, post-incident report                            | Default, orange           | Rubik and Roboto Mono | Yes               |
-| Legal      | Contract, master services agreement, statement of work, NDA, amendment, terms, data processing agreement | Extended, orange on light | Georgia               | No; a title block |
-| Corporate  | Letter, memo, policy, procedure, minutes, declaration                                                    | Extended, orange on light | Rubik and Roboto Mono | No                |
+| Family     | Kinds                                                                                                    | Typeface              | Cover             |
+| ---------- | -------------------------------------------------------------------------------------------------------- | --------------------- | ----------------- |
+| Commercial | Proposal, quote, business case, solution design                                                          | Rubik and Roboto Mono | Yes               |
+| Report     | Report, white paper, case study, study, technical guide, post-incident report                            | Rubik and Roboto Mono | Yes               |
+| Legal      | Contract, master services agreement, statement of work, NDA, amendment, terms, data processing agreement | Georgia               | No; a title block |
+| Corporate  | Letter, memo, policy, procedure, minutes, declaration                                                    | Rubik and Roboto Mono | No                |
 
-The extended "technologies" lockup belongs only to company documents: the Legal and Corporate families (Brand › Logo). Commercial documents and reports use the default wordmark.
+Every family carries the same logo in the same place: the default "Azion" wordmark, orange (`azion-logo-default-orange.svg`), 6 mm tall (30 mm wide), at the top-left margin of the page header, on every page. No document uses the extended "technologies" lockup, and the logo never sits in the body text.
 
 Invoices, receipts and payslips come out of the finance and HR systems with their own layouts; this model does not cover them.
 
 ### Why contracts use Georgia
 
-A contract is read closely, printed, signed and edited by people outside Azion, on computers that don't have Rubik. Georgia is installed on every Windows and Mac computer and is in Google Docs, so the other party sees and redlines the same text Azion sent, and its serif design reads well across long clauses in print. Legal documents therefore set every line, headings included, in Georgia; the brand shows in the extended logo and the page model, not in the typeface. When Georgia is missing, Times New Roman is the fallback.
+A contract is read closely, printed, signed and edited by people outside Azion, on computers that don't have Rubik. Georgia is installed on every Windows and Mac computer and is in Google Docs, so the other party sees and redlines the same text Azion sent, and its serif design reads well across long clauses in print. Legal documents therefore set every line, headings included, in Georgia; the brand shows in the logo and the page model, not in the typeface. When Georgia is missing, Times New Roman is the fallback.
 
 ## Page
 
@@ -70,22 +70,23 @@ In PowerPoint, Word and Excel each weight is its own font name: pick **Rubik Lig
 
 Use the built-in style names, so the navigation pane, the table of contents and an export to PDF with bookmarks all work. Change the style, never one paragraph's formatting.
 
-| Style (Word name) | Font                     | Size    | Line | Space before / after | Color                              | Notes                                             |
-| ----------------- | ------------------------ | ------- | ---- | -------------------- | ---------------------------------- | ------------------------------------------------- |
-| Title             | Rubik Regular            | 28 pt   | 1.1  | 0 / 8 pt             | Near black `#121212`               | Cover and first page only                         |
-| Subtitle          | Rubik Regular            | 14 pt   | 1.3  | 0 / 24 pt            | Mid gray `#6F6F6F`                 |                                                   |
-| Heading 1         | Rubik Regular            | 20 pt   | 1.15 | 24 / 8 pt            | Near black                         | Keep with next                                    |
-| Heading 2         | Rubik Regular            | 15 pt   | 1.2  | 18 / 6 pt            | Near black                         | Keep with next                                    |
-| Heading 3         | Rubik Medium             | 11.5 pt | 1.3  | 12 / 4 pt            | Near black                         | Keep with next; no deeper level                   |
-| Normal            | Rubik Regular            | 10.5 pt | 1.4  | 0 / 8 pt             | Near black                         | Left aligned, never justified                     |
-| List Bullet       | Normal                   | 10.5 pt | 1.4  | 0 / 4 pt             | Near black                         | "•", indent 6 mm, hanging 4.5 mm                  |
-| List Number       | Normal                   | 10.5 pt | 1.4  | 0 / 4 pt             | Near black                         | "1.", indent 6 mm, hanging 4.5 mm                 |
-| Eyebrow (custom)  | Roboto Mono Medium, CAPS | 8.5 pt  | 1.2  | 0 / 6 pt             | Mid gray `#6F6F6F`                 | Letter spacing +10%; above a Title or a Heading 1 |
-| Quote             | Rubik Light              | 13 pt   | 1.35 | 12 / 12 pt           | Near black                         | Left border 3 pt orange, indent 6 mm              |
-| Callout (custom)  | Rubik Regular            | 10.5 pt | 1.4  | 12 / 12 pt           | Near black on light gray `#F4F0F2` | Left border 3 pt orange, padding 8 pt             |
-| Caption           | Rubik Regular            | 8.5 pt  | 1.3  | 4 / 12 pt            | Mid gray                           | Under figures and tables: "Table 2. …"            |
-| Code (custom)     | Roboto Mono Regular      | 9 pt    | 1.4  | 6 / 6 pt             | Near black on light gray           | Padding 6 pt                                      |
-| Footer            | Roboto Mono Regular      | 8 pt    | 1.0  | 0 / 0                | Mid gray                           |                                                   |
+| Style (Word name)    | Font                     | Size    | Line | Space before / after | Color                              | Notes                                                            |
+| -------------------- | ------------------------ | ------- | ---- | -------------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| Title                | Rubik Regular            | 28 pt   | 1.1  | 0 / 8 pt             | Near black `#121212`               | Cover and first page only                                        |
+| Subtitle             | Rubik Regular            | 14 pt   | 1.3  | 0 / 24 pt            | Mid gray `#6F6F6F`                 |                                                                  |
+| Heading 1            | Rubik Regular            | 20 pt   | 1.15 | 24 / 8 pt            | Near black                         | Keep with next                                                   |
+| Heading 2            | Rubik Regular            | 15 pt   | 1.2  | 18 / 6 pt            | Near black                         | Keep with next                                                   |
+| Heading 3            | Rubik Medium             | 11.5 pt | 1.3  | 12 / 4 pt            | Near black                         | Keep with next; no deeper level                                  |
+| Normal               | Rubik Regular            | 10.5 pt | 1.4  | 0 / 8 pt             | Near black                         | Left aligned, never justified                                    |
+| List Bullet          | Normal                   | 10.5 pt | 1.4  | 0 / 4 pt             | Near black                         | "•", indent 6 mm, hanging 4.5 mm                                 |
+| List Number          | Normal                   | 10.5 pt | 1.4  | 0 / 4 pt             | Near black                         | "1.", indent 6 mm, hanging 4.5 mm                                |
+| Eyebrow (custom)     | Roboto Mono Medium, CAPS | 8.5 pt  | 1.2  | 0 / 6 pt             | Mid gray `#6F6F6F`                 | Letter spacing +10%; above a Title or a Heading 1                |
+| Quote                | Rubik Light              | 13 pt   | 1.35 | 12 / 4 pt            | Near black                         | Left border 3 pt orange, indent 6 mm                             |
+| Attribution (custom) | Roboto Mono Regular      | 8 pt    | 1.3  | 0 / 12 pt            | Mid gray                           | Under a Quote, same border, so the bar runs on                   |
+| Callout (custom)     | Rubik Regular            | 10.5 pt | 1.4  | 12 / 12 pt           | Near black on light gray `#F4F0F2` | Left border 3 pt orange, padding 5 pt top and bottom, 6 pt sides |
+| Caption              | Rubik Regular            | 8.5 pt  | 1.3  | 4 / 12 pt            | Mid gray                           | Under figures and tables: "Table 2. …"                           |
+| Code (custom)        | Roboto Mono Regular      | 9 pt    | 1.4  | 6 / 6 pt             | Near black on light gray           | Padding 6 pt                                                     |
+| Footer               | Roboto Mono Regular      | 8 pt    | 1.0  | 0 / 0                | Mid gray                           |                                                                  |
 
 Headings stay at regular weight; Heading 3 is the one Medium, because at text size weight is the only thing that sets it apart. Running text carries no bold and no italics for emphasis; write the sentence so the important word comes first. Nothing in a document is orange except the logo, the 2 mm bar on the cover and the 3 pt borders of a quote or a callout.
 
@@ -95,7 +96,7 @@ Legal documents keep the page, the theme, the tables and the file rules above an
 
 | Style (Word name)          | Size  | Line | Space before / after | Notes                                                                               |
 | -------------------------- | ----- | ---- | -------------------- | ----------------------------------------------------------------------------------- |
-| Title                      | 16 pt | 1.2  | 0 / 4 pt             | Bold, CAPS: `MASTER SERVICES AGREEMENT`                                             |
+| Title                      | 18 pt | 1.2  | 0 / 6 pt             | Bold, CAPS: `MASTER SERVICES AGREEMENT`                                             |
 | Subtitle                   | 11 pt | 1.4  | 0 / 18 pt            | The contract number and the date, mid gray `#6F6F6F`                                |
 | Heading 1 (clause)         | 11 pt | 1.5  | 18 / 6 pt            | Bold, CAPS, numbered `1.`; keep with next                                           |
 | List Number 2 (sub-clause) | 11 pt | 1.5  | 0 / 6 pt             | Numbered `1.1`, hanging indent 10 mm                                                |
@@ -104,9 +105,9 @@ Legal documents keep the page, the theme, the tables and the file rules above an
 | Defined term (character)   | 11 pt | —    | —                    | Bold, in quotes, where the term is defined ("**Services**"); plain everywhere after |
 | Footer                     | 8 pt  | 1.0  | 0 / 0                | Mid gray                                                                            |
 
-- **Title block, not a cover.** The extended lockup 12 mm tall at the top left of page 1, then Title, Subtitle and the parties paragraph. Clauses start on page 1.
+- **Title block, not a cover.** Page 1 opens, under the page header, on Title, Subtitle (contract number, version, date) and the parties paragraph. Clauses start on page 1.
 - **Numbering** is real multilevel list numbering tied to the styles (`1.`, `1.1`, `1.1.1`, `(a)`), never typed by hand, so cross references ("see clause 4.2") survive edits.
-- **Header** from page 2: the extended lockup 8 mm tall at the left; the contract number at the right, Footer style.
+- **Header** on every page, page 1 included: the logo at the left; the contract number at the right, Footer style; a 0.5 pt warm-gray rule under both.
 - **Footer**: version and "Page X of Y" at the right; on a contract signed on paper in Brazil, an initials line at the left on every page (`Initials: ______ / ______`).
 - **Signature block**: a two-column borderless table that never splits across pages, one column per party: a signature line, then name, title and date, each on its own line.
 - **Tables** inside a contract (prices, service levels) use "Azion Table" with Georgia in place of Rubik and Roboto Mono.
@@ -117,26 +118,28 @@ The Legal team owns the text of every clause, the parties' legal names, addresse
 
 ## Cover
 
-Proposals and reports open with a cover page that carries no header or footer.
+Proposals and reports open with a cover page. Its header holds only the logo, in the same place as on every other page, with no label and no rule; it has no footer.
 
-| Element                | Place and value                                                                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Logo                   | Default, orange, 10 mm tall (50 mm wide), at the top-left margin                                                                  |
-| Orange bar             | 24 × 2 mm, Azion orange, at 120 mm from the top                                                                                   |
-| Eyebrow                | The kind of document, 6 mm under the bar: `PROPOSAL`, `REPORT`, `WHITE PAPER`                                                     |
-| Title and Subtitle     | Under the eyebrow, in their styles; the title says what the document is about                                                     |
-| Document control table | At the bottom margin, no borders, Footer style labels and Normal values: Prepared for, Prepared by, Date, Version, Classification |
+| Element               | Place and value                                                                                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Logo                  | In the page header, as on every page; never repeated in the body                                                                                                                                                                                  |
+| Orange bar            | 24 × 2 mm, Azion orange, at 120 mm from the top                                                                                                                                                                                                   |
+| Eyebrow               | The kind of document, 6 mm under the bar: `PROPOSAL`, `REPORT`, `WHITE PAPER`                                                                                                                                                                     |
+| Title and Subtitle    | Under the eyebrow, in their styles; the title says what the document is about                                                                                                                                                                     |
+| Document control grid | Near the bottom, three columns, a label (Roboto Mono 7.5 pt CAPS, mid gray) over each value (Rubik 9.5 pt); a 1 pt near-black rule above and a 0.5 pt warm-gray rule below: Prepared for, Prepared by, Date, Version, Classification, Valid until |
 
 ## Header and footer
 
-| Family     | Header                                                                                                                 | Footer                                                                                                                                  |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Commercial | From page 2: default orange logo 5 mm tall at the left; the short title at the right, Footer style                     | Classification and date at the left; "Page X of Y" at the right                                                                         |
-| Report     | As Commercial                                                                                                          | As Commercial                                                                                                                           |
-| Legal      | Page 1: the title block; from page 2: extended lockup 8 mm tall at the left, the contract number at the right          | Version and "Page X of Y" at the right; the initials line at the left where a paper signature asks for it                               |
-| Corporate  | Page 1: extended lockup 12 mm tall at the left; from page 2: extended lockup 8 mm tall, the document code at the right | Page 1 of a letter: the legal line (legal name, address, tax ID), centered; every other page: classification, version and "Page X of Y" |
+Every page header is the same frame: the logo 6 mm tall at the top-left margin, a short label at the right margin in Footer style, and a 0.5 pt warm-gray `#CBC7C8` rule 6 pt under both. Only the label changes by family.
 
-A policy or a procedure opens, under its title, with a document control table: code, version, owner, approved by, effective date, next review.
+| Family     | Header label (right)                           | Footer                                                                                                                                |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Commercial | The short title; none on the cover             | Classification and date at the left; "Page X of Y" at the right; none on the cover                                                    |
+| Report     | As Commercial                                  | As Commercial                                                                                                                         |
+| Legal      | The contract number, on every page             | The initials line at the left where a paper signature asks for it; "Page X of Y" at the right                                         |
+| Corporate  | The document code and version (a letter: none) | Page 1 of a letter: the legal line (legal name, address, tax ID), centered; every other page: classification, title and "Page X of Y" |
+
+A policy or a procedure opens, under its title, with a document control grid like the cover's: code, version, owner, approved by, effective date, next review. It ends with a revision history table (version, date, change, approved by).
 
 The legal line, the document code and the contract number come from the Legal and Finance teams. Never write them from memory or make them up: leave the field marked until the owner fills it.
 
@@ -152,6 +155,8 @@ The legal line, the document code and the contract number come from the Legal an
 | Alignment  | Text left, numbers right, the unit in the header ("Latency (ms)")                                                          |
 | Width      | The full text width; a table wider than seven columns goes in a landscape section                                          |
 | Emphasis   | One row at most, with a 3 pt orange left border on its first cell, never a fill                                            |
+| Total row  | Rubik Medium (Georgia bold in a legal document), 1 pt near-black line above it, no fill                                    |
+| Columns    | Fixed widths written into the table grid, so every editor keeps them; rows never split across pages                        |
 
 Google Docs has no table styles, and some editors ignore the header-row part of a Word table style: format the header row directly with the same values as well, so the table reads the same everywhere.
 
@@ -217,15 +222,15 @@ document:
     padding_pt: { vertical: 4, horizontal: 6 }
   chart: { series: ['#F3652B', '#121212', '#6F6F6F'], other: '#CBC7C8', text_pt: 8.5, gridline: { pt: 0.5, color: '#CBC7C8' } }
   families:
-    commercial: { kinds: [proposal, quote, business case, solution design], logo: azion-logo-default-orange.svg, cover: true, fonts: brand }
-    report: { kinds: [report, white paper, case study, study, technical guide, post-incident report], logo: azion-logo-default-orange.svg, cover: true, fonts: brand }
-    legal: { kinds: [contract, master services agreement, statement of work, nda, amendment, terms, data processing agreement], logo: azion-logo-extended-orange-on-light.svg, cover: false, title_block: true, fonts: legal, embed_fonts: false, owner_fields: [party legal names, addresses, tax IDs, contract number, clause text] }
-    corporate: { kinds: [letter, memo, policy, procedure, minutes, declaration], logo: azion-logo-extended-orange-on-light.svg, cover: false, fonts: brand, owner_fields: [legal line, document code] }
+    commercial: { kinds: [proposal, quote, business case, solution design], cover: true, fonts: brand }
+    report: { kinds: [report, white paper, case study, study, technical guide, post-incident report], cover: true, fonts: brand }
+    legal: { kinds: [contract, master services agreement, statement of work, nda, amendment, terms, data processing agreement], cover: false, title_block: true, fonts: legal, embed_fonts: false, owner_fields: [party legal names, addresses, tax IDs, contract number, clause text] }
+    corporate: { kinds: [letter, memo, policy, procedure, minutes, declaration], cover: false, fonts: brand, owner_fields: [legal line, document code] }
   legal_styles:
     font: Georgia
     fallback: Times New Roman
     color: '#121212'
-    Title: { pt: 16, bold: true, caps: true, line: 1.2, after: 4 }
+    Title: { pt: 18, bold: true, caps: true, line: 1.2, after: 6 }
     Subtitle: { pt: 11, line: 1.4, after: 18, color: '#6F6F6F' }
     Heading 1: { pt: 11, bold: true, caps: true, line: 1.5, before: 18, after: 6, numbering: '1.', keep_with_next: true }
     List Number 2: { pt: 11, line: 1.5, after: 6, numbering: '1.1', hanging_mm: 10 }
@@ -235,8 +240,9 @@ document:
     Footer: { pt: 8, color: '#6F6F6F' }
     signature_block: { columns: 2, borders: false, keep_together: true, lines: [signature, name, title, date] }
     initials_line: 'Initials: ______ / ______'
-  cover: { logo_mm: 10, bar_mm: [24, 2], bar_top_mm: 120, control_table: [Prepared for, Prepared by, Date, Version, Classification] }
-  header_logo_mm: { default: 5, extended_first_page: 12, extended_every_page: 8 }
+  logo: { file: azion-logo-default-orange.svg, place: page header top-left, pages: all, height_mm: 6, width_mm: 30, extended_lockup: never, in_body: never }
+  header: { label: right margin, style: Footer, rule_below: { pt: 0.5, color: '#CBC7C8', space_pt: 6 }, cover: logo only }
+  cover: { bar_mm: [24, 2], bar_top_mm: 120, control_grid: { columns: 3, fields: [Prepared for, Prepared by, Date, Version, Classification, Valid until] } }
   logo_source: https://design.azion.com/logos/
   file: { name: 'azion-<kind>-<subject>-<yyyy-mm-dd>.docx', embed_fonts: true }
 ```
@@ -248,12 +254,12 @@ Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md
 1. Read this page and Brand › Writing style. Settle the family (commercial, report, legal, corporate) and the kind, the language, the reader and the owner before writing.
 2. Build the theme and every named style first, then the cover, header and footer of that kind, then the text.
 3. Write headings as Heading 1 to 3, lists as List Bullet or List Number, tables with "Azion Table" and a caption. Never format one paragraph by hand.
-4. Take the logo files from `/logos/` and place them at the sizes above.
+4. Take `azion-logo-default-orange.svg` from `/logos/` and place it in the page header, 6 mm tall, on every page. Never put it in the body.
 5. Check the document against the list below, render it to PDF, look at every page, and fix widows, overflowing tables and empty pages.
 
 ## Before you share a document
 
-- The family carries its logo: default on commercial documents and reports, extended on legal and corporate ones.
+- The default "Azion" logo sits in the page header of every page, 6 mm tall, at the top-left margin; no extended lockup anywhere.
 - A legal document is all Georgia, numbered with real list numbering, with every owner field marked for Legal.
 - Only the named styles are used; the navigation pane shows a clean outline.
 - Only Rubik and Roboto Mono (Georgia in a legal document); body text left aligned.
@@ -266,12 +272,13 @@ Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md
 
 - Start every document from the master, or from this page's values when the master is not at hand.
 - Use the built-in style names, so the outline, the table of contents and the PDF bookmarks work.
-- Put the extended lockup only on legal and corporate documents.
+- Put the default "Azion" logo in the page header of every page, the same size and place in every family.
 - Set contracts in Georgia, so the other party reads and edits the same text.
 
 ## Don't
 
 - Don't start from an old Azion document or the old letterhead: they carry the retired fonts.
+- Don't use the extended "technologies" lockup, and don't put the logo in the body text.
 - Don't justify text, set it in a second color, or make a sentence bold to stand out.
 - Don't put the light-gray brand page behind the text; the page is white.
 - Don't make up a legal line, an address, a tax ID or a document code.

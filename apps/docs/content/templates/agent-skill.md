@@ -43,6 +43,6 @@ Read the model file for the format before you write anything, every time. If it 
 - Don't start from an old Azion deck, document or workbook, or copy a color, font or logo out of one.
 - Don't use a font other than Rubik and Roboto Mono, or a color outside the model's theme.
 - Don't set a sentence in orange, or use red, yellow or green to decorate.
-- Don't put the extended "technologies" lockup on a deck or a marketing piece.
+- Don't use the extended "technologies" lockup in a deck, a document or a workbook: every file carries the default "Azion" wordmark.
 - Don't make up a legal line, an address, a tax ID, a document code, a customer quote or a figure.
 - Don't ship a file you have not rendered and looked at.
