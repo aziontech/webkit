@@ -45,7 +45,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Components, types and parts
 
-`v6.json`, 924 entries.
+`v6.json`, 927 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -278,6 +278,9 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | removed | `svg/azion/technologies` | the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand and variant="extended" |
 | removed | `svg/azion/full` | the "Move to the Edge" lockups are retired with no replacement; the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand (variant="extended" for AZION technologies) |
 | removed | `svg/azion/move-to-the-edge` | the "Move to the Edge" lockups are retired with no replacement; the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand (variant="extended" for AZION technologies) |
+| removed | `svg/error-403` | the error illustrations are retired with illustrations (ASSET-6); draw the page with EmptyState from @aziontech/ui/empty-state and icon="az az-lock" |
+| removed | `svg/error-404` | the error illustrations are retired with illustrations (ASSET-6); draw the page with EmptyState from @aziontech/ui/empty-state and icon="az az-search" |
+| removed | `svg/illustration-layers` | remove it; no replacement: illustrations are retired (ASSET-6); show the product with ConsoleMockup from @aziontech/ui/console-mockup |
 | types | `BoxGridSelectionItem` | `RadioGroupOption` |
 | types | `CommandMenuContext` | `CommandContext` |
 | types | `CommandMenuItemValue` | `CommandItemValue` |

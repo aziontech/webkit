@@ -17,6 +17,8 @@ import { renderToString, type SSRContext } from 'vue/server-renderer'
 
 import Default from '../../../../examples/console-mockup/default.vue'
 import Types from '../../../../examples/console-mockup/variants.vue'
+import ObjectStorageBrowser from '../../../assets/visuals/object-storage-browser-fragment.vue'
+import WorkloadDeployFragment from '../../../assets/visuals/workload-deploy-fragment.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { useHydrationHost } from '../../../test/hydration-shared'
 import ConsoleMockup, { type ConsoleMockupName } from './console-mockup.vue'
@@ -24,8 +26,6 @@ import { ConsoleMockupInjectionKey } from './injection-key'
 import { APPLICATION_VERSION_TABS } from './lib/application-version-data'
 import DeploymentLogs from './parts/deployment-logs.vue'
 import { productWidgets } from './registry'
-import ObjectStorageBrowser from './widgets/object-storage-browser-fragment.vue'
-import WorkloadDeployFragment from './widgets/workload-deploy-fragment.vue'
 
 const TESTID = 'console-mockup'
 const FRAME_TESTID = 'console-mockup-shell'
@@ -102,12 +102,21 @@ describe('ConsoleMockup', () => {
       const view = render(host({ name: 'application-version' }))
       const frame = await frameOf(view)
       const crumbs = frame.querySelector('[data-slot="application-version-breadcrumb"]')!
-      const tabs = [...frame.querySelectorAll('[data-slot="application-version-tabs"] > span')]
+      const tabList = frame.querySelector(
+        '[data-slot="application-version-tabs"] [role="tablist"]'
+      )!
+      const tabs = [...tabList.querySelectorAll('[role="tab"]')]
 
-      expect(crumbs.classList.contains('whitespace-nowrap')).toBe(true)
-      expect(crumbs.classList.contains('min-w-0')).toBe(true)
-      expect(tabs.length).toBeGreaterThan(0)
-      tabs.forEach((tab) => expect(tab.classList.contains('whitespace-nowrap')).toBe(true))
+      expect(crumbs.tagName).toBe('NAV')
+      expect(crumbs.querySelector('ol')!.classList.contains('flex-nowrap')).toBe(true)
+      expect(crumbs.textContent).toContain('A7TEE0XR')
+      expect(tabList.classList.contains('overflow-x-auto')).toBe(true)
+      expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(
+        APPLICATION_VERSION_TABS.map((tab) => tab.label)
+      )
+      expect(
+        tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.textContent
+      ).toContain('Main settings')
     })
 
     it('forwards variant and fade to a widget that declares them', async () => {
@@ -171,7 +180,7 @@ describe('ConsoleMockup', () => {
     })
 
     it('draws a fragment the registry plates bare without a window', async () => {
-      const view = render(host({ name: 'workloads-list' }))
+      const view = render(host({ name: 'ai-inference-function' }))
       await frameOf(view)
 
       expect(view.getByTestId(TESTID).getAttribute('data-variant')).toBe('bare')
@@ -561,15 +570,23 @@ describe('ConsoleMockup', () => {
       await page.viewport(1280, 896)
       const view = render(sessionHost({ name: 'functions-start', tab: 'agents' }))
       const frame = await frameOf(view)
+      const running = '[data-slot="tool-call"][data-status="running"] [data-loading]'
       await expect
-        .poll(() => frame.querySelector('[data-testid="status-indicator"][data-loading]'), {
-          timeout: 8000,
-          interval: 20
-        })
+        .poll(() => frame.querySelector(running), { timeout: 8000, interval: 20 })
         .not.toBeNull()
-      const indicator = frame.querySelector('[data-testid="status-indicator"][data-loading]')!
+      const indicator = frame.querySelector(running)!
       expect(indicator.textContent?.trim()).toBe('Running…')
-      expect(indicator.querySelector('[data-testid="status-indicator__loading"]')).not.toBeNull()
+      expect(indicator.querySelector('[data-testid$="__loading"]')).not.toBeNull()
+    })
+
+    it('draws the agent transcript from the AI components', async () => {
+      const view = render(host({ name: 'functions-start', motion: 'still' }))
+      const frame = await frameOf(view)
+      await expect
+        .poll(() => frame.querySelectorAll('[data-slot="tool-call"]').length, { timeout: 5000 })
+        .toBe(4)
+      expect(frame.querySelector('article[data-from="user"]')).not.toBeNull()
+      expect(frame.querySelector('[data-testid="prompt-input"]')).not.toBeNull()
     })
 
     it('has no violations with the session pause control shown', async () => {
@@ -680,7 +697,12 @@ describe('ConsoleMockup', () => {
       expect(status('Build')).toBe('error')
       expect(status('Upload')).toBe('skipped')
 
-      const { default: fragment } = await import('./widgets/edge-dns-record-fragment.vue')
+      expect(view.getByRole('button', { name: /^Succeeded\s*Clone template/ })).toBeTruthy()
+      expect(view.getByRole('button', { name: /^Build\s*Failed/ })).toBeTruthy()
+      expect(view.getByRole('button', { name: /^Upload\s*Skipped/ })).toBeTruthy()
+
+      const { default: fragment } =
+        await import('../../../assets/visuals/edge-dns-record-fragment.vue')
       const declared = Object.keys((fragment as { props?: object }).props ?? {})
       expect(declared).toContain('hovered')
       expect(declared).not.toContain('hover')

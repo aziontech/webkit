@@ -10,7 +10,7 @@ const MAX_PATHS = 200
 
 const INLINE_ASSETS = [
   { dir: 'src/assets/illustrations', ext: '.svg' },
-  { dir: 'src/assets/brands', ext: '.vue' }
+  { dir: 'src/assets/logos/marks', ext: '.vue' }
 ]
 
 const countPaths = (source) => (source.match(/<path\b/g) ?? []).length

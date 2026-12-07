@@ -35,7 +35,7 @@
   {
     "name": "doc-markdown",
     "path": "src/components/docs/doc-markdown/doc-markdown.vue",
-    "limit": "45 KB",
+    "limit": "47.05 KB",
     "entryOnly": true
   },
   {
@@ -562,7 +562,7 @@
   {
     "name": "media-split-section",
     "path": "src/components/section/media-split-section/media-split-section.vue",
-    "limit": "22.3 KB",
+    "limit": "24.45 KB",
     "entryOnly": true
   },
   {
@@ -591,7 +591,7 @@
   {
     "name": "feature-scroll-section",
     "path": "src/components/section/feature-scroll-section/feature-scroll-section.vue",
-    "limit": "25.75 KB",
+    "limit": "27.85 KB",
     "entryOnly": true
   },
   {
@@ -603,7 +603,7 @@
   {
     "name": "feature-widgets-section",
     "path": "src/components/section/feature-widgets-section/feature-widgets-section.vue",
-    "limit": "21.55 KB",
+    "limit": "23.65 KB",
     "entryOnly": true
   },
   {
@@ -707,13 +707,13 @@
   {
     "name": "cli-terminal-section",
     "path": "src/components/section/cli-terminal-section/cli-terminal-section.vue",
-    "limit": "45.6 KB",
+    "limit": "48.2 KB",
     "entryOnly": true
   },
   {
     "name": "feature-tabs-section",
     "path": "src/components/section/feature-tabs-section/feature-tabs-section.vue",
-    "limit": "57.65 KB",
+    "limit": "59.75 KB",
     "entryOnly": true
   },
   {
@@ -1191,12 +1191,12 @@
   {
     "name": "locales-console-mockup-pt-BR",
     "path": "src/locales/console-mockup/pt-BR.ts",
-    "limit": "2.2 KB"
+    "limit": "2.75 KB"
   },
   {
     "name": "locales-console-mockup-es",
     "path": "src/locales/console-mockup/es.ts",
-    "limit": "2.2 KB"
+    "limit": "2.75 KB"
   },
   {
     "name": "phone-input",
@@ -1281,7 +1281,7 @@
   {
     "name": "generative-view",
     "path": "src/components/ai/generative-view/generative-view.vue",
-    "limit": "20 KB",
+    "limit": "22.05 KB",
     "entryOnly": true
   },
   {

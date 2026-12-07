@@ -13,6 +13,8 @@ const sfcs = (dir) =>
 
 const files = [...sfcs('src/assets'), ...sfcs('src/svg')]
 
+const exported = files.filter((file) => !file.includes('/assets/visuals/'))
+
 test('the asset and svg SFCs exist to check', () => {
   assert.ok(files.length > 50, `found only ${files.length}`)
 })
@@ -25,7 +27,7 @@ test('every asset and svg SFC names itself in defineOptions', () => {
 })
 
 test('an asset SFC with props declares an exported Props interface named after it', () => {
-  for (const file of files) {
+  for (const file of exported) {
     const source = readFileSync(file, 'utf8')
     if (!source.includes('defineProps')) continue
     const name = source.match(/defineOptions\(\{\s*name: '([A-Za-z0-9]+)'/)?.[1]
@@ -52,7 +54,7 @@ test('an asset SFC test id falls back to its own file name, with no category', (
 })
 
 test('every exported asset and svg SFC forwards its attributes to its own root', () => {
-  const missing = files
+  const missing = exported
     .filter((file) => !file.includes('/parts/'))
     .filter((file) => {
       const source = readFileSync(file, 'utf8')

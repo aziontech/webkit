@@ -1,0 +1,282 @@
+<script setup lang="ts">
+  import { computed, nextTick, onMounted, ref, watch } from 'vue'
+
+  import Button from '../../components/action/button/button.vue'
+  import CopyButton from '../../components/action/copy-button/copy-button.vue'
+  import IconButton from '../../components/action/icon-button/icon-button.vue'
+  import Avatar from '../../components/content/avatar/avatar.vue'
+  import Card from '../../components/content/card/card.vue'
+  import { SAMPLE_WORKLOAD } from '../../components/content/console-mockup/lib/sample-values'
+  import {
+    WORKLOAD_OVERVIEW_FACTS,
+    WORKLOAD_OVERVIEW_TABS,
+    workloadOverviewTopology
+  } from '../../components/content/console-mockup/lib/workload-overview-data'
+  import ConsoleMockupShell, {
+    type ConsoleMockupShellFade
+  } from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
+  import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
+  import WorkloadDeployDrawer from '../../components/content/console-mockup/parts/workload-deploy-drawer.vue'
+  import type { TextureVariant } from '../../components/content/texture/texture.vue'
+  import FlowDiagram from '../../components/data/flow-diagram/flow-diagram.vue'
+  import StatusIndicator from '../../components/feedback/status-indicator/status-indicator.vue'
+  import Select from '../../components/input/select/index'
+  import Tabs from '../../components/navigation/tabs'
+  import { useTranslate } from '../../composables/use-translate'
+  import { consoleMockup } from '../../locales/console-mockup/en'
+
+  defineOptions({ name: 'WorkloadOverviewWidget' })
+
+  const { t } = useTranslate({ consoleMockup })
+
+  export type ConsoleMockupWorkloadOverviewTab = 'overview' | 'topology' | 'deploy'
+
+  interface Props {
+    /** Beat the mockup plays: the page top, the topology scrolled into view, or the deploy drawer open. */
+    tab?: ConsoleMockupWorkloadOverviewTab
+    /** Edge the mockup fades out along. */
+    fade?: ConsoleMockupShellFade
+    /** Texture the frame is grounded with. */
+    texture?: TextureVariant
+    /** Whether this widget is the one showing. */
+    active?: boolean
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    tab: 'overview',
+    fade: 'none',
+    texture: 'none',
+    active: true
+  })
+
+  const SCROLL_INSET = 16
+
+  const topologyEl = ref<globalThis.HTMLElement | null>(null)
+  const scrolled = ref(0)
+
+  const measure = () => {
+    scrolled.value =
+      props.tab === 'topology' && topologyEl.value
+        ? Math.max(topologyEl.value.offsetTop - SCROLL_INSET, 0)
+        : 0
+  }
+
+  const pageStyle = computed(() => ({ translate: `0 -${scrolled.value}px` }))
+
+  onMounted(() => nextTick(measure))
+  watch(
+    () => props.tab,
+    () => nextTick(measure)
+  )
+
+  const shown = (value: unknown) => String(value)
+
+  const topology = computed(() => workloadOverviewTopology(t))
+</script>
+
+<template>
+  <ConsoleMockupShell
+    :fade="fade"
+    :texture="texture"
+    :active="active"
+    :width="1320"
+    rail="workloads"
+    :title="t('consoleMockup.workloadTitle', { workload: SAMPLE_WORKLOAD })"
+  >
+    <div class="flex h-full flex-col">
+      <ConsoleMockupShellItem :order="0">
+        <div
+          class="flex items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-lg) py-(--spacing-sm)"
+        >
+          <Tabs
+            model-value="overview"
+            class="-ms-(--spacing-xs) min-w-0 flex-1"
+          >
+            <Tabs.List>
+              <Tabs.Trigger
+                v-for="tab in WORKLOAD_OVERVIEW_TABS"
+                :key="tab.value"
+                :value="tab.value"
+                :label="tab.label"
+              />
+            </Tabs.List>
+          </Tabs>
+          <Button
+            :label="t('consoleMockup.deploy')"
+            variant="outline"
+            size="medium"
+            icon="az az-cloud-upload"
+          />
+        </div>
+      </ConsoleMockupShellItem>
+
+      <div class="relative min-h-0 flex-1 overflow-hidden">
+        <div
+          :style="pageStyle"
+          class="relative flex flex-col gap-(--spacing-xl) px-(--spacing-lg) pt-(--spacing-lg) transition-[translate] duration-slow-01 ease-productive-entrance motion-reduce:transition-none"
+        >
+          <ConsoleMockupShellItem :order="1">
+            <Card :padded="false">
+              <template #default>
+                <div
+                  class="flex min-h-14 items-center gap-(--spacing-md) px-(--spacing-md) py-(--spacing-xs)"
+                >
+                  <div class="flex min-w-0 flex-1 items-center gap-(--spacing-xs)">
+                    <i
+                      class="az az-domains shrink-0 text-body-lg text-(--text-muted)"
+                      aria-hidden="true"
+                    />
+                    <span
+                      class="inline-flex items-center gap-(--spacing-2xs) text-body-sm text-(--text-default)"
+                    >
+                      {{ WORKLOAD_OVERVIEW_FACTS.domain }}
+                      <i
+                        class="az az-external-link text-body-xs leading-none"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+                    <Button
+                      :label="t('consoleMockup.visit')"
+                      variant="secondary"
+                      size="medium"
+                      icon="az az-external-link"
+                    />
+                    <span class="flex w-40">
+                      <Select
+                        model-value="Production"
+                        size="medium"
+                        :display-value="shown"
+                      >
+                        <Select.Trigger :aria-label="t('consoleMockup.environment')">
+                          <template #leading>
+                            <i
+                              class="az az-layers shrink-0 text-(--text-muted)"
+                              aria-hidden="true"
+                            />
+                          </template>
+                        </Select.Trigger>
+                      </Select>
+                    </span>
+                    <IconButton
+                      icon="az az-ellipsis"
+                      variant="outline"
+                      size="medium"
+                      :ariaLabel="t('consoleMockup.workloadActions')"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  class="grid grid-cols-4 gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-md)"
+                >
+                  <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+                    <span
+                      class="flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-muted)"
+                    >
+                      Custom domains
+                      <i
+                        class="az az-circle-plus text-body-sm leading-none"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div class="flex min-h-7 items-center">
+                      <span class="text-body-sm text-(--text-disabled)">None</span>
+                    </div>
+                  </div>
+                  <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+                    <span class="text-label-sm text-(--text-muted)">Status</span>
+                    <div class="flex min-h-7 items-center">
+                      <StatusIndicator
+                        severity="success"
+                        :label="t('consoleMockup.live')"
+                      />
+                    </div>
+                  </div>
+                  <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+                    <span class="text-label-sm text-(--text-muted)">Workload ID</span>
+                    <div class="flex min-h-7 items-center gap-(--spacing-xs)">
+                      <span class="text-body-sm tabular-nums text-(--text-default)">{{
+                        WORKLOAD_OVERVIEW_FACTS.id
+                      }}</span>
+                      <CopyButton
+                        variant="outline"
+                        :value="WORKLOAD_OVERVIEW_FACTS.id"
+                        :aria-label="t('consoleMockup.copyWorkloadId')"
+                        size="small"
+                      />
+                    </div>
+                  </div>
+                  <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+                    <span class="text-label-sm text-(--text-muted)">Created</span>
+                    <div class="flex min-h-7 items-center gap-(--spacing-xs)">
+                      <span class="truncate text-body-sm text-(--text-default)">{{
+                        WORKLOAD_OVERVIEW_FACTS.created
+                      }}</span>
+                      <Avatar
+                        :label="WORKLOAD_OVERVIEW_FACTS.owner"
+                        size="small"
+                        variant="square"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="flex min-h-12 items-center gap-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md)"
+                >
+                  <i
+                    class="az az-chevron-down text-(--text-muted)"
+                    aria-hidden="true"
+                  />
+                  <span class="text-label-md text-(--text-default)">Deployment Settings</span>
+                  <span
+                    class="ms-auto inline-flex items-center gap-(--spacing-2xs) text-body-sm text-(--text-default)"
+                  >
+                    Azion Default
+                    <i
+                      class="az az-external-link text-body-xs leading-none"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </template>
+            </Card>
+          </ConsoleMockupShellItem>
+
+          <div ref="topologyEl">
+            <ConsoleMockupShellItem :order="2">
+              <div class="flex flex-col gap-(--layout-group-gap)">
+                <h2 class="m-0 text-heading-xs text-(--text-default)">
+                  {{ t('consoleMockup.deploymentTopology') }}
+                </h2>
+                <Card
+                  :padded="false"
+                  class="overflow-hidden bg-(--bg-surface-raised)"
+                >
+                  <template #default>
+                    <FlowDiagram
+                      :nodes="topology.nodes"
+                      :edges="topology.edges"
+                      :selected-key="tab === 'topology' ? 'workload' : null"
+                      :aria-label="t('consoleMockup.deploymentTopology')"
+                    />
+                  </template>
+                </Card>
+              </div>
+            </ConsoleMockupShellItem>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <template #overlay>
+      <div
+        :data-state="tab === 'deploy' ? 'open' : 'closed'"
+        class="absolute inset-0 bg-(--bg-backdrop) opacity-0 transition-opacity duration-moderate-02 ease-productive-entrance data-[state=open]:opacity-100 motion-reduce:transition-none"
+      />
+      <WorkloadDeployDrawer :data-state="tab === 'deploy' ? 'open' : 'closed'" />
+    </template>
+  </ConsoleMockupShell>
+</template>

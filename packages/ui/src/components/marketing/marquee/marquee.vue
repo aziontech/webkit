@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { type Component, computed, markRaw, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 
-  import { brandMarkLabel, resolveBrandMark } from '../../../assets/brands/registry'
+  import { brandMarkLabel, resolveBrandMark } from '../../../assets/logos/marks/registry'
   import Eyebrow from '../../content/eyebrow/eyebrow.vue'
   import { useMarqueeMarkSymbols } from './composables/use-marquee-mark-symbols'
   import MarqueeLoop from './marquee-loop.vue'

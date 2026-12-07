@@ -1559,6 +1559,19 @@ rewrites `svg/azion/default` to `Brand` and lists the other imports as `MANUAL`.
 mark (a client, a competitor, a coding agent) is `ThirdPartyLogo` (`@aziontech/ui/third-party-logo`),
 never `Brand`.
 
+### The error and layer illustrations are removed
+
+Illustrations are retired as a kind (ASSET-6), and these three loose drawings had no use left in
+Azion UI, its docs or its demos. They are no longer exported:
+
+| Removed import                          | Write instead                                         |
+| --------------------------------------- | ----------------------------------------------------- |
+| `@aziontech/ui/svg/error-403`           | `<EmptyState icon="az az-lock" />` with your copy     |
+| `@aziontech/ui/svg/error-404`           | `<EmptyState icon="az az-search" />` with your copy   |
+| `@aziontech/ui/svg/illustration-layers` | no replacement; show the product with `ConsoleMockup` |
+
+The codemod lists these imports as `MANUAL`.
+
 ### Removed in 6.0: feedback, content, code and chart names
 
 These names are removed in 6.0, with no alias. The codemod rewrites

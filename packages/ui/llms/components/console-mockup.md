@@ -82,7 +82,7 @@
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): widgets use the console's own text and surface pairs (`var(--text-default)` / `var(--text-muted)` on `var(--bg-canvas)` / `var(--bg-surface)`).
 - Every motion class inside a widget pairs with `motion-reduce:transition-none`.
 - Touch target: not applicable in an inert widget; `function-code` keeps the code block's own targets (an interactive frame sets `--console-mockup-shell-scale` to its scale, and under `pointer: coarse` every `data-slot="touch-target"` layer inside it is scaled by its inverse, so a 44 px hit area stays 44 px after the frame shrinks), `functions-start` the segmented button's, and the pause control of the looping widgets (`workload-deploy-logs`, `cli-terminal-start`, `cli-terminal-deploy`, and `functions-start` on its `agents` and `cli` tabs) the icon button's.
-- Reflow: the workload-topology node header wraps (`flex-wrap`), so a status tag moves under the node name in a narrow frame instead of overflowing it.
+- Reflow: `workload-topology`, `workload-topology-chain` and the `workload-overview` topology draw with `FlowDiagram`, which turns into its stacked list below `md`, so a phone frame reads each node and what it connects to instead of a squeezed graph.
 
 ## Right-to-left
 

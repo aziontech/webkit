@@ -20192,7 +20192,7 @@ The frame is static apart from its resize handles.
 - ARIA: the root is a plain `div`; the widget inside is a `figure` with `aria-hidden="true"` and `inert` (except `function-code`), and so is the window around a framed fragment, so assistive technology skips the picture. The coding-agent switch of `functions-start` sits outside that figure, named `Coding agent`, and so does the pause control of the looping widgets (`workload-deploy-logs`, `cli-terminal-start`, `cli-terminal-deploy`, and `functions-start` on its `agents` and `cli` tabs), a real button whose label switches between "Pause animation" and "Play animation" (no `aria-pressed`).
 - Moving content (WCAG 2.2.2 Pause, Stop, Hide): the looping widgets (`workload-deploy-logs`, `cli-terminal-start`, `cli-terminal-deploy`, and `functions-start` on its `agents` and `cli` tabs) loop for longer than five seconds, so each always ships the visible, keyboard-reachable pause control, and none starts under a reduced-motion preference. A fragment's beat stops by itself within five seconds, and a looping list fragment moves only while the pointer is over it. The band's own copy carries what it shows. Under `motion="play"` a fragment's beat repeats while it is in view, so a page that shows `play` widgets carries a page-level motion control (the docs asset bank's Motion on / off) or sets `motion="hover"`; `still` and the reduced-motion preference stop all movement.
 - Every motion class inside a widget pairs with `motion-reduce:transition-none`.
-- Reflow: the workload-topology node header wraps (`flex-wrap`), so a status tag moves under the node name in a narrow frame instead of overflowing it.
+- Reflow: `workload-topology`, `workload-topology-chain` and the `workload-overview` topology draw with `FlowDiagram`, which turns into its stacked list below `md`, so a phone frame reads each node and what it connects to instead of a squeezed graph.
 
 ## Examples
 
@@ -20897,7 +20897,7 @@ name.
 
 # Illustration
 
-> Renders an **official product illustration** — one of the scenes drawn in the Assets library in Figma and exported as an SVG that ships with this package. `name` selects a scene from a closed registry; there is no way to assemble artwork out of markup, so a page can only render illustrations design has actually signed off, and a scene can never drift between the screens that use it. The library is drawn once, in dark mode. The scene is drawn into the page as inline SVG and every colour it carries is repainted from the `illustration` theme foundation of `@aziontech/theme` — `--illustration-*` roles that alias the global tokens — so the one export follows light and dark like the rest of the page.
+> Renders an **official product illustration** — one of the scenes that ships with this package as an SVG. **Illustrations are deprecated as a kind (ASSET-6, 2026-12-05):** the names keep rendering so live pages do not break, but no new page takes one and no new scene is added; show the product with `ConsoleMockup` (a product visual) instead. `name` selects a scene from a closed registry; there is no way to assemble artwork out of markup, so a page can only render illustrations design has actually signed off, and a scene can never drift between the screens that use it. The library is drawn once, in dark mode. The scene is drawn into the page as inline SVG and every colour it carries is repainted from the `illustration` theme foundation of `@aziontech/theme` — `--illustration-*` roles that alias the global tokens — so the one export follows light and dark like the rest of the page.
 
 - Import: `import Illustration from '@aziontech/ui/illustration'`
 - Category: content · Surface: app · Structure: monolithic
@@ -20915,7 +20915,7 @@ name.
 - Size the illustration from the call site with a class. The root is `w-full` at the canvas aspect ratio, so a narrower column simply gets a smaller scene.
 - Pick the scene that draws the claim next to it, not the one whose filename matches the page title.
 - Find the names in `llms/foundations/illustrations.md` (installed under `node_modules/@aziontech/ui/llms/`), the MCP tool `list_assets` (`kind: "illustration"`) or the Assets example. Never guess a name from a file name or a page title: an unknown name renders the placeholder.
-- To add a scene, export the frame from the Figma assets library (592×300 for a scene, the tile's own size for a tile or crop), drop the `.svg` into `src/assets/illustrations/`, and register it in `registry.ts`. The test fails while a drawing in the folder is unregistered. Never hand-draw one.
+- No scene is added any more (ASSET-6). The registry is closed: the test still fails if a drawing in `src/assets/illustrations/` is unregistered, and the catalog marks every name `deprecated`, with `replacedBy` naming the product visual that takes its place.
 - Leave `<Illustration />` unnamed where a scene is still being drawn: the placeholder frame reserves the space and reads as unfinished on the screen, which is louder than a gap nobody notices.
 
 ## Don’t
@@ -20924,7 +20924,7 @@ name.
 - The artwork is a brand mark (a client logo, a framework mark) → those are brand assets, not illustrations.
 - The whole component is "no data here, with a title and an action" → use `empty-state`, which already owns that layout and may embed an `Illustration`.
 - The graphic is a live data visualization → that is a chart, not an illustration.
-- The scene you need is not in the registry → it has to be drawn in Figma and exported first. Do not approximate it in markup.
+- The scene you need is not in the registry → no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
 
 ## Related
 

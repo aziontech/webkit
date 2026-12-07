@@ -13,7 +13,7 @@ const objectBody = (src, name) => {
   return src.slice(src.indexOf('{', start) + 1, src.indexOf('\n}', start))
 }
 
-const registry = read('src/assets/brands/registry.ts')
+const registry = read('src/assets/logos/marks/registry.ts')
 const wordmarks = [
   ...objectBody(registry, 'brandWordmarks').matchAll(/^\s*'?([a-z0-9-]+)'?:\s*'([^']+)'/gm)
 ].map(([, name, label]) => ({ name, label }))

@@ -7,7 +7,7 @@ spec_version: 3
 figma:
   url: https://www.figma.com/design/aerxJReCkLz3x3z29IERE9/Assets?node-id=1901-225133
   node_id: 1901:225133
-checksum: c5447d26b7e268ed9faa9624764882d39d16008bf9ba39198b7f8ad02b7ae3b0
+checksum: e083e4ecc474dc203539fa1094383808b5aa3135d47df366c05cf7360949edaf
 created: 2026-08-05
 last_updated: 2026-11-23
 ---
@@ -16,8 +16,10 @@ last_updated: 2026-11-23
 
 ## Purpose
 
-Renders an **official product illustration** — one of the scenes drawn in the Assets
-library in Figma and exported as an SVG that ships with this package. `name` selects a
+Renders an **official product illustration** — one of the scenes that ships with this
+package as an SVG. **Illustrations are deprecated as a kind (ASSET-6, 2026-12-05):** the
+names keep rendering so live pages do not break, but no new page takes one and no new
+scene is added; show the product with `ConsoleMockup` (a product visual) instead. `name` selects a
 scene from a closed registry; there is no way to assemble artwork out of markup, so a
 page can only render illustrations design has actually signed off, and a scene can never
 drift between the screens that use it.
@@ -40,7 +42,7 @@ export follows light and dark like the rest of the page.
 - The artwork is a brand mark (a client logo, a framework mark) → those are brand assets, not illustrations.
 - The whole component is "no data here, with a title and an action" → use `empty-state`, which already owns that layout and may embed an `Illustration`.
 - The graphic is a live data visualization → that is a chart, not an illustration.
-- The scene you need is not in the registry → it has to be drawn in Figma and exported first. Do not approximate it in markup.
+- The scene you need is not in the registry → no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
 
 ## Related
 
@@ -55,7 +57,7 @@ export follows light and dark like the rest of the page.
 - Size the illustration from the call site with a class. The root is `w-full` at the canvas aspect ratio, so a narrower column simply gets a smaller scene.
 - Pick the scene that draws the claim next to it, not the one whose filename matches the page title.
 - Find the names in `llms/foundations/illustrations.md` (installed under `node_modules/@aziontech/ui/llms/`), the MCP tool `list_assets` (`kind: "illustration"`) or the Assets example. Never guess a name from a file name or a page title: an unknown name renders the placeholder.
-- To add a scene, export the frame from the Figma assets library (592×300 for a scene, the tile's own size for a tile or crop), drop the `.svg` into `src/assets/illustrations/`, and register it in `registry.ts`. The test fails while a drawing in the folder is unregistered. Never hand-draw one.
+- No scene is added any more (ASSET-6). The registry is closed: the test still fails if a drawing in `src/assets/illustrations/` is unregistered, and the catalog marks every name `deprecated`, with `replacedBy` naming the product visual that takes its place.
 - Leave `<Illustration />` unnamed where a scene is still being drawn: the placeholder frame reserves the space and reads as unfinished on the screen, which is louder than a gap nobody notices.
 
 ## Usage
@@ -161,11 +163,11 @@ export palette in `src/assets/illustrations/palette.ts`. Each role aliases a glo
 
 ## Theme gaps
 
-| Figma variable                                               | Temporary primitive                              | Follow-up                                                                                                                                                |
-| ------------------------------------------------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--bg-surface-overlay` / `--surface-700` (`#4D4D4D`)         | `--illustration-line-strong` → `--text-disabled` | The export binds thin strokes to the overlay fill, whose light value (`#FAFAFA`) would erase them; the role follows the stroke's reading weight instead. |
-| `Global/textColor` (`#EDEDED`)                               | `--illustration-ink`                             | An off-token ink from an older library; folded into the ink role, which moves that path to `#FAFAFA` in dark.                                            |
-| `--surface-600` (`#666666`)                                  | stays as drawn                                   | The dot map is bound to a fixed ramp step; it reads in both themes, so it has no role until design asks for one.                                         |
+| Figma variable                                       | Temporary primitive                              | Follow-up                                                                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--bg-surface-overlay` / `--surface-700` (`#4D4D4D`) | `--illustration-line-strong` → `--text-disabled` | The export binds thin strokes to the overlay fill, whose light value (`#FAFAFA`) would erase them; the role follows the stroke's reading weight instead. |
+| `Global/textColor` (`#EDEDED`)                       | `--illustration-ink`                             | An off-token ink from an older library; folded into the ink role, which moves that path to `#FAFAFA` in dark.                                            |
+| `--surface-600` (`#666666`)                          | stays as drawn                                   | The dot map is bound to a fixed ramp step; it reads in both themes, so it has no role until design asks for one.                                         |
 
 ## Accessibility (WCAG 2.1 AA)
 

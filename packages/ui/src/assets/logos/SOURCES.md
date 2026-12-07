@@ -22,7 +22,7 @@ onto the 14×14 canvas, with a black ink part turned into `currentColor` so it f
   the logo in the other ways outlined below." … "Don't modify color of logo" … "Don't contain logo
   in a box" … "Don't outline logo". The page publishes the files with no permission requirement.
 - **Use:** the purple file as is, on light backgrounds. Do not recolour it. This is why Datadog is
-  **not** in the `Marquee` brand-mark registry (`src/assets/brands/registry.ts`): those marks are
+  **not** in the `Marquee` brand-mark registry (`src/assets/logos/marks/registry.ts`): those marks are
   drawn in `currentColor`, which recolours them.
 
 ### Nitro — `@aziontech/icons`, `packages/icons/src/svg-raw/ai/az-nitro.svg` (`az az-nitro`)
@@ -133,7 +133,7 @@ Checked on 2026-11-12.
 ## Text wordmarks
 
 Owner decision of 2026-11-17: until a brand above grants its logo, Azion UI names it in plain text.
-Each is an entry of `brandWordmarks` in `src/assets/brands/registry.ts`, offered under the same
+Each is an entry of `brandWordmarks` in `src/assets/logos/marks/registry.ts`, offered under the same
 names as the marks with artwork (`Marquee` `marks`, `QuoteTabs` `mark`, the catalog's brand-mark
 list, where it carries `wordmark: true`). A wordmark is the brand's name set in Azion UI's own font,
 type scale and text colour (`text-heading-2xs`, `var(--text-default)` in `Marquee`): it copies

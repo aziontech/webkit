@@ -29,7 +29,7 @@ export const VALUE_DEPRECATIONS = [
 export const DOCUMENTED_DEPRECATIONS = [
   { file: 'packages/ui/examples/select/multiple.vue', message: 'prop multiple' },
   {
-    file: 'packages/ui/src/components/content/console-mockup/widgets/edge-dns-dnssec-fragment.vue',
+    file: 'packages/ui/src/assets/visuals/edge-dns-dnssec-fragment.vue',
     message: 'prop focused'
   }
 ]
