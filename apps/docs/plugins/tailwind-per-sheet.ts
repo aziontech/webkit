@@ -39,10 +39,10 @@ export function tailwindPerSheet(): Plugin[] {
     },
     transform: {
       filter: tailwindParts().generate.filter,
-      async handler(code, id) {
+      async handler(code, id, options) {
         if (!config) return null
         const generate = await freshTailwind(config)
-        return generate.handler.call(this, code, id)
+        return generate.handler.call(this, code, id, options)
       }
     }
   }

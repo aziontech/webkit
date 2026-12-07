@@ -81,7 +81,10 @@ describe('StatsSection', () => {
     const { getByRole, getByText } = band({
       eyebrow: 'Network',
       title: 'Measured on every request',
-      primaryAction: { label: 'See the network', href: 'https://www.azion.com/en/network/' },
+      primaryAction: {
+        label: 'See the network',
+        href: 'https://www.azion.com/en/products/our-network/'
+      },
       secondaryAction: { label: 'Talk to sales', href: 'https://www.azion.com/en/contact-sales/' }
     })
 
@@ -93,14 +96,17 @@ describe('StatsSection', () => {
       getByRole('link', { name: 'See the network' }),
       getByRole('link', { name: 'Talk to sales' })
     ]
-    expect(links[0]).toHaveAttribute('href', 'https://www.azion.com/en/network/')
+    expect(links[0]).toHaveAttribute('href', 'https://www.azion.com/en/products/our-network/')
     expect(links[1]).toHaveAttribute('href', 'https://www.azion.com/en/contact-sales/')
   })
 
   it('draws no header and no actions without a title', () => {
     const { queryByRole } = band({
       eyebrow: 'Network',
-      primaryAction: { label: 'See the network', href: 'https://www.azion.com/en/network/' }
+      primaryAction: {
+        label: 'See the network',
+        href: 'https://www.azion.com/en/products/our-network/'
+      }
     })
 
     expect(queryByRole('heading')).toBeNull()
@@ -111,7 +117,10 @@ describe('StatsSection', () => {
     const { container } = band({
       eyebrow: 'Network',
       title: 'Measured on every request',
-      primaryAction: { label: 'See the network', href: 'https://www.azion.com/en/network/' }
+      primaryAction: {
+        label: 'See the network',
+        href: 'https://www.azion.com/en/products/our-network/'
+      }
     })
 
     await expectNoA11yViolations(container)

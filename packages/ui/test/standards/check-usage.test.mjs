@@ -165,6 +165,20 @@ test('evaluateUsage counts the tree-shakeable root import as the component', () 
   })
 })
 
+test('evaluateUsage takes SettingsRow as the field row of a page started from a block', () => {
+  withDir((app) => {
+    writeVue(app, 'src/App.vue', ['date-picker-root', 'settings-row'])
+    const verdict = evaluateUsage({
+      target: resolveTarget('date-picker'),
+      scan: collectAzionUiImports(app),
+      doctorExitCode: 0,
+      also: ['field']
+    })
+    assert.equal(verdict.pass, true)
+    assert.equal(verdict.checks[2].name, 'imports @aziontech/ui/field or settings-row')
+  })
+})
+
 test('evaluateUsage measures block use by the share of its imports', () => {
   const target = { kind: 'block', id: 'x/y', expected: ['a', 'b', 'c', 'd', 'e'] }
   withDir((app) => {

@@ -171,7 +171,9 @@ base: `node contributing/scripts/hooks-on-diff.mjs --base HEAD` (uncommitted wor
 `--base <first commit>^`; the default diffs the whole branch against `main`. A new block adds
 about 100 KB to the npm package (its files, `llms/blocks/` and the catalog), which the `toolkit`
 gate holds to `scripts/package-size-budget.json`; raise it only with a `Budget-raise:` line in
-`packages/ui/docs/reviews/size-budgets-v6.md` ([`bundle-budget`](../rules/bundle-budget.md)). The full list and what runs only in CI are in
+`packages/ui/docs/reviews/size-budgets-v6.md` ([`bundle-budget`](../rules/bundle-budget.md)).
+A raise of up to 120 KB that names the new block needs no owner approval; a larger one, or a
+raise of a JS entry in `.size-limit.json`, does (DECISIONS R4-OD-3). The full list and what runs only in CI are in
 [CONTRIBUTING, Machine gates](../../CONTRIBUTING.md#machine-gates).
 
 - **Do:** paste the table the runner prints into the pull request.

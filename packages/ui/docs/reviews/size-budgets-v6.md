@@ -5852,3 +5852,5 @@ Budget-raise: feature-scroll-section 27.85 KB → 27.95 KB: the StatTile `deltaU
 Budget-raise: package unpacked 39,000,000 → 39,010,000 bytes: the conformance batch of the console navigation kit and the product visuals and asset moves of run R4 (R4-INT-8, +10,000 bytes), added together as R4-INT-2 asks.
 
 Budget-raise: architecture-tabs-section 19.45 KB → 19.5 KB: `useAutoplayProgress` reading reduced motion after mount (run R4) and the chart `formatSignedNumber` of the console navigation kit each raised it 0.05 KB from 19.4 KB, added together as R4-INT-2 asks.
+
+Budget-raise: media-tabs 10.75 KB → 10.8 KB (measured 10.75 KB), console-trace-scene 78.6 KB → 78.8 KB (measured 78.76 KB), feature-scroll-section 27.85 KB → 28 KB (measured 27.97 KB), feature-tabs-section 59.75 KB → 59.9 KB (measured 59.88 KB): Vite 8.4.1 and rolldown 1.3.4 split these four entries' static imports a little differently (R4-INT-10); every other entry stays within its budget and doc-markdown drops to 43.81 KB.
