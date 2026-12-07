@@ -97,13 +97,13 @@
               ]"
             >
               <AccordionTrigger
-                class="border-b-0! py-(--spacing-md) data-[state=open]:min-h-0 data-[state=open]:pb-0"
+                class="border-b-0! py-(--spacing-md) data-[state=open]:min-h-0 data-[state=open]:pb-(--spacing-xs)"
               >
                 <span class="text-body-md text-(--text-default)">{{ item.question }}</span>
               </AccordionTrigger>
               <AccordionContent>
                 <p
-                  class="m-0 max-w-(--container-2xl) px-(--accordion-inset) pt-(--spacing-xs) pb-(--spacing-md) text-body-sm text-(--text-muted)"
+                  class="m-0 max-w-(--container-2xl) px-(--accordion-inset) pb-(--spacing-md) text-body-sm text-(--text-muted)"
                 >
                   <slot
                     name="answer"
