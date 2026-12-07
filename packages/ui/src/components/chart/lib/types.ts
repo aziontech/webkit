@@ -37,6 +37,8 @@ export interface ChartSeries {
   name: string
   values: ReadonlyArray<number | null>
   color?: ChartColor
+  /** Draws the line dashed, as for a forecast or incomplete span; the legend swatch is dashed too. */
+  dashed?: boolean
 }
 
 export interface ChartPoint {

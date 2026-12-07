@@ -2,7 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import { computed } from 'vue'
 
-  import { homeMetricDefinitions } from './home-metrics'
+  import { homeMetricDefinitions, MAX_HOME_TILES } from './home-metrics'
   import HomeFirstAccess from './parts/home-first-access.vue'
   import HomePanels from './parts/home-panels.vue'
   import HomeUsageBand from './parts/home-usage-band.vue'
@@ -15,9 +15,21 @@
     sampleUserName
   } from './sample'
 
-  /** The four tiles of the usage band, in the order they render. */
+  /** A tile of the usage band: the four default ids, or the id of a tile passed in tiles. */
   export type HomeDashboardMetricId =
-    'data-transferred' | 'requests-per-second' | 'bandwidth-saving' | 'data-offload'
+    'data-transferred' | 'requests-per-second' | 'bandwidth-saving' | 'data-offload' | (string & {})
+
+  /** The fixed part of one usage tile: what it measures, not its figure. */
+  export interface HomeDashboardTile {
+    /** The key its figure goes under in metrics. */
+    id: HomeDashboardMetricId
+    /** The tile label, in sentence case. */
+    label: string
+    /** The unit after the figure. */
+    unit: string
+    /** One sentence that defines the figure, shown in the tile's Hint. */
+    hint: string
+  }
 
   /** The measured part of one usage tile. */
   export interface HomeDashboardMetric {
@@ -59,6 +71,8 @@
     userName?: string
     /** Time-of-day greeting before the name. */
     greeting?: string
+    /** The usage band tiles, in order: four or five. Left out, Data transferred, Requests per second, Bandwidth saving and Data offload; tiles past the fifth are not drawn. */
+    tiles?: HomeDashboardTile[]
     /** The usage band figures. Left out, the sample renders. */
     metrics?: HomeDashboardMetrics
     /** What every usage delta compares against, read beside it. */
@@ -73,6 +87,8 @@
     recents?: HomeDashboardResource[]
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight; the popover shows Checking until it ends with a matching answer. */
+    checkingDomain?: boolean
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
     loading?: boolean
     /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
@@ -82,6 +98,7 @@
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
     userName: undefined,
     greeting: 'Good morning',
+    tiles: undefined,
     metrics: undefined,
     comparison: 'vs previous 24 hours',
     projects: undefined,
@@ -89,6 +106,7 @@
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
+    checkingDomain: false,
     loading: false,
     error: ''
   })
@@ -96,7 +114,7 @@
   const emit = defineEmits<{
     retry: [event: MouseEvent]
     'create-project': [event: MouseEvent]
-    'check-domain': [name: string]
+    'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
     'copy-prompt': [event: MouseEvent]
   }>()
@@ -126,7 +144,7 @@
   const name = computed(() => props.userName ?? sampleUserName)
   const metricValues = computed(() => fallback(props.metrics, sampleMetrics, {}))
   const tiles = computed(() =>
-    homeMetricDefinitions.map((definition) => ({
+    (props.tiles ?? homeMetricDefinitions).slice(0, MAX_HOME_TILES).map((definition) => ({
       ...definition,
       ...(metricValues.value[definition.id] ?? { value: null, delta: null })
     }))
@@ -194,8 +212,9 @@
     :greeting="greeting"
     :name="name"
     :domain-availability="domainAvailability"
+    :checking-domain="checkingDomain"
     @create-project="(event) => emit('create-project', event)"
-    @check-domain="(value) => emit('check-domain', value)"
+    @check-domain="(event, value) => emit('check-domain', event, value)"
     @register-domain="(event, value) => emit('register-domain', event, value)"
     @copy-prompt="(event) => emit('copy-prompt', event)"
   />

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import EditResource from '../../../../blocks/edit/edit-resource/edit-resource.vue'
 import DataStreamPage from '../../../../blocks/edit/edit-resource/parts/data-stream-page.vue'
+import DeployableSettingsPage from '../../../../blocks/edit/edit-resource/parts/deployable-settings-page.vue'
 import CacheSettings from '../../../../blocks/edit/edit-resource/variants/cache-settings.vue'
 import DangerZone from '../../../../blocks/edit/edit-resource/variants/danger-zone.vue'
 import DataStream from '../../../../blocks/edit/edit-resource/variants/data-stream.vue'
@@ -129,9 +130,10 @@ describe('edit-resource#DangerZone', () => {
       return el!
     })
     const confirm = Array.from(dialog.querySelectorAll('button')).find(
-      (el) => el.textContent?.trim() === 'Delete project'
+      (el) => el.textContent?.trim() === 'Delete web-app'
     )!
     expect(confirm.hasAttribute('disabled')).toBe(true)
+    expect(screen.getAllByRole('button', { name: 'Delete project' })).toHaveLength(1)
     await fireEvent.update(dialog.querySelector('input')!, 'web-app')
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
   })
@@ -466,5 +468,32 @@ describe('edit-resource subscription modules (A7-R6-10)', () => {
         'Contact sales to activate this module.'
       )
     )
+  })
+})
+
+describe('edit-resource DeployableSettingsPage', () => {
+  it('adds a domain to the form, saves it through persist and leaves out the tab bar on request', async () => {
+    const saved: unknown[] = []
+    const persist = (value: unknown) => {
+      saved.push(value)
+      return Promise.resolve()
+    }
+    const view = render(DeployableSettingsPage, { props: { persist, pageTabs: false } })
+    expect(view.queryByRole('tablist')).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Add domain' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Add domain' })
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add domain' }))
+    expect(dialog.textContent).toContain('Enter a domain.')
+    await fireEvent.update(within(dialog).getByRole('textbox'), 'www.example.com')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add domain' }))
+    expect(dialog.textContent).toContain('This resource already answers on this domain.')
+    await fireEvent.update(within(dialog).getByRole('textbox'), 'shop.example.org')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add domain' }))
+    await waitFor(() => expect(view.container.textContent).toContain('shop.example.org'))
+    const save = await screen.findByRole('button', { name: /^Save/ }, wait)
+    await fireEvent.click(save)
+    await waitFor(() => expect(saved).toHaveLength(1))
+    const domains = (saved[0] as { domains: { domain: string }[] }).domains.map((row) => row.domain)
+    expect(domains).toContain('shop.example.org')
   })
 })

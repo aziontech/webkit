@@ -15,7 +15,11 @@
     formatFieldValue,
     statusSeverity
   } from '../lib/event-log'
-  import type { EventsExplorerEventLevel, EventsExplorerField } from '../view-events-explorer.vue'
+  import type {
+    EventsExplorerEventLevel,
+    EventsExplorerField,
+    EventsExplorerPaging
+  } from '../view-events-explorer.vue'
 
   export interface EventsTableProps {
     /** The matching events. */
@@ -32,6 +36,8 @@
     compact: boolean
     /** Every event that matches on the server. */
     total?: number
+    /** Pages with a pagination footer, or one list that loads more at its end. */
+    paging: EventsExplorerPaging
     /** More events exist after the last one. */
     moreRows: boolean
     /** The next events are loading. */
@@ -206,7 +212,10 @@
             description="Widen the period or clear a filter to see more of the log."
           />
         </template>
-        <template #load-more>
+        <template
+          v-if="paging === 'more'"
+          #load-more
+        >
           <DataTableLoadMore
             :more-rows="moreRows"
             :loading-more="loadingMore"
@@ -214,7 +223,7 @@
           />
         </template>
         <template
-          v-if="(total ?? events.length) > 0"
+          v-if="paging === 'pages' && (total ?? events.length) > 0"
           #pagination
         >
           <DataTablePagination

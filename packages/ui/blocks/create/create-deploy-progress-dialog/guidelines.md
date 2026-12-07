@@ -43,17 +43,19 @@ Retry failed appears only when the run settled with failures, as a secondary but
 
 ### Outcome toast — through `toast`
 
-One toast id for the run, raised only while the dialog is hidden, so it never covers the dialog's own footer: `toast.loading` with "It keeps running if you leave." while the run goes on, then `toast.success` or `toast.error` (`duration: 0`, `closable`) with **Edit** and **Redeploy** when it settles. Opening the dialog dismisses the toast; a run that settled while the dialog was open already showed its outcome there, so closing it raises no toast. Edit reopens the dialog on the failed rows; Redeploy emits `redeploy` so the page runs every setting again. Never View deployments. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+The run lives in the package run store (`@aziontech/ui/use-async-run`) under one id, so it keeps reporting after the page unmounts. Its toast shows only while the dialog is hidden, so it never covers the dialog's own footer: the block starts the run in the store (`startRun`) as soon as a row leaves the queue, with `reportsInline` true while the dialog is open, so the loading toast ("It keeps running if you leave.") shows only while the dialog is hidden, and when the rows settle `settleRun` turns it into the success toast or the permanent failure toast (`closable`) with exactly **Edit** and **Redeploy**. Opening the dialog dismisses the progress toast and hiding it raises it again, and a run that settles while the dialog is open (`reportsInline`) already showed its outcome there, so closing it raises no toast. Leaving the page never dismisses the run's toast. Edit reopens the dialog on the failed rows; Redeploy emits `redeploy` so the page runs every setting again. Never View deployments. This page body raises its toasts only through the run store and `toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
 The block takes the run through props and emits every action; it runs no deploy and fakes no progress. `DeployProgressDialogItem` and `DeployProgressDialogProps` are exported from `create-deploy-progress-dialog.vue`, and `sample.ts` holds the sample runs (`sampleRunningItems` renders when `items` is left out; `sampleDeployedItems` and `samplePartialItems` are what the variants pass). The page updates each row's `status` as the deploy reports it; the title, the bar, the filter counts and the toast follow from the rows.
 
-| Prop           | Type                         | What it does                                                                                                       |
-| -------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `items`        | `DeployProgressDialogItem[]` | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed) and the failure `message`. |
-| `resourceName` | `string`                     | The resource being deployed, the page heading and the toast description.                                           |
-| `v-model:open` | `boolean`                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                     |
+| Prop           | Type                                         | What it does                                                                                                                             |
+| -------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`        | `DeployProgressDialogTarget[]`               | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. |
+| `statuses`     | `Record<string, DeployProgressDialogStatus>` | The status per item id; it wins over the item's own, so the targets a drawer handed off pass unchanged.                                  |
+| `messages`     | `Record<string, string>`                     | The failure reason per item id; it wins over the item's own.                                                                             |
+| `resourceName` | `string`                                     | The resource being deployed, the page heading and the toast description.                                                                 |
+| `v-model:open` | `boolean`                                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                                           |
 
 | Event      | Payload          | When                                                       |
 | ---------- | ---------------- | ---------------------------------------------------------- |
@@ -72,7 +74,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 <script setup lang="ts">
   import CreateDeployProgressDialog from './create-deploy-progress-dialog.vue'
 
-  const { settings, retry, redeploy } = useDeployRun(deploymentId)
+  const { settings, retry, redeploy } = useDeployment(deploymentId)
 </script>
 
 <template>
@@ -85,7 +87,9 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `handoff` (event, targets) and closes: pass those targets as `items` as they are, open the dialog, and report each one's progress through `statuses` and `messages`. The page starts no run toast of its own for it, since this block's run store entry reports it (the drawer's ProgressHandoff variant wires the two).
+
+`useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and its import.
 
 ## Do
 
@@ -127,6 +131,6 @@ Then delete `sample.ts` and its import.
 ## Related
 
 - `state/state-async-submit` — the toast rule this block follows.
-- `create/create-deploy-drawer` — the standard way to deploy.
+- `create/create-deploy-drawer` — the standard way to deploy; its `handoff` opens this dialog for a multi-target deploy.
 - `create/create-release-impact` — what a release reaches, before it runs.
 - `OutcomeIcon` — the settled mark.

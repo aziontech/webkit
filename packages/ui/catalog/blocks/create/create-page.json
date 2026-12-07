@@ -7,12 +7,12 @@
   },
   {
    "name": "CreateOrganization",
-   "summary": "Create organization: General with Name and a Mark picked from six compact RadioGroup card colors (three per row on a phone, one row of six from the small breakpoint) built from semantic tokens, each a marble Avatar seeded by the name, and an In the header preview that follows the name and the color; an Owner row with the signed-in user's Avatar and Owner and Active Tags; First workspace with its name prefilled; and a collapsed Advanced section of Selects. A name already in use is invalid on submit; Save shows its loading state and confirms in a success toast, and a failed request raises an error toast with Retry.",
+   "summary": "Create organization: General with Name and a Mark picked from six compact RadioGroup card colors (three per row on a phone, one row of six from the small breakpoint) built from semantic tokens, each a marble Avatar seeded by the name, and an In the header preview that follows the name and the color; an Owner row with the signed-in user's Avatar and Owner and Active Tags; First workspace with its name prefilled; and a collapsed Advanced section of Selects. A name already in use is invalid on submit; Save shows its loading state and confirms in a success toast that names the organization, and a failed request shows a danger Alert with Retry under the heading.",
    "file": "blocks/create/create-page/variants/create-organization.vue"
   },
   {
    "name": "CreatePurge",
-   "summary": "Create purge: a Target section of wide rows choosing the Layer and the Purge type with RadioGroup choice cards, an Arguments section whose monospace Textarea follows the chosen type, a warning Alert, and a bar with only Cancel and Purge, which shows its loading state and confirms in a toast (or an error toast with Retry). Choosing Tiered Cache leaves Cache Key as the only allowed type.",
+   "summary": "Create purge: a Target section of wide rows choosing the Layer and the Purge type with RadioGroup choice cards, an Arguments section whose monospace Textarea follows the chosen type, a warning Alert, and a bar with only Cancel and Purge, which shows its loading state and confirms in a toast (or a danger Alert with Retry under the heading). Choosing Tiered Cache leaves Cache Key as the only allowed type.",
    "file": "blocks/create/create-page/variants/create-purge.vue"
   },
   {
@@ -29,6 +29,7 @@
  "sfcFile": "blocks/create/create-page/create-page.vue",
  "guidelinesFile": "blocks/create/create-page/guidelines.md",
  "fileSources": [
-  "domain-validation.ts"
+  "domain-validation.ts",
+  "parts/create-domain-fields.vue"
  ]
 }

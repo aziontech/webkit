@@ -7,6 +7,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import MfaMembersPanel from './parts/mfa-members-panel.vue'
@@ -33,8 +34,8 @@
     members?: MfaSettingsMember[]
     /** A request is in flight: with no people it is the first load, with people a refresh. */
     loading?: boolean
-    /** Why the MFA status could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the MFA status could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<MfaSettingsProps>(), {
@@ -64,7 +65,7 @@
     { immediate: true }
   )
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
 
   const withoutMfa = computed(() => items.value.filter((member) => !member.enabled))
 

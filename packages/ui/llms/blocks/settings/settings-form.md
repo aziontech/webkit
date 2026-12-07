@@ -1,11 +1,11 @@
 # SettingsForm (`settings/settings-form`)
 
-> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
+> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save that mounts (sliding up) only once the form differs from what was saved, as every settings bar does (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
 
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-form")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-shortcuts`, `use-unsaved-changes`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -46,13 +46,13 @@ One `SettingsRow` per setting, with a `title` and a one-sentence `description`. 
 
 ### D. Save — `SaveBar`, `Button` (required)
 
-SaveAll ends with one full-bleed sticky `SaveBar variant="plain"` holding an outlined Discard and the primary Save, both medium. While saving, the `fieldset` and Discard are disabled and Save takes `:loading`. Discard and Save stay disabled until the form differs from what was saved (`useUnsavedChanges` tracks the baseline and `commit()` moves it on a successful save). Discard puts back the last saved values and clears the errors. A successful save shows a `Profile saved.` success toast; a rejected one says `The profile wasn't saved.` with the reason in the `SaveBar`'s leading slot (a danger icon and an `alert`), beside the Save that retries, and leaves the form dirty; no toast, which would land on the bar it points to. In SavePerGroup and SavePerCard there is no `SaveBar`: each group or card is its own `form` with its own baseline (`useUnsavedChanges`, through the block's `useCardSave`), and its `Card` footer carries a secondary submit Save for that card only, disabled until that card differs from what was saved. Save emits `submit` with the card's values; the card's `loading` locks its fieldset and spins its Save, and when `loading` falls with no `error` the card's values become its baseline and a toast naming the card confirms; with an `error` an error toast with Retry says the card wasn't saved and the edits stay. A dirty card asks the browser to confirm a reload or a tab close. SavePerCard puts an optional docs `Link` on the footer's start.
+SaveAll ends with one full-bleed sticky `SaveBar variant="plain"` holding an outlined Discard and the primary Save, both medium. The bar is mounted only once the form differs from what was saved (or while a save runs or has failed), and slides up when it appears (`translate-y-2` and opacity, `motion-reduce:transition-none`), as `azion-ui-create-surface` asks of a settings page: a clean page shows no bar and reserves no height. While saving, the `fieldset` and Discard are disabled and Save takes `:loading`. Save is disabled while nothing differs from what was saved, which only happens in the instant the bar leaves (`useUnsavedChanges` tracks the baseline and `commit()` moves it on a successful save). Discard puts back the last saved values and clears the errors. A successful save shows a `Profile saved.` success toast; a rejected one says `The profile wasn't saved.` with the reason in the `SaveBar`'s leading slot (a danger icon and an `alert`), beside the Save that retries, and leaves the form dirty; no toast, which would land on the bar it points to. In SavePerGroup and SavePerCard there is no `SaveBar`: each group or card is its own `form` with its own baseline (`useUnsavedChanges`, through the block's `useCardSave`), and its `Card` footer carries a secondary submit Save for that card only, disabled until that card differs from what was saved. Save emits `submit` with the card's values; the card's `loading` locks its fieldset and spins its Save, and when `loading` falls with no `error` the card's values become its baseline and a toast naming the card confirms; with an `error` an error toast with Retry says the card wasn't saved and the edits stay. A dirty card asks the browser to confirm a reload or a tab close. SavePerCard puts an optional docs `Link` on the footer's start.
 
 ### E. Profile sections — `SettingsRow`, `Card`, `Item`, `Input`, `Select`, `Switch`, `Button` (Profile only)
 
 The Profile variant adds `SettingsGroup`, `Textarea`, `Tag`, `ConfirmDialog`, `Skeleton` and `Alert` to these parts.
 
-The Profile variant stacks one `SettingsGroup` per group (General, Company information, Address information, Login settings, Source control, Appearance, Danger zone), each with a `hint` and an `anchor` over a flush `Card` whose `Item.List` holds the rows. Client ID is plain text in the code face with a ghost `CopyButton` beside it and no field border (read-only, so it never looks like the editable fields around it; support asks for it); the source-control actions that open the provider carry the external-link glyph and say (opens in a new tab); Billing emails is a three-row `Textarea` that starts empty (an editable contact field never carries sample data) and is required; address rows use `postal-code`, `address-line1` and `address-line2` autocomplete. Requiring MFA is not a switch here: `account/account-mfa-settings` owns it, and the Multi-factor authentication row links there with `Manage MFA`. Source-control providers are `Item`s with `Item.Media`, a success `Tag` (`Active`) when connected, and `Manage` or `Connect` opening the provider in a new tab. The unsaved-changes `SaveBar` rises with a motion-reduced transition once the form differs from the saved copy. The danger Delete account opens a `variant="danger"` `ConfirmDialog` with a warning `Alert` and the typed confirmation from `confirmation-phrase` (`Type <account name> to confirm.`); its confirm stays disabled until the typed name matches exactly. ProfileLoading puts three `Card`s of `Skeleton` rows in place of the sections (`aria-busy`); ProfileError puts a danger `Alert` with Retry there; the heading stays in both.
+The Profile variant stacks one `SettingsGroup` per group (General, Company information, Address information, Login settings, Source control, Appearance, Danger zone), each with a `hint` and an `anchor` over a flush `Card` whose `Item.List` holds the rows. Client ID is plain text in the code face with a ghost `CopyButton` beside it and no field border (read-only, so it never looks like the editable fields around it; support asks for it); the source-control actions that open the provider carry the external-link glyph and say (opens in a new tab); Billing emails is a three-row `Textarea` that starts empty (an editable contact field never carries sample data) and is required; address rows use `postal-code`, `address-line1` and `address-line2` autocomplete. Country lists every ISO 3166-1 country, named in the page locale through `Intl.DisplayNames` (`countries.ts`), with lower-case alpha-2 codes as values; pass `countries` to narrow or rename them. Requiring MFA is not a switch here: `account/account-mfa-settings` owns it, and the Multi-factor authentication row links there with `Manage MFA`. Source-control providers are `Item`s with `Item.Media`, a success `Tag` (`Active`) when connected, and `Manage` or `Connect` opening the provider in a new tab. The unsaved-changes `SaveBar` rises with a motion-reduced transition once the form differs from the saved copy. The danger Delete account opens a `variant="danger"` `ConfirmDialog` with a warning `Alert` and the typed confirmation from `confirmation-phrase` (`Type <account name> to confirm.`); its confirm stays disabled until the typed name matches exactly. ProfileLoading puts three `Card`s of `Skeleton` rows in place of the sections (`aria-busy`); ProfileError puts a danger `Alert` with Retry there; the heading stays in both.
 
 ### F. Shortcut keycap — `Kbd` (optional)
 
@@ -60,7 +60,7 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Retry emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends).
+The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Retry emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year.
 
 | Prop           | Type                           | What it does                                                                                                                                                                          |
 | -------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -156,7 +156,7 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset and one sticky Discard and Save footer.
+- SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset; the sticky Discard and Save footer mounts on the first edit.
 - Saving: `loading` with an edit in `defaultDraft`; the whole fieldset and Discard are disabled and Save shows its loading state.
 - SaveError: `error` with an edit in `defaultDraft`; the server rejects the save; the save bar says the profile wasn't saved with the reason beside Save, and the form stays dirty with every entry.
 - SavePerGroup: Preferences split into General and Notifications cards, each with its own secondary Save, disabled until that card changes.
@@ -254,11 +254,19 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const timezones = [
-    { label: '(UTC+00:00) UTC', value: 'utc' },
-    { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
-    { label: '(UTC-05:00) New York', value: 'america-new_york' },
-    { label: '(UTC-03:00) São Paulo', value: 'america-sao_paulo' },
-    { label: '(UTC+00:00) London', value: 'europe-london' }
+    { label: 'Coordinated Universal Time (UTC)', value: 'utc' },
+    { label: 'Pacific Time (Los Angeles)', value: 'america-los_angeles' },
+    { label: 'Mountain Time (Denver)', value: 'america-denver' },
+    { label: 'Central Time (Chicago)', value: 'america-chicago' },
+    { label: 'Eastern Time (New York)', value: 'america-new_york' },
+    { label: 'Brasília Time (São Paulo)', value: 'america-sao_paulo' },
+    { label: 'Argentina Time (Buenos Aires)', value: 'america-argentina-buenos_aires' },
+    { label: 'Greenwich Mean Time (London)', value: 'europe-london' },
+    { label: 'Central European Time (Berlin)', value: 'europe-berlin' },
+    { label: 'India Standard Time (Kolkata)', value: 'asia-kolkata' },
+    { label: 'Singapore Time (Singapore)', value: 'asia-singapore' },
+    { label: 'Japan Standard Time (Tokyo)', value: 'asia-tokyo' },
+    { label: 'Australian Eastern Time (Sydney)', value: 'australia-sydney' }
   ]
   const labelOf = (list: SelectOptionItem[]) => (value: string) =>
     list.find((option) => option.value === value)?.label ?? ''
@@ -492,60 +500,68 @@ Each variant is the same screen in another state: `get_block("settings/settings-
       </fieldset>
     </div>
 
-    <SaveBar
-      variant="plain"
-      shortcut="meta+s"
-      @save="onSaveShortcut"
+    <Transition
+      enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-from-class="translate-y-2 opacity-0"
+      leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-to-class="translate-y-2 opacity-0"
     >
-      <template
-        v-if="failed"
-        #leading
+      <SaveBar
+        v-if="dirty || submitting || failed"
+        variant="plain"
+        shortcut="meta+s"
+        @save="onSaveShortcut"
       >
-        <i
-          class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
-          aria-hidden="true"
-        />
-        <p
-          role="alert"
-          class="min-w-0 text-body-sm text-(--text-default)"
+        <template
+          v-if="failed"
+          #leading
         >
-          <span class="text-label-sm">The profile wasn't saved.</span>
-          {{ error }}
-        </p>
-      </template>
-      <template #actions>
-        <Button
-          type="button"
-          label="Discard"
-          variant="outline"
-          size="medium"
-          :disabled="submitting || !dirty"
-          @click="discard"
-        />
-        <Button
-          variant="primary"
-          size="medium"
-          :loading="submitting"
-          :disabled="!dirty"
-          @click="submit"
-          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
-        >
-          Save
-          <span
-            v-if="shortcutsEnabled"
-            class="pointer-coarse:hidden"
+          <i
+            class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
             aria-hidden="true"
-            data-testid="shortcut-hint"
+          />
+          <p
+            role="alert"
+            class="min-w-0 text-body-sm text-(--text-default)"
           >
-            <Kbd
-              meta
-              size="small"
-              >S</Kbd
+            <span class="text-label-sm">The profile wasn't saved.</span>
+            {{ error }}
+          </p>
+        </template>
+        <template #actions>
+          <Button
+            type="button"
+            label="Discard"
+            variant="outline"
+            size="medium"
+            :disabled="submitting || !dirty"
+            @click="discard"
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            :loading="submitting"
+            :disabled="!dirty"
+            @click="submit"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
+          >
+            Save
+            <span
+              v-if="shortcutsEnabled"
+              class="pointer-coarse:hidden"
+              aria-hidden="true"
+              data-testid="shortcut-hint"
             >
-          </span>
-        </Button>
-      </template>
-    </SaveBar>
+              <Kbd
+                meta
+                size="small"
+                >S</Kbd
+              >
+            </span>
+          </Button>
+        </template>
+      </SaveBar>
+    </Transition>
   </form>
 </template>
 ```
@@ -574,18 +590,6 @@ export interface ProfilePlace {
 }
 
 export const profilePlaces: ProfilePlace[] = [
-  {
-    key: 'country',
-    label: 'Country',
-    options: [
-      { label: 'Brazil', value: 'br' },
-      { label: 'Canada', value: 'ca' },
-      { label: 'Germany', value: 'de' },
-      { label: 'Japan', value: 'jp' },
-      { label: 'United Kingdom', value: 'gb' },
-      { label: 'United States', value: 'us' }
-    ]
-  },
   {
     key: 'state',
     label: 'State or region',
@@ -704,5 +708,33 @@ export const sampleProfileAccount: ProfileAccountForm = {
   address: '100 Market Street',
   apartment: 'Suite 400',
   allowSocialLogin: true
+}
+```
+
+## `countries.ts`
+
+```ts
+/** One country choice: the ISO 3166-1 alpha-2 code in lower case, and its name. */
+export interface CountryOption {
+  label: string
+  value: string
+}
+
+export const countryCodes = (
+  'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS ' +
+  'BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE ' +
+  'EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM ' +
+  'HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC ' +
+  'LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA ' +
+  'NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW ' +
+  'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO ' +
+  'TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'
+).split(' ')
+
+export function countryOptions(locale: string): CountryOption[] {
+  const names = new Intl.DisplayNames([locale, 'en'], { type: 'region' })
+  return countryCodes
+    .map((code) => ({ label: names.of(code) ?? code, value: code.toLowerCase() }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale))
 }
 ```

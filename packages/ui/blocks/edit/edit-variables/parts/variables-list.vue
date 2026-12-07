@@ -18,7 +18,6 @@
   import { computed, ref } from 'vue'
 
   import { SECRET_MASK, type VariablesRow } from '../lib/variables-rows'
-  import { scopeSummary } from '../lib/variables-scope'
 
   export interface VariablesListProps {
     /** The rows to list; filtered, sorted and paged in the browser. */
@@ -46,7 +45,6 @@
     },
     { accessorKey: 'id', header: 'ID', minWidth: 80 },
     { accessorKey: 'value', header: 'Value', grow: 2, minWidth: 120 },
-    { accessorKey: 'scope', header: 'Scope', minWidth: 80 },
     { accessorKey: 'lastModified', header: 'Last modified', sortable: true, minWidth: 80 },
     { id: 'actions', type: 'action', hideable: false }
   ]
@@ -226,23 +224,6 @@
                   :author="row.lastEditor"
                   :avatar-src="row.lastEditorAvatar || undefined"
                 />
-              </template>
-
-              <template #cell-scope="{ value }">
-                <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                  <span
-                    v-for="item in scopeSummary(value)"
-                    :key="item.label"
-                    class="truncate whitespace-nowrap"
-                  >
-                    {{ item.label }}
-                    <span
-                      v-if="item.detail"
-                      class="text-(--text-muted)"
-                      >{{ item.detail }}</span
-                    >
-                  </span>
-                </div>
               </template>
 
               <template #cell-actions="{ row }">

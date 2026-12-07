@@ -7,8 +7,7 @@
   import {
     type Condition,
     criteriaColumns,
-    operatorLabel,
-    OPERATORS,
+    type RuleBuilderOption,
     takesArgument
   } from '../lib/rule-builder'
 
@@ -19,11 +18,16 @@
     errors: Record<string, string>[][]
     /** The variables of the rule's phase. */
     variables: { value: string }[]
+    /** The operators a condition compares with. */
+    operators: RuleBuilderOption[]
     /** The form is saving. */
     submitting: boolean
   }
 
-  defineProps<RuleCriteriaEditorProps>()
+  const props = defineProps<RuleCriteriaEditorProps>()
+
+  const operatorLabel = (value: string) =>
+    props.operators.find((operator) => operator.value === value)?.label ?? ''
 
   const groups = defineModel<Condition[][]>('groups', { required: true })
 </script>
@@ -61,7 +65,7 @@
     </template>
     <template #cell-operator="{ value, update }">
       <Select
-        :options="OPERATORS"
+        :options="operators"
         :model-value="value"
         size="large"
         class="w-full"

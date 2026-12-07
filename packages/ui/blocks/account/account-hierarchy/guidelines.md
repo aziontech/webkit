@@ -54,20 +54,20 @@ No resource: a flush `EmptyState` with Create workspace replaces the table. Load
 
 ### Outcomes — through `toast`
 
-Every action ends in a success toast. Move and Delete carry Undo. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+With the sample, every action ends in a success toast. With your `resources` the block only emits: the page toasts once each request resolves, so nothing claims success before the server does. Move and Delete carry Undo. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches nothing. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
 
-| Prop           | Type                                 | What it does                                                                                                          |
-| -------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `resources`    | `AccountHierarchyResource[]`         | Every organization, group and workspace, flat; the tree is built from `parentId`. Pass `[]` for an account with none. |
-| `currentId`    | `string`                             | The workspace the person is in, marked with a check.                                                                  |
-| `roleBindings` | `AccountHierarchyRoleBinding[]`      | The role bindings of the one selected resource, in the Permissions tab.                                               |
-| `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings when it holds one id.                                            |
-| `loading`      | `boolean`                            | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh.              |
-| `error`        | `string`                             | Why the load failed, shown in the danger `Alert` with Retry.                                                          |
+| Prop           | Type                                 | What it does                                                                                                                                                                                                                         |
+| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `resources`    | `AccountHierarchyResource[]`         | Every organization, group and workspace, flat; the tree is built from `parentId`. Pass `[]` for an account with none.                                                                                                                |
+| `currentId`    | `string`                             | The workspace the person is in, marked with a check.                                                                                                                                                                                 |
+| `roleBindings` | `AccountHierarchyRoleBinding[]`      | The role bindings of the one selected resource, in the Permissions tab.                                                                                                                                                              |
+| `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings when it holds one id.                                                                                                                                                           |
+| `loading`      | `boolean`                            | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh.                                                                                                                             |
+| `error`        | `ResourceErrorInput`                 | Why the load failed, shown in the danger `Alert` with Retry. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 
 | Event     | Payload                               | When                                                                                  |
 | --------- | ------------------------------------- | ------------------------------------------------------------------------------------- |

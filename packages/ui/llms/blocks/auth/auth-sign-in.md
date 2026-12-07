@@ -194,6 +194,26 @@ The token card, `token-sign-in.vue` (`TokenSignInProps` and `TokenSignInFailure`
 </template>
 ```
 
+Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code. `account`, `setupKey` and `recoveryCodes` are required: the cards hold no sample secret, QR code or recovery codes, and only their variants pass the sample ones:
+
+| Prop / event                 | Type                                                                   | What it does                                                                                                                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`                    | `string`                                                               | The account the code is for, in the help text (and, on setup, the QR code's name and the `otpauth://` URI).                                                                                                                            |
+| `setupKey`                   | `string`                                                               | MfaSetup only: the secret the API returns, shown as the setup key and encoded in the QR code.                                                                                                                                          |
+| `recoveryCodes`              | `string[]`                                                             | MfaSetup only: the one-time recovery codes the API returns with the secret, listed with Download and Copy.                                                                                                                             |
+| `continueHref`, `signInHref` | `string`                                                               | Where MfaSetup's Continue to Console (default `/home`) and MfaCode's Sign in with another account (default `/login`) lead.                                                                                                             |
+| `verify`                     | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Retry. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
+| `verified`                   | `(code)`                                                               | The server accepted the code: MfaCode signs in (route on it), MfaSetup moves on to the recovery codes.                                                                                                                                 |
+
+```vue
+<MfaCodeCard
+  :account="challenge.email"
+  sign-in-href="/sign-in"
+  :verify="(code) => session.verifyMfa(challenge.id, code)"
+  @verified="router.replace(next ?? '/')"
+/>
+```
+
 To go live, render the block from the route that owns the session and pass what the request returns. Clear `error` when a new request starts, so the same failure shows again:
 
 ```vue
@@ -273,7 +293,7 @@ To go live, render the block from the route that owns the session and pass what 
 - **Field labels:** one to two words, no colon, no parentheses: `Email`, `Work email`, `Password`, `New password`, `Confirm password`.
 - **Links:** sentence case: `Forgot your password?`, `Resend email`.
 - **Field errors:** what is wrong or what to enter, with a period: `Enter your email address.`, `Enter your password.`, `Enter a valid email address.`, `Passwords don't match.`
-- **401 notice:** `Incorrect email or password. Check both and try again.`
+- **401 field error:** `Incorrect email or password. Check both and try again.`, in the password field's `Field.Error`, never in a notice.
 - **503 notice:** says what is down and what is not lost, never a claim the server did not check (it never read the credentials): `Sign-in is unavailable right now. What you entered is kept; retry in a few minutes.`
 - **500 notice:** says what failed and what state the user is in, code last: `Sign-in failed on our side. You are still signed out. Error 500.`
 - **Timeout notice:** names the unknown, never a failure: `The server did not answer in time. Your session may already be open.`
@@ -313,19 +333,19 @@ To go live, render the block from the route that owns the session and pass what 
 - Submitting: `loading` on the password step; Sign in in flight: the primary `Button` loading, the fieldset disabled, the form `aria-busy`.
 - ProvidersLoading: `providersLoading`; the Login card while the identity providers load; two `Skeleton` bars in a `role="status"` region (`Preparing sign-in providers`) replace Google and GitHub over the `or` divider, and the email step works meanwhile.
 - CheckInbox: the `/signup/verify` card: where the link went, the resend prompt and a secondary Return to sign in.
-- IncorrectCredentials: `error="bad-credentials"`; 401 on Sign in, on the password step of the same two-step card; a danger notice under the heading, no action, the password cleared.
+- IncorrectCredentials: `error="bad-credentials"`; 401 on Sign in, on the password step of the same two-step card; the message on the password field (`invalid`, `Field.Error`), the password cleared and focused, no notice and no action.
 - ServiceUnavailable: `error="service-unavailable"`; 503 on Sign in; a warning notice with Retry, credentials kept.
 - ServerError: `error="server-error"`; 500 on the request; a danger notice with Retry in the card instead of a toast.
 - Timeout: `error="timeout"`; no response; the same notice as the 500 in warning, with Retry, because the request may have gone through.
 - EmailAlreadyRegistered: 409 on Sign up; the same Check your inbox notice as a new address, so the screen reveals nothing.
-- MfaSetup: turning on multi-factor authentication: three numbered steps, a `QrCode` of the `otpauth://` URI the API returns (issuer, account and secret) with the setup key and its `CopyButton` for people who cannot scan, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code; a wrong code (`000000` in the demo) clears it, marks the field invalid with the reason and keeps focus; no answer (`999999`) is a warning notice with Retry; success is a success notice, then the recovery codes the API issues once: eight 8-character codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console waits for, so the recovery path MfaCode offers always has codes behind it.
+- MfaSetup: turning on multi-factor authentication: three numbered steps, a `QrCode` of the `otpauth://` URI the API returns (issuer, account and secret) with the setup key and its `CopyButton` for people who cannot scan, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code; a wrong code (`rejected` from `verify`; `000000` in the demo) clears it, marks the field invalid with the reason and keeps focus; no answer (`unreachable`; `999999` in the demo) is a warning notice with Retry; success emits `verified` and is a success notice, then the recovery codes the API issues once: eight 8-character codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console waits for, so the recovery path MfaCode offers always has codes behind it.
 - MfaCode: the sign-in challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`), that submits on `complete`, Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with another account. Same outcomes as MfaSetup: field reason for a rejected code, warning notice with Retry when the check does not answer.
 - OauthConsent: the authorize screen. The app (square `Avatar` with its initials, name, publisher, site), the signed-in account in an outlined `Item` with Switch account, the scopes in an `Item.List`, the redirect URL and where to revoke, then Deny / Allow. The pressed answer shows its loading state and locks the other; the outcome lands in the notice slot (`success` for Allow, `info` for Deny) and both stay locked.
 - DeviceAuthorization: device or CLI sign-in. The code the terminal printed (`WDJB-MJHT`) in large mono text, the request details in a split `KeyValueList`, the account and the two scopes, Cancel / Confirm. `Code does not match? Enter the code` swaps to an 8-character alphanumeric `OtpInput` grouped by 4: a rejected code (`00000000` in the demo) is the field's reason, cleared and focused; no answer (`99999999`) is a warning notice with Retry; an accepted code returns to the confirm step showing it. Confirm reports `success`, Cancel `info`.
 
 - PersonalToken: sign in with an Azion personal token. One masked, monospace field with show and hide, a link to how tokens are made, required and no-spaces checks, Remember for this tab (off), then `sign-in` `(event, token)`; the app answers with `loading` and `error`.
-- RejectedToken: `error="rejected"`, the card after a 401, the danger notice under the heading and the empty field focused.
-- NoAccessToken: `error="no-access"`, the card after a 403, a danger notice that asks for a token with access, the empty field focused.
+- RejectedToken: `error="rejected"`, the card after a 401: the reason on the token field (`invalid`, `Field.Error`), the field cleared and focused, no notice.
+- NoAccessToken: `error="no-access"`, the card after a 403: the reason on the token field asks for a token with access, the field cleared and focused, no notice.
 
 ## Related
 
@@ -356,8 +376,8 @@ To go live, render the block from the route that owns the session and pass what 
 - `ServerError` — 500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Retry.
 - `Timeout` — No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Retry.
 - `EmailAlreadyRegistered` — 409 on Sign up (the address already has an account): the card answers exactly as for a new address, Check your inbox, so nobody can test which addresses are registered; the email to the owner explains how to sign in.
-- `MfaSetup` — Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that verifies on complete; wrong code on the field, no answer as a warning with Retry; on success, recovery codes to download or copy, confirmed saved before Continue.
-- `MfaCode` — The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that submits when full, a recovery-code mode (8 characters, grouped), and Sign in with another account.
+- `MfaSetup` — Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that verifies on complete; wrong code on the field, no answer as a warning with Retry; on success, recovery codes to download or copy, confirmed saved before Continue. The card takes `account`, `setupKey` and a `verify(code)` check (the sample server answers when it is left out) and emits `verified`.
+- `MfaCode` — The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that submits when full, a recovery-code mode (8 characters, grouped), and Sign in with another account. The card takes `account` and a `verify(code)` check (the sample server answers when it is left out) and emits `verified`.
 - `OauthConsent` — The OAuth authorize screen: the requesting app with its publisher and site, the signed-in account with Switch account, the scopes it asks for as a list, where Allow sends you, and Deny / Allow, each settling in the card's notice.
 - `DeviceAuthorization` — Device or CLI authorization: the code the terminal printed, shown large to compare, the request details (application, device, IP address, time), the account and scopes, Cancel / Confirm, and a typed code entry (8 characters, grouped by 4) when the codes do not match.
 - `PersonalToken` — Sign in with an Azion personal token, for an app with no accounts of its own. The card is `token-sign-in.vue`, driven by props: one masked, monospace `PasswordInput` with show and hide, a link to how tokens are created, required and no-spaces checks on the field, a Remember for this tab `Checkbox` (`v-model:remember`, off by default; the block stores nothing), and a `sign-in` event `(event, token)`. The app checks the token and answers with `loading`, then `error` (`rejected`, `no-access`, `rate-limited`, `unreachable` or a message).
@@ -1397,7 +1417,12 @@ export interface UseCodeCheckOptions {
   onAccepted: (code: string) => void
   /** True while another request of the screen is in flight: the check does not start. */
   blocked?: () => boolean
+  /** Checks the code with the server. Left out, the sample server answers (all zeros rejected, all nines unreachable). */
+  verify?: (code: string) => Promise<CodeCheckAnswer>
 }
+
+/** How the server answered a code. */
+export type CodeCheckAnswer = 'accepted' | 'rejected' | 'unreachable'
 
 export interface UseCodeCheckReturn {
   /** The validation or rejection message; empty shows none. */
@@ -1406,7 +1431,7 @@ export interface UseCodeCheckReturn {
   checking: Readonly<Ref<boolean>>
   /** The check could not reach the server. */
   unreachable: Readonly<Ref<boolean>>
-  /** Checks the code: all zeros is rejected and all nines cannot be reached, as a sample server. */
+  /** Checks the code with `verify`, or with the sample server when it is left out. */
   check: () => void
   /** Clears the message, as the person types. */
   clearError: () => void
@@ -1423,15 +1448,18 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
 
   onScopeDispose(() => clearTimeout(timer))
 
-  const answer = (rejected: string) => {
+  const sampleAnswer = (value: string): CodeCheckAnswer =>
+    /^0+$/.test(value) ? 'rejected' : /^9+$/.test(value) ? 'unreachable' : 'accepted'
+
+  const answer = (rejected: string, result: CodeCheckAnswer = sampleAnswer(code.value)) => {
     checking.value = false
-    if (/^0+$/.test(code.value)) {
+    if (result === 'rejected') {
       error.value = rejected
       code.value = ''
       focus()
       return
     }
-    if (/^9+$/.test(code.value)) {
+    if (result === 'unreachable') {
       unreachable.value = true
       return
     }
@@ -1449,6 +1477,13 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
     }
     error.value = ''
     checking.value = true
+    if (options.verify) {
+      options.verify(code.value).then(
+        (result) => answer(messages.rejected, result),
+        () => answer(messages.rejected, 'unreachable')
+      )
+      return
+    }
     timer = setTimeout(() => answer(messages.rejected), 600)
   }
 
@@ -2577,9 +2612,27 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import PageHeader from '@aziontech/ui/page-header'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
-  import { useCodeCheck } from '../composables/use-code-check'
-  import { mfaAccount as account } from '../sample'
+  import { type CodeCheckAnswer, useCodeCheck } from '../composables/use-code-check'
   import AuthCard from './auth-card.vue'
+
+  export interface MfaCodeCardProps {
+    /** The account the code is for. */
+    account: string
+    /** Where Sign in with another account leads. */
+    signInHref?: string
+    /** Checks the code with the server; left out, the sample server answers. */
+    verify?: (code: string) => Promise<CodeCheckAnswer>
+  }
+
+  const props = withDefaults(defineProps<MfaCodeCardProps>(), {
+    signInHref: '/login',
+    verify: undefined
+  })
+
+  const emit = defineEmits<{
+    /** The server accepted the code. */
+    verified: [code: string]
+  }>()
 
   const recovery = ref(false)
   const code = ref('')
@@ -2599,7 +2652,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       : {
           label: 'Authentication code',
           length: 6,
-          description: `The 6-digit code your authenticator app shows for ${account}.`,
+          description: `The 6-digit code your authenticator app shows for ${props.account}.`,
           empty: 'Enter the 6-digit code from the app.',
           short: 'Enter all 6 digits of the code.',
           rejected:
@@ -2615,11 +2668,13 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
     length: () => codeField.value.length,
     messages: codeField,
     focus: focusCode,
-    onAccepted: () => {
+    verify: props.verify,
+    onAccepted: (value: string) => {
+      emit('verified', value)
       signedIn.value = true
     }
   })
-  const { error: codeError, checking: verifying, unreachable, check: verify } = codeCheck
+  const { error: codeError, checking: verifying, unreachable, check: checkCode } = codeCheck
 
   const switchMethod = () => {
     recovery.value = !recovery.value
@@ -2661,7 +2716,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             variant="secondary"
             size="small"
             :loading="verifying"
-            @click="verify"
+            @click="checkCode"
           />
         </template>
       </Alert>
@@ -2669,7 +2724,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       <form
         class="flex flex-col gap-(--spacing-lg)"
         novalidate
-        @submit.prevent="verify"
+        @submit.prevent="checkCode"
       >
         <Field :invalid="!!codeError">
           <Field.Label for="mfa-code">{{ codeField.label }}</Field.Label>
@@ -2683,7 +2738,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             :group="recovery ? 4 : 0"
             :disabled="verifying || signedIn"
             @update:model-value="codeCheck.clearError"
-            @complete="verify"
+            @complete="checkCode"
           />
           <Field.Description>{{ codeField.description }}</Field.Description>
           <Field.Error v-if="codeError">{{ codeError }}</Field.Error>
@@ -2710,7 +2765,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         <span class="text-body-sm">
           <Link
             inline
-            href="/login"
+            :href="signInHref"
             >Sign in with another account</Link
           >
         </span>
@@ -2734,20 +2789,45 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import QrCode from '@aziontech/ui/qr-code'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
-  import { useCodeCheck } from '../composables/use-code-check'
-  import { mfaAccount as account, mfaSetupKey as setupKey, recoveryCodes } from '../sample'
+  import { type CodeCheckAnswer, useCodeCheck } from '../composables/use-code-check'
   import AuthCard from './auth-card.vue'
 
-  const otpauthUri = `otpauth://totp/Azion:${encodeURIComponent(account)}?secret=${setupKey.replaceAll(' ', '')}&issuer=Azion`
+  export interface MfaSetupCardProps {
+    /** The account the authenticator is for. */
+    account: string
+    /** The secret the API returns: the setup key the app takes when the QR code can't be scanned. */
+    setupKey: string
+    /** The one-time recovery codes the API returns with the secret. */
+    recoveryCodes: string[]
+    /** Where Continue to Console leads once the codes are saved. */
+    continueHref?: string
+    /** Checks the first code with the server; left out, the sample server answers. */
+    verify?: (code: string) => Promise<CodeCheckAnswer>
+  }
 
-  const recoveryText = recoveryCodes.join('\n')
+  const props = withDefaults(defineProps<MfaSetupCardProps>(), {
+    continueHref: '/home',
+    verify: undefined
+  })
+
+  const emit = defineEmits<{
+    /** The server accepted the first code. */
+    verified: [code: string]
+  }>()
+
+  const otpauthUri = computed(
+    () =>
+      `otpauth://totp/Azion:${encodeURIComponent(props.account)}?secret=${props.setupKey.replaceAll(' ', '')}&issuer=Azion`
+  )
+
+  const recoveryText = computed(() => props.recoveryCodes.join('\n'))
   const codesSaved = ref(false)
   const continueHint = computed(() =>
     codesSaved.value ? '' : 'Confirm that you saved the recovery codes to continue.'
   )
 
   const downloadCodes = () => {
-    const url = URL.createObjectURL(new Blob([`${recoveryText}\n`], { type: 'text/plain' }))
+    const url = URL.createObjectURL(new Blob([`${recoveryText.value}\n`], { type: 'text/plain' }))
     const link = document.createElement('a')
     link.href = url
     link.download = 'azion-recovery-codes.txt'
@@ -2774,11 +2854,13 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         'That code is not valid. Enter the current code; the app changes it every 30 seconds.'
     },
     focus: focusCode,
-    onAccepted: () => {
+    verify: props.verify,
+    onAccepted: (value: string) => {
+      emit('verified', value)
       enabled.value = true
     }
   })
-  const { error: codeError, checking: verifying, unreachable, check: verify } = codeCheck
+  const { error: codeError, checking: verifying, unreachable, check: checkCode } = codeCheck
 
   const SETUP_KEY_CLASS =
     'flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-sm) pe-(--spacing-2xs) ' +
@@ -2815,7 +2897,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             variant="secondary"
             size="small"
             :loading="verifying"
-            @click="verify"
+            @click="checkCode"
           />
         </template>
       </Alert>
@@ -2866,7 +2948,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           class="flex flex-col gap-(--spacing-lg)"
           aria-label="Verify the authenticator app"
           novalidate
-          @submit.prevent="verify"
+          @submit.prevent="checkCode"
         >
           <Field :invalid="!!codeError">
             <Field.Label for="mfa-setup-code">Authentication code</Field.Label>
@@ -2876,7 +2958,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
               name="code"
               :disabled="verifying"
               @update:model-value="codeCheck.clearError"
-              @complete="verify"
+              @complete="checkCode"
             />
             <Field.Description>{{
               codeError || 'The 6-digit code from the app, after you scan.'
@@ -2960,7 +3042,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             size="large"
             class="w-full"
             :disabled="!codesSaved"
-            :href="codesSaved ? '/home' : ''"
+            :href="codesSaved ? continueHref : ''"
             aria-describedby="mfa-setup-continue-hint"
           />
           <p

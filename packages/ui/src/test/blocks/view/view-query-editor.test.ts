@@ -1,5 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
+import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import CreateDatabasePage from '../../../../blocks/view/view-query-editor/parts/create-database-page.vue'
@@ -11,6 +11,7 @@ import Templates from '../../../../blocks/view/view-query-editor/variants/templa
 import ViewQueryEditor, {
   type QueryEditorTable
 } from '../../../../blocks/view/view-query-editor/view-query-editor.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { useToastRegion } from '../../toast-region'
 
 const labelOf = (button: Element) => {
@@ -353,5 +354,65 @@ describe('view/view-query-editor CreateDatabase page is props in, events out (A7
       expect(view.getByText('A database named acme-store already exists.')).toBeTruthy()
     )
     expect(document.body.textContent).not.toContain('Database acme-store created.')
+  })
+
+  it('shows the account and breadcrumb it is given', () => {
+    const view = render(CreateDatabasePage, {
+      props: {
+        account: 'Quinn Park',
+        breadcrumb: [{ label: 'Stores', href: '/stores' }, { label: 'New store' }]
+      }
+    })
+    expect(view.getByText('Stores')).toBeTruthy()
+    expect(view.getByText('New store')).toBeTruthy()
+    expect(view.getByTestId('app-header-account').textContent).toContain('QP')
+  })
+
+  it('emits cancel at once when clean and after Discard when dirty', async () => {
+    const view = render(CreateDatabasePage)
+    await userEvent.click(view.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1))
+    await userEvent.type(view.getByRole('textbox', { name: 'Name' }), 'orders-eu')
+    await userEvent.click(view.getByRole('button', { name: 'Back to databases' }))
+    const dialog = await view.findByRole('alertdialog')
+    expect(view.emitted('cancel')).toHaveLength(1)
+    await userEvent.click(within(dialog).getByRole('button', { name: /discard/i }))
+    await waitFor(() => expect(view.emitted('cancel')).toHaveLength(2))
+  })
+})
+
+describe('view/view-query-editor import drawer leave guard', () => {
+  const uninstalls: (() => void)[] = []
+  afterEach(() => {
+    uninstalls.splice(0).forEach((uninstall) => uninstall())
+  })
+
+  it('blocks a guarded route change while the import drawer is open with a changed mapping', async () => {
+    const hooks: LeaveGuardHook[] = []
+    uninstalls.push(installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) }))
+    render(ImportCsv)
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    expect(await hooks[0]!({ path: '/sql' }, { path: '/sql/1' })).toBe(true)
+
+    await userEvent.click(trigger('plan_name'))
+    const option = await waitFor(() => {
+      const found = Array.from(document.querySelectorAll('[role="option"]')).find((item) =>
+        item.textContent?.trim().startsWith('plan')
+      )
+      expect(found).toBeTruthy()
+      return found as HTMLElement
+    })
+    await userEvent.click(option)
+    await waitFor(() => expect(trigger('plan_name').textContent).toContain('plan'))
+
+    const leaving = hooks[0]!({ path: '/sql' }, { path: '/sql/1' })
+    const ask = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+      expect(found?.textContent).toContain('Discard')
+      return found!
+    })
+    await userEvent.click(within(ask).getByRole('button', { name: /keep editing/i }))
+    expect(await leaving).toBe(false)
+    expect(drawer()).not.toBeNull()
   })
 })

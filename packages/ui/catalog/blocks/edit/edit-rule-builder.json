@@ -14,6 +14,8 @@
   "lib/rule-catalog.ts",
   "lib/rule-form.ts",
   "parts/rule-behaviors.vue",
-  "parts/rule-criteria.vue"
+  "parts/rule-criteria.vue",
+  "parts/rule-general.vue",
+  "parts/rule-leave-dialog.vue"
  ]
 }

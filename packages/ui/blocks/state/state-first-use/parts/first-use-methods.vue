@@ -5,91 +5,67 @@
   import InputGroupRoot from '@aziontech/ui/input-group-root'
   import Item from '@aziontech/ui/item'
 
+  import type { FirstUseMethod } from '../state-first-use.vue'
+
   export interface FirstUseMethodsProps {
-    /** The command the Via CLI row shows and copies. */
-    command: string
+    /** One row per way to create the first resource. */
+    methods: FirstUseMethod[]
   }
 
   defineProps<FirstUseMethodsProps>()
 
   const emit = defineEmits<{
-    import: [event: MouseEvent]
-    create: [event: MouseEvent]
+    select: [event: MouseEvent, method: FirstUseMethod]
   }>()
 </script>
 
 <template>
   <div class="border-t border-(--border-muted)">
     <Item.List>
-      <Item>
+      <Item
+        v-for="method in methods"
+        :key="method.id"
+      >
         <Item.Media type="icon">
           <i
-            class="az az-github text-body-lg leading-none text-(--text-default)"
+            :class="method.icon"
+            class="text-body-lg leading-none text-(--text-default)"
             aria-hidden="true"
           />
         </Item.Media>
         <Item.Content>
-          <Item.Title>From GitHub</Item.Title>
-          <Item.Description>Import a repository and deploy it on every push.</Item.Description>
+          <Item.Title>{{ method.title }}</Item.Title>
+          <Item.Description>{{ method.description }}</Item.Description>
         </Item.Content>
-        <Item.Actions>
-          <Button
-            label="Import"
-            variant="primary"
-            size="medium"
-            @click="(event: MouseEvent) => emit('import', event)"
-          />
-        </Item.Actions>
-      </Item>
-      <Item>
-        <Item.Media type="icon">
-          <i
-            class="az az-code text-body-lg leading-none text-(--text-default)"
-            aria-hidden="true"
-          />
-        </Item.Media>
-        <Item.Content>
-          <Item.Title>Via CLI</Item.Title>
-          <Item.Description>Run azion deploy and ship the branch you are on.</Item.Description>
-        </Item.Content>
-        <div class="flex basis-full md:basis-auto md:max-w-(--container-3xs) md:flex-1 justify-end">
+        <div
+          v-if="method.command && !method.action"
+          class="flex basis-full md:basis-auto md:max-w-(--container-3xs) md:flex-1 justify-end"
+        >
           <Item.Actions class="w-full">
             <InputGroupRoot class="w-full">
               <Input
-                :model-value="command"
+                :model-value="method.command"
                 class="min-w-0 flex-1"
-                aria-label="Via CLI command"
+                :aria-label="`${method.title} command`"
                 readonly
                 monospace
                 :spellcheck="false"
               />
               <CopyButton
-                :value="command"
-                aria-label="Copy the Via CLI command"
+                :value="method.command"
+                :aria-label="`Copy the ${method.title} command`"
                 copied-label="Command copied"
                 size="small"
               />
             </InputGroupRoot>
           </Item.Actions>
         </div>
-      </Item>
-      <Item>
-        <Item.Media type="icon">
-          <i
-            class="az az-globe text-body-lg leading-none text-(--text-default)"
-            aria-hidden="true"
-          />
-        </Item.Media>
-        <Item.Content>
-          <Item.Title>From scratch</Item.Title>
-          <Item.Description>Point a domain at a service you already run.</Item.Description>
-        </Item.Content>
-        <Item.Actions>
+        <Item.Actions v-else-if="method.action">
           <Button
-            label="Create"
-            variant="outline"
+            :label="method.action"
+            :variant="method.primary ? 'primary' : 'outline'"
             size="medium"
-            @click="(event: MouseEvent) => emit('create', event)"
+            @click="(event: MouseEvent) => emit('select', event, method)"
           />
         </Item.Actions>
       </Item>

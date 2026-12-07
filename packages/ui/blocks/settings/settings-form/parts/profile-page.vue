@@ -15,6 +15,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
+  import type { CountryOption } from '../countries'
   import {
     type ProfileAccountErrors,
     type ProfileAccountForm,
@@ -39,6 +40,8 @@
     saveError?: string
     /** The account deletion is in flight; the dialog closes when it ends. */
     deleting?: boolean
+    /** The Country choices; left out, every ISO 3166 country named in the page locale. */
+    countries?: CountryOption[]
   }
 
   const props = withDefaults(defineProps<ProfileProps>(), {
@@ -47,7 +50,8 @@
     error: '',
     saving: false,
     saveError: '',
-    deleting: false
+    deleting: false,
+    countries: undefined
   })
 
   const emit = defineEmits<{
@@ -199,6 +203,7 @@
                 <ProfileAddressGroup
                   :form="form"
                   :saving="saving"
+                  :countries="countries"
                 />
                 <SettingsGroup
                   label="Login settings"

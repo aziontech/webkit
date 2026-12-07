@@ -25,7 +25,7 @@
     deleteTimer = setTimeout(() => {
       submitting.value = false
       open.value = false
-      toast.success(`${resource.name} was deleted.`, { id: 'delete-resource-result' })
+      toast.success(`${resource.name} deleted.`, { id: 'delete-resource-result' })
     }, 600)
   }
 </script>

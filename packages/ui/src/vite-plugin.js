@@ -14,6 +14,7 @@ import {
  * @typedef {object} AzionUiPluginOptions
  * @property {string} [file]
  * @property {number} [settle]
+ * @property {boolean} [excludeFromOptimizeDeps]
  */
 
 const read = (file) => {
@@ -34,6 +35,12 @@ export const optimizeDepsFor = (pkg) => ({
   exclude: [pkg.name],
   include: Object.keys(pkg.dependencies ?? {}).map((dep) => `${pkg.name} > ${dep}`)
 })
+
+const optimizeDeps = (config, options) => {
+  if (options.excludeFromOptimizeDeps === false) return {}
+  if (config.optimizeDeps?.include?.includes(PACKAGE.name)) return {}
+  return { optimizeDeps: optimizeDepsFor(PACKAGE) }
+}
 
 const drops = (prev, next) => prev.some((sub) => !next.includes(sub))
 
@@ -115,10 +122,10 @@ export default function azionUi(options = {}) {
   const { onChange, onUnlink } = watchers(state)
 
   return {
-    name: '@aziontech/ui',
+    name: PACKAGE.name,
     enforce: 'pre',
-    config() {
-      return { optimizeDeps: optimizeDepsFor(PACKAGE) }
+    config(config) {
+      return optimizeDeps(config, options)
     },
     configResolved(config) {
       state.root = config.root

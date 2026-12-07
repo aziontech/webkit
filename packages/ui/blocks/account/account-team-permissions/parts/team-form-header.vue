@@ -8,9 +8,11 @@
   export interface TeamFormHeaderProps {
     /** The page after the Teams and permissions crumb. */
     page: string
+    /** Where the product mark leads. */
+    homeHref?: string
   }
 
-  const props = defineProps<TeamFormHeaderProps>()
+  const props = withDefaults(defineProps<TeamFormHeaderProps>(), { homeHref: '/home' })
 
   const breadcrumb = computed(() => [
     { label: 'Teams and permissions', href: '/account/teams' },
@@ -29,7 +31,7 @@
         href="/account/teams"
       />
       <AppHeader.Brand
-        href="/home"
+        :href="homeHref"
         aria-label="Azion home"
       >
         <Brand

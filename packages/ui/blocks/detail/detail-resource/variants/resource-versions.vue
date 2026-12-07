@@ -38,7 +38,7 @@
               >
                 <template #actions>
                   <Button
-                    label="Add version"
+                    label="New version"
                     icon="az az-plus"
                     variant="outline"
                     size="medium"
@@ -46,7 +46,9 @@
                 </template>
               </PageHeader>
 
-              <ResourceVersionsTable />
+              <ResourceVersionsTable
+                :version-href="(version) => `/resources/analytics-app/versions/${version.id}`"
+              />
             </div>
           </div>
         </section>

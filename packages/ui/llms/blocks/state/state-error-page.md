@@ -56,7 +56,7 @@ Two at most, side by side, wrapping on narrow screens. The way out is secondary 
 
 ### D. Reference line — `CopyButton`, `Timestamp`
 
-Under the actions, in muted text: `Code` and the machine-readable error code, `ID` and the request ID with a `CopyButton`, and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state.
+Under the actions, in muted text: `Code` and the machine-readable error code, `ID` and the request ID with a `CopyButton`, and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state. Each piece shows only when the app passes it: no request ID hides the ID and its copy button, no `time` hides the time, and with neither and no `errorCode` the line is gone. The block never invents a reference.
 
 ## Data
 
@@ -68,10 +68,10 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 | `errorCode`   | `string` | Machine-readable code in the reference line (`NOT_FOUND`). |
 | `title`       | `string` | The `EmptyState` title (`Page not found`).                 |
 | `description` | `string` | The sentence under it: why, and what to do.                |
-| `requestId`   | `string` | The request ID, with its copy button.                      |
-| `time`        | `string` | When the request failed, ISO 8601, shown in UTC.           |
+| `requestId`   | `string` | The request ID, with its copy button; empty hides it.      |
+| `time`        | `string` | When the request failed, ISO 8601, in UTC; empty hides it. |
 | `homeHref`    | `string` | Where Go to home goes (`/`).                               |
-| `docsHref`    | `string` | Where Docs goes, in a new tab.                             |
+| `docsHref`    | `string` | Where Docs goes, in a new tab; empty hides Docs.           |
 
 | Slot      | What it does                                       |
 | --------- | -------------------------------------------------- |
@@ -174,6 +174,7 @@ Each variant is the same screen in another state: `get_block("state/state-error-
   import EmptyState from '@aziontech/ui/empty-state'
   import StatusCode from '@aziontech/ui/status-code'
   import Timestamp from '@aziontech/ui/timestamp'
+  import { computed } from 'vue'
 
   export interface StateErrorPageProps {
     /** HTTP status code the page answers with. */
@@ -194,16 +195,18 @@ Each variant is the same screen in another state: `get_block("state/state-error-
     docsHref?: string
   }
 
-  withDefaults(defineProps<StateErrorPageProps>(), {
+  const props = withDefaults(defineProps<StateErrorPageProps>(), {
     code: 404,
     errorCode: 'NOT_FOUND',
     title: 'Page not found',
     description: 'There is nothing at this address. Check the URL or head back to the start.',
-    requestId: 'req_7f3c91ab',
-    time: '2026-11-18T14:02:11Z',
+    requestId: '',
+    time: '',
     homeHref: '/',
-    docsHref: 'https://example.com/docs'
+    docsHref: ''
   })
+
+  const hasReference = computed(() => Boolean(props.errorCode || props.requestId || props.time))
 
   const emit = defineEmits<{
     home: [event: MouseEvent]
@@ -240,6 +243,7 @@ Each variant is the same screen in another state: `get_block("state/state-error-
                 @click="(event: MouseEvent) => emit('home', event)"
               />
               <Button
+                v-if="docsHref"
                 label="Docs"
                 aria-label="Docs (opens in a new tab)"
                 variant="outline"
@@ -251,22 +255,28 @@ Each variant is the same screen in another state: `get_block("state/state-error-
             </slot>
           </div>
           <div
+            v-if="hasReference"
             class="flex flex-col items-center gap-(--spacing-2xs) text-body-xs text-(--text-muted)"
           >
             <p
+              v-if="errorCode || requestId"
               class="m-0 flex flex-col items-center justify-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs) sm:flex-row sm:flex-wrap"
               data-testid="state-error-page__reference"
             >
-              <span>
+              <span v-if="errorCode">
                 Code <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
               </span>
               <span
+                v-if="errorCode && requestId"
                 aria-hidden="true"
                 class="hidden sm:inline"
                 data-testid="state-error-page__separator"
                 >·</span
               >
-              <span class="inline-flex items-center gap-(--spacing-2xs)">
+              <span
+                v-if="requestId"
+                class="inline-flex items-center gap-(--spacing-2xs)"
+              >
                 ID <bdi class="text-label-code-sm text-(--text-default)">{{ requestId }}</bdi>
                 <CopyButton
                   :value="requestId"
@@ -277,6 +287,7 @@ Each variant is the same screen in another state: `get_block("state/state-error-
               </span>
             </p>
             <Timestamp
+              v-if="time"
               :value="time"
               format="utc"
             />
@@ -286,4 +297,14 @@ Each variant is the same screen in another state: `get_block("state/state-error-
     </div>
   </div>
 </template>
+```
+
+## `sample.ts`
+
+```ts
+export const sampleErrorReference = {
+  requestId: 'req_7f3c91ab',
+  time: '2026-11-18T14:02:11Z',
+  docsHref: 'https://www.azion.com/en/documentation/'
+}
 ```

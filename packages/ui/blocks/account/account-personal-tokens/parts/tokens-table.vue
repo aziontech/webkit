@@ -21,11 +21,12 @@
   /** One row of the tokens table. */
   export type PersonalTokensRow = PersonalTokensToken & { status: string; expires: string }
 
-  defineProps<{
+  const props = defineProps<{
     tableProps: CollectionTableProps<PersonalTokensRow, TableColumn>
     paginationProps: CollectionPaginationProps
     loading: boolean
     statusOf: (token: PersonalTokensToken) => { label: string; severity: TagSeverity }
+    revocable: boolean
   }>()
 
   const emit = defineEmits<{
@@ -34,7 +35,7 @@
   }>()
 
   const removalOf = (row: PersonalTokensRow): DropdownMenuItemValue =>
-    !row.revoked && row.status !== 'Expired' ? 'revoke' : 'delete'
+    props.revocable && !row.revoked && row.status !== 'Expired' ? 'revoke' : 'delete'
 
   const tokensTableEl = ref<TableExposed<PersonalTokensRow> | null>(null)
 
@@ -122,7 +123,7 @@
           >
             <DropdownMenu.Group
               key="dropdown-menu.group-1"
-              v-if="!row.revoked && row.status !== 'Expired'"
+              v-if="revocable && !row.revoked && row.status !== 'Expired'"
             >
               <DropdownMenu.Item
                 value="revoke"

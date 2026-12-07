@@ -3,10 +3,10 @@ name: stat-tile
 category: chart
 structure: monolithic
 status: implemented
-checksum: 91ffd8471bc3f6057b81998e9e19572b432d594f963c9fdbd0b6998c4dd20b80
-spec_version: 13
+checksum: 54349ea3cd1ad2d7e45302959b5396876be003ef184b4b00718438364d3ea0be
+spec_version: 14
 created: 2026-10-20
-last_updated: 2026-12-04
+last_updated: 2026-12-06
 ---
 
 # StatTile — Component Spec
@@ -48,6 +48,7 @@ A KPI tile: a label, one big figure that counts up into place with an optional m
 - For a KPI strip that reads as one band (an overview's usage row), put the tiles in a `StatTileGroup`; do not hand-build the card, the grid or the dividers. Separate tiles are for figures that stand alone.
 - Use `variant="mono"` (default) for usage figures with a delta, `variant="sans"` for a summary row of plain figures (requests, data transferred, error rate) above its charts. Keep one variant per row.
 - Pass the delta as the raw percentage (`12.4`); the tile prints at most two decimals and drops trailing zeros (`+12.4%`, `+3%`).
+- When the metric is itself a rate (cache hit ratio, error rate), pass the difference of the two rates with `deltaUnit="points"`: the tile prints `+2 pp` and reads "+2 percentage points", so a move from 80% to 82% is not misread as a 2% relative rise.
 
 ## Usage
 
@@ -82,19 +83,20 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Props
 
-| Prop          | Type                        | Default         | Required | JSDoc                                                                                                                                                      |
-| ------------- | --------------------------- | --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`       | `string`                    | `''`            | false    | Metric name, in sentence case. Fallback for the default slot.                                                                                              |
-| `value`       | `number \| null`            | `null`          | false    | The current value. It counts up from the previous value on change; null renders a dash.                                                                    |
-| `formatValue` | `(value: number) => string` | `formatCompact` | false    | Formats the figure.                                                                                                                                        |
-| `variant`     | `StatTileVariant`           | `'mono'`        | false    | Figure face: `mono` is the big-number mono figure, `sans` the large heading figure.                                                                        |
-| `unit`        | `string`                    | `''`            | false    | Unit read after the figure, smaller and in a muted sans tone. Empty hides it.                                                                              |
-| `delta`       | `number \| null`            | `null`          | false    | Signed change against the named period, in percent, printed with at most two decimals and no trailing zeros. Null hides the delta.                         |
-| `deltaLabel`  | `string`                    | `''`            | false    | The comparison period, read after the delta.                                                                                                               |
-| `inverse`     | `boolean`                   | `false`         | false    | A rise is bad for this metric; flips the delta between success and danger.                                                                                 |
-| `trend`       | `(number \| null)[]`        | `[]`            | false    | Sparkline values, oldest first. Under two points draws a gray placeholder curve; empty leaves the figure alone unless a sibling in its group draws a band. |
-| `loading`     | `boolean`                   | `false`         | false    | Renders Skeleton lines in place of the figure, delta and sparkline.                                                                                        |
-| `error`       | `string`                    | `''`            | false    | Why the value failed to load. When set, the tile shows a dash and a neutral band that says it could not load, never No data.                               |
+| Prop          | Type                        | Default         | Required | JSDoc                                                                                                                                                                 |
+| ------------- | --------------------------- | --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`       | `string`                    | `''`            | false    | Metric name, in sentence case. Fallback for the default slot.                                                                                                         |
+| `value`       | `number \| null`            | `null`          | false    | The current value. It counts up from the previous value on change; null renders a dash.                                                                               |
+| `formatValue` | `(value: number) => string` | `formatCompact` | false    | Formats the figure.                                                                                                                                                   |
+| `variant`     | `StatTileVariant`           | `'mono'`        | false    | Figure face: `mono` is the big-number mono figure, `sans` the large heading figure.                                                                                   |
+| `unit`        | `string`                    | `''`            | false    | Unit read after the figure, smaller and in a muted sans tone. Empty hides it.                                                                                         |
+| `delta`       | `number \| null`            | `null`          | false    | Signed change against the named period, in percent, printed with at most two decimals and no trailing zeros. Null hides the delta.                                    |
+| `deltaUnit`   | `'percent' \| 'points'`     | `'percent'`     | false    | What the delta counts: a relative change in percent, or an absolute change of a rate in percentage points (pp), as a cache hit ratio moving from 80% to 82% is +2 pp. |
+| `deltaLabel`  | `string`                    | `''`            | false    | The comparison period, read after the delta.                                                                                                                          |
+| `inverse`     | `boolean`                   | `false`         | false    | A rise is bad for this metric; flips the delta between success and danger.                                                                                            |
+| `trend`       | `(number \| null)[]`        | `[]`            | false    | Sparkline values, oldest first. Under two points draws a gray placeholder curve; empty leaves the figure alone unless a sibling in its group draws a band.            |
+| `loading`     | `boolean`                   | `false`         | false    | Renders Skeleton lines in place of the figure, delta and sparkline.                                                                                                   |
+| `error`       | `string`                    | `''`            | false    | Why the value failed to load. When set, the tile shows a dash and a neutral band that says it could not load, never No data.                                          |
 
 ## Events
 
@@ -133,16 +135,16 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 
 ## Tokens
 
-| Region           | Token (TOKENS.md)                                                                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region           | Token (TOKENS.md)                                                                                                                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | surface          | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`; grouped: no surface, `var(--border-default)` end and bottom dividers; misplaced in a ChartCard: no border, radius or surface |
-| label            | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                 |
-| figure           | `mono`: `.text-big-number-sm`; `sans`: `.text-heading-lg`; `var(--text-default)`                                                                                                      |
-| unit             | `mono`: `.text-body-xs`; `sans`: `.text-body-md`; `var(--text-muted)`                                                                                                                 |
-| delta            | `tag` at `size="small"` (`success` / `danger` / `neutral`); period in `.text-label-sm`, `var(--text-muted)`                                                                           |
-| sparkline        | `spark-chart` at `size="medium"`, area variant, `var(--chart-series-1)`, edge to edge, oldest point at the inline start (mirrored under `dir="rtl"`)                                                                                                 |
-| placeholder band | `spark-chart` `color="other"` (`--chart-series-other`) at 40% opacity, `tag` `severity="neutral"` at `size="small"`                                                                   |
-| spacing          | `var(--spacing-2xs)`, `var(--spacing-xs)`, `var(--spacing-md)`                                                                                                                        |
+| label            | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                           |
+| figure           | `mono`: `.text-big-number-sm`; `sans`: `.text-heading-lg`; `var(--text-default)`                                                                                                                |
+| unit             | `mono`: `.text-body-xs`; `sans`: `.text-body-md`; `var(--text-muted)`                                                                                                                           |
+| delta            | `tag` at `size="small"` (`success` / `danger` / `neutral`); period in `.text-label-sm`, `var(--text-muted)`                                                                                     |
+| sparkline        | `spark-chart` at `size="medium"`, area variant, `var(--chart-series-1)`, edge to edge, oldest point at the inline start (mirrored under `dir="rtl"`)                                            |
+| placeholder band | `spark-chart` `color="other"` (`--chart-series-other`) at 40% opacity, `tag` `severity="neutral"` at `size="small"`                                                                             |
+| spacing          | `var(--spacing-2xs)`, `var(--spacing-xs)`, `var(--spacing-md)`                                                                                                                                  |
 
 ## Theme gaps
 
@@ -154,7 +156,7 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 
 - The tile is a `role="group"` named by its label (`aria-labelledby`), not a region landmark, so a strip of KPI tiles adds no landmarks.
 - The animated figure and its unit are `aria-hidden`; a visually hidden copy holds the final formatted value with its unit, so assistive tech never reads a ticking number.
-- The delta pairs an arrow icon and a signed value with its period, and a visually hidden word (better / worse), so its meaning never rests on color.
+- The delta pairs an arrow icon and a signed value with its period, and a visually hidden word (better / worse), so its meaning never rests on color. A points delta hides the `pp` abbreviation from assistive tech and reads the unit in full (`statTile.pointsSpoken`, "percentage points"; the visible abbreviation is `statTile.points`).
 - The sparkline and the placeholder curve are decorative `spark-chart`s (`aria-hidden`); the figure, the delta and the band's `Tag` (Not enough data, No data, Couldn't load) carry the information.
 - Proportional figures on the big number; `tabular-nums` on the delta.
 - Right-to-left: the figure with its unit and the signed delta are left-to-right isolates (`dir="ltr"`), so `110 GB` and `+10.5%` keep their order inside a right-to-left page.

@@ -64,8 +64,10 @@
     title?: string
     /** Muted line under the title. */
     description?: string
-    /** Footer button label; empty uses the title. */
+    /** Footer button label; empty reads Add, or Save when `mode` is edit. */
     submitLabel?: string
+    /** Whether the drawer adds a new item or edits one; picks the default footer label. */
+    mode?: 'create' | 'edit'
     /** Values the form opens on, such as the edited domain. */
     defaultValues?: Partial<CreateDrawerValues>
     /** Opens the drawer on mount. */
@@ -87,6 +89,7 @@
     description:
       'A domain is what puts an environment on this resource. Say where it answers, and name the address.',
     submitLabel: '',
+    mode: 'create',
     defaultValues: () => ({}),
     defaultOpen: false,
     environments: undefined,
@@ -272,6 +275,7 @@
     :title="title"
     :description="description"
     :submit-label="submitLabel"
+    :mode="mode"
     :shortcut-label="submitLabel || title"
     :busy="loading"
     @update:open="onOpenChange"

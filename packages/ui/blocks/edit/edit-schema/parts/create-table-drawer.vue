@@ -230,7 +230,7 @@
         </PanelBody>
 
         <DrawerFormFooter
-          submit-label="Create table"
+          submit-label="Create"
           :submitting="submitting"
           @cancel="open = false"
         />

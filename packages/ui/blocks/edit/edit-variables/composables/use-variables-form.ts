@@ -7,7 +7,6 @@ import {
   type MaybeRefOrGetter,
   nextTick,
   provide,
-  reactive,
   type Ref,
   ref,
   toValue,
@@ -23,12 +22,6 @@ import {
   parsePasted,
   type VariablesPair
 } from '../lib/variables-format'
-import {
-  createScopes,
-  scopeMissing,
-  scopePayload,
-  type VariablesScopeState
-} from '../lib/variables-scope'
 
 const writable = <T>(source: Ref<T>) =>
   computed({
@@ -76,16 +69,12 @@ export interface UseVariablesFormReturn {
   noVariables: ComputedRef<boolean>
   /** True when the last row is filled, so another one may be added. */
   canAdd: ComputedRef<boolean>
-  /** The scope rows. */
-  scopes: VariablesScopeState[]
   /** A new row. */
   createEntry: (key?: string, value?: string, secret?: boolean) => VariablesEntry
   /** The key problem of a row, shown once Save was pressed. */
   keyError: (entry: VariablesEntry) => VariablesEntryProblem | null
   /** The value problem of a row, shown once Save was pressed. */
   valueError: (entry: VariablesEntry) => VariablesEntryProblem | null
-  /** True when an enabled scope has no resource, once Save was pressed. */
-  scopeError: (scope: VariablesScopeState) => boolean
   /** Writes a key as the variable format: spaces to underscores, uppercase. */
   setKey: (entry: VariablesEntry, value: string) => void
   /** Turns pasted .env or JSON contents in an empty key into one row per variable. */
@@ -94,9 +83,9 @@ export interface UseVariablesFormReturn {
   pickEnvFile: () => Promise<void>
   /** Replaces the values of listed keys and appends the other pairs. */
   mergePairs: (pairs: VariablesPair[]) => void
-  /** Puts the form back to its first state with these rows and scopes. */
-  reset: (seed: VariablesEntry[], nextScopes?: VariablesScopeState[]) => void
-  /** The filled rows with the chosen scope, as Save sends them. */
+  /** Puts the form back to its first state with these rows. */
+  reset: (seed: VariablesEntry[]) => void
+  /** The filled rows as Save sends them; an edited secret left empty has no value, so it keeps the saved one. */
   drafts: () => VariablesDraft[]
   /** Validates after Save; focuses the first field in error and resolves false when invalid. */
   check: (form: HTMLFormElement | null) => Promise<boolean>
@@ -250,15 +239,12 @@ function useFormSubmit(
   }
 }
 
-const toDrafts = (entries: VariablesEntry[], scopes: VariablesScopeState[]): VariablesDraft[] => {
-  const scope = scopePayload(scopes)
-  return entries.map((entry) => ({
+const toDrafts = (entries: VariablesEntry[], keepsSecret: boolean): VariablesDraft[] =>
+  entries.map((entry) => ({
     key: entry.key.trim(),
-    value: entry.value,
-    secret: entry.secret,
-    scope
+    value: keepsSecret && entry.secret && !entry.value ? undefined : entry.value,
+    secret: entry.secret
   }))
-}
 
 export function useVariablesForm(options: UseVariablesFormOptions): UseVariablesFormReturn {
   const formId = useId()
@@ -277,36 +263,27 @@ export function useVariablesForm(options: UseVariablesFormOptions): UseVariables
   const checks = useEntryChecks(entries, submitted, options)
   const json = useJsonView(entries, checks.filledEntries, toEntries, createEntry)
   const imports = useEntryImport(entries, checks.filledEntries, toEntries, createEntry)
-  const scopes = reactive(createScopes())
-  const check = useFormSubmit(
-    json.view,
-    json.jsonError,
-    submitted,
-    () => checks.isValid.value && !scopes.some(scopeMissing)
-  )
-  const reset = (seed: VariablesEntry[], nextScopes = createScopes()) => {
+  const check = useFormSubmit(json.view, json.jsonError, submitted, () => checks.isValid.value)
+  const reset = (seed: VariablesEntry[]) => {
     entries.value = seed
     json.view.value = 'Form'
     json.jsonText.value = '{}'
     json.jsonError.value = ''
     submitted.value = false
-    Object.assign(scopes, nextScopes)
   }
   return {
     formId,
     entries: writable(entries),
     submitted: writable(submitted),
-    scopes,
     createEntry,
     setKey: (entry, value) => {
       entry.key = formatKey(value)
     },
-    scopeError: (scope) => submitted.value && scopeMissing(scope),
     pasteIntoKey: imports.pasteIntoKey,
     pickEnvFile: () => imports.pickEnvFile(json.view),
     mergePairs: imports.mergePairs,
     reset,
-    drafts: () => toDrafts(checks.filledEntries.value, scopes),
+    drafts: () => toDrafts(checks.filledEntries.value, Boolean(toValue(options.lockedSecret))),
     check,
     ...json,
     ...checks

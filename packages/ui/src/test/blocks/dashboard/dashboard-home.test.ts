@@ -61,6 +61,21 @@ describe('dashboard/dashboard-home data', () => {
     typeLabel: 'Project'
   }
 
+  it('draws up to five tiles it is given, and moves the agent card under a band of five', () => {
+    const tile = (id: string) => ({ id, label: `Tile ${id}`, unit: 'GB', hint: `Defines ${id}.` })
+    const view = render(Home, {
+      props: {
+        tiles: ['a', 'b', 'c', 'd', 'e', 'f'].map(tile),
+        metrics: { e: { value: 12, delta: 3 } }
+      }
+    })
+    const usage = view.getByRole('complementary', { name: 'Usage' })
+    expect(usage.textContent).toContain('Tile e')
+    expect(usage.textContent).not.toContain('Tile f')
+    expect(usage.textContent).not.toContain('Data transferred')
+    expect(usage.hasAttribute('data-crowded')).toBe(true)
+  })
+
   it('renders the rows and figures it is given instead of the sample', () => {
     const view = render(Home, {
       props: {
@@ -101,11 +116,17 @@ describe('dashboard/dashboard-home data', () => {
       }
     })
     await fireEvent.update(view.getByRole('textbox', { name: 'Domain to add' }), 'acme.example.com')
-    await waitFor(() => expect(view.emitted('check-domain')).toEqual([['acme.example.com']]), {
-      timeout: 3000
+    await waitFor(() => expect(view.emitted('check-domain')).toHaveLength(1), { timeout: 3000 })
+    const [event, name] = view.emitted<[Event, string]>('check-domain')[0]
+    expect(event).toBeInstanceOf(Event)
+    expect(name).toBe('acme.example.com')
+    expect(document.body.textContent).toContain('Checking acme.example.com...')
+    await view.rerender({
+      checkingDomain: true,
+      domainAvailability: { name: 'acme.example.com', registered: false }
     })
     expect(document.body.textContent).toContain('Checking acme.example.com...')
-    await view.rerender({ domainAvailability: { name: 'acme.example.com', registered: false } })
+    await view.rerender({ checkingDomain: false })
     await waitFor(() =>
       expect(document.body.textContent).toContain('acme.example.com is available.')
     )

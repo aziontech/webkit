@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-mfa-settings/account-mfa-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-mfa-settings")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -59,12 +59,12 @@ When the list fails to load, a danger `Alert` with Retry takes the table's place
 
 The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the sample people the block renders when `members` is left out (and never while `loading` or `error` is set).
 
-| Prop       | Type                  | What it does                                                                                                                                |
-| ---------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `members`  | `MfaSettingsMember[]` | The rows; the filter, the sort and the pages run on them in the browser.                                                                    |
-| `loading`  | `boolean`             | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins. |
-| `error`    | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table; the Switch disables.                  |
-| `required` | `boolean`             | `v-model:required`: whether the account requires MFA; on hides the password-only warning.                                                   |
+| Prop       | Type                  | What it does                                                                                                                                                                                                                                                                                       |
+| ---------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `members`  | `MfaSettingsMember[]` | The rows; the filter, the sort and the pages run on them in the browser.                                                                                                                                                                                                                           |
+| `loading`  | `boolean`             | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins.                                                                                                                                                        |
+| `error`    | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `required` | `boolean`             | `v-model:required`: whether the account requires MFA; on hides the password-only warning.                                                                                                                                                                                                          |
 
 | Event             | Payload           | When                                                                                   |
 | ----------------- | ----------------- | -------------------------------------------------------------------------------------- |
@@ -162,6 +162,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import MfaMembersPanel from './parts/mfa-members-panel.vue'
@@ -188,8 +189,8 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     members?: MfaSettingsMember[]
     /** A request is in flight: with no people it is the first load, with people a refresh. */
     loading?: boolean
-    /** Why the MFA status could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the MFA status could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<MfaSettingsProps>(), {
@@ -219,7 +220,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     { immediate: true }
   )
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
 
   const withoutMfa = computed(() => items.value.filter((member) => !member.enabled))
 
@@ -395,6 +396,11 @@ Each variant is the same screen in another state: `get_block("account/account-mf
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, ref } from 'vue'
 
   import type { MfaSettingsMember } from '../account-mfa-settings.vue'
@@ -405,7 +411,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     /** A request is in flight. */
     loading: boolean
     /** Why the MFA status could not load; empty when it loaded. */
-    error: string
+    error: ResourceErrorInput
     /** A refresh is in flight over people already listed. */
     refreshing: boolean
   }
@@ -421,7 +427,22 @@ Each variant is the same screen in another state: `get_block("account/account-mf
 
   type MemberRow = MfaSettingsMember & { status: string }
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view MFA status",
+          description: "Ask an account owner for access to the members' MFA settings."
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
 
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
@@ -520,10 +541,10 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     </header>
 
     <Alert
-      v-if="loadFailed"
+      v-if="loadFailed && errorKind === 'generic'"
       severity="danger"
     >
-      {{ error }}
+      {{ errorMessage }}
       <template #actions>
         <Button
           label="Retry"
@@ -533,8 +554,23 @@ Each variant is the same screen in another state: `get_block("account/account-mf
         />
       </template>
     </Alert>
+    <Card
+      key="blocked"
+      v-else-if="loadFailed"
+      :padded="false"
+      data-testid="account-mfa-settings__blocked"
+      :data-type="errorKind"
+    >
+      <EmptyState
+        size="medium"
+        :icon="errorState.icon"
+        :title="errorState.title"
+        :description="errorState.description"
+      />
+    </Card>
 
     <Card
+      key="card-2"
       v-else
       :padded="false"
     >

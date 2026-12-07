@@ -2,7 +2,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, relative } from 'node:path'
 
 import { PACKAGE_NAME } from '../source.js'
-import { checkImports, dependencyPieces, localImports, rewriteImports } from './imports.js'
+import {
+  checkImports,
+  dependencyPieces,
+  localImports,
+  reachableFiles,
+  rewriteImports
+} from './imports.js'
 import { checksum, MANIFEST, read, readManifest, toPosix, writeManifest } from './manifest.js'
 import { resolveBlock } from './resolve.js'
 import { suggestRoute, targetPaths } from './targets.js'
@@ -21,6 +27,13 @@ function keepRules(projectDir, block, paths, opts) {
   const keepExtra = (path) =>
     keepPrimary && existsSync(join(projectDir, path)) && recorded.some((f) => f.path === path)
   return { keepPrimary, keepExtra }
+}
+
+function variantExtras(block, paths, keepPrimary) {
+  if (!block.variant) return paths.extras
+  const roots = [block.variant.file, ...(keepPrimary ? [] : [block.meta.primary.file])]
+  const needed = reachableFiles(block.dir, roots)
+  return paths.extras.filter((extra) => needed.has(posix.normalize(extra.file)))
 }
 
 function blockTargets(block, paths) {
@@ -121,6 +134,7 @@ export function planAdd(projectDir, ui, catalog, id, opts = {}) {
 
   const paths = targetPaths(projectDir, block, opts.dest)
   const keep = keepRules(projectDir, block, paths, opts)
+  paths.extras = variantExtras(block, paths, keep.keepPrimary)
   const targets = blockTargets(block, paths)
   const dependencies = dependencyPieces(block, paths, targets)
   const files = blockPieces(block, paths, dependencies, keep).map((piece) =>
@@ -167,7 +181,9 @@ export function applyAdd(projectDir, plan) {
     ...(imports ? { imports } : {}),
     checksum: sum
   }))
-  const kept = previous.filter((f) => !fresh.some((n) => n.path === f.path))
+  const kept = previous.filter(
+    (f) => !fresh.some((n) => n.path === f.path) && existsSync(join(projectDir, f.path))
+  )
   manifest.blocks[plan.id] = {
     version: plan.version,
     files: [...kept, ...fresh].sort((a, b) => a.path.localeCompare(b.path))

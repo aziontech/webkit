@@ -41,8 +41,18 @@
    "file": "blocks/view/view-rule-list/variants/load-error.vue"
   },
   {
+   "name": "ReadOnly",
+   "summary": "`readonly`: the rules can be read, not changed. No Add rule, no order controls, grip, switches or save bar; the Position column shows the number, names are plain text, statuses are Active or Inactive tags and the description says the list is read-only.",
+   "file": "blocks/view/view-rule-list/variants/read-only.vue"
+  },
+  {
+   "name": "InTab",
+   "summary": "`scrollable` inside a fixed-height parent, as in a detail page's Rules tab: the block is a `ScrollArea` named Rules that fills the parent and scrolls on its own.",
+   "file": "blocks/view/view-rule-list/variants/in-tab.vue"
+  },
+  {
    "name": "EditRule",
-   "summary": "The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Saving an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.",
+   "summary": "The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Save emits `submit` with the form; the variant saves it after a short delay (`saving` spins Save), closes the drawer through `v-model:open`, then an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.",
    "file": "blocks/view/view-rule-list/variants/edit-rule.vue"
   }
  ],
@@ -64,6 +74,8 @@
   "parts/rule-behaviors-card.vue",
   "parts/rule-builder-drawer.vue",
   "parts/rule-criteria-editor.vue",
+  "parts/rule-list-leave-dialog.vue",
+  "parts/rule-list-save-bar.vue",
   "parts/rule-move-cell.vue",
   "parts/rule-phase-table.vue",
   "parts/rule-review-dialog.vue"

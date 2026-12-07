@@ -1,5 +1,5 @@
 import type { FilterMenuField, FilterMenuValue } from '@aziontech/ui/filter-menu'
-import { computed, type ComputedRef, type Ref, watch } from 'vue'
+import { computed, type ComputedRef, type Ref, type ShallowRef, shallowRef, watch } from 'vue'
 
 import {
   eventLevelOptions,
@@ -12,7 +12,6 @@ import {
   matchPeriod,
   searchEvents
 } from '../lib/event-log'
-import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
 import type {
   EventsExplorerEvent,
   EventsExplorerField,
@@ -62,6 +61,8 @@ export interface UseEventsExplorerLogReturn {
   optionalFields: ComputedRef<EventsExplorerField[]>
   /** Finds a field by id. */
   eventField: (id: string) => EventsExplorerField | undefined
+  /** The sample is still loading; the block shows its loading state meanwhile. */
+  samplePending: ComputedRef<boolean>
   /** The events given, or the sample. */
   sourceEvents: ComputedRef<EventsExplorerEvent[]>
   /** The events that match the filters, the exclusions, the match test and the search. */
@@ -76,11 +77,26 @@ export interface UseEventsExplorerLogReturn {
   serverMode: ComputedRef<boolean>
 }
 
-const fieldsOf = (props: EventsExplorerProps) => {
-  const eventFields = computed(() => props.fields ?? sampleFields)
+type Sample = typeof import('../sample')
+
+const sampleOf = (props: EventsExplorerProps) => {
+  const sample = shallowRef<Sample>()
+  if (props.events === undefined || props.fields === undefined)
+    import('../sample').then((module) => (sample.value = module))
+  const samplePending = computed(() => props.events === undefined && !sample.value)
+  const mountedAt = new Date()
+  const nowDate = computed(
+    () =>
+      props.now ?? (props.events === undefined ? sample.value?.sampleNow : undefined) ?? mountedAt
+  )
+  return { sample, samplePending, nowDate }
+}
+
+const fieldsOf = (props: EventsExplorerProps, sample: ShallowRef<Sample | undefined>) => {
+  const eventFields = computed(() => props.fields ?? sample.value?.sampleFields ?? [])
   const eventFieldCategories = computed<EventsExplorerFieldCategory[]>(() => {
     if (props.categories) return props.categories
-    if (!props.fields) return sampleCategories
+    if (!props.fields) return sample.value?.sampleCategories ?? []
     const ids = [...new Set(props.fields.map((field) => field.category ?? ''))].filter(Boolean)
     return ids.map((category) => ({ label: category, id: category }))
   })
@@ -193,10 +209,14 @@ const exclusionsOf = (
   return { exclusionChips, removeExclusion }
 }
 
-const rowsOf = (props: EventsExplorerProps, format: UseEventsExplorerFormatReturn) => {
+const rowsOf = (
+  props: EventsExplorerProps,
+  format: UseEventsExplorerFormatReturn,
+  sample: ShallowRef<Sample | undefined>
+) => {
   const serverMode = computed(() => props.total !== undefined)
   const sourceEvents = computed<EventsExplorerEvent[]>(
-    () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
+    () => props.events ?? (props.loading || props.error ? [] : (sample.value?.sampleEvents ?? []))
   )
   const eventRows = computed<EventRow[]>(() =>
     sourceEvents.value.map((event) => ({
@@ -214,11 +234,11 @@ export function useEventsExplorerLog(
   format: UseEventsExplorerFormatReturn
 ): UseEventsExplorerLogReturn {
   const { filters, exclusions, search, page } = models
-  const nowDate = computed(() => props.now ?? sampleNow)
-  const fields = fieldsOf(props)
+  const { sample, samplePending, nowDate } = sampleOf(props)
+  const fields = fieldsOf(props, sample)
   const { eventFields, eventField } = fields
 
-  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format)
+  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format, sample)
 
   const { filterFields, menuFields } = filterFieldsOf(
     filters,
@@ -264,6 +284,7 @@ export function useEventsExplorerLog(
 
   return {
     nowDate,
+    samplePending,
     ...fields,
     sourceEvents,
     matchedEvents,

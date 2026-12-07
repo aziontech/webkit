@@ -39,6 +39,8 @@
   "parts/invite-user-drawer.vue",
   "parts/user-profile-dialog.vue",
   "parts/user-role-dialog.vue",
-  "parts/users-table.vue"
+  "parts/users-controls.vue",
+  "parts/users-table.vue",
+  "parts/users-load-error.vue"
  ]
 }

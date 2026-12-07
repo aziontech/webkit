@@ -194,6 +194,31 @@ test('check passes bound values a migrated app reads from variables, and warns o
   }
 })
 
+test('check leaves bound values to vue-tsc in a type-checked project', () => {
+  const dir = makeProject({
+    'tsconfig.json': '{}',
+    'src/views/Status.vue': [
+      '<script setup lang="ts">',
+      "import Tag from '@aziontech/ui/tag'",
+      'defineProps<{ level: string }>()',
+      '</script>',
+      '<template>',
+      '  <Tag :severity="level" />',
+      '</template>',
+      ''
+    ].join('\n')
+  })
+  writeFileSync(
+    join(dir, 'package.json'),
+    JSON.stringify({ name: 'demo', devDependencies: { 'vue-tsc': '^3.0.0' } })
+  )
+  try {
+    assert.deepEqual(by(cliJson(dir, 'check', '--no-lint').json, 'migration'), [])
+  } finally {
+    cleanup(dir)
+  }
+})
+
 test('check passes a wired project and enforces --max-warnings', () => {
   const dir = initialised({
     'src/main.ts': "import './azion-ui.css'\n",

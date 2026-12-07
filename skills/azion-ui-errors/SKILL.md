@@ -2,7 +2,7 @@
 name: azion-ui-errors
 description: Where an error goes in a @aziontech/ui app, and what it carries when it gets there. One decision table covering all five cases — client-side validation on the field, a server rejection scoped to one field as an Alert in that section (plus the field's invalid state and a scroll anchor on a long form), an unscoped request failure as a toast with Retry, the signed-out screens where auth NEVER toasts (a credential the user retypes goes on its field, everything else in one card Alert), and the async failure that outlives its screen as a permanent closable toast. Use when building or reviewing any submit, any auth screen, or any long-running action. Built on @aziontech/ui/message, /toast, /field.
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-06
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-accessibility, ui-verify]
 ---
@@ -73,6 +73,22 @@ the card's `Alert` on a signed-out screen).
 
 Rows 1–3 are the create-form ladder. Row 4 is the same question asked where the answer collapses to
 one surface. Row 5 is the inversion: the page that owned the error may not be mounted any more.
+
+### A page that could not load
+
+A failed **read** is not a submit: there is no field and nothing to retry in a toast, because the
+page itself is missing. The blocks that load a page or a list (the detail, view and account blocks)
+take an `error` prop that is a message or a typed error, and decide the state from its status
+through `@aziontech/ui/utils/resource-error`:
+
+| `resourceErrorKind(error)` | Status        | The page shows                                           |
+| -------------------------- | ------------- | -------------------------------------------------------- |
+| `permission`               | 401, 403      | a neutral state: who can grant access, no Retry          |
+| `not-found`                | 404, 410      | a neutral state with the way back to the list, no Retry  |
+| `generic`                  | anything else | a danger `Alert` with the detail and **Retry** (`retry`) |
+
+Pass the API error as it came (`toResourceError` reads `status` or `statusCode`, `title`, `detail` or
+`message`, and `requestId` or `request_id`); `resourceErrorMessage` is the line to show.
 
 ## 1. Client-side validation → the field
 

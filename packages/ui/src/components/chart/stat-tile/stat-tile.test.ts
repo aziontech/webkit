@@ -118,6 +118,17 @@ describe('StatTile', () => {
     }
   })
 
+  it('prints a points delta as pp and reads it as percentage points', () => {
+    const view = mount({ delta: 1.25, deltaUnit: 'points' })
+    const tag = view.getByTestId('stat-tile__delta-tag')
+    const shown = tag.querySelector('span[dir="ltr"]')
+    expect(shown?.getAttribute('aria-hidden')).toBe('true')
+    expect(shown?.textContent?.trim()).toBe('+1.25 pp')
+    expect(tag.textContent).toContain('+1.25 percentage points')
+    expect(tag.textContent).not.toContain('%')
+    expect(tag.getAttribute('data-trend')).toBe('good')
+  })
+
   it('maps variant to data-variant, mono by default', () => {
     const mono = mount()
     expect(mono.getByTestId('stat-tile')).toHaveAttribute('data-variant', 'mono')

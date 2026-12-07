@@ -1,16 +1,16 @@
 # CreateReleaseImpact (`create/create-release-impact`)
 
-> The Review and deploy page of a release that carries several resources at once. The left column holds one `Card` per resource: its type and icon, a Required or Read-only `Tag` or an include `Switch` named by a `Tooltip`, the resource and a version `Select` that tracks the latest Ready version or pins one (each with a Current `Tag` and its age), an invalid line and Build a version when nothing is Ready, and a Dependencies box whose `Accordion` groups modules and integrations with counts, a Shared `Tag` with the resources that also reference it and one info `Alert` saying a shared dependency deploys at one version. The right column is the sticky Impact `Card`: a `ToggleGroup` switches a Tree (Deployment Settings, their environments and the projects they publish to, with rails and counts) and a Flow (the same as left-to-right cards), and its footer sums up what the release reaches. A sticky footer holds the hint, Cancel and Deploy release, which asks in a `ConfirmDialog` and then runs as an async action: a Deploying release… toast follows the run and is dismissed when it ends, and the page shows the outcome `Alert` with Edit and Redeploy, so no toast covers the bar. On a phone the hint hides and Cancel and Deploy release share one row. A ChooseSettings step before it picks the Deployment Settings the release deploys with, as grouped `Field` checkbox choice cards with search, Select all and Clear. Built from `Card`, `Tag`, `Switch`, `Tooltip`, `Field`, `Select`, `Checkbox`, `Input`, `Badge`, `Accordion`, `Alert`, `ToggleGroup`, `Skeleton`, `Spinner`, `Button`, `ConfirmDialog`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.
+> The Review and deploy page of a release that carries several resources at once. The left column holds one `Card` per resource: its type and icon, a Required or Read-only `Tag` or an include `Switch` named by a `Tooltip`, the resource and a version `Select` that tracks the latest Ready version or pins one (each with a Current `Tag` and its age), an invalid line and Build a version when nothing is Ready, and a Dependencies box whose `Accordion` groups modules and integrations with counts, a Shared `Tag` with the resources that also reference it and one info `Alert` saying a shared dependency deploys at one version. The right column is the sticky Impact `Card`: a `ToggleGroup` switches a Tree (Deployment Settings, their environments and the projects they publish to, with rails and counts) and a Flow (the same as left-to-right cards), and its footer sums up what the release reaches. A sticky footer holds the hint, Cancel and Deploy release, which asks in a `ConfirmDialog` and then runs as an async action: a Deploying release… toast from the package run store (`@aziontech/ui/use-async-run`) follows the run; while the page is on screen it shows the outcome `Alert` with Edit and Redeploy instead of an outcome toast, so no toast covers the bar, and once the user has left the store raises the outcome toast. On a phone the hint hides and Cancel and Deploy release share one row. A ChooseSettings step before it picks the Deployment Settings the release deploys with, as grouped `Field` checkbox choice cards with search, Select all and Clear. Built from `Card`, `Tag`, `Switch`, `Tooltip`, `Field`, `Select`, `Checkbox`, `Input`, `Badge`, `Accordion`, `Alert`, `ToggleGroup`, `Skeleton`, `Spinner`, `Button`, `ConfirmDialog`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body.
 
 - Surface: app
 - Source: `blocks/create/create-release-impact/create-release-impact.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-release-impact")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Badge](../../components/badge.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [OverflowCount](../../components/overflow-count.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Badge](../../components/badge.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [OverflowCount](../../components/overflow-count.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-async-run`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-states`, `azion-ui-errors`
 
 ## Asked as
 
-release impact; review and deploy; release composer; what a deploy changes; dependency versions; deployment impact; impacto do release; revisar e implantar; impacto del despliegue
+release impact; review and deploy; release composer; what a deploy changes; dependency versions; deployment impact; impacto do release; revisar e implantar; impacto del despliegue; pick the resource to release
 
 The Review and deploy page of a release that carries several resources at once: a service, the policy in front of it, its storage, its error page and every dependency they reference. The user is about to put all of it into traffic and needs to see, before deploying, which version of each resource goes out, which dependencies go with it, and every Deployment Setting, environment and project the release reaches. One Deploy release at the foot commits it, after one confirmation.
 
@@ -35,7 +35,7 @@ The page opens with a large `PageHeader` (its `h1` reads Review and deploy) and 
 
 ### B. Outcome — `Alert`, `Button` (required after a run)
 
-When a run ends, one `Alert` above the columns says how it ended: `severity="danger"` with what was refused and that nothing changed in traffic, or `severity="success"` with what serves now. Both carry **Edit** and **Redeploy** in the `action` slot. The page `Alert` is the outcome; when the run ends the loading toast is dismissed and no outcome toast is raised, so nothing covers the docked bar and the user never meets the same message twice.
+When a run ends, one `Alert` above the columns says how it ended: `severity="danger"` with what was refused and that nothing changed in traffic, or `severity="success"` with what serves now. Both carry **Edit** and **Redeploy** in the `action` slot. While the page is on screen the page `Alert` is the outcome: the run store (`@aziontech/ui/use-async-run`) dismisses the loading toast instead of raising an outcome toast, so nothing covers the docked bar and the user never meets the same message twice. When the user has left the page or the tab is hidden, the store raises the outcome toast (a failure stays until closed) with **Edit** and **Redeploy**.
 
 ### C. Resource cards — `Card`, `Switch`, `Tag`, `Tooltip` (required)
 
@@ -63,11 +63,11 @@ The `Card` footer sums the reach in one sentence: projects, environments and Dep
 
 ### G. Footer and commit — `SaveBar`, `Button`, `ConfirmDialog` (required)
 
-`SaveBar variant="docked"` at the bottom of the page: the hint on the start side, replaced by the blocker with a warning icon when there is one, so each sits on one line; on the end side Cancel (outlined, back to the service) and Deploy release (primary, cloud icon). Deploy release opens a `ConfirmDialog` (`variant="primary"`) titled "Deploy this release?" that lists every resource and version and the reach. Confirm closes it and emits `deploy`; the parent sets `deploying`, then `deployed` or `deployError`, and the block shows the run as an async action (`state/state-async-submit`): one `toast.loading` ("Deploying release…", with "It keeps running if you leave.") follows the run, and when it ends that toast is dismissed and the page `Alert` takes over with **Edit** and **Redeploy**. Never View deployments. On a phone the hint is hidden and Cancel and Deploy release share one row, so the bar stays short. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+`SaveBar variant="docked"` at the bottom of the page: the hint on the start side, replaced by the blocker with a warning icon when there is one, so each sits on one line; on the end side Cancel (outlined; it emits `cancel` and, when `cancelHref` is given, also links there, to the resource the release started from) and Deploy release (primary, cloud icon). Deploy release opens a `ConfirmDialog` (`variant="primary"`) titled "Deploy this release?" that lists every resource and version and the reach. Confirm closes it and emits `deploy`; the parent sets `deploying`, then `deployed` or `deployError`, and the block shows the run as an async action (`state/state-async-submit`): the block starts the run in the package run store (`useAsyncRun().startRun` under an id unique to this page instance, so it only ever updates or dismisses its own toast, never one another page or a second instance raised), whose loading toast ("Deploying release…", with "It keeps running if you leave.") follows the run; when it ends the page `Alert` takes over with **Edit** and **Redeploy** while the page is on screen, and the outcome toast reports it anywhere else. Leaving the page never dismisses the run's toast. Never View deployments. On a phone the hint is hidden and Cancel and Deploy release share one row, so the bar stays short. This page body raises its toasts only through the run store; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ### Before the review: choosing the Deployment Settings
 
-When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `Tag`, one sentence and a link to activate it. A search with no match shows a small `EmptyState` with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected.
+When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `Tag`, one sentence and a link to activate it. A search with no match shows a small `EmptyState` with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected; it emits `continue` with `(event, settingIds)` and the app moves to the review. Cancel emits `cancel`, and links to `cancelHref` when one is given.
 
 ### H. Shortcut keycap — `Kbd` (optional)
 
@@ -77,24 +77,30 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the release and its impact through props and emits every action; it fetches nothing and runs no deploy of its own. `ReleaseImpactResource`, `ReleaseImpactSettings` and `ReleaseImpactProps` (with the version, dependency, environment and project types) are exported from `create-release-impact.vue`, and `sample.ts` holds the sample resources and Deployment Settings the block renders when `resources` or `impact` is left out (the impact sample never renders while `loading` or `error` is set). The switches and version selects edit a local copy of `resources`; `deploy` carries the included resources at the versions picked.
 
-| Prop             | Type                      | What it does                                                                                            |
-| ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `resources`      | `ReleaseImpactResource[]` | The resource cards; a resource with no `versions` blocks the deploy.                                    |
-| `impact`         | `ReleaseImpactSettings[]` | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).      |
-| `loading`        | `boolean`                 | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact…. |
-| `error`          | `string`                  | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy.  |
-| `truncated`      | `boolean`                 | The projects list came back truncated; a warning sits above the tree.                                   |
-| `deploying`      | `boolean`                 | The run is in flight: Deploy release spins, the switches lock and the loading toast shows.              |
-| `deployed`       | `boolean`                 | The last run deployed: the success `Alert` with Edit and Redeploy.                                      |
-| `deployError`    | `string`                  | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy.                            |
-| `failedResource` | `string`                  | The resource the last run was refused on, by name; its card's Version field turns invalid.              |
-| `failedReason`   | `string`                  | Why that resource was refused, shown under its Version field; Edit focuses that field.                  |
+| Prop               | Type                            | What it does                                                                                                 |
+| ------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `resources`        | `ReleaseImpactResource[]`       | The resource cards; a resource with no `versions` blocks the deploy.                                         |
+| `impact`           | `ReleaseImpactSettings[]`       | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).           |
+| `loading`          | `boolean`                       | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact….      |
+| `error`            | `string`                        | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy.       |
+| `truncated`        | `boolean`                       | The projects list came back truncated; a warning sits above the tree.                                        |
+| `deploying`        | `boolean`                       | The run is in flight: Deploy release spins, the switches lock and the loading toast shows.                   |
+| `deployed`         | `boolean`                       | The last run deployed: the success `Alert` with Edit and Redeploy.                                           |
+| `deployError`      | `string`                        | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy.                                 |
+| `failedResource`   | `string`                        | The resource the last run was refused on, by name; its card's Version field turns invalid.                   |
+| `failedReason`     | `string`                        | Why that resource was refused, shown under its Version field; Edit focuses that field.                       |
+| `cancelHref`       | `string`                        | Where Cancel links: the resource the release started from. Left out, Cancel is a button that emits `cancel`. |
+| `resourceOptions`  | `ReleaseImpactResourceOption[]` | The resources the release can start from; given, a Resource `Select` heads the page.                         |
+| `v-model:resource` | `string`                        | The resource picked in that `Select`; the page loads its resources and impact when it changes.               |
 
 | Event    | Payload              | When                                                                          |
 | -------- | -------------------- | ----------------------------------------------------------------------------- |
 | `deploy` | `(event, resources)` | The confirm dialog was accepted, or Redeploy pressed; the included resources. |
 | `retry`  | `(event)`            | Retry in the unavailable impact alert.                                        |
 | `edit`   | `(event)`            | Edit in the outcome alert; the alert closes and focus moves to Resources.     |
+| `cancel` | `(event)`            | Cancel in the footer; the app goes back to where the release started.         |
+
+`parts/choose-settings-page.vue` (the ChooseSettings step) takes `cancelHref` too and emits `cancel` with `(event)` and `continue` with `(event, settingIds)`, the ids of the selected Deployment Settings.
 
 To go live, render the block from a page that owns the release, the impact request and the run:
 
@@ -133,7 +139,7 @@ Then delete `sample.ts` and its import.
 - Say what tracking the latest Ready version resolves to now.
 - Block Deploy release only for something the user can fix here, and say what it is in the footer.
 - Keep Deploy possible when the impact cannot be computed; say the impact is unknown.
-- Report the outcome in the page `Alert` with Edit and Redeploy; dismiss the loading toast when the run ends and raise no outcome toast over the docked bar.
+- Report the outcome in the page `Alert` with Edit and Redeploy while the page is on screen, and let the run store raise the outcome toast once the user has left; never dismiss the run's toast on unmount.
 
 ## Don't
 
@@ -171,6 +177,7 @@ Then delete `sample.ts` and its import.
 - Unavailable: `error` says the impact could not be read; Retry emits `retry`, and a truncated answer sets `truncated`.
 - MissingVersion: a resource in `resources` has no `versions`, which blocks the deploy.
 - Error: `deployError` says the last run was refused; the danger page `Alert` announces it with Edit and Redeploy, and no toast covers the bar. With `failedResource` the refused card's Version field shows `failedReason` under it, and Edit moves focus to that field.
+- PickResource: `resourceOptions` given, so a Resource `Select` sits under the page heading with web-app picked; it is bound with `v-model:resource` and locked while the release deploys.
 
 ## Related
 
@@ -187,6 +194,7 @@ Then delete `sample.ts` and its import.
 - `Unavailable` — The projects behind the Deployment Settings could not be read: a warning `Alert` says the impact is unknown and that the release can still deploy, the count of settings selected and Retry. Retry emits `retry`; a list that comes back truncated (`truncated`) shows its own warning above the tree.
 - `MissingVersion` — edge-policy has no Ready version: its version `Select` is disabled and invalid with the reason under it, Build a version links to its versions, and Deploy release stays disabled with the reason in the footer. Switching edge-policy off the release clears the blocker.
 - `Error` — The last run failed: no toast covers the bar; the danger `Alert` at the top says edge-policy was refused and nothing changed in traffic, with Edit (back to the resources) and Redeploy. Redeploy emits `deploy` again; the parent sets `deploying` and the toast follows the run.
+- `PickResource` — The same page with `resourceOptions` given: a Resource `Select` under the page heading names the resource the release starts from (web-app picked, bound with `v-model:resource`), locked while the release deploys.
 
 Each variant is the same screen in another state: `get_block("create/create-release-impact", { variant })`, or the file under `blocks/create/create-release-impact/variants/`.
 
@@ -200,20 +208,25 @@ Each variant is the same screen in another state: `get_block("create/create-rele
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
-  import { toast } from '@aziontech/ui/toast'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 
   import { cloneResource, plural, resolvedVersion } from './lib/release-impact'
   import OutcomeActions from './parts/outcome-actions.vue'
   import ReleaseImpactPanel from './parts/release-impact-panel.vue'
   import ReleaseResourceCard from './parts/release-resource-card.vue'
+  import ResourcePicker from './parts/resource-picker.vue'
   import { sampleImpact, sampleResources } from './sample'
-  import type { ReleaseImpactResource, ReleaseImpactSettings } from './types'
+  import type {
+    ReleaseImpactResource,
+    ReleaseImpactResourceOption,
+    ReleaseImpactSettings
+  } from './types'
 
   export type {
     ReleaseImpactDependency,
@@ -221,6 +234,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     ReleaseImpactEnvironment,
     ReleaseImpactProject,
     ReleaseImpactResource,
+    ReleaseImpactResourceOption,
     ReleaseImpactResourceType,
     ReleaseImpactSettings,
     ReleaseImpactVersion
@@ -247,6 +261,10 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     failedResource?: string
     /** Why that resource was refused, shown under its Version field. */
     failedReason?: string
+    /** Where Cancel goes: the resource the release started from. Left out, Cancel is a button that only emits `cancel`. */
+    cancelHref?: string
+    /** The resources the release can start from; given, a Resource picker heads the page, bound with `v-model:resource`. */
+    resourceOptions?: ReleaseImpactResourceOption[]
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
@@ -262,7 +280,9 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     deployed: false,
     deployError: '',
     failedResource: '',
-    failedReason: ''
+    failedReason: '',
+    cancelHref: undefined,
+    resourceOptions: undefined
   })
 
   const emit = defineEmits<{
@@ -272,11 +292,18 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     retry: [event: MouseEvent]
     /** Edit in the outcome alert; focus moves to the resources. */
     edit: [event: MouseEvent]
+    /** Cancel was pressed; the page goes back to where the release started. */
+    cancel: [event: MouseEvent]
   }>()
 
+  /** The resource the release starts from, picked in the Resource picker. */
+  const resource = defineModel<string>('resource', { default: '' })
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const RUN_TOAST = 'release-impact-run'
-  const runToast = (description: string) => ({ id: RUN_TOAST, description })
+  const RUN_TOAST = `release-impact-run-${useId()}`
+  const { startRun, settleRun } = useAsyncRun()
+  const mounted = ref(true)
+  const reportsInline = () => mounted.value && globalThis.document?.visibilityState !== 'hidden'
 
   const cards = ref<ReleaseImpactResource[]>([])
   watch(
@@ -364,7 +391,6 @@ Each variant is the same screen in another state: `get_block("create/create-rele
   )
 
   const edit = async (event: MouseEvent) => {
-    toast.dismiss(RUN_TOAST)
     dismissed.value = true
     emit('edit', event)
     await nextTick()
@@ -405,24 +431,42 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     () => props.deploying,
     (running) => {
       if (!running) return
-      toast.loading(
-        'Deploying release…',
-        runToast(`${releaseLine.value}. It keeps running if you leave.`)
-      )
+      startRun({
+        id: RUN_TOAST,
+        kind: 'deploy',
+        label: 'release',
+        running: {
+          title: 'Deploying release…',
+          description: `${releaseLine.value}. It keeps running if you leave.`
+        },
+        reportsInline,
+        onEdit: () => emit('edit', new MouseEvent('click')),
+        onRestart: () => deploy(new MouseEvent('click'))
+      })
     },
     { immediate: true }
   )
 
-  watch(
-    outcome,
-    (next) => {
-      if (next === 'failed' || next === 'succeeded') toast.dismiss(RUN_TOAST)
-    },
-    { immediate: true }
-  )
+  watch(outcome, (next) => {
+    if (next === 'failed') {
+      settleRun(RUN_TOAST, {
+        status: 'failed',
+        error: props.deployError,
+        message: { title: "The release wasn't deployed.", description: props.deployError }
+      })
+    } else if (next === 'succeeded') {
+      settleRun(RUN_TOAST, {
+        status: 'succeeded',
+        message: {
+          title: 'Release deployed.',
+          description: `${releaseLine.value} serve traffic now.`
+        }
+      })
+    }
+  })
 
   onBeforeUnmount(() => {
-    toast.dismiss(RUN_TOAST)
+    mounted.value = false
   })
 </script>
 
@@ -436,6 +480,13 @@ Each variant is the same screen in another state: `get_block("create/create-rele
           title="Review and deploy"
           description="Check the resources this release deploys and everything it reaches, then deploy it."
           size="large"
+        />
+
+        <ResourcePicker
+          v-if="resourceOptions?.length"
+          v-model="resource"
+          :options="resourceOptions"
+          :disabled="deploying"
         />
 
         <Alert
@@ -538,8 +589,9 @@ Each variant is the same screen in another state: `get_block("create/create-rele
                 label="Cancel"
                 variant="outline"
                 size="medium"
-                href="/services/web-app"
+                :href="cancelHref"
                 :disabled="deploying"
+                @click="(event: MouseEvent) => emit('cancel', event)"
               />
             </div>
             <ConfirmDialog
@@ -592,7 +644,11 @@ Each variant is the same screen in another state: `get_block("create/create-rele
 ## `sample.ts`
 
 ```ts
-import type { ReleaseImpactResource, ReleaseImpactSettings } from './create-release-impact.vue'
+import type {
+  ReleaseImpactResource,
+  ReleaseImpactResourceOption,
+  ReleaseImpactSettings
+} from './create-release-impact.vue'
 
 export const sampleResources: ReleaseImpactResource[] = [
   {
@@ -789,6 +845,12 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
       }
     ]
   }
+]
+
+export const sampleResourceOptions: ReleaseImpactResourceOption[] = [
+  { value: 'web-app', label: 'web-app', description: 'Service' },
+  { value: 'checkout', label: 'checkout', description: 'Service' },
+  { value: 'edge-policy', label: 'edge-policy', description: 'Firewall' }
 ]
 ```
 
@@ -1599,6 +1661,16 @@ export interface ReleaseImpactSettings {
   /** The environments it deploys to. */
   environments: ReleaseImpactEnvironment[]
 }
+
+/** A resource the release can start from, offered in the resource picker. */
+export interface ReleaseImpactResourceOption {
+  /** The resource key. */
+  value: string
+  /** The resource name. */
+  label: string
+  /** One line under the name, such as its kind or the version it serves. */
+  description?: string
+}
 ```
 
 ## `parts/outcome-actions.vue`
@@ -1629,5 +1701,52 @@ export interface ReleaseImpactSettings {
       @click="(event: MouseEvent) => emit('redeploy', event)"
     />
   </div>
+</template>
+```
+
+## `parts/resource-picker.vue`
+
+```ts
+<script setup lang="ts">
+  import Field from '@aziontech/ui/field'
+  import Select from '@aziontech/ui/select'
+
+  import type { ReleaseImpactResourceOption } from '../types'
+
+  export interface ResourcePickerProps {
+    /** The resources the release can start from. */
+    options: ReleaseImpactResourceOption[]
+    /** Locks the picker while the release deploys. */
+    disabled?: boolean
+  }
+
+  const props = withDefaults(defineProps<ResourcePickerProps>(), { disabled: false })
+
+  /** The resource the release starts from. */
+  const resource = defineModel<string>({ required: true })
+
+  const labelOf = (value: string) =>
+    props.options.find((option) => option.value === value)?.label ?? ''
+</script>
+
+<template>
+  <Field class="max-w-(--container-xs)">
+    <Field.Label for="release-impact-resource">Resource</Field.Label>
+    <Select
+      v-model="resource"
+      :options="options"
+      size="large"
+      class="w-full"
+      placeholder="Select a resource"
+      :disabled="disabled"
+      :display-value="labelOf"
+    >
+      <Select.Trigger
+        id="release-impact-resource"
+        aria-label="Resource"
+      />
+      <Select.Content />
+    </Select>
+  </Field>
 </template>
 ```

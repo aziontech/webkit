@@ -87,3 +87,13 @@ export interface ReleaseImpactSettings {
   /** The environments it deploys to. */
   environments: ReleaseImpactEnvironment[]
 }
+
+/** A resource the release can start from, offered in the resource picker. */
+export interface ReleaseImpactResourceOption {
+  /** The resource key. */
+  value: string
+  /** The resource name. */
+  label: string
+  /** One line under the name, such as its kind or the version it serves. */
+  description?: string
+}

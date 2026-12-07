@@ -6,7 +6,7 @@
   import Tag, { type TagSeverity } from '../../content/tag/tag.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import { ChartCardInjectionKey } from '../chart-card/injection-key'
-  import { formatCompact, formatSignedPercent, isFiniteNumber } from '../lib'
+  import { formatCompact, formatSignedNumber, formatSignedPercent, isFiniteNumber } from '../lib'
   import SparkChart from '../spark-chart/spark-chart.vue'
   import { StatTileGroupInjectionKey } from '../stat-tile-group/injection-key'
   import { useCountUp } from './composables/use-count-up'
@@ -18,6 +18,8 @@
   export type StatTileBand = 'sparkline' | 'loading' | 'not-enough-data' | 'no-data' | 'error'
   /** Figure face: the big-number mono figure or the large heading figure. */
   export type StatTileVariant = 'mono' | 'sans'
+
+  export type StatTileDeltaUnit = 'percent' | 'points'
 
   export interface StatTileProps {
     /** Metric name, in sentence case. Fallback for the default slot. */
@@ -32,6 +34,8 @@
     unit?: string
     /** Signed change against the named period, in percent, printed with at most two decimals and no trailing zeros. Null hides the delta. */
     delta?: number | null
+    /** What the delta counts: a relative change in percent, or an absolute change of a rate in percentage points (pp), as a cache hit ratio moving from 80% to 82% is +2 pp. */
+    deltaUnit?: StatTileDeltaUnit
     /** The comparison period, read after the delta. */
     deltaLabel?: string
     /** A rise is bad for this metric; flips the delta between success and danger. */
@@ -51,6 +55,7 @@
     variant: 'mono',
     unit: '',
     delta: null,
+    deltaUnit: 'percent',
     deltaLabel: '',
     inverse: false,
     trend: () => [],
@@ -105,8 +110,16 @@
     if (Number(Math.abs(props.delta).toFixed(2)) === 0) return 'flat'
     return props.delta > 0 !== props.inverse ? 'good' : 'bad'
   })
-  const deltaText = computed(() =>
-    isFiniteNumber(props.delta) ? formatSignedPercent(props.delta, 2, locale.value) : ''
+  const points = computed(() => props.deltaUnit === 'points')
+  const deltaText = computed(() => {
+    if (!isFiniteNumber(props.delta)) return ''
+    if (!points.value) return formatSignedPercent(props.delta, 2, locale.value)
+    return `${formatSignedNumber(props.delta, 2, locale.value)} ${t('statTile.points')}`
+  })
+  const spokenDelta = computed(() =>
+    isFiniteNumber(props.delta)
+      ? `${formatSignedNumber(props.delta, 2, locale.value)} ${t('statTile.pointsSpoken')}`
+      : ''
   )
   const deltaIcon = computed(() => {
     if (!isFiniteNumber(props.delta) || trendKind.value === 'flat') return 'az az-minus'
@@ -255,7 +268,16 @@
             :data-testid="`${testId}__delta-tag`"
             class="shrink-0 tabular-nums"
           >
-            <span dir="ltr">{{ deltaText }}</span>
+            <span
+              dir="ltr"
+              :aria-hidden="points || undefined"
+              >{{ deltaText }}</span
+            >
+            <span
+              v-if="points"
+              class="sr-only"
+              >{{ spokenDelta }}</span
+            >
             <span class="sr-only">{{ deltaMeaning }}</span>
           </Tag>
           <span

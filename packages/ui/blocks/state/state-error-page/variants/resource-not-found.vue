@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
 
+  import { sampleErrorReference } from '../sample'
   import StateErrorPage from '../state-error-page.vue'
 
   const resourceId = '4821'
@@ -8,6 +9,7 @@
 
 <template>
   <StateErrorPage
+    v-bind="sampleErrorReference"
     :code="404"
     error-code="RESOURCE_NOT_FOUND"
     :title="`Service ${resourceId} not found`"

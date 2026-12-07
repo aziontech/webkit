@@ -3,6 +3,7 @@
   import Card from '@aziontech/ui/card'
   import Command from '@aziontech/ui/command'
   import ConsoleLayoutRoot, {
+    type BreadcrumbItemData,
     type ConsoleLayoutAccount,
     type ConsoleLayoutNavGroup
   } from '@aziontech/ui/console-layout-root'
@@ -14,6 +15,7 @@
   import { Toaster } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
+  import { computed } from 'vue'
 
   import { sampleAccount, sampleNavigation, sampleRecents } from './sample'
 
@@ -38,16 +40,31 @@
     account?: ConsoleLayoutAccount
     /** The pages the search palette lists under Recents. Left out, the sample renders. */
     recents?: ShellConsoleRecent[]
+    /** Id of the rail item to mark current. Left out, the layout follows the route (the sample tree marks Applications). */
+    activeId?: string
+    /** The trail of the current page, for example from route meta; a page may replace it with `ConsoleLayout.Breadcrumb`. */
+    breadcrumbs?: BreadcrumbItemData[]
   }
 
-  withDefaults(defineProps<ShellConsoleProps>(), {
+  const props = withDefaults(defineProps<ShellConsoleProps>(), {
     toolsLabel: '',
-    navigation: () => sampleNavigation,
+    navigation: undefined,
     account: () => sampleAccount,
-    recents: () => sampleRecents
+    recents: () => sampleRecents,
+    activeId: undefined,
+    breadcrumbs: () => []
   })
 
-  const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()
+  const emit = defineEmits<{
+    /** Log out in the account menu. */
+    'sign-out': [event: MouseEvent | KeyboardEvent]
+    /** Create in the header or the palette's Create action: the app opens its creation hub. */
+    create: [event: MouseEvent | KeyboardEvent]
+    /** Any other palette value (`recent:<id>`, `action:<id>`) for the app to route. */
+    'search-select': [event: MouseEvent | KeyboardEvent, value: string]
+    /** Any other account menu value (`profile`, `settings`, `personal-tokens`, `docs`, `upgrade`). */
+    'account-select': [event: MouseEvent | KeyboardEvent, value: string]
+  }>()
 
   const toolsOpen = defineModel<boolean>('toolsOpen', { default: false })
 
@@ -68,14 +85,22 @@
 
   const { mode: theme } = useColorMode()
 
-  const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
+  const navigation = computed(() => props.navigation ?? sampleNavigation)
+  const activeId = computed(
+    () => props.activeId ?? (props.navigation === undefined ? 'applications' : undefined)
+  )
+
+  const onSearchSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
     if (value === 'action:theme') theme.value = theme.value === 'dark' ? 'light' : 'dark'
+    else if (value === 'action:create') emit('create', event)
+    else emit('search-select', event, String(value))
   }
 
   const onAccountSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
     if (value === 'logout') emit('sign-out', event)
     else if (value === 'theme:system' || value === 'theme:dark' || value === 'theme:light')
       theme.value = value.slice('theme:'.length) as typeof theme.value
+    else emit('account-select', event, String(value))
   }
 </script>
 
@@ -83,7 +108,8 @@
   <ConsoleLayoutRoot
     :navigation="navigation"
     :account="account"
-    active-id="applications"
+    :active-id="activeId"
+    :breadcrumbs="breadcrumbs"
     v-model:tools-open="toolsOpen"
     :tools-label="toolsLabel"
     @search-select="onSearchSelect"
@@ -120,6 +146,7 @@
             variant="primary"
             size="medium"
             aria-label="Create"
+            @click="emit('create', $event)"
           />
         </Tooltip>
         <Tooltip
@@ -141,6 +168,7 @@
           variant="primary"
           size="medium"
           icon="az az-circle-plus"
+          @click="emit('create', $event)"
         />
         <HighlightButton
           label="Agent"
@@ -185,7 +213,7 @@
               aria-hidden="true"
             />
           </template>
-          Create application
+          Create
         </Command.Item>
         <Command.Item value="action:theme">
           <template #leading>
@@ -207,6 +235,17 @@
             <span class="truncate text-body-xs text-(--text-muted)">{{ account.email }}</span>
           </div>
         </template>
+        <DropdownMenu.Item
+          value="profile"
+          label="Your profile"
+        >
+          <template #trailing>
+            <i
+              class="az az-user"
+              aria-hidden="true"
+            />
+          </template>
+        </DropdownMenu.Item>
         <DropdownMenu.Item
           value="settings"
           label="Account settings"

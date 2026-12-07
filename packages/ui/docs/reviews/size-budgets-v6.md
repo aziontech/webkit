@@ -5802,3 +5802,53 @@ Budget-raise: locales-console-mockup-es 2.2 KB → 2.75 KB (measured 2.71 KB): 3
 Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.42 KB): `useAutoplayProgress` reads prefers-reduced-motion only after mount, so its MediaTabs hydrate the server HTML under reduced motion (the QuoteTabs hydration mismatch on page/page-home and page/page-product, run R4 integration).
 
 Budget-raise: package unpacked 38,180,000 → 38,190,000 bytes (measured 38,187,026): the run R4 lanes and the asset-library commits each fit the budget, merged they do not (R4-INT-2, raises added at merge).
+
+Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.24 KB): ConsoleLayout calls `useRouterLinks`, so every in-app `href` a console page renders (Button, IconButton, Link, a plain anchor) goes through the app's router instead of reloading the page, the most frequent gap of the console build (CNK-9). One listener in the layout costs less than router code in every link component.
+
+Budget-raise: console-layout 97.65 KB → 97.9 KB (measured 97.82 KB): the same `useRouterLinks` call (CNK-9).
+
+Budget-raise: chart-line 2.3 KB → 2.4 KB (measured 2.38 KB): `ChartSeries.dashed` draws a forecast or the incomplete tail of the data as a dashed line, which the console Metrics page needs next to the solid line of complete data (CNK Batch D).
+
+Budget-raise: chart-area 2.55 KB → 2.65 KB (measured 2.61 KB): the same dashed top edge through the shared series layer.
+
+Budget-raise: chart-legend 1.55 KB → 1.6 KB (measured 1.59 KB): a dashed series gets a dashed legend key, so a solid and a dashed line of one color stay apart without relying on color.
+
+Budget-raise: chart-reference 2.3 KB → 2.35 KB (measured 2.31 KB): `Chart.Reference` takes `index` to mark a category (where complete data ends) on the category axis.
+
+Budget-raise: stat-tile 9.8 KB → 9.95 KB (measured 9.92 KB): `deltaUnit="points"` prints a change of a rate in percentage points (`+2 pp`) and reads the unit in full.
+
+## 2026-12-06 — console navigation kit, later raises
+
+Budget-raise: feature-scroll-section 25.65 KB → 25.75 KB (measured 25.68 KB): the StatTile `deltaUnit` and chart `formatSignedNumber` it pulls in through the dashboard tiles.
+
+Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.40 KB): the chart format helpers it shares gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: dashboard-grid 4.1 KB → 4.15 KB (measured 4.10 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: dashboard-grid-root 2.85 KB → 2.9 KB (measured 2.85 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: bar-list 9.5 KB → 9.55 KB (measured 9.50 KB): the chart format helpers gained `formatSignedNumber` for the StatTile points unit.
+
+Budget-raise: config-provider 15.7 KB → 15.8 KB (measured 15.77 KB): the locale catalog gained the run-store, chart reference and StatTile points strings.
+
+Budget-raise: locales-pt-BR 14.05 KB → 14.2 KB (measured 14.17 KB): the run-store, chart reference and StatTile points strings.
+
+Budget-raise: locales-es 14.2 KB → 14.35 KB (measured 14.29 KB): the run-store, chart reference and StatTile points strings.
+
+Budget-raise: use-bottom-bar-inset 0.6 KB → 0.7 KB (measured 0.65 KB): a new composable; a bar on the viewport bottom publishes its height as `--bottom-bar-height` so toasts stack above it.
+
+Budget-raise: css-console 25.7 KB → 25.9 KB (measured 25.83 KB): the classes of the console blocks' new props and parts, and the `:root:has()` rule that lifts toasts above an open drawer's footer.
+
+Budget-raise: css-icons 16.1 KB → 16.15 KB (measured 16.12 KB): the shared `src/styles.css` gained the drawer-footer toast offset rule.
+Budget-raise: package unpacked 38,180,000 → 38,700,000 bytes (measured 38,642,254): the console navigation kit's new composables, block parts and variants (state machine, controlled lists, SecretOnce, pipeline step, nested drawer) and their catalog and llms pages.
+
+Budget-raise: package unpacked 38,700,000 → 39,000,000 bytes (measured 38,913,128): the conformance batch's typed resource errors, skeleton and error-state parts, the create-flow card, the progress hand-off variant, the first-use and resource-picker variants and their catalog and llms pages.
+Budget-raise: package packed 9,815,000 → 9,850,000 bytes (measured 9,819,693): the same conformance batch, compressed.
+
+## Raises at the merge of the console navigation kit (2026-12-07)
+
+Budget-raise: feature-scroll-section 27.85 KB → 27.95 KB: the StatTile `deltaUnit` and chart `formatSignedNumber` of the console navigation kit (+0.1 KB) on top of the product visuals built from real components (ASSET-10), added together as R4-INT-2 asks.
+
+Budget-raise: package unpacked 39,000,000 → 39,010,000 bytes: the conformance batch of the console navigation kit and the product visuals and asset moves of run R4 (R4-INT-8, +10,000 bytes), added together as R4-INT-2 asks.
+
+Budget-raise: architecture-tabs-section 19.45 KB → 19.5 KB: `useAutoplayProgress` reading reduced motion after mount (run R4) and the chart `formatSignedNumber` of the console navigation kit each raised it 0.05 KB from 19.4 KB, added together as R4-INT-2 asks.

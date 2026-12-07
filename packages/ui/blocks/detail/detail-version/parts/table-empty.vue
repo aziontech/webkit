@@ -11,7 +11,7 @@
     emptyTitle: string
     /** The glyph of the no-record state. */
     icon: string
-    /** The label of the button that adds the first record. */
+    /** The label of the button that adds the first record; empty hides it. */
     emptyActionLabel: string
   }
 
@@ -47,10 +47,13 @@
     size="medium"
     :icon="icon"
     :title="emptyTitle"
-    description="Add the first one to this version."
+    :description="
+      emptyActionLabel ? 'Add the first one to this version.' : 'This version holds none.'
+    "
   >
     <template #actions>
       <Button
+        v-if="emptyActionLabel"
         :label="emptyActionLabel"
         icon="az az-plus"
         variant="secondary"

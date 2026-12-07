@@ -46,6 +46,8 @@
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Draws the resource's own tab bar; false renders the page body alone, inside the page's tabs. */
+    pageTabs?: boolean
   }
 
   const props = withDefaults(defineProps<EditResourceProps>(), {
@@ -53,7 +55,8 @@
     defaultDraft: () => ({}),
     stale: undefined,
     loading: false,
-    error: ''
+    error: '',
+    pageTabs: true
   })
 
   const emit = defineEmits<{
@@ -117,9 +120,7 @@
   const nameError = ref(false)
   watch(
     () => form.name,
-    () => {
-      nameError.value = false
-    }
+    () => (nameError.value = false)
   )
 
   const save = async (event: Event) => {
@@ -166,20 +167,14 @@
     () => props.loading,
     (now, before) => {
       if (!before || now) return
-      if (props.error) {
-        showFailure()
-        return
-      }
+      if (props.error) return showFailure()
       baseline.value = JSON.stringify(form)
       freshness.value = null
     }
   )
 
   const discard = (event: MouseEvent) => {
-    if (freshness.value === 'conflict') {
-      reload()
-      return
-    }
+    if (freshness.value === 'conflict') return reload()
     Object.assign(form, JSON.parse(baseline.value) as EditResourceProject)
     freshness.value = null
     emit('discard', event)
@@ -188,7 +183,10 @@
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-1 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
           v-for="tab in sampleProjectTabs"

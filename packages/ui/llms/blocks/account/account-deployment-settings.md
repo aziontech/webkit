@@ -1,18 +1,18 @@
 # AccountDeploymentSettings (`account/account-deployment-settings`)
 
-> The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then three `SettingsGroup`s. New service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). All services: a collapsible `Accordion` whose trigger counts the services and tags how many share a setting; inside, a search `Input` (a small `EmptyState` with Clear search when nothing matches) and, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s with a `Tooltip`, `CollectionPreferences`) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; no services draws an `EmptyState`. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.
+> The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then three `SettingsGroup`s. New service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` (Single, Versioned or Always latest, which deploys every build and serves one environment) and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). All services: a collapsible `Accordion` whose trigger counts the services and tags how many share a setting; inside, a search `Input` (a small `EmptyState` with Clear search when nothing matches) and, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s with a `Tooltip`, `CollectionPreferences`) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; no services draws an `EmptyState`. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.
 
 - Surface: app
 - Source: `blocks/account/account-deployment-settings/account-deployment-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-deployment-settings")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [Pagination](../../components/pagination.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), [Pagination](../../components/pagination.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
 build and deployment; deployment settings; deployment defaults; binding policy; deployment policy; environment bindings; rebind environment; shared deployment setting; build e deploy; configurações de deploy; padrões de deploy; política de deploy; vincular ambiente
 
-How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, or a URL per version); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, a URL per version, or Always latest: every build of a resource it uses is deployed automatically, with no manual deploy or rollback and one environment only); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -34,7 +34,7 @@ Title `Build and deployment` and one sentence that says every environment is lin
 
 ### B. What a Deployment Setting is — `Alert` (required)
 
-A small info `Alert`, closable, that says what a setting holds (a binding policy, a deployment policy and rollout defaults) and that only a setting with an environment's own deployment policy can be chosen. The page description already says the automatic link and what sharing a setting does; the alert never repeats it. It closes for the session. It sits in the page's parent section, one section gap (`--layout-section-gap`) above the first `SettingsGroup`, never flush against its heading.
+A small info `Alert`, closable, that says what a setting holds (a binding policy, a deployment policy and rollout defaults) and which settings an environment can choose: a Versioned environment a Versioned setting, a Single one a Single or an Always latest setting. The page description already says the automatic link and what sharing a setting does; the alert never repeats it. It closes for the session. It sits in the page's parent section, one section gap (`--layout-section-gap`) above the first `SettingsGroup`, never flush against its heading.
 
 ### C. New service defaults — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Select`, `Switch`, `SaveBar` (required)
 
@@ -62,7 +62,7 @@ On the first load (`loading` with no `settings`), `Skeleton`s take the place of 
 
 ### Outcomes — through `toast`
 
-Saving defaults, rebinding, creating, editing, cloning and deleting end in a toast; a rebind onto a shared setting is a warning. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Saving defaults ends in a toast once `saving` turns off without `error`. With the sample, rebinding, creating, editing, cloning and deleting also toast (a rebind onto a shared setting is a warning); with your `settings` those only emit, and the page toasts once each request resolves. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ### I. Shortcut keycap — `Kbd` (optional)
 
@@ -72,16 +72,17 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes its records through props and emits every action; it fetches nothing. `DeploymentSettingsProps`, `DeploymentSettingsSetting`, `DeploymentSettingsService` and the other types are exported from `account-deployment-settings.vue`, and `sample.ts` holds the sample settings, services and defaults the block renders when those props are left out (and never while `loading` is set).
 
-| Prop           | Type                                        | What it does                                                                                                                        |
-| -------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `settings`     | `DeploymentSettingsSetting[]`               | Every Deployment Setting; the one with `system: true` is Default. Rebinds, creates, edits, clones and deletes apply to it locally.  |
-| `services`     | `DeploymentSettingsService[]`               | Every service with its environments and the setting each publishes with. Pass `[]` for an account with none.                        |
-| `defaults`     | `DeploymentSettingsDefaults`                | The saved new service defaults; Discard returns to them.                                                                            |
-| `defaultDraft` | `Partial<DeploymentSettingsDefaultsValues>` | Unsaved edits the defaults open with, so the SaveBar shows at once.                                                                 |
-| `currentUser`  | `string`                                    | Who local edits are stamped with in Last modified.                                                                                  |
-| `loading`      | `boolean`                                   | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins.       |
-| `saving`       | `boolean`                                   | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted. |
-| `error`        | `string`                                    | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept.                                               |
+| Prop           | Type                                        | What it does                                                                                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `settings`     | `DeploymentSettingsSetting[]`               | Every Deployment Setting; the one with `system: true` is Default. Rebinds, creates, edits, clones and deletes apply to it locally.                                                                                                                                                               |
+| `services`     | `DeploymentSettingsService[]`               | Every service with its environments and the setting each publishes with. Pass `[]` for an account with none.                                                                                                                                                                                     |
+| `defaults`     | `DeploymentSettingsDefaults`                | The saved new service defaults; Discard returns to them.                                                                                                                                                                                                                                         |
+| `defaultDraft` | `Partial<DeploymentSettingsDefaultsValues>` | Unsaved edits the defaults open with, so the SaveBar shows at once.                                                                                                                                                                                                                              |
+| `currentUser`  | `string`                                    | Who local edits are stamped with in Last modified.                                                                                                                                                                                                                                               |
+| `loading`      | `boolean`                                   | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins.                                                                                                                                                                    |
+| `saving`       | `boolean`                                   | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted.                                                                                                                                                              |
+| `error`        | `string`                                    | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept.                                                                                                                                                                                                            |
+| `loadError`    | `ResourceErrorInput`                        | Why the page data could not load: a danger `Alert` with Retry (emits `retry`) replaces the defaults, services and table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 
 | Event     | Payload                                   | When                                                                                        |
 | --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -93,6 +94,7 @@ The block takes its records through props and emits every action; it fetches not
 | `update`  | `(event, setting)`                        | The drawer saved an edited setting; the table already shows the change.                     |
 | `clone`   | `(event, { source, copy })`               | Clone in the row menu; the copy is already in the table.                                    |
 | `delete`  | `(event, setting)`                        | The delete dialog was confirmed; the row is gone and its environments fell back to Default. |
+| `retry`   | `(event)`                                 | Retry in the load error `Alert`.                                                            |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -123,7 +125,8 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 
 ## Do
 
-- Offer only settings whose deployment policy matches the environment's; an environment cannot publish with any other.
+- Guard unsaved entries: while the create and edit drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
+- Offer only settings whose deployment policy fits the environment's (Versioned with Versioned; Single with Single or Always latest), and an Always latest setting only while no other environment uses it.
 - Say when a setting is shared, in the table and on every environment row, and warn when a rebind makes a deploy reach more services.
 - Keep the defaults behind one SaveBar, and say that Default is never changed when Apply to existing is on.
 - Say how many services fall back to Default before a setting is deleted.
@@ -139,7 +142,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 - **Title:** `Build and deployment`. **Action:** `Create deployment setting`; the drawer titles `Create deployment setting` and `Edit deployment setting`, the submits `Create deployment setting` and `Save changes`. The label does not change on the way in.
 - **No match:** `No matching services`, `No service or setting matches “…”.`, `Clear search`.
 - **Sections:** `New service defaults`, `All services`, `Deployment Settings`.
-- **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`.
+- **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`, `Always latest`.
 - **Tags:** `System`, `Shared`, `Linked automatically`, `Shared · 2 services`, `1 on a shared setting`.
 - **Toasts:** `Deployment defaults saved.`, `checkout-api · Production now publishes with storefront-production.`, `preview-versioned created.`, `legacy-rollout deleted.`
 - **Errors:** `This field is required.`, `A Deployment Setting with this name already exists.`
@@ -162,6 +165,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 - UnsavedChanges: the binding policy default changed (`defaultDraft`); the SaveBar with Discard and Save.
 - Empty: no service yet (`services` is `[]` and `settings` holds only Default); All services shows an EmptyState and the table holds only Default.
 - Loading: the first load (`loading` with no `settings`); Skeletons and the table's loading rows.
+- LoadError: `loadError` is set; a danger `Alert` with the reason and Retry replaces the page's groups.
 
 ## Related
 
@@ -176,6 +180,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 - `UnsavedChanges` — The binding policy default changed from Strict to Flexible: the SaveBar says You have unsaved changes. with Discard and Save; Save confirms with a toast and Discard puts the saved value back.
 - `Empty` — An account with no service yet: All services shows a small EmptyState and the Deployment Settings table holds only Default.
 - `Loading` — The first load: Skeletons in place of the default Selects and the services, and the table's loading rows.
+- `LoadError` — The page data did not load: a danger `Alert` with the reason and Retry, which emits `retry`, replaces the defaults, the services and the table.
 
 Each variant is the same screen in another state: `get_block("account/account-deployment-settings", { variant })`, or the file under `blocks/account/account-deployment-settings/variants/`.
 
@@ -183,12 +188,12 @@ Each variant is the same screen in another state: `get_block("account/account-de
 
 ```vue
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
+  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import {
@@ -202,6 +207,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
     withBindingPolicy
   } from './deployment-policies'
   import DeploymentDefaultsGroup from './parts/deployment-defaults-group.vue'
+  import DeploymentNotices from './parts/deployment-notices.vue'
   import DeploymentSaveBar from './parts/deployment-save-bar.vue'
   import DeploymentServicesGroup from './parts/deployment-services-group.vue'
   import DeploymentSettingDrawer, {
@@ -212,8 +218,13 @@ Each variant is the same screen in another state: `get_block("account/account-de
 
   /** Whether a version locks the resource IDs it shipped with. */
   export type DeploymentSettingsBindingPolicy = 'STRICT' | 'FLEXIBLE'
-  /** One live version, or a URL per version. */
-  export type DeploymentSettingsDeploymentPolicy = 'single_version' | 'versioned_urls'
+  /** One live version, a URL per version, or every build deployed automatically. */
+  export type DeploymentSettingsDeploymentPolicy = 'single_version' | 'versioned_urls' | 'latest'
+  /** The policy of an environment: one live version or a URL per version. */
+  export type DeploymentSettingsEnvironmentPolicy = Exclude<
+    DeploymentSettingsDeploymentPolicy,
+    'latest'
+  >
   /** Whether environments can choose the setting. */
   export type DeploymentSettingsStatus = 'Active' | 'Inactive'
 
@@ -243,8 +254,8 @@ Each variant is the same screen in another state: `get_block("account/account-de
   export interface DeploymentSettingsEnvironment {
     /** Environment name, unique in its service. */
     name: string
-    /** The environment's own policy; only matching settings can be chosen. */
-    deploymentPolicy: DeploymentSettingsDeploymentPolicy
+    /** The environment's own policy; only compatible settings can be chosen. */
+    deploymentPolicy: DeploymentSettingsEnvironmentPolicy
     /** The id of the setting it publishes with. */
     settingId: string
     /** The link was made automatically and never changed. */
@@ -302,6 +313,8 @@ Each variant is the same screen in another state: `get_block("account/account-de
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
     error?: string
+    /** Why the page data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    loadError?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<DeploymentSettingsProps>(), {
@@ -312,7 +325,8 @@ Each variant is the same screen in another state: `get_block("account/account-de
     currentUser: undefined,
     loading: false,
     saving: false,
-    error: ''
+    error: '',
+    loadError: ''
   })
 
   const emit = defineEmits<{
@@ -327,15 +341,16 @@ Each variant is the same screen in another state: `get_block("account/account-de
       payload: { source: DeploymentSettingsSetting; copy: DeploymentSettingsSetting }
     ]
     delete: [event: Event, setting: DeploymentSettingsSetting]
+    retry: [event: MouseEvent]
   }>()
 
   const SAVE_TOAST = 'deployment-defaults-save'
 
   const settingsSource = computed<DeploymentSettingsSetting[]>(
-    () => props.settings ?? (props.loading ? [] : sampleSettings)
+    () => props.settings ?? (props.loading || props.loadError ? [] : sampleSettings)
   )
   const servicesSource = computed<DeploymentSettingsService[]>(
-    () => props.services ?? (props.loading ? [] : sampleServices)
+    () => props.services ?? (props.loading || props.loadError ? [] : sampleServices)
   )
   const settingList = ref<DeploymentSettingsSetting[]>([])
   const serviceList = ref<DeploymentSettingsService[]>([])
@@ -425,6 +440,10 @@ Each variant is the same screen in another state: `get_block("account/account-de
     }
   )
 
+  const notify = (level: 'success' | 'warning', ...args: Parameters<typeof toast.success>) => {
+    if (!props.settings) toast[level](...args)
+  }
+
   const systemId = computed(() => settingList.value.find((setting) => setting.system)?.id ?? '')
   const settingById = (id: string) => settingList.value.find((setting) => setting.id === id)
   const settingName = (id: unknown): string => settingNameIn(settingList.value, id)
@@ -451,12 +470,12 @@ Each variant is the same screen in another state: `get_block("account/account-de
     const reach = boundTo(id).length
     const title = `${service.name} · ${environment.name} now publishes with ${settingName(id)}.`
     if (reach > 1) {
-      toast.warning(title, {
+      notify('warning', title, {
         description: `A deploy into ${settingName(id)} reaches ${reachLabel(reach)}.`
       })
       return
     }
-    toast.success(title, { description: 'It reaches this service only.' })
+    notify('success', title, { description: 'It reaches this service only.' })
   }
 
   const drawerEl = ref<InstanceType<typeof DeploymentSettingDrawer> | null>(null)
@@ -472,7 +491,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
         setting.id === current.id ? next : setting
       )
       emit('update', event, next)
-      toast.success(`${name} saved.`, {
+      notify('success', `${name} saved.`, {
         description: 'Environments that publish with it use the change on their next deploy.'
       })
     } else {
@@ -483,7 +502,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
       }
       settingList.value = [...settingList.value, created]
       emit('create', event, created)
-      toast.success(`${name} created.`, {
+      notify('success', `${name} created.`, {
         description: 'Point an environment at it under All services to start publishing with it.'
       })
     }
@@ -514,7 +533,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
     settingList.value = settingList.value.filter((item) => item.id !== row.id)
     deleteOpen.value = false
     if (setting) emit('delete', event, setting)
-    toast.success(`${row.name} deleted.`)
+    notify('success', `${row.name} deleted.`)
   }
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: SettingsRowData) => {
@@ -535,7 +554,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
       }
       settingList.value = [...settingList.value, copy]
       emit('clone', event, { source, copy })
-      toast.success(`${copy.name} created from ${row.name}.`, {
+      notify('success', `${copy.name} created from ${row.name}.`, {
         description: 'The copy has the same policies and no environment yet.'
       })
       return
@@ -545,9 +564,6 @@ Each variant is the same screen in another state: `get_block("account/account-de
       deleteOpen.value = true
     }
   }
-
-  const INFO_ALERT_LABEL =
-    'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults. Only a setting with the same deployment policy as an environment can be chosen for it.'
 </script>
 
 <template>
@@ -578,16 +594,16 @@ Each variant is the same screen in another state: `get_block("account/account-de
       </PageHeader>
 
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <Alert
-          v-if="infoOpen"
-          severity="info"
-          size="small"
-          closable
-          :label="INFO_ALERT_LABEL"
-          @close="infoOpen = false"
+        <DeploymentNotices
+          v-model:info-open="infoOpen"
+          :load-error="loadError"
+          @retry="(event) => emit('retry', event)"
         />
 
-        <div class="flex min-w-0 flex-col">
+        <div
+          v-if="!loadError"
+          class="flex min-w-0 flex-col"
+        >
           <DeploymentDefaultsGroup
             :form="form"
             :first-load="firstLoad"
@@ -774,6 +790,7 @@ export const sampleCurrentUser = 'jane.doe@example.com'
 import type {
   DeploymentSettingsBindingPolicy,
   DeploymentSettingsDeploymentPolicy,
+  DeploymentSettingsEnvironment,
   DeploymentSettingsService,
   DeploymentSettingsSetting
 } from './account-deployment-settings.vue'
@@ -815,14 +832,34 @@ export const DEPLOYMENT_POLICIES: {
     value: 'versioned_urls',
     label: 'Versioned',
     description: 'Each version keeps its own URL, so several are reachable at once.'
+  },
+  {
+    value: 'latest',
+    label: 'Always latest',
+    description:
+      'Every build of a resource it uses is deployed automatically. No manual deploy or rollback, and it serves one environment.'
   }
 ]
+
+export const INFO_ALERT_LABEL = [
+  'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults.',
+  'A Versioned environment takes a Versioned setting; a Single one takes a Single or an Always latest setting,',
+  'and an Always latest setting serves one environment only.'
+].join(' ')
 
 export const bindingLabel = (value: unknown): string =>
   BINDING_POLICIES.find((policy) => policy.value === value)?.label ?? String(value ?? '')
 
 export const deploymentLabel = (value: unknown): string =>
   DEPLOYMENT_POLICIES.find((policy) => policy.value === value)?.label ?? String(value ?? '')
+
+export const fitsEnvironment = (
+  setting: Pick<DeploymentSettingsSetting, 'deploymentPolicy'>,
+  environment: Pick<DeploymentSettingsEnvironment, 'deploymentPolicy'>
+): boolean =>
+  environment.deploymentPolicy === 'versioned_urls'
+    ? setting.deploymentPolicy === 'versioned_urls'
+    : setting.deploymentPolicy !== 'versioned_urls'
 
 export const reachLabel = (count: number): string =>
   count === 0 ? 'No services' : count === 1 ? '1 service' : `${count} services`
@@ -980,6 +1017,96 @@ export const savedDefaultsDescription = (
 </template>
 ```
 
+## `parts/deployment-notices.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed } from 'vue'
+
+  import { INFO_ALERT_LABEL } from '../deployment-policies'
+
+  export interface DeploymentNoticesProps {
+    /** Why the page data could not load; empty when it loaded. */
+    loadError: ResourceErrorInput
+  }
+
+  const props = defineProps<DeploymentNoticesProps>()
+  const loadErrorKind = computed(() => resourceErrorKind(props.loadError))
+  const loadErrorMessage = computed(() => resourceErrorMessage(props.loadError))
+  const loadErrorState = computed(() =>
+    loadErrorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view deployment settings",
+          description: 'Ask an account owner for access to the deployment defaults.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+  }>()
+
+  const infoOpen = defineModel<boolean>('infoOpen', { required: true })
+</script>
+
+<template>
+  <Alert
+    v-if="infoOpen"
+    key="info"
+    severity="info"
+    size="small"
+    closable
+    :label="INFO_ALERT_LABEL"
+    @close="infoOpen = false"
+  />
+  <Alert
+    v-if="loadError && loadErrorKind === 'generic'"
+    key="load-error"
+    severity="danger"
+    title="The deployment settings didn't load."
+    :label="loadErrorMessage"
+  >
+    <template #actions>
+      <Button
+        label="Retry"
+        variant="secondary"
+        size="medium"
+        icon="az az-refresh"
+        @click="(event: MouseEvent) => emit('retry', event)"
+      />
+    </template>
+  </Alert>
+  <Card
+    key="blocked"
+    v-else-if="loadError"
+    :padded="false"
+    data-testid="account-deployment-settings__blocked"
+    :data-type="loadErrorKind"
+  >
+    <EmptyState
+      size="medium"
+      :icon="loadErrorState.icon"
+      :title="loadErrorState.title"
+      :description="loadErrorState.description"
+    />
+  </Card>
+</template>
+```
+
 ## `parts/deployment-save-bar.vue`
 
 ```ts
@@ -1116,6 +1243,7 @@ export const savedDefaultsDescription = (
   } from '../account-deployment-settings.vue'
   import {
     deploymentLabel,
+    fitsEnvironment,
     reachLabel,
     servicesBoundTo,
     settingNameIn
@@ -1144,6 +1272,10 @@ export const savedDefaultsDescription = (
 
   const settingName = (id: unknown): string => settingNameIn(props.settingList, id)
   const boundTo = (id: string) => servicesBoundTo(props.serviceList, id)
+  const environmentsOn = (id: string) =>
+    props.serviceList
+      .flatMap((service) => service.environments)
+      .filter((env) => env.settingId === id).length
 
   const serviceRows = computed(() =>
     props.serviceList.map((service) => ({
@@ -1174,8 +1306,9 @@ export const savedDefaultsDescription = (
   const optionsFor = (environment: DeploymentSettingsEnvironment) =>
     props.settingList.filter(
       (setting) =>
-        setting.deploymentPolicy === environment.deploymentPolicy ||
-        setting.id === environment.settingId
+        setting.id === environment.settingId ||
+        (fitsEnvironment(setting, environment) &&
+          (setting.deploymentPolicy !== 'latest' || !environmentsOn(setting.id)))
     )
 
   const rebind = (
@@ -1359,6 +1492,7 @@ export const savedDefaultsDescription = (
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
@@ -1372,6 +1506,7 @@ export const savedDefaultsDescription = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -1426,10 +1561,20 @@ export const savedDefaultsDescription = (
     editingId.value ? 'Save changes' : 'Create deployment setting'
   )
 
+  const leaveGuard = useLeaveGuard(() => draft, {
+    enabled: () => drawerOpen.value,
+    onDiscard: (baseline) => Object.assign(draft, baseline)
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) drawerOpen.value = true
+    else if (await leaveGuard.confirmLeave()) drawerOpen.value = false
+  }
+
   const openCreate = () => {
     editingId.value = ''
     Object.assign(draft, blankDraft())
     nameError.value = ''
+    leaveGuard.commit()
     drawerOpen.value = true
   }
   const openEdit = (setting: DeploymentSettingsSetting) => {
@@ -1442,6 +1587,7 @@ export const savedDefaultsDescription = (
       deploymentPolicy: setting.deploymentPolicy
     })
     nameError.value = ''
+    leaveGuard.commit()
     drawerOpen.value = true
   }
 
@@ -1463,6 +1609,7 @@ export const savedDefaultsDescription = (
       deploymentPolicy: draft.deploymentPolicy,
       status: (draft.active ? 'Active' : 'Inactive') as DeploymentSettingsStatus
     })
+    leaveGuard.commit()
     drawerOpen.value = false
   }
 
@@ -1485,11 +1632,12 @@ export const savedDefaultsDescription = (
 
 <template>
   <Drawer
-    v-model:open="drawerOpen"
+    :open="drawerOpen"
     size="large"
     side="end"
     dismissible
     closable
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -1613,7 +1761,7 @@ export const savedDefaultsDescription = (
               label="Cancel"
               variant="outline"
               size="medium"
-              @click="drawerOpen = false"
+              @click="requestOpen(false)"
             />
             <Button
               type="submit"
@@ -1634,6 +1782,26 @@ export const savedDefaultsDescription = (
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```
 

@@ -17,6 +17,8 @@
     breadcrumb: BreadcrumbItemData[]
     /** The signed-in account, the avatar label. */
     accountLabel?: string
+    /** Where the brand leads, the console home. */
+    homeHref?: string
     /** Page title, fieldset legend and form name. */
     title: string
     /** The line under the title. */
@@ -46,6 +48,7 @@
 
   withDefaults(defineProps<CreationFrameProps>(), {
     accountLabel: 'name@example.com',
+    homeHref: '/home',
     failure: '',
     failureTitle: '',
     lockCancel: false
@@ -70,6 +73,7 @@
       :back-label="backLabel"
       :breadcrumb="breadcrumb"
       :account-label="accountLabel"
+      :home-href="homeHref"
       @back="(event: MouseEvent) => emit('leave', event)"
     />
 

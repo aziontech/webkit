@@ -45,6 +45,7 @@
   const emit = defineEmits<{
     'account-select': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     navigate: [event: MouseEvent, href: string]
+    back: [event: MouseEvent, href: string]
   }>()
 
   const account = computed(() => props.account ?? sampleAccount)
@@ -65,6 +66,7 @@
             variant="outline"
             size="small"
             :href="backHref"
+            @click="(event: MouseEvent) => emit('back', event, backHref)"
           />
         </Tooltip>
         <AppHeader.Brand

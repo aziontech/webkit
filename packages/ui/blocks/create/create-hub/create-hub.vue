@@ -13,12 +13,16 @@
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
-  import { computed, ref } from 'vue'
+  import { computed, ref, shallowRef } from 'vue'
 
   import RepositoryList from './parts/repository-list.vue'
   import TemplateGallery from './parts/template-gallery.vue'
-  import { sampleNow, sampleRepositories, sampleTemplates } from './sample'
-  import type { CreateHubAccount, CreateHubRepository, CreateHubTemplateSection } from './types'
+  import type {
+    CreateHubAccount,
+    CreateHubRepository,
+    CreateHubTemplate,
+    CreateHubTemplateSection
+  } from './types'
 
   export type {
     CreateHubAccount,
@@ -31,10 +35,12 @@
   export interface CreateHubProps {
     /** The connected GitHub accounts; empty, the connect state shows. */
     accounts?: CreateHubAccount[]
-    /** The repositories of the selected scope. Left out, the sample renders. */
+    /** The repositories of the selected scope. Left out, the sample loads and renders. */
     repositories?: CreateHubRepository[]
-    /** The template sections. Left out, the sample renders. */
+    /** The template sections. Left out, the sample loads and renders. */
     templates?: CreateHubTemplateSection[]
+    /** The time the repository dates count from. Left out, the real time, or the sample clock with the sample repositories. */
+    now?: string | number | Date
     /** The GitHub authorization is in flight; Continue with GitHub spins. */
     connecting?: boolean
     /** Why the GitHub connection failed, shown under Continue with GitHub. */
@@ -43,16 +49,32 @@
     loading?: boolean
     /** Why the repositories failed to load; a danger alert with Retry replaces the list. */
     error?: string
+    /** Where Back leads: the page Create was opened from (`?from=`), else Home. */
+    backHref?: string
+    /** Where the brand leads, the console home. */
+    homeHref?: string
+    /** Where connected Git providers are managed; left out, the link is not shown. */
+    providersHref?: string
+    /** The signed-in account shown at the bar's end. */
+    accountName?: string
+    /** The link of a template card; defaults to `/create/templates/<slug>`. */
+    templateHref?: (template: CreateHubTemplate) => string
   }
 
   const props = withDefaults(defineProps<CreateHubProps>(), {
     accounts: () => [],
     repositories: undefined,
     templates: undefined,
+    now: undefined,
     connecting: false,
     connectError: '',
     loading: false,
-    error: ''
+    error: '',
+    backHref: '/home',
+    homeHref: '/home',
+    providersHref: '',
+    accountName: 'name@example.com',
+    templateHref: undefined
   })
 
   const emit = defineEmits<{
@@ -72,11 +94,25 @@
 
   const accounts = computed(() => props.accounts)
   const activeScope = computed(() => scope.value || props.accounts[0]?.value || '')
+  const sample = shallowRef<typeof import('./sample')>()
+  if (props.repositories === undefined || props.templates === undefined)
+    import('./sample').then((module) => (sample.value = module))
+
+  const sampleRepos = computed(() => props.repositories === undefined)
   const repos = computed<CreateHubRepository[]>(
-    () => props.repositories ?? (props.loading || props.error ? [] : sampleRepositories)
+    () =>
+      props.repositories ??
+      (props.loading || props.error ? [] : (sample.value?.sampleRepositories ?? []))
   )
-  const clock = computed(() => (props.repositories === undefined ? sampleNow : undefined))
-  const sections = computed<CreateHubTemplateSection[]>(() => props.templates ?? sampleTemplates)
+  const listLoading = computed(
+    () => props.loading || (sampleRepos.value && !props.error && !sample.value)
+  )
+  const clock = computed(
+    () => props.now ?? (sampleRepos.value ? sample.value?.sampleNow : undefined)
+  )
+  const sections = computed<CreateHubTemplateSection[]>(
+    () => props.templates ?? sample.value?.sampleTemplates ?? []
+  )
 
   const onSelectScope = (value: string) => {
     if (!value || value === '__add-account__' || value === activeScope.value) return
@@ -107,12 +143,13 @@
         <AppHeader.Start>
           <IconButton
             icon="az az-chevron-left"
-            aria-label="Back to home"
+            aria-label="Back"
             variant="outline"
             size="small"
+            :href="backHref"
           />
           <AppHeader.Brand
-            href="/home"
+            :href="homeHref"
             aria-label="Azion home"
           >
             <Brand
@@ -125,7 +162,7 @@
         <AppHeader.Center />
         <AppHeader.End>
           <AppHeaderAccount
-            name="name@example.com"
+            :name="accountName"
             aria-label="Account settings"
           />
         </AppHeader.End>
@@ -222,8 +259,9 @@
                           />
                         </div>
                         <Link
+                          v-if="providersHref"
                           label="Manage connected providers"
-                          href="https://example.com/settings/integrations"
+                          :href="providersHref"
                           size="large"
                           class="self-center"
                         />
@@ -293,7 +331,7 @@
                       :repositories="filteredRepos"
                       :query="search"
                       :scope="activeScope"
-                      :loading="loading"
+                      :loading="listLoading"
                       :error="error"
                       @import="
                         (event: MouseEvent, repository: CreateHubRepository) =>
@@ -306,7 +344,10 @@
                 </div>
               </section>
 
-              <TemplateGallery :sections="sections" />
+              <TemplateGallery
+                :sections="sections"
+                :template-href="templateHref"
+              />
             </div>
           </div>
         </div>

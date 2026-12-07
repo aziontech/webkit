@@ -1,10 +1,16 @@
-import type { CreateWizardPolicy } from './create-wizard.vue'
+import type { CreateWizardPolicy, CreateWizardStage } from './create-wizard.vue'
 import type {
   ServiceWizardCachePolicy,
   ServiceWizardOption,
   ServiceWizardOriginField,
   ServiceWizardOriginType
 } from './lib/service-wizard'
+
+export const sampleStages: CreateWizardStage[] = [
+  { id: 'list', label: 'Create the access list', status: 'done', detail: '7 entries saved.' },
+  { id: 'module', label: 'Turn on IP filtering', status: 'running' },
+  { id: 'rules', label: 'Make it readable by policy rules', status: 'pending' }
+]
 
 export const samplePolicies: CreateWizardPolicy[] = [
   { value: 'acme-production', label: 'acme-production', description: 'acme-site', ready: true },

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import RulesPage from '../parts/rules-page.vue'
+  import CustomPagesPage from '../parts/custom-pages-page.vue'
 </script>
 
 <template>
-  <RulesPage />
+  <CustomPagesPage />
 </template>

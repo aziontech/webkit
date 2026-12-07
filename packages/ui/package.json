@@ -2609,6 +2609,10 @@
       "types": "./types/utils/csv.d.ts",
       "default": "./src/utils/csv.ts"
     },
+    "./utils/resource-error": {
+      "types": "./types/utils/resource-error.d.ts",
+      "default": "./src/utils/resource-error.ts"
+    },
     "./utils/focus-invalid": {
       "types": "./types/utils/focus-invalid.d.ts",
       "default": "./src/utils/focus-invalid.ts"
@@ -2724,6 +2728,22 @@
     "./use-unsaved-changes": {
       "types": "./types/composables/use-unsaved-changes/index.d.ts",
       "default": "./src/composables/use-unsaved-changes/index.ts"
+    },
+    "./use-leave-guard": {
+      "types": "./types/composables/use-leave-guard/index.d.ts",
+      "default": "./src/composables/use-leave-guard/index.ts"
+    },
+    "./use-async-run": {
+      "types": "./types/composables/use-async-run/index.d.ts",
+      "default": "./src/composables/use-async-run/index.ts"
+    },
+    "./use-router-links": {
+      "types": "./types/composables/use-router-links/index.d.ts",
+      "default": "./src/composables/use-router-links/index.ts"
+    },
+    "./use-bottom-bar-inset": {
+      "types": "./types/composables/use-bottom-bar-inset/index.d.ts",
+      "default": "./src/composables/use-bottom-bar-inset/index.ts"
     },
     "./use-escape-to-cancel": {
       "types": "./types/composables/use-escape-to-cancel/index.d.ts",
@@ -4349,6 +4369,9 @@
       "utils/csv": [
         "./types/utils/csv.d.ts"
       ],
+      "utils/resource-error": [
+        "./types/utils/resource-error.d.ts"
+      ],
       "utils/focus-invalid": [
         "./types/utils/focus-invalid.d.ts"
       ],
@@ -4435,6 +4458,18 @@
       ],
       "use-unsaved-changes": [
         "./types/composables/use-unsaved-changes/index.d.ts"
+      ],
+      "use-leave-guard": [
+        "./types/composables/use-leave-guard/index.d.ts"
+      ],
+      "use-async-run": [
+        "./types/composables/use-async-run/index.d.ts"
+      ],
+      "use-router-links": [
+        "./types/composables/use-router-links/index.d.ts"
+      ],
+      "use-bottom-bar-inset": [
+        "./types/composables/use-bottom-bar-inset/index.d.ts"
       ],
       "use-escape-to-cancel": [
         "./types/composables/use-escape-to-cancel/index.d.ts"

@@ -86,3 +86,33 @@ test('diff flags a canonical block that changed since the copy, and unknown targ
     cleanup(dir)
   }
 })
+
+test('diff --rehash records the installed canonical as reviewed and keeps local edits flagged', () => {
+  const dir = makeProject()
+  try {
+    assert.equal(cli(dir, 'add', BLOCK).code, 0)
+    const manifestPath = join(dir, 'azion-ui.blocks.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    manifest.blocks[BLOCK].version = '0.0.1'
+    manifest.blocks[BLOCK].files[0].checksum = 'sha256:old'
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+    const file = join(dir, 'src/views/edit-delete-dialog.vue')
+    writeFileSync(
+      file,
+      readFileSync(file, 'utf8').replace('<template>', '<template>\n  <!-- local -->')
+    )
+
+    const r = cliJson(dir, 'diff', BLOCK, '--rehash')
+    assert.equal(r.code, 0, r.stderr)
+    assert.equal(r.json.rehashed.length, 1)
+    const after = JSON.parse(readFileSync(manifestPath, 'utf8')).blocks[BLOCK]
+    assert.notEqual(after.version, '0.0.1')
+    const diff = cliJson(dir, 'diff', BLOCK)
+    assert.ok(diff.json.files.every((f) => !f.upstreamChanged))
+    const edited = diff.json.files.find((f) => f.path === 'src/views/edit-delete-dialog.vue')
+    assert.equal(edited.editedLocally, true)
+    assert.match(cli(dir, 'diff', BLOCK, '--rehash').stdout, /already matches/)
+  } finally {
+    cleanup(dir)
+  }
+})

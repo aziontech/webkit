@@ -370,7 +370,8 @@ export const ptBR: Messages = {
     total: 'Total',
     reference: 'Referência',
     referenceLine: '{label} em {value}.',
-    referenceBand: '{label} de {from} a {to}.'
+    referenceBand: '{label} de {from} a {to}.',
+    referenceCategory: '{label} em {at}.'
   },
   chartCard: {
     resize: 'Redimensionar cartão',
@@ -1283,7 +1284,9 @@ export const ptBR: Messages = {
     loadError: 'Não foi possível carregar',
     better: 'melhor',
     worse: 'pior',
-    unchanged: 'sem alteração'
+    unchanged: 'sem alteração',
+    points: 'p.p.',
+    pointsSpoken: 'pontos percentuais'
   },
   statusIndicator: {
     label: 'Status'
@@ -1550,6 +1553,18 @@ export const ptBR: Messages = {
     retry: 'Tentar novamente',
     loadingChildren: 'Carregando',
     renameLabel: 'Renomear {label}'
+  },
+  asyncRun: {
+    deploying: 'Implantando {label}…',
+    running: 'Executando {label}…',
+    keepsRunning: 'Continua em execução se você sair desta página.',
+    deployed: '{label} está no ar.',
+    succeeded: '{label} foi concluído.',
+    deployFailed: '{label} não foi implantado.',
+    failed: '{label} falhou.',
+    edit: 'Editar',
+    redeploy: 'Implantar de novo',
+    retry: 'Tentar novamente'
   },
   unsavedChanges: {
     title: 'Alterações não salvas',

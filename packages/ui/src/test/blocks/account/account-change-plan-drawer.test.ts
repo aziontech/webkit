@@ -134,7 +134,7 @@ describe('account-change-plan-drawer', () => {
       card: null,
       address: { city: 'San Francisco' }
     })
-    expect(document.body.textContent).toContain('Upgrade to Pro')
+    expect(document.body.textContent).toContain('Upgrade to Team')
   })
 })
 

@@ -53,6 +53,18 @@ function lineOf(text, index) {
   return line
 }
 
+const TYPE_CHECKER = 'vue-tsc'
+
+function typeChecked(projectDir) {
+  if (!existsSync(join(projectDir, 'tsconfig.json'))) return false
+  try {
+    const pkg = JSON.parse(readFileSync(join(projectDir, 'package.json'), 'utf8'))
+    return Boolean(pkg.devDependencies?.[TYPE_CHECKER] ?? pkg.dependencies?.[TYPE_CHECKER])
+  } catch {
+    return false
+  }
+}
+
 function importFindings(rel, source, exportsSet, renamed) {
   const out = []
   for (const m of source.matchAll(SUBPATH)) {
@@ -143,12 +155,13 @@ function fileFindings(projectDir, files, ui, linted) {
   const migration = loadMigration(MIGRATION_MAJOR)
   const canonical = canonicalCopies(projectDir, ui)
   const renamed = new Set([...Object.keys(migration.components), ...Object.keys(migration.removed)])
+  const typed = typeChecked(projectDir)
   const findings = []
   for (const file of files) {
     const rel = toPosix(relative(projectDir, file))
     const source = readFileSync(file, 'utf8')
     if (!source.includes('@aziontech/ui') && !rel.endsWith('.vue')) continue
-    findings.push(...migrationFindings(rel, source, migration, canonical.get(rel)))
+    findings.push(...migrationFindings(rel, source, migration, canonical.get(rel), typed))
     findings.push(...importFindings(rel, source, ui.exports, renamed))
     if (!linted.ran) findings.push(...styleFindings(rel, source))
   }

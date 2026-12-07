@@ -47,14 +47,14 @@ A danger `Alert` with Retry takes the table's place; the controls stay so the re
 
 The block takes its records through props and emits every action; it fetches nothing. `ActivityHistoryEvent` and `ActivityHistoryProps` are exported from `account-activity-history.vue`, and `sample.ts` holds the sample events and the fixed clock the block renders when `events` and `now` are left out (the events never show while `loading` or `error` is set).
 
-| Prop          | Type                     | What it does                                                                                                   |
-| ------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `events`      | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.          |
-| `now`         | `Date`                   | The moment relative periods count back from; pass the request time.                                            |
-| `range`       | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.    |
-| `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh. |
-| `error`       | `string`                 | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                           |
-| `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                |
+| Prop          | Type                     | What it does                                                                                                                                                                                                                                                 |
+| ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `events`      | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.                                                                                                                                                        |
+| `now`         | `Date`                   | The moment relative periods count back from; pass the request time.                                                                                                                                                                                          |
+| `range`       | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.                                                                                                                                                  |
+| `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh.                                                                                                                                               |
+| `error`       | `ResourceErrorInput`     | Why the load failed, shown in the danger `Alert` with Retry that replaces the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                              |
 
 | Event          | Payload   | When                                                  |
 | -------------- | --------- | ----------------------------------------------------- |

@@ -3,11 +3,11 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 769b389a975e26bcd86267453ecb9c61ded4e89cf8ea39bfd1fbda5b6564abe2
-spec_version: 17
+checksum: 8cc874a5ddf989d030d510dd98ccae5797e7bcd3fb06859b3fd46d639d332d2a
+spec_version: 18
 template: 2
 created: 2026-10-20
-last_updated: 2026-12-04
+last_updated: 2026-12-06
 ---
 
 # Chart — Component Spec
@@ -141,7 +141,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
   - Props: `type: 'x' | 'y'` (required — which axis), `ticks?: number` (default `6` — the most category labels drawn; the rest are thinned).
   - Events: _none_.
   - Slots: _none_.
-- `chart-line/chart-line.vue` — one 2px line per selected series, round joins, a marker (r 4, 2px `var(--bg-surface)` ring) on every series at the active index.
+- `chart-line/chart-line.vue` — one 2px line per selected series, round joins, a marker (r 4, 2px `var(--bg-surface)` ring) on every series at the active index. A series with `dashed: true` (`ChartSeries.dashed`) draws a `6 4` dash and fades in instead of drawing in; use it for a forecast or the incomplete tail of the data, next to a solid series of the same measure. `Chart.Area` dashes its top edge the same way.
   - Props: `ids?: string[]` (default `[]` — every visible series), `curve?: 'linear' | 'monotone'` (default `'linear'`), `markers?: boolean` (default `false` — a marker on every point, not only the active one).
   - Events: _none_.
   - Slots: _none_.
@@ -161,8 +161,8 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
   - Props: _none_.
   - Events: _none_ (the span flows through the root's `v-model:range`).
   - Slots: _none_.
-- `chart-reference/chart-reference.vue` — a reference on the value axis: a dashed 1px line across the plot at `value`, or a band between `from` and `to` (a 12% wash of the tone with dashed edges). Horizontal in a vertical chart, vertical in a horizontal one. The `label` sits at the inline end of a line (above it, below it when the line is near the top) or inside the top of a band, in `.text-label-sm` on a `var(--bg-surface)` halo. A band label moves above the band (or below it) when a shown series crosses the label's corner at the last category, so the data line never runs through it; it stays inside when no place is clear. The reference registers with the root, so the value axis extends to show a line or band above the data unless the root sets `max`, and the chart summary reads it (`Rate limit at 1.5K.`). A reference outside the axis domain is not drawn; a band is clipped to the plot.
-  - Props: `value?: number` (default `undefined` — the line position), `from?: number` and `to?: number` (default `undefined` — the band bounds, in either order; used when `value` is unset), `label?: string` (default `''`), `severity?: ChartThresholdSeverity` (`'neutral'`, a status `'success' | 'warning' | 'danger' | 'info'`, or a findings level `'severity-critical'` … `'severity-info'`; default `'neutral'` — `neutral` draws in `var(--chart-label)`, a status in its `var(--chart-status-*)` role, a findings level in `var(--severity-*)`). It is the severity map of `ChartThreshold`, the type GaugeChart bands use, so a gauge band and a reference line never disagree. Use Chart.Reference for threshold lines or bands inside a Chart; use GaugeChart bands for a single reading.
+- `chart-reference/chart-reference.vue` — a reference on the value axis, or on the category axis with `index`: a dashed 1px line across the plot at `value`, or a band between `from` and `to` (a 12% wash of the tone with dashed edges). Horizontal in a vertical chart, vertical in a horizontal one. The `label` sits at the inline end of a line (above it, below it when the line is near the top) or inside the top of a band, in `.text-label-sm` on a `var(--bg-surface)` halo. A band label moves above the band (or below it) when a shown series crosses the label's corner at the last category, so the data line never runs through it; it stays inside when no place is clear. The reference registers with the root, so the value axis extends to show a line or band above the data unless the root sets `max`, and the chart summary reads it (`Rate limit at 1.5K.`). A reference outside the axis domain is not drawn; a band is clipped to the plot. With `index` (and no `value`, `from` or `to`) it marks one category instead — the last bucket with complete data, a deploy, a cut-over: a dashed line across the value axis at that category (vertical in a vertical chart), labelled at the top of the plot on its inline-end side; it does not extend the value axis, and the summary reads it at the category label (`Complete data at 14:10.`).
+  - Props: `value?: number` (default `undefined` — the line position), `from?: number` and `to?: number` (default `undefined` — the band bounds, in either order; used when `value` is unset), `index?: number` (default `undefined` — the category index marked on the category axis; used when `value`, `from` and `to` are unset), `label?: string` (default `''`), `severity?: ChartThresholdSeverity` (`'neutral'`, a status `'success' | 'warning' | 'danger' | 'info'`, or a findings level `'severity-critical'` … `'severity-info'`; default `'neutral'` — `neutral` draws in `var(--chart-label)`, a status in its `var(--chart-status-*)` role, a findings level in `var(--severity-*)`). It is the severity map of `ChartThreshold`, the type GaugeChart bands use, so a gauge band and a reference line never disagree. Use Chart.Reference for threshold lines or bands inside a Chart; use GaugeChart bands for a single reading.
   - Events: _none_.
   - Slots: _none_.
 - `chart-crosshair/chart-crosshair.vue` — the hairline at the active index in `var(--chart-crosshair)`.
@@ -173,7 +173,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
   - Props: `total?: boolean` (default `false` — a Total row summing the visible series under the rows).
   - Events: _none_.
   - Slots: `footer` (a hint line under the rows, in `.text-body-sm` / `var(--chart-tooltip-muted)`; the tooltip is `aria-hidden`, so the same hint must also be reachable elsewhere, such as the chart `ariaLabel`).
-- `chart-legend/chart-legend.vue` — one toggle button per series (`aria-pressed`), a square key in the series color (the same key for every mark type), the name, and the series total. Hover and focus emphasize the series; the other keys dim with their marks. Renders nothing for a single series.
+- `chart-legend/chart-legend.vue` — one toggle button per series (`aria-pressed`), a square key in the series color (the same key for every mark type; a dashed series gets a dashed stroke key, so solid and dashed lines of one color stay apart), the name, and the series total. Hover and focus emphasize the series; the other keys dim with their marks. Renders nothing for a single series.
   - Props: `total?: boolean` (default `false` — show each series total beside its name, the same name as `Chart.Tooltip`'s `total`). The legend buttons draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since wrapped rows would overlap a hit area (TT01).
   - Events: _none_ (toggles flow through the root's `legend-toggle` and `v-model:hiddenSeries`).
   - Slots: _none_.
@@ -204,7 +204,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 | Prop               | Type                            | Default         | Required | JSDoc                                                                                                                                                  |
 | ------------------ | ------------------------------- | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `series`           | `ChartSeries[]`                 | `[]`            | false    | Series to plot. The first eight take the fixed categorical slots in order; the rest fold into Other.                                                   |
+| `series`           | `ChartSeries[]`                 | `[]`            | false    | Series to plot, each `{ id, name, values, color?, dashed? }`. The first eight take the fixed categorical slots in order; the rest fold into Other.     |
 | `labels`           | `ChartLabel[]`                  | `[]`            | false    | One category label per index: a string, a number, or a Date.                                                                                           |
 | `orientation`      | `'vertical' \| 'horizontal'`    | `'vertical'`    | false    | Value axis direction. Horizontal lays categories down the side, for ordered bars.                                                                      |
 | `labelScale`       | `'category' \| 'linear'`        | `'category'`    | false    | How categories sit along their axis. `linear` places numeric or Date labels by value, for scatter plots and uneven time buckets.                       |
@@ -234,11 +234,11 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 ## Events
 
-| Event           | Payload                                                   | Notes                                                                                                                                                                                                                   |
-| --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Event           | Payload                                                   | Notes                                                                                                                                                                                                                                                                                                                           |
+| --------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `point-click`   | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value. |
-| `legend-toggle` | `(event: MouseEvent, series: ChartSeries)`                | A legend entry toggled; `series` is the consumer's own series object.                                                                                                                                                   |
-| `retry`         | `(event: MouseEvent)`                                     | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here.                                                            |
+| `legend-toggle` | `(event: MouseEvent, series: ChartSeries)`                | A legend entry toggled; `series` is the consumer's own series object.                                                                                                                                                                                                                                                           |
+| `retry`         | `(event: MouseEvent)`                                     | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here.                                                                                                                                                                    |
 
 ## Slots
 
@@ -322,21 +322,22 @@ The entrance is a composition assembling on first paint with a per-series stagge
 
 ## Internationalization
 
-| Key                     | English source                                 | Override prop         |
-| ----------------------- | ---------------------------------------------- | --------------------- |
-| `chart.emptyTitle`      | `No data available`                            | `emptyTitle`          |
-| `chart.noData`          | `no data`                                      | —                     |
-| `chart.label`           | `Label`                                        | —                     |
-| `chart.roleDescription` | `chart`                                        | —                     |
-| `chart.summary`         | `{series} series over {points} points{range}.` | `ariaLabel` (caption) |
-| `chart.summaryRange`    | `, from {from} to {to}`                        | —                     |
-| `chart.otherSeries`     | `Other`                                        | `otherLabel`          |
-| `chart.rangeDraft`      | `Selecting from {from} to {to}`                | —                     |
-| `chart.rangeSelected`   | `Selected from {from} to {to}`                 | —                     |
-| `chart.total`           | `Total`                                        | —                     |
-| `chart.reference`       | `Reference`                                    | `label` (Reference)   |
-| `chart.referenceLine`   | `{label} at {value}.`                          | —                     |
-| `chart.referenceBand`   | `{label} from {from} to {to}.`                 | —                     |
+| Key                       | English source                                 | Override prop         |
+| ------------------------- | ---------------------------------------------- | --------------------- |
+| `chart.emptyTitle`        | `No data available`                            | `emptyTitle`          |
+| `chart.noData`            | `no data`                                      | —                     |
+| `chart.label`             | `Label`                                        | —                     |
+| `chart.roleDescription`   | `chart`                                        | —                     |
+| `chart.summary`           | `{series} series over {points} points{range}.` | `ariaLabel` (caption) |
+| `chart.summaryRange`      | `, from {from} to {to}`                        | —                     |
+| `chart.otherSeries`       | `Other`                                        | `otherLabel`          |
+| `chart.rangeDraft`        | `Selecting from {from} to {to}`                | —                     |
+| `chart.rangeSelected`     | `Selected from {from} to {to}`                 | —                     |
+| `chart.total`             | `Total`                                        | —                     |
+| `chart.reference`         | `Reference`                                    | `label` (Reference)   |
+| `chart.referenceLine`     | `{label} at {value}.`                          | —                     |
+| `chart.referenceBand`     | `{label} from {from} to {to}.`                 | —                     |
+| `chart.referenceCategory` | `{label} at {at}.`                             | —                     |
 
 - Formatting: `Intl.NumberFormat` (compact values) and `Intl.DateTimeFormat` (Date labels, in `timeZone`) with the locale from `ConfigProvider`.
 

@@ -24,8 +24,19 @@ async function waitFirst(locator, timeout) {
   return { element: first, matches: await locator.count() }
 }
 
+const MODAL_SELECTOR = '[role=dialog][aria-modal=true],[role=alertdialog],dialog[open]'
+
+async function scopeOf(page, step) {
+  const modals = page.locator(MODAL_SELECTOR).filter({ visible: true })
+  const count = await modals.count()
+  if (!count) return page
+  const top = modals.nth(count - 1)
+  return (await locate(top, step.role, step.name).count()) ? top : page
+}
+
 async function waitOne(page, step, { timeout, strict }) {
-  const found = await waitFirst(locate(page, step.role, step.name), timeout)
+  const scope = await scopeOf(page, step)
+  const found = await waitFirst(locate(scope, step.role, step.name), timeout)
   if (strict && found.matches > 1) {
     throw new Error(
       `${found.matches} visible ${step.role} elements are named ${quote(step.name)}; ` +

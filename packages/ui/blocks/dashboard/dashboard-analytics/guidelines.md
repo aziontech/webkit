@@ -135,6 +135,8 @@ it shows and adds breakdown cards: a full-width `ChartCard` with a search `Input
 filters by status class (`All`, `2xx`, `3xx`, `4xx`, `5xx`). Changing the product returns to its
 Overview; the period stays.
 
+In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (the sample offers Domain, Status class and Country), bound to `v-model:filters`, and a `View in Events` outline `Button` at the end that emits `view-events` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
+
 ### P. Overview landing — `StatTile`, `ChartCard`, `IconButton`, `Tooltip` (optional)
 
 The MetricsOverview variant is the page before the product dashboards. Six `StatTile`s across
@@ -188,6 +190,27 @@ The block takes its figures through props and emits its actions; it fetches noth
 | --------------- | --------- | -------------------------------- |
 | `update:period` | `(value)` | The Period `Select` changed.     |
 | `retry`         | `(event)` | Retry in the page's error alert. |
+
+**Metrics (`parts/metrics-page.vue`).** The Metrics page takes its data the same way; `MetricsPageData`, `MetricsEventsFilters` and `useMetricsFigures` are exported from `metrics-figures.ts`, and the `Product` and `Period` shapes from `metrics-data.ts`. Left out, `products`, `periods` and `filterProperties` fall back to the sample and `data` to seeded sample figures (never while `loading` or `error` is set).
+
+| Prop / model       | Type                     | What it does                                                                                                                                                                                                                                                          |
+| ------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `products`         | `Product[]`              | The product tabs, each with its tiles (`description` is the tile Hint), panels (`hint` is the card Hint) and dashboards.                                                                                                                                              |
+| `periods`          | `Period[]`               | The Period `Select` entries, each with its interval labels and comparison label.                                                                                                                                                                                      |
+| `data`             | `MetricsPageData`        | What the page loaded for the product, dashboard and period on screen: `labels`, `tiles` (value, delta, trend per tile id), `panels` (`ChartSeries[]` per panel id), `breakdowns` (rows per breakdown id). A tile or panel left out reads as a dash or an empty chart. |
+| `filterProperties` | `FilteringProperty[]`    | The fields of the filter bar; `[]` hides it.                                                                                                                                                                                                                          |
+| `customRange`      | `boolean`                | Adds `Custom range` to the Period `Select`.                                                                                                                                                                                                                           |
+| `loading`, `error` | `boolean`, `string`      | Skeletons while the first figures load (a reload over `data` dims the charts instead); one danger `Alert` with Retry under the header.                                                                                                                                |
+| `v-model:product`  | `string`                 | The product tab; `applications` by default.                                                                                                                                                                                                                           |
+| `v-model:view`     | `string`                 | The product dashboard; back to `overview` when the product changes.                                                                                                                                                                                                   |
+| `v-model:period`   | `string`                 | The period key, `custom` for a custom range.                                                                                                                                                                                                                          |
+| `v-model:range`    | `DateRangeValue \| null` | The custom range, absolute.                                                                                                                                                                                                                                           |
+| `v-model:filters`  | `PropertyFilterQuery`    | The filter bar tokens.                                                                                                                                                                                                                                                |
+
+| Event         | Payload            | When                                                                      |
+| ------------- | ------------------ | ------------------------------------------------------------------------- |
+| `view-events` | `(event, filters)` | View in Events; `filters` is a `MetricsEventsFilters` of the slice shown. |
+| `retry`       | `(event)`          | Retry in the page's error alert.                                          |
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API
 (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:
@@ -287,7 +310,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; every tile, chart and the table hold their place with a `Skeleton`; the grid does not reflow.
 - Refetching: `refetching`; the period reloads (a new period, a Refresh) over figures already shown: the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity until the new figures arrive. Use `loading` only for the first response.
 - Empty: `kpis` is `{}` and the series and rows are `[]`; no traffic in the period, tiles show a dash with no delta or trend, and each card keeps its box with an `EmptyState`.
-- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` in the header; each product shows four tiles and four area, line or stacked bar cards, and products with sub-dashboards switch them with a `ToggleGroup`, adding breakdown table cards.
+- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` with Custom range in the header, a filter bar with View in Events; each product shows four tiles and four area, line or stacked bar cards, and products with sub-dashboards switch them with a `ToggleGroup`, adding breakdown table cards.
 - Expanded: `defaultExpanded="requests"`; the Requests over time card open in the large `Dialog`, with the Line or Bar choice and a 420px plot.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.

@@ -52,11 +52,11 @@ Allow rules emits `allow`; the page sets `allowing` while the request runs. Succ
 
 ## Data
 
-The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the sample matches the block renders when `matches` is left out (and never while `loading` or `error` is set). The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
+The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the sample matches the variants pass. The primary imports no sample: `matches` defaults to `[]`, so an app whose data has not arrived (`undefined`) shows the empty state, never fake rows. The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
 
 | Prop                  | Type                    | What it does                                                                                                                                                   |
 | --------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `matches`             | `WafTuningMatch[]`      | The matched rules for the range; the minimum hits and the search filter them in the browser. Pass `[]` for a rule set with no match in the range.              |
+| `matches`             | `WafTuningMatch[]`      | The matched rules for the range; the minimum hits and the search filter them in the browser. `[]` by default: a rule set with no match in the range.           |
 | `v-model:range`       | `'1h' \| '24h' \| '7d'` | The time range; refetch the matches when it changes. Defaults to `24h`.                                                                                        |
 | `loading`             | `boolean`               | The matches are loading: the settings and actions disable and the table shows skeleton rows.                                                                   |
 | `error`               | `string`                | Why the matches failed to load, shown in the danger `Alert` with Retry that replaces the table.                                                                |
@@ -105,7 +105,7 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and the variants that import it.
 
 ## Do
 
@@ -144,8 +144,9 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- Default: the matches passed in `matches` (the sample when it is left out), minimum 100 hits.
-- Allow: `defaultSelectedKeys` checks two rules and `defaultOpen` opens the dialog.
+- Default: no `matches` passed: the empty state for the range, the same screen as Empty.
+- Matches: the sample matches passed in `matches`, minimum 100 hits.
+- Allow: the sample matches, `defaultSelectedKeys` checks two rules and `defaultOpen` opens the dialog.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
@@ -162,6 +163,7 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the code below)
+- `Matches` — The rule set with matched requests: the sample rules sorted by hits, minimum 100 hits, ready to check and allow.
 - `Allow` — Two rules checked and the Allow 2 rules dialog open: rule 1005 (SQL injection on 3 paths) and 1201 (Cross-site scripting on 3 paths), 6 allowed rules in all, and an empty Reason.
 - `AllowError` — The same dialog after the allowed rules could not be created: a danger Alert says nothing changed in the rule set, and the submit button reads Try again.
 - `Empty` — A rule set that has not matched any request: no threshold settings, and an EmptyState saying matches appear as traffic arrives.
@@ -195,7 +197,6 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
   import { computed, ref, watch } from 'vue'
 
   import AllowDialog from './parts/allow-dialog.vue'
-  import { sampleMatches } from './sample'
 
   /** A time range the matches are counted over. */
   export type WafTuningRange = '1h' | '24h' | '7d'
@@ -225,7 +226,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
   }
 
   export interface WafTuningProps {
-    /** The matched rules for the range. Pass an empty list for a rule set with no match yet. Left out, the sample renders. */
+    /** The matched rules for the range; empty (the default) shows the no-match state, so data that has not arrived never renders fake rows. */
     matches?: WafTuningMatch[]
     /** The matches are loading: the settings and actions disable and the table shows skeleton rows. */
     loading?: boolean
@@ -246,7 +247,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
   }
 
   const props = withDefaults(defineProps<WafTuningProps>(), {
-    matches: undefined,
+    matches: () => [],
     loading: false,
     error: '',
     defaultSelectedKeys: () => [],
@@ -289,8 +290,8 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
     { accessorKey: 'paths', header: 'Top paths', minWidth: 120 }
   ]
 
-  const source = computed<WafTuningMatch[]>(
-    () => props.matches ?? (props.loading || props.error ? [] : sampleMatches)
+  const source = computed<WafTuningMatch[]>(() =>
+    props.loading || props.error ? [] : props.matches
   )
   const loading = computed(() => props.loading)
   const loadFailed = computed(() => props.error !== '')

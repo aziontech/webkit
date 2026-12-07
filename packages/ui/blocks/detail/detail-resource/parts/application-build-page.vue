@@ -3,6 +3,7 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
@@ -125,35 +126,33 @@
   const deploySource = computed(() => dropped.value || `the ${build.productionBranch} branch`)
 
   const RUN_TOAST = 'application-build-deploy'
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const { startRun } = useAsyncRun()
+
+  const sampleServer = () =>
+    new Promise<void>((resolve) => {
+      deploying.value = true
+      setTimeout(() => {
+        deploying.value = false
+        resolve()
+      }, 1500)
+    })
 
   const runDeploy = () => {
     deployOpen.value = false
-    deploying.value = true
-    toast.loading(`Deploying ${APP.name}…`, {
-      id: RUN_TOAST,
-      description: 'It keeps running if you leave this page.'
-    })
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      deploying.value = false
-      toast.success(`${APP.name} is live.`, {
+    startRun(
+      {
         id: RUN_TOAST,
-        description: `A new version built from ${deploySource.value} serves Production.`,
-        duration: 0,
-        closable: true,
-        actions: [
-          { label: 'Edit', onClick: () => (currentTab.value = 'build') },
-          { label: 'Redeploy', onClick: runDeploy }
-        ]
-      })
-    }, 1500)
+        kind: 'deploy',
+        label: APP.name,
+        success: {
+          title: `${APP.name} is live.`,
+          description: `A new version built from ${deploySource.value} serves Production.`
+        },
+        onEdit: () => (currentTab.value = 'build')
+      },
+      sampleServer
+    )
   }
-
-  onBeforeUnmount(() => {
-    clearTimeout(timer)
-    toast.dismiss(RUN_TOAST)
-  })
 </script>
 
 <template>

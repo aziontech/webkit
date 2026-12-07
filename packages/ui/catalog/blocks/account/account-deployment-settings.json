@@ -14,6 +14,11 @@
    "name": "Loading",
    "summary": "The first load: Skeletons in place of the default Selects and the services, and the table's loading rows.",
    "file": "blocks/account/account-deployment-settings/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "The page data did not load: a danger `Alert` with the reason and Retry, which emits `retry`, replaces the defaults, the services and the table.",
+   "file": "blocks/account/account-deployment-settings/variants/load-error.vue"
   }
  ],
  "sfcFile": "blocks/account/account-deployment-settings/account-deployment-settings.vue",
@@ -22,6 +27,7 @@
   "sample.ts",
   "deployment-policies.ts",
   "parts/deployment-defaults-group.vue",
+  "parts/deployment-notices.vue",
   "parts/deployment-save-bar.vue",
   "parts/deployment-services-group.vue",
   "parts/deployment-setting-drawer.vue",

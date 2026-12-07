@@ -7,9 +7,27 @@
   import PageHeader from '@aziontech/ui/page-header'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
-  import { useCodeCheck } from '../composables/use-code-check'
-  import { mfaAccount as account } from '../sample'
+  import { type CodeCheckAnswer, useCodeCheck } from '../composables/use-code-check'
   import AuthCard from './auth-card.vue'
+
+  export interface MfaCodeCardProps {
+    /** The account the code is for. */
+    account: string
+    /** Where Sign in with another account leads. */
+    signInHref?: string
+    /** Checks the code with the server; left out, the sample server answers. */
+    verify?: (code: string) => Promise<CodeCheckAnswer>
+  }
+
+  const props = withDefaults(defineProps<MfaCodeCardProps>(), {
+    signInHref: '/login',
+    verify: undefined
+  })
+
+  const emit = defineEmits<{
+    /** The server accepted the code. */
+    verified: [code: string]
+  }>()
 
   const recovery = ref(false)
   const code = ref('')
@@ -29,7 +47,7 @@
       : {
           label: 'Authentication code',
           length: 6,
-          description: `The 6-digit code your authenticator app shows for ${account}.`,
+          description: `The 6-digit code your authenticator app shows for ${props.account}.`,
           empty: 'Enter the 6-digit code from the app.',
           short: 'Enter all 6 digits of the code.',
           rejected:
@@ -45,11 +63,13 @@
     length: () => codeField.value.length,
     messages: codeField,
     focus: focusCode,
-    onAccepted: () => {
+    verify: props.verify,
+    onAccepted: (value: string) => {
+      emit('verified', value)
       signedIn.value = true
     }
   })
-  const { error: codeError, checking: verifying, unreachable, check: verify } = codeCheck
+  const { error: codeError, checking: verifying, unreachable, check: checkCode } = codeCheck
 
   const switchMethod = () => {
     recovery.value = !recovery.value
@@ -91,7 +111,7 @@
             variant="secondary"
             size="small"
             :loading="verifying"
-            @click="verify"
+            @click="checkCode"
           />
         </template>
       </Alert>
@@ -99,7 +119,7 @@
       <form
         class="flex flex-col gap-(--spacing-lg)"
         novalidate
-        @submit.prevent="verify"
+        @submit.prevent="checkCode"
       >
         <Field :invalid="!!codeError">
           <Field.Label for="mfa-code">{{ codeField.label }}</Field.Label>
@@ -113,7 +133,7 @@
             :group="recovery ? 4 : 0"
             :disabled="verifying || signedIn"
             @update:model-value="codeCheck.clearError"
-            @complete="verify"
+            @complete="checkCode"
           />
           <Field.Description>{{ codeField.description }}</Field.Description>
           <Field.Error v-if="codeError">{{ codeError }}</Field.Error>
@@ -140,7 +160,7 @@
         <span class="text-body-sm">
           <Link
             inline
-            href="/login"
+            :href="signInHref"
             >Sign in with another account</Link
           >
         </span>

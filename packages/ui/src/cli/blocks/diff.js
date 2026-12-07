@@ -4,7 +4,14 @@ import { join } from 'node:path'
 import { PACKAGE_NAME } from '../source.js'
 import { unifiedDiff } from '../text-diff.js'
 import { rewriteImports } from './imports.js'
-import { checksum, findInManifest, MANIFEST, read, readManifest } from './manifest.js'
+import {
+  checksum,
+  findInManifest,
+  MANIFEST,
+  read,
+  readManifest,
+  writeManifest
+} from './manifest.js'
 
 function inspectFile(projectDir, ui, file) {
   const canonicalPath = join(ui.root, file.source)
@@ -51,6 +58,26 @@ export function planDiff(projectDir, ui, target) {
   return { ok: true, id: hit.id, recordedVersion, version: ui.version, files }
 }
 
+export function rehashBlock(projectDir, ui, target) {
+  const manifest = readManifest(projectDir)
+  const hit = findInManifest(projectDir, manifest, target)
+  if (!hit) return planDiff(projectDir, ui, target)
+  const entry = manifest.blocks[hit.id]
+  const paths = new Set(hit.files.map((f) => f.path))
+  const rehashed = []
+  entry.files = entry.files.map((file) => {
+    if (!paths.has(file.path)) return file
+    const shipped = read(join(ui.root, file.source))
+    if (shipped == null) return file
+    const sum = checksum(rewriteImports(shipped, file.imports))
+    if (sum !== file.checksum) rehashed.push(file.path)
+    return { ...file, checksum: sum }
+  })
+  if (paths.size === entry.files.length) entry.version = ui.version
+  writeManifest(projectDir, manifest)
+  return { ok: true, id: hit.id, version: ui.version, rehashed }
+}
+
 export function blockDrift(projectDir, ui) {
   if (!existsSync(join(projectDir, MANIFEST))) return []
   let manifest
@@ -85,7 +112,7 @@ export function blockDrift(projectDir, ui) {
                 `differs from the copy recorded at the same version (the package was rebuilt or the block ` +
                 `source changed under it)`
               : `the canonical ${id} (${file.variant}) changed since it was copied from ${entry.version || 'an older version'} to ${ui.version}`
-          }: review with \`npx ${PACKAGE_NAME} diff ${file.path}\`.`
+          }: review with \`npx ${PACKAGE_NAME} diff ${file.path}\`, then record it as reviewed with \`npx ${PACKAGE_NAME} diff ${file.path} --rehash\`.`
         })
       }
     }

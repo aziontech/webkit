@@ -1,11 +1,11 @@
 # AccountUsers (`account/account-users`)
 
-> The people who can sign in to an account. A `PageHeader` with Documentation and the primary Invite user over the view-table controls row (`PropertyFilter` over name, email, role and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) and a flush `Card` holding a `DataTable` on one `useCollection`: Name (square `Avatar`, the name or the invited email), Email, Role as a `Tag` (Owner, Admin, Developer, Viewer), Teams as an inline `MultiSelect` per person that applies at once with an Undo toast (disabled for the owner and inactive people), Status as `TableCellStatus` (Active, Invited, Inactive), Last active as `TableCellTime` or `Not signed in yet`, and `TableCellActions` with View profile (a `Dialog` with `KeyValueList`), Edit role (a `Dialog` with a role `Select` and an Undo toast), Resend invitation for invited people and Remove from account (or Cancel invitation) behind a `ConfirmDialog`. Invite user opens a large `Drawer` form with Email and a Teams `MultiSelect`, errors after Send, and a toast that names the teams. Built from `PageHeader`, `Button`, `PropertyFilter`, `IconButton`, `Tooltip`, `CollectionPreferences`, `Card`, `DataTable`, `Avatar`, `Tag`, `MultiSelect`, `DropdownMenu`, `Dialog` and its parts, `KeyValueList`, `Select`, `ConfirmDialog`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `EmptyState`, `Alert`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body for ConsoleLayout, rendered in its default slot.
+> The people who can sign in to an account. A `PageHeader` with Documentation and the primary Invite user over the view-table controls row (`PropertyFilter` over name, email, role and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) and a flush `Card` holding a `DataTable` on one `useCollection`: Name (square `Avatar`, the name or the invited email), Email, Role as a `Tag` (Owner, Admin, Developer, Viewer), Teams as an inline `MultiSelect` per person that applies at once with an Undo toast (disabled for the owner and inactive people), Status as `TableCellStatus` (Active, Invited, Inactive), Last active as `TableCellTime` or `Not signed in yet`, and `TableCellActions` with View profile (a `Dialog` with `KeyValueList`), Edit role (a `Dialog` with a role `Select` and an Undo toast), Resend invitation for invited people, Deactivate or Reactivate (emitting `deactivate` / `reactivate`), and Remove from account (or Cancel invitation) behind a `ConfirmDialog`. Invite user opens a large `Drawer` form with Email and a Teams `MultiSelect` preselected from `inviteTeams`, errors after Send, and a toast that names the teams. Built from `PageHeader`, `Button`, `PropertyFilter`, `IconButton`, `Tooltip`, `CollectionPreferences`, `Card`, `DataTable`, `Avatar`, `Tag`, `MultiSelect`, `DropdownMenu`, `Dialog` and its parts, `KeyValueList`, `Select`, `ConfirmDialog`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `EmptyState`, `Alert`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body for ConsoleLayout, rendered in its default slot.
 
 - Surface: app
 - Source: `blocks/account/account-users/account-users.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-users")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -46,7 +46,7 @@ The Teams cell is a small `MultiSelect` named `Teams of <person>` whose value re
 
 ### E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
 
-`TableCellActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Remove from account`. Both removals ask in a `ConfirmDialog` that says what the person loses and what stays.
+`TableCellActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Deactivate` (an active person: they can no longer sign in and keep their role and teams; emits `deactivate` and confirms with a toast) or `Reactivate` (an inactive one; emits `reactivate`), and `Remove from account`. Both removals ask in a `ConfirmDialog` that says what the person loses and what stays.
 
 ### F. Profile and role dialogs — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `KeyValueList`, `Select` (required)
 
@@ -54,7 +54,7 @@ View profile opens a medium `Dialog` titled with the person's name and `Avatar`:
 
 ### G. Invite drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `MultiSelect`, `Button` (required)
 
-A large right `Drawer` around a `form`: a description of what the invitation does, a required Email `Field`, a required Role `Select` (Admin, Developer or Viewer, Developer preselected, its hint under it, so the role is always chosen and seen before sending) and a required Teams `Field` with Developers preselected and a description saying permissions add up. Footer: Cancel and the primary `Send invitation`, which shows its loading state; the drawer cannot be dismissed while it sends. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before the first Send; after it each field shows its own `Field.Error` and focus moves to the first invalid one.
+A large right `Drawer` around a `form`: a description of what the invitation does, a required Email `Field`, a required Role `Select` (Admin, Developer or Viewer, Developer preselected, its hint under it, so the role is always chosen and seen before sending) and a required Teams `Field` preselected with `inviteTeams` (none by default with your own `teams`; the sample preselects Developers) and a description saying permissions add up. Footer: Cancel and the primary `Send invitation`, which shows its loading state; the drawer cannot be dismissed while it sends. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before the first Send; after it each field shows its own `Field.Error` and focus moves to the first invalid one.
 
 ### H. Only the owner, no match and load failure — `EmptyState`, `Alert` (conditional)
 
@@ -62,21 +62,22 @@ With only the owner, a small `EmptyState` under the table invites the first team
 
 ### Outcomes — through `toast`
 
-Invitations, team changes, resends and removals end in a success toast. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+With the sample, invitations, role and team changes, deactivations, resends and removals end in a success toast. With your `users` the block only emits: the page toasts once each request resolves (with Undo where this page offers it), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
 
-| Prop                | Type                  | What it does                                                                                                        |
-| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `users`             | `UsersUser[]`         | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state. |
-| `teams`             | `UsersTeam[]`         | Every team, the options of the Teams pickers.                                                                       |
-| `loading`           | `boolean`             | A request is in flight. With no rows it is the first load; with rows it is a refresh.                               |
-| `error`             | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.               |
-| `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                   |
-| `defaultEditRoleId` | `string`              | Opens the Edit role dialog for the user with this id on mount.                                                      |
-| `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                    |
+| Prop                | Type                  | What it does                                                                                                                                                                                                                                                                  |
+| ------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`             | `UsersUser[]`         | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state.                                                                                                                                                           |
+| `teams`             | `UsersTeam[]`         | Every team, the options of the Teams pickers.                                                                                                                                                                                                                                 |
+| `loading`           | `boolean`             | A request is in flight. With no rows it is the first load; with rows it is a refresh.                                                                                                                                                                                         |
+| `error`             | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `inviteTeams`       | `string[]`            | The team values an invitation starts with; left out, none (the sample preselects Developers).                                                                                                                                                                                 |
+| `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                                                                                                                                                                             |
+| `defaultEditRoleId` | `string`              | Opens the Edit role dialog for the user with this id on mount.                                                                                                                                                                                                                |
+| `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                                                                                                                                                                              |
 
 | Event               | Payload                           | When                                                                                    |
 | ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
@@ -86,6 +87,8 @@ The block takes its records through props and emits every action; it fetches not
 | `role-change`       | `(event, { user, role })`         | Save role, or Undo in its toast; the row already shows the new role.                    |
 | `teams-change`      | `({ user, teams })`               | A row's Teams picker closed with a different set of teams, or Undo in its toast.        |
 | `resend-invitation` | `(event, user)`                   | Resend invitation in the row menu.                                                      |
+| `deactivate`        | `(event, user)`                   | Deactivate in the row menu; the row already reads Inactive.                             |
+| `reactivate`        | `(event, user)`                   | Reactivate in the row menu; the row already reads Active.                               |
 | `remove`            | `(event, user)`                   | Remove user or Cancel invitation was confirmed; the row is already gone from the table. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
@@ -118,6 +121,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the Invite user drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show pending invitations in the same list, marked Invited, with Resend and Cancel.
 - Name the teams in the invitation toast and in every team change, and offer Undo for a team change.
 - Say what stays when a person is removed (their teams and the resources they created).
@@ -185,27 +189,26 @@ Each variant is the same screen in another state: `get_block("account/account-us
 
 ```vue
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
+  import { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { displayName, teamsLabelOf } from './account-users-format'
   import InviteUserDrawer from './parts/invite-user-drawer.vue'
   import UserProfileDialog from './parts/user-profile-dialog.vue'
   import UserRoleDialog from './parts/user-role-dialog.vue'
+  import UsersControls from './parts/users-controls.vue'
+  import UsersLoadError from './parts/users-load-error.vue'
   import UsersTable from './parts/users-table.vue'
-  import { sampleTeams, sampleUsers } from './sample'
+  import { sampleInviteTeams, sampleTeams, sampleUsers } from './sample'
 
   /** Whether a person can sign in yet. */
   export type UsersStatus = 'Active' | 'Invited' | 'Inactive'
@@ -251,14 +254,16 @@ Each variant is the same screen in another state: `get_block("account/account-us
   }
 
   export interface UsersProps {
-    /** The people of the account. Left out, the sample renders. */
+    /** The people of the account. Left out, the sample renders and the block raises its own success toasts; with your users it only emits, and the page toasts once each request resolves. */
     users?: UsersUser[]
     /** Every team of the account. Left out, the sample renders. */
     teams?: UsersTeam[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the users could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the users could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
+    /** The team values an invitation starts with; left out, the sample's Developers team, or none when `teams` is set. */
+    inviteTeams?: string[]
     /** Opens the invite drawer on mount. */
     defaultInviteOpen?: boolean
     /** Opens the Edit role dialog for the user with this id on mount. */
@@ -272,6 +277,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     teams: undefined,
     loading: false,
     error: '',
+    inviteTeams: undefined,
     defaultInviteOpen: false,
     defaultEditRoleId: '',
     defaultQuery: undefined
@@ -285,6 +291,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     'teams-change': [payload: { user: UsersUser; teams: string[] }]
     'resend-invitation': [event: Event, user: UsersUser]
     remove: [event: Event, user: UsersUser]
+    deactivate: [event: Event, user: UsersUser]
+    reactivate: [event: Event, user: UsersUser]
   }>()
 
   const source = computed<UsersUser[]>(
@@ -299,6 +307,9 @@ Each variant is the same screen in another state: `get_block("account/account-us
     { immediate: true }
   )
   const teamOptions = computed<UsersTeam[]>(() => props.teams ?? sampleTeams)
+  const inviteTeams = computed(
+    () => props.inviteTeams ?? (props.teams === undefined ? sampleInviteTeams : [])
+  )
 
   const teamsLabel = (values: string[]): string => teamsLabelOf(teamOptions.value, values)
 
@@ -343,6 +354,10 @@ Each variant is the same screen in another state: `get_block("account/account-us
 
   const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0].owner)
 
+  const notify = (...args: Parameters<typeof toast.success>) => {
+    if (!props.users) toast.success(...args)
+  }
+
   const replaceUser = (id: string, patch: Partial<UsersUser>): UsersUser | undefined => {
     let updated: UsersUser | undefined
     items.value = items.value.map((user) => {
@@ -362,7 +377,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     const next = selected.map(String)
     const before = [...user.teams]
     changeTeams(user.id, next)
-    toast.success(`Teams updated for ${displayName(user)}.`, {
+    notify(`Teams updated for ${displayName(user)}.`, {
       description: next.length
         ? `${teamsLabel(next)}. Access changes on their next request.`
         : 'They keep their seat but lose every permission until a team is added.',
@@ -399,10 +414,30 @@ Each variant is the same screen in another state: `get_block("account/account-us
     roleOpen.value = false
     if (before === after) return
     setRole(event, user.id, after)
-    toast.success(`${displayName(user)} is now ${after}.`, {
+    notify(`${displayName(user)} is now ${after}.`, {
       description: 'The new role applies on their next request.',
       actions: [{ label: 'Undo', onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }]
     })
+  }
+
+  const setAccess = (event: Event, user: UsersUser, action: 'deactivate' | 'reactivate') => {
+    const updated = replaceUser(user.id, {
+      status: action === 'deactivate' ? 'Inactive' : 'Active'
+    })
+    if (!updated) return
+    if (action === 'deactivate') emit('deactivate', event, updated)
+    else emit('reactivate', event, updated)
+    notify(
+      action === 'deactivate'
+        ? `${displayName(user)} is deactivated.`
+        : `${displayName(user)} is active again.`,
+      {
+        description:
+          action === 'deactivate'
+            ? "They can't sign in, and keep their role and teams until you reactivate them."
+            : 'They can sign in again with the same role and teams.'
+      }
+    )
   }
 
   const editOnStart = props.defaultEditRoleId
@@ -422,7 +457,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     }
     if (value === 'resend') {
       emit('resend-invitation', event, user)
-      toast.success(`Invitation sent again to ${user.email}.`, {
+      notify(`Invitation sent again to ${user.email}.`, {
         description: 'The earlier link stops working.'
       })
       return
@@ -431,6 +466,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
       pending.value = user
       removeOpen.value = true
     }
+    if (value === 'deactivate' || value === 'reactivate') setAccess(event, user, value)
   }
   const ROW_CONTROLS = 'a, button, input, select, textarea, [role="combobox"], [role="button"]'
   const fromRowControl = (event: MouseEvent | KeyboardEvent): boolean =>
@@ -450,7 +486,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     items.value = items.value.filter((item) => item.id !== user.id)
     removeOpen.value = false
     emit('remove', event, user)
-    toast.success(
+    notify(
       user.status === 'Invited'
         ? `Invitation to ${user.email} cancelled.`
         : `${displayName(user)} removed from the account.`
@@ -477,7 +513,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     ]
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
-    toast.success(`Invitation sent to ${email}.`, {
+    notify(`Invitation sent to ${email}.`, {
       description: `They join as ${role} in ${teamsLabel(teams)} when they accept. The link expires in 7 days.`
     })
   }
@@ -511,65 +547,22 @@ Each variant is the same screen in another state: `get_block("account/account-us
       </PageHeader>
 
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <header
+        <UsersControls
           v-if="!error"
-          class="flex flex-wrap items-start gap-(--layout-group-gap)"
-        >
-          <div class="flex min-w-0 grow basis-(--container-2xs)">
-            <PropertyFilter
-              v-bind="propertyFilterProps"
-              placeholder="Filter users"
-              aria-label="Filter users"
-            />
-          </div>
-          <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-            <Tooltip
-              content="Refresh"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-refresh"
-                variant="outline"
-                size="medium"
-                :loading="loading"
-                aria-label="Refresh"
-                @click="emit('refresh', $event)"
-              />
-            </Tooltip>
-            <Tooltip
-              content="Download CSV"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-download"
-                variant="outline"
-                size="medium"
-                :disabled="!matchingItems.length"
-                aria-label="Download CSV"
-                @click="exportCsv"
-              />
-            </Tooltip>
-            <CollectionPreferences
-              v-bind="preferencesProps"
-              title="Table preferences"
-            />
-          </div>
-        </header>
+          :property-filter-props="propertyFilterProps"
+          :preferences-props="preferencesProps"
+          :loading="loading"
+          :export-disabled="!matchingItems.length"
+          @refresh="(event) => emit('refresh', event)"
+          @export="exportCsv"
+        />
 
-        <Alert
+        <UsersLoadError
           v-if="error"
-          severity="danger"
-        >
-          {{ error }}
-          <template #actions>
-            <Button
-              label="Retry"
-              variant="secondary"
-              size="small"
-              @click="emit('retry', $event)"
-            />
-          </template>
-        </Alert>
+          key="blocked"
+          :error="error"
+          @retry="(event) => emit('retry', event)"
+        />
 
         <UsersTable
           v-else
@@ -608,6 +601,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     <InviteUserDrawer
       v-model:open="inviteOpen"
       :team-options="teamOptions"
+      :default-teams="inviteTeams"
       :emails="items.map((user) => user.email)"
       @send="sendInvite"
     />
@@ -657,6 +651,8 @@ export const sampleTeams: UsersTeam[] = [
   { value: 'finance', label: 'Finance' },
   { value: 'support', label: 'Support' }
 ]
+
+export const sampleInviteTeams: string[] = ['developers']
 
 export const sampleUsers: UsersUser[] = [
   {
@@ -759,6 +755,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -771,6 +768,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -781,7 +779,11 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
   import { teamsLabelOf, USERS_ROLES } from '../account-users-format'
 
-  const props = defineProps<{ teamOptions: UsersTeam[]; emails: string[] }>()
+  const props = defineProps<{
+    teamOptions: UsersTeam[]
+    defaultTeams: string[]
+    emails: string[]
+  }>()
 
   const emit = defineEmits<{ send: [event: Event, invitation: UsersInvitation] }>()
 
@@ -792,7 +794,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   const invite = reactive<{ email: string; role: Exclude<UsersRole, 'Owner'>; teams: string[] }>({
     email: '',
     role: 'Developer',
-    teams: ['developers']
+    teams: [...props.defaultTeams]
   })
   const roleHint = computed(
     () => USERS_ROLES.find((role) => role.value === invite.role)?.hint ?? ''
@@ -811,12 +813,22 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
     return out
   })
 
+  const leaveGuard = useLeaveGuard(() => invite, {
+    enabled: () => open.value,
+    onDiscard: (baseline) => Object.assign(invite, baseline)
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
+
   watch(open, (now) => {
     if (!now) return
     invite.email = ''
     invite.role = 'Developer'
-    invite.teams = ['developers']
+    invite.teams = [...props.defaultTeams]
     submitted.value = false
+    leaveGuard.commit()
   })
 
   const sendInvite = (event: Event) => {
@@ -844,9 +856,10 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     side="end"
     size="large"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -934,7 +947,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
               type="button"
               label="Cancel"
               variant="outline"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               type="submit"
@@ -955,6 +968,26 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```
 
@@ -1182,6 +1215,83 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
 </template>
 ```
 
+## `parts/users-controls.vue`
+
+```ts
+<script setup lang="ts">
+  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import IconButton from '@aziontech/ui/icon-button'
+  import PropertyFilter from '@aziontech/ui/property-filter'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import type {
+    CollectionPreferencesProps,
+    CollectionPropertyFilterProps
+  } from '@aziontech/ui/use-collection'
+
+  export interface UsersControlsProps {
+    /** The filter bindings from the collection. */
+    propertyFilterProps: CollectionPropertyFilterProps
+    /** The preferences bindings from the collection. */
+    preferencesProps: CollectionPreferencesProps
+    /** A request is in flight; the Refresh button spins. */
+    loading: boolean
+    /** No user matches; Download CSV is disabled. */
+    exportDisabled: boolean
+  }
+
+  defineProps<UsersControlsProps>()
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    export: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow basis-(--container-2xs)">
+      <PropertyFilter
+        v-bind="propertyFilterProps"
+        placeholder="Filter users"
+        aria-label="Filter users"
+      />
+    </div>
+    <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
+      <Tooltip
+        content="Refresh"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-refresh"
+          variant="outline"
+          size="medium"
+          :loading="loading"
+          aria-label="Refresh"
+          @click="(event: MouseEvent) => emit('refresh', event)"
+        />
+      </Tooltip>
+      <Tooltip
+        content="Download CSV"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-download"
+          variant="outline"
+          size="medium"
+          :disabled="exportDisabled"
+          aria-label="Download CSV"
+          @click="(event: MouseEvent) => emit('export', event)"
+        />
+      </Tooltip>
+      <CollectionPreferences
+        v-bind="preferencesProps"
+        title="Table preferences"
+      />
+    </div>
+  </header>
+</template>
+```
+
 ## `parts/users-table.vue`
 
 ```ts
@@ -1372,6 +1482,23 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group
+              v-if="!row.owner && row.status !== 'Invited'"
+              key="access"
+            >
+              <DropdownMenu.Item
+                v-if="row.status === 'Inactive'"
+                key="reactivate"
+                value="reactivate"
+                label="Reactivate"
+              />
+              <DropdownMenu.Item
+                v-else
+                key="deactivate"
+                value="deactivate"
+                label="Deactivate"
+              />
+            </DropdownMenu.Group>
+            <DropdownMenu.Group
               v-if="!row.owner"
               key="remove"
             >
@@ -1408,6 +1535,76 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
         </template>
       </DataTable>
     </template>
+  </Card>
+</template>
+```
+
+## `parts/users-load-error.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed } from 'vue'
+
+  const props = defineProps<{
+    /** Why the load failed, as a message or a `ResourceError`. */
+    error: ResourceErrorInput
+  }>()
+
+  const emit = defineEmits<{ retry: [event: MouseEvent] }>()
+
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view users",
+          description: 'Ask an account owner for access to user management.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
+</script>
+
+<template>
+  <Alert
+    v-if="errorKind === 'generic'"
+    severity="danger"
+  >
+    {{ errorMessage }}
+    <template #actions>
+      <Button
+        label="Retry"
+        variant="secondary"
+        size="small"
+        @click="(event: MouseEvent) => emit('retry', event)"
+      />
+    </template>
+  </Alert>
+  <Card
+    v-else
+    :padded="false"
+    data-testid="account-users__blocked"
+    :data-type="errorKind"
+  >
+    <EmptyState
+      size="medium"
+      :icon="errorState.icon"
+      :title="errorState.title"
+      :description="errorState.description"
+    />
   </Card>
 </template>
 ```

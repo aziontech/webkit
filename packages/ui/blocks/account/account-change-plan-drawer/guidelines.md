@@ -107,19 +107,20 @@ A failure no section owns (the payment service did not answer) is `toast.error` 
 
 The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress` and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
 
-| Prop              | Type                                                      | What it does                                                                                                                      |
-| ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `plans`           | `ChangePlanDrawerPlan[]`                                  | The tiers in the plan drawer, each with its price per billing period, its features and what its button does.                      |
-| `upgradeFeatures` | `ChangePlanDrawerFeature[]`                               | What's included in the upgrade drawer.                                                                                            |
-| `charges`         | `Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>` | The Summary rows, the Total and Due today per billing period.                                                                     |
-| `accountAddress`  | `ChangePlanDrawerAddress`                                 | The account address the billing address starts from.                                                                              |
-| `cardLast4`       | `string`                                                  | The last four digits of the card on file.                                                                                         |
-| `open`            | `boolean` (`v-model:open`)                                | The plan drawer.                                                                                                                  |
-| `upgradeOpen`     | `boolean` (`v-model:upgrade-open`)                        | The upgrade drawer.                                                                                                               |
-| `terms`           | `boolean`                                                 | The checkout step: the charge card adds Due today and Upgrade requires the terms checkbox.                                        |
-| `loading`         | `boolean`                                                 | The upgrade request is in flight; when it ends with no `error` and no `declined`, both drawers close and the success toast shows. |
-| `declined`        | `boolean`                                                 | The issuer declined the card: the danger alert, and the number field invalid and focused.                                         |
-| `error`           | `string`                                                  | Why the upgrade failed, in an error toast with Retry; the drawer stays open with the entries kept.                                |
+| Prop              | Type                                                      | What it does                                                                                                                                                                                              |
+| ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plans`           | `ChangePlanDrawerPlan[]`                                  | The tiers in the plan drawer, each with its price per billing period, its features and what its button does.                                                                                              |
+| `upgradeFeatures` | `ChangePlanDrawerFeature[]`                               | What's included in the upgrade drawer.                                                                                                                                                                    |
+| `charges`         | `Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>` | The Summary rows, the Total and Due today per billing period.                                                                                                                                             |
+| `accountAddress`  | `ChangePlanDrawerAddress`                                 | The account address the billing address starts from.                                                                                                                                                      |
+| `cardLast4`       | `string`                                                  | The last four digits of the card on file.                                                                                                                                                                 |
+| `open`            | `boolean` (`v-model:open`)                                | The plan drawer.                                                                                                                                                                                          |
+| `upgradeOpen`     | `boolean` (`v-model:upgrade-open`)                        | The upgrade drawer.                                                                                                                                                                                       |
+| `terms`           | `boolean`                                                 | The checkout step: the charge card adds Due today and Upgrade requires the terms checkbox.                                                                                                                |
+| `loading`         | `boolean`                                                 | The upgrade request is in flight; when it ends with no `error` and no `declined`, both drawers close and the success toast shows.                                                                         |
+| `declined`        | `boolean`                                                 | The issuer declined the card: the danger alert, and the number field invalid and focused.                                                                                                                 |
+| `showTrigger`     | `boolean`                                                 | Renders the Change plan button (`true` by default); `false` when the app opens the drawer from its own control through `v-model:open`, or pass the `#trigger` slot, whose `open()` opens the plan drawer. |
+| `error`           | `string`                                                  | Why the upgrade failed, in an error toast with Retry; the drawer stays open with the entries kept.                                                                                                        |
 
 | Event         | Payload           | When                                                                                                                                    |
 | ------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -158,6 +159,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the upgrade checkout drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Disable every field and secondary action while the upgrade submits, and release the lock when it ends, on success and on failure.
 - Show the total and the period it is billed for before the Upgrade button.
 - Close both drawers once the upgrade succeeds.
@@ -175,9 +177,9 @@ Then delete `sample.ts` and its import.
 - **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Expiration date` with `Month and year, as MM/YY.`, `Security code` with `3 or 4 digits on the back.`, `Address line 2` with `Optional. Apartment, suite or floor.`
 - **Charge rows:** `Renews on <date>`, `Subtotal`, `Yearly discount`, `Total`.
 - **Card on file:** `Ending in 8888`.
-- **Declined card:** `The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again.`
-- **Unscoped failure:** a toast with Retry: `The upgrade failed. The account is still on Free.`, described by `The payment service did not answer. Your entries are kept.`
-- **Success:** `The account was upgraded to Pro.`
+- **Declined card:** `The card was declined, so the account is still on <current plan>. Check the number or use another card, then select Upgrade again.`
+- **Unscoped failure:** a toast with Retry: `The upgrade failed. The account is still on <current plan>.` (the plan with `current: true`; Free in the sample), described by `The payment service did not answer. Your entries are kept.`
+- **Success:** `The account was upgraded to <plan>.`, the plan whose Continue opened the upgrade (Pro in the sample). The upgrade drawer's title names it the same way. No plan name is written into the block.
 
 ## Accessibility
 

@@ -40,8 +40,9 @@ Four chartless tiles joined in one `StatTileGroup` card (the group draws the sur
 in an aside labelled `Usage`, each with a numeric `value`, a unit and a numeric `delta`, and a `Hint`
 in the aside slot that explains the metric (`Share of traffic served from cache instead of your origin.`);
 `Hint` is focusable, so keyboard and touch readers reach the definition. Beside them,
-the dismissible `Set up your coding agent` card. Home shows at most these four figures; the rest
-belongs on a dashboard.
+the dismissible `Set up your coding agent` card. Home shows four figures by default and at most five
+(pass `tiles`; a sixth and later are not drawn); the rest belongs on a dashboard. With five tiles the
+agent card moves under the band until the widest screens (`2xl`), so each tile keeps room for its figure.
 
 ### D. Agent onboarding — `Card`, `Item`, `ThirdPartyLogo` (optional)
 
@@ -100,18 +101,20 @@ is an outlined `Copy prompt` `Button`.
 
 ## Data
 
-The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The tile labels, units and hints and the panel headings stay in the SFC.
+The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels, units and hints live in `home-metrics.ts` and the panel headings in the SFC; pass `tiles` to change the tiles.
 
 | Prop                  | Type                              | What it does                                                                                                                    |
 | --------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `userName`            | `string`                          | The first name in the greeting.                                                                                                 |
 | `greeting`            | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                 |
+| `tiles`               | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.       |
 | `metrics`             | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                      |
 | `projects`            | `HomeDashboardResource[]`         | The Projects panel rows, each with its `href` and preset icon.                                                                  |
 | `resources`           | `HomeDashboardResource[]`         | The Resources panel rows.                                                                                                       |
 | `domains`             | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
 | `recents`             | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel`.                                                           |
 | `domainAvailability`  | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
+| `checkingDomain`      | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.  |
 | `v-model:agent-setup` | `boolean`                         | Whether the agent card shows; Dismiss sets it to `false`, so persist it to dismiss the card for good.                           |
 | `loading`             | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
 | `error`               | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
@@ -123,7 +126,7 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 | `retry`             | `(event)`       | Retry in the page's error alert.                                                 |
 | `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                       |
 | `create-project`    | `(event)`       | Create project on the first-access screen.                                       |
-| `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `check-domain`      | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
 | `register-domain`   | `(event, name)` | Register under an available domain.                                              |
 | `copy-prompt`       | `(event)`       | Copy prompt on the agent door.                                                   |
 
@@ -137,8 +140,11 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
 
   const { data, pending, error, refresh } = useHome()
   const availability = ref<HomeDashboardDomainAvailability>()
-  const checkDomain = async (name: string) => {
+  const checking = ref(false)
+  const checkDomain = async (_event: Event, name: string) => {
+    checking.value = true
     availability.value = { name, registered: await isRegistered(name) }
+    checking.value = false
   }
 </script>
 
@@ -151,6 +157,7 @@ Every row, panel heading and the agent card are links (`href`), so navigation ne
     :domains="data?.domains ?? []"
     :recents="data?.recents ?? []"
     :domain-availability="availability"
+    :checking-domain="checking"
     :loading="pending"
     :error="error ? 'Check your connection and retry.' : ''"
     @retry="refresh"

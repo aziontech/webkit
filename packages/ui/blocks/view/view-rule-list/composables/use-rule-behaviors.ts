@@ -1,13 +1,10 @@
 import { computed, type ComputedRef, reactive, watch } from 'vue'
 
 import {
-  behaviorAllowedIn,
-  behaviorArgument,
-  behaviorOptions,
-  behaviorsFor,
   isTerminalBehavior,
   moveItem,
   type OptionSource,
+  type RuleCatalog,
   type RuleForm
 } from '../lib/rule-builder'
 
@@ -43,7 +40,8 @@ export interface UseRuleBehaviorsReturn {
   moveBehavior: (index: number, direction: number) => void
 }
 
-const keepInPhase = (form: RuleForm, phase: RuleForm['phase']) => {
+const keepInPhase = (form: RuleForm, phase: RuleForm['phase'], catalog: RuleCatalog) => {
+  const { behaviorAllowedIn, behaviorArgument, behaviorOptions } = catalog
   form.behaviors.forEach((behavior, index) => {
     if (!behaviorAllowedIn(behavior.type, phase)) {
       form.behaviors[index] = { id: behavior.id, type: 'deliver' }
@@ -60,10 +58,13 @@ const keepInPhase = (form: RuleForm, phase: RuleForm['phase']) => {
 
 export function useRuleBehaviors(
   form: RuleForm,
-  newBehavior: () => RuleForm['behaviors'][number]
+  newBehavior: () => RuleForm['behaviors'][number],
+  catalog: () => RuleCatalog
 ): UseRuleBehaviorsReturn {
   const behaviorsForPhase = computed(() =>
-    behaviorsFor(form.phase).map(({ value, label }) => ({ value, label }))
+    catalog()
+      .behaviorsFor(form.phase)
+      .map(({ value, label }) => ({ value, label }))
   )
   const behaviorQuery = reactive<Record<number, string>>({})
   const behaviorMatches = (id: number) => {
@@ -72,11 +73,11 @@ export function useRuleBehaviors(
     return behaviorsForPhase.value.filter((option) => option.label.toLowerCase().includes(query))
   }
 
-  const optionsFor = (source: OptionSource) => behaviorOptions(source, form.phase)
+  const optionsFor = (source: OptionSource) => catalog().behaviorOptions(source, form.phase)
 
   watch(
     () => form.phase,
-    (phase) => keepInPhase(form, phase)
+    (phase) => keepInPhase(form, phase, catalog())
   )
 
   return {

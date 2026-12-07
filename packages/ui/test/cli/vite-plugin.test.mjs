@@ -175,9 +175,14 @@ test('build start re-scans the whole app and corrects a missed change', () => {
 
 test('the dev server serves Azion UI from source so one module holds each store', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
-  const { optimizeDeps } = azionUi().config()
+  const { optimizeDeps } = azionUi().config({})
   assert.deepEqual(optimizeDeps, optimizeDepsFor(pkg))
   assert.deepEqual(optimizeDeps.exclude, ['@aziontech/ui'])
   assert.ok(optimizeDeps.include.includes('@aziontech/ui > @vueuse/core'))
   assert.equal(optimizeDeps.include.length, Object.keys(pkg.dependencies).length)
+})
+
+test('leaves @aziontech/ui to the app when it opts out or pre-bundles it itself', () => {
+  assert.deepEqual(azionUi().config({ optimizeDeps: { include: ['@aziontech/ui'] } }), {})
+  assert.deepEqual(azionUi({ excludeFromOptimizeDeps: false }).config({}), {})
 })

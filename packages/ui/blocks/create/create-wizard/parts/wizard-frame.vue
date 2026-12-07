@@ -28,6 +28,12 @@
     shortcutLabel: string
     /** The request is in flight: the wizard locks. */
     loading?: boolean
+    /** The account shown at the end of the header. */
+    accountName?: string
+    /** Where the brand in the header links. */
+    homeHref?: string
+    /** Replaces the built-in message of the leave dialog. */
+    leaveDescription?: string
     /** The unsaved-changes guard; Back, Cancel and Escape ask before leaving a changed draft. */
     guard: Pick<
       UseUnsavedChangesReturn<unknown>,
@@ -35,7 +41,12 @@
     >
   }
 
-  const props = withDefaults(defineProps<WizardFrameProps>(), { loading: false })
+  const props = withDefaults(defineProps<WizardFrameProps>(), {
+    loading: false,
+    accountName: 'name@example.com',
+    homeHref: '/home',
+    leaveDescription: undefined
+  })
 
   const emit = defineEmits<{
     next: [event: MouseEvent, position: number]
@@ -99,7 +110,7 @@
           @click="onCancel"
         />
         <AppHeader.Brand
-          href="/home"
+          :href="homeHref"
           aria-label="Azion home"
         >
           <Brand
@@ -112,7 +123,7 @@
       <AppHeader.Center />
       <AppHeader.End>
         <AppHeaderAccount
-          name="name@example.com"
+          :name="accountName"
           aria-label="Account settings"
         />
       </AppHeader.End>
@@ -144,6 +155,7 @@
     </main>
     <DiscardDialog
       :guard="guard"
+      :description="leaveDescription"
       data-testid="unsaved-changes-dialog"
     />
   </div>

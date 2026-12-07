@@ -17,7 +17,7 @@
   },
   {
    "name": "ResourceVersions",
-   "summary": "The Versions tab of the same resource: the small Versions heading with Add version, the controls row (Filter, search, Refresh, Download CSV, Columns) and the paginated versions table, each row with its code-set name and Latest mark, the comment, the state Tag, who built it and when, and the Open configuration or Deploy actions.",
+   "summary": "The Versions tab of the same resource: the small Versions heading with New version, the controls row (Filter, search, Refresh, Download CSV, Columns) and the paginated versions table, each row with its code-set name and Latest mark, the comment, the state Tag, who built it and when, and the Open configuration or Deploy actions.",
    "file": "blocks/detail/detail-resource/variants/resource-versions.vue"
   },
   {
@@ -63,7 +63,9 @@
   "use-topology-staging.ts",
   "parts/application-deployments-tab.vue",
   "parts/application-versions-tab.vue",
+  "parts/resource-error-state.vue",
   "parts/resource-get-started.vue",
+  "parts/resource-page-skeleton.vue",
   "parts/resource-summary-card.vue",
   "parts/resource-tab-bar.vue",
   "parts/summary-fact.vue",
@@ -77,6 +79,21 @@
   "parts/service-overview-tab.vue",
   "parts/service-summary-card.vue",
   "parts/service-deployment-settings.vue",
-  "parts/topology-panel.vue"
+  "parts/topology-panel.vue",
+  "parts/application-build-form.vue",
+  "parts/application-build-overview.vue",
+  "parts/application-build-page.vue",
+  "parts/application-overview.vue",
+  "parts/deploy-action.vue",
+  "parts/deploy-drawer.vue",
+  "parts/first-deploy-service-card.vue",
+  "parts/project-drop-target.vue",
+  "parts/resource-build-page.vue",
+  "parts/resource-build-repository.vue",
+  "parts/resource-versions-controls.vue",
+  "parts/resource-versions-table.vue",
+  "parts/service-environment-switch.vue",
+  "parts/summary-modified.vue",
+  "parts/topology-changes.vue"
  ]
 }

@@ -1,8 +1,10 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
@@ -11,6 +13,11 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { type PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { methodLabel } from './billing-format'
@@ -104,18 +111,18 @@
     invoices?: BillingInvoice[]
     /** The cards on file. Left out, the sample renders. */
     paymentMethods?: BillingPaymentMethod[]
-    /** The current plan. Left out, the sample renders. */
-    subscription?: BillingSubscription
+    /** The current plan; `null` when the account has no subscription, which shows Choose a plan. Left out with no other data, the sample renders. */
+    subscription?: BillingSubscription | null
     /** Where invoices go. Left out, the sample renders. */
     paymentInformation?: BillingPaymentInformation
-    /** When the data was fetched. Left out, the sample time renders. */
+    /** When the data was fetched. Left out, the sample time renders with the sample and nothing with your data. */
     updatedAt?: Date
     /** The filter the invoices open with. */
     defaultQuery?: PropertyFilterQuery
     /** A request is in flight: skeletons and loading rows. */
     loading?: boolean
-    /** Why the billing data could not load; a danger alert with Retry replaces the tab. */
-    error?: string
+    /** Why the billing data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
   }
 
   const props = withDefaults(defineProps<BillingProps>(), {
@@ -134,6 +141,9 @@
     retry: [event: MouseEvent]
     'set-default': [event: Event, method: BillingPaymentMethod]
     remove: [event: Event, method: BillingPaymentMethod]
+    'change-plan': [event: MouseEvent]
+    'add-payment-method': [event: MouseEvent]
+    'update-payment-information': [event: MouseEvent]
   }>()
 
   const activeTab = defineModel<BillingTab>('tab', { default: 'bills' })
@@ -151,20 +161,47 @@
       timeZoneName: 'short'
     })
 
-  const blocked = computed(() => props.loading || props.error !== '')
-  const updatedAt = computed(() => props.updatedAt ?? sampleUpdatedAt)
-  const subscription = computed(
-    () => props.subscription ?? (blocked.value ? undefined : sampleSubscription)
+  const blocked = computed(() => props.loading || Boolean(props.error))
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view billing",
+          description: 'Ask an account owner for access to billing.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Billing not found',
+          description: 'This account has no billing data. Check the account and try again.'
+        }
   )
+  const dataMode = computed(
+    () =>
+      props.invoices !== undefined ||
+      props.paymentMethods !== undefined ||
+      props.subscription !== undefined ||
+      props.paymentInformation !== undefined
+  )
+  const sampled = computed(() => !dataMode.value && !blocked.value)
+  const updatedAt = computed(() => props.updatedAt ?? (sampled.value ? sampleUpdatedAt : undefined))
+  const subscription = computed(
+    () => props.subscription ?? (sampled.value ? sampleSubscription : undefined)
+  )
+  const noSubscription = computed(() => !blocked.value && dataMode.value && !subscription.value)
   const paymentInformation = computed(
-    () => props.paymentInformation ?? (blocked.value ? undefined : samplePaymentInformation)
+    () => props.paymentInformation ?? (sampled.value ? samplePaymentInformation : undefined)
   )
   const invoiceSource = computed<BillingInvoice[]>(
-    () => props.invoices ?? (blocked.value ? [] : sampleInvoices)
+    () => props.invoices ?? (sampled.value ? sampleInvoices : [])
   )
   const methodSource = computed<BillingPaymentMethod[]>(
-    () => props.paymentMethods ?? (blocked.value ? [] : samplePaymentMethods)
+    () => props.paymentMethods ?? (sampled.value ? samplePaymentMethods : [])
   )
+  const notify = (...args: Parameters<typeof toast.success>) => {
+    if (!dataMode.value) toast.success(...args)
+  }
 
   const tabs: { value: BillingTab; label: string }[] = [
     { value: 'bills', label: 'Bills' },
@@ -195,7 +232,7 @@
         ...item,
         default: item.id === method.id
       }))
-      toast.success(`${methodLabel(method)} is now the default.`, {
+      notify(`${methodLabel(method)} is now the default.`, {
         description: 'The next invoice is charged to this card.'
       })
       emit('set-default', event, method)
@@ -216,7 +253,7 @@
     if (!method) return
     methodRows.value = methodRows.value.filter((item) => item.id !== method.id)
     removeOpen.value = false
-    toast.success(`${methodLabel(method)} removed.`)
+    notify(`${methodLabel(method)} removed.`)
     emit('remove', event, method)
   }
 </script>
@@ -230,7 +267,7 @@
       >
         <template #actions>
           <span
-            v-if="!blocked"
+            v-if="!blocked && updatedAt"
             class="text-body-sm text-(--text-muted)"
             >Updated {{ updatedFormat(updatedAt) }}</span
           >
@@ -276,10 +313,10 @@
           enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
           <Alert
-            v-if="error"
+            v-if="error && errorKind === 'generic'"
             severity="danger"
           >
-            {{ error }}
+            {{ errorMessage }}
             <template #actions>
               <Button
                 label="Retry"
@@ -289,6 +326,19 @@
               />
             </template>
           </Alert>
+          <Card
+            v-else-if="error"
+            :padded="false"
+            data-testid="account-billing__blocked"
+            :data-type="errorKind"
+          >
+            <EmptyState
+              size="medium"
+              :icon="errorState.icon"
+              :title="errorState.title"
+              :description="errorState.description"
+            />
+          </Card>
 
           <div
             v-else-if="activeTab === 'bills'"
@@ -298,6 +348,8 @@
               :subscription="subscription"
               :default-method="defaultMethod"
               :loading="loading"
+              :no-subscription="noSubscription"
+              @change-plan="(event) => emit('change-plan', event)"
             />
             <BillingInvoices
               :invoices="invoiceSource"
@@ -314,12 +366,14 @@
             <BillingPaymentDetails
               :payment-information="paymentInformation"
               :loading="loading"
+              @update-payment-information="(event) => emit('update-payment-information', event)"
             />
             <BillingPaymentMethods
               :methods="methodRows"
               :loading="loading"
               @action="onMethodAction"
               @row-remove="onMethodRemove"
+              @add-payment-method="(event) => emit('add-payment-method', event)"
             />
           </div>
         </Transition>

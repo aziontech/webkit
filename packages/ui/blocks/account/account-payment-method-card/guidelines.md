@@ -43,6 +43,10 @@ The PCI notice, `severity="info"`, `size="small"`, under the fields. A declined 
 
 The plate before `Ending in 8888`, `brand` as the payment API returns it. It is named after the brand (`Visa`) because the row text says only the last four digits.
 
+### H. Unsaved changes — `ConfirmDialog` (required)
+
+The leave guard's dialog, bound with `v-bind="leaveGuard.dialogProps.value"`: a route change while the open form is dirty asks first, with Keep editing (`ghost`, focused) and Discard (`danger`).
+
 ## Data
 
 The block takes the card on file through props and emits the new card; it fetches nothing and never sends card data itself. `PaymentMethodCardCard`, `PaymentMethodCardValues` and `PaymentMethodCardProps` are exported from `account-payment-method-card.vue`, and `sample.ts` holds the sample card the block renders when `card` is left out.
@@ -54,6 +58,13 @@ The block takes the card on file through props and emits the new card; it fetche
 | `disabled` | `boolean`                     | Disables Change and the form, for example while the hosting drawer submits.                   |
 | `loading`  | `boolean`                     | The new card is being saved: Update spins and the form is locked.                             |
 | `error`    | `string`                      | Why the card was not changed (a decline), in a danger `Alert` at the top of the form.         |
+
+| Model           | Type                      | What it does                                                                                                           |
+| --------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `v-model`       | `PaymentMethodCardValues` | The form's values as the person types them; Change resets them to blank. Never persist it: it holds the raw card data. |
+| `v-model:dirty` | `boolean`                 | True while the open form differs from the blank card it opened with. The block writes it; the parent only reads it.    |
+
+While the form is open, the block registers `useLeaveGuard` (`@aziontech/ui/use-leave-guard`): a route change with a changed form opens the unsaved-changes `ConfirmDialog` (Keep editing or Discard). It needs `installLeaveGuard(router)` once in the app; Cancel and Escape close the form without asking.
 
 | Event    | Payload                                              | When                                        |
 | -------- | ---------------------------------------------------- | ------------------------------------------- |
@@ -68,6 +79,7 @@ To go live, hand the values to the payment partner's SDK and pass the result bac
   } from './account-payment-method-card.vue'
 
   const editing = ref(false)
+  const dirty = ref(false)
   const { card, saving, error, save } = usePaymentMethod()
   const declined =
     'The card was declined, so the payment method was not changed. Check the number or use another card.'
@@ -80,6 +92,7 @@ To go live, hand the values to the payment partner's SDK and pass the result bac
 <template>
   <AccountPaymentMethodCard
     v-model:editing="editing"
+    v-model:dirty="dirty"
     :card="card"
     :loading="saving"
     :error="error ? declined : ''"
@@ -118,7 +131,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: the card on file (`card`) as one row with Change.
-- Editing: after Change (`editing`), the card form over the PCI notice, with Cancel and Update. Update validates every field, focuses the first one in error and emits `submit`; `error` shows the decline.
+- Editing: after Change (`editing`), the card form over the PCI notice, with Cancel and Update. Update validates every field, focuses the first one in error and emits `submit`; `error` shows the decline. Once a field changes, `dirty` turns true and leaving the route asks first.
 - Disabled: while the upgrade submits (`disabled`), the Change action is disabled.
 
 ## Related

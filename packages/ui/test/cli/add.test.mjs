@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 
 import { checksum, planAdd } from '../../src/cli/blocks.js'
@@ -225,7 +225,17 @@ test('add copies the block data files beside the SFC and points every local impo
       primary,
       shipped('view-table.vue')
         .replace("'./sample'", "'./view-table.sample'")
+        .replace("'./lib/table-view'", "'./view-table.table-view'")
         .replace("'./parts/collection-controls.vue'", "'./view-table-collection-controls.vue'")
+        .replace(
+          "'./parts/table-view-delete-dialog.vue'",
+          "'./view-table-table-view-delete-dialog.vue'"
+        )
+        .replace("'./parts/table-view-error.vue'", "'./view-table-table-view-error.vue'")
+        .replace(
+          "'./parts/table-view-row-actions.vue'",
+          "'./view-table-table-view-row-actions.vue'"
+        )
     )
     assert.equal(
       readFileSync(join(dir, 'src/views/view-table.sample.ts'), 'utf8'),
@@ -239,33 +249,26 @@ test('add copies the block data files beside the SFC and points every local impo
       files.map((f) => [f.path, f.variant, f.imports]),
       [
         ['src/views/view-table-collection-controls.vue', 'Data', undefined],
-        [
-          'src/views/view-table-deployments-page.vue',
-          'Data',
-          {
-            '../lib/deployments': './view-table.deployments',
-            '../sample': './view-table.sample',
-            './collection-controls.vue': './view-table-collection-controls.vue',
-            './deployments-table.vue': './view-table-deployments-table.vue'
-          }
-        ],
-        [
-          'src/views/view-table-deployments-table.vue',
-          'Data',
-          { '../lib/deployments': './view-table.deployments' }
-        ],
         ['src/views/view-table-empty.vue', 'Empty', { '../view-table.vue': './view-table.vue' }],
+        ['src/views/view-table-table-view-delete-dialog.vue', 'Data', undefined],
+        ['src/views/view-table-table-view-error.vue', 'Data', undefined],
+        ['src/views/view-table-table-view-row-actions.vue', 'Data', undefined],
         ['src/views/view-table.deployments.ts', 'Data', undefined],
         [
           'src/views/view-table.sample.ts',
           'Data',
           { './lib/deployments': './view-table.deployments' }
         ],
+        ['src/views/view-table.table-view.ts', 'Data', { '../view-table.vue': './view-table.vue' }],
         [
           'src/views/view-table.vue',
           'Default',
           {
+            './lib/table-view': './view-table.table-view',
             './parts/collection-controls.vue': './view-table-collection-controls.vue',
+            './parts/table-view-delete-dialog.vue': './view-table-table-view-delete-dialog.vue',
+            './parts/table-view-error.vue': './view-table-table-view-error.vue',
+            './parts/table-view-row-actions.vue': './view-table-table-view-row-actions.vue',
             './sample': './view-table.sample'
           }
         ]
@@ -297,13 +300,21 @@ test('add renames the data files after a --dest name', () => {
         'src/screens/Resources.vue',
         'src/screens/Resources.sample.ts',
         'src/screens/Resources.deployments.ts',
+        'src/screens/Resources.table-view.ts',
         'src/screens/ResourcesCollectionControls.vue',
         'src/screens/ResourcesDeploymentsPage.vue',
-        'src/screens/ResourcesDeploymentsTable.vue'
+        'src/screens/ResourcesDeploymentsTable.vue',
+        'src/screens/ResourcesTableViewDeleteDialog.vue',
+        'src/screens/ResourcesTableViewRowActions.vue',
+        'src/screens/ResourcesTableViewError.vue'
       ]
     )
     assert.deepEqual(r.json.files[0].imports, {
+      './lib/table-view': './Resources.table-view',
       './parts/collection-controls.vue': './ResourcesCollectionControls.vue',
+      './parts/table-view-delete-dialog.vue': './ResourcesTableViewDeleteDialog.vue',
+      './parts/table-view-error.vue': './ResourcesTableViewError.vue',
+      './parts/table-view-row-actions.vue': './ResourcesTableViewRowActions.vue',
       './sample': './Resources.sample'
     })
     assert.deepEqual(r.json.files[1].imports, {
@@ -472,6 +483,48 @@ test('every block and variant plans a copy whose relative imports all point at p
     }
     assert.ok(plans > 100, `${plans} plans`)
     assert.deepEqual(problems, [])
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('add --variant copies only the files the variant reaches and records each one', () => {
+  const dir = makeProject()
+  try {
+    const ui = resolveAzionUi(dir)
+    const catalog = catalogFor(ui)
+    const whole = planAdd(dir, ui, catalog, 'detail/detail-resource')
+    const variant = planAdd(dir, ui, catalog, 'detail/detail-resource', { variant: 'Policy' })
+    assert.ok(variant.files.length < whole.files.length, `${variant.files.length} files`)
+    assert.deepEqual(unresolvedImports(variant.files), [])
+    const r = cli(dir, 'add', 'detail/detail-resource', '--variant', 'Policy')
+    assert.equal(r.code, 0, r.stderr)
+    const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
+    assert.deepEqual(
+      manifest.blocks['detail/detail-resource'].files.map((f) => f.path).sort(),
+      variant.files.map((f) => f.path).sort()
+    )
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('add keeps the copies of earlier runs that still exist and drops the ones deleted', () => {
+  const dir = makeProject()
+  try {
+    assert.equal(cli(dir, 'add', BLOCK, '--dest', 'src/a/Hub.vue').code, 0)
+    assert.equal(cli(dir, 'add', BLOCK, '--dest', 'src/b/Hub.vue').code, 0)
+    const paths = () =>
+      JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8')).blocks[BLOCK].files.map(
+        (f) => f.path
+      )
+    assert.ok(paths().includes('src/a/Hub.vue'))
+    assert.ok(paths().includes('src/b/Hub.vue'))
+    for (const name of readdirSync(join(dir, 'src/a'))) rmSync(join(dir, 'src/a', name))
+    assert.equal(cli(dir, 'add', BLOCK, '--dest', 'src/c/Hub.vue').code, 0)
+    assert.ok(!paths().some((p) => p.startsWith('src/a/')))
+    assert.ok(paths().includes('src/b/Hub.vue'))
+    assert.ok(paths().includes('src/c/Hub.vue'))
   } finally {
     cleanup(dir)
   }

@@ -150,7 +150,8 @@ export const chart = {
   total: 'Total',
   reference: 'Reference',
   referenceLine: '{label} at {value}.',
-  referenceBand: '{label} from {from} to {to}.'
+  referenceBand: '{label} from {from} to {to}.',
+  referenceCategory: '{label} at {at}.'
 } as const
 
 export const chartCard = {
@@ -1110,7 +1111,9 @@ export const statTile = {
   loadError: "Couldn't load",
   better: 'better',
   worse: 'worse',
-  unchanged: 'unchanged'
+  unchanged: 'unchanged',
+  points: 'pp',
+  pointsSpoken: 'percentage points'
 } as const
 
 export const statusIndicator = {
@@ -1417,6 +1420,19 @@ export const tree = {
   retry: 'Try again',
   loadingChildren: 'Loading',
   renameLabel: 'Rename {label}'
+} as const
+
+export const asyncRun = {
+  deploying: 'Deploying {label}…',
+  running: 'Running {label}…',
+  keepsRunning: 'It keeps running if you leave this page.',
+  deployed: '{label} is live.',
+  succeeded: '{label} is done.',
+  deployFailed: "{label} wasn't deployed.",
+  failed: '{label} failed.',
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  retry: 'Retry'
 } as const
 
 export const unsavedChanges = {
@@ -2030,6 +2046,7 @@ export const en = {
   tracker,
   contributionGraph,
   tree,
+  asyncRun,
   unsavedChanges,
   tutorialPanel,
   wizard,

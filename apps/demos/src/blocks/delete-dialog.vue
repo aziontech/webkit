@@ -54,7 +54,7 @@
     (now, before) => {
       if (!before || now || props.error || !open.value) return
       open.value = false
-      toast.success(`${name.value} was deleted.`, { id: 'delete-resource-result' })
+      toast.success(`${name.value} deleted.`, { id: 'delete-resource-result' })
     }
   )
 

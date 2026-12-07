@@ -4,6 +4,7 @@ import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, onMounted, ref } from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
+import type { Router } from 'vue-router'
 
 import FillPageExample from '../../../../examples/console-layout/fill-page.vue'
 import HelpInfoExample from '../../../../examples/console-layout/help-info.vue'
@@ -11,6 +12,7 @@ import NavigationOpenExample from '../../../../examples/console-layout/navigatio
 import PageBreadcrumbsExample from '../../../../examples/console-layout/page-breadcrumbs.vue'
 import SidebarHeaderExample from '../../../../examples/console-layout/sidebar-header.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { testRouter, withRouter } from '../../../test/test-router'
 import DropdownMenuGroup from '../../navigation/dropdown-menu/dropdown-menu-group/dropdown-menu-group.vue'
 import DropdownMenuItem from '../../navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue'
 import SidebarMenu from '../../navigation/sidebar-menu/sidebar-menu.vue'
@@ -54,14 +56,9 @@ const navigation: ConsoleLayoutNavGroup[] = [
   }
 ]
 
-const fakeRouter = (path: string) => ({
-  push: vi.fn(),
-  currentRoute: ref({ path })
-})
-
 const mount = (
   props: Record<string, unknown> = {},
-  options: { router?: ReturnType<typeof fakeRouter>; width?: number; dir?: string } = {},
+  options: { router?: Router; width?: number; dir?: string } = {},
   slots: Record<string, unknown> = {}
 ) => {
   const { router, width = 1200, dir = 'ltr' } = options
@@ -76,7 +73,7 @@ const mount = (
           )
         ])
     }),
-    router ? { global: { config: { globalProperties: { $router: router } } } } : {}
+    router ? withRouter(router) : {}
   )
 }
 
@@ -122,28 +119,28 @@ describe('ConsoleLayout', () => {
       expect(getByTestId('console')).toBeTruthy()
     })
 
-    it('marks the row matching the current route as the current page', () => {
-      const router = fakeRouter('/workloads/42')
+    it('marks the row matching the current route as the current page', async () => {
+      const router = await testRouter('/workloads/42')
       const { getByRole } = mount({}, { router })
       expect(getByRole('link', { name: 'Workloads' }).getAttribute('aria-current')).toBe('page')
       expect(getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull()
     })
 
-    it('prefers an explicit activeId over the route', () => {
-      const router = fakeRouter('/workloads')
+    it('prefers an explicit activeId over the route', async () => {
+      const router = await testRouter('/workloads')
       const { getByRole } = mount({ activeId: 'firewall' }, { router })
       expect(getByRole('link', { name: /Firewall/ }).getAttribute('aria-current')).toBe('page')
     })
 
     it('opens the drill level that holds the current row', async () => {
-      const router = fakeRouter('/account/account-users')
+      const router = await testRouter('/account/account-users')
       const { findByRole } = mount({}, { router })
       const row = await findByRole('link', { name: 'Users management' })
       expect(row.getAttribute('aria-current')).toBe('page')
     })
 
     it('follows an in-app row with the router and emits navigate with the row', async () => {
-      const router = fakeRouter('/')
+      const router = await testRouter('/')
       const onNavigate = vi.fn()
       const { getByRole } = mount({ onNavigate }, { router })
       await userEvent.click(getByRole('link', { name: 'Workloads' }))
@@ -155,14 +152,14 @@ describe('ConsoleLayout', () => {
     })
 
     it('leaves a modified click on a route row to the browser', async () => {
-      const router = fakeRouter('/')
+      const router = await testRouter('/')
       const { getByRole } = mount({}, { router })
       await fireEvent.click(getByRole('link', { name: 'Workloads' }), { ctrlKey: true })
       expect(router.push).not.toHaveBeenCalled()
     })
 
     it('leaves a row with no destination to the navigate handler', async () => {
-      const router = fakeRouter('/')
+      const router = await testRouter('/')
       const onNavigate = vi.fn()
       const { getByRole } = mount(
         { onNavigate, navigation: [{ items: [{ id: 'agent', label: 'Agent' }] }] },
@@ -180,7 +177,7 @@ describe('ConsoleLayout', () => {
     })
 
     it('follows an external row the browser way, not with the router', async () => {
-      const router = fakeRouter('/')
+      const router = await testRouter('/')
       const { getByRole } = mount(
         {
           navigation: [
@@ -223,7 +220,7 @@ describe('ConsoleLayout', () => {
     })
 
     it('shows the breadcrumbs and follows a crumb route with the router', async () => {
-      const router = fakeRouter('/workloads/42')
+      const router = await testRouter('/workloads/42')
       const { getByRole } = mount(
         { breadcrumbs: [{ label: 'Workloads', href: '/workloads' }, { label: 'edge-app' }] },
         { router }
@@ -249,7 +246,7 @@ describe('ConsoleLayout', () => {
     })
 
     it('navigates to a palette page and reports other palette items as search-select', async () => {
-      const router = fakeRouter('/')
+      const router = await testRouter('/')
       const onNavigate = vi.fn()
       const onSearchSelect = vi.fn()
       const { getByRole } = mount(
@@ -273,7 +270,7 @@ describe('ConsoleLayout', () => {
     })
 
     it('follows a palette page with the router', async () => {
-      const router = fakeRouter('/')
+      const router = await testRouter('/')
       const onNavigate = vi.fn()
       mount({ onNavigate, searchOpen: true }, { router })
       const dialog = await waitFor(() => within(document.body).getByRole('dialog'))
@@ -763,12 +760,12 @@ describe('ConsoleLayout', () => {
     }
 
     it('remounts the main landmark and the page body when the route path changes', async () => {
-      const router = fakeRouter('/workloads')
+      const router = await testRouter('/workloads')
       const { mounts, Page } = countingPage()
       const { getByRole } = mount({}, { router }, { default: () => h(Page) })
       const first = getByRole('main')
       expect(mounts.count).toBe(1)
-      router.currentRoute.value = { path: '/firewall' }
+      await router.replace('/firewall')
       await nextTick()
       await nextTick()
       const second = getByRole('main')
@@ -779,11 +776,11 @@ describe('ConsoleLayout', () => {
     })
 
     it('keeps the page body while the route path stays the same', async () => {
-      const router = fakeRouter('/workloads')
+      const router = await testRouter('/workloads')
       const { mounts, Page } = countingPage()
       const { getByRole } = mount({}, { router }, { default: () => h(Page) })
       const first = getByRole('main')
-      router.currentRoute.value = { path: '/workloads' }
+      await router.replace('/workloads')
       await nextTick()
       await nextTick()
       expect(getByRole('main')).toBe(first)
@@ -1084,7 +1081,7 @@ describe('ConsoleLayout', () => {
     })
 
     it('follows a page crumb with the router', async () => {
-      const router = fakeRouter('/applications/azion-site')
+      const router = await testRouter('/applications/azion-site')
       const { getByRole } = mount(
         {},
         { router },
@@ -1285,7 +1282,7 @@ describe('ConsoleLayout', () => {
     it('warns once per route when a page SidebarMenu repeats a navigation row', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       try {
-        const router = fakeRouter('/account/account-users')
+        const router = await testRouter('/account/account-users')
         const { getByRole } = mount(
           {},
           { router },
@@ -1309,7 +1306,7 @@ describe('ConsoleLayout', () => {
     it('stays silent when the page SidebarMenu shares no route with the navigation', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       try {
-        const router = fakeRouter('/account/account-users')
+        const router = await testRouter('/account/account-users')
         const { getByRole } = mount({}, { router }, { default: () => pageMenu('/team') })
         await waitFor(() => expect(getByRole('main').querySelector('a[href="/team"]')).toBeTruthy())
         await nextTick()
@@ -1322,7 +1319,7 @@ describe('ConsoleLayout', () => {
     it('ignores the rows of a closed drill level', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       try {
-        const router = fakeRouter('/workloads')
+        const router = await testRouter('/workloads')
         const { getByRole } = mount(
           {},
           { router },

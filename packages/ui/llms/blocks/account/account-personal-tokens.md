@@ -1,16 +1,16 @@
 # AccountPersonalTokens (`account/account-personal-tokens`)
 
-> The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`), and the new secret appears once in a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.
+> The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`, and optional scope fields as `MultiSelect`s); a failed create shows a danger `Alert` in the drawer. The new secret appears once in the SecretOnce part: a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.
 
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-personal-tokens")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Textarea](../../components/textarea.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Textarea](../../components/textarea.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
-personal tokens; personal access tokens; api tokens; api keys; access tokens; create token; revoke token; copy token once; token expiration; date and time field in a form; expiry date picker; tokens pessoais; token de acesso; chaves de api; criar token; revogar token
+personal tokens; personal access tokens; api tokens; api keys; access tokens; create token; revoke token; copy token once; token expiration; date and time field in a form; expiry date picker; tokens pessoais; token de acesso; chaves de api; criar token; revogar token; storage credentials; scoped credentials; secret shown once
 
 The Personal tokens page of the account settings. A person creates a token for a script, a CI job or the CLI, copies its secret the one time it is shown, sees which tokens are still alive and when each expires or was last used, and revokes one that leaked or is no longer needed. The secret never comes back: the list shows only the name, status and dates, and a lost secret means a new token. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -59,9 +59,26 @@ A large right `Drawer` with one `form`: General (Name, Description) and Expirati
 
 Name is required and unique; the error sits under the field (`This field is required.`, `A token with this name already exists. Use another name.`) and focus moves to it. Expires in is a `Select` of 7, 30, 60 and 90 days, 1 year (default 30) and Custom date and time; Custom shows a required Expires at `DatePickerRoot` (the DatePicker) with `show-time`, bound to a `Date` and limited to the future with `min` (never a text field that asks for a date format), and the `FieldError` under it says the exact date it stops working.
 
-### I. One-time reveal — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PasswordInput`, `CopyButton` (required)
+### I. One-time reveal — `parts/secret-once.vue` over `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PasswordInput`, `CopyButton` (required)
 
 When the page sets `v-model:secret` to what the create request returned, the drawer closes and a `Dialog` opens: the token's name, a warning `Alert` that this is the only time the secret is shown, the secret in a read-only `PasswordInput` (masked, with show) and a `CopyButton` beside it. The `CopyButton` announces `Token copied` (its `copied-label`), the only announcement; a muted line repeats `Copied to the clipboard.` for sighted users, hidden from assistive technology, and the footer button changes from `I copied the token` to `Done`. The dialog is `:dismissible="false"` and `:closable="false"`: Escape, an overlay tap and a header close button would lose the secret for good, so only the footer button closes it, and focus opens on the token field, not on a close control. Closing sets `secret` back to `null`, which clears it from memory.
+
+### Secret once
+
+The reveal is its own part, `parts/secret-once.vue` (`SecretOnce`), so any flow that hands back a secret a single time (a personal token, a storage credential's secret access key, a webhook signing secret) copies the part and passes its words. It is the one moment the secret is shown in full: the `CopyText` guidance to mask a value and show only its last characters is for secrets that stay readable later, and does not apply here. Masking stays the default of the `PasswordInput`, with show, but nothing is truncated, the value is never written into the description or a toast, and only the acknowledgement closes the dialog.
+
+| Prop               | Type      | What it does                                                                                             |
+| ------------------ | --------- | -------------------------------------------------------------------------------------------------------- |
+| `open`             | `boolean` | `v-model:open`, required. Only the acknowledgement sets it to `false`.                                   |
+| `title`            | `string`  | The dialog title, naming what to copy: `Copy your new token`.                                            |
+| `description`      | `string`  | One sentence under the title: what is ready and that this is the only time it shows.                     |
+| `label`            | `string`  | The field label and the copy subject: `Token`, `Secret access key`. The copy announces `<label> copied`. |
+| `value`            | `string`  | The secret, in full.                                                                                     |
+| `warning`          | `string`  | The warning `Alert`: it cannot be shown again, and what to do if it is lost.                             |
+| `acknowledgeLabel` | `string`  | The footer button before a copy (default `I copied it`); after a copy it reads `Done`.                   |
+| `fieldId`          | `string`  | The secret field's id; a generated one when left out.                                                    |
+
+It emits `close` `(event)` when the acknowledgement closes it. `parts/token-secret-dialog.vue` shows the wiring: `open` is derived from `secret !== null`, and closing sets `secret` to `null`.
 
 ### J. Confirmations and outcomes — `ConfirmDialog` (required)
 
@@ -69,25 +86,28 @@ Revoke asks in a danger `ConfirmDialog` that says what stops working and that it
 
 ## Data
 
-The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
+The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
 
-| Prop          | Type                           | What it does                                                                                                               |
-| ------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.               |
-| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
-| `error`       | `string`                       | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.                      |
-| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                            |
-| `now`         | `Date`                         | The moment Status and the expiry hint count from.                                                                          |
-| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.             |
-| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                            |
+| Prop          | Type                           | What it does                                                                                                                                                                                                                                                                  |
+| ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                  |
+| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins.                                                                                                                                                    |
+| `error`       | `ResourceErrorInput`           | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                                                                                                                                                                               |
+| `createError` | `string`                       | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept.                                                                                                                                                             |
+| `scopeFields` | `PersonalTokensScopeField[]`   | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`.                                                                                                              |
+| `revocable`   | `boolean`                      | Offers Revoke on a live row (default `true`); `false` for a credential that can only be deleted.                                                                                                                                                                              |
+| `now`         | `Date`                         | The moment Status and the expiry hint count from.                                                                                                                                                                                                                             |
+| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.                                                                                                                                                                |
+| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                                               |
 
-| Event     | Payload                                                    | When                                                                     |
-| --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `refresh` | `(event)`                                                  | Refresh.                                                                 |
-| `retry`   | `(event)`                                                  | Retry in the error alert.                                                |
-| `create`  | `(event, { name, description, expiresInDays, expiresAt })` | The drawer passed validation and was submitted.                          |
-| `revoke`  | `(event, token)`                                           | The revoke dialog was confirmed; the row already reads Revoked.          |
-| `delete`  | `(event, token)`                                           | The delete dialog was confirmed; the row is already gone from the table. |
+| Event     | Payload                                                            | When                                                                     |
+| --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `refresh` | `(event)`                                                          | Refresh.                                                                 |
+| `retry`   | `(event)`                                                          | Retry in the error alert.                                                |
+| `create`  | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted.                          |
+| `revoke`  | `(event, token)`                                                   | The revoke dialog was confirmed; the row already reads Revoked.          |
+| `delete`  | `(event, token)`                                                   | The delete dialog was confirmed; the row is already gone from the table. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -131,6 +151,7 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
+- Guard unsaved entries: while the Create personal token drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show the secret once, masked by default, with a copy button and a warning that says it will not be shown again.
 - Say the exact expiry date while the person picks the duration.
 - Warn in the Status column a week before a token expires.
@@ -140,7 +161,7 @@ Then delete `sample.ts` and its import.
 
 - Don't show a secret, or part of one, in the list.
 - Don't let a token be edited or extended; create a new one.
-- Don't offer Delete on a live token; revoke it first.
+- Don't offer Delete on a live token while it can be revoked; revoke it first. Without `revocable`, Delete is the only way to cut access.
 - Don't toast the reveal; the secret belongs in the dialog, where it can be copied.
 
 ## Copy
@@ -168,6 +189,8 @@ Then delete `sample.ts` and its import.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
+- Create failed: `createError` is set while the drawer is open; a danger Alert tops the drawer and the entries stay.
+- ScopedCredentials: `scopeFields` holds Buckets and Permissions (required) and `revocable` is `false`; the drawer adds a Scope group and rows offer Delete only.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no token; the table says No matching tokens with Clear filters.
 
 ## Related
@@ -185,6 +208,7 @@ Then delete `sample.ts` and its import.
 - `Loading` — The first load: the controls row and the table shell with its loading rows, before the empty state can be decided.
 - `Error` — The list could not load: a danger Alert with Retry in place of the table; Retry loads the tokens.
 - `Created` — Right after Create: the one-time reveal Dialog with the warning, the masked secret with show and copy, and a confirmation that the token was copied.
+- `ScopedCredentials` — Storage-style credentials: the create drawer adds a Scope group with a MultiSelect for buckets and one for permissions, the values travel in `scopes`, and rows offer Delete only, no Revoke.
 
 Each variant is the same screen in another state: `get_block("account/account-personal-tokens", { variant })`, or the file under `blocks/account/account-personal-tokens/variants/`.
 
@@ -195,23 +219,25 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
   import type { TagSeverity } from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, watch } from 'vue'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import CreateTokenDrawer from './parts/create-token-drawer.vue'
   import TokenSecretDialog from './parts/token-secret-dialog.vue'
+  import TokensControls from './parts/tokens-controls.vue'
   import TokensTable, { type PersonalTokensRow } from './parts/tokens-table.vue'
   import { sampleNow, sampleTokens } from './sample'
 
@@ -245,6 +271,32 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     expiresInDays: number
     /** The moment the token expires; send it as an ISO 8601 string. */
     expiresAt: Date
+    /** The values picked in each scope field, keyed by the field id; empty without `scopeFields`. */
+    scopes: Record<string, string[]>
+  }
+
+  /** One option of a scope field. */
+  export interface PersonalTokensScopeOption {
+    /** Stable value sent in `scopes`. */
+    value: string
+    /** What the option reads. */
+    label: string
+  }
+
+  /** A field of the create drawer that narrows what the credential reaches, such as buckets or permissions. */
+  export interface PersonalTokensScopeField {
+    /** Key of its values in `scopes`. */
+    id: string
+    /** The field label. */
+    label: string
+    /** The choices, picked with a MultiSelect. */
+    options: PersonalTokensScopeOption[]
+    /** Shown while nothing is picked. */
+    placeholder?: string
+    /** One sentence under the field. */
+    description?: string
+    /** At least one value must be picked. */
+    required?: boolean
   }
 
   /** The token the create request returned, shown once in the reveal dialog. */
@@ -260,11 +312,17 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     tokens?: PersonalTokensToken[]
     /** A request is in flight: with no tokens it is the first load, with tokens a refresh. */
     loading?: boolean
-    /** Why the tokens could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the tokens could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** The create request is in flight; the drawer's fields lock and its submit spins. */
     creating?: boolean
-    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, the real clock with your tokens. */
+    /** Why the create request failed; a danger alert in the drawer, which stays open with the entries kept. */
+    createError?: string
+    /** Scope fields the create drawer adds under a Scope group, for a credential limited to some resources. */
+    scopeFields?: PersonalTokensScopeField[]
+    /** Offers Revoke on a live row; false for a credential that can only be deleted. */
+    revocable?: boolean
+    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, and the real time (read on mount) with your tokens. */
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
@@ -275,6 +333,9 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     loading: false,
     error: '',
     creating: false,
+    createError: '',
+    scopeFields: () => [],
+    revocable: true,
     now: undefined,
     defaultText: ''
   })
@@ -295,10 +356,15 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   }
 
   const DAY = 86_400_000
-  const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
-  const clock = computed(
-    () => props.now ?? (props.tokens || props.loading || props.error ? undefined : sampleNow)
+  const usesSample = computed(() => !props.tokens && !props.loading && !props.error)
+  const mountedAt = ref(0)
+  onMounted(() => {
+    mountedAt.value = Date.now()
+  })
+  const referenceTime = computed(
+    () => props.now?.getTime() ?? (usesSample.value ? sampleNow.getTime() : mountedAt.value)
   )
+  const clock = computed(() => props.now ?? (usesSample.value ? sampleNow : undefined))
   const daysFrom = (days: number) => new Date(referenceTime.value + days * DAY)
 
   const { formatDate: formatLocaleDate } = useLocale()
@@ -386,7 +452,22 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   const tokensTableEl = ref<InstanceType<typeof TokensTable> | null>(null)
   const exportCsv = () => tokensTableEl.value?.exportCsv()
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view tokens",
+          description: 'Ask an account owner for access to personal tokens.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
   const createOpen = ref(false)
@@ -458,56 +539,21 @@ Each variant is the same screen in another state: `get_block("account/account-pe
         </PageHeader>
 
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-          <header
+          <TokensControls
             v-if="!loadFailed && (loading || status !== 'empty')"
-            class="flex flex-wrap items-start gap-(--layout-group-gap)"
-          >
-            <div class="flex min-w-0 grow basis-(--container-2xs)">
-              <PropertyFilter
-                v-bind="propertyFilterProps"
-                placeholder="Filter tokens"
-                aria-label="Filter tokens"
-              />
-            </div>
-            <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-              <Tooltip
-                content="Refresh"
-                class="shrink-0"
-              >
-                <IconButton
-                  icon="az az-refresh"
-                  variant="outline"
-                  size="medium"
-                  :loading="refreshing"
-                  aria-label="Refresh"
-                  @click="emit('refresh', $event)"
-                />
-              </Tooltip>
-              <Tooltip
-                content="Download CSV"
-                class="shrink-0"
-              >
-                <IconButton
-                  icon="az az-download"
-                  variant="outline"
-                  size="medium"
-                  :disabled="!matchingItems.length"
-                  aria-label="Download CSV"
-                  @click="exportCsv"
-                />
-              </Tooltip>
-              <CollectionPreferences
-                v-bind="preferencesProps"
-                title="Table preferences"
-              />
-            </div>
-          </header>
+            :property-filter-props="propertyFilterProps"
+            :preferences-props="preferencesProps"
+            :loading="refreshing"
+            :export-disabled="!matchingItems.length"
+            @refresh="(event) => emit('refresh', event)"
+            @export="exportCsv"
+          />
 
           <Alert
-            v-if="loadFailed"
+            v-if="loadFailed && errorKind === 'generic'"
             severity="danger"
           >
-            {{ error }}
+            {{ errorMessage }}
             <template #actions>
               <Button
                 label="Retry"
@@ -517,6 +563,20 @@ Each variant is the same screen in another state: `get_block("account/account-pe
               />
             </template>
           </Alert>
+          <Card
+            key="blocked"
+            v-else-if="loadFailed"
+            :padded="false"
+            data-testid="account-personal-tokens__blocked"
+            :data-type="errorKind"
+          >
+            <EmptyState
+              size="medium"
+              :icon="errorState.icon"
+              :title="errorState.title"
+              :description="errorState.description"
+            />
+          </Card>
 
           <Card
             key="card-1"
@@ -551,6 +611,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
             :pagination-props="paginationProps"
             :loading="loading"
             :status-of="statusOf"
+            :revocable="revocable"
             @action="onAction"
             @clear="clearFilters"
           />
@@ -560,6 +621,8 @@ Each variant is the same screen in another state: `get_block("account/account-pe
       <CreateTokenDrawer
         v-model:open="createOpen"
         :submitting="submitting"
+        :error="createError"
+        :scope-fields="scopeFields"
         :names="items.map((token) => token.name)"
         :format-date="formatDate"
         :days-from="daysFrom"
@@ -593,7 +656,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
 ## `sample.ts`
 
 ```ts
-import type { PersonalTokensToken } from './account-personal-tokens.vue'
+import type { PersonalTokensScopeField, PersonalTokensToken } from './account-personal-tokens.vue'
 
 const DAY = 86_400_000
 const referenceTime = Date.UTC(2026, 10, 10, 12)
@@ -643,13 +706,42 @@ export const sampleTokens: PersonalTokensToken[] = [
     revoked: true
   }
 ]
+
+export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
+  {
+    id: 'buckets',
+    label: 'Buckets',
+    placeholder: 'All buckets',
+    description: 'Leave empty to reach every bucket of the account.',
+    options: [
+      { value: 'media-assets', label: 'media-assets' },
+      { value: 'backups', label: 'backups' },
+      { value: 'static-site', label: 'static-site' }
+    ]
+  },
+  {
+    id: 'capabilities',
+    label: 'Permissions',
+    placeholder: 'Choose permissions',
+    required: true,
+    options: [
+      { value: 'listBuckets', label: 'List buckets' },
+      { value: 'listFiles', label: 'List files' },
+      { value: 'readFiles', label: 'Read files' },
+      { value: 'writeFiles', label: 'Write files' },
+      { value: 'deleteFiles', label: 'Delete files' }
+    ]
+  }
+]
 ```
 
 ## `parts/create-token-drawer.vue`
 
 ```ts
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DatePickerRoot from '@aziontech/ui/date-picker-root'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -658,12 +750,14 @@ export const sampleTokens: PersonalTokensToken[] = [
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
   import Kbd from '@aziontech/ui/kbd'
+  import MultiSelect from '@aziontech/ui/multi-select'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -671,10 +765,15 @@ export const sampleTokens: PersonalTokensToken[] = [
   } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-  import type { PersonalTokensCreateValues } from '../account-personal-tokens.vue'
+  import type {
+    PersonalTokensCreateValues,
+    PersonalTokensScopeField
+  } from '../account-personal-tokens.vue'
 
   const props = defineProps<{
     submitting: boolean
+    error: string
+    scopeFields: PersonalTokensScopeField[]
     names: string[]
     formatDate: (date: Date) => string
     daysFrom: (days: number) => Date
@@ -706,6 +805,8 @@ export const sampleTokens: PersonalTokensToken[] = [
     expiresAt: Date | null
   }>({ name: '', description: '', expiresIn: '30', expiresAt: null })
   const errors = reactive({ name: '', expiresAt: '' })
+  const scopes = ref<Record<string, string[]>>({})
+  const scopeErrors = ref<Record<string, string>>({})
   const expiresAtEl = ref<InstanceType<typeof DatePickerRoot> | null>(null)
   const formEl = ref<HTMLFormElement | null>(null)
   const customExpiry = computed(() => form.expiresIn === CUSTOM_EXPIRY)
@@ -719,11 +820,26 @@ export const sampleTokens: PersonalTokensToken[] = [
       : `The token stops working on ${props.formatDate(props.daysFrom(Number(form.expiresIn)))}. Create a new one before then.`
   )
 
+  const leaveGuard = useLeaveGuard(() => ({ form, scopes: scopes.value }), {
+    enabled: () => open.value && !props.submitting,
+    onDiscard: (baseline) => {
+      Object.assign(form, baseline.form)
+      scopes.value = baseline.scopes
+    }
+  })
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
+
   watch(open, (now) => {
     if (!now) return
     Object.assign(form, { name: '', description: '', expiresIn: '30', expiresAt: null })
     errors.name = ''
     errors.expiresAt = ''
+    scopes.value = Object.fromEntries(props.scopeFields.map((field) => [field.id, []]))
+    scopeErrors.value = {}
+    leaveGuard.commit()
   })
 
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
@@ -740,6 +856,11 @@ export const sampleTokens: PersonalTokensToken[] = [
     if (!expiresAt) errors.expiresAt = 'Pick the date and time the token expires.'
     else if (expiresAt.getTime() <= now) errors.expiresAt = 'Pick a date and time in the future.'
     else errors.expiresAt = ''
+    scopeErrors.value = Object.fromEntries(
+      props.scopeFields
+        .filter((field) => field.required && !scopes.value[field.id]?.length)
+        .map((field) => [field.id, `Choose at least one ${field.label.toLowerCase()}.`])
+    )
     if (errors.name) {
       focusById('token-name')
       return
@@ -748,11 +869,19 @@ export const sampleTokens: PersonalTokensToken[] = [
       nextTick(() => expiresAtEl.value?.focus())
       return
     }
+    const firstScope = Object.keys(scopeErrors.value)[0]
+    if (firstScope) {
+      focusById(`token-scope-${firstScope}`)
+      return
+    }
     emit('create', event, {
       name,
       description: form.description.trim(),
       expiresInDays: Math.ceil((expiresAt.getTime() - now) / DAY),
-      expiresAt
+      expiresAt,
+      scopes: Object.fromEntries(
+        props.scopeFields.map((field) => [field.id, [...(scopes.value[field.id] ?? [])]])
+      )
     })
   }
 
@@ -768,9 +897,10 @@ export const sampleTokens: PersonalTokensToken[] = [
 
 <template>
   <Drawer
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
     <DrawerContent>
       <form
@@ -790,6 +920,13 @@ export const sampleTokens: PersonalTokensToken[] = [
         </PanelHeader>
 
         <PanelBody>
+          <Alert
+            v-if="error"
+            class="mb-(--spacing-lg)"
+            severity="danger"
+            title="The token wasn't created."
+            :label="error"
+          />
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
@@ -864,6 +1001,41 @@ export const sampleTokens: PersonalTokensToken[] = [
                 <Field.Error v-if="errors.expiresAt">{{ errors.expiresAt }}</Field.Error>
               </Field>
             </SettingsGroup>
+            <SettingsGroup
+              v-if="scopeFields.length"
+              label="Scope"
+              hint="What it can reach. Leave out what it does not need."
+            >
+              <div class="flex w-full min-w-0 flex-col gap-(--spacing-lg)">
+                <Field
+                  v-for="field in scopeFields"
+                  :key="field.id"
+                  :required="field.required"
+                  :invalid="!!scopeErrors[field.id]"
+                >
+                  <Field.Label :for="`token-scope-${field.id}`">{{ field.label }}</Field.Label>
+                  <MultiSelect
+                    v-model="scopes[field.id]"
+                    :options="field.options"
+                    :placeholder="field.placeholder"
+                    size="large"
+                    class="w-full"
+                  >
+                    <MultiSelect.Trigger
+                      :id="`token-scope-${field.id}`"
+                      :aria-label="field.label"
+                    />
+                    <MultiSelect.Content />
+                  </MultiSelect>
+                  <Field.Description v-if="!scopeErrors[field.id] && field.description">{{
+                    field.description
+                  }}</Field.Description>
+                  <Field.Error v-if="scopeErrors[field.id]">{{
+                    scopeErrors[field.id]
+                  }}</Field.Error>
+                </Field>
+              </div>
+            </SettingsGroup>
           </fieldset>
         </PanelBody>
 
@@ -875,7 +1047,7 @@ export const sampleTokens: PersonalTokensToken[] = [
               size="medium"
               type="button"
               :disabled="submitting"
-              @click="open = false"
+              @click="requestOpen(false)"
             />
             <Button
               variant="primary"
@@ -897,10 +1069,30 @@ export const sampleTokens: PersonalTokensToken[] = [
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-bind="leaveGuard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="leaveGuard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="leaveGuard.keepEditing"
+      />
+      <Button
+        :label="leaveGuard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="leaveGuard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```
 
-## `parts/token-secret-dialog.vue`
+## `parts/secret-once.vue`
 
 ```ts
 <script setup lang="ts">
@@ -916,66 +1108,84 @@ export const sampleTokens: PersonalTokensToken[] = [
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import PasswordInput from '@aziontech/ui/password-input'
-  import { computed, ref } from 'vue'
+  import { computed, ref, useId } from 'vue'
 
-  import type { PersonalTokensSecret } from '../account-personal-tokens.vue'
-
-  const secretModel = defineModel<PersonalTokensSecret | null>('secret', { required: true })
-
-  const revealOpen = computed(() => secretModel.value !== null)
-  const revealed = computed(() => secretModel.value ?? { name: '', secret: '' })
-
-  const copied = ref(false)
-  const onCopied = () => {
-    copied.value = true
+  export interface SecretOnceProps {
+    /** The dialog title, naming what to copy: `Copy your new token`. */
+    title: string
+    /** One sentence under the title: what is ready and that this is the only time it shows. */
+    description: string
+    /** The field label and the copy button's subject: `Token`, `Secret access key`. */
+    label: string
+    /** The secret, shown in full this once. */
+    value: string
+    /** The warning that it cannot be shown again, and what to do if it is lost. */
+    warning: string
+    /** The acknowledgement before closing; after a copy it reads Done. */
+    acknowledgeLabel?: string
+    /** The secret field's id; a generated one when left out. */
+    fieldId?: string
   }
-  const closeReveal = () => {
-    secretModel.value = null
+
+  const props = withDefaults(defineProps<SecretOnceProps>(), {
+    acknowledgeLabel: 'I copied it',
+    fieldId: undefined
+  })
+
+  const emit = defineEmits<{
+    close: [event: MouseEvent]
+  }>()
+
+  const open = defineModel<boolean>('open', { required: true })
+
+  const generatedId = useId()
+  const inputId = computed(() => props.fieldId ?? generatedId)
+  const copied = ref(false)
+  const acknowledge = (event: MouseEvent) => {
+    open.value = false
     copied.value = false
+    emit('close', event)
   }
 </script>
 
 <template>
   <Dialog
-    :open="revealOpen"
+    :open="open"
     size="medium"
     :dismissible="false"
     :closable="false"
-    @update:open="(open) => !open && closeReveal()"
   >
     <DialogContent>
       <PanelHeader class="w-full">
-        <DialogTitle>Copy your new token</DialogTitle>
+        <DialogTitle>{{ title }}</DialogTitle>
       </PanelHeader>
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
-          <DialogDescription>
-            “{{ revealed.name }}” is ready. This is the only time the token is shown.
-          </DialogDescription>
+          <DialogDescription>{{ description }}</DialogDescription>
           <Alert
             severity="warning"
             size="small"
-            label="Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost."
+            :label="warning"
           />
           <Field>
-            <Field.Label for="token-secret">Token</Field.Label>
+            <Field.Label :for="inputId">{{ label }}</Field.Label>
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <div class="min-w-0 grow">
                 <PasswordInput
-                  id="token-secret"
-                  :model-value="revealed.secret"
+                  :id="inputId"
+                  :model-value="value"
                   readonly
                   autocomplete="off"
                   class="w-full"
                 />
               </div>
               <CopyButton
-                :value="revealed.secret"
+                :value="value"
                 variant="outline"
                 size="large"
-                aria-label="Copy token"
-                copied-label="Token copied"
-                @copy="onCopied"
+                :aria-label="`Copy ${label.toLowerCase()}`"
+                :copied-label="`${label} copied`"
+                @copy="copied = true"
               />
             </div>
             <p
@@ -991,15 +1201,126 @@ export const sampleTokens: PersonalTokensToken[] = [
       <PanelFooter>
         <div class="flex w-full justify-end">
           <Button
-            :label="copied ? 'Done' : 'I copied the token'"
+            :label="copied ? 'Done' : acknowledgeLabel"
             variant="primary"
             size="medium"
-            @click="closeReveal"
+            @click="acknowledge"
           />
         </div>
       </PanelFooter>
     </DialogContent>
   </Dialog>
+</template>
+```
+
+## `parts/token-secret-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import { computed } from 'vue'
+
+  import type { PersonalTokensSecret } from '../account-personal-tokens.vue'
+  import SecretOnce from './secret-once.vue'
+
+  const secretModel = defineModel<PersonalTokensSecret | null>('secret', { required: true })
+
+  const open = computed({
+    get: () => secretModel.value !== null,
+    set: (next: boolean) => {
+      if (!next) secretModel.value = null
+    }
+  })
+  const revealed = computed(() => secretModel.value ?? { name: '', secret: '' })
+</script>
+
+<template>
+  <SecretOnce
+    v-model:open="open"
+    title="Copy your new token"
+    :description="`“${revealed.name}” is ready. This is the only time the token is shown.`"
+    label="Token"
+    field-id="token-secret"
+    :value="revealed.secret"
+    warning="Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost."
+    acknowledge-label="I copied the token"
+  />
+</template>
+```
+
+## `parts/tokens-controls.vue`
+
+```ts
+<script setup lang="ts">
+  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import IconButton from '@aziontech/ui/icon-button'
+  import PropertyFilter from '@aziontech/ui/property-filter'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import type {
+    CollectionPreferencesProps,
+    CollectionPropertyFilterProps
+  } from '@aziontech/ui/use-collection'
+
+  export interface TokensControlsProps {
+    /** The filter bindings from the collection. */
+    propertyFilterProps: CollectionPropertyFilterProps
+    /** The preferences bindings from the collection. */
+    preferencesProps: CollectionPreferencesProps
+    /** A request is in flight; the Refresh button spins. */
+    loading: boolean
+    /** No token matches; Download CSV is disabled. */
+    exportDisabled: boolean
+  }
+
+  defineProps<TokensControlsProps>()
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    export: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow basis-(--container-2xs)">
+      <PropertyFilter
+        v-bind="propertyFilterProps"
+        placeholder="Filter tokens"
+        aria-label="Filter tokens"
+      />
+    </div>
+    <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
+      <Tooltip
+        content="Refresh"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-refresh"
+          variant="outline"
+          size="medium"
+          :loading="loading"
+          aria-label="Refresh"
+          @click="(event: MouseEvent) => emit('refresh', event)"
+        />
+      </Tooltip>
+      <Tooltip
+        content="Download CSV"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-download"
+          variant="outline"
+          size="medium"
+          :disabled="exportDisabled"
+          aria-label="Download CSV"
+          @click="(event: MouseEvent) => emit('export', event)"
+        />
+      </Tooltip>
+      <CollectionPreferences
+        v-bind="preferencesProps"
+        title="Table preferences"
+      />
+    </div>
+  </header>
 </template>
 ```
 
@@ -1029,11 +1350,12 @@ export const sampleTokens: PersonalTokensToken[] = [
   /** One row of the tokens table. */
   export type PersonalTokensRow = PersonalTokensToken & { status: string; expires: string }
 
-  defineProps<{
+  const props = defineProps<{
     tableProps: CollectionTableProps<PersonalTokensRow, TableColumn>
     paginationProps: CollectionPaginationProps
     loading: boolean
     statusOf: (token: PersonalTokensToken) => { label: string; severity: TagSeverity }
+    revocable: boolean
   }>()
 
   const emit = defineEmits<{
@@ -1042,7 +1364,7 @@ export const sampleTokens: PersonalTokensToken[] = [
   }>()
 
   const removalOf = (row: PersonalTokensRow): DropdownMenuItemValue =>
-    !row.revoked && row.status !== 'Expired' ? 'revoke' : 'delete'
+    props.revocable && !row.revoked && row.status !== 'Expired' ? 'revoke' : 'delete'
 
   const tokensTableEl = ref<TableExposed<PersonalTokensRow> | null>(null)
 
@@ -1130,7 +1452,7 @@ export const sampleTokens: PersonalTokensToken[] = [
           >
             <DropdownMenu.Group
               key="dropdown-menu.group-1"
-              v-if="!row.revoked && row.status !== 'Expired'"
+              v-if="revocable && !row.revoked && row.status !== 'Expired'"
             >
               <DropdownMenu.Item
                 value="revoke"

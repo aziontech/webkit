@@ -158,12 +158,22 @@
                     :id="fieldId(entries[index], 'value')"
                     v-model="entries[index].value"
                     :type="entries[index].secret && !entries[index].visible ? 'password' : 'text'"
-                    :placeholder="entries[index].secret ? SECRET_MASK : ''"
+                    :placeholder="
+                      secretLocked
+                        ? 'Leave empty to keep'
+                        : entries[index].secret
+                          ? SECRET_MASK
+                          : ''
+                    "
                     autocomplete="off"
                     spellcheck="false"
                     :invalid="!!valueError(entries[index])"
                     :aria-describedby="
-                      valueError(entries[index]) ? messageId(entries[index], 'value') : undefined
+                      valueError(entries[index])
+                        ? messageId(entries[index], 'value')
+                        : secretLocked
+                          ? messageId(entries[index], 'keep')
+                          : undefined
                     "
                   />
                   <Tooltip
@@ -209,6 +219,13 @@
               key="value-error"
               :id="messageId(entries[index], 'value')"
               >{{ valueError(entries[index])?.message }}</FieldError
+            >
+            <FieldDescription
+              v-else-if="secretLocked"
+              key="keep-secret"
+              :id="messageId(entries[index], 'keep')"
+              >Leave the value empty to keep the saved secret; type a new one to replace
+              it.</FieldDescription
             >
           </template>
           <template #limit>Edit one variable at a time.</template>

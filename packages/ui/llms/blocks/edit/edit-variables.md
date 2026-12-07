@@ -1,25 +1,24 @@
 # EditVariables (`edit/edit-variables`)
 
-> A key/value editor, drawn as a variables list page and the Create variable drawer its heading action opens. The list follows the view-table recipe: one client-mode `useCollection` drives a `PropertyFilter`, `CollectionPreferences` and a data-driven `DataTable`, with a state-first-use and a no-match `EmptyState`; each row's Edit opens the drawer on that variable, Clone inserts a copy below it, and Delete opens the typed `ConfirmDialog` of edit-delete-dialog. In the drawer the variables are an `AttributeEditor` (add, remove, focus, announcements, minimum one row) whose `row` slot draws each variable as a pair of `InputGroupRoot` rows with `InputGroupInput` fields, a Key row with a Remove button and a Value row with a show-value button and a Secret checkbox, beside a Form or JSON view and an Upload of a .env file; every scope is an `InputGroupRoot` joining its label, a `MultiSelect` of resources and an enable `Switch`, with Global giving way to any specific scope. Required and invalid states appear only after Save is pressed; every create, edit, clone and delete raises a success toast, and a save that fails keeps the drawer open with a danger `Alert`. Built from `AttributeEditor`, `PageHeader`, `PropertyFilter`, `CollectionPreferences`, `SettingsGroup`, `DataTable`, `Card`, `EmptyState`, `TableCellId`, `TableCellLink`, `TableCellActions`, `TableCellTime`, `DropdownMenu`, `ConfirmDialog`, `Alert`, `Input`, `IconButton`, `Tooltip`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Checkbox`, `ToggleGroup`, `MultiSelect`, `Switch`, `FieldError` and `Button`; the JSON view is an Azion UI `Textarea`. A page body for ConsoleLayout.
+> A key/value editor, drawn as a variables list page and the Create variable drawer its heading action opens. The list follows the view-table recipe: one client-mode `useCollection` drives a `PropertyFilter`, `CollectionPreferences` and a data-driven `DataTable`, with a state-first-use and a no-match `EmptyState`; each row's Edit opens the drawer on that variable, Clone inserts a copy below it, and Delete opens the typed `ConfirmDialog` of edit-delete-dialog. In the drawer the variables are an `AttributeEditor` (add, remove, focus, announcements, minimum one row) whose `row` slot draws each variable as a pair of `InputGroupRoot` rows with `InputGroupInput` fields, a Key row with a Remove button and a Value row with a show-value button and a Secret checkbox, beside a Form or JSON view and an Upload of a .env file; v6 variables have no scope. Required and invalid states appear only after Save is pressed; the list is controlled (the block never changes a row itself): a create, edit or delete raises a success toast once `saving` or `deleting` ends with no error, clone only emits, a save or delete that fails keeps the drawer or dialog open with a danger `Alert`, a load `error` shows Retry, closing a changed drawer asks first through `useLeaveGuard`, an edited secret left empty saves as `value: undefined` to keep it, and `title`, `description` and `docsHref` set the copy. Built from `AttributeEditor`, `PageHeader`, `PropertyFilter`, `CollectionPreferences`, `SettingsGroup`, `DataTable`, `Card`, `EmptyState`, `TableCellId`, `TableCellLink`, `TableCellActions`, `TableCellTime`, `DropdownMenu`, `ConfirmDialog`, `Alert`, `Input`, `IconButton`, `Tooltip`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Checkbox`, `ToggleGroup`, `MultiSelect`, `FieldError` and `Button`; the JSON view is an Azion UI `Textarea`. A page body for ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/edit/edit-variables/edit-variables.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-variables")`
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellTime`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-file-picker`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [SettingsGroup](../../components/settings-group.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellTime`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`
 
 ## Asked as
 
 variables; environment variables; env vars; secrets; create variable; edit variable; variables list; variáveis; variáveis de ambiente; segredos; criar variável; key value editor; attribute editor; .env upload; editor de chave e valor; delete variable; clone variable; paste .env; paste env file; import .env; colar .env; importar variáveis; dotenv; network list; ip list; asn list; country list; bulk paste; lista de rede; lista de ips; lista de red; variables page; variables block; environment variables page; list of variables; página de variáveis
 
-A list of key and value pairs and the drawer that edits them, here environment variables. The user scans the variables already defined, then opens Create variable to type or paste several pairs at once, mark the sensitive ones as secret, and select where they apply (the whole account, or specific environments, projects, services or policies) before saving them in one step. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the ⌘K palette and the `main`.
+A list of key and value pairs and the drawer that edits them, here environment variables. The user scans the variables already defined, then opens Create variable to type or paste several pairs at once, and mark the sensitive ones as secret before saving them in one step. Variables in v6 have no scope: a variable is available to every workload of the account. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the ⌘K palette and the `main`.
 
 ## When to use
 
 - Use the variables block for a list of key/value variables with a create/edit drawer; the key/value field itself is the AttributeEditor component.
 - Users define many free-form pairs of a name and a value (environment variables, headers, metadata, tags) and often bring them from a file.
 - Some values are sensitive and must be masked and write-only once saved.
-- Each pair applies to a scope the user picks from existing resources.
 
 ## When not to use
 
@@ -40,7 +39,7 @@ The same controls row as `view/view-table`, all bound to one client-mode `useCol
 
 ### C. Variables table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellTime`, `Tooltip` (required)
 
-`Card :padded="false"` around a borderless data-driven `DataTable` bound with `v-bind="tableProps"`, with Key as the `principal`, unhideable column, then ID (hidden by default), Value, Scope and Last modified. ID is `TableCellId` ("Copy variable ID") and Value is `TableCellLink` with `copyable`; a secret value shows its mask and loses its copy control (`:copyable="!row.secret"`). Last modified is `TableCellTime` with the row's instant (a `Date` or an ISO string, never typed text such as `2 days ago`) and its `author`, so the column sorts by time and the relative text follows the locale. See `skills/azion-ui-tables`.
+`Card :padded="false"` around a borderless data-driven `DataTable` bound with `v-bind="tableProps"`, with Key as the `principal`, unhideable column, then ID (hidden by default), Value and Last modified. ID is `TableCellId` ("Copy variable ID") and Value is `TableCellLink` with `copyable`; a secret value shows its mask and loses its copy control (`:copyable="!row.secret"`). Last modified is `TableCellTime` with the row's instant (a `Date` or an ISO string, never typed text such as `2 days ago`) and its `author`, so the column sorts by time and the relative text follows the locale. See `skills/azion-ui-tables`.
 
 ### D. Row actions — `TableCellActions`, `DropdownMenu` (required)
 
@@ -48,7 +47,7 @@ The same controls row as `view/view-table`, all bound to one client-mode `useCol
 
 ### E. Create and edit drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody` (required)
 
-A right-side `Drawer` whose content is one `form` labeled Create variable or Edit variable. `PanelHeader` holds the `DrawerTitle` and the drawer's own close button; `PanelBody` scrolls the Variables and Scope sections. The form resets every time the drawer opens: from Create variable, one empty pair, the Form view, Global the only scope on; from a row's Edit, that variable's pair and scopes, with no Upload, view toggle or Add variable. A saved secret is never shown: its value starts empty, an empty value keeps the saved secret, and the Secret checkbox is locked. See `skills/azion-ui-create-surface`.
+A right-side `Drawer` whose content is one `form` labeled Create variable or Edit variable. `PanelHeader` holds the `DrawerTitle` and the drawer's own close button; `PanelBody` scrolls the Variables section. The form resets every time the drawer opens: from Create variable, one empty pair and the Form view; from a row's Edit, that variable's pair, with no Upload, view toggle or Add variable. A saved secret is never shown: its value starts empty with the placeholder "Leave empty to keep" and the field hint "Leave the value empty to keep the saved secret; type a new one to replace it.", the Secret checkbox is locked, and Save sends that pair with `value: undefined`, which the app must read as keep the saved secret (never as an empty value). Closing a changed drawer (Cancel, Close, Escape, an overlay tap or a route change) asks Keep editing or Discard changes through `useLeaveGuard` from `@aziontech/ui/use-leave-guard`. See `skills/azion-ui-create-surface`.
 
 ### F. Variables section — `SettingsGroup`, `Button`, `ToggleGroup` (required)
 
@@ -66,42 +65,44 @@ In the PasteEnv state an outlined Paste .env `Button` (with `aria-expanded`) bes
 
 The JSON view replaces the rows with one `Textarea` labeled Variables JSON over the same entries; a `FieldError` reports a parse error in place. Switching back to Form keeps what was typed.
 
-### J. Scope — `SettingsGroup`, `InputGroupRoot`, `InputGroupAddon`, `MultiSelect`, `Input`, `Switch`, `FieldError` (required)
-
-A `SettingsGroup` titled Scope with one large `InputGroupRoot` per scope type: a label addon, a `MultiSelect` of resources with a search `Input` (Global shows "The entire account" instead, with "Turns off by itself when another scope is on." as a `FieldDescription` under the row), and an enable `Switch`. Global turns off when any specific scope turns on. An enabled scope with no resource selected shows a required `FieldError`.
-
-### K. Drawer footer — `PanelFooter`, `Button` (required)
+### J. Drawer footer — `PanelFooter`, `Button` (required)
 
 `PanelFooter` holds an outlined medium Cancel `Button`, which closes the drawer and is disabled while saving, then the primary medium Save `Button` at the end (OD-1129-9), which submits the form and shows its loading state while saving. Save emits `save` with the pairs. When the save fails (`saveError` set), the drawer stays open with every row kept and a danger `Alert` at the top of `PanelBody` says why ("Variables not saved. You are offline; check your connection and save again."); pressing Save again retries.
 
-### L. List states — `EmptyState`, `Button` (required)
+### K. List states — `EmptyState`, `Button` (required)
 
 With no variables at all, the card holds a state-first-use `EmptyState` (`No variables yet`) with Create variable and Documentation. When the filter matches nothing, the table's `#empty` slot holds a no-match `EmptyState` (`No matching variables`) with an outlined Clear filters `Button`.
 
-### M. Delete confirmation — `ConfirmDialog`, `Alert`, `Input`, `Button` (required)
+### L. Delete confirmation — `ConfirmDialog`, `Alert`, `Input`, `Button` (required)
 
 The dialog of `edit/edit-delete-dialog`, titled Delete variable: a warning `Alert`, one sentence on the consequence, and an `Input` where the user types the key. The danger Delete variable `Button` stays disabled until the trimmed value equals the key; Cancel closes the dialog.
 
-Every change confirms itself with a success toast: "API_KEY created." or "3 variables created.", "API_KEY updated.", "API_KEY cloned as API_KEY_COPY.", "API_KEY deleted.".
+The list is controlled: the block never adds, changes or removes a row itself. A save or a delete runs while `saving` or `deleting` is set; when it ends with no error the drawer or dialog closes with a success toast ("API_KEY created." or "3 variables created.", "API_KEY updated.", "API_KEY deleted."), and the app passes the new `variables`. A failed delete keeps the dialog open with a danger `Alert` (`deleteError`) in place of the warning, and Delete variable runs again. Clone only emits `clone`; the app creates the copy, refreshes the list and raises its own toast.
 
-### N. Network list drawer — `Drawer`, `SettingsGroup`, `ToggleGroup`, `Button`, `Textarea`, `FieldDescription`, `AttributeEditor`, `MultiSelect` (optional)
+### M. Network list drawer — `Drawer`, `SettingsGroup`, `ToggleGroup`, `Button`, `Textarea`, `FieldDescription`, `AttributeEditor`, `MultiSelect` (optional)
 
 In the NetworkList state the same drawer recipe creates a network list for firewall rules: a General section with a required Name, then an Entries section whose `ToggleGroup` picks the type (IP/CIDR, ASN, Countries). IP/CIDR and ASN entries are an `AttributeEditor` in list mode, large, with an Address (or ASN) column in the code font through `cell-value` and an optional Comment, at most 200 rows; a paste that would pass 200 says how many lines will be skipped and adds only what fits. Paste list opens the panel of H for a whole list, one entry per line with `#` comments: its report counts the entries found, names the lines that are not valid ("Line 4 is not an IPv4 or IPv6 address, or a CIDR range") and the lines already in the list that will be skipped. Add N entries appends every new line as a row, valid or not, and each invalid row shows its own error under the field right away, so the user fixes the list line by line instead of retyping it; typed rows are checked only after Save, and empty rows are ignored once one row is filled. Countries is a required `MultiSelect`. Save validates, moves focus to the first field in error, then closes the drawer and raises a success toast with the entry count.
 
-### O. Shortcut keycap — `Kbd` (optional)
+### N. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
 ## Data
 
-The block takes its variables through props and emits every action; it fetches nothing and saves nothing. `VariablesVariable`, `VariablesScope`, `VariablesDraft`, `VariablesSavePayload` and `VariablesProps` are exported from `edit-variables.vue`, and `sample.ts` holds the sample variables the block renders when `variables` is left out (and never while `loading` is set).
+The block takes its variables through props and emits every action; it fetches nothing and saves nothing. `VariablesVariable`, `VariablesDraft`, `VariablesSavePayload` and `VariablesProps` are exported from `edit-variables.vue`, and `sample.ts` holds the sample variables the block renders when `variables` is left out (and never while `loading` is set).
 
-The block is a folder. `edit-variables.vue` is the wiring: the props, the list rows, the row actions and the save. `parts/` holds its regions: `variables-list.vue` (the controls row and the table, on `useCollection`), `variables-drawer-form.vue` (the drawer form with its header, alert, fieldset and Save), `variables-entries.vue` (the Variables section: rows, JSON view and import tools), `variables-scope-group.vue` (the Scope section), `paste-panel.vue` with `env-paste-panel.vue` (the inline paste panel), and `network-list-fields.vue` (the network list sections). `composables/use-variables-form.ts` owns the drawer form state and validation and provides it to the parts, `composables/use-network-list-form.ts` does the same for the network list, and `lib/` holds the pure helpers (the `.env` and JSON parsing, the scopes, the row updates, the network list rules). The PasteEnv and NetworkList variants render the same parts with their own sample text from `sample.ts`. `azion-ui add` copies every file listed in `block.json` `files`.
+The block is a folder. `edit-variables.vue` is the wiring: the props, the list rows, the row actions and the save. `parts/` holds its regions: `variables-list.vue` (the controls row and the table, on `useCollection`), `variables-drawer-form.vue` (the drawer form with its header, alert, fieldset and Save), `variables-entries.vue` (the Variables section: rows, JSON view and import tools), `variables-leave-dialog.vue` (the Keep editing or Discard changes dialog), `paste-panel.vue` with `env-paste-panel.vue` (the inline paste panel), and `network-list-fields.vue` (the network list sections). `composables/use-variables-form.ts` owns the drawer form state and validation and provides it to the parts, `composables/use-variables-request.ts` waits for a save or delete to land, `composables/use-network-list-form.ts` does the same for the network list, and `lib/` holds the pure helpers (the `.env` and JSON parsing, the row type, the network list rules). The PasteEnv and NetworkList variants render the same parts with their own sample text from `sample.ts`. `azion-ui add` copies every file listed in `block.json` `files`.
 
 | Prop          | Type                  | What it does                                                                                                                 |
 | ------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `variables`   | `VariablesVariable[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                 |
 | `loading`     | `boolean`             | The list is loading or refreshing: Refresh spins and the table shows its loading state.                                      |
+| `error`       | `string`              | Why the list could not load; a danger `Alert` with Retry takes the table's place.                                            |
+| `deleting`    | `boolean`             | The delete is in flight: Delete variable spins. When it turns off with no `deleteError`, the dialog closes.                  |
+| `deleteError` | `string`              | Why the delete failed, in a danger `Alert` in the dialog; Delete variable runs again.                                        |
+| `title`       | `string`              | The page title (default Variables).                                                                                          |
+| `description` | `string`              | The sentence under the title.                                                                                                |
+| `docsHref`    | `string`              | Where Documentation opens; empty hides the button.                                                                           |
 | `saving`      | `boolean`             | The save is in flight: the drawer locks and Save spins. When it turns off with no `saveError`, the drawer closes.            |
 | `saveError`   | `string`              | Why the save failed, in the danger `Alert` at the top of the drawer; every pair is kept so Save retries.                     |
 | `defaultOpen` | `boolean`             | The create drawer starts open.                                                                                               |
@@ -110,9 +111,10 @@ The block is a folder. `edit-variables.vue` is the wiring: the props, the list r
 | Event     | Payload                         | When                                                                                          |
 | --------- | ------------------------------- | --------------------------------------------------------------------------------------------- |
 | `refresh` | `(event)`                       | Refresh.                                                                                      |
+| `retry`   | `(event)`                       | Retry in the load error `Alert`.                                                              |
 | `save`    | `(event, { variable, values })` | Save passed validation; `variable` is the row being edited, or `null` when creating `values`. |
-| `clone`   | `(event, variable)`             | Clone in the row menu; the copy is already in the table below it.                             |
-| `delete`  | `(event, variable)`             | The delete dialog was confirmed; the row is already gone from the table.                      |
+| `clone`   | `(event, variable)`             | Clone in the row menu; the app creates the copy and passes the new list.                      |
+| `delete`  | `(event, variable)`             | The delete dialog was confirmed; set `deleting` while it runs, then pass the list without it. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -158,7 +160,6 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 - Don't drop invalid pasted lines silently, and don't add duplicate keys from a paste: replace the existing value and say so.
 - Don't reveal a saved secret value in the table, a tooltip or the copy control.
 - Don't drop Cancel from the drawer footer or put it after Save; every create and edit drawer has Cancel first and the primary action last.
-- Don't keep Global on together with a specific scope.
 
 ## Copy
 
@@ -167,7 +168,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 - **Delete dialog:** title and danger button "Delete variable"; the prompt reads "Type API_BASE_URL to confirm."
 - **Field placeholders:** none on the key and value; the example (the key API_URL with the value https://api.example.com) sits in the description under the rows, so an empty field never reads as filled.
 - **Toasts:** "API_KEY created.", "3 variables created.", "API_KEY updated.", "API_KEY cloned as API_KEY_COPY.", "API_KEY deleted."; save failure "Variables not saved. You are offline; check your connection and save again."
-- **Errors:** short and specific, e.g. "Key is required.", "Use only uppercase letters, numbers, and underscores.", "Select at least one resource for this scope."
+- **Errors:** short and specific, e.g. "Key is required.", "Use only uppercase letters, numbers, and underscores."
 - **Secret control:** "Mark as secret" and "Unmark as secret"; the hint states the rule, e.g. "Secret values are hidden and write-only after saving."
 - **Network list:** title "Create network list"; types "IP/CIDR", "ASN", "Countries"; panel label "Paste one address per line"; report "7 entries found. Text after # is kept as the comment.", "Lines 4 and 8 are not an IPv4 or IPv6 address, or a CIDR range; they are added with an error to fix.", "Line 7 is already in the list and will be skipped."; row error "198.51.100.300 is not an IPv4 or IPv6 address, or a CIDR range."; toast "Office and partners created."
 - **Paste panel:** label "Paste .env contents"; report "3 variables found. Lines starting with # are ignored.", "Line 5 is not KEY=value with an uppercase key and will be skipped.", "CACHE_TTL is already in the list; its value will be replaced."; buttons "Paste .env", "Add 3 variables", "Cancel".
@@ -178,7 +179,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 
 - Every key and value field has a visible `label` in its addon; an invalid field sets `aria-invalid` and points to its `FieldError` through `aria-describedby`.
 - Icon-only controls (Remove variable, Show value, Hide value, row actions, toolbar) carry an `aria-label` that matches their `Tooltip`.
-- The Secret `Checkbox` and each scope `Switch` have an `aria-label` naming what they toggle, e.g. "Enable Project scope".
+- The Secret `Checkbox` has an `aria-label` naming what it toggles.
 - The `ToggleGroup` is labeled "Variables view"; the Upload button opens the system file picker through `useFilePicker`, so no hidden input sits in the tab order.
 - Adding a pair moves focus to its new Key field; removing one moves focus to the pair now in its place (or Add variable); both are announced in a polite live region by `AttributeEditor`.
 - The paste panel's `Textarea` is described by its report, so skipped lines and replaced keys are read with the field; Paste .env exposes `aria-expanded`, and applying announces how many variables were added.
@@ -195,7 +196,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 - Edit: a row's Edit opens the drawer on that variable; Save emits `save` with the variable and replaces it in the list and raises "<KEY> updated.".
 - Save failed: `saveError` is set when the save ends; the drawer stays open with its rows and a danger `Alert` above the sections.
 - Delete: a row's Delete opens the typed confirmation; confirming emits `delete`, removes the row and raises "<KEY> deleted.".
-- Create: `defaultOpen`; the drawer open with one empty pair, the Form view and Global on; errors appear only after Save.
+- Create: `defaultOpen`; the drawer open with one empty pair, and the Form view; errors appear only after Save.
 - PasteEnv: Create variable opens the drawer with one pair and the Paste .env panel holding a pasted file with a comment, an `export`, a skipped lowercase line and a repeated key that is already in the list; Add 3 variables merges them.
 - NetworkList: Create network list opens the drawer named Office and partners, type IP/CIDR, with the Paste list panel holding nine lines: a comment line, two lines that are not valid addresses and one already pasted above; Add 7 entries appends them as rows, the two invalid ones showing their errors.
 
@@ -211,7 +212,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 ## Variants
 
 - `List` — primary (the code below)
-- `Create` — The list page with the create drawer open on load (`defaultOpen`): one empty Key and Value pair in an `AttributeEditor`, the Form view selected and Global the only scope switched on, all reset each time the drawer opens. Add variable waits for the last pair to be filled; Save flags the empty or malformed fields only after it is pressed, then emits `save` with the pairs and their scope.
+- `Create` — The list page with the create drawer open on load (`defaultOpen`): one empty Key and Value pair in an `AttributeEditor`, the Form view selected, all reset each time the drawer opens. Add variable waits for the last pair to be filled; Save flags the empty or malformed fields only after it is pressed, then emits `save` with the pairs.
 - `PasteEnv` — The Variables page header with its drawer already open, so the state shows what it names: Create variable opens the drawer with the Paste .env panel open on a pasted file: the report counts the pairs found, names the line that will be skipped, the key repeated in the text and the key already in the list whose value will be replaced, and Add 3 variables merges them into the rows, announces the count and returns focus to Paste .env.
 - `NetworkList` — A Network lists page header with its drawer already open, so the state shows what it names: Create network list opens a drawer with a Name, a type `ToggleGroup` (IP/CIDR, ASN, Countries) and the entries as an `AttributeEditor` of address and comment rows; Paste list holds a pasted list of nine lines whose report counts 7 entries, names the 2 lines that are not valid addresses and the line already in the list, and Add 7 entries appends them as rows where each invalid line shows its own error. Countries is a `MultiSelect`; Save checks every row and raises a success toast.
 
@@ -229,33 +230,17 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+  import { computed, ref, watch } from 'vue'
 
   import { provideVariablesForm, useVariablesForm } from './composables/use-variables-form'
-  import {
-    cloneKey,
-    insertAfter,
-    touched,
-    updateRow,
-    type VariablesRow,
-    withType
-  } from './lib/variables-rows'
-  import { createScopes, scopesFor } from './lib/variables-scope'
+  import { useVariablesRequest } from './composables/use-variables-request'
+  import { type VariablesRow, withType } from './lib/variables-rows'
   import VariablesDrawerForm from './parts/variables-drawer-form.vue'
   import VariablesEntries from './parts/variables-entries.vue'
+  import VariablesLeaveDialog from './parts/variables-leave-dialog.vue'
   import VariablesList from './parts/variables-list.vue'
-  import VariablesScopeGroup from './parts/variables-scope-group.vue'
   import { sampleNow, sampleVariables } from './sample'
-
-  /** Where a variable applies: the whole account, or one environment, project, service or policy. */
-  export interface VariablesScope {
-    /** global, environment, project, service or policy. */
-    type: string
-    /** The resource ID; empty for global. */
-    id: string
-    /** The resource name shown in the Scope column; empty for global. */
-    name: string
-  }
 
   /** One saved variable, a row of the table. */
   export interface VariablesVariable {
@@ -267,8 +252,6 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
     value: string
     /** Whether the value is hidden and write-only. */
     secret: boolean
-    /** Where the variable applies. */
-    scope: VariablesScope[]
     /** Who changed it last. */
     lastEditor: string
     /** That person's avatar URL; empty shows the initials. */
@@ -277,16 +260,14 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
     lastModified: Date | string
   }
 
-  /** One pair the drawer saves, with the scope chosen for every pair. */
+  /** One pair the drawer saves. */
   export interface VariablesDraft {
     /** The variable name. */
     key: string
-    /** The value; empty when an edited secret keeps its saved value. */
-    value: string
+    /** The value; undefined when an edited secret is left empty, which keeps the saved secret. */
+    value: string | undefined
     /** Whether the value is a secret. */
     secret: boolean
-    /** Where the variable applies. */
-    scope: VariablesScope[]
   }
 
   /** What Save sends. */
@@ -302,92 +283,96 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
     variables?: VariablesVariable[]
     /** The list is loading or refreshing: Refresh spins and the table shows its loading state. */
     loading?: boolean
+    /** Why the list could not load; a danger alert with Retry takes the table's place. */
+    error?: string
     /** The save is in flight: the drawer locks and Save spins; when it ends with no saveError the drawer closes. */
     saving?: boolean
     /** Why the save failed, shown in the danger alert at the top of the drawer; the pairs are kept. */
     saveError?: string
+    /** The delete is in flight: Delete spins; when it ends with no deleteError the dialog closes. */
+    deleting?: boolean
+    /** Why the delete failed, in a danger alert in the dialog; Delete runs again. */
+    deleteError?: string
     /** The create drawer starts open. */
     defaultOpen?: boolean
     /** A fixed moment the Last modified times read (a test, a server render). Left out, the real clock; the sample uses its own. */
     now?: Date
+    /** The page title. */
+    title?: string
+    /** The sentence under the title. */
+    description?: string
+    /** Where Documentation opens; empty hides the button. */
+    docsHref?: string
   }
 
   const props = withDefaults(defineProps<VariablesProps>(), {
     variables: undefined,
     loading: false,
+    error: '',
     saving: false,
     saveError: '',
+    deleting: false,
+    deleteError: '',
     defaultOpen: false,
-    now: undefined
+    now: undefined,
+    title: 'Variables',
+    description: 'Configure variable names, values, and settings for use across your projects.',
+    docsHref: 'https://example.com/docs/variables'
   })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
+    retry: [event: MouseEvent]
     save: [event: Event, payload: VariablesSavePayload]
     clone: [event: Event, variable: VariablesVariable]
     delete: [event: Event, variable: VariablesVariable]
   }>()
 
-  const source = computed<VariablesVariable[]>(
-    () => props.variables ?? (props.loading ? [] : sampleVariables)
+  const sampled = computed(() => !props.variables && !props.loading && !props.error)
+  const rows = computed<VariablesRow[]>(() =>
+    (props.variables ?? (sampled.value ? sampleVariables : [])).map(withType)
   )
-  const clock = computed(
-    () => props.now ?? (props.variables || props.loading ? undefined : sampleNow)
-  )
-  const rows = ref<VariablesRow[]>([])
-  watch(
-    source,
-    (next) => {
-      rows.value = next.map(withType)
-    },
-    { immediate: true }
-  )
+  const clock = computed(() => props.now ?? (sampled.value ? sampleNow : undefined))
   const editing = ref<VariablesRow | null>(null)
   const existingKeys = computed(() =>
-    rows.value
-      .filter((variable) => variable.id !== editing.value?.id)
-      .map((variable) => variable.key)
+    rows.value.filter((row) => row.id !== editing.value?.id).map((row) => row.key)
   )
 
   const refresh = (event: MouseEvent) => {
-    if (props.loading) return
-    emit('refresh', event)
+    if (!props.loading) emit('refresh', event)
   }
 
-  let nextVariableId = rows.value.length
-  const newVariableId = () => `v-${String((nextVariableId += 1)).padStart(3, '0')}`
-
   const drawerOpen = ref(props.defaultOpen)
-  const openCreate = () => {
-    editing.value = null
+  const openDrawer = (row: VariablesRow | null) => {
+    editing.value = row
     drawerOpen.value = true
   }
 
   const pending = ref<VariablesRow | null>(null)
   const deleteOpen = ref(false)
+  const deleteRequest = useVariablesRequest<VariablesRow>({
+    busy: () => props.deleting,
+    error: () => props.deleteError,
+    open: deleteOpen
+  })
+  watch(deleteOpen, (isOpen) => isOpen && deleteRequest.clear())
   const confirmDelete = (event: Event) => {
-    if (!pending.value) return
-    const key = pending.value.key
-    emit('delete', event, pending.value)
-    rows.value = rows.value.filter((variable) => variable.id !== pending.value?.id)
-    deleteOpen.value = false
-    toast.success(`${key} deleted.`)
-  }
-
-  const cloneRow = (event: Event, row: VariablesRow) => {
-    const copy = touched({ ...row, id: newVariableId(), key: cloneKey(rows.value, row.key) })
-    emit('clone', event, row)
-    rows.value = insertAfter(rows.value, row.id, copy)
-    toast.success(`${row.key} cloned as ${copy.key}.`)
+    const row = pending.value
+    if (!row || props.deleting) return
+    void deleteRequest.run(
+      row,
+      () => emit('delete', event, row),
+      (done) => {
+        deleteOpen.value = false
+        toast.success(`${done.key} deleted.`)
+      }
+    )
   }
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: VariablesRow) => {
-    if (value === 'edit') {
-      editing.value = row
-      drawerOpen.value = true
-    } else if (value === 'duplicate') {
-      cloneRow(event, row)
-    } else if (value === 'delete') {
+    if (value === 'edit') openDrawer(row)
+    else if (value === 'duplicate') emit('clone', event, row)
+    else if (value === 'delete') {
       pending.value = row
       deleteOpen.value = true
     }
@@ -400,82 +385,59 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
   provideVariablesForm(form)
 
   const submitting = computed(() => props.saving)
-  const saveError = ref(props.defaultOpen ? props.saveError : '')
-  const pendingSave = ref<VariablesSavePayload | null>(null)
+  const saveRequest = useVariablesRequest<VariablesSavePayload>({
+    busy: () => props.saving,
+    error: () => props.saveError,
+    open: drawerOpen
+  })
+  const leave = useLeaveGuard(
+    () => ({ entries: form.entries.value, view: form.view.value, json: form.jsonText.value }),
+    { enabled: () => drawerOpen.value && !submitting.value }
+  )
+  const requestDrawer = async (next: boolean) => {
+    if (next) drawerOpen.value = true
+    else if (await leave.confirmLeave()) drawerOpen.value = false
+  }
 
   const drawerTitle = computed(() => (editing.value ? 'Edit variable' : 'Create variable'))
   const drawerDescription = computed(() => {
-    if (!editing.value) return 'Create one or more variables and define where they are available.'
+    if (!editing.value) return 'Create one or more variables.'
     if (editing.value.secret) return 'Leave the value empty to keep the saved secret.'
-    return 'Change the key, value or scope of this variable.'
+    return 'Change the key or value of this variable.'
   })
 
-  watch(drawerOpen, (isOpen) => {
-    if (!isOpen) return
-    const current = editing.value
-    form.reset(
-      current
-        ? [form.createEntry(current.key, current.secret ? '' : current.value, current.secret)]
-        : [form.createEntry()],
-      current ? scopesFor(current.scope) : createScopes()
+  watch(
+    drawerOpen,
+    (isOpen) => {
+      if (!isOpen) return
+      const current = editing.value
+      form.reset([
+        current
+          ? form.createEntry(current.key, current.secret ? '' : current.value, current.secret)
+          : form.createEntry()
+      ])
+      leave.commit()
+    },
+    { immediate: true }
+  )
+
+  const saved = ({ variable, values }: VariablesSavePayload) => {
+    toast.success(
+      variable
+        ? `${values[0].key} updated.`
+        : values.length === 1
+          ? `${values[0].key} created.`
+          : `${values.length} variables created.`
     )
-    pendingSave.value = null
-    saveError.value = ''
-  })
-
-  const finishSave = ({ variable, values }: VariablesSavePayload) => {
-    if (variable) {
-      rows.value = updateRow(rows.value, variable.id, values)
-      toast.success(`${values[0].key} updated.`)
-    } else {
-      rows.value = [
-        ...values.map((value) => touched({ ...value, id: newVariableId() })),
-        ...rows.value
-      ]
-      toast.success(
-        values.length === 1 ? `${values[0].key} created.` : `${values.length} variables created.`
-      )
-    }
+    leave.commit()
     editing.value = null
     drawerOpen.value = false
   }
 
-  watch(
-    () => props.saveError,
-    (message) => {
-      if (drawerOpen.value) saveError.value = message
-    }
-  )
-
-  watch(
-    () => props.saving,
-    (now, was) => {
-      const payload = pendingSave.value
-      if (!was || now || !payload) return
-      pendingSave.value = null
-      if (props.saveError) {
-        saveError.value = props.saveError
-        return
-      }
-      finishSave(payload)
-    }
-  )
-
   const submit = async (event: Event, formEl: HTMLFormElement | null) => {
     if (submitting.value || !(await form.check(formEl))) return
-    saveError.value = ''
     const payload: VariablesSavePayload = { variable: editing.value, values: form.drafts() }
-    emit('save', event, payload)
-    await nextTick()
-    if (props.saving) {
-      pendingSave.value = payload
-      return
-    }
-    if (props.saveError) {
-      saveError.value = props.saveError
-      return
-    }
-    finishSave(payload)
+    await saveRequest.run(payload, () => emit('save', event, payload), saved)
   }
 </script>
 
@@ -483,16 +445,17 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
   <ConfigProvider :now="clock">
     <div class="layout-column layout-boundary flex flex-col">
       <PageHeader
-        title="Variables"
-        description="Configure variable names, values, and settings for use across your projects."
+        :title="title"
+        :description="description"
       >
         <template #actions>
           <Button
+            v-if="docsHref"
             label="Documentation"
             aria-label="Documentation (opens in a new tab)"
             icon="az az-book"
             variant="outline"
-            href="https://example.com/docs/variables"
+            :href="docsHref"
             target="_blank"
             size="medium"
           />
@@ -501,23 +464,33 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
             icon="az az-plus"
             variant="primary"
             size="medium"
-            @click="openCreate"
+            @click="openDrawer(null)"
           />
         </template>
       </PageHeader>
 
+      <Alert
+        v-if="error"
+        severity="danger"
+        :label="error"
+        action-label="Retry"
+        data-testid="edit-variables__load-error"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
       <VariablesList
+        v-else
         :rows="rows"
         :loading="loading"
         @refresh="refresh"
-        @create="openCreate"
+        @create="openDrawer(null)"
         @row-action="onRowAction"
       />
 
       <Drawer
-        v-model:open="drawerOpen"
+        :open="drawerOpen"
         size="large"
         side="end"
+        @update:open="requestDrawer"
       >
         <VariablesDrawerForm
           :title="drawerTitle"
@@ -525,34 +498,43 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
           shortcut-label="Save variable"
           :active="drawerOpen"
           :submitting="submitting"
-          :save-error="saveError"
+          :save-error="saveRequest.message.value"
           @submit="submit"
-          @cancel="drawerOpen = false"
+          @cancel="requestDrawer(false)"
         >
           <VariablesEntries
             :editing="!!editing"
             :secret-locked="Boolean(editing?.secret)"
           />
-          <VariablesScopeGroup />
         </VariablesDrawerForm>
       </Drawer>
+      <VariablesLeaveDialog :guard="leave" />
 
       <ConfirmDialog
         v-model:open="deleteOpen"
         title="Delete variable"
         size="medium"
         confirm-label="Delete variable"
+        :loading="deleting"
         :confirmation-phrase="pending?.key ?? ''"
         @confirm="confirmDelete"
       >
         <div class="flex flex-col gap-(--spacing-md)">
           <Alert
+            key="alert-1"
+            v-if="deleteRequest.message.value"
+            severity="danger"
+            :label="deleteRequest.message.value"
+          />
+          <Alert
+            key="alert-2"
+            v-else
             severity="warning"
             label="Once confirmed, this action can't be reversed."
           />
           <p class="m-0 text-body-sm text-(--text-muted)">
-            The selected variable will be deleted, and services in its scope stop reading it on
-            their next deployment.
+            The selected variable will be deleted, and services that read it stop on their next
+            deployment.
           </p>
         </div>
       </ConfirmDialog>
@@ -574,7 +556,6 @@ export const sampleVariables: VariablesVariable[] = [
     key: 'API_BASE_URL',
     value: 'https://api.example.com',
     secret: false,
-    scope: [{ type: 'global', id: '', name: '' }],
     lastEditor: 'Ethan Brooks',
     lastEditorAvatar: '',
     lastModified: '2026-10-10T12:00:00Z'
@@ -584,7 +565,6 @@ export const sampleVariables: VariablesVariable[] = [
     key: 'PAYMENT_SECRET_KEY',
     value: 'sk_example_4f8a2c9e',
     secret: true,
-    scope: [{ type: 'environment', id: 'env-production', name: 'Production' }],
     lastEditor: 'Jordan Kim',
     lastEditorAvatar: '',
     lastModified: '2026-09-08T12:00:00Z'
@@ -594,7 +574,6 @@ export const sampleVariables: VariablesVariable[] = [
     key: 'FEATURE_FLAGS',
     value: 'checkout_v2,dark_mode',
     secret: false,
-    scope: [{ type: 'service', id: '3344556677', name: 'storefront' }],
     lastEditor: 'Taylor Reed',
     lastEditorAvatar: '',
     lastModified: '2026-09-08T12:00:00Z'
@@ -604,7 +583,6 @@ export const sampleVariables: VariablesVariable[] = [
     key: 'DATABASE_PASSWORD',
     value: 'p4ssw0rd-r0t4t3d',
     secret: true,
-    scope: [{ type: 'policy', id: '5540117', name: 'production-policy' }],
     lastEditor: 'John Smith',
     lastEditorAvatar: '',
     lastModified: '2026-09-08T12:00:00Z'
@@ -614,7 +592,6 @@ export const sampleVariables: VariablesVariable[] = [
     key: 'MAX_UPLOAD_MB',
     value: '25',
     secret: false,
-    scope: [{ type: 'global', id: '', name: '' }],
     lastEditor: 'Sam Lee',
     lastEditorAvatar: '',
     lastModified: '2026-08-06T12:00:00Z'
@@ -750,7 +727,7 @@ export const plural = (count: number, one: string, many: string): string =>
 ## `lib/variables-rows.ts`
 
 ```ts
-import type { VariablesDraft, VariablesVariable } from '../edit-variables.vue'
+import type { VariablesVariable } from '../edit-variables.vue'
 
 /** A table row: the variable with its Plain or Secret type for the filter. */
 export type VariablesRow = VariablesVariable & { type: string }
@@ -761,183 +738,6 @@ export const withType = (variable: VariablesVariable): VariablesRow => ({
   ...variable,
   type: variable.secret ? 'Secret' : 'Plain'
 })
-
-export const touched = (
-  variable: Omit<VariablesVariable, 'lastEditor' | 'lastEditorAvatar' | 'lastModified'>
-): VariablesRow =>
-  withType({
-    ...variable,
-    lastEditor: 'Jane Doe',
-    lastEditorAvatar: '',
-    lastModified: new Date()
-  })
-
-export const updateRow = (
-  rows: VariablesRow[],
-  id: string,
-  [changed]: VariablesDraft[]
-): VariablesRow[] =>
-  rows.map((variable) =>
-    variable.id === id
-      ? touched({
-          ...variable,
-          ...changed,
-          value: changed.secret && !changed.value ? variable.value : changed.value
-        })
-      : variable
-  )
-
-export const cloneKey = (rows: VariablesRow[], key: string): string => {
-  const taken = new Set(rows.map((variable) => variable.key))
-  let candidate = `${key}_COPY`
-  let n = 1
-  while (taken.has(candidate)) candidate = `${key}_COPY_${(n += 1)}`
-  return candidate
-}
-
-export const insertAfter = (
-  rows: VariablesRow[],
-  id: string,
-  copy: VariablesRow
-): VariablesRow[] => {
-  const index = rows.findIndex((variable) => variable.id === id)
-  return [...rows.slice(0, index + 1), copy, ...rows.slice(index + 1)]
-}
-```
-
-## `lib/variables-scope.ts`
-
-```ts
-import type { VariablesScope } from '../edit-variables.vue'
-
-/** One resource a scope can select. */
-export type VariablesScopeOption = { value: string; label: string }
-
-/** One scope row of the drawer. */
-export type VariablesScopeState = {
-  type: string
-  label: string
-  plural: string
-  placeholder: string
-  enabled: boolean
-  ids: string[]
-  query: string
-  options: VariablesScopeOption[]
-}
-
-const SCOPE_TYPES = [
-  { type: 'global', label: 'Global', plural: '' },
-  { type: 'environment', label: 'Environment', plural: 'environments' },
-  { type: 'project', label: 'Project', plural: 'projects' },
-  { type: 'service', label: 'Service', plural: 'services' },
-  { type: 'policy', label: 'Policy', plural: 'policies' }
-]
-
-const SCOPE_OPTIONS: Record<string, VariablesScopeOption[]> = {
-  environment: [
-    { value: 'env-production', label: 'Production' },
-    { value: 'env-preview', label: 'Preview' },
-    { value: 'env-stage', label: 'Stage' }
-  ],
-  project: [
-    { value: '1020655', label: 'web-app' },
-    { value: '1020828', label: 'docs-site' },
-    { value: '1021001', label: 'api-gateway' },
-    { value: '1021174', label: 'mobile-backend' }
-  ],
-  service: [
-    { value: '4410203040', label: 'checkout' },
-    { value: '3344556677', label: 'storefront' },
-    { value: '8899001122', label: 'search' },
-    { value: '9988776655', label: 'marketing-site' }
-  ],
-  policy: [
-    { value: '5540117', label: 'production-policy' },
-    { value: '5540118', label: 'staging-policy' },
-    { value: '5540119', label: 'api-hardening' },
-    { value: '5540120', label: 'checkout-shield' }
-  ]
-}
-
-export const SCOPE_HINT =
-  'Global covers the entire account and turns off when you enable a specific scope. Each scope starts with every resource selected. Scope cannot be changed after the variable is ' +
-  'created.'
-
-export const createScopes = (): VariablesScopeState[] =>
-  SCOPE_TYPES.map((scope) => ({
-    ...scope,
-    placeholder: scope.plural ? `Select ${scope.plural}` : '',
-    enabled: scope.type === 'global',
-    ids: [],
-    query: '',
-    options: SCOPE_OPTIONS[scope.type] ?? []
-  }))
-
-export const scopesFor = (scope: VariablesScope[]): VariablesScopeState[] =>
-  createScopes().map((item) => {
-    const ids = (scope ?? []).filter((entry) => entry.type === item.type).map((entry) => entry.id)
-    return item.type === 'global'
-      ? { ...item, enabled: ids.length > 0 }
-      : { ...item, enabled: ids.length > 0, ids }
-  })
-
-export const setScopeEnabled = (
-  scopes: VariablesScopeState[],
-  scope: VariablesScopeState,
-  enabled: boolean
-): void => {
-  if (scope.type === 'global') return
-  scope.enabled = enabled
-  scope.ids = enabled ? scope.options.map((option) => option.value) : []
-  scope.query = ''
-  scopes[0].enabled = !scopes.some((item) => item.type !== 'global' && item.enabled)
-}
-
-export const scopeMissing = (scope: VariablesScopeState): boolean =>
-  scope.enabled && scope.type !== 'global' && scope.ids.length === 0
-
-export const scopeDisplay =
-  (scope: VariablesScopeState) =>
-  (ids: unknown[]): string => {
-    if (!ids?.length) return ''
-    if (ids.length > 1) return `Selected ${ids.length} ${scope.plural}`
-    return scope.options.find((option) => option.value === ids[0])?.label ?? String(ids[0])
-  }
-
-export const visibleScopeOptions = (scope: VariablesScopeState): VariablesScopeOption[] => {
-  const query = scope.query.trim().toLowerCase()
-  if (!query) return scope.options
-  return scope.options.filter((option) => option.label.toLowerCase().includes(query))
-}
-
-export const scopePayload = (scopes: VariablesScopeState[]): VariablesScope[] =>
-  scopes.flatMap((scope) => {
-    if (!scope.enabled) return []
-    if (scope.type === 'global') return [{ type: 'global', id: '', name: '' }]
-    return scope.ids.map((id) => ({
-      type: scope.type,
-      id,
-      name: scope.options.find((option) => option.value === id)?.label ?? id
-    }))
-  })
-
-const scopeDetail = (type: string, names: string[], pluralName: string) => {
-  if (type === 'global') return ''
-  return names.length === 1 ? names[0] : `${names.length} ${pluralName}`
-}
-
-export const scopeSummary = (
-  scope: VariablesScope[] | undefined
-): { label: string; detail: string }[] =>
-  SCOPE_TYPES.map((entry) => ({
-    ...entry,
-    names: (scope ?? []).filter((item) => item.type === entry.type).map((item) => item.name)
-  }))
-    .filter((entry) => entry.names.length > 0)
-    .map((group) => ({
-      label: group.label,
-      detail: scopeDetail(group.type, group.names, group.plural)
-    }))
 ```
 
 ## `lib/network-list.ts`
@@ -1074,7 +874,6 @@ import {
   type MaybeRefOrGetter,
   nextTick,
   provide,
-  reactive,
   type Ref,
   ref,
   toValue,
@@ -1090,12 +889,6 @@ import {
   parsePasted,
   type VariablesPair
 } from '../lib/variables-format'
-import {
-  createScopes,
-  scopeMissing,
-  scopePayload,
-  type VariablesScopeState
-} from '../lib/variables-scope'
 
 const writable = <T>(source: Ref<T>) =>
   computed({
@@ -1143,16 +936,12 @@ export interface UseVariablesFormReturn {
   noVariables: ComputedRef<boolean>
   /** True when the last row is filled, so another one may be added. */
   canAdd: ComputedRef<boolean>
-  /** The scope rows. */
-  scopes: VariablesScopeState[]
   /** A new row. */
   createEntry: (key?: string, value?: string, secret?: boolean) => VariablesEntry
   /** The key problem of a row, shown once Save was pressed. */
   keyError: (entry: VariablesEntry) => VariablesEntryProblem | null
   /** The value problem of a row, shown once Save was pressed. */
   valueError: (entry: VariablesEntry) => VariablesEntryProblem | null
-  /** True when an enabled scope has no resource, once Save was pressed. */
-  scopeError: (scope: VariablesScopeState) => boolean
   /** Writes a key as the variable format: spaces to underscores, uppercase. */
   setKey: (entry: VariablesEntry, value: string) => void
   /** Turns pasted .env or JSON contents in an empty key into one row per variable. */
@@ -1161,9 +950,9 @@ export interface UseVariablesFormReturn {
   pickEnvFile: () => Promise<void>
   /** Replaces the values of listed keys and appends the other pairs. */
   mergePairs: (pairs: VariablesPair[]) => void
-  /** Puts the form back to its first state with these rows and scopes. */
-  reset: (seed: VariablesEntry[], nextScopes?: VariablesScopeState[]) => void
-  /** The filled rows with the chosen scope, as Save sends them. */
+  /** Puts the form back to its first state with these rows. */
+  reset: (seed: VariablesEntry[]) => void
+  /** The filled rows as Save sends them; an edited secret left empty has no value, so it keeps the saved one. */
   drafts: () => VariablesDraft[]
   /** Validates after Save; focuses the first field in error and resolves false when invalid. */
   check: (form: HTMLFormElement | null) => Promise<boolean>
@@ -1317,15 +1106,12 @@ function useFormSubmit(
   }
 }
 
-const toDrafts = (entries: VariablesEntry[], scopes: VariablesScopeState[]): VariablesDraft[] => {
-  const scope = scopePayload(scopes)
-  return entries.map((entry) => ({
+const toDrafts = (entries: VariablesEntry[], keepsSecret: boolean): VariablesDraft[] =>
+  entries.map((entry) => ({
     key: entry.key.trim(),
-    value: entry.value,
-    secret: entry.secret,
-    scope
+    value: keepsSecret && entry.secret && !entry.value ? undefined : entry.value,
+    secret: entry.secret
   }))
-}
 
 export function useVariablesForm(options: UseVariablesFormOptions): UseVariablesFormReturn {
   const formId = useId()
@@ -1344,36 +1130,27 @@ export function useVariablesForm(options: UseVariablesFormOptions): UseVariables
   const checks = useEntryChecks(entries, submitted, options)
   const json = useJsonView(entries, checks.filledEntries, toEntries, createEntry)
   const imports = useEntryImport(entries, checks.filledEntries, toEntries, createEntry)
-  const scopes = reactive(createScopes())
-  const check = useFormSubmit(
-    json.view,
-    json.jsonError,
-    submitted,
-    () => checks.isValid.value && !scopes.some(scopeMissing)
-  )
-  const reset = (seed: VariablesEntry[], nextScopes = createScopes()) => {
+  const check = useFormSubmit(json.view, json.jsonError, submitted, () => checks.isValid.value)
+  const reset = (seed: VariablesEntry[]) => {
     entries.value = seed
     json.view.value = 'Form'
     json.jsonText.value = '{}'
     json.jsonError.value = ''
     submitted.value = false
-    Object.assign(scopes, nextScopes)
   }
   return {
     formId,
     entries: writable(entries),
     submitted: writable(submitted),
-    scopes,
     createEntry,
     setKey: (entry, value) => {
       entry.key = formatKey(value)
     },
-    scopeError: (scope) => submitted.value && scopeMissing(scope),
     pasteIntoKey: imports.pasteIntoKey,
     pickEnvFile: () => imports.pickEnvFile(json.view),
     mergePairs: imports.mergePairs,
     reset,
-    drafts: () => toDrafts(checks.filledEntries.value, scopes),
+    drafts: () => toDrafts(checks.filledEntries.value, Boolean(toValue(options.lockedSecret))),
     check,
     ...json,
     ...checks
@@ -1390,6 +1167,70 @@ export function useVariablesFormContext(): UseVariablesFormReturn {
   const form = inject(VariablesFormInjectionKey, null)
   if (!form) throw new Error('useVariablesFormContext must be used within the variables drawer.')
   return form
+}
+```
+
+## `composables/use-variables-request.ts`
+
+```ts
+import { nextTick, readonly, type Ref, ref, watch } from 'vue'
+
+export interface UseVariablesRequestOptions {
+  /** The request is in flight. */
+  busy: () => boolean
+  /** Why the request failed; empty when it did not. */
+  error: () => string
+  /** The dialog or drawer the request runs from is open. */
+  open: Ref<boolean>
+}
+
+export interface UseVariablesRequestReturn<T> {
+  /** The failure shown in the dialog or drawer; cleared when it opens and on each run. */
+  message: Readonly<Ref<string>>
+  /** Starts a request: `emit` sends it, and `done` runs once it lands with no error. */
+  run: (payload: T, emit: () => void, done: (payload: T) => void) => Promise<void>
+  /** Clears the shown failure. */
+  clear: () => void
+}
+
+export function useVariablesRequest<T>(
+  options: UseVariablesRequestOptions
+): UseVariablesRequestReturn<T> {
+  const message = ref(options.open.value ? options.error() : '')
+  let pending: { payload: T; done: (payload: T) => void } | null = null
+
+  const settle = () => {
+    const current = pending
+    pending = null
+    if (!current) return
+    if (options.error()) {
+      message.value = options.error()
+      return
+    }
+    current.done(current.payload)
+  }
+
+  watch(options.error, (next) => {
+    if (options.open.value) message.value = next
+  })
+  watch(options.busy, (now, was) => {
+    if (was && !now) settle()
+  })
+
+  const run = async (payload: T, emit: () => void, done: (payload: T) => void) => {
+    message.value = ''
+    pending = { payload, done }
+    emit()
+    await nextTick()
+    if (!options.busy()) settle()
+  }
+
+  const clear = () => {
+    message.value = ''
+    pending = null
+  }
+
+  return { message: readonly(message), run, clear }
 }
 ```
 
@@ -1666,7 +1507,6 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   import { computed, ref } from 'vue'
 
   import { SECRET_MASK, type VariablesRow } from '../lib/variables-rows'
-  import { scopeSummary } from '../lib/variables-scope'
 
   export interface VariablesListProps {
     /** The rows to list; filtered, sorted and paged in the browser. */
@@ -1694,7 +1534,6 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     },
     { accessorKey: 'id', header: 'ID', minWidth: 80 },
     { accessorKey: 'value', header: 'Value', grow: 2, minWidth: 120 },
-    { accessorKey: 'scope', header: 'Scope', minWidth: 80 },
     { accessorKey: 'lastModified', header: 'Last modified', sortable: true, minWidth: 80 },
     { id: 'actions', type: 'action', hideable: false }
   ]
@@ -1874,23 +1713,6 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                   :author="row.lastEditor"
                   :avatar-src="row.lastEditorAvatar || undefined"
                 />
-              </template>
-
-              <template #cell-scope="{ value }">
-                <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                  <span
-                    v-for="item in scopeSummary(value)"
-                    :key="item.label"
-                    class="truncate whitespace-nowrap"
-                  >
-                    {{ item.label }}
-                    <span
-                      v-if="item.detail"
-                      class="text-(--text-muted)"
-                      >{{ item.detail }}</span
-                    >
-                  </span>
-                </div>
               </template>
 
               <template #cell-actions="{ row }">
@@ -2268,12 +2090,22 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                     :id="fieldId(entries[index], 'value')"
                     v-model="entries[index].value"
                     :type="entries[index].secret && !entries[index].visible ? 'password' : 'text'"
-                    :placeholder="entries[index].secret ? SECRET_MASK : ''"
+                    :placeholder="
+                      secretLocked
+                        ? 'Leave empty to keep'
+                        : entries[index].secret
+                          ? SECRET_MASK
+                          : ''
+                    "
                     autocomplete="off"
                     spellcheck="false"
                     :invalid="!!valueError(entries[index])"
                     :aria-describedby="
-                      valueError(entries[index]) ? messageId(entries[index], 'value') : undefined
+                      valueError(entries[index])
+                        ? messageId(entries[index], 'value')
+                        : secretLocked
+                          ? messageId(entries[index], 'keep')
+                          : undefined
                     "
                   />
                   <Tooltip
@@ -2320,6 +2152,13 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
               :id="messageId(entries[index], 'value')"
               >{{ valueError(entries[index])?.message }}</FieldError
             >
+            <FieldDescription
+              v-else-if="secretLocked"
+              key="keep-secret"
+              :id="messageId(entries[index], 'keep')"
+              >Leave the value empty to keep the saved secret; type a new one to replace
+              it.</FieldDescription
+            >
           </template>
           <template #limit>Edit one variable at a time.</template>
           <template #info>
@@ -2360,118 +2199,55 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
 </template>
 ```
 
-## `parts/variables-scope-group.vue`
+## `parts/variables-leave-dialog.vue`
 
 ```ts
 <script setup lang="ts">
-  import FieldDescription from '@aziontech/ui/field-description'
-  import FieldError from '@aziontech/ui/field-error'
-  import Input from '@aziontech/ui/input'
-  import InputGroupAddon from '@aziontech/ui/input-group-addon'
-  import InputGroupRoot from '@aziontech/ui/input-group-root'
-  import MultiSelect from '@aziontech/ui/multi-select'
-  import SettingsGroup from '@aziontech/ui/settings-group'
-  import Switch from '@aziontech/ui/switch'
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 
-  import { useVariablesFormContext } from '../composables/use-variables-form'
-  import {
-    SCOPE_HINT,
-    scopeDisplay,
-    setScopeEnabled,
-    visibleScopeOptions
-  } from '../lib/variables-scope'
+  export interface VariablesLeaveDialogProps {
+    /** The leave guard of the variables drawer. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'savable' | 'keepEditing' | 'discardAndLeave' | 'saveAndLeave'
+    >
+  }
 
-  const { formId, scopes, scopeError } = useVariablesFormContext()
+  defineProps<VariablesLeaveDialogProps>()
 </script>
 
 <template>
-  <SettingsGroup
-    label="Scope"
-    :hint="SCOPE_HINT"
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
   >
-    <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-      <div
-        v-for="scope in scopes"
-        :key="scope.type"
-        class="flex min-w-0 flex-col gap-(--spacing-xs)"
-      >
-        <InputGroupRoot
-          size="large"
-          :required="scope.enabled && scope.type !== 'global'"
-          :invalid="scopeError(scope)"
-        >
-          <InputGroupAddon>
-            <span class="sm:w-20">{{ scope.label }}</span>
-          </InputGroupAddon>
-          <span
-            v-if="scope.type === 'global'"
-            class="flex h-full min-w-0 flex-1 items-center bg-(--bg-canvas) px-(--spacing-md) text-label-sm text-(--text-default)"
-          >
-            The entire account
-          </span>
-          <div
-            v-else
-            class="h-full min-w-0 flex-1"
-          >
-            <MultiSelect
-              v-model="scope.ids"
-              size="large"
-              :placeholder="scope.placeholder"
-              :display-value="scopeDisplay(scope)"
-              :disabled="!scope.enabled"
-              :required="scope.enabled && scope.type !== 'global'"
-              :invalid="scopeError(scope)"
-            >
-              <MultiSelect.Trigger
-                :aria-label="scope.placeholder"
-                :aria-describedby="scopeError(scope) ? formId + '-scope-' + scope.type : undefined"
-              />
-              <MultiSelect.Content>
-                <template #search>
-                  <Input
-                    v-model="scope.query"
-                    size="small"
-                    placeholder="Search"
-                    aria-label="Search"
-                  >
-                    <template #leading>
-                      <i
-                        class="az az-search"
-                        aria-hidden="true"
-                      />
-                    </template>
-                  </Input>
-                </template>
-                <MultiSelect.Item
-                  v-for="option in visibleScopeOptions(scope)"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
-            </MultiSelect>
-          </div>
-          <InputGroupAddon>
-            <Switch
-              :model-value="scope.enabled"
-              :disabled="scope.type === 'global'"
-              :aria-label="'Enable ' + scope.label + ' scope'"
-              @update:model-value="(value) => setScopeEnabled(scopes, scope, value)"
-            />
-          </InputGroupAddon>
-        </InputGroupRoot>
-        <FieldDescription v-if="scope.type === 'global'"
-          >Turns off by itself when another scope is on.</FieldDescription
-        >
-        <FieldError
-          v-if="scopeError(scope)"
-          :id="formId + '-scope-' + scope.type"
-          >Select at least one resource for this scope.</FieldError
-        >
-      </div>
-    </div>
-  </SettingsGroup>
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="outline"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.discardAndLeave"
+      />
+      <Button
+        v-if="guard.savable.value"
+        :label="guard.labels.value.save"
+        variant="primary"
+        size="medium"
+        :loading="guard.dialogProps.value.loading"
+        @click="guard.saveAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```
 

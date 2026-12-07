@@ -16,6 +16,11 @@
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, ref } from 'vue'
 
   import type { MfaSettingsMember } from '../account-mfa-settings.vue'
@@ -26,7 +31,7 @@
     /** A request is in flight. */
     loading: boolean
     /** Why the MFA status could not load; empty when it loaded. */
-    error: string
+    error: ResourceErrorInput
     /** A refresh is in flight over people already listed. */
     refreshing: boolean
   }
@@ -42,7 +47,22 @@
 
   type MemberRow = MfaSettingsMember & { status: string }
 
-  const loadFailed = computed(() => props.error !== '')
+  const loadFailed = computed(() => Boolean(props.error))
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view MFA status",
+          description: "Ask an account owner for access to the members' MFA settings."
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
+  )
 
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
@@ -141,10 +161,10 @@
     </header>
 
     <Alert
-      v-if="loadFailed"
+      v-if="loadFailed && errorKind === 'generic'"
       severity="danger"
     >
-      {{ error }}
+      {{ errorMessage }}
       <template #actions>
         <Button
           label="Retry"
@@ -154,8 +174,23 @@
         />
       </template>
     </Alert>
+    <Card
+      key="blocked"
+      v-else-if="loadFailed"
+      :padded="false"
+      data-testid="account-mfa-settings__blocked"
+      :data-type="errorKind"
+    >
+      <EmptyState
+        size="medium"
+        :icon="errorState.icon"
+        :title="errorState.title"
+        :description="errorState.description"
+      />
+    </Card>
 
     <Card
+      key="card-2"
       v-else
       :padded="false"
     >

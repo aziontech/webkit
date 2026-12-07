@@ -44,7 +44,16 @@
   const emit = defineEmits<{
     /** Load more was pressed; the next five matches are revealed. */
     'load-more': [event: MouseEvent]
+    /** The `#create` slot asked for the app's own create flow. */
+    create: [event: Event]
   }>()
+
+  defineSlots<{
+    /** Replaces the inline Name field in New; `create(event)` emits `create`, `error` is the required message. */
+    create(props: { error: string; create: (event: Event) => void }): unknown
+  }>()
+
+  const requestCreate = (event: Event) => emit('create', event)
 
   /** The value of the chosen resource. */
   const selected = defineModel<string>()
@@ -134,20 +143,26 @@
             v-if="mode === 'new'"
             class="pb-(--spacing-md)"
           >
-            <Field
-              required
-              :invalid="!!projectPicker.message"
+            <slot
+              name="create"
+              :error="projectPicker.message"
+              :create="requestCreate"
             >
-              <Field.Label>Name</Field.Label>
-              <Input
-                v-model="name"
-                size="large"
-                placeholder="my-project"
-              />
-              <Field.Description>{{
-                projectPicker.message || 'Lowercase letters, numbers, and hyphens.'
-              }}</Field.Description>
-            </Field>
+              <Field
+                required
+                :invalid="!!projectPicker.message"
+              >
+                <Field.Label>Name</Field.Label>
+                <Input
+                  v-model="name"
+                  size="large"
+                  placeholder="my-project"
+                />
+                <Field.Description>{{
+                  projectPicker.message || 'Lowercase letters, numbers, and hyphens.'
+                }}</Field.Description>
+              </Field>
+            </slot>
           </div>
         </div>
 

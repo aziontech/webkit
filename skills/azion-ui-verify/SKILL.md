@@ -160,7 +160,9 @@ npx @aziontech/ui page http://localhost:5173/tokens/new \
 A quoted name matches exactly; `/a regex/` matches a pattern. When a role and name match several
 visible elements, the step acts on the first and the result says how many matched (`3 matches, used
 the first`); add `--strict` (`strict: true` in `check_page` and in code) to fail that step instead,
-so a check never passes on the wrong control. Each run starts from a fresh page, so pass the whole
+so a check never passes on the wrong control. While a modal dialog is open, a step looks in the
+topmost one first, so `click button "Delete"` presses the dialog's confirm and not the trigger
+of the same name behind it. Each run starts from a fresh page, so pass the whole
 path. It exits 1 on the first step that cannot run and still prints the tree:
 
 - **The control is there but the step misses it**: fix the step with the name the tree shows.

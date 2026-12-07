@@ -32,6 +32,25 @@ The `header` slot starts the toolbar row with a level-2 "Deployment logs" headin
 
 `Card :padded="false"` at the full width of the flow's column, titled Deployment (Provisioning when the flow provisions rather than deploys). Its header carries the run status opposite the title: a loading `StatusIndicator` with `severity="info"`, Cloning during the splash, then Building (or Creating). The content opens on the cloning splash, which fades in: a small source tile (the Git provider glyph), a dashed connector whose dashes march toward the destination (`animate-flow-dash`, still under `motion-reduce`) and a large destination tile, with one polite live line naming the repository and the scope. Once the first step starts, the content becomes the steps with their controls moved up to the card header: after a failure the header swaps the indicator for the Phased or Complete `ToggleGroup` bound to `v-model:view` (`:view-switch="false"` on the steps) and the footer holds Edit (outlined, back to the form with the values kept) and Redeploy (secondary, never primary on a failure, with its loading state and a Redeploying indicator). Every deploy surface ends a failure with the same two actions (`create/create-deploy-drawer`, `create/create-deploy-progress-dialog`, `state/state-async-submit`, `create/create-release-impact`).
 
+Both create-flow variants compose `parts/create-flow-card.vue`, which reads the phase from the steps and makes each piece optional:
+
+| Prop / model / slot | Type                 | What it does                                                                                                                  |
+| ------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `steps`             | `LogViewerStep[]`    | The run's steps. Until one leaves `pending`, the card shows the clone splash, or the pending steps when `cloneStep` is false. |
+| `cloneStep`         | `boolean`            | The flow clones a repository first. Defaults to true; false skips the splash and the Cloning status for flows with no clone.  |
+| `repository`        | `string`             | The repository on the splash line, as owner and name.                                                                         |
+| `destination`       | `string`             | The account the repository is cloned into.                                                                                    |
+| `title`             | `string`             | Deployment by default; Provisioning when the flow provisions.                                                                 |
+| `runningLabel`      | `string`             | The header status while steps run. Building by default, or Creating.                                                          |
+| `footerActions`     | `boolean`            | A failed run ends with Edit and Redeploy. Defaults to true; false leaves the footer out when the page owns those actions.     |
+| `editHref`          | `string`             | Where Edit goes. Empty makes Edit a button that emits `edit`.                                                                 |
+| `redeploying`       | `boolean`            | Redeploy loads and the header reads Redeploying.                                                                              |
+| `v-model:view`      | `LogViewerStepsView` | Phased or Complete, switched from the header once the run settles.                                                            |
+| `v-model:open-step` | `string`             | Key of the open step; unbound, the running step, else the failed one.                                                         |
+| `#footer`           | `{ failed }`         | Replaces the Edit and Redeploy footer.                                                                                        |
+| `@edit`             | `(event)`            | Edit was pressed with no `editHref`.                                                                                          |
+| `@redeploy`         | `(event)`            | Redeploy was pressed.                                                                                                         |
+
 ## Deployment page (DeploymentDetail, DeploymentError, DeploymentQueued)
 
 A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger with Redeploy; info while queued), the Deployment details card with every fact and its Deployment Settings band, then the Deployment logs card. The logs card header carries the duration or the status and the Phased or Complete switch; the steps drop their own toolbar row and progress. Visit stays disabled until the deployment is live. A queued run shows a not-started `EmptyState` in place of the steps, with no switch.

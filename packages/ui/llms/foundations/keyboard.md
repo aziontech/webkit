@@ -101,8 +101,8 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   overlay stack and handle `Esc` only while they are on top, so a menu inside a drawer closes the
   menu first.
 - Route `Esc` on a full-page task through the same guard as the Cancel button
-  (`useUnsavedChanges` from `@aziontech/ui/use-unsaved-changes`), so unsaved work is never lost
-  to a key.
+  (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, or `useUnsavedChanges` for a form no route
+  change can leave), so unsaved work is never lost to a key.
 - Save with `⌘ S` on a page that has a `SaveBar`: listen to its `save` event, which the bar emits
   on `⌘ S` (`Ctrl S`) after it stops the browser's own save and lists the shortcut under `?`. Save
   only when there are unsaved changes, and show the key on the Save button with `Kbd`:

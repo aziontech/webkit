@@ -10,7 +10,6 @@
   import { plural } from '../lib/variables-format'
   import VariablesDrawerForm from '../parts/variables-drawer-form.vue'
   import VariablesEnvEntries from '../parts/variables-env-entries.vue'
-  import VariablesScopeGroup from '../parts/variables-scope-group.vue'
   import { sampleEnv, sampleVariables } from '../sample'
 
   const form = useVariablesForm({ existingKeys: sampleVariables.map((variable) => variable.key) })
@@ -73,7 +72,6 @@
               :active="drawerOpen"
               :seed="sampleEnv"
             />
-            <VariablesScopeGroup />
           </VariablesDrawerForm>
         </Drawer>
       </template>

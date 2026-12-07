@@ -1,5 +1,3 @@
-import type { SchemaFormSchema } from '@aziontech/ui/schema-form'
-
 import type {
   VersionDetailEnvironment,
   VersionDetailResource,
@@ -8,6 +6,7 @@ import type {
   VersionDetailVersion
 } from './detail-version.vue'
 import { blankSetting, type CacheSetting } from './detail-version-cache'
+import type { DeviceGroup, FunctionInstance, FunctionOption } from './detail-version-lists'
 
 export const sampleNow = new Date(Date.UTC(2026, 10, 12, 16)).toISOString()
 
@@ -118,14 +117,6 @@ export const sampleEnvironments: VersionDetailEnvironment[] = [
   { name: 'Staging', policy: 'Versioned', serves: '' }
 ]
 
-export type DeviceGroup = {
-  id: string
-  name: string
-  userAgent: string
-  author: string
-  modifiedAt: string
-}
-
 export const sampleDeviceGroups: DeviceGroup[] = [
   {
     id: '3101',
@@ -149,22 +140,6 @@ export const sampleDeviceGroups: DeviceGroup[] = [
     modifiedAt: '2026-10-20T12:00:00Z'
   }
 ]
-
-export type FunctionOption = {
-  value: string
-  label: string
-  schema: SchemaFormSchema | null
-}
-
-export type FunctionInstance = {
-  id: string
-  name: string
-  functionId: string
-  args: Record<string, unknown>
-  active: boolean
-  author: string
-  modifiedAt: string
-}
 
 export const sampleFunctionOptions: FunctionOption[] = [
   {

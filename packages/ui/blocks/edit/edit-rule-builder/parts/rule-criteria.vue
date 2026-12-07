@@ -7,7 +7,12 @@
   import { computed } from 'vue'
 
   import { type Condition, OPERATORS } from '../lib/rule-behavior-data'
-  import { operatorLabel, takesArgument, variablesFor } from '../lib/rule-catalog'
+  import {
+    operatorLabel,
+    type RuleCatalog,
+    takesArgument,
+    takesNetworkList
+  } from '../lib/rule-catalog'
   import { criteriaColumns } from '../lib/rule-form'
 
   const props = defineProps<{
@@ -15,11 +20,14 @@
     disabled: boolean
     errors: Record<string, string | undefined>[][]
     newItem: () => Condition
+    catalog: RuleCatalog
   }>()
 
   const criteria = defineModel<Condition[][]>('criteria', { required: true })
 
-  const variablesForPhase = computed(() => variablesFor(props.phase))
+  const variablesForPhase = computed(() => props.catalog.variablesFor(props.phase))
+  const networkListLabel = (value: unknown) =>
+    props.catalog.networkListOptions().find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
@@ -73,8 +81,23 @@
         </Select>
       </template>
       <template #cell-argument="{ item, value, update }">
+        <Select
+          v-if="takesNetworkList(item.operator)"
+          key="network-list"
+          :options="catalog.networkListOptions()"
+          :model-value="value"
+          size="large"
+          class="w-full"
+          placeholder="Select a network list"
+          :disabled="disabled"
+          :display-value="networkListLabel"
+          @update:model-value="update"
+        >
+          <Select.Trigger aria-label="Network list" />
+          <Select.Content />
+        </Select>
         <Input
-          v-if="takesArgument(item.operator)"
+          v-else-if="takesArgument(item.operator)"
           key="argument"
           :model-value="value"
           size="large"

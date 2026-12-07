@@ -555,6 +555,9 @@
           "severity-low",
           "severity-info"
          ]
+        },
+        "dashed": {
+         "type": "boolean"
         }
        },
        "required": [
@@ -971,6 +974,9 @@
           "severity-low",
           "severity-info"
          ]
+        },
+        "dashed": {
+         "type": "boolean"
         }
        },
        "required": [

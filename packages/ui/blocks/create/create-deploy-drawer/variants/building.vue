@@ -1,7 +1,11 @@
 <script setup lang="ts">
   import CreateDeployDrawer from '../create-deploy-drawer.vue'
+  import { sampleDeployTargets } from '../sample'
 </script>
 
 <template>
-  <CreateDeployDrawer :build="{ name: 'web-app', version: 'A77SA473', elapsed: 2 }" />
+  <CreateDeployDrawer
+    v-bind="sampleDeployTargets"
+    :build="{ name: 'web-app', version: 'A77SA473', elapsed: 2 }"
+  />
 </template>

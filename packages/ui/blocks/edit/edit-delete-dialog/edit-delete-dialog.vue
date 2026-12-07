@@ -19,6 +19,14 @@
     defaultOpen?: boolean
     /** What still uses the resource when the delete is refused; set, the alert links there and Delete stays disabled until it is free. */
     usedBy?: DeleteDialogUsage
+    /** Raises the success toast when the delete lands; pass false when the page raises its own. */
+    notify?: boolean
+    /** What is deleted, as it reads mid-sentence, acronyms kept, e.g. WAF rule; the title and Delete read Delete <noun>. */
+    noun?: string
+    /** The sentence that says what is lost with it; left out, a generic one names the noun. */
+    consequence?: string
+    /** Where the Help Center explains the delete; left out, the link is not shown. */
+    docsHref?: string
   }
 
   /** A place that still uses the resource. */
@@ -34,7 +42,11 @@
     loading: false,
     error: '',
     defaultOpen: false,
-    usedBy: undefined
+    usedBy: undefined,
+    notify: true,
+    noun: 'resource',
+    consequence: '',
+    docsHref: ''
   })
 
   const emit = defineEmits<{
@@ -48,13 +60,20 @@
   const deleting = computed(() => props.loading)
   const deleteError = computed(() => props.error)
   const inUse = computed(() => Boolean(props.error && props.usedBy))
+  const action = computed(() => `Delete ${props.noun}`)
+  const lost = computed(
+    () =>
+      props.consequence ||
+      `The selected ${props.noun} will be deleted, along with all associated settings or instances.`
+  )
 
   watch(
     () => props.loading,
     (now, before) => {
       if (!before || now || props.error || !open.value) return
       open.value = false
-      toast.success(`${name.value} was deleted.`, { id: 'delete-resource-result' })
+      if (!props.notify) return
+      toast.success(`${name.value} deleted.`, { id: 'delete-resource-result' })
     }
   )
 
@@ -67,9 +86,9 @@
 <template>
   <ConfirmDialog
     v-model:open="open"
-    title="Delete resource"
+    :title="action"
     size="medium"
-    confirm-label="Delete resource"
+    :confirm-label="action"
     cancel-label="Cancel"
     :loading="deleting"
     :disabled="inUse"
@@ -78,7 +97,7 @@
   >
     <template #trigger>
       <Button
-        label="Delete resource"
+        :label="action"
         variant="danger"
         size="medium"
       />
@@ -109,14 +128,16 @@
         label="Once confirmed, this action can't be reversed."
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        The selected resource will be deleted, along with all associated settings or instances.
-        Check the
-        <Link
-          href="https://example.com/docs"
-          inline
-          >Help Center</Link
-        >
-        for more details.
+        {{ lost }}
+        <template v-if="docsHref">
+          Check the
+          <Link
+            :href="docsHref"
+            inline
+            >Help Center</Link
+          >
+          for more details.
+        </template>
       </p>
     </div>
   </ConfirmDialog>

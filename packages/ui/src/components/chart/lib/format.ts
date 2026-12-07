@@ -54,16 +54,30 @@ export function formatBytes(value: number, locale = DEFAULT_LOCALE): string {
   }).format(Math.sign(value) * size)
 }
 
-export function formatSignedPercent(value: number, digits = 2, locale = DEFAULT_LOCALE): string {
+function formatSigned(
+  value: number,
+  digits: number,
+  locale: string,
+  style: 'percent' | 'decimal'
+): string {
   if (!Number.isFinite(value)) return ''
   const fixed = Number(Math.abs(value).toFixed(digits))
   const format = numberFormat(locale, {
-    style: 'percent',
+    style,
     minimumFractionDigits: 0,
     maximumFractionDigits: digits,
     signDisplay: fixed === 0 ? 'never' : 'always'
   })
-  return format.format((fixed === 0 ? 0 : value) / 100)
+  const shown = fixed === 0 ? 0 : value
+  return format.format(style === 'percent' ? shown / 100 : shown)
+}
+
+export function formatSignedPercent(value: number, digits = 2, locale = DEFAULT_LOCALE): string {
+  return formatSigned(value, digits, locale, 'percent')
+}
+
+export function formatSignedNumber(value: number, digits = 2, locale = DEFAULT_LOCALE): string {
+  return formatSigned(value, digits, locale, 'decimal')
 }
 
 /** Extent and finest spacing of a chart's Date labels, in milliseconds since the epoch. */

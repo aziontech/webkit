@@ -149,6 +149,7 @@ const { chromium } = await import('playwright')
 const noBrowser = existsSync(chromium.executablePath())
   ? false
   : 'Chromium is not installed (npx playwright install chromium)'
+const LOADED_TIMEOUT = 5000
 
 async function serveFixture() {
   const server = createServer((req, res) => {
@@ -188,6 +189,30 @@ test('a form is filled, submitted and its success state seen', { skip: noBrowser
     server.close()
   }
 })
+
+test(
+  'a click inside an open dialog targets its button, not a trigger of the same name behind it',
+  { skip: noBrowser },
+  async () => {
+    const { server, url } = await serveFixture()
+    try {
+      const result = await operatePage(
+        PKG_ROOT,
+        url,
+        [
+          'click button "Delete"',
+          'expect alertdialog "Delete resource"',
+          'click button "Delete"',
+          'expect text "Resource deleted."'
+        ],
+        { strict: true }
+      )
+      assert.equal(result.ok, true, formatPageResult(result))
+    } finally {
+      server.close()
+    }
+  }
+)
 
 test(
   'a step that cannot run stops the run and keeps the snapshot',
@@ -231,7 +256,9 @@ test(
   async () => {
     const { server, url } = await serveFixture()
     try {
-      const loose = await operatePage(PKG_ROOT, url, ['click button "Copy"'], { timeout: 300 })
+      const loose = await operatePage(PKG_ROOT, url, ['click button "Copy"'], {
+        timeout: LOADED_TIMEOUT
+      })
       assert.equal(loose.ok, true, formatPageResult(loose))
       assert.equal(loose.steps[0].matches, 2)
       assert.match(
@@ -241,7 +268,7 @@ test(
 
       for (const step of ['click button "Copy"', 'expect button "Copy"']) {
         const strict = await operatePage(PKG_ROOT, url, [step, 'click button "Save"'], {
-          timeout: 300,
+          timeout: LOADED_TIMEOUT,
           strict: true
         })
         assert.equal(strict.ok, false, step)
@@ -257,7 +284,7 @@ test(
         url,
         ['click button "Save"', 'expect text "Name is required."'],
         {
-          timeout: 300,
+          timeout: LOADED_TIMEOUT,
           strict: true
         }
       )

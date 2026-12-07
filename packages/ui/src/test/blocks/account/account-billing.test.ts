@@ -1,7 +1,9 @@
+import { toast } from '@aziontech/ui/toast'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import AccountBilling from '../../../../blocks/account/account-billing/account-billing.vue'
+import { samplePaymentMethods } from '../../../../blocks/account/account-billing/sample'
 import NoMatch from '../../../../blocks/account/account-billing/variants/no-match.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -130,5 +132,51 @@ describe('account/account-billing', () => {
     loading.unmount()
     const failed = render(AccountBilling, { props: { error: 'The billing API answered 503.' } })
     expect(failed.container.textContent).not.toContain('Updated ')
+  })
+
+  it('shows no sample plan with data, and Choose a plan without a subscription', async () => {
+    const view = render(AccountBilling, { props: { invoices: [], subscription: null } })
+    expect(view.getByTestId('billing-plan-cards__no-subscription')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('Updated ')
+    await fireEvent.click(view.getByRole('button', { name: 'Choose a plan' }))
+    expect(view.emitted<unknown[]>('change-plan')).toHaveLength(1)
+    view.unmount()
+    const partial = render(AccountBilling, { props: { invoices: [] } })
+    expect(partial.getByTestId('billing-plan-cards__no-subscription')).toBeTruthy()
+  })
+
+  it('only emits set-default with data and leaves the toast to the page', async () => {
+    const success = vi.spyOn(toast, 'success')
+    const view = render(AccountBilling, {
+      props: { tab: 'payment-methods', paymentMethods: samplePaymentMethods }
+    })
+    await fireEvent.click(
+      view.getByRole('button', { name: /Actions for American Express •••• 9008/ })
+    )
+    await fireEvent.click(
+      await waitFor(() => view.getByRole('menuitem', { name: 'Set as default' }))
+    )
+    await waitFor(() => expect(view.emitted<unknown[]>('set-default')).toHaveLength(1))
+    expect(success).not.toHaveBeenCalled()
+    success.mockRestore()
+  })
+
+  it('tells a permission error and a missing account from a failed load', async () => {
+    const denied = render(AccountBilling, {
+      props: { error: { status: 403, detail: 'Forbidden' } }
+    })
+    expect(denied.getByTestId('account-billing__blocked').dataset['type']).toBe('permission')
+    expect(denied.container.textContent).toContain("You can't view billing")
+    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    denied.unmount()
+    const missing = render(AccountBilling, { props: { error: { status: 404 } } })
+    expect(missing.getByTestId('account-billing__blocked').dataset['type']).toBe('not-found')
+    missing.unmount()
+    const failed = render(AccountBilling, {
+      props: { error: { status: 500, detail: 'The billing API answered 500.' } }
+    })
+    expect(failed.container.textContent).toContain('The billing API answered 500.')
+    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    expect(failed.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 })

@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-activity-history/account-activity-history.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-activity-history")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [Table](../../components/table.md), `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DateRangePicker](../../components/date-range-picker.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [Table](../../components/table.md), `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -59,14 +59,14 @@ A danger `Alert` with Retry takes the table's place; the controls stay so the re
 
 The block takes its records through props and emits every action; it fetches nothing. `ActivityHistoryEvent` and `ActivityHistoryProps` are exported from `account-activity-history.vue`, and `sample.ts` holds the sample events and the fixed clock the block renders when `events` and `now` are left out (the events never show while `loading` or `error` is set).
 
-| Prop          | Type                     | What it does                                                                                                   |
-| ------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `events`      | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.          |
-| `now`         | `Date`                   | The moment relative periods count back from; pass the request time.                                            |
-| `range`       | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.    |
-| `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh. |
-| `error`       | `string`                 | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                           |
-| `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                |
+| Prop          | Type                     | What it does                                                                                                                                                                                                                                                 |
+| ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `events`      | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.                                                                                                                                                        |
+| `now`         | `Date`                   | The moment relative periods count back from; pass the request time.                                                                                                                                                                                          |
+| `range`       | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.                                                                                                                                                  |
+| `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh.                                                                                                                                               |
+| `error`       | `ResourceErrorInput`     | Why the load failed, shown in the danger `Alert` with Retry that replaces the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                              |
 
 | Event          | Payload   | When                                                  |
 | -------------- | --------- | ----------------------------------------------------- |
@@ -158,11 +158,18 @@ Each variant is the same screen in another state: `get_block("account/account-ac
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import type { DateRangeValue } from '@aziontech/ui/date-range-picker'
+  import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
   import { type TableColumn } from '@aziontech/ui/table'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    resourceErrorMessage
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, ref } from 'vue'
 
   import ActivityControls from './parts/activity-controls.vue'
@@ -197,8 +204,8 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     now?: Date
     /** A request is in flight: with no events it is the first load, with events a refresh. */
     loading?: boolean
-    /** Why the events could not load; a danger alert with Retry replaces the table. */
-    error?: string
+    /** Why the events could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
   }
@@ -222,6 +229,21 @@ Each variant is the same screen in another state: `get_block("account/account-ac
 
   const entries = computed<ActivityHistoryEvent[]>(
     () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
+  )
+  const errorKind = computed(() => resourceErrorKind(props.error))
+  const errorMessage = computed(() => resourceErrorMessage(props.error))
+  const errorState = computed(() =>
+    errorKind.value === 'permission'
+      ? {
+          icon: 'az az-lock',
+          title: "You can't view activity",
+          description: 'Ask an account owner for access to the activity history.'
+        }
+      : {
+          icon: 'az az-search',
+          title: 'Account not found',
+          description: 'This account no longer exists or you followed an old link.'
+        }
   )
   const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
   const clock = computed(
@@ -321,10 +343,10 @@ Each variant is the same screen in another state: `get_block("account/account-ac
           />
 
           <Alert
-            v-if="error"
+            v-if="error && errorKind === 'generic'"
             severity="danger"
           >
-            {{ error }}
+            {{ errorMessage }}
             <template #actions>
               <Button
                 label="Retry"
@@ -334,6 +356,20 @@ Each variant is the same screen in another state: `get_block("account/account-ac
               />
             </template>
           </Alert>
+          <Card
+            key="blocked"
+            v-else-if="error"
+            :padded="false"
+            data-testid="account-activity-history__blocked"
+            :data-type="errorKind"
+          >
+            <EmptyState
+              size="medium"
+              :icon="errorState.icon"
+              :title="errorState.title"
+              :description="errorState.description"
+            />
+          </Card>
 
           <ActivityEmptyPeriod
             key="card-1"

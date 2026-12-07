@@ -8,9 +8,11 @@
     pressed?: boolean
     /** Another series is emphasized; the key fades. */
     dimmed?: boolean
+    /** The series line is dashed; the key draws as a dashed stroke. */
+    dashed?: boolean
   }
 
-  withDefaults(defineProps<Props>(), { pressed: true, dimmed: false })
+  withDefaults(defineProps<Props>(), { pressed: true, dimmed: false, dashed: false })
 
   defineSlots<{
     /** Name and readings of the series. */
@@ -27,7 +29,8 @@
     'size-2.5 shrink-0 rounded-(--shape-control) bg-(--chart-legend-key) forced-color-adjust-none transition-opacity duration-moderate-01 ' +
     'motion-reduce:transition-none ' +
     'data-[dimmed]:opacity-30 ' +
-    'data-[hidden]:opacity-30'
+    'data-[hidden]:opacity-30 ' +
+    'data-[dashed]:h-0 data-[dashed]:w-3 data-[dashed]:rounded-none data-[dashed]:border-t-2 data-[dashed]:border-dashed data-[dashed]:border-(--chart-legend-key) data-[dashed]:bg-transparent'
 </script>
 
 <template>
@@ -40,6 +43,7 @@
     <span
       :data-hidden="!pressed || null"
       :data-dimmed="dimmed || null"
+      :data-dashed="dashed || null"
       :style="{ '--chart-legend-key': color }"
       :class="KEY_CLASS"
     />

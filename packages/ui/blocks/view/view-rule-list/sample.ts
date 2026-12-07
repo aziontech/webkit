@@ -1,4 +1,9 @@
-import type { BehaviorDefinition, BuilderPhase, RuleDetails } from './lib/rule-builder'
+import type {
+  BehaviorDefinition,
+  BuilderPhase,
+  RuleBuilderSources,
+  RuleDetails
+} from './lib/rule-builder'
 import type { RuleListPhase, RuleListRule } from './view-rule-list.vue'
 
 export const sampleApplicationRules: RuleListRule[] = [
@@ -442,3 +447,13 @@ export const sampleOperators = [
   { value: 'exists', label: 'exists' },
   { value: 'does-not-exist', label: 'does not exist' }
 ]
+
+export const sampleRuleSources: RuleBuilderSources = {
+  behaviors: sampleBehaviorCatalog,
+  operators: sampleOperators,
+  variables: sampleVariables,
+  phaseVariables: samplePhaseVariables,
+  policies: samplePolicies,
+  cacheSettings: sampleOptionSources['cache-settings'],
+  services: sampleOptionSources.services
+}

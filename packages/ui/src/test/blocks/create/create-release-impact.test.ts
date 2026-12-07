@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import type { ReleaseImpactResource } from '../../../../blocks/create/create-release-impact/create-release-impact.vue'
 import CreateReleaseImpact from '../../../../blocks/create/create-release-impact/create-release-impact.vue'
 import ReleaseImpactSettings from '../../../../blocks/create/create-release-impact/variants/choose-settings.vue'
+import PickResource from '../../../../blocks/create/create-release-impact/variants/pick-resource.vue'
+import { toast } from '../../../components/feedback/toast'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -135,6 +137,35 @@ const pressShortcut = (key: string, target: Element = document.body) => {
   target.dispatchEvent(event)
   return event
 }
+
+describe('create-release-impact navigation and toasts', () => {
+  it('emits cancel from a plain Cancel button, and links it only when cancelHref is given', async () => {
+    const view = render(CreateReleaseImpact)
+    const cancel = screen.getByRole('button', { name: 'Cancel' })
+    expect(cancel.tagName).toBe('BUTTON')
+    await fireEvent.click(cancel)
+    expect(view.emitted('cancel')).toHaveLength(1)
+    view.unmount()
+    render(CreateReleaseImpact, { props: { cancelHref: '/services/web-app' } })
+    expect(screen.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe(
+      '/services/web-app'
+    )
+  })
+
+  it('leaves a toast it did not raise alone while its run starts and ends', async () => {
+    toast.info('Someone else', { id: 'release-impact-run', duration: 0 })
+    const view = render(CreateReleaseImpact, { props: { deploying: true } })
+    await view.rerender({ deploying: false, deployed: true })
+    expect(await screen.findByText('Someone else')).toBeTruthy()
+    toast.dismiss('release-impact-run')
+  })
+
+  it('offers the resources it is given in a Resource picker', () => {
+    render(PickResource)
+    const picker = screen.getByRole('combobox', { name: 'Resource' })
+    expect(picker.textContent).toContain('web-app')
+  })
+})
 
 describe('create-release-impact keyboard', () => {
   it('opens the deploy confirmation on Command Enter', async () => {

@@ -36,7 +36,8 @@
   "Give the sparkline the same buckets as the chart below it, about twelve points.",
   "For a KPI strip that reads as one band (an overview's usage row), put the tiles in a `StatTileGroup`; do not hand-build the card, the grid or the dividers. Separate tiles are for figures that stand alone.",
   "Use `variant=\"mono\"` (default) for usage figures with a delta, `variant=\"sans\"` for a summary row of plain figures (requests, data transferred, error rate) above its charts. Keep one variant per row.",
-  "Pass the delta as the raw percentage (`12.4`); the tile prints at most two decimals and drops trailing zeros (`+12.4%`, `+3%`)."
+  "Pass the delta as the raw percentage (`12.4`); the tile prints at most two decimals and drops trailing zeros (`+12.4%`, `+3%`).",
+  "When the metric is itself a rate (cache hit ratio, error rate), pass the difference of the two rates with `deltaUnit=\"points\"`: the tile prints `+2 pp` and reads \"+2 percentage points\", so a move from 80% to 82% is not misread as a 2% relative rise."
  ],
  "props": [
   {
@@ -80,6 +81,13 @@
    "default": "null",
    "required": "false",
    "doc": "Signed change against the named period, in percent, printed with at most two decimals and no trailing zeros. Null hides the delta."
+  },
+  {
+   "name": "deltaUnit",
+   "type": "'percent' | 'points'",
+   "default": "'percent'",
+   "required": "false",
+   "doc": "What the delta counts: a relative change in percent, or an absolute change of a rate in percentage points (pp), as a cache hit ratio moving from 80% to 82% is +2 pp."
   },
   {
    "name": "deltaLabel",

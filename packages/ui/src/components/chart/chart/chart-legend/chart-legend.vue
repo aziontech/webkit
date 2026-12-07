@@ -25,6 +25,7 @@
       id: entry.id,
       name: entry.name,
       color: entry.color,
+      dashed: entry.source.dashed === true,
       total: ctx.formatValue(entry.total),
       hidden: ctx.hidden.value.has(entry.id),
       dimmed: ctx.emphasized.value !== null && ctx.emphasized.value !== entry.id
@@ -46,6 +47,7 @@
     >
       <ChartLegendButton
         :color="entry.color"
+        :dashed="entry.dashed"
         :pressed="!entry.hidden"
         :dimmed="entry.dimmed"
         :data-testid="`${testId}__item`"

@@ -102,7 +102,6 @@
 <template>
   <FormDrawer
     :open="open"
-    submit-label="Create deployment settings"
     title="Create deployment settings"
     description="A Deployment Setting says how a deploy routes: whether versions lock the resource IDs they shipped with, and how many of them take traffic. An environment publishes with exactly one."
     shortcut-label="Create deployment settings"

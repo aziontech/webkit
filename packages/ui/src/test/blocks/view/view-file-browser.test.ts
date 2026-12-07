@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/vue'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   type AzionStorageObjectsResponse,
@@ -227,5 +228,50 @@ describe('view/view-file-browser block', () => {
     await waitFor(() => expect(document.activeElement).toBe(files))
     const field = files.closest<HTMLElement>('[role="dialog"]')!.querySelector('[role="combobox"]')!
     expect(field.getAttribute('aria-expanded')).not.toBe('true')
+  })
+})
+
+describe('view/view-file-browser New folder', () => {
+  const openNewFolder = async (view: ReturnType<typeof render>) => {
+    await userEvent.click(
+      view.getAllByRole('button', { name: 'More actions for Add to files' })[0]!
+    )
+    await userEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'New folder' })))
+    return waitFor(() => view.getByRole('dialog', { name: 'New folder' }))
+  }
+
+  it('validates the name on submit and emits create-folder with the open path', async () => {
+    const view = render(ViewFileBrowser, { props: { path: 'site/' } })
+    const dialog = await openNewFolder(view)
+    const create = within(dialog).getByRole('button', { name: 'Create folder' })
+    await userEvent.click(create)
+    expect(within(dialog).getByText('Enter a folder name.')).toBeTruthy()
+    const input = within(dialog).getByRole('textbox', { name: 'Folder name' })
+    await userEvent.type(input, 'a/b')
+    await userEvent.click(create)
+    expect(within(dialog).getByText("A folder name can't contain a slash.")).toBeTruthy()
+    expect(view.emitted('create-folder')).toBeUndefined()
+    await userEvent.clear(input)
+    await userEvent.type(input, ' images ')
+    await userEvent.click(create)
+    expect(view.emitted<[Event, unknown]>('create-folder')?.[0]?.[1]).toEqual({
+      name: 'images',
+      path: 'site/'
+    })
+  })
+
+  it('keeps the dialog open with folderError and closes it on a clean end', async () => {
+    const view = render(ViewFileBrowser)
+    const dialog = await openNewFolder(view)
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Folder name' }), 'logs')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create folder' }))
+    await view.rerender({ creatingFolder: true })
+    await view.rerender({ creatingFolder: false, folderError: 'A folder named logs exists.' })
+    await waitFor(() =>
+      expect(within(dialog).getByText('A folder named logs exists.')).toBeTruthy()
+    )
+    await view.rerender({ creatingFolder: true, folderError: '' })
+    await view.rerender({ creatingFolder: false })
+    await waitFor(() => expect(view.queryByRole('dialog', { name: 'New folder' })).toBeNull())
   })
 })
