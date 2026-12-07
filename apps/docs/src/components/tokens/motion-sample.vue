@@ -123,7 +123,7 @@
         <span
           v-else-if="shape === 'marquee'"
           :class="motion"
-          class="absolute inset-y-0 left-0 flex w-48 items-center motion-reduce:animate-none"
+          class="absolute inset-y-0 start-0 flex w-48 items-center motion-reduce:animate-none"
           :style="{ animationDuration: '4s' }"
         >
           <span
