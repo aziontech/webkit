@@ -5802,3 +5802,5 @@ Budget-raise: locales-console-mockup-es 2.2 KB → 2.75 KB (measured 2.71 KB): 3
 Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.42 KB): `useAutoplayProgress` reads prefers-reduced-motion only after mount, so its MediaTabs hydrate the server HTML under reduced motion (the QuoteTabs hydration mismatch on page/page-home and page/page-product, run R4 integration).
 
 Budget-raise: package unpacked 38,180,000 → 38,190,000 bytes (measured 38,187,026): the run R4 lanes and the asset-library commits each fit the budget, merged they do not (R4-INT-2, raises added at merge).
+
+Budget-raise: media-tabs 10.75 KB → 10.8 KB (measured 10.75 KB), console-trace-scene 78.6 KB → 78.8 KB (measured 78.76 KB), feature-scroll-section 27.85 KB → 28 KB (measured 27.97 KB), feature-tabs-section 59.75 KB → 59.9 KB (measured 59.88 KB): Vite 8.4.1 and rolldown 1.3.4 split these four entries' static imports a little differently (R4-INT-10); every other entry stays within its budget and doc-markdown drops to 43.81 KB.
