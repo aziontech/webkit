@@ -103,7 +103,7 @@
               </AccordionTrigger>
               <AccordionContent>
                 <p
-                  class="m-0 max-w-(--container-2xl) px-(--accordion-inset) pb-(--spacing-md) text-body-sm text-(--text-muted)"
+                  class="m-0 max-w-(--container-2xl) px-(--accordion-inset) pt-(--spacing-xs) pb-(--spacing-md) text-body-sm text-(--text-muted)"
                 >
                   <slot
                     name="answer"
