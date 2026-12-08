@@ -96,9 +96,7 @@
                 index === items.length - 1 && 'border-b-0 data-[state=open]:border-b-0'
               ]"
             >
-              <AccordionTrigger
-                class="border-b-0! py-(--spacing-md) data-[state=open]:min-h-0 data-[state=open]:pb-0"
-              >
+              <AccordionTrigger class="border-b-0! py-(--spacing-md)">
                 <span class="text-body-md text-(--text-default)">{{ item.question }}</span>
               </AccordionTrigger>
               <AccordionContent>
