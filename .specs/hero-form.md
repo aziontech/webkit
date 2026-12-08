@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 1
 created: 2026-11-05
-last_updated: 2026-11-05
-checksum: 7fcef4a0ed7c677a4b4862fc5804d70dfc584be96a15684f3c500e403c5ee6ef
+last_updated: 2026-11-28
+checksum: 7aae80130f2c9dad6bfbe997e14b8821ca441970e62633431094ee7deef31a8c
 ---
 # HeroForm — Component Spec
 
@@ -121,6 +121,7 @@ const onSubmit = async (event, values) => {
 - `submitted` (prop): the form is replaced by a success `Message` with `messages.success`; `data-submitted` on the root
 - `error` (prop): a danger `Message` with `messages.error` shows under the button; the form stays editable; `data-error` on the root
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `carouselMarks` is empty the strip is omitted
+- Sticky column: from `lg`, the form column pins below the banner (`data-sticky` on the form's column) while the reader scrolls past the highlights list; with no `items` the hero title pins instead, so only one column is ever pinned. The highlights list is capped at `var(--container-md)`
 
 ## Motion & Animations
 
