@@ -63,7 +63,7 @@
     mediaPadded?: boolean
     /** URL the band links to. With it set the media cell is one link named by the band's title, a click anywhere else on the band follows it, and hovering the band reveals the chevron affordance and the hover state of its link actions. */
     mediaHref?: string
-    /** Where the copy sits down its cell. `top` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` gathers the copy and its actions into one block on the cell's vertical middle. */
+    /** Where the copy sits down its cell. `top` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` sets the copy on the cell's vertical middle and still floors the actions, so they line up with the media cell's chevron affordance. */
     align?: MediaSplitAlign
     /** Type scale and air of the copy. `medium` sets the headline at heading-md for a band beside other content; `large` sets it at heading-xl with a larger description and pads the copy cell a step wider, for a band that carries only its headline and actions. */
     size?: MediaSplitSize
@@ -185,10 +185,10 @@
           class="min-w-0 group-data-[kind=media-start]/split:lg:order-last group-data-[kind=media-start]/split:data-[orientation=vertical]:order-last"
         >
           <div
-            class="flex h-full flex-col justify-between gap-(--spacing-xxl) p-(--spacing-xl) group-data-[size=large]/split:p-(--spacing-xxl) group-data-[fill=canvas]/split:bg-(--bg-canvas) group-data-[fill=surface]/split:bg-(--bg-surface) group-data-[align=center]/split:justify-center"
+            class="flex h-full flex-col justify-between gap-(--spacing-xxl) p-(--spacing-xl) group-data-[size=large]/split:p-(--spacing-xxl) group-data-[fill=canvas]/split:bg-(--bg-canvas) group-data-[fill=surface]/split:bg-(--bg-surface)"
           >
             <div
-              class="flex max-w-(--container-md) flex-col gap-(--spacing-lg) group-data-[size=large]/split:max-w-(--container-lg)"
+              class="flex max-w-(--container-md) flex-col gap-(--spacing-lg) group-data-[size=large]/split:max-w-(--container-lg) group-data-[align=center]/split:my-auto"
             >
               <Overline
                 v-if="eyebrow"
@@ -261,7 +261,7 @@
               v-if="isMediaLink"
               aria-hidden="true"
               :data-testid="`${testId}__media-affordance`"
-              class="pointer-events-none absolute right-(--spacing-xl) bottom-(--spacing-xl) z-20 inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) bg-(--secondary) px-(--spacing-xs) text-button-md text-(--secondary-contrast) opacity-0 transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance group-hover/split:translate-x-0 group-hover/split:opacity-100 group-focus-visible/media:translate-x-0 group-focus-visible/media:opacity-100 motion-reduce:transition-none"
+              class="pointer-events-none absolute right-(--spacing-xl) bottom-(--spacing-xl) group-data-[size=large]/split:right-(--spacing-xxl) group-data-[size=large]/split:bottom-(--spacing-xxl) z-20 inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) bg-(--secondary) px-(--spacing-xs) text-button-md text-(--secondary-contrast) group-data-[size=large]/split:h-10 group-data-[size=large]/split:min-w-10 group-data-[size=large]/split:text-button-lg opacity-0 transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance group-hover/split:translate-x-0 group-hover/split:opacity-100 group-focus-visible/media:translate-x-0 group-focus-visible/media:opacity-100 motion-reduce:transition-none"
             >
               <i class="pi pi-chevron-right text-[length:inherit] leading-none" />
             </span>

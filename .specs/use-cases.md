@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 1
 created: 2026-11-04
-last_updated: 2026-11-04
-checksum: 6d7a25aa808839d90d5db877ff836454816eeac4fa6f8084e0bfa2ec61632536
+last_updated: 2026-11-27
+checksum: 3d7a2173914d3de9bc4da4a063098d7a01a872f08a4f47b95a17f94973c2d180
 ---
 
 # UseCases — Component Spec
@@ -67,7 +67,7 @@ import UseCases from '@aziontech/webkit/use-cases'
 | `title` | `string` | `''` | false | Headline of the band, rendered as its `h2` in the title cell. |
 | `description` | `string` | `''` | false | One-line lead under the headline. |
 | `primaryAction` | `UseCasesAction` | `undefined` | false | Button pinned to the foot of the title cell; `{ label, href, trailing? }` where `trailing` adds the chevron. Omitted when absent. |
-| `items` | `UseCasesItem[]` | `[]` | false | The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`. |
+| `items` | `UseCasesItem[]` | `[]` | false | The use cases rendered as frame cells, in order; each item is `{ icon, title, description, href? }`, and an `href` renders the cell as a link. |
 
 ## Events
 

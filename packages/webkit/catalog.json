@@ -10942,7 +10942,7 @@
           "type": "MediaSplitAlign",
           "default": "'top'",
           "required": "false",
-          "doc": "Where the copy sits down its cell. `top` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` gathers the copy and its actions into one block on the cell's vertical middle."
+          "doc": "Where the copy sits down its cell. `top` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` sets the copy on the cell's vertical middle and still floors the actions, so they line up with the media cell's chevron affordance."
         },
         {
           "name": "size",
@@ -14310,6 +14310,12 @@
       "kind": "asset",
       "treeShakeableImport": "@aziontech/webkit/assets/aws-extended-reversed.svg"
     },
+    "assets/azure-symbol-color.svg": {
+      "import": "@aziontech/webkit/assets/azure-symbol-color.svg",
+      "target": "./src/assets/logos/frameworks/azure-symbol-color.svg",
+      "kind": "asset",
+      "treeShakeableImport": "@aziontech/webkit/assets/azure-symbol-color.svg"
+    },
     "assets/axur-extended-color.svg": {
       "import": "@aziontech/webkit/assets/axur-extended-color.svg",
       "target": "./src/assets/logos/clients/axur-extended-color.svg",
@@ -14885,6 +14891,12 @@
       "target": "./src/assets/logos/frameworks/gatsby-symbol-mono.svg",
       "kind": "asset",
       "treeShakeableImport": "@aziontech/webkit/assets/gatsby-symbol-mono.svg"
+    },
+    "assets/gcp-symbol-color.svg": {
+      "import": "@aziontech/webkit/assets/gcp-symbol-color.svg",
+      "target": "./src/assets/logos/frameworks/gcp-symbol-color.svg",
+      "kind": "asset",
+      "treeShakeableImport": "@aziontech/webkit/assets/gcp-symbol-color.svg"
     },
     "assets/gcp-symbol-mono.svg": {
       "import": "@aziontech/webkit/assets/gcp-symbol-mono.svg",
@@ -17714,6 +17726,79 @@
         "Give every badge an `alt` naming the certification; the pill repeats it for sighted readers."
       ]
     },
+    "connectors-band": {
+      "import": "@aziontech/webkit/connectors-band",
+      "target": "./src/components/sections/connectors-band/connectors-band.vue",
+      "kind": "component",
+      "treeShakeableImport": "@aziontech/webkit/connectors-band",
+      "category": "sections",
+      "structure": "monolithic",
+      "status": "implemented",
+      "props": [
+        {
+          "name": "marks",
+          "type": "ConnectorsBandMark[]",
+          "default": "[]",
+          "required": "false",
+          "doc": "The marks set on tiles, in order, the first half on the left and the rest on the right; each item is `{ key, src, alt, darkSrc?, width? }`."
+        },
+        {
+          "name": "anchor",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "In-page id set on the band's root, so a hash link can target it."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "Overline above the statement."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "The statement the connectors dock into, rendered by the section title as its `h2`."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "Supporting sentence under the statement."
+        },
+        {
+          "name": "primaryAction",
+          "type": "ConnectorsBandAction",
+          "default": "undefined",
+          "required": "false",
+          "doc": "Button under the statement; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent."
+        }
+      ],
+      "purpose": "The \"where we connect\" band of a marketing page: a centered statement with an optional button, framed in the middle of the band, with partner marks set on tiles to either side and a connector routed from each tile into the statement. It is a page section — the site places it from a `{ _id: 'connectors-band', props }` entry and binds `props` straight onto it — and it composes `section-module`, `section-title`, `frame-box` and `button`. The connectors are measured from the rendered layout, so they follow the tiles at every width; on narrow screens the tiles wrap in a row under the statement and the connectors rise into it.",
+      "useWhen": [
+        "To show that Azion plugs into a set of named platforms (cloud marketplaces, providers, distributors) and the statement is what those platforms connect to.",
+        "With two to eight marks; the first half sits on the left, the rest on the right."
+      ],
+      "avoidWhen": [
+        "For a wall of customer logos with no relationship to show → use `logo-wall-quote` or `recognition-marquee`.",
+        "For integrations the reader browses or filters → use `listing-browser`.",
+        "For a product diagram with named nodes and flows → use `architecture-tabs`."
+      ],
+      "related": [
+        "section-title` — the statement the connectors dock into.",
+        "logo-wall-quote` — marks as social proof, without connectors.",
+        "stats-band` — the same frame and marks, for figures."
+      ],
+      "bestPractices": [
+        "Pass a `darkSrc` for any mark drawn in black or in a color that disappears on the dark canvas.",
+        "Tune each mark's `width` so the marks read at the same optical size inside their tiles.",
+        "Keep the `title` to one line on desktop; the hub is sized for a short statement."
+      ]
+    },
     "contact-hub": {
       "import": "@aziontech/webkit/contact-hub",
       "target": "./src/components/sections/contact-hub/contact-hub.vue",
@@ -18806,7 +18891,7 @@
           "type": "MediaSplitBandSize",
           "default": "'medium'",
           "required": "false",
-          "doc": "Type scale of the copy; `large` sets the headline at heading-xl and centres the copy beside the media."
+          "doc": "Type scale of the copy; `large` sets the headline at heading-xl, centres the copy beside the media and sets the buttons large."
         },
         {
           "name": "scene",
@@ -19468,11 +19553,61 @@
           "default": "[]",
           "required": "false",
           "doc": "The figures rendered as cells, in order; each item is `{ value, label, prefix?, suffix? }` where `value` is the figure, `label` its caption, and `prefix` / `suffix` the qualifier and unit set beside it."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "Overline above the section title."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "Headline of the band, rendered by the section title as its `h2`; the band renders no header when empty."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "Supporting sentence under the headline."
+        },
+        {
+          "name": "kind",
+          "type": "StatsBandKind",
+          "default": "'centered'",
+          "required": "false",
+          "doc": "Layout of the header: `centered`, `left`, or `horizontal` with the headline and description in two columns."
+        },
+        {
+          "name": "size",
+          "type": "StatsBandSize",
+          "default": "'medium'",
+          "required": "false",
+          "doc": "Step of the section title on the heading scale."
+        },
+        {
+          "name": "primaryAction",
+          "type": "StatsBandAction",
+          "default": "undefined",
+          "required": "false",
+          "doc": "Filled button under the section title; `{ label, href, trailing?, target? }`."
+        },
+        {
+          "name": "secondaryAction",
+          "type": "StatsBandAction",
+          "default": "undefined",
+          "required": "false",
+          "doc": "Outlined button beside the first; `{ label, href, trailing?, target? }`."
         }
       ],
-      "purpose": "The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit. It is a page section — the site places it from a `{ _id: 'stats-band', props }` entry and binds `props` straight onto it — and it composes `section-module`, `frame-box` and `big-numbers`, which owns the figures' scale and layout.",
+      "purpose": "The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit, optionally opened by a section title with up to two buttons. It is a page section — the site places it from a `{ _id: 'stats-band', props }` entry and binds `props` straight onto it — and it composes `section-module`, `section-title`, `frame-box` and `big-numbers`, which owns the figures' scale and layout. The frame draws a registration mark on all four corners.",
       "useWhen": [
-        "To state reach, scale or results in three to five figures right after a hero or a claim."
+        "To state reach, scale or results in three to five figures right after a hero or a claim.",
+        "To open a page block with a headline whose proof is the figures under it; set `title` and, when the block leads somewhere, `primaryAction`."
       ],
       "avoidWhen": [
         "For figures that need a quote or a logo beside them → use `network-section` or `logo-wall-quote`.",
@@ -19480,11 +19615,13 @@
       ],
       "related": [
         "big-numbers` — the figure row this band frames.",
+        "section-title` — the header the band renders when `title` is set.",
         "network-section` — the band that pairs claims with client outcomes."
       ],
       "bestPractices": [
         "Keep `value` short and the unit in `suffix`, so the figure reads at a glance.",
-        "Three to five items; more than that and the figures stop reading as a band."
+        "Three to five items; more than that and the figures stop reading as a band.",
+        "Use the `horizontal` header with a `large` title when the headline is the statement and the figures back it up."
       ]
     },
     "step-grid": {
@@ -19955,7 +20092,7 @@
           "type": "UseCasesItem[]",
           "default": "[]",
           "required": "false",
-          "doc": "The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`."
+          "doc": "The use cases rendered as frame cells, in order; each item is `{ icon, title, description, href? }`, and an `href` renders the cell as a link."
         }
       ],
       "purpose": "The \"what teams use it for\" band of a product page: a three-column frame whose first cell carries the band's overline, headline, lead and one call to action, followed by one cell per use case. It is a page section — the site places it from a `{ _id: 'use-cases', props }` entry and binds `props` straight onto it — so its whole API is the props below, and it composes `card-grid`, `frame-box`, `overline`, `topic` and `button` rather than owning any anatomy of its own.",
