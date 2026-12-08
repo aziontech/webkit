@@ -42,7 +42,7 @@
     title?: string
     /** Paragraph under the headline. */
     description?: string
-    /** Type scale of the copy; `large` sets the headline at heading-xl and centres the copy beside the media. */
+    /** Type scale of the copy; `large` sets the headline at heading-xl, centres the copy beside the media and sets the buttons large. */
     size?: MediaSplitBandSize
     /** Scene drawn in the media cell, `{ component }` naming a webkit scene asset; wins over `illustration`. */
     scene?: MediaSplitBandScene
@@ -148,7 +148,7 @@
             :href="primary.href"
             :target="primary.target"
             kind="secondary"
-            size="medium"
+            :size="size"
             :icon="primary.trailing ? 'pi pi-chevron-right' : ''"
             :icon-position="primary.trailing ? 'trailing' : 'leading'"
             :animated="Boolean(primary.trailing)"
@@ -160,7 +160,7 @@
             :href="secondary.href"
             :target="secondary.target"
             kind="outlined"
-            size="medium"
+            :size="size"
             :icon="secondary.trailing ? 'pi pi-chevron-right' : ''"
             :icon-position="secondary.trailing ? 'trailing' : 'leading'"
             :animated="Boolean(secondary.trailing)"

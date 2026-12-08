@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 1
 created: 2026-11-05
-last_updated: 2026-11-13
-checksum: cf2f16bb60ca0d8b8ce001e34964f7ea6dcc6221af4e90409c595f852e4666a1
+last_updated: 2026-11-26
+checksum: 7cab16dd492348262ac7312fc5fa27fdf8533a6e4b13e993c742624de7dfb08a
 ---
 # MediaSplitStack — Component Spec
 
@@ -105,7 +105,7 @@ _none_
 - ARIA: the run is a `<section>` named by its title (`aria-label`) when one is set; each band is `media-split`'s own section named by the band's title, with its headline as an `h2`; illustrations are named by `illustrationLabel`, or decorative when empty.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `section-title`, `media-split` and `button`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the run adds no motion.
-- Touch target ≥40×40 px: the medium buttons and the band links.
+- Touch target ≥40×40 px: the large buttons and the band links.
 
 ## Stories (Storybook)
 
