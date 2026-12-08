@@ -200,7 +200,8 @@ const PROPOSAL = {
     '/marketing/documents',
     '/marketing/spreadsheets',
     '/marketing/social',
-    '/marketing/events'
+    '/marketing/events',
+    '/marketing/client-logos'
   ],
   ai: ['/ai', '/ai/generative-ui']
 } as const
@@ -377,6 +378,7 @@ test('Brand and the English-only pages elsewhere: no translated strings, pages r
       '/foundations/messages',
       '/foundations/sample-data',
       '/foundations/visual-language',
+      '/marketing/client-logos',
       '/marketing/documents',
       '/marketing/events',
       '/marketing/slides',

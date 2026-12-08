@@ -314,7 +314,7 @@ export const ptBR: Messages = {
   areaProductUi: 'UI de produto',
   areaWebsite: 'Site',
   areaMarketing: 'Marketing',
-  marketingTemplates: 'Modelos',
+  marketingTemplates: 'Time Azion',
   foundationsIntro: 'A base visual e de comportamento que toda superfície compartilha.',
   productUiIntro: 'Azion UI, a biblioteca com que o Azion Console é construído.',
   websiteIntro: 'Como construir o azion.com e o site da documentação.',

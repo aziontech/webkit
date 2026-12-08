@@ -2,7 +2,8 @@
  "items": [
   {
    "name": "agibank",
-   "label": "Agibank"
+   "label": "Agibank",
+   "client": true
   },
   {
    "name": "amazon-kinesis",
@@ -16,7 +17,8 @@
   },
   {
    "name": "america-movil",
-   "label": "América Móvil"
+   "label": "América Móvil",
+   "client": true
   },
   {
    "name": "angular",
@@ -36,7 +38,8 @@
   },
   {
    "name": "axur",
-   "label": "Axur"
+   "label": "Axur",
+   "client": true
   },
   {
    "name": "azure",
@@ -49,7 +52,8 @@
   },
   {
    "name": "caixa",
-   "label": "Caixa"
+   "label": "Caixa",
+   "client": true
   },
   {
    "name": "cloudflare-workers",
@@ -57,15 +61,18 @@
   },
   {
    "name": "coca-cola",
-   "label": "Coca-Cola"
+   "label": "Coca-Cola",
+   "client": true
   },
   {
    "name": "contabilizei",
-   "label": "Contabilizei"
+   "label": "Contabilizei",
+   "client": true
   },
   {
    "name": "dafiti",
-   "label": "Dafiti"
+   "label": "Dafiti",
+   "client": true
   },
   {
    "name": "datadog",
@@ -94,7 +101,8 @@
   },
   {
    "name": "exame",
-   "label": "Exame"
+   "label": "Exame",
+   "client": true
   },
   {
    "name": "forrester",
@@ -102,7 +110,8 @@
   },
   {
    "name": "fourbank",
-   "label": "Fourbank"
+   "label": "Fourbank",
+   "client": true
   },
   {
    "name": "frost-and-sullivan",
@@ -144,11 +153,13 @@
   },
   {
    "name": "global-fashion-group",
-   "label": "Global Fashion Group"
+   "label": "Global Fashion Group",
+   "client": true
   },
   {
    "name": "gpa",
-   "label": "GPA"
+   "label": "GPA",
+   "client": true
   },
   {
    "name": "grafana",
@@ -164,7 +175,8 @@
   },
   {
    "name": "herospark",
-   "label": "HeroSpark"
+   "label": "HeroSpark",
+   "client": true
   },
   {
    "name": "hexo",
@@ -180,7 +192,8 @@
   },
   {
    "name": "itau",
-   "label": "Itaú"
+   "label": "Itaú",
+   "client": true
   },
   {
    "name": "jekyll",
@@ -192,15 +205,18 @@
   },
   {
    "name": "madeiramadeira",
-   "label": "MadeiraMadeira"
+   "label": "MadeiraMadeira",
+   "client": true
   },
   {
    "name": "magalu",
-   "label": "Magalu"
+   "label": "Magalu",
+   "client": true
   },
   {
    "name": "netshoes",
-   "label": "Netshoes"
+   "label": "Netshoes",
+   "client": true
   },
   {
    "name": "nextjs",
@@ -216,7 +232,8 @@
   },
   {
    "name": "nzn",
-   "label": "NZN"
+   "label": "NZN",
+   "client": true
   },
   {
    "name": "openai",
@@ -228,7 +245,8 @@
   },
   {
    "name": "prime-video",
-   "label": "Prime Video"
+   "label": "Prime Video",
+   "client": true
   },
   {
    "name": "qwik",
@@ -236,7 +254,8 @@
   },
   {
    "name": "radware",
-   "label": "Radware"
+   "label": "Radware",
+   "client": true
   },
   {
    "name": "react",
@@ -248,7 +267,8 @@
   },
   {
    "name": "renner",
-   "label": "Renner"
+   "label": "Renner",
+   "client": true
   },
   {
    "name": "rust",
@@ -283,7 +303,8 @@
   {
    "name": "zoop",
    "label": "Zoop",
-   "wordmark": true
+   "wordmark": true,
+   "client": true
   }
  ]
 }

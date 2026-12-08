@@ -64,9 +64,7 @@
     category.value && category.value !== 'missing' ? category.value : null
   )
 
-  const title = computed(
-    () => shownCategory.value?.title ?? copy.value?.title ?? t.value.assets
-  )
+  const title = computed(() => shownCategory.value?.title ?? copy.value?.title ?? t.value.assets)
   const lead = computed(
     () => shownCategory.value?.summary ?? copy.value?.summary ?? ASSET_LIBRARY_LEAD
   )
@@ -92,13 +90,15 @@
     ]
   }
 
+  const publicMarks = assets.brandMarks.filter((mark) => !mark.client)
+
   const counts: Record<AssetKind, number> = {
     illustrations: assets.illustrations.length,
     'product-visuals': assets.productVisuals.length,
     scenes: assets.scenes.length,
     diagrams: assets.diagrams.length,
     backdrops: assets.backdrops.length,
-    'brand-marks': assets.brandMarks.length
+    'brand-marks': publicMarks.length
   }
 
   const overview = ASSET_KINDS.map((item) => ({
@@ -194,7 +194,7 @@
   }
 
   const marqueeMarks = computed(() =>
-    assets.brandMarks.filter((mark) => !mark.wordmark).map((mark) => mark.name)
+    publicMarks.filter((mark) => !mark.wordmark).map((mark) => mark.name)
   )
 </script>
 
@@ -225,7 +225,8 @@
         <p class="text-body-md text-(--text-muted)">
           Every asset here is code, built with an agent from the same tokens and parts. Only the
           output differs: a product visual or a scene is a component, a diagram is data, a backdrop
-          is a pattern. Illustrations are deprecated: no new page takes one. The rules they share are in
+          is a pattern. Illustrations are deprecated: no new page takes one. The rules they share
+          are in
           <Link href="/foundations/visual-language">Foundations › Visual language</Link>; how they
           are added is the <code class="text-code-sm">asset-create</code> skill. Pages take an asset
           only by its registered name.
@@ -580,7 +581,7 @@
         </DeferredRender>
         <ul class="grid grid-cols-1 gap-(--spacing-xs) sm:grid-cols-2 xl:grid-cols-4">
           <li
-            v-for="item in assets.brandMarks"
+            v-for="item in publicMarks"
             :key="item.name"
             class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) p-(--spacing-xs)"
           >
