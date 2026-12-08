@@ -34,7 +34,7 @@ describe('create/create-agent-onboarding', () => {
     await fireEvent.click(screen.getByRole('radio', { name: 'Cursor' }))
     expect(view.emitted('update:agent')?.[0]).toEqual(['cursor'])
     await fireEvent.click(screen.getByRole('button', { name: 'Create token' }))
-    expect(view.emitted('create-token')?.[0]?.[1]).toBe('cursor')
+    expect((view.emitted('create-token')?.[0] as unknown[] | undefined)?.[1]).toBe('cursor')
   })
 
   it('emits the door of each other way to start, and skip', async () => {
@@ -42,7 +42,10 @@ describe('create/create-agent-onboarding', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Import: Import a repository' }))
     await fireEvent.click(screen.getByRole('button', { name: 'Browse: Start from a template' }))
     await fireEvent.click(screen.getByRole('button', { name: 'Skip to Home' }))
-    expect(view.emitted('start')?.map((args) => args[1])).toEqual(['git', 'template'])
+    expect((view.emitted('start') as unknown[][] | undefined)?.map((args) => args[1])).toEqual([
+      'git',
+      'template'
+    ])
     expect(view.emitted('skip')).toHaveLength(1)
   })
 
