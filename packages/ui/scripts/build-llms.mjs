@@ -476,7 +476,11 @@ function assetRows(kind, items) {
   if (kind === 'brandMarks')
     return table(
       ['Name', 'Description', 'Drawn as'],
-      items.map((i) => [`\`${i.name}\``, i.label ?? '', i.wordmark ? 'Text wordmark' : 'Mark'])
+      items.map((i) => [
+        `\`${i.name}\``,
+        i.label ?? '',
+        `${i.wordmark ? 'Text wordmark' : 'Mark'}${i.client ? ' (client, Azion team only)' : ''}`
+      ])
     )
   return table(
     ['Name', 'Description'],

@@ -132,6 +132,7 @@ export type DocsNamedAsset = {
   category?: string
   type?: string
   wordmark?: boolean
+  client?: boolean
   replacedBy?: string
 }
 

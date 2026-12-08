@@ -345,7 +345,7 @@ export const en = {
   areaProductUi: 'Product UI',
   areaWebsite: 'Website',
   areaMarketing: 'Marketing',
-  marketingTemplates: 'Templates',
+  marketingTemplates: 'Azion team',
   brandIntro: 'Who Azion is, visually.',
   contentIntro: 'How Azion writes.',
   foundationsIntro: 'The visual and behavior base every surface shares.',
@@ -464,6 +464,11 @@ export const en = {
       title: 'Events',
       summary: 'Badges, booth banners and stage screens.',
       lead: 'Event badges, booth banners, stage backdrops and the screens shown between talks, with the Azion brand.'
+    },
+    templatesClientLogos: {
+      title: 'Client logos',
+      summary: 'Logos of Azion clients, for the Azion team.',
+      lead: 'The logos of Azion clients, in color, one-ink and reversed versions. They are for the Azion team only and are kept apart from the public brand marks.'
     }
   },
   logo: 'Logo',

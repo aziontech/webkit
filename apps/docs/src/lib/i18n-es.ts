@@ -315,7 +315,7 @@ export const es: Messages = {
   areaProductUi: 'UI de producto',
   areaWebsite: 'Sitio web',
   areaMarketing: 'Marketing',
-  marketingTemplates: 'Plantillas',
+  marketingTemplates: 'Equipo Azion',
   foundationsIntro: 'La base visual y de comportamiento que comparte cada superficie.',
   productUiIntro: 'Azion UI, la biblioteca con la que se construye Azion Console.',
   websiteIntro: 'Cómo construir azion.com y el sitio de la documentación.',
