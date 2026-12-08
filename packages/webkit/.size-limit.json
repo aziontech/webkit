@@ -585,5 +585,10 @@
     "name": "closing-call-to-action-templates",
     "path": "src/components/sections/closing-call-to-action-templates/closing-call-to-action-templates.vue",
     "limit": "21 KB"
+  },
+  {
+    "name": "connectors-band",
+    "path": "src/components/sections/connectors-band/connectors-band.vue",
+    "limit": "9.5 KB"
   }
 ]
