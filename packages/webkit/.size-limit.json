@@ -590,5 +590,10 @@
     "name": "connectors-band",
     "path": "src/components/sections/connectors-band/connectors-band.vue",
     "limit": "9.5 KB"
+  },
+  {
+    "name": "step-grid",
+    "path": "src/components/sections/step-grid/step-grid.vue",
+    "limit": "8 KB"
   }
 ]

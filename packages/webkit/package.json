@@ -780,6 +780,7 @@
     "./site-footer": "./src/components/sections/site-footer/site-footer.vue",
     "./site-nav": "./src/components/sections/site-nav/site-nav.vue",
     "./stats-band": "./src/components/sections/stats-band/stats-band.vue",
+    "./step-grid": "./src/components/sections/step-grid/step-grid.vue",
     "./sticky-scroll-code": "./src/components/sections/sticky-scroll-code/sticky-scroll-code.vue",
     "./story-library": "./src/components/sections/story-library/story-library.vue",
     "./subject-library": "./src/components/sections/subject-library/subject-library.vue",

@@ -19624,6 +19624,79 @@
         "Use the `horizontal` header with a `large` title when the headline is the statement and the figures back it up."
       ]
     },
+    "step-grid": {
+      "import": "@aziontech/webkit/step-grid",
+      "target": "./src/components/sections/step-grid/step-grid.vue",
+      "kind": "component",
+      "treeShakeableImport": "@aziontech/webkit/step-grid",
+      "category": "sections",
+      "structure": "monolithic",
+      "status": "implemented",
+      "props": [
+        {
+          "name": "items",
+          "type": "StepGridItem[]",
+          "default": "[]",
+          "required": "false",
+          "doc": "The steps, in order, each numbered by its position; each item is `{ title, description }`."
+        },
+        {
+          "name": "anchor",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "In-page id set on the band's root, so a hash link can target it."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "Overline above the section title."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "Headline of the band, rendered by the section title as its `h2`."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": "''",
+          "required": "false",
+          "doc": "Supporting sentence under the headline."
+        },
+        {
+          "name": "primaryAction",
+          "type": "StepGridAction",
+          "default": "undefined",
+          "required": "false",
+          "doc": "Button beside the headline; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent."
+        }
+      ],
+      "purpose": "The \"how it works\" band of a marketing page: a section title with an optional button beside it, over a framed row of numbered steps, each with a short overline title and one sentence. It is a page section — the site places it from a `{ _id: 'step-grid', props }` entry and binds `props` straight onto it — and it composes `section-module`, `section-title`, `frame-box`, `card-grid` and `button`. Each step is numbered by its position, and on wide screens a rule joins the numbers and fills in step by step when the band scrolls into view.",
+      "useWhen": [
+        "To explain a process the reader goes through in order, in three to six short steps (apply, integrate, launch).",
+        "To close a page block that ends in one call to action the steps lead to; set `primaryAction`."
+      ],
+      "avoidWhen": [
+        "For capabilities or use cases that have no order → use `use-cases`.",
+        "For a feature list with icons and links → use `feature-tiles`.",
+        "For a single numbered figure or a stat row → use `stats-band`."
+      ],
+      "related": [
+        "use-cases` — the unordered sibling; same frame, cells led by an icon instead of a number.",
+        "section-title` — the header the band renders above the steps.",
+        "stats-band` — figures in a frame, when the band proves rather than explains."
+      ],
+      "bestPractices": [
+        "Keep each step `title` to one or two words; it is set as an overline.",
+        "Keep each `description` to one sentence; the step reads at a glance.",
+        "Use three, four or six steps: the grid picks three or four columns so the last row leaves the fewest empty cells."
+      ]
+    },
     "sticky-scroll-code": {
       "import": "@aziontech/webkit/sticky-scroll-code",
       "target": "./src/components/sections/sticky-scroll-code/sticky-scroll-code.vue",
