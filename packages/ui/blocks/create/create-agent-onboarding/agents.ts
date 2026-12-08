@@ -111,7 +111,7 @@ const AGENTS: Record<CreateAgentOnboardingAgentId, AgentSetup> = {
   }
 }
 
-export const AGENT_IDS = Object.keys(AGENTS) as CreateAgentOnboardingAgentId[]
+const AGENT_IDS = Object.keys(AGENTS) as CreateAgentOnboardingAgentId[]
 
 export const agentOptions: RadioGroupOption[] = AGENT_IDS.map((id) => ({
   value: id,
