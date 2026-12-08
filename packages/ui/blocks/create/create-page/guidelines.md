@@ -72,7 +72,7 @@ The block keeps the form as a local draft, validates it and emits `submit` with 
 
 | Event    | Payload           | When                                                                               |
 | -------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `submit` | `(event, values)` | Save on a valid form, and Retry in the error toast; `values` are trimmed.          |
+| `submit` | `(event, values)` | Save on a valid form, and Retry in the error `Alert`; `values` are trimmed.        |
 | `cancel` | `(event)`         | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
 
 To go live, render the block from a page that owns the request:
@@ -106,7 +106,7 @@ To go live, render the block from a page that owns the request:
 - Give every control an `aria-label` that repeats its row title.
 - Keep Cancel and the submit in the same bar, submit last, and name the submit after what it does (Save, Purge, Deploy).
 - Lock the whole `fieldset` and every control with one `loading` flag while the request is in flight, and put `:loading` on the submit.
-- On success, show a toast that names the resource and opens it; on failure, an error toast with Retry that keeps the values (`skills/azion-ui-errors`). Every submit in this block models the request: Default, CreateZone, CreatePurge, CreateService and CreateOrganization.
+- On success, show a toast that names the resource and opens it; on failure, show the danger `Alert` of section H with Retry and keep the values (`skills/azion-ui-errors`). Every submit in this block models the request: Default, CreateZone, CreatePurge, CreateService and CreateOrganization.
 
 ## Don't
 

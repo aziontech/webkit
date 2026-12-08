@@ -51,6 +51,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Interface text](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-microcopy/SKILL.md): Punctuation and case, which surface owns which words, and one word per concept.
 - [AI chat and actions](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-ai-surfaces/SKILL.md): The conversation, a streamed answer and the step where a person authorizes an action.
 - [Generative UI](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-generative-ui/SKILL.md): A model answers with Azion UI components: the catalog, the tree, validation and actions.
+- [Console screens to blocks](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-azion-resources/SKILL.md): Which block and variant draws each Azion console screen, and how many resources share one engine.
 - [Calling the Azion API](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-azion-api/SKILL.md): CORS, a dev proxy and an edge proxy, and where the personal token lives.
 - [Query explorer](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-query-explorer/SKILL.md): A Metrics and Events GraphQL explorer built from Azion UI components.
 

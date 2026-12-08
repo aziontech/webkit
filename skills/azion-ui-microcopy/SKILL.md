@@ -2,7 +2,7 @@
 name: azion-ui-microcopy
 description: The writing rules for Azion product interfaces (Console). Use whenever you author or review any interface string: page and section titles, field labels, helper text, buttons, menu and nav items, table headers, tags, tooltips, empty states, toasts, dialogs, validation messages. Fixes punctuation and capitalization (no em dash, no ampersand, no parentheses in labels, no bold in running text, sentence case with Azion product names capitalized), which surface each kind of copy belongs on (label names, description constrains, Alert explains impact, Popover defines, StatusIndicator states), one word per concept (Select not Pick, Include dependencies not Additional dependencies, Deployment topology not Composition, Review and deploy not Build and activate, Application not Edge Application, and no `edge` as a prefix or a location), navigation and IA naming, and copy that survives every breakpoint.
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-05
 scope: general
 enforced_by: [ui-verify, azion-ui-component-states, azion-ui-prefer-over-custom, review]
 ---
@@ -87,6 +87,11 @@ Three exceptions, and only three:
    `Network Lists` is the page that holds them. It does **not** lowercase in a create action, where
    the noun is the entity being brought into existence and the label has to match the page it opens —
    `Create Network List`, not `Create network list`. See section 5.
+   A label built from data (a generic list, create or delete screen for many resources) keeps this
+   rule by storing each noun in every form the copy needs (`Network List` for the entity,
+   `network list` inside a sentence, `Network Lists` for the page) and picking the form by
+   position. Code never changes the case of a noun: no `.toLowerCase()`, `.toUpperCase()` or
+   title-casing of a key (`Create waf`, `Create crl`, `Tls`). A label is never a humanized API key.
 3. **Acronyms** are uppercase: `API`, `DNS`, `TLS`, `WAF`, `HTTP`, `URL`, `JSON`, `TTL`, `CNAME`.
 
 ```
@@ -309,7 +314,7 @@ let it breathe wider. Never write long and rely on truncation.
 - A repeated per row caveat was consolidated into one `Alert`.
 - One word per concept, checked against the verb and noun tables, including the settled renames.
 - Every button names a real action, verb first, three words or fewer; `Cancel` is `Cancel`.
-- The create button is `Create <object>` at module level, `Add <Product Module>` inside a
+- The create button is `Create <Object>` (the entity's own casing, rule 2) at module level, `Add <Product Module>` inside a
   resource, and the same string appears on the page or drawer it opens.
 - Every error says what happened and what to do next; every success names the object.
 - Nav item, page title, breadcrumb, and document title use one identical name.

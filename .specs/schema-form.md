@@ -5,26 +5,26 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: bceeba0011804b0fa387553d31541203a403765c4d772cd43c9d8665f5d4b233
+checksum: 7d72fbbe35bc9f05da4397bf4c7f94f2b4236589cbf81c02132f5e47e935e944
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-05
 ---
 
 # SchemaForm — Component Spec
 
 ## Purpose
 
-A form rendered from a JSON schema: each property of an object schema becomes a `Field` with its label, description, Required marker and control, and a nested object becomes a fieldset with its own legend. It edits one value object through `v-model`, seeds the schema's defaults, validates the supported draft-07 keywords with built-in messages (on leaving a field, or only after `validate()`), and shows server messages passed by field path. It also reads the OpenAPI request-body keywords a console generates its create and edit forms from: `oneOf` with a `discriminator`, `format`, `writeOnly` and string maps (`additionalProperties`). Through the `ui` map the app adds what a schema cannot say: fields shown only while a predicate holds (`when`), choices loaded from the app (`options`), arrays of objects edited as repeatable fieldsets (`widget: 'repeat'`) and sections, one of them folded under Advanced settings. It is for forms whose fields are data (a function's arguments, an integration's settings, a resource's request body), not for forms a designer lays out by hand.
+A form rendered from a JSON schema: each property of an object schema becomes a `Field` with its label, description, Required marker and control, and a nested object becomes a fieldset with its own legend. It edits one value object through `v-model`, seeds the schema's defaults, validates the supported draft-07 keywords with built-in messages (on leaving a field, or only after `validate()`), and shows server messages passed by field path. It also reads the OpenAPI keywords such a schema may carry: `oneOf` with a `discriminator`, `format`, `writeOnly` and string maps (`additionalProperties`). Through the `ui` map the app adds what a schema cannot say: fields shown only while a predicate holds (`when`), choices loaded from the app (`options`), arrays of objects edited as repeatable fieldsets (`widget: 'repeat'`) and sections, one of them folded under Advanced settings. It is for forms whose fields are data the app only learns at run time (a function's arguments, a template's inputs, an integration's settings). A schema known at build time, an OpenAPI request body included, is not a form design: a resource's create page, settings tab or rule drawer starts from its block, with each field written by hand on the control its value takes.
 
 ## When to use
 
 - A function, template or integration declares its own arguments as a JSON schema and the console must ask for them.
 - The same settings form must follow a schema the server sends (fields added or removed without a release).
-- A form of typed values (text, choices, numbers, switches, lists) with constraints that already live in a schema.
-- A resource's create or edit drawer generated from its OpenAPI request schema, with choices read from other endpoints through a loader the app supplies.
+- A form of typed values (text, choices, numbers, switches, lists) whose schema reaches the app at run time, with choices read from other endpoints through a loader the app supplies.
 
 ## When NOT to use
 
+- A schema known at build time, an OpenAPI request body included (a resource's create page, settings tab, create drawer or rule drawer) → start from the block (`create/create-page`, `edit/edit-resource`, `create/create-drawer`, `edit/edit-rule-builder`) and write each `field` by hand with the control its value takes. An OpenAPI schema is not a form design.
 - A form with a fixed, designed layout (settings sections, create pages) → compose `field`, `input`, `select` and `switch` by hand (`edit/edit-resource`, `create/create-page`).
 - Rows of key/value pairs the user adds and removes → use `attribute-editor`.
 - Editing the schema itself, or raw JSON → use `code-editor`.
@@ -47,6 +47,8 @@ A form rendered from a JSON schema: each property of an object schema becomes a 
 - Call `validate()` on submit and stop when it returns `valid: false`; it shows every message and focuses the first invalid field.
 - Pass server rejections in `errors` keyed by path (`origin.host`): the field turns invalid with that message until the user edits it (the form-validation rule). Put a section-level failure in an `Alert` above the form, not in `errors`.
 - Use a `field:<path>` slot for a control the schema cannot express (`RadioGroup` cards, a resource picker); the slot keeps the label, description and messages.
+- Know what it renders on its own: a number is a text `Input` with a numeric keyboard, a date is typed as `YYYY-MM-DD`, an `enum` is a `Select` whose options are the raw values, a list is one value per line in a `Textarea`, and an array of objects or a free-form object is a `Textarea` holding JSON. Where the form pattern asks for another control (`NumberInput`, `DatePicker`, a `RadioGroup` with a label per value, `CodeEditor`), give it in the `field:<path>` slot; the form pattern lists each limit and its repair ("`SchemaForm`: run-time schemas only").
+- Give every `enum` value a label the reader understands through the `field:<path>` slot or `ui[path].options`; a raw API value (`read_only`) is never the option text.
 - Do not rely on unsupported keywords (`$ref`, `anyOf`, `allOf`, `if`/`then`/`else`, `uniqueItems`, `multipleOf`, `patternProperties`, a `oneOf` without a `discriminator`): they are ignored, so validate them on the server. Express an `if`/`then` as `ui[path].when`.
 - Define `ui` once in the script, not inline in the template: a new `ui` object rebuilds the fields and seeds defaults again.
 - Keep a `when` predicate pure and cheap (it runs on every change); read the second argument (the object holding the field) inside a repeat item.
@@ -283,7 +285,7 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 - DynamicFields — `when` on a field and inside repeat items, an `options` loader, and `widget: 'repeat'` for an array of objects.
 - RequestSchema — an OpenAPI request body: `oneOf` with a `discriminator`, `writeOnly`, `format`, a string map and a collapsed section.
 
-Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows the submit timing and the server `errors` path, which the Default form cannot show at rest; CustomField shows the slot and `ui`, the two escape hatches. DynamicFields shows the `ui` behaviours that change the form as the value changes, and RequestSchema the keywords a generated console form reads, neither of which the other examples can show.
+Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows the submit timing and the server `errors` path, which the Default form cannot show at rest; CustomField shows the slot and `ui`, the two escape hatches. DynamicFields shows the `ui` behaviours that change the form as the value changes, and RequestSchema the OpenAPI keywords a run-time schema may carry, neither of which the other examples can show.
 
 ## Decisions and open questions
 
