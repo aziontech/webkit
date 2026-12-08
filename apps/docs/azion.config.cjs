@@ -109,7 +109,7 @@ module.exports = {
                   conditional: 'if',
                   operator: 'matches',
                   argument:
-                    '\.(jpg|jpeg|png|gif|bmp|webp|svg|ico|ttf|otf|woff|woff2|eot|pdf|doc|docx|xls|xlsx|ppt|pptx|mp4|webm|mp3|wav|ogg|css|js|json|xml|html|txt|csv|zip|rar|7z|tar|gz|webmanifest|map|md|yaml|yml)$'
+                    '\\.(jpg|jpeg|png|gif|bmp|webp|svg|ico|ttf|otf|woff|woff2|eot|pdf|doc|docx|xls|xlsx|ppt|pptx|mp4|webm|mp3|wav|ogg|css|js|json|xml|html|txt|csv|zip|rar|7z|tar|gz|webmanifest|map|md|yaml|yml)$'
                 }
               ]
             ],
@@ -203,7 +203,7 @@ module.exports = {
                   variable: '${uri}',
                   conditional: 'if',
                   operator: 'matches',
-                  argument: '^(?!.*\/$)(?![\s\S]*\.[a-zA-Z0-9]+$).*'
+                  argument: '^(?!.*/$)(?![\\s\\S]*\\.[a-zA-Z0-9]+$).*'
                 },
                 {
                   variable: '${uri}',

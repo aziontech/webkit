@@ -20,10 +20,10 @@
 
   const providers = [
     { value: 'azion', label: 'Azion AI', icon: 'az az-azion' },
-    { value: 'google', label: 'Google', icon: 'az az-gemini' },
-    { value: 'anthropic', label: 'Anthropic', icon: 'az az-claude' },
-    { value: 'openai', label: 'OpenAI', icon: 'az az-openai' },
-    { value: 'meta', label: 'Meta', icon: 'az az-meta' }
+    { value: 'google', label: 'Google', icon: 'az-color az-gemini' },
+    { value: 'anthropic', label: 'Anthropic', icon: 'az-color az-claude' },
+    { value: 'openai', label: 'OpenAI', icon: 'az-color az-openai' },
+    { value: 'meta', label: 'Meta', icon: 'az-color az-meta' }
   ]
   const models = [
     { value: 'gemini-4-neon', label: 'Gemini 4 Neon', provider: 'google', shortcut: '⌘1' },
