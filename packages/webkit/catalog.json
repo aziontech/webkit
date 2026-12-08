@@ -1,6 +1,6 @@
 {
   "package": "@aziontech/webkit",
-  "webkitVersion": "5.13.1",
+  "webkitVersion": "5.14.0",
   "deniedPrefixes": [
     "@aziontech/webkit/src/"
   ],
