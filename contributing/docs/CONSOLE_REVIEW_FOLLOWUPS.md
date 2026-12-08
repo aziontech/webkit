@@ -6,7 +6,7 @@ blocks by hand, and delegated every form to `SchemaForm`; the strict lint preset
 nothing structural. The review asked why an agent that did read the docs would end in the same
 place.
 
-The documentation part of the answer is done on branch `run/console-docs` (the `SchemaForm` scope,
+The documentation part of the answer is on the 6.0 branch since 2026-12-08 (the `SchemaForm` scope,
 the product-to-block map in `skills/azion-ui-azion-resources`, "One engine, many resources", "From
 an API schema to controls", the Nuxt sections, whole-page states, the server mode contract and the
 contradictions the repo itself settles). This file holds what that branch did not do: code, checks,
