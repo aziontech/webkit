@@ -31,6 +31,7 @@ const EXAMPLE_DATA_ALLOWED_HOSTS = [
   'creativecommons.org',
   'figma.com',
   'opencode.ai',
+  'claude.ai',
   'monashees.com',
   'qualcommventures.com',
   'vanta.com'

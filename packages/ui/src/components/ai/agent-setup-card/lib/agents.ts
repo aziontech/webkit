@@ -10,13 +10,10 @@ export type AgentSetupCardAgentId =
   | 'devin-desktop'
   | 'opencode'
 
-/** The read-only Azion docs MCP server, as the Azion Agent Setup guides name it. */
 export const AGENT_SETUP_MCP_URL = 'https://docs-mcp.azion.com/mcp'
 
-/** Where a person creates the Azion personal token the MCP servers require. */
 export const AGENT_SETUP_TOKEN_URL = 'https://console.azion.com/personal-tokens'
 
-/** What the snippets show until the host passes a token, as the Azion docs write it. */
 export const AGENT_SETUP_TOKEN_PLACEHOLDER = '[TOKEN VALUE]'
 
 const SERVER = 'azion-docs'
@@ -24,7 +21,6 @@ const SERVER = 'azion-docs'
 interface AgentSetupDefinition {
   label: string
   icon: string
-  /** The setup the agent's Azion Agent Setup page gives, with `url` and `token` filled in. */
   snippet: (url: string, token: string) => CodeBlockTab[]
 }
 
@@ -148,7 +144,6 @@ export const AGENT_SETUP_IDS: AgentSetupCardAgentId[] = [
 export const isAgentSetupId = (value: unknown): value is AgentSetupCardAgentId =>
   typeof value === 'string' && value in AGENT_SETUP_AGENTS
 
-/** The first-task prompt, built from the Azion Agent Setup guides. It never carries the token. */
 export const agentSetupPrompt = (agent: AgentSetupCardAgentId, url: string) =>
   [
     `You are ${AGENT_SETUP_AGENTS[agent].label}, helping me build on the Azion Web Platform.`,
