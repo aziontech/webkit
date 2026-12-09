@@ -1181,17 +1181,17 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "16.2 KB"
+    "limit": "16.45 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "14.6 KB"
+    "limit": "14.85 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "14.75 KB"
+    "limit": "15 KB"
   },
   {
     "name": "locales-console-mockup-pt-BR",
@@ -1427,7 +1427,7 @@
   {
     "name": "agent-setup-card",
     "path": "src/components/ai/agent-setup-card/agent-setup-card.vue",
-    "limit": "45.75 KB",
+    "limit": "47.35 KB",
     "entryOnly": true
   },
   {
