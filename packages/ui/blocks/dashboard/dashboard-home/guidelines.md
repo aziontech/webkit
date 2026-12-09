@@ -3,8 +3,8 @@
 The Console's Home page: the first screen a signed-in user lands on. Its job
 is to get them back to work fast. For an account that owns resources it shows a short usage band and
 the resources they touch most (projects, resources, domains, recents), every row a link. For a
-brand-new account it becomes the first-access screen: a greeting, the command prompt and three doors
-to a first project, a first domain and a coding agent. It is not an analytics page; detail lives on
+brand-new account it becomes the first-access screen: a greeting, the command prompt and two doors
+to a first project and a first domain, with the coding agent setup card under them. It is not an analytics page; detail lives on
 each resource's own dashboard.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header, the search palette and the `main`. The populated Home fits the screen at `xl` (each resource panel scrolls its own rows), so its root carries `data-layout-fill` and scrolls itself (`overflow-y-auto`): below `xl` the root scrolls as one page, its content centred while it fits (`justify-center-safe`). The first-access screen (Empty) is a centred page with nothing pinned; it does not fill, and the layout's `main` scrolls it (`h-dvh` on the populated root only sizes a standalone preview).
@@ -26,31 +26,24 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-### A. Control labels — `Tooltip` (required)
+### A. Agent setup — `AgentSetupCard` (required)
 
-Names the icon-only `Dismiss` control on the agent card.
+The coding agent setup card, the same on both screens and dismissible on both: pick the agent, run the
+command that adds the Azion MCP server (the agent signs in through the browser; no token is shown),
+copy the first prompt, which installs the Azion CLI and runs `azion login`. On the populated Home it
+sits above the usage band at full width; on the first-access screen it follows the two doors. Its
+Dismiss sets `v-model:agent-setup` to `false`; persist it as the `ui.onboarding` preference so it
+stays gone. Pass `agentConnection` while the app watches for the agent's first call.
 
-### B. Icon-only controls — `IconButton` (required)
-
-Dismiss on the agent card, with an `aria-label` that names its target (`Dismiss agent setup`).
-
-### C. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
+### B. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
 
 Four chartless tiles joined in one `StatTileGroup` card (the group draws the surface and the dividers),
 in an aside labelled `Usage`, each with a numeric `value`, a unit and a numeric `delta`, and a `Hint`
 in the aside slot that explains the metric (`Share of traffic served from cache instead of your origin.`);
-`Hint` is focusable, so keyboard and touch readers reach the definition. Beside them,
-the dismissible `Set up your coding agent` card. Home shows at most these four figures; the rest
-belongs on a dashboard.
+`Hint` is focusable, so keyboard and touch readers reach the definition. Home shows at most these
+four figures; the rest belongs on a dashboard.
 
-### D. Agent onboarding — `Card`, `Item`, `ThirdPartyLogo` (optional)
-
-A whole-card link (`Item` with `href` to the agent onboarding page, `create/create-agent-onboarding`): the agent marks, `Set up your coding agent` and one sentence. Each mark is a
-decorative `ThirdPartyLogo` at `size="small"` in a bordered tile; a mono mark takes `variant="current"` and the
-tile's text colour, a coloured one `variant="color"`. Its dismiss `IconButton` sits outside the button
-so the two controls never nest.
-
-### E. Resource rows — `Item`, `Link`, `EmptyState` (required)
+### C. Resource rows — `Item`, `Link`, `EmptyState` (required)
 
 The `Projects`, `Resources`, `Domains` and `Recents` panels in a region labelled `Resources`. Every panel
 heading is the same plain `h2` on the column edge; a panel with a list page adds a small `View all` `Link`
@@ -59,11 +52,11 @@ to it at the end of the heading row (named `View all projects`). Every row is an
 delete live on the resource's page, never as buttons inside the row. An empty panel is a small `EmptyState` (`No domains yet`, `Nothing opened yet`
 for Recents).
 
-### F. Failure — `Alert` (required)
+### D. Failure — `Alert` (required)
 
 When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
-### G. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
+### E. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 
 Variant Summary only; it adds `Hint`, `DataTable`, `Table`, `Tag` and `Link` to the page: the classic overview for readers who want figures and tables on Home instead of
 resource panels. A main column and, from `xl`, an aside rail of `--container-xs` beside it (below
@@ -83,20 +76,20 @@ resource panels. A main column and, from `xl`, an aside rail of `--container-xs`
   version) with Previous and Next `IconButton`s and position dots in the footer; the position is
   announced politely (`Template 2 of 3: Image optimizer`).
 
-### H. Loading — `Skeleton` (required)
+### F. Loading — `Skeleton` (required)
 
 While Home's data loads (`loading`), each usage tile holds a skeleton figure and each panel keeps its
 heading over three `Skeleton` rows, so the grid does not reflow when the rows arrive.
 
-### I. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
+### G. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
 
 When the account owns nothing (every panel list is `[]`), the page becomes the first-access screen:
 the greeting over `Let's build something new.`, a `SearchTrigger` that opens the layout's command
-palette, and three `Card` doors, each an `Illustration` over a title, one sentence and one action.
+palette, two `Card` doors, each an `Illustration` over a title, one sentence and one action, and the
+`AgentSetupCard` under them.
 `Create project` is an outlined medium `Button`; `Add a domain` is an `Input` whose valid domain
 opens a `Popover` under it with a `Spinner` and `Checking <domain>...` until the answer arrives, then
-`is already registered` or `is available` with a secondary `Register` `Button`; `Onboard your agent`
-is an outlined `Copy prompt` `Button`.
+`is already registered` or `is available` with a secondary `Register` `Button`.
 
 ## Data
 
@@ -112,22 +105,24 @@ The block takes its figures and rows through props and emits every action; it fe
 | `domains`             | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
 | `recents`             | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel`.                                                           |
 | `domainAvailability`  | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
-| `v-model:agent-setup` | `boolean`                         | Whether the agent card shows; Dismiss sets it to `false`, so persist it to dismiss the card for good.                           |
+| `v-model:agent-setup` | `boolean`                         | Whether the agent setup card shows; Dismiss sets it to `false`, so persist it (`ui.onboarding`) to dismiss the card for good.   |
+| `agentConnection`     | `AgentSetupCardConnection`        | What the app knows about the agent's first call (`pending`, `success`); unset hides the card's status row.                      |
 | `loading`             | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
 | `error`               | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
-| Event               | Payload         | When                                                                                                                         |
-| ------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `retry`             | `(event)`       | Retry in the page's error alert.                                                                                             |
-| `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                                                                   |
-| `create-project`    | `(event)`       | Create project on the first-access screen.                                                                                   |
-| `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`.                                             |
-| `register-domain`   | `(event, name)` | Register under an available domain.                                                                                          |
-| `copy-prompt`       | `(event)`       | Copy prompt on the agent door. An app with an agent onboarding page routes there instead (`create/create-agent-onboarding`). |
+| Event               | Payload          | When                                                                             |
+| ------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `retry`             | `(event)`        | Retry in the page's error alert.                                                 |
+| `update:agentSetup` | `(value)`        | Dismiss on the agent setup card.                                                 |
+| `create-project`    | `(event)`        | Create project on the first-access screen.                                       |
+| `check-domain`      | `(name)`         | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `register-domain`   | `(event, name)`  | Register under an available domain.                                              |
+| `copy-command`      | `(event, agent)` | The agent's setup command or config was copied on the agent setup card.          |
+| `copy-prompt`       | `(event, agent)` | Copy first prompt on the agent setup card.                                       |
 
-Every row, panel heading and the agent card are links (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
+Every row and panel heading is a link (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
 
 ```vue
 <script setup lang="ts">
@@ -179,13 +174,14 @@ Then delete `sample.ts` and its import.
   numbers, and the string `'false'` is truthy.
 - Don't nest the dismiss button inside the card's link.
 - Don't show a second highlighted button next to `Agent`.
+- Don't link the agent setup to a separate page; the card is the setup.
 
 ## Copy
 
 - **Greeting:** time of day and first name. `Good morning, Alex`.
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
-- **Agent card:** imperative title plus one sentence. `Set up your coding agent` / `Give your editor a prompt that teaches it to build and deploy here.`
+- **Agent setup card:** the `AgentSetupCard` catalog strings (`Set up your coding agent`); don't rewrite them per page.
 - **Empty panel:** `No <things> yet` with one sentence (`Domains you create show up here.`); Recents: `Nothing opened yet`.
 - **Failure:** `Couldn't load <thing>. Check your connection and retry.` with Retry.
 - **Prompt label:** `Search resources, pages and commands`.
@@ -201,9 +197,9 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): usage band, agent card, resource panels.
+- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): agent setup card, usage band, resource panels.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, and the three doors (create a project, add a domain with an availability check, set up an agent).
+- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add a domain with an availability check) and the agent setup card.
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
 
@@ -212,5 +208,5 @@ Then delete `sample.ts` and its import.
 - `shell/shell-console` — the shell Home renders inside.
 - `state/state-page-skeleton` — the Overview and Onboarding wires that hold Home while it loads.
 - `state/state-first-use` — the state-first-use state of one resource list.
-- `create/create-agent-onboarding` — the page a new account sees before Home; Skip and Go to Home land here, and the agent door links back to it.
+- `AgentSetupCard` — the coding agent setup card both screens render; a new account lands here straight from `account/account-onboarding-form`.
 - `dashboard/dashboard-analytics` — where usage detail lives.

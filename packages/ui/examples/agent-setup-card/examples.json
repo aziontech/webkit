@@ -1,0 +1,21 @@
+{
+  "component": "agent-setup-card",
+  "title": "Components/AI/AgentSetupCard",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "The catalog card on Claude Code: pick an agent, the command that adds the Azion MCP server with a browser sign-in (no token), and Copy first prompt, whose prompt installs the CLI and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Dismissible",
+      "summary": "The card waiting for the agent's first call, with a way back after Dismiss; an app persists `open` as the `ui.onboarding` preference.",
+      "file": "dismissible.vue"
+    },
+    {
+      "name": "Connected",
+      "summary": "Cursor picked and its first call seen: the project `mcp.json` snippet and the Connected status row, without the Dismiss button.",
+      "file": "connected.vue"
+    }
+  ]
+}

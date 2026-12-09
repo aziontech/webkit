@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Home from '../../../../blocks/dashboard/dashboard-home/dashboard-home.vue'
 import HomeFailed from '../../../../blocks/dashboard/dashboard-home/variants/error.vue'
@@ -8,7 +8,10 @@ import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 describe('dashboard/dashboard-home', () => {
   it('tags every Recent activity operation, Edited included', () => {
     const view = render(HomeSummary)
@@ -32,9 +35,7 @@ describe('dashboard/dashboard-home', () => {
     expect(view.getByRole('link', { name: 'View all projects' }).getAttribute('href')).toBe(
       '/projects'
     )
-    expect(view.getByRole('link', { name: /Set up your coding agent/ }).getAttribute('href')).toBe(
-      '/agents/setup'
-    )
+    expect(view.getByRole('region', { name: 'Set up your coding agent' })).toBeTruthy()
   })
 
   it('explains each usage tile with a focusable Hint', () => {
@@ -82,12 +83,24 @@ describe('dashboard/dashboard-home data', () => {
   })
 
   it('shows the first-access screen when every list is empty, and emits its actions', async () => {
+    vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     const view = render(Home, { props: { projects: [], resources: [], domains: [], recents: [] } })
     expect(view.container.textContent).toContain("Let's build something new.")
     await fireEvent.click(view.getByRole('button', { name: 'Create project' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Copy prompt' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Copy first prompt' }))
     expect(view.emitted('create-project')).toHaveLength(1)
-    expect(view.emitted('copy-prompt')).toHaveLength(1)
+    await waitFor(() =>
+      expect(view.emitted('copy-prompt')).toEqual([[expect.any(MouseEvent), 'claude-code']])
+    )
+  })
+
+  it('lets the first-access screen dismiss the agent setup card for good', async () => {
+    const view = render(Home, { props: { projects: [], resources: [], domains: [], recents: [] } })
+    await fireEvent.click(view.getByRole('button', { name: 'Dismiss agent setup' }))
+    expect(view.emitted('update:agentSetup')).toEqual([[false]])
+    await view.rerender({ agentSetup: false })
+    expect(view.queryByRole('region', { name: 'Set up your coding agent' })).toBeNull()
+    expect(view.getByRole('button', { name: 'Create project' })).toBeTruthy()
   })
 
   it('emits check-domain after the debounce and shows the answer it is given', async () => {

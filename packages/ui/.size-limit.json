@@ -1176,17 +1176,17 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "15.7 KB"
+    "limit": "16.2 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "14.05 KB"
+    "limit": "14.6 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "14.2 KB"
+    "limit": "14.75 KB"
   },
   {
     "name": "locales-console-mockup-pt-BR",
@@ -1418,6 +1418,12 @@
     "name": "prompt-queue",
     "path": "src/components/ai/prompt-queue/prompt-queue.vue",
     "limit": "5.55 KB"
+  },
+  {
+    "name": "agent-setup-card",
+    "path": "src/components/ai/agent-setup-card/agent-setup-card.vue",
+    "limit": "45.75 KB",
+    "entryOnly": true
   },
   {
     "name": "subagent-card",

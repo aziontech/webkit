@@ -1,11 +1,11 @@
 # DashboardHome (`dashboard/dashboard-home`)
 
-> The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) next to the dismissible agent onboarding card (one whole-card `Item` link), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, and the three doors (ship something new, add a domain with its availability check, onboard your agent). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and the agent marks from the Azion UI assets. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.
+> The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) under the dismissible `AgentSetupCard` (pick the coding agent, copy its MCP setup with a browser sign-in and the first prompt that installs the CLI and runs `azion login`), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, the two doors (ship something new, add a domain with its availability check) and the same `AgentSetupCard` under them. While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and `AgentSetupCard`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-home")`
-- Components: [Alert](../../components/alert.md), `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Illustration](../../components/illustration.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [Popover](../../components/popover.md), [SearchTrigger](../../components/search-trigger.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellActions`, `TableCellLink`, `TableCellTime`, [Tag](../../components/tag.md), [ThirdPartyLogo](../../components/third-party-logo.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-console-layout`
+- Components: [AgentSetupCard](../../components/agent-setup-card.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Illustration](../../components/illustration.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [Popover](../../components/popover.md), [SearchTrigger](../../components/search-trigger.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellActions`, `TableCellLink`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -15,8 +15,8 @@ home; home page; home dashboard; console home; usage overview; página inicial; 
 The Console's Home page: the first screen a signed-in user lands on. Its job
 is to get them back to work fast. For an account that owns resources it shows a short usage band and
 the resources they touch most (projects, resources, domains, recents), every row a link. For a
-brand-new account it becomes the first-access screen: a greeting, the command prompt and three doors
-to a first project, a first domain and a coding agent. It is not an analytics page; detail lives on
+brand-new account it becomes the first-access screen: a greeting, the command prompt and two doors
+to a first project and a first domain, with the coding agent setup card under them. It is not an analytics page; detail lives on
 each resource's own dashboard.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header, the search palette and the `main`. The populated Home fits the screen at `xl` (each resource panel scrolls its own rows), so its root carries `data-layout-fill` and scrolls itself (`overflow-y-auto`): below `xl` the root scrolls as one page, its content centred while it fits (`justify-center-safe`). The first-access screen (Empty) is a centred page with nothing pinned; it does not fill, and the layout's `main` scrolls it (`h-dvh` on the populated root only sizes a standalone preview).
@@ -38,31 +38,24 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-### A. Control labels — `Tooltip` (required)
+### A. Agent setup — `AgentSetupCard` (required)
 
-Names the icon-only `Dismiss` control on the agent card.
+The coding agent setup card, the same on both screens and dismissible on both: pick the agent, run the
+command that adds the Azion MCP server (the agent signs in through the browser; no token is shown),
+copy the first prompt, which installs the Azion CLI and runs `azion login`. On the populated Home it
+sits above the usage band at full width; on the first-access screen it follows the two doors. Its
+Dismiss sets `v-model:agent-setup` to `false`; persist it as the `ui.onboarding` preference so it
+stays gone. Pass `agentConnection` while the app watches for the agent's first call.
 
-### B. Icon-only controls — `IconButton` (required)
-
-Dismiss on the agent card, with an `aria-label` that names its target (`Dismiss agent setup`).
-
-### C. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
+### B. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
 
 Four chartless tiles joined in one `StatTileGroup` card (the group draws the surface and the dividers),
 in an aside labelled `Usage`, each with a numeric `value`, a unit and a numeric `delta`, and a `Hint`
 in the aside slot that explains the metric (`Share of traffic served from cache instead of your origin.`);
-`Hint` is focusable, so keyboard and touch readers reach the definition. Beside them,
-the dismissible `Set up your coding agent` card. Home shows at most these four figures; the rest
-belongs on a dashboard.
+`Hint` is focusable, so keyboard and touch readers reach the definition. Home shows at most these
+four figures; the rest belongs on a dashboard.
 
-### D. Agent onboarding — `Card`, `Item`, `ThirdPartyLogo` (optional)
-
-A whole-card link (`Item` with `href` to the agent onboarding page, `create/create-agent-onboarding`): the agent marks, `Set up your coding agent` and one sentence. Each mark is a
-decorative `ThirdPartyLogo` at `size="small"` in a bordered tile; a mono mark takes `variant="current"` and the
-tile's text colour, a coloured one `variant="color"`. Its dismiss `IconButton` sits outside the button
-so the two controls never nest.
-
-### E. Resource rows — `Item`, `Link`, `EmptyState` (required)
+### C. Resource rows — `Item`, `Link`, `EmptyState` (required)
 
 The `Projects`, `Resources`, `Domains` and `Recents` panels in a region labelled `Resources`. Every panel
 heading is the same plain `h2` on the column edge; a panel with a list page adds a small `View all` `Link`
@@ -71,11 +64,11 @@ to it at the end of the heading row (named `View all projects`). Every row is an
 delete live on the resource's page, never as buttons inside the row. An empty panel is a small `EmptyState` (`No domains yet`, `Nothing opened yet`
 for Recents).
 
-### F. Failure — `Alert` (required)
+### D. Failure — `Alert` (required)
 
 When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
-### G. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
+### E. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 
 Variant Summary only; it adds `Hint`, `DataTable`, `Table`, `Tag` and `Link` to the page: the classic overview for readers who want figures and tables on Home instead of
 resource panels. A main column and, from `xl`, an aside rail of `--container-xs` beside it (below
@@ -95,20 +88,20 @@ resource panels. A main column and, from `xl`, an aside rail of `--container-xs`
   version) with Previous and Next `IconButton`s and position dots in the footer; the position is
   announced politely (`Template 2 of 3: Image optimizer`).
 
-### H. Loading — `Skeleton` (required)
+### F. Loading — `Skeleton` (required)
 
 While Home's data loads (`loading`), each usage tile holds a skeleton figure and each panel keeps its
 heading over three `Skeleton` rows, so the grid does not reflow when the rows arrive.
 
-### I. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
+### G. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
 
 When the account owns nothing (every panel list is `[]`), the page becomes the first-access screen:
 the greeting over `Let's build something new.`, a `SearchTrigger` that opens the layout's command
-palette, and three `Card` doors, each an `Illustration` over a title, one sentence and one action.
+palette, two `Card` doors, each an `Illustration` over a title, one sentence and one action, and the
+`AgentSetupCard` under them.
 `Create project` is an outlined medium `Button`; `Add a domain` is an `Input` whose valid domain
 opens a `Popover` under it with a `Spinner` and `Checking <domain>...` until the answer arrives, then
-`is already registered` or `is available` with a secondary `Register` `Button`; `Onboard your agent`
-is an outlined `Copy prompt` `Button`.
+`is already registered` or `is available` with a secondary `Register` `Button`.
 
 ## Data
 
@@ -124,22 +117,24 @@ The block takes its figures and rows through props and emits every action; it fe
 | `domains`             | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
 | `recents`             | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel`.                                                           |
 | `domainAvailability`  | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
-| `v-model:agent-setup` | `boolean`                         | Whether the agent card shows; Dismiss sets it to `false`, so persist it to dismiss the card for good.                           |
+| `v-model:agent-setup` | `boolean`                         | Whether the agent setup card shows; Dismiss sets it to `false`, so persist it (`ui.onboarding`) to dismiss the card for good.   |
+| `agentConnection`     | `AgentSetupCardConnection`        | What the app knows about the agent's first call (`pending`, `success`); unset hides the card's status row.                      |
 | `loading`             | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
 | `error`               | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
-| Event               | Payload         | When                                                                                                                         |
-| ------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `retry`             | `(event)`       | Retry in the page's error alert.                                                                                             |
-| `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                                                                   |
-| `create-project`    | `(event)`       | Create project on the first-access screen.                                                                                   |
-| `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`.                                             |
-| `register-domain`   | `(event, name)` | Register under an available domain.                                                                                          |
-| `copy-prompt`       | `(event)`       | Copy prompt on the agent door. An app with an agent onboarding page routes there instead (`create/create-agent-onboarding`). |
+| Event               | Payload          | When                                                                             |
+| ------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `retry`             | `(event)`        | Retry in the page's error alert.                                                 |
+| `update:agentSetup` | `(value)`        | Dismiss on the agent setup card.                                                 |
+| `create-project`    | `(event)`        | Create project on the first-access screen.                                       |
+| `check-domain`      | `(name)`         | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `register-domain`   | `(event, name)`  | Register under an available domain.                                              |
+| `copy-command`      | `(event, agent)` | The agent's setup command or config was copied on the agent setup card.          |
+| `copy-prompt`       | `(event, agent)` | Copy first prompt on the agent setup card.                                       |
 
-Every row, panel heading and the agent card are links (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
+Every row and panel heading is a link (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
 
 ```vue
 <script setup lang="ts">
@@ -191,13 +186,14 @@ Then delete `sample.ts` and its import.
   numbers, and the string `'false'` is truthy.
 - Don't nest the dismiss button inside the card's link.
 - Don't show a second highlighted button next to `Agent`.
+- Don't link the agent setup to a separate page; the card is the setup.
 
 ## Copy
 
 - **Greeting:** time of day and first name. `Good morning, Alex`.
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
-- **Agent card:** imperative title plus one sentence. `Set up your coding agent` / `Give your editor a prompt that teaches it to build and deploy here.`
+- **Agent setup card:** the `AgentSetupCard` catalog strings (`Set up your coding agent`); don't rewrite them per page.
 - **Empty panel:** `No <things> yet` with one sentence (`Domains you create show up here.`); Recents: `Nothing opened yet`.
 - **Failure:** `Couldn't load <thing>. Check your connection and retry.` with Retry.
 - **Prompt label:** `Search resources, pages and commands`.
@@ -213,9 +209,9 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): usage band, agent card, resource panels.
+- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): agent setup card, usage band, resource panels.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, and the three doors (create a project, add a domain with an availability check, set up an agent).
+- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add a domain with an availability check) and the agent setup card.
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
 
@@ -224,7 +220,7 @@ Then delete `sample.ts` and its import.
 - `shell/shell-console` — the shell Home renders inside.
 - `state/state-page-skeleton` — the Overview and Onboarding wires that hold Home while it loads.
 - `state/state-first-use` — the state-first-use state of one resource list.
-- `create/create-agent-onboarding` — the page a new account sees before Home; Skip and Go to Home land here, and the agent door links back to it.
+- `AgentSetupCard` — the coding agent setup card both screens render; a new account lands here straight from `account/account-onboarding-form`.
 - `dashboard/dashboard-analytics` — where usage detail lives.
 
 ## Variants
@@ -241,6 +237,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
 ```vue
 <script setup lang="ts">
+  import AgentSetupCard, {
+    type AgentSetupCardAgentId,
+    type AgentSetupCardConnection
+  } from '@aziontech/ui/agent-setup-card'
   import Alert from '@aziontech/ui/alert'
   import { computed } from 'vue'
 
@@ -315,6 +315,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     recents?: HomeDashboardResource[]
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** What the app knows about the coding agent's first call; unset hides the status row of the agent setup card. */
+    agentConnection?: AgentSetupCardConnection
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
     loading?: boolean
     /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
@@ -331,6 +333,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
+    agentConnection: undefined,
     loading: false,
     error: ''
   })
@@ -340,9 +343,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     'create-project': [event: MouseEvent]
     'check-domain': [name: string]
     'register-domain': [event: MouseEvent, name: string]
-    'copy-prompt': [event: MouseEvent]
+    'copy-command': [event: MouseEvent, agent: AgentSetupCardAgentId]
+    'copy-prompt': [event: MouseEvent, agent: AgentSetupCardAgentId]
   }>()
 
+  /** Whether the agent setup card shows (v-model:agent-setup); Dismiss sets it to false, so persist it (the `ui.onboarding` preference). */
   const agentSetup = defineModel<boolean>('agentSetup', { default: true })
 
   type PanelKey = 'projects' | 'resources' | 'domains' | 'recents'
@@ -414,10 +419,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     />
 
     <div
-      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1"
+      :data-agent-setup="agentSetup || null"
+      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1 xl:data-[agent-setup]:min-h-auto xl:data-[agent-setup]:flex-none"
     >
+      <AgentSetupCard
+        v-model:open="agentSetup"
+        :connection="agentConnection"
+        class="shrink-0"
+        @copy-command="(event, agent) => emit('copy-command', event, agent)"
+        @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
+      />
       <HomeUsageBand
-        v-model:agent-setup="agentSetup"
         :tiles="tiles"
         :comparison="comparison"
         :loading="loading"
@@ -435,11 +447,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     v-else
     :greeting="greeting"
     :name="name"
+    v-model:agent-setup="agentSetup"
     :domain-availability="domainAvailability"
+    :agent-connection="agentConnection"
     @create-project="(event) => emit('create-project', event)"
     @check-domain="(value) => emit('check-domain', value)"
     @register-domain="(event, value) => emit('register-domain', event, value)"
-    @copy-prompt="(event) => emit('copy-prompt', event)"
+    @copy-command="(event, agent) => emit('copy-command', event, agent)"
+    @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
   />
 </template>
 ```
@@ -881,6 +896,10 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
 
 ```ts
 <script setup lang="ts">
+  import AgentSetupCard, {
+    type AgentSetupCardAgentId,
+    type AgentSetupCardConnection
+  } from '@aziontech/ui/agent-setup-card'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Illustration from '@aziontech/ui/illustration'
@@ -897,16 +916,24 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     name: string
     /** Answer to the last check-domain event. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** What the app knows about the coding agent's first call. */
+    agentConnection?: AgentSetupCardConnection
   }
 
-  withDefaults(defineProps<HomeFirstAccessProps>(), { domainAvailability: undefined })
+  withDefaults(defineProps<HomeFirstAccessProps>(), {
+    domainAvailability: undefined,
+    agentConnection: undefined
+  })
 
   const emit = defineEmits<{
     'create-project': [event: MouseEvent]
     'check-domain': [name: string]
     'register-domain': [event: MouseEvent, name: string]
-    'copy-prompt': [event: MouseEvent]
+    'copy-command': [event: MouseEvent, agent: AgentSetupCardAgentId]
+    'copy-prompt': [event: MouseEvent, agent: AgentSetupCardAgentId]
   }>()
+
+  const agentSetup = defineModel<boolean>('agentSetup', { required: true })
 
   const layout = useConsoleLayout({ optional: true })
 
@@ -933,7 +960,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-(--spacing-lg) md:grid-cols-3">
+      <div class="grid grid-cols-1 gap-(--spacing-lg) md:grid-cols-2">
         <Card :padded="false">
           <template #default>
             <div class="flex h-full flex-col p-(--spacing-sm)">
@@ -995,39 +1022,14 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
             </div>
           </template>
         </Card>
-        <Card :padded="false">
-          <template #default>
-            <div class="flex h-full flex-col p-(--spacing-sm)">
-              <div
-                class="flex aspect-4/3 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
-              >
-                <Illustration name="ai-applications" />
-              </div>
-
-              <div
-                class="flex flex-1 flex-col gap-(--spacing-md) px-(--spacing-sm) pb-(--spacing-sm) pt-(--spacing-md)"
-              >
-                <div class="flex flex-1 flex-col gap-(--spacing-xs)">
-                  <h3 class="text-label-md text-(--text-default)">Onboard your agent</h3>
-                  <p class="text-pretty text-body-sm text-(--text-muted)">
-                    Give Claude, Cursor, Windsurf, Codex or OpenCode a prompt that sets your project
-                    up to deploy here.
-                  </p>
-                </div>
-                <div class="flex items-center gap-(--spacing-xs)">
-                  <Button
-                    label="Copy prompt"
-                    variant="outline"
-                    size="medium"
-                    icon="az az-copy"
-                    @click="(event) => emit('copy-prompt', event)"
-                  />
-                </div>
-              </div>
-            </div>
-          </template>
-        </Card>
       </div>
+
+      <AgentSetupCard
+        v-model:open="agentSetup"
+        :connection="agentConnection"
+        @copy-command="(event, agent) => emit('copy-command', event, agent)"
+        @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
+      />
     </div>
   </div>
 </template>
@@ -1197,18 +1199,9 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
 
 ```ts
 <script setup lang="ts">
-  import claudeMark from '@aziontech/ui/assets/claude-symbol-color.svg'
-  import codexMark from '@aziontech/ui/assets/codex-symbol-mono.svg'
-  import cursorMark from '@aziontech/ui/assets/cursor-symbol-mono.svg'
-  import geminiMark from '@aziontech/ui/assets/gemini-symbol-color.svg'
-  import Card from '@aziontech/ui/card'
   import Hint from '@aziontech/ui/hint'
-  import IconButton from '@aziontech/ui/icon-button'
-  import Item from '@aziontech/ui/item-root'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
-  import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
-  import Tooltip from '@aziontech/ui/tooltip'
 
   import type { HomeMetricDefinition } from '../home-metrics'
 
@@ -1232,33 +1225,14 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   }
 
   defineProps<HomeUsageBandProps>()
-
-  const agentSetup = defineModel<boolean>('agentSetup', { required: true })
-
-  const agentMarks = [
-    { name: 'Claude', src: claudeMark, mono: false },
-    { name: 'Codex', src: codexMark, mono: true },
-    { name: 'Gemini', src: geminiMark, mono: false },
-    { name: 'Cursor', src: cursorMark, mono: true }
-  ]
-
-  const AGENT_STACK_CLASS =
-    'flex items-center [&>*:not(:first-child)]:-ms-(--spacing-xs) [&>*:not(:first-child)]:transition-[margin-left] ' +
-    '[&>*:not(:first-child)]:duration-moderate-01 [&>*:not(:first-child)]:ease-productive-entrance ' +
-    'group-hover/item:[&>*:not(:first-child)]:-ms-1.5 group-focus-visible/item:[&>*:not(:first-child)]:-ms-1.5 ' +
-    'motion-reduce:[&>*:not(:first-child)]:transition-none'
-
-  const AGENT_MARK_CLASS =
-    'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised) ' +
-    'text-(--text-default)'
 </script>
 
 <template>
   <aside
-    class="flex w-full shrink-0 flex-col gap-(--layout-group-gap) xl:flex-row xl:items-stretch xl:gap-(--layout-section-gap)"
+    class="flex w-full shrink-0 flex-col"
     aria-label="Usage"
   >
-    <div class="min-w-0 xl:flex-1">
+    <div class="min-w-0">
       <div
         v-if="error"
         data-slot="unavailable-band"
@@ -1283,72 +1257,6 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
         </StatTile>
       </StatTileGroup>
     </div>
-
-    <Transition
-      leave-active-class="transition-[scale,translate,opacity] duration-moderate-01 ease-productive-exit motion-reduce:transition-none"
-      leave-to-class="scale-95 translate-y-(--spacing-xs) opacity-0"
-    >
-      <div
-        v-if="agentSetup"
-        class="relative w-full shrink-0 xl:w-[30%] xl:max-w-(--container-xs)"
-      >
-        <Card
-          :padded="false"
-          class="w-full"
-        >
-          <template #default>
-            <Item
-              href="/agents/setup"
-              class="h-full"
-            >
-              <span class="flex min-w-0 flex-col items-start gap-(--spacing-md)">
-                <span
-                  :class="AGENT_STACK_CLASS"
-                  aria-hidden="true"
-                >
-                  <span
-                    v-for="agent in agentMarks"
-                    :key="agent.name"
-                    :class="AGENT_MARK_CLASS"
-                  >
-                    <ThirdPartyLogo
-                      :name="agent.name"
-                      :src="agent.src"
-                      :variant="agent.mono ? 'current' : 'color'"
-                      decorative
-                      size="small"
-                    />
-                  </span>
-                </span>
-
-                <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                  <span class="text-heading-2xs text-(--text-default)"
-                    >Set up your coding agent</span
-                  >
-                  <span class="text-pretty text-body-sm text-(--text-muted)"
-                    >Give your editor a prompt that teaches it to build and deploy here.</span
-                  >
-                </span>
-              </span>
-            </Item>
-          </template>
-        </Card>
-        <div class="absolute end-(--spacing-xs) top-(--spacing-xs)">
-          <Tooltip
-            content="Dismiss"
-            side="top"
-          >
-            <IconButton
-              icon="az az-x"
-              variant="ghost"
-              size="small"
-              aria-label="Dismiss agent setup"
-              @click="agentSetup = false"
-            />
-          </Tooltip>
-        </div>
-      </div>
-    </Transition>
   </aside>
 </template>
 ```

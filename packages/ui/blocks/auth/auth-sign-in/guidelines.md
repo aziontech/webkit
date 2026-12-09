@@ -319,7 +319,7 @@ To go live, render the block from the route that owns the session and pass what 
 
 - `top-bar/top-bar-auth` — the signed-out bar this block renders at the top.
 - `account/account-onboarding-form` — where a new account goes after it verifies its email.
-- `create/create-agent-onboarding` — the first signed-in page of a new account; an app that signs in with a personal token and has no sign-up of its own lands there straight after sign-in.
+- `dashboard/dashboard-home` — the first signed-in page of a new account, with the coding agent setup card; an app that signs in with a personal token and has no sign-up of its own lands there straight after sign-in.
 - `state/state-page-skeleton` — the session wire painted while an expired session signs out, before this screen.
 - `state/state-form-validation` — the same field mechanics (required versus invalid, validate on submit) in a signed-in form, where unscoped failures do toast.
 - `PasswordRequirements` — the live password checklist used on sign up and reset.

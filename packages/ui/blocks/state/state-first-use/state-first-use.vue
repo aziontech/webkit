@@ -18,7 +18,7 @@
     docsHref?: string
     /** The command the Via CLI row shows and copies. */
     command?: string
-    /** Where Set up your coding agent goes. */
+    /** Where Set up your coding agent goes: Home, whose AgentSetupCard holds the setup. */
     agentSetupHref?: string
   }
 
@@ -28,7 +28,7 @@
     description: 'Start from scratch, from a template or by importing your code.',
     docsHref: 'https://example.com/docs/resources',
     command: 'azion deploy',
-    agentSetupHref: '/agent-setup'
+    agentSetupHref: '/'
   })
 
   const emit = defineEmits<{

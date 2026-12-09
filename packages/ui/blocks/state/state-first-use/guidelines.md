@@ -65,14 +65,14 @@ While `loading` is set, `Skeleton`s draw the block's footprint in a busy status 
 
 The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
 
-| Prop             | Type      | What it does                                                                                                                        |
-| ---------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `loading`        | `boolean` | The account is still loading; `Skeleton`s draw the block's footprint.                                                               |
-| `title`          | `string`  | The `EmptyState` title (`Create your first resource`).                                                                              |
-| `description`    | `string`  | The sentence under it.                                                                                                              |
-| `docsHref`       | `string`  | Where Documentation goes, in a new tab.                                                                                             |
-| `command`        | `string`  | The command the Via CLI row shows and copies (`azion deploy`).                                                                      |
-| `agentSetupHref` | `string`  | Where Set up your coding agent goes: the app's agent onboarding page (`create/create-agent-onboarding`), `/agent-setup` by default. |
+| Prop             | Type      | What it does                                                                                        |
+| ---------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| `loading`        | `boolean` | The account is still loading; `Skeleton`s draw the block's footprint.                               |
+| `title`          | `string`  | The `EmptyState` title (`Create your first resource`).                                              |
+| `description`    | `string`  | The sentence under it.                                                                              |
+| `docsHref`       | `string`  | Where Documentation goes, in a new tab.                                                             |
+| `command`        | `string`  | The command the Via CLI row shows and copies (`azion deploy`).                                      |
+| `agentSetupHref` | `string`  | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
 
 | Event    | Payload   | When                     |
 | -------- | --------- | ------------------------ |

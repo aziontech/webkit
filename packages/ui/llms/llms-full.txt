@@ -3212,7 +3212,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-onb
 - `top-bar/top-bar-auth` — the bar this screen renders.
 - `auth/auth-sign-in` — the screen before it.
 - `account/account-change-plan-drawer` — the upgrade drawer the Plan step opens.
-- `create/create-agent-onboarding` — the screen after Create organization: onboard the person's coding agent.
+- `dashboard/dashboard-home` — the screen after Create organization: Home, whose first-access screen carries the coding agent setup card (`AgentSetupCard`).
 - `state/state-first-use` — what each empty list shows once the person is in the console.
 
 ## Steps
@@ -4404,7 +4404,7 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 
 - `top-bar/top-bar-auth` — the signed-out bar this block renders at the top.
 - `account/account-onboarding-form` — where a new account goes after it verifies its email.
-- `create/create-agent-onboarding` — the first signed-in page of a new account; an app that signs in with a personal token and has no sign-up of its own lands there straight after sign-in.
+- `dashboard/dashboard-home` — the first signed-in page of a new account, with the coding agent setup card; an app that signs in with a personal token and has no sign-up of its own lands there straight after sign-in.
 - `state/state-page-skeleton` — the session wire painted while an expired session signs out, before this screen.
 - `state/state-form-validation` — the same field mechanics (required versus invalid, validate on submit) in a signed-in form, where unscoped failures do toast.
 - `PasswordRequirements` — the live password checklist used on sign up and reset.
@@ -4420,124 +4420,6 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 ## Variants
 
 `Login` (primary) · `SignUp` · `SessionExpired` · `ProvidersLoading` · `Submitting` · `CheckInbox` · `IncorrectCredentials` · `ServiceUnavailable` · `ServerError` · `Timeout` · `EmailAlreadyRegistered` · `MfaSetup` · `MfaCode` · `OauthConsent` · `DeviceAuthorization` · `PersonalToken` · `RejectedToken` · `NoAccessToken`. Code: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md), `get_block("auth/auth-sign-in", { variant })`.
-
----
-
-<!-- blocks/create/create-agent-onboarding.md -->
-
-# CreateAgentOnboarding (`create/create-agent-onboarding`)
-
-> The first page a new account lands on after sign-in: onboard the coding agent the person already uses so it builds and deploys on the platform.
-
-- Surface: app
-- Source: `blocks/create/create-agent-onboarding/create-agent-onboarding.vue` in `@aziontech/ui`
-- MCP: `get_block("create/create-agent-onboarding")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, ConfigProvider, CopyPromptButton, Item, Link, RadioGroup, StatusIndicator, Timestamp
-- Skills: `azion-ui-create-surface`, `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
-
-## Asked as
-
-agent onboarding; onboard your agent; first login; first page after sign up; get started; welcome page; connect coding agent; connect mcp server; set up claude code; set up cursor; new account onboarding; primeiro acesso; boas-vindas; conectar agente; configurar agente de código; onboarding do agente
-
-The first page a new account lands on after it signs in. The person already works with a coding agent (Claude Code, Cursor, Codex, Copilot, Gemini CLI, Windsurf, OpenCode), and the fastest way to their first deploy is to hand the platform to that agent, not to teach them the console. The page does one job in four numbered steps on one card: pick the agent, create a personal token for it, connect the Azion MCP server with a command written for that agent with the token already in it, and copy a first-task prompt. A status row under the prompt waits for the agent's first signed call and turns into Connected with Go to Home. An aside offers the ways to start without an agent (a repository, a template, the CLI), so nobody is forced through it.
-
-It is a full page with its own focused header, like the Creation Center: the app routes it outside `ConsoleLayout`, never into the layout's default slot.
-
-## When to use
-
-- The landing page of a brand-new account, right after sign-up, sign-in and the onboarding form, before it owns any resource.
-- A Set up your coding agent link from Home (the agent card of `dashboard/dashboard-home`) or from a list's agent promo (`state/state-first-use`).
-- Any app on the platform whose first-run path is "connect your agent", with the agent list and the commands it ships.
-
-## When not to use
-
-- Creating the account itself: use `auth/auth-sign-in` (Sign up).
-- Naming the organization and picking a plan: use `account/account-onboarding-form`; it comes before this page.
-- Picking a repository or a template once the person chose to start without an agent: use `create/create-hub`.
-- The commands for one resource that exists and has not deployed yet: use `detail/detail-get-started`.
-- Documentation for each agent, with every flag and the troubleshooting: that is the Agent setup article of `shell/shell-docs`.
-
-## Building blocks
-
-- A. Header — `AppHeader`, `Brand`, `Breadcrumb` (required)
-- B. Skip — `Button` (required)
-- C. Account — `AppHeaderAccount` (required)
-- D. Clock — `ConfigProvider` (required)
-- E. Steps card — `Card` (required)
-- F. Agent picker — `RadioGroup` (required)
-- G. Token — `Button`, `Alert` (required)
-- H. Connect — `CodeBlock` (required)
-- I. First task — `CopyPromptButton` (required)
-- J. Status — `StatusIndicator`, `Timestamp` (required)
-- K. Other ways — `Item`, `Link` (required)
-
-What each part takes: [blocks/create/create-agent-onboarding.md](blocks/create/create-agent-onboarding.md).
-
-## Data
-
-The block fetches nothing and fakes no backend. `CreateAgentOnboardingProps`, `CreateAgentOnboardingToken`, `CreateAgentOnboardingConnection`, `CreateAgentOnboardingAgentId` and `CreateAgentOnboardingDoor` are exported from `create-agent-onboarding.vue`; the agent list, the snippets and the prompt live in `agents.ts`.
-
-Prop: `userName`, `accountEmail`, `token`, `creatingToken`, `tokenError`, `connection`, `v-model:agent`.
-
-Event: `create-token`, `copy-command`, `copy-prompt`, `start`, `continue`, `skip`.
-
-What each prop and event does, and the go-live code: [blocks/create/create-agent-onboarding.md](blocks/create/create-agent-onboarding.md).
-
-## Do
-
-- Open this page once, for a new account, and let Skip end it for good.
-- Keep the four steps in order and on one card; the person reads down and runs each in turn.
-- Write the snippet for the picked agent exactly as it runs, with the token in it once it exists.
-- Create a token scoped and named for the agent, with an expiry, so it can be revoked on its own.
-- Keep Go to Home the only primary action, and only once the agent connected.
-
-## Don't
-
-- Don't store the token in the page, in the URL or in local storage; it lives in memory while the page is open and is shown once.
-- Don't block the console behind the agent: Skip and the other ways to start are always there.
-- Don't list agents the platform has no tested snippet for; an untested command is worse than none.
-- Don't add a second card per step or a stepper rail; four short steps read as one list.
-- Don't fake the Connected state from a copy event; only a call signed with the token proves it.
-
-## Copy
-
-- **Welcome:** "Welcome to Azion, Jane", with the first name only.
-- **Heading:** "Onboard your agent". **Lead:** what the agent will do and how long it takes, in two sentences.
-- **Step titles:** verb first, sentence case, no period: "Pick your agent", "Create a token for it", "Connect Azion", "Give it a first task".
-- **Token success:** names the token and says it is shown once: "claude-code-onboarding is ready and already in the command below. Copy it now: the token is shown once."
-- **Status:** "Waiting for Claude Code" with "This changes to Connected on the first call your agent signs with the token. Keep the page open.", then "Connected" with "Claude Code called search_docs 1 minute ago. Your account is ready for it."
-- **Errors** say what failed and what to do: "The token wasn't created. Your session may have expired: sign in again and retry."
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
-
-## Accessibility
-
-- The page has one `h1`; each step title and the aside title are `h2`.
-- The steps are an ordered list labelled Onboarding steps; the round numbers are `aria-hidden` because the list announces the position.
-- The agent picker is a radio group labelled by its step heading, so arrow keys move between agents.
-- The status row is `role="status"`, so Connected is announced when it arrives without moving focus.
-- Each outline button in the aside carries an accessible name that includes its row (Import: Import a repository).
-- The copy controls name what they copy (Copy the Claude Code setup).
-
-## States
-
-- Default: Claude Code picked, no token yet (the snippet carries `YOUR_PERSONAL_TOKEN`), the status row waiting.
-- TokenCreated: the token exists; step 2 shows the success Alert and step 3 carries the real token.
-- TokenError: Cursor picked and Create token failed; a danger Alert under the button, the Cursor config keeps the placeholder.
-- Connected: the first signed call arrived; the status row reads Connected with the tool and the time, and Go to Home shows.
-
-## Related
-
-- `auth/auth-sign-in` — sign up and sign in, the screens before this one.
-- `account/account-onboarding-form` — the organization, plan and profile steps that come right before it.
-- `dashboard/dashboard-home` — where Skip and Go to Home land; its agent card links back here.
-- `create/create-hub` — where Import a repository and Start from a template lead.
-- `state/state-first-use` — the empty list whose agent promo links here.
-- `shell/shell-docs` — the Agent setup article each agent's snippet comes from.
-
-## Variants
-
-`Default` (primary) · `TokenCreated` · `TokenError` · `Connected`. Code: [blocks/create/create-agent-onboarding.md](blocks/create/create-agent-onboarding.md), `get_block("create/create-agent-onboarding", { variant })`.
 
 ---
 
@@ -6659,7 +6541,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-home")`
-- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Hint, IconButton, Illustration, Input, Item, Item, Link, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellTime`, Tag, ThirdPartyLogo, Toast, Tooltip, `use-console-layout`
+- Components: AgentSetupCard, Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Hint, IconButton, Illustration, Input, Item, Link, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -6669,8 +6551,8 @@ home; home page; home dashboard; console home; usage overview; página inicial; 
 The Console's Home page: the first screen a signed-in user lands on. Its job
 is to get them back to work fast. For an account that owns resources it shows a short usage band and
 the resources they touch most (projects, resources, domains, recents), every row a link. For a
-brand-new account it becomes the first-access screen: a greeting, the command prompt and three doors
-to a first project, a first domain and a coding agent. It is not an analytics page; detail lives on
+brand-new account it becomes the first-access screen: a greeting, the command prompt and two doors
+to a first project and a first domain, with the coding agent setup card under them. It is not an analytics page; detail lives on
 each resource's own dashboard.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header, the search palette and the `main`. The populated Home fits the screen at `xl` (each resource panel scrolls its own rows), so its root carries `data-layout-fill` and scrolls itself (`overflow-y-auto`): below `xl` the root scrolls as one page, its content centred while it fits (`justify-center-safe`). The first-access screen (Empty) is a centred page with nothing pinned; it does not fill, and the layout's `main` scrolls it (`h-dvh` on the populated root only sizes a standalone preview).
@@ -6692,15 +6574,13 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Control labels — `Tooltip` (required)
-- B. Icon-only controls — `IconButton` (required)
-- C. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
-- D. Agent onboarding — `Card`, `Item`, `ThirdPartyLogo` (optional)
-- E. Resource rows — `Item`, `Link`, `EmptyState` (required)
-- F. Failure — `Alert` (required)
-- G. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
-- H. Loading — `Skeleton` (required)
-- I. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
+- A. Agent setup — `AgentSetupCard` (required)
+- B. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
+- C. Resource rows — `Item`, `Link`, `EmptyState` (required)
+- D. Failure — `Alert` (required)
+- E. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
+- F. Loading — `Skeleton` (required)
+- G. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
 
 What each part takes: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboard-home.md).
 
@@ -6708,11 +6588,11 @@ What each part takes: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dash
 
 The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The tile labels, units and hints and the panel headings stay in the SFC.
 
-Prop: `userName`, `greeting`, `metrics`, `projects`, `resources`, `domains`, `recents`, `domainAvailability`, `v-model:agent-setup`, `loading`, `error`.
+Prop: `userName`, `greeting`, `metrics`, `projects`, `resources`, `domains`, `recents`, `domainAvailability`, `v-model:agent-setup`, `agentConnection`, `loading`, `error`.
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
-Event: `retry`, `update:agentSetup`, `create-project`, `check-domain`, `register-domain`, `copy-prompt`.
+Event: `retry`, `update:agentSetup`, `create-project`, `check-domain`, `register-domain`, `copy-command`, `copy-prompt`.
 
 What each prop and event does, and the go-live code: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboard-home.md).
 
@@ -6734,13 +6614,14 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
   numbers, and the string `'false'` is truthy.
 - Don't nest the dismiss button inside the card's link.
 - Don't show a second highlighted button next to `Agent`.
+- Don't link the agent setup to a separate page; the card is the setup.
 
 ## Copy
 
 - **Greeting:** time of day and first name. `Good morning, Alex`.
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
-- **Agent card:** imperative title plus one sentence. `Set up your coding agent` / `Give your editor a prompt that teaches it to build and deploy here.`
+- **Agent setup card:** the `AgentSetupCard` catalog strings (`Set up your coding agent`); don't rewrite them per page.
 - **Empty panel:** `No <things> yet` with one sentence (`Domains you create show up here.`); Recents: `Nothing opened yet`.
 - **Failure:** `Couldn't load <thing>. Check your connection and retry.` with Retry.
 - **Prompt label:** `Search resources, pages and commands`.
@@ -6756,9 +6637,9 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## States
 
-- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): usage band, agent card, resource panels.
+- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): agent setup card, usage band, resource panels.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, and the three doors (create a project, add a domain with an availability check, set up an agent).
+- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add a domain with an availability check) and the agent setup card.
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
 
@@ -6767,7 +6648,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - `shell/shell-console` — the shell Home renders inside.
 - `state/state-page-skeleton` — the Overview and Onboarding wires that hold Home while it loads.
 - `state/state-first-use` — the state-first-use state of one resource list.
-- `create/create-agent-onboarding` — the page a new account sees before Home; Skip and Go to Home land here, and the agent door links back to it.
+- `AgentSetupCard` — the coding agent setup card both screens render; a new account lands here straight from `account/account-onboarding-form`.
 - `dashboard/dashboard-analytics` — where usage detail lives.
 
 ## Variants
@@ -13815,6 +13696,108 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 ```
 
 2 more example(s) in [components/agent-question.md](components/agent-question.md).
+
+---
+
+<!-- components/agent-setup-card.md -->
+
+# Agent Setup Card
+
+> The console card that connects the coding agent a person already uses (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, OpenCode) to their Azion account, in three short steps on one card: pick the agent, run the command or add the config that registers the Azion remote MCP server, and copy a first-task prompt. Nothing on the card is a credential: the MCP server and the CLI both sign the person in through the browser (OAuth, `azion login`), so no token is created or shown. The prompt makes the agent install the Azion CLI, run `azion login`, check the MCP connection, load `llms.txt`, read the repository, propose the resources, wait for a go, deploy and record what it did in `AGENTS.md`. A Dismiss button hides the card for good through `v-model:open`, which the app persists as the `ui.onboarding` preference. An optional status row waits for the agent's first call and turns into Connected. It replaces the agent onboarding block of 2026-12 (decision AOB-1).
+
+- Import: `import AgentSetupCard from '@aziontech/ui/agent-setup-card'`
+- Category: ai · Surface: app · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- The first-access Home of a new account (`dashboard/dashboard-home` Empty) and the populated Home until the person dismisses it.
+- Any console screen whose fastest path is "connect your agent", with the same agents and commands.
+
+## Do
+
+- Persist `open` as the `ui.onboarding` preference so Dismiss holds on every device.
+- Pass `connection` only when the app watches for the agent's first call; leave it unset otherwise.
+- Keep the default prompt unless the product differs; it never asks the person for a token.
+- Show it once per screen.
+
+## Don’t
+
+- A documentation home that hands the agent the docs → use `DocAgentCard`.
+- Only a prompt to copy, with no setup → use `CopyPromptButton`.
+- Every flag and troubleshooting step for each agent → link the Agent setup article of the docs.
+
+## Related
+
+- `CopyPromptButton` — the Copy first prompt action.
+- `CodeBlock` — the setup command or config file for the picked agent.
+- `RadioGroup` — the agent picker (`variant="card"`).
+- `DocAgentCard` — the docs counterpart, a prompt with no setup steps.
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | `''` | false | Card heading (an `h2`); empty uses the catalog's `Set up your coding agent`. |
+| `description` | `string` | `''` | false | One sentence under the heading; empty uses the catalog's. |
+| `mcpUrl` | `string` | `'https://mcp.azion.com'` | false | The remote MCP server the setup snippets point at. |
+| `prompt` | `string` | `''` | false | The first-task prompt; empty builds the default for the picked agent: install the CLI, `azion login` in the browser, check MCP, then build and deploy. |
+| `connection` | `AgentSetupCardConnection` | `undefined` | false | The connection row under the prompt; unset hides it. |
+| `closable` | `boolean` | `true` | false | Shows the Dismiss button in the top corner. |
+| `open` | `boolean` | `true` | false | Two-way value (`v-model:open`). |
+| `agent` | `AgentSetupCardAgentId` | `'claude-code'` | false | Two-way value (`v-model:agent`). |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `copy-command` | `(event: MouseEvent, agent: AgentSetupCardAgentId)` | The setup command or config was copied. |
+| `copy-prompt` | `(event: MouseEvent, agent: AgentSetupCardAgentId)` | The first prompt was copied. |
+| `close` | `MouseEvent` | Dismiss was activated; `open` is now false. |
+
+## v-model
+
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:open` | `boolean` | `true` | `update:open` | Whether the card is shown; Dismiss sets it to `false`. Persist it as the `ui.onboarding` preference. |
+| `v-model:agent` | `AgentSetupCardAgentId` | `'claude-code'` | `update:agent` | The picked agent; changing it rewrites the snippet and the prompt. Unbound, the card keeps its own pick. |
+
+## States
+
+- Open (default) and closed: closed renders nothing.
+- Connection: none (no row), `pending` (an info `StatusIndicator` with a live pulse, Waiting for the agent), `success` (Connected).
+- The copy actions carry their own `idle` / `copied` states.
+- Not applicable: `loading`, `empty`, `error`, `disabled`.
+
+## Accessibility
+
+- A `<section>` named by its `h2` title (`aria-labelledby`); each step is an `h3`.
+- The agent picker is a `radiogroup` named by its step heading; arrow keys move the pick.
+- Dismiss is an icon-only button named `Dismiss agent setup`, with a tooltip.
+- The connection row is a `status` region, so the change to Connected is announced.
+- The setup snippet's copy button is named for the agent (`Copy the Cursor setup`).
+
+## Examples
+
+### Default
+
+```vue
+<script setup>
+  import AgentSetupCard from '@aziontech/ui/agent-setup-card'
+  import { ref } from 'vue'
+
+  const open = ref(true)
+</script>
+
+<template>
+  <AgentSetupCard
+    v-model:open="open"
+    class="max-w-3xl"
+  />
+</template>
+```
+
+2 more example(s) in [components/agent-setup-card.md](components/agent-setup-card.md).
 
 ---
 

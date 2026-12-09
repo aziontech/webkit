@@ -1,4 +1,8 @@
 <script setup lang="ts">
+  import AgentSetupCard, {
+    type AgentSetupCardAgentId,
+    type AgentSetupCardConnection
+  } from '@aziontech/ui/agent-setup-card'
   import Alert from '@aziontech/ui/alert'
   import { computed } from 'vue'
 
@@ -73,6 +77,8 @@
     recents?: HomeDashboardResource[]
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** What the app knows about the coding agent's first call; unset hides the status row of the agent setup card. */
+    agentConnection?: AgentSetupCardConnection
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
     loading?: boolean
     /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
@@ -89,6 +95,7 @@
     domains: undefined,
     recents: undefined,
     domainAvailability: undefined,
+    agentConnection: undefined,
     loading: false,
     error: ''
   })
@@ -98,9 +105,11 @@
     'create-project': [event: MouseEvent]
     'check-domain': [name: string]
     'register-domain': [event: MouseEvent, name: string]
-    'copy-prompt': [event: MouseEvent]
+    'copy-command': [event: MouseEvent, agent: AgentSetupCardAgentId]
+    'copy-prompt': [event: MouseEvent, agent: AgentSetupCardAgentId]
   }>()
 
+  /** Whether the agent setup card shows (v-model:agent-setup); Dismiss sets it to false, so persist it (the `ui.onboarding` preference). */
   const agentSetup = defineModel<boolean>('agentSetup', { default: true })
 
   type PanelKey = 'projects' | 'resources' | 'domains' | 'recents'
@@ -172,10 +181,17 @@
     />
 
     <div
-      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1"
+      :data-agent-setup="agentSetup || null"
+      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1 xl:data-[agent-setup]:min-h-auto xl:data-[agent-setup]:flex-none"
     >
+      <AgentSetupCard
+        v-model:open="agentSetup"
+        :connection="agentConnection"
+        class="shrink-0"
+        @copy-command="(event, agent) => emit('copy-command', event, agent)"
+        @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
+      />
       <HomeUsageBand
-        v-model:agent-setup="agentSetup"
         :tiles="tiles"
         :comparison="comparison"
         :loading="loading"
@@ -193,10 +209,13 @@
     v-else
     :greeting="greeting"
     :name="name"
+    v-model:agent-setup="agentSetup"
     :domain-availability="domainAvailability"
+    :agent-connection="agentConnection"
     @create-project="(event) => emit('create-project', event)"
     @check-domain="(value) => emit('check-domain', value)"
     @register-domain="(event, value) => emit('register-domain', event, value)"
-    @copy-prompt="(event) => emit('copy-prompt', event)"
+    @copy-command="(event, agent) => emit('copy-command', event, agent)"
+    @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
   />
 </template>

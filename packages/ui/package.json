@@ -1058,6 +1058,10 @@
       "types": "./types/components/docs/doc-hero/doc-hero.vue.d.ts",
       "default": "./src/components/docs/doc-hero/doc-hero.vue"
     },
+    "./agent-setup-card": {
+      "types": "./types/components/ai/agent-setup-card/agent-setup-card.vue.d.ts",
+      "default": "./src/components/ai/agent-setup-card/agent-setup-card.vue"
+    },
     "./doc-agent-card": {
       "types": "./types/components/docs/doc-agent-card/doc-agent-card.vue.d.ts",
       "default": "./src/components/docs/doc-agent-card/doc-agent-card.vue"
@@ -3454,6 +3458,9 @@
       ],
       "doc-hero": [
         "./types/components/docs/doc-hero/doc-hero.vue.d.ts"
+      ],
+      "agent-setup-card": [
+        "./types/components/ai/agent-setup-card/agent-setup-card.vue.d.ts"
       ],
       "doc-agent-card": [
         "./types/components/docs/doc-agent-card/doc-agent-card.vue.d.ts"

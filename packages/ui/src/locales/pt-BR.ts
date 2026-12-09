@@ -1651,6 +1651,38 @@ export const ptBR: Messages = {
     tooltip: 'Copia um prompt de configuração para sua ferramenta de IA',
     dismiss: 'Dispensar'
   },
+  agentSetupCard: {
+    title: 'Configure seu agente de código',
+    description:
+      'Conecte o agente que você já usa. Ele entra na Azion pelo seu navegador e depois cria e publica direto do editor ou do terminal.',
+    pickAgent: 'Escolha seu agente',
+    connect: 'Conecte a Azion',
+    howClaudeCode:
+      'Rode uma vez no terminal, depois rode /mcp no Claude Code e entre na Azion pelo navegador.',
+    howCursor:
+      'Adicione o servidor ao arquivo do projeto, ative em Cursor Settings, MCP, e entre na Azion pelo navegador.',
+    howCodex:
+      'Rode as duas linhas no terminal. A segunda abre o navegador para você entrar na Azion.',
+    howGithubCopilot:
+      'Adicione o servidor ao arquivo do workspace, inicie pela visão MCP do VS Code e entre na Azion pelo navegador.',
+    howGeminiCli:
+      'Rode uma vez no terminal, depois rode /mcp auth azion numa sessão e entre na Azion pelo navegador.',
+    howWindsurf:
+      'Adicione o servidor à configuração MCP do Windsurf, atualize e entre na Azion pelo navegador.',
+    howOpencode:
+      'Adicione o servidor ao opencode.json na raiz do projeto e rode opencode mcp auth azion para entrar.',
+    copyCommand: 'Copiar a configuração do {agent}',
+    firstTask: 'Dê uma primeira tarefa',
+    firstTaskHint:
+      'Cole o prompt no {agent} a partir da pasta do projeto. Ele instala a CLI da Azion, faz seu login pelo navegador e pergunta antes de publicar.',
+    copyPrompt: 'Copiar primeiro prompt',
+    waiting: 'Aguardando o {agent}',
+    waitingHint: 'Muda para Conectado na primeira chamada que o {agent} fizer à sua conta.',
+    connected: 'Conectado',
+    connectedHint: 'O {agent} chegou à sua conta. Ele já pode criar e publicar aqui.',
+    dismiss: 'Dispensar configuração do agente',
+    dismissTooltip: 'Dispensar'
+  },
   docAgentCard: {
     title: 'Seu agente de IA, fluente em Azion',
     description:

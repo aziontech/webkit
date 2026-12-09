@@ -82,7 +82,6 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Blocks: Create
 
-- [CreateAgentOnboarding (create/create-agent-onboarding)](blocks/create/create-agent-onboarding.md): Preview. The first page a new account lands on after it signs in.
 - [CreateDeployDrawer (create/create-deploy-drawer)](blocks/create/create-deploy-drawer.md): The drawer a platform deploys from, opened by Deploy on a service or a project.
 - [CreateDeployProgressDialog (create/create-deploy-progress-dialog)](blocks/create/create-deploy-progress-dialog.md): The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it.
 - [CreateDeploySuccess (create/create-deploy-success)](blocks/create/create-deploy-success.md): The screen a create flow ends on.
@@ -195,6 +194,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 - [AgentActivity](components/agent-activity.md): Preview. Shows what an agent is doing while it works (Cloudscape progressive steps, AI Elements Chain of Thought): the current step with a running indicator (`Searching the docs`, `Reading 3 files`) and, behind a disclosure, t…
 - [AgentQuestion](components/agent-question.md): Preview. A question the agent asks the reader in the middle of a run, before it can go on (a human-in-the-loop interrupt, Cloudscape follow-up input, the "ask the user" step of coding agents): pick one of a few options, type a…
+- [AgentSetupCard](components/agent-setup-card.md): Preview. The console card that connects the coding agent a person already uses (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, OpenCode) to their Azion account, in three short steps on one card: pick the age…
 - [ArtifactCanvas](components/artifact-canvas.md): Preview. The side panel that shows one generated artifact in full next to the conversation: a SQL file, a configuration, a table of results, a document.
 - [ArtifactPreview](components/artifact-preview.md): Preview. A card for something the assistant generated — a file, a code snippet, a table, a configuration (Cloudscape artifact previews, AI Elements Artifact).
 - [ChatMessage](components/chat-message.md): Preview. One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the content and — once the response is complete — the action row a reader uses on it (copy, the a Feedback menu with good /…

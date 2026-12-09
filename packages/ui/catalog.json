@@ -1951,7 +1951,6 @@
       "account/account-onboarding-form",
       "account/account-team-permissions",
       "auth/auth-sign-in",
-      "create/create-agent-onboarding",
       "create/create-deploy-template",
       "create/create-hub",
       "create/create-page",
@@ -7153,6 +7152,18 @@
    "surface": "docs",
    "examplesFile": "catalog/examples/doc-hero.json",
    "docsFile": "catalog/components/doc-hero.json"
+  },
+  "agent-setup-card": {
+   "import": "@aziontech/ui/agent-setup-card",
+   "target": "./src/components/ai/agent-setup-card/agent-setup-card.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/agent-setup-card",
+   "category": "ai",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/agent-setup-card.json",
+   "docsFile": "catalog/components/agent-setup-card.json"
   },
   "doc-agent-card": {
    "import": "@aziontech/ui/doc-agent-card",
@@ -15623,86 +15634,6 @@
    ],
    "file": "catalog/blocks/auth/auth-sign-in.json"
   },
-  "create/create-agent-onboarding": {
-   "name": "CreateAgentOnboarding",
-   "title": "Blocks/Create/CreateAgentOnboarding",
-   "source": "blocks/create/create-agent-onboarding/create-agent-onboarding.vue",
-   "surface": "app",
-   "stability": "preview",
-   "summary": "The first page a new account lands on after sign-in: onboard the coding agent the person already uses so it builds and deploys on the platform. A focused header (brand, a single Get started crumb, Skip to Home and the account control), a centred welcome and heading, then two columns from the large breakpoint. On the left, one flush Card holds four numbered steps: pick the agent in a card RadioGroup (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, OpenCode), create a personal token for it (a secondary Create token button, a danger Alert when it fails, a success Alert once it exists), connect the Azion MCP server with a CodeBlock whose command or config file is written for the picked agent with the token already in it, and copy a first-task prompt with CopyPromptButton over a live status row that waits for the agent's first signed call and turns into Connected with Go to Home. On the right, an aside offers to start without an agent: import a repository, start from a template or deploy with the CLI, each an Item with an outline button, and names the MCP endpoint for any other client. Built from AppHeader, Brand, Breadcrumb, Button, AppHeaderAccount, ConfigProvider, Card, RadioGroup, Alert, CodeBlock, CopyPromptButton, StatusIndicator, Timestamp, Item and Link.",
-   "intents": [
-    "agent onboarding",
-    "onboard your agent",
-    "first login",
-    "first page after sign up",
-    "get started",
-    "welcome page",
-    "connect coding agent",
-    "connect mcp server",
-    "set up claude code",
-    "set up cursor",
-    "new account onboarding",
-    "primeiro acesso",
-    "boas-vindas",
-    "conectar agente",
-    "configurar agente de código",
-    "onboarding do agente"
-   ],
-   "skills": [
-    "azion-ui-create-surface",
-    "azion-ui-ai-surfaces",
-    "azion-ui-states",
-    "azion-ui-microcopy"
-   ],
-   "components": [
-    "Alert",
-    "AppHeader",
-    "AppHeaderAccount",
-    "Brand",
-    "Breadcrumb",
-    "Button",
-    "Card",
-    "CodeBlock",
-    "ConfigProvider",
-    "CopyPromptButton",
-    "Item",
-    "Link",
-    "RadioGroup",
-    "StatusIndicator",
-    "Timestamp"
-   ],
-   "imports": [
-    "@aziontech/ui/alert",
-    "@aziontech/ui/app-header",
-    "@aziontech/ui/app-header-account",
-    "@aziontech/ui/brand",
-    "@aziontech/ui/breadcrumb-root",
-    "@aziontech/ui/button",
-    "@aziontech/ui/card",
-    "@aziontech/ui/code-block",
-    "@aziontech/ui/config-provider",
-    "@aziontech/ui/copy-prompt-button",
-    "@aziontech/ui/item",
-    "@aziontech/ui/link",
-    "@aziontech/ui/radio-group-root",
-    "@aziontech/ui/status-indicator",
-    "@aziontech/ui/timestamp"
-   ],
-   "primary": "Default",
-   "guidelinesSummary": "The first page a new account lands on after it signs in. The person already works with a coding agent (Claude Code, Cursor, Codex, Copilot, Gemini CLI, Windsurf, OpenCode), and the fastest way to their first deploy is to hand the platform to that agent, not to teach them the console. The page does one job in four numbered steps on one card: pick the agent, create a personal token for it, connect the Azion MCP server with a command written for that agent with the token already in it, and copy a first-task prompt. A status row under the prompt waits for the agent's first signed call and turns into Connected with Go to Home. An aside offers the ways to start without an agent (a repository, a template, the CLI), so nobody is forced through it. It is a full page with its own focused header, like the Creation Center: the app routes it outside `ConsoleLayout`, never into the layout's default slot.",
-   "variants": [
-    {
-     "name": "TokenCreated"
-    },
-    {
-     "name": "TokenError"
-    },
-    {
-     "name": "Connected"
-    }
-   ],
-   "file": "catalog/blocks/create/create-agent-onboarding.json"
-  },
   "create/create-deploy-drawer": {
    "name": "CreateDeployDrawer",
    "title": "Blocks/Create/CreateDeployDrawer",
@@ -17503,7 +17434,7 @@
    "title": "Blocks/Dashboard/DashboardHome",
    "source": "blocks/dashboard/dashboard-home/dashboard-home.vue",
    "surface": "app",
-   "summary": "The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) next to the dismissible agent onboarding card (one whole-card `Item` link), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, and the three doors (ship something new, add a domain with its availability check, onboard your agent). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and the agent marks from the Azion UI assets. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.",
+   "summary": "The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) under the dismissible `AgentSetupCard` (pick the coding agent, copy its MCP setup with a browser sign-in and the first prompt that installs the CLI and runs `azion login`), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, the two doors (ship something new, add a domain with its availability check) and the same `AgentSetupCard` under them. While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and `AgentSetupCard`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.",
    "intents": [
     "home",
     "home page",
@@ -17536,11 +17467,8 @@
     "azion-ui-microcopy"
    ],
    "components": [
+    "AgentSetupCard",
     "Alert",
-    "claudeMark",
-    "codexMark",
-    "cursorMark",
-    "geminiMark",
     "Button",
     "Card",
     "DataTable",
@@ -17551,7 +17479,6 @@
     "IconButton",
     "Illustration",
     "Input",
-    "Item",
     "Item",
     "Link",
     "Popover",
@@ -17564,17 +17491,13 @@
     "TableCellLink",
     "TableCellTime",
     "Tag",
-    "ThirdPartyLogo",
     "toast",
     "Tooltip",
     "use-console-layout"
    ],
    "imports": [
+    "@aziontech/ui/agent-setup-card",
     "@aziontech/ui/alert",
-    "@aziontech/ui/assets/claude-symbol-color.svg",
-    "@aziontech/ui/assets/codex-symbol-mono.svg",
-    "@aziontech/ui/assets/cursor-symbol-mono.svg",
-    "@aziontech/ui/assets/gemini-symbol-color.svg",
     "@aziontech/ui/button",
     "@aziontech/ui/card",
     "@aziontech/ui/data-table",
@@ -17586,7 +17509,6 @@
     "@aziontech/ui/illustration",
     "@aziontech/ui/input",
     "@aziontech/ui/item",
-    "@aziontech/ui/item-root",
     "@aziontech/ui/link",
     "@aziontech/ui/popover",
     "@aziontech/ui/search-trigger",
@@ -17598,13 +17520,12 @@
     "@aziontech/ui/table-cell-link",
     "@aziontech/ui/table-cell-time",
     "@aziontech/ui/tag",
-    "@aziontech/ui/third-party-logo",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-console-layout"
    ],
    "primary": "Default",
-   "guidelinesSummary": "The Console's Home page: the first screen a signed-in user lands on. Its job is to get them back to work fast. For an account that owns resources it shows a short usage band and the resources they touch most (projects, resources, domains, recents), every row a link. For a brand-new account it becomes the first-access screen: a greeting, the command prompt and three doors to a first project, a first domain and a coding agent. It is not an analytics page; detail lives on each resource's own dashboard. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header, the search palette and the `main`. The populated Home fits the screen at `xl` (each resource panel scrolls its own rows), so its root carries `data-layout-fill` and scrolls itself (`overflow-y-auto`): below `xl` the root scrolls as one page, its content centred while it fits (`justify-center-safe`). The first-access screen (Empty) is a centred page with nothing pinned; it does not fill, and the layout's `main` scrolls it (`h-dvh` on the populated root only sizes a standalone preview).",
+   "guidelinesSummary": "The Console's Home page: the first screen a signed-in user lands on. Its job is to get them back to work fast. For an account that owns resources it shows a short usage band and the resources they touch most (projects, resources, domains, recents), every row a link. For a brand-new account it becomes the first-access screen: a greeting, the command prompt and two doors to a first project and a first domain, with the coding agent setup card under them. It is not an analytics page; detail lives on each resource's own dashboard. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header, the search palette and the `main`. The populated Home fits the screen at `xl` (each resource panel scrolls its own rows), so its root carries `data-layout-fill` and scrolls itself (`overflow-y-auto`): below `xl` the root scrolls as one page, its content centred while it fits (`justify-center-safe`). The first-access screen (Empty) is a centred page with nothing pinned; it does not fill, and the layout's `main` scrolls it (`h-dvh` on the populated root only sizes a standalone preview).",
    "variants": [
     {
      "name": "Loading"

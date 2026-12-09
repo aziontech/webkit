@@ -1797,6 +1797,38 @@ export const copyPromptButton = {
   dismiss: 'Dismiss'
 } as const
 
+export const agentSetupCard = {
+  title: 'Set up your coding agent',
+  description:
+    'Connect the agent you already use. It signs in to Azion through your browser, then builds and deploys from your editor or terminal.',
+  pickAgent: 'Pick your agent',
+  connect: 'Connect Azion',
+  howClaudeCode:
+    'Run it once in a terminal, then run /mcp in Claude Code and sign in to Azion in your browser.',
+  howCursor:
+    'Add the server to the project file, turn it on in Cursor Settings, MCP, and sign in to Azion in your browser.',
+  howCodex: 'Run both lines in a terminal. The second one opens your browser to sign in to Azion.',
+  howGithubCopilot:
+    'Add the server to the workspace file, start it from the MCP view in VS Code and sign in to Azion in your browser.',
+  howGeminiCli:
+    'Run it once in a terminal, then run /mcp auth azion in a session and sign in to Azion in your browser.',
+  howWindsurf:
+    'Add the server to the Windsurf MCP configuration, refresh it and sign in to Azion in your browser.',
+  howOpencode:
+    'Add the server to opencode.json at the root of your project, then run opencode mcp auth azion to sign in.',
+  copyCommand: 'Copy the {agent} setup',
+  firstTask: 'Give it a first task',
+  firstTaskHint:
+    'Paste the prompt in {agent} from your project folder. It installs the Azion CLI, signs you in through the browser and asks before it deploys.',
+  copyPrompt: 'Copy first prompt',
+  waiting: 'Waiting for {agent}',
+  waitingHint: 'This changes to Connected on the first call {agent} makes to your account.',
+  connected: 'Connected',
+  connectedHint: '{agent} reached your account. It can build and deploy here now.',
+  dismiss: 'Dismiss agent setup',
+  dismissTooltip: 'Dismiss'
+} as const
+
 export const docAgentCard = {
   title: 'Your AI agent, fluent in Azion',
   description:
@@ -2044,6 +2076,7 @@ export const en = {
   saveBar,
   copyPromptButton,
   docAgentCard,
+  agentSetupCard,
   common,
   newsletterSection,
   dataTable,

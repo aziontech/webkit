@@ -1,0 +1,152 @@
+import userEvent from '@testing-library/user-event'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+
+import ConnectedExample from '../../../../examples/agent-setup-card/connected.vue'
+import DefaultExample from '../../../../examples/agent-setup-card/default.vue'
+import DismissibleExample from '../../../../examples/agent-setup-card/dismissible.vue'
+import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
+import AgentSetupCard from './agent-setup-card.vue'
+import { AGENT_SETUP_IDS, agentSetupPrompt } from './lib/agents'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('AgentSetupCard', () => {
+  it('renders a named section with the catalog strings and every agent', () => {
+    const { getByRole, getByTestId, getAllByRole } = render(AgentSetupCard)
+    const root = getByTestId('agent-setup-card')
+    expect(root.tagName).toBe('SECTION')
+    expect(getByRole('region', { name: 'Set up your coding agent' })).toBe(root)
+    expect(getByRole('heading', { level: 2, name: 'Set up your coding agent' })).toBeTruthy()
+    expect(getByRole('radiogroup', { name: 'Pick your agent' })).toBeTruthy()
+    expect(getAllByRole('radio')).toHaveLength(AGENT_SETUP_IDS.length)
+    expect(getByRole('radio', { name: 'Claude Code' })).toBeChecked()
+    expect(root).toHaveAttribute('data-agent', 'claude-code')
+  })
+
+  it('shows a setup command with no token in it', () => {
+    const { getByTestId } = render(AgentSetupCard)
+    const command = getByTestId('agent-setup-card__command')
+    expect(command).toHaveTextContent('claude mcp add --transport http azion https://mcp.azion.com')
+    expect(command.textContent).not.toMatch(/token|Authorization|Bearer/i)
+  })
+
+  it('rewrites the snippet when another agent is picked and emits update:agent', async () => {
+    const user = userEvent.setup()
+    const { getByRole, getByTestId, emitted } = render(AgentSetupCard)
+    await user.click(getByRole('radio', { name: 'Cursor' }))
+    expect(emitted('update:agent')).toEqual([['cursor']])
+    await waitFor(() =>
+      expect(getByTestId('agent-setup-card__command')).toHaveTextContent('.cursor/mcp.json')
+    )
+  })
+
+  it('overrides the title and the description', () => {
+    const { getByRole, getByTestId } = render(AgentSetupCard, {
+      props: { title: 'Connect your agent', description: 'One short line.' }
+    })
+    expect(getByRole('heading', { level: 2, name: 'Connect your agent' })).toBeTruthy()
+    expect(getByTestId('agent-setup-card')).toHaveTextContent('One short line.')
+  })
+
+  it('emits copy-command with the picked agent when the setup is copied', async () => {
+    vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const { getByRole, emitted } = render(AgentSetupCard, { props: { agent: 'opencode' } })
+    await fireEvent.click(getByRole('button', { name: 'Copy the OpenCode setup' }))
+    await waitFor(() =>
+      expect(emitted('copy-command')).toEqual([[expect.any(MouseEvent), 'opencode']])
+    )
+  })
+
+  it('builds the first prompt with the CLI install and the browser login', () => {
+    const prompt = agentSetupPrompt('codex', 'https://mcp.azion.com')
+    expect(prompt).toContain('You are Codex.')
+    expect(prompt).toContain('npm install -g azion')
+    expect(prompt).toContain('azion login')
+    expect(prompt).toContain('llms.txt')
+    expect(prompt).toContain('AGENTS.md')
+  })
+
+  it('emits copy-prompt with the picked agent and copies the prompt', async () => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const { getByRole, emitted } = render(AgentSetupCard, { props: { agent: 'gemini-cli' } })
+    await fireEvent.click(getByRole('button', { name: 'Copy first prompt' }))
+    await waitFor(() =>
+      expect(emitted('copy-prompt')).toEqual([[expect.any(MouseEvent), 'gemini-cli']])
+    )
+    expect(write).toHaveBeenCalledWith(agentSetupPrompt('gemini-cli', 'https://mcp.azion.com'))
+  })
+
+  it('uses a custom prompt and MCP URL', async () => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const { getByRole, getByTestId } = render(AgentSetupCard, {
+      props: { prompt: 'Custom.', mcpUrl: 'https://mcp.example.com' }
+    })
+    expect(getByTestId('agent-setup-card__command')).toHaveTextContent('https://mcp.example.com')
+    await fireEvent.click(getByRole('button', { name: 'Copy first prompt' }))
+    await waitFor(() => expect(write).toHaveBeenCalledWith('Custom.'))
+  })
+
+  it('dismisses through v-model:open and emits close', async () => {
+    const user = userEvent.setup()
+    const { getByRole, queryByTestId, emitted } = render(AgentSetupCard)
+    await user.click(getByRole('button', { name: 'Dismiss agent setup' }))
+    expect(emitted('update:open')).toEqual([[false]])
+    expect(emitted('close')).toHaveLength(1)
+    expect(queryByTestId('agent-setup-card')).toBeNull()
+  })
+
+  it('hides Dismiss when not closable and renders nothing when closed', () => {
+    const a = render(AgentSetupCard, { props: { closable: false } })
+    expect(a.queryByRole('button', { name: 'Dismiss agent setup' })).toBeNull()
+    a.unmount()
+    const b = render(AgentSetupCard, { props: { open: false } })
+    expect(b.queryByTestId('agent-setup-card')).toBeNull()
+  })
+
+  it('shows the connection row only when a connection is passed', () => {
+    const none = render(AgentSetupCard)
+    expect(none.queryByTestId('agent-setup-card__status')).toBeNull()
+    none.unmount()
+    const waiting = render(AgentSetupCard, { props: { connection: { status: 'pending' } } })
+    expect(waiting.getByTestId('agent-setup-card__status')).toHaveAttribute('role', 'status')
+    expect(waiting.getByTestId('agent-setup-card__status')).toHaveTextContent(
+      'Waiting for Claude Code'
+    )
+    waiting.unmount()
+    const done = render(AgentSetupCard, {
+      props: { connection: { status: 'success', agent: 'opencode' } }
+    })
+    expect(done.getByTestId('agent-setup-card__status')).toHaveTextContent('Connected')
+    expect(done.getByTestId('agent-setup-card__status')).toHaveTextContent(
+      'OpenCode reached your account.'
+    )
+  })
+
+  it('reads its strings from the provider locale', () => {
+    const InProvider = defineComponent({
+      setup: () => () =>
+        h(
+          ConfigProvider,
+          { catalogs: LOCALES, locale: 'pt-BR' },
+          { default: () => h(AgentSetupCard) }
+        )
+    })
+    const { getByRole } = render(InProvider)
+    expect(getByRole('heading', { level: 2, name: 'Configure seu agente de código' })).toBeTruthy()
+    expect(getByRole('button', { name: 'Dispensar configuração do agente' })).toBeTruthy()
+  })
+
+  it('renders the examples without axe violations', async () => {
+    for (const example of [DefaultExample, DismissibleExample, ConnectedExample]) {
+      const view = render(example)
+      await expectNoA11yViolations(view.container)
+      view.unmount()
+    }
+  })
+})

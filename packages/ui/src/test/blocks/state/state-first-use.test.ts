@@ -10,7 +10,7 @@ describe('state/state-first-use', () => {
     const catalog = view.getByRole('link', { name: /Start from a Catalog template/ })
     expect(catalog.getAttribute('target')).toBe('_blank')
     expect(view.getByRole('link', { name: /Set up your coding agent/ }).getAttribute('href')).toBe(
-      '/agent-setup'
+      '/'
     )
     const command = view.getByLabelText('Via CLI command') as HTMLInputElement
     expect(command.value).toBe('azion deploy')

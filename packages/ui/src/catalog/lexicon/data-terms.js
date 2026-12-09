@@ -253,6 +253,13 @@ export const DATA_TERMS = {
     'follow up suggestions'
   ],
   'subagent-card': ['subagent', 'sub agent card', 'delegated task card'],
+  'agent-setup-card': [
+    'agent setup',
+    'coding agent setup',
+    'connect coding agent',
+    'mcp setup',
+    'agent onboarding'
+  ],
   'tool-call': ['tool call', 'function call', 'tool result', 'tool invocation'],
   'agent-question': [
     'agent question',

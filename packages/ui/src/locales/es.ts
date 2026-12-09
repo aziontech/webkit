@@ -1651,6 +1651,38 @@ export const es: Messages = {
     tooltip: 'Copia un prompt de configuración para tu herramienta de IA',
     dismiss: 'Descartar'
   },
+  agentSetupCard: {
+    title: 'Configura tu agente de código',
+    description:
+      'Conecta el agente que ya usas. Inicia sesión en Azion desde tu navegador y luego crea y publica desde tu editor o terminal.',
+    pickAgent: 'Elige tu agente',
+    connect: 'Conecta Azion',
+    howClaudeCode:
+      'Ejecútalo una vez en una terminal, luego ejecuta /mcp en Claude Code e inicia sesión en Azion en tu navegador.',
+    howCursor:
+      'Agrega el servidor al archivo del proyecto, actívalo en Cursor Settings, MCP, e inicia sesión en Azion en tu navegador.',
+    howCodex:
+      'Ejecuta ambas líneas en una terminal. La segunda abre tu navegador para iniciar sesión en Azion.',
+    howGithubCopilot:
+      'Agrega el servidor al archivo del workspace, inícialo desde la vista MCP de VS Code e inicia sesión en Azion en tu navegador.',
+    howGeminiCli:
+      'Ejecútalo una vez en una terminal, luego ejecuta /mcp auth azion en una sesión e inicia sesión en Azion en tu navegador.',
+    howWindsurf:
+      'Agrega el servidor a la configuración MCP de Windsurf, actualízala e inicia sesión en Azion en tu navegador.',
+    howOpencode:
+      'Agrega el servidor a opencode.json en la raíz del proyecto y ejecuta opencode mcp auth azion para iniciar sesión.',
+    copyCommand: 'Copiar la configuración de {agent}',
+    firstTask: 'Dale una primera tarea',
+    firstTaskHint:
+      'Pega el prompt en {agent} desde la carpeta del proyecto. Instala la CLI de Azion, inicia tu sesión desde el navegador y pregunta antes de publicar.',
+    copyPrompt: 'Copiar primer prompt',
+    waiting: 'Esperando a {agent}',
+    waitingHint: 'Cambia a Conectado con la primera llamada que {agent} haga a tu cuenta.',
+    connected: 'Conectado',
+    connectedHint: '{agent} llegó a tu cuenta. Ya puede crear y publicar aquí.',
+    dismiss: 'Descartar configuración del agente',
+    dismissTooltip: 'Descartar'
+  },
   docAgentCard: {
     title: 'Tu agente de IA, fluido en Azion',
     description:

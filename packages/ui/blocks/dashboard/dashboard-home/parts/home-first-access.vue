@@ -1,4 +1,8 @@
 <script setup lang="ts">
+  import AgentSetupCard, {
+    type AgentSetupCardAgentId,
+    type AgentSetupCardConnection
+  } from '@aziontech/ui/agent-setup-card'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Illustration from '@aziontech/ui/illustration'
@@ -15,16 +19,24 @@
     name: string
     /** Answer to the last check-domain event. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** What the app knows about the coding agent's first call. */
+    agentConnection?: AgentSetupCardConnection
   }
 
-  withDefaults(defineProps<HomeFirstAccessProps>(), { domainAvailability: undefined })
+  withDefaults(defineProps<HomeFirstAccessProps>(), {
+    domainAvailability: undefined,
+    agentConnection: undefined
+  })
 
   const emit = defineEmits<{
     'create-project': [event: MouseEvent]
     'check-domain': [name: string]
     'register-domain': [event: MouseEvent, name: string]
-    'copy-prompt': [event: MouseEvent]
+    'copy-command': [event: MouseEvent, agent: AgentSetupCardAgentId]
+    'copy-prompt': [event: MouseEvent, agent: AgentSetupCardAgentId]
   }>()
+
+  const agentSetup = defineModel<boolean>('agentSetup', { required: true })
 
   const layout = useConsoleLayout({ optional: true })
 
@@ -51,7 +63,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-(--spacing-lg) md:grid-cols-3">
+      <div class="grid grid-cols-1 gap-(--spacing-lg) md:grid-cols-2">
         <Card :padded="false">
           <template #default>
             <div class="flex h-full flex-col p-(--spacing-sm)">
@@ -113,39 +125,14 @@
             </div>
           </template>
         </Card>
-        <Card :padded="false">
-          <template #default>
-            <div class="flex h-full flex-col p-(--spacing-sm)">
-              <div
-                class="flex aspect-4/3 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
-              >
-                <Illustration name="ai-applications" />
-              </div>
-
-              <div
-                class="flex flex-1 flex-col gap-(--spacing-md) px-(--spacing-sm) pb-(--spacing-sm) pt-(--spacing-md)"
-              >
-                <div class="flex flex-1 flex-col gap-(--spacing-xs)">
-                  <h3 class="text-label-md text-(--text-default)">Onboard your agent</h3>
-                  <p class="text-pretty text-body-sm text-(--text-muted)">
-                    Give Claude, Cursor, Windsurf, Codex or OpenCode a prompt that sets your project
-                    up to deploy here.
-                  </p>
-                </div>
-                <div class="flex items-center gap-(--spacing-xs)">
-                  <Button
-                    label="Copy prompt"
-                    variant="outline"
-                    size="medium"
-                    icon="az az-copy"
-                    @click="(event) => emit('copy-prompt', event)"
-                  />
-                </div>
-              </div>
-            </div>
-          </template>
-        </Card>
       </div>
+
+      <AgentSetupCard
+        v-model:open="agentSetup"
+        :connection="agentConnection"
+        @copy-command="(event, agent) => emit('copy-command', event, agent)"
+        @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
+      />
     </div>
   </div>
 </template>

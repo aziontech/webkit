@@ -533,11 +533,17 @@
 @source "../node_modules/@aziontech/ui/src/components/content/message-thread/message-thread-group/message-thread-group.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/message-thread/message-thread-item/message-thread-item.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/message-thread/message-thread.vue";
+@source "../node_modules/@aziontech/ui/src/components/content/network-map/composables/use-canvas-surface.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/network-map/composables/use-in-view.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/network-map/composables/use-motion-clock.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/network-map/composables/use-network-map-canvas.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/network-map/lib/cities.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/network-map/lib/draw.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/network-map/lib/geometry.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/network-map/lib/land.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/network-map/lib/nodes.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/network-map/lib/paint.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/network-map/lib/view.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/network-map/network-map-data.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/network-map/network-map.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/overflow-count/overflow-count.vue";
