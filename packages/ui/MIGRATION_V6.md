@@ -2418,6 +2418,20 @@ Every v5 value is still accepted, so nothing breaks at build time; check each ba
 New props: `cities`, `replaceCities`, `labels` and `duration`. With `animated`, the motion plays
 once when the layer comes into view and settles within five seconds.
 
+### Agent onboarding: `AgentSetupCard`, and Windsurf is Devin Desktop
+
+The block `create/create-agent-onboarding` is gone (decision AOB-1): render `AgentSetupCard`
+(`@aziontech/ui/agent-setup-card`) on Home instead. Its setup follows the Azion Agent Setup guides
+(AOB-4): the `azion-docs` MCP server at `https://docs-mcp.azion.com/mcp`, authenticated with
+`Authorization: Token <personal token>`. Pass `token` when the app has just created one; otherwise
+the snippet shows `[TOKEN VALUE]` and the card links Personal Tokens (`tokenHref`).
+
+The agent Windsurf is now Devin Desktop, as the Azion docs name it: the `AgentSetupCardAgentId`
+value `windsurf` is `devin-desktop`. Replace it in a bound `v-model:agent` or a saved preference.
+`CopyPromptButton` keeps its default agents; a custom list that names Windsurf should say Devin
+Desktop with a neutral icon (`az az-terminal`), never the Windsurf mark. The `az-windsurf` icon and
+the `assets/windsurf-symbol-mono.svg` export stay, as brand marks.
+
 ## 5. Field report: Azion Console
 
 The codemod ran on a copy of `azion-console-kit` (November 2026). The console declares

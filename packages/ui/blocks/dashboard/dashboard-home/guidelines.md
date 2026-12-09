@@ -29,8 +29,8 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ### A. Agent setup — `AgentSetupCard` (required)
 
 The coding agent setup card, the same on both screens and dismissible on both: pick the agent, run the
-command that adds the Azion MCP server (the agent signs in through the browser; no token is shown),
-copy the first prompt, which installs the Azion CLI and runs `azion login`. On the populated Home it
+link to create a personal token, copy the command that adds the Azion `azion-docs` MCP server exactly as the
+Azion docs write it, copy the first prompt, which installs the Azion CLI and runs `azion login`. On the populated Home it
 sits above the usage band at full width; on the first-access screen it follows the two doors. Its
 Dismiss sets `v-model:agent-setup` to `false`; persist it as the `ui.onboarding` preference so it
 stays gone. Pass `agentConnection` while the app watches for the agent's first call.

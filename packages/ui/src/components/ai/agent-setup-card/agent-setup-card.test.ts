@@ -29,11 +29,25 @@ describe('AgentSetupCard', () => {
     expect(root).toHaveAttribute('data-agent', 'claude-code')
   })
 
-  it('shows a setup command with no token in it', () => {
+  it('shows the Azion docs command with the token placeholder and a link to create a token', () => {
     const { getByTestId } = render(AgentSetupCard)
-    const command = getByTestId('agent-setup-card__command')
-    expect(command).toHaveTextContent('claude mcp add --transport http azion https://mcp.azion.com')
-    expect(command.textContent).not.toMatch(/token|Authorization|Bearer/i)
+    expect(getByTestId('agent-setup-card__command')).toHaveTextContent(
+      'claude mcp add "azion-docs" "https://docs-mcp.azion.com/mcp" -t http -s user -H "Authorization: Token [TOKEN VALUE]"'
+    )
+    expect(getByTestId('agent-setup-card__token')).toHaveAttribute(
+      'href',
+      'https://console.azion.com/personal-tokens'
+    )
+  })
+
+  it('writes a given token into the snippet and hides the create link', () => {
+    const { getByTestId, queryByTestId } = render(AgentSetupCard, {
+      props: { token: 'azion123', agent: 'gemini-cli' }
+    })
+    expect(getByTestId('agent-setup-card__command')).toHaveTextContent(
+      'gemini mcp add --transport http -s user --header "Authorization: Token azion123" azion-docs https://docs-mcp.azion.com/mcp'
+    )
+    expect(queryByTestId('agent-setup-card__token')).toBeNull()
   })
 
   it('rewrites the snippet when another agent is picked and emits update:agent', async () => {
@@ -42,7 +56,7 @@ describe('AgentSetupCard', () => {
     await user.click(getByRole('radio', { name: 'Cursor' }))
     expect(emitted('update:agent')).toEqual([['cursor']])
     await waitFor(() =>
-      expect(getByTestId('agent-setup-card__command')).toHaveTextContent('.cursor/mcp.json')
+      expect(getByTestId('agent-setup-card__command')).toHaveTextContent('~/.cursor/mcp.json')
     )
   })
 
@@ -63,13 +77,16 @@ describe('AgentSetupCard', () => {
     )
   })
 
-  it('builds the first prompt with the CLI install and the browser login', () => {
-    const prompt = agentSetupPrompt('codex', 'https://mcp.azion.com')
-    expect(prompt).toContain('You are Codex.')
-    expect(prompt).toContain('npm install -g azion')
+  it('builds the first prompt from the Azion docs, with no token in it', () => {
+    const prompt = agentSetupPrompt('codex', 'https://docs-mcp.azion.com/mcp')
+    expect(prompt).toContain('You are Codex,')
+    expect(prompt).toContain('curl -fsSL https://cli.azion.app/install.sh | bash')
     expect(prompt).toContain('azion login')
-    expect(prompt).toContain('llms.txt')
+    expect(prompt).toContain('azion deploy --dry-run')
+    expect(prompt).toContain('https://www.azion.com/en/docs-llms.txt')
+    expect(prompt).toContain('https://www.azion.com/en/documentation/devtools/mcp/prompt.md')
     expect(prompt).toContain('AGENTS.md')
+    expect(prompt).not.toMatch(/Authorization|TOKEN VALUE/)
   })
 
   it('emits copy-prompt with the picked agent and copies the prompt', async () => {
@@ -79,7 +96,9 @@ describe('AgentSetupCard', () => {
     await waitFor(() =>
       expect(emitted('copy-prompt')).toEqual([[expect.any(MouseEvent), 'gemini-cli']])
     )
-    expect(write).toHaveBeenCalledWith(agentSetupPrompt('gemini-cli', 'https://mcp.azion.com'))
+    expect(write).toHaveBeenCalledWith(
+      agentSetupPrompt('gemini-cli', 'https://docs-mcp.azion.com/mcp')
+    )
   })
 
   it('uses a custom prompt and MCP URL', async () => {

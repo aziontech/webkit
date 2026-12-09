@@ -49,9 +49,9 @@ describe('CopyPromptButton', () => {
 
   it('takes a custom agent list and draws no marks for an empty one', () => {
     const custom = render(CopyPromptButton, {
-      props: { value: PROMPT, agents: [{ name: 'Windsurf', icon: 'az az-windsurf' }] }
+      props: { value: PROMPT, agents: [{ name: 'Devin Desktop', icon: 'az az-terminal' }] }
     })
-    expect(custom.getByRole('button')).toHaveAccessibleDescription('Works with Windsurf')
+    expect(custom.getByRole('button')).toHaveAccessibleDescription('Works with Devin Desktop')
     custom.unmount()
     const none = render(CopyPromptButton, { props: { value: PROMPT, agents: [] } })
     expect(none.queryByTestId('copy-prompt-button__agents')).toBeNull()

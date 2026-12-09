@@ -201,7 +201,7 @@ describe('ClosingCallToActionSection', () => {
     await expectNoA11yViolations(container)
   })
 
-  const PROMPT = 'Connect Azion MCP: https://mcp.azion.com'
+  const PROMPT = 'Connect Azion MCP: https://docs-mcp.azion.com/mcp'
   const SENTENCE = 'A person and an agent ship the same way.'
 
   const audiences: ClosingCallToActionSectionAudience[] = [

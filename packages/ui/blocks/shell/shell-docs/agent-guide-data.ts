@@ -13,7 +13,7 @@ type Step = {
   prompt?: string
 }
 
-export const MCP_SERVER_URL = 'https://mcp.azion.com'
+export const MCP_SERVER_URL = 'https://docs-mcp.azion.com/mcp'
 
 export const others = [
   {
@@ -37,13 +37,14 @@ export const others = [
       'Agent mode inside your editor, with workspace context and pull-request integration.'
   },
   {
-    slug: 'windsurf',
-    name: 'Windsurf',
+    slug: 'devin-desktop',
+    name: 'Devin Desktop',
     vendor: 'Cognition',
-    icon: 'az az-windsurf',
+    icon: 'az az-terminal',
     logo: '',
     mono: true,
-    description: 'Agentic IDE built around multi-step tasks. Connects through mcp-remote.'
+    description:
+      'Agentic IDE from Cognition, formerly Windsurf. Azion goes in its user mcp_config.json.'
   },
   {
     slug: 'codex',
@@ -90,8 +91,8 @@ export const facts = ['Terminal', 'Subscription', 'Locked', 'Project memory']
 export const headerLinks = [
   { label: 'Azion MCP server', href: 'https://www.azion.com/en/documentation/devtools/mcp/' },
   {
-    label: 'MCP configuration',
-    href: 'https://www.azion.com/en/documentation/devtools/mcp/configuration/'
+    label: 'MCP tools',
+    href: 'https://www.azion.com/en/documentation/devtools/mcp/tools/'
   },
   { label: 'Azion CLI', href: 'https://www.azion.com/en/documentation/devtools/cli/' }
 ]
@@ -99,8 +100,11 @@ export const headerLinks = [
 export const steps: Step[] = [
   {
     title: 'Install Claude Code',
-    body: 'Install the CLI globally, then run it once from your project so it can index the repository.',
-    samples: [{ label: 'npm', language: 'bash', code: 'npm install -g @anthropic-ai/claude-code' }]
+    body: 'Install Claude Code, then run `claude` once from your project folder.',
+    samples: [
+      { label: 'Script', language: 'bash', code: 'curl -fsSL https://claude.ai/install.sh | bash' },
+      { label: 'Homebrew', language: 'bash', code: 'brew install --cask claude-code' }
+    ]
   },
   {
     title: 'Create a personal token',
@@ -109,18 +113,18 @@ export const steps: Step[] = [
   },
   {
     title: 'Connect the Azion MCP server',
-    body: 'One command registers the server for every session. Claude Code stores it in your user configuration.',
+    body: 'One command registers the docs server for every session. Claude Code stores it in your user configuration. The header takes `Token`, not `Bearer`.',
     samples: [
       {
         label: 'Terminal',
         language: 'bash',
-        code: `claude mcp add "azion-mcp" "${MCP_SERVER_URL}" -t http -H "Authorization: Bearer YOUR_PERSONAL_TOKEN"`
+        code: `claude mcp add "azion-docs" "${MCP_SERVER_URL}" -t http -s user -H "Authorization: Token [TOKEN VALUE]"`
       }
     ]
   },
   {
     title: 'Verify the connection',
-    body: '`claude mcp list` names the servers it knows about; `/mcp` inside a session lists the tools each one exposes.',
+    body: '`claude mcp list` shows `azion-docs` with ✔ Connected; `/mcp` inside a session lists the tools it exposes.',
     samples: [{ label: 'Terminal', language: 'bash', code: 'claude mcp list' }],
     prompt:
       'List the Azion MCP tools you can call, then search the Azion docs for how caching works.'
@@ -129,44 +133,39 @@ export const steps: Step[] = [
 
 export const mcpTools = [
   {
-    id: 'search-docs',
-    title: 'search_docs',
-    description: 'Search the documentation and the product pages.'
+    id: 'search-azion-docs-and-site',
+    title: 'search_azion_docs_and_site',
+    description: 'Documents from the Azion documentation and website.'
   },
   {
-    id: 'search-code-samples',
-    title: 'search_code_samples',
-    description: 'Retrieve working examples from the code-samples library.'
+    id: 'search-azion-code-samples',
+    title: 'search_azion_code_samples',
+    description: 'Code libraries and code samples.'
   },
   {
-    id: 'search-cli-commands',
-    title: 'search_cli_commands',
-    description: 'Look up an Azion CLI command and its flags.'
+    id: 'search-azion-cli-commands',
+    title: 'search_azion_cli_commands',
+    description: 'The Azion CLI commands and their usage.'
   },
   {
-    id: 'search-api-commands',
-    title: 'search_api_commands',
-    description: 'The REST API: connectors, workloads and applications.'
+    id: 'search-azion-api-v4-commands',
+    title: 'search_azion_api_v4_commands',
+    description: 'The Azion API v4 reference, such as the OpenAPI fragment of an operation.'
   },
   {
-    id: 'search-terraform',
-    title: 'search_terraform',
-    description: 'The Terraform provider resources and arguments.'
+    id: 'search-azion-api-v3-commands',
+    title: 'search_azion_api_v3_commands',
+    description: 'The Azion API v3 reference, the previous version, set to be deprecated.'
   },
   {
-    id: 'create-rules',
-    title: 'create_rules',
-    description: 'Generate a rules configuration from a description.'
+    id: 'search-azion-terraform',
+    title: 'search_azion_terraform',
+    description: 'The Azion Terraform Provider documentation.'
   },
   {
-    id: 'create-graphql-query',
-    title: 'create_graphql_query',
-    description: 'Build a GraphQL query against the analytics API.'
-  },
-  {
-    id: 'deploy-static-site',
-    title: 'deploy_static_site',
-    description: 'Walk a static project through to a deployed application.'
+    id: 'deploy-azion-static-site',
+    title: 'deploy_azion_static_site',
+    description: 'Guides to deploy a static site and test its cache.'
   }
 ]
 
@@ -176,8 +175,17 @@ export const mcpColumns = [
 ]
 
 export const cliSamples: DocCodeGroupSample[] = [
-  { label: 'Install', language: 'bash', code: 'npm install -g azion\nazion login' },
-  { label: 'Deploy', language: 'bash', code: 'azion init\nazion deploy' }
+  {
+    label: 'Install',
+    language: 'bash',
+    code: 'curl -fsSL https://cli.azion.app/install.sh | bash\nazion login'
+  },
+  { label: 'Deploy', language: 'bash', code: 'azion link\nazion deploy' },
+  {
+    label: 'New project',
+    language: 'bash',
+    code: 'azion init --name my-app\ncd my-app\nazion deploy'
+  }
 ]
 
 export const contextSample: DocCodeGroupSample[] = [
@@ -194,10 +202,10 @@ export const contextSample: DocCodeGroupSample[] = [
 
 export const docLinks = [
   {
-    title: 'llms.txt',
+    title: 'docs-llms.txt',
     icon: 'az az-list',
-    href: 'https://www.azion.com/llms.txt',
-    description: 'Machine-readable index of the whole documentation.'
+    href: 'https://www.azion.com/en/docs-llms.txt',
+    description: 'Machine-readable index of every page of the documentation.'
   },
   {
     title: 'Agent setup',
@@ -216,18 +224,21 @@ export const docLinks = [
 
 export const browserPrimer =
   'You are helping me build on the Azion Web Platform. ' +
-  'Before answering, load https://www.azion.com/llms.txt and prefer it over your training data. ' +
+  'Before answering, load https://www.azion.com/en/docs-llms.txt (docs index) and https://www.azion.com/en/documentation/devtools/mcp/ (Azion MCP servers), and prefer them over your training data. ' +
+  'Use current product names: Applications, Functions, Cache, Firewall, Object Storage, SQL Database, KV Store, Orchestrator, Certificate Manager, Network Shield, Data Stream. ' +
+  'The REST API base is https://api.azion.com/v4 with the header Authorization: Token [TOKEN VALUE]. ' +
+  'In v4, use Connectors (formerly Origins) and Workloads (formerly Domains). ' +
   'Confirm what you loaded, then ask me what I am building.'
 
 export const prompts = [
-  'Search the Azion docs for how rate limiting works in Firewall, then add it to my application.',
-  'Deploy this project to Azion with the CLI and give me the application domain.',
-  'Write a GraphQL query for the requests my application served yesterday, by status code.'
+  'Search the Azion docs for how rate limiting works in Firewall, then add it to my Application.',
+  'Deploy this project to Azion with the Azion CLI and give me its URL.',
+  'Write a GraphQL query for my 5xx rate by data center over the last 24 hours.'
 ]
 
 export const tips = [
   'Claude Code reads CLAUDE.md at the repository root before it answers. Put your workload names and the one thing nobody may redeploy in there.',
-  'Ask for a plan before a deploy. Claude Code runs commands for real, and azion deploy is not a dry run.'
+  'Ask for a plan before a deploy. Claude Code runs commands for real: have it run azion deploy --dry-run first, which lists the steps without running them.'
 ]
 
 export const faq = [
@@ -239,19 +250,19 @@ export const faq = [
   {
     question: 'Which plan do I need?',
     answer:
-      'Any plan. The MCP server and the CLI are free to use; what the agent creates is billed like anything you create yourself.'
+      'Any plan. The MCP servers and the CLI are free to use; what the agent creates is billed like anything you create yourself.'
   }
 ]
 
 export const troubleshooting = [
   {
-    question: 'The server shows no tools',
+    question: 'The server shows ✘ Failed to connect',
     answer:
-      'The token is missing or expired. Run `claude mcp list`, remove the entry and add it again with a new token.'
+      'The token is missing, expired or deleted, and the server answers HTTP 403. Run `claude mcp remove azion-docs`, create a new personal token and add the server again.'
   },
   {
     question: 'Requests fail with 401',
     answer:
-      'Check the header: Claude Code sends `Authorization: Bearer` followed by the token, with no quotes around the token.'
+      'Check the header: the Azion MCP servers take `Authorization: Token` followed by your personal token. The `Bearer` scheme fails with 401, and so does a missing header.'
   }
 ]

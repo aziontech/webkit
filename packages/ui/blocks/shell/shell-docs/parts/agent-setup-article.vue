@@ -93,8 +93,9 @@
         </Tabs.Content>
       </Tabs>
       <p>
-        Using another client that speaks MCP? The server is one HTTP endpoint: point your client at
-        <code>mcp.azion.com</code> with a Personal Token and the nine tools show up.
+        Using another client that speaks MCP? Point it at
+        <code>https://docs-mcp.azion.com/mcp</code> with the header
+        <code>Authorization: Token</code> and your personal token, and the seven docs tools show up.
       </p>
 
       <DocHeading

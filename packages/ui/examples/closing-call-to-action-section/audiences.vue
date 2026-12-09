@@ -27,7 +27,7 @@
       label: 'For agents',
       copy: {
         label: 'Copy prompt',
-        text: 'Connect Azion MCP: https://mcp.azion.com'
+        text: 'Connect Azion MCP: https://docs-mcp.azion.com/mcp'
       },
       actions: [
         {

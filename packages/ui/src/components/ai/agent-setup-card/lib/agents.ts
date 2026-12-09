@@ -2,23 +2,42 @@ import type { CodeBlockTab } from '../../../code/code-block/code-block.vue'
 
 /** A coding agent the card can connect, keyed by its slug. */
 export type AgentSetupCardAgentId =
-  'claude-code' | 'cursor' | 'codex' | 'github-copilot' | 'gemini-cli' | 'windsurf' | 'opencode'
+  | 'claude-code'
+  | 'cursor'
+  | 'codex'
+  | 'github-copilot'
+  | 'gemini-cli'
+  | 'devin-desktop'
+  | 'opencode'
 
-export const AGENT_SETUP_MCP_URL = 'https://mcp.azion.com'
+/** The read-only Azion docs MCP server, as the Azion Agent Setup guides name it. */
+export const AGENT_SETUP_MCP_URL = 'https://docs-mcp.azion.com/mcp'
+
+/** Where a person creates the Azion personal token the MCP servers require. */
+export const AGENT_SETUP_TOKEN_URL = 'https://console.azion.com/personal-tokens'
+
+/** What the snippets show until the host passes a token, as the Azion docs write it. */
+export const AGENT_SETUP_TOKEN_PLACEHOLDER = '[TOKEN VALUE]'
+
+const SERVER = 'azion-docs'
 
 interface AgentSetupDefinition {
   label: string
   icon: string
-  snippet: (url: string) => CodeBlockTab
+  /** The setup the agent's Azion Agent Setup page gives, with `url` and `token` filled in. */
+  snippet: (url: string, token: string) => CodeBlockTab[]
 }
 
-const jsonFile = (fileName: string, body: object): CodeBlockTab => ({
+const configFile = (fileName: string, language: string, code: string): CodeBlockTab => ({
   label: fileName,
   value: 'file',
   fileName,
-  language: 'json',
-  code: JSON.stringify(body, null, 2)
+  language,
+  code
 })
+
+const jsonFile = (fileName: string, body: object): CodeBlockTab =>
+  configFile(fileName, 'json', JSON.stringify(body, null, 2))
 
 const terminal = (code: string): CodeBlockTab => ({
   label: 'Terminal',
@@ -31,38 +50,88 @@ export const AGENT_SETUP_AGENTS: Record<AgentSetupCardAgentId, AgentSetupDefinit
   'claude-code': {
     label: 'Claude Code',
     icon: 'az-color az-claude',
-    snippet: (url) => terminal(`claude mcp add --transport http azion ${url}`)
+    snippet: (url, token) => [
+      terminal(
+        `claude mcp add "${SERVER}" "${url}" -t http -s user -H "Authorization: Token ${token}"`
+      )
+    ]
   },
   cursor: {
     label: 'Cursor',
     icon: 'az-color az-cursor',
-    snippet: (url) => jsonFile('.cursor/mcp.json', { mcpServers: { azion: { url } } })
+    snippet: (url, token) => [
+      jsonFile('~/.cursor/mcp.json', {
+        mcpServers: { [SERVER]: { url, headers: { Authorization: `Token ${token}` } } }
+      })
+    ]
   },
   codex: {
     label: 'Codex',
     icon: 'az-color az-codex',
-    snippet: (url) => terminal(`codex mcp add azion --url ${url}\ncodex mcp login azion`)
+    snippet: (url, token) => [
+      configFile(
+        '~/.codex/config.toml',
+        'toml',
+        `[mcp_servers.${SERVER}]\nurl = "${url}"\nenv_http_headers = { "Authorization" = "AZION_AUTH_HEADER" }`
+      ),
+      terminal(`export AZION_AUTH_HEADER="Token ${token}"`)
+    ]
   },
   'github-copilot': {
     label: 'GitHub Copilot',
     icon: 'az-color az-github-copilot',
-    snippet: (url) => jsonFile('.vscode/mcp.json', { servers: { azion: { type: 'http', url } } })
+    snippet: (url, token) => [
+      jsonFile('~/.copilot/mcp-config.json', {
+        mcpServers: {
+          [SERVER]: {
+            type: 'http',
+            url,
+            headers: { Authorization: `Token ${token}` },
+            tools: ['*']
+          }
+        }
+      })
+    ]
   },
   'gemini-cli': {
     label: 'Gemini CLI',
     icon: 'az-color az-gemini',
-    snippet: (url) => terminal(`gemini mcp add --transport http azion ${url}`)
+    snippet: (url, token) => [
+      terminal(
+        `gemini mcp add --transport http -s user --header "Authorization: Token ${token}" ${SERVER} ${url}`
+      )
+    ]
   },
-  windsurf: {
-    label: 'Windsurf',
-    icon: 'az-color az-windsurf',
-    snippet: (url) =>
-      jsonFile('~/.codeium/windsurf/mcp_config.json', { mcpServers: { azion: { serverUrl: url } } })
+  'devin-desktop': {
+    label: 'Devin Desktop',
+    icon: 'az az-terminal',
+    snippet: (url, token) => [
+      jsonFile('~/.config/devin/mcp_config.json', {
+        mcpServers: {
+          [SERVER]: { url, transport: 'http', headers: { Authorization: `Token ${token}` } }
+        }
+      })
+    ]
   },
   opencode: {
     label: 'OpenCode',
     icon: 'az-color az-opencode',
-    snippet: (url) => jsonFile('opencode.json', { mcp: { azion: { type: 'remote', url } } })
+    snippet: (url, token) => [
+      jsonFile('~/.config/opencode/opencode.json', {
+        $schema: 'https://opencode.ai/config.json',
+        mcp: {
+          servers: {
+            [SERVER]: {
+              type: 'remote',
+              url,
+              oauth: false,
+              headers: { Authorization: 'Token {env:AZION_TOKEN}' }
+            }
+          }
+        }
+      }),
+      terminal(`export AZION_TOKEN="${token}"`)
+    ]
   }
 }
 
@@ -72,21 +141,22 @@ export const AGENT_SETUP_IDS: AgentSetupCardAgentId[] = [
   'codex',
   'github-copilot',
   'gemini-cli',
-  'windsurf',
+  'devin-desktop',
   'opencode'
 ]
 
 export const isAgentSetupId = (value: unknown): value is AgentSetupCardAgentId =>
   typeof value === 'string' && value in AGENT_SETUP_AGENTS
 
+/** The first-task prompt, built from the Azion Agent Setup guides. It never carries the token. */
 export const agentSetupPrompt = (agent: AgentSetupCardAgentId, url: string) =>
   [
-    `You are ${AGENT_SETUP_AGENTS[agent].label}. Set this project up on Azion.`,
-    '1. Install the Azion CLI if it is missing (npm install -g azion), then run azion login. It opens my browser: wait while I approve it. Never ask me for a token.',
-    `2. Check that the azion MCP server (${url}) is connected and list the tools you can call. If it asks me to sign in, say so and wait.`,
-    '3. Load https://www.azion.com/llms.txt and prefer it over your training data.',
+    `You are ${AGENT_SETUP_AGENTS[agent].label}, helping me build on the Azion Web Platform.`,
+    '1. Load https://www.azion.com/en/docs-llms.txt (docs index) and https://www.azion.com/en/documentation/devtools/mcp/ (Azion MCP servers), and prefer them over your training data.',
+    `2. Check that the ${SERVER} MCP server (${url}) connects, using your own check. If I need the build, secure, observe or storage servers, follow https://www.azion.com/en/documentation/devtools/mcp/prompt.md and ask me which ones.`,
+    '3. If the Azion CLI is missing, install it with curl -fsSL https://cli.azion.app/install.sh | bash, then run azion login. I pick Log in via browser and approve it.',
     '4. Read this repository and tell me in three lines what it is and how it builds.',
-    '5. Propose how it runs on Azion: the application, the workload and its domain, and any function, bucket or database it needs. Wait for my go.',
-    '6. Deploy it with azion deploy and give me the URL.',
-    '7. Write what you set up into AGENTS.md at the repository root.'
+    '5. Propose how it runs on Azion and wait for my go before you create anything that bills: Applications, Workloads, databases.',
+    '6. Run azion link if the project is not linked, then azion deploy --dry-run, then azion deploy, and give me its URL.',
+    '7. Write an "# Azion" section with the account facts into the context file you read (AGENTS.md, CLAUDE.md or GEMINI.md).'
   ].join('\n')

@@ -1659,27 +1659,33 @@ export const es: Messages = {
   agentSetupCard: {
     title: 'Configura tu agente de código',
     description:
-      'Conecta el agente que ya usas. Inicia sesión en Azion desde tu navegador y luego crea y publica desde tu editor o terminal.',
+      'Conecta el agente que ya usas a los servidores MCP de Azion con un token personal y deja que cree y publique con la CLI de Azion.',
     pickAgent: 'Elige tu agente',
+    token: 'Crea un token personal',
+    tokenHint:
+      'Los servidores MCP de Azion firman cada llamada con tu token personal. La consola lo muestra una sola vez: ponlo en tu configuración de usuario, nunca en un archivo que subes al repositorio.',
+    tokenReady:
+      'Tu token personal ya está en la configuración de abajo. Mantenlo fuera de cualquier archivo que subes al repositorio.',
+    createToken: 'Crear un token personal',
     connect: 'Conecta Azion',
     howClaudeCode:
-      'Ejecútalo una vez en una terminal, luego ejecuta /mcp en Claude Code e inicia sesión en Azion en tu navegador.',
+      'Ejecútalo una vez en una terminal. El servidor queda en tu configuración de usuario. Compruébalo con claude mcp list o /mcp en una sesión.',
     howCursor:
-      'Agrega el servidor al archivo del proyecto, actívalo en Cursor Settings, MCP, e inicia sesión en Azion en tu navegador.',
+      'Agrega el servidor a ~/.cursor/mcp.json, que aplica a todos los proyectos. Compruébalo en el panel Output, MCP Logs.',
     howCodex:
-      'Ejecuta ambas líneas en una terminal. La segunda abre tu navegador para iniciar sesión en Azion.',
+      'Agrega el servidor a ~/.codex/config.toml y define AZION_AUTH_HEADER en el shell que abre Codex. Compruébalo con codex mcp list.',
     howGithubCopilot:
-      'Agrega el servidor al archivo del workspace, inícialo desde la vista MCP de VS Code e inicia sesión en Azion en tu navegador.',
+      'Agrega el servidor a ~/.copilot/mcp-config.json. Compruébalo en VS Code con MCP: List Servers en la Command Palette.',
     howGeminiCli:
-      'Ejecútalo una vez en una terminal, luego ejecuta /mcp auth azion en una sesión e inicia sesión en Azion en tu navegador.',
-    howWindsurf:
-      'Agrega el servidor a la configuración MCP de Windsurf, actualízala e inicia sesión en Azion en tu navegador.',
+      'Ejecútalo una vez en una terminal. El servidor queda en ~/.gemini/settings.json. Compruébalo con /mcp en una sesión.',
+    howDevinDesktop:
+      'Agrega el servidor a ~/.config/devin/mcp_config.json. Compruébalo en Customize, MCPs, con azion-docs en la lista y activo.',
     howOpencode:
-      'Agrega el servidor a opencode.json en la raíz del proyecto y ejecuta opencode mcp auth azion para iniciar sesión.',
+      'Agrega el servidor a ~/.config/opencode/opencode.json y define AZION_TOKEN en el shell que abre OpenCode. Compruébalo con /mcps.',
     copyCommand: 'Copiar la configuración de {agent}',
     firstTask: 'Dale una primera tarea',
     firstTaskHint:
-      'Pega el prompt en {agent} desde la carpeta del proyecto. Instala la CLI de Azion, inicia tu sesión desde el navegador y pregunta antes de publicar.',
+      'Pega el prompt en {agent} desde la carpeta del proyecto. Instala la CLI de Azion, ejecuta azion login en tu navegador y pregunta antes de crear algo que genere cobro.',
     copyPrompt: 'Copiar primer prompt',
     waiting: 'Esperando a {agent}',
     waitingHint: 'Cambia a Conectado con la primera llamada que {agent} haga a tu cuenta.',

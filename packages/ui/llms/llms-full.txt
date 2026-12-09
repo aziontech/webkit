@@ -13703,7 +13703,7 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 
 # Agent Setup Card
 
-> The console card that connects the coding agent a person already uses (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, OpenCode) to their Azion account, in three short steps on one card: pick the agent, run the command or add the config that registers the Azion remote MCP server, and copy a first-task prompt. Nothing on the card is a credential: the MCP server and the CLI both sign the person in through the browser (OAuth, `azion login`), so no token is created or shown. The prompt makes the agent install the Azion CLI, run `azion login`, check the MCP connection, load `llms.txt`, read the repository, propose the resources, wait for a go, deploy and record what it did in `AGENTS.md`. A Dismiss button hides the card for good through `v-model:open`, which the app persists as the `ui.onboarding` preference. An optional status row waits for the agent's first call and turns into Connected. It replaces the agent onboarding block of 2026-12 (decision AOB-1).
+> The console card that connects the coding agent a person already uses (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Devin Desktop, OpenCode) to their Azion account, in four short steps on one card: pick the agent, create a personal token, run the command or add the config that registers the `azion-docs` MCP server, and copy a first-task prompt. Every command and file is the one the Azion Agent Setup guides give (https://www.azion.com/en/documentation/agent-setup/): the server is `https://docs-mcp.azion.com/mcp`, it authenticates with the header `Authorization: Token <personal token>` (the `Bearer` scheme fails), and it goes in the agent's user configuration, never a committed file. The snippet writes `token` when the app passes one and `[TOKEN VALUE]` otherwise, as the docs do; the token step links Azion Console › Personal Tokens. The prompt never carries the token: it makes the agent load `docs-llms.txt` and the MCP docs, check the connection (and add the build, secure, observe or storage servers through the docs' `prompt.md` if asked), install the Azion CLI with the curl script, run `azion login` (browser login), read the repository, propose the resources, wait for a go before anything that bills, run `azion link`, `azion deploy --dry-run` and `azion deploy`, and write an `# Azion` section into the agent's context file (`AGENTS.md`, `CLAUDE.md` or `GEMINI.md`). A Dismiss button hides the card for good through `v-model:open`, which the app persists as the `ui.onboarding` preference. An optional status row waits for the agent's first call and turns into Connected. It replaces the agent onboarding block of 2026-12 (decision AOB-1).
 
 - Import: `import AgentSetupCard from '@aziontech/ui/agent-setup-card'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -13718,7 +13718,8 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 
 - Persist `open` as the `ui.onboarding` preference so Dismiss holds on every device.
 - Pass `connection` only when the app watches for the agent's first call; leave it unset otherwise.
-- Keep the default prompt unless the product differs; it never asks the person for a token.
+- Keep the default prompt and snippets: they follow the Azion Agent Setup guides word for word; when the docs change, change `lib/agents.ts` with them.
+- Pass `token` only when the app has just created one for the person; never store it in the page.
 - Show it once per screen.
 
 ## Don’t
@@ -13740,8 +13741,10 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 | --- | --- | --- | --- | --- |
 | `title` | `string` | `''` | false | Card heading (an `h2`); empty uses the catalog's `Set up your coding agent`. |
 | `description` | `string` | `''` | false | One sentence under the heading; empty uses the catalog's. |
-| `mcpUrl` | `string` | `'https://mcp.azion.com'` | false | The remote MCP server the setup snippets point at. |
-| `prompt` | `string` | `''` | false | The first-task prompt; empty builds the default for the picked agent: install the CLI, `azion login` in the browser, check MCP, then build and deploy. |
+| `mcpUrl` | `string` | `'https://docs-mcp.azion.com/mcp'` | false | The Azion MCP server the setup snippets point at; the read-only docs server by default. |
+| `token` | `string` | `''` | false | The personal token written into the snippet; empty shows `[TOKEN VALUE]`, as the Azion docs do. |
+| `tokenHref` | `string` | `'https://console.azion.com/personal-tokens'` | false | Where the person creates a personal token (Azion Console › Personal Tokens). |
+| `prompt` | `string` | `''` | false | The first-task prompt; empty builds the default for the picked agent from the Azion Agent Setup guides. It never carries the token. |
 | `connection` | `AgentSetupCardConnection` | `undefined` | false | The connection row under the prompt; unset hides it. |
 | `closable` | `boolean` | `true` | false | Shows the Dismiss button in the top corner. |
 | `open` | `boolean` | `true` | false | Two-way value (`v-model:open`). |

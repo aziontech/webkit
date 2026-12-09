@@ -140,7 +140,7 @@
   const agents = [
     { name: 'Claude', icon: 'az az-claude' },
     { name: 'GitHub Copilot', icon: 'az az-microsoft-copilot' },
-    { name: 'Windsurf', icon: 'az az-windsurf' }
+    { name: 'Devin Desktop', icon: 'az az-terminal' }
   ]
 </script>
 

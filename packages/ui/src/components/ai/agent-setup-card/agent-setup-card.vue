@@ -8,11 +8,14 @@
   import CodeBlock from '../../code/code-block/code-block.vue'
   import StatusIndicator from '../../feedback/status-indicator/status-indicator.vue'
   import RadioGroup from '../../input/radio-group/radio-group.vue'
+  import Link from '../../navigation/link/link.vue'
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
   import {
     AGENT_SETUP_AGENTS,
     AGENT_SETUP_IDS,
     AGENT_SETUP_MCP_URL,
+    AGENT_SETUP_TOKEN_PLACEHOLDER,
+    AGENT_SETUP_TOKEN_URL,
     type AgentSetupCardAgentId,
     agentSetupPrompt,
     isAgentSetupId
@@ -38,9 +41,13 @@
     title?: string
     /** One sentence under the heading; empty uses the catalog's. */
     description?: string
-    /** The remote MCP server the setup snippets point at. */
+    /** The Azion MCP server the setup snippets point at; the read-only docs server by default. */
     mcpUrl?: string
-    /** The first-task prompt; empty builds the default for the picked agent: install the CLI, `azion login` in the browser, check MCP, then build and deploy. */
+    /** The personal token written into the snippet; empty shows `[TOKEN VALUE]`, as the Azion docs do. */
+    token?: string
+    /** Where the person creates a personal token (Azion Console › Personal Tokens). */
+    tokenHref?: string
+    /** The first-task prompt; empty builds the default for the picked agent from the Azion Agent Setup guides. It never carries the token. */
     prompt?: string
     /** The connection row under the prompt; unset hides it. */
     connection?: AgentSetupCardConnection
@@ -52,6 +59,8 @@
     title: '',
     description: '',
     mcpUrl: AGENT_SETUP_MCP_URL,
+    token: '',
+    tokenHref: AGENT_SETUP_TOKEN_URL,
     prompt: '',
     connection: undefined,
     closable: true
@@ -97,12 +106,17 @@
     codex: 'agentSetupCard.howCodex',
     'github-copilot': 'agentSetupCard.howGithubCopilot',
     'gemini-cli': 'agentSetupCard.howGeminiCli',
-    windsurf: 'agentSetupCard.howWindsurf',
+    'devin-desktop': 'agentSetupCard.howDevinDesktop',
     opencode: 'agentSetupCard.howOpencode'
   } as const satisfies Record<AgentSetupCardAgentId, string>
 
   const label = computed(() => AGENT_SETUP_AGENTS[agent.value].label)
-  const tabs = computed(() => [AGENT_SETUP_AGENTS[agent.value].snippet(props.mcpUrl)])
+  const tabs = computed(() =>
+    AGENT_SETUP_AGENTS[agent.value].snippet(
+      props.mcpUrl,
+      props.token || AGENT_SETUP_TOKEN_PLACEHOLDER
+    )
+  )
   const promptText = computed(() => props.prompt || agentSetupPrompt(agent.value, props.mcpUrl))
   const connected = computed(() => props.connection?.status === 'success')
   const caller = computed(() => AGENT_SETUP_AGENTS[props.connection?.agent ?? agent.value].label)
@@ -174,6 +188,24 @@
         :data-testid="`${testId}__agents`"
         @update:model-value="onPick"
       />
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+      <h3 class="m-0 text-title-sm text-(--text-default)">{{ t('agentSetupCard.token') }}</h3>
+      <p class="m-0 text-pretty text-body-sm text-(--text-muted)">
+        {{ token ? t('agentSetupCard.tokenReady') : t('agentSetupCard.tokenHint') }}
+      </p>
+      <div
+        v-if="!token"
+        class="flex"
+      >
+        <Link
+          :href="tokenHref"
+          target="_blank"
+          :label="t('agentSetupCard.createToken')"
+          :data-testid="`${testId}__token`"
+        />
+      </div>
     </div>
 
     <div class="flex min-w-0 flex-col gap-(--spacing-sm)">

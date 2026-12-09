@@ -86,8 +86,9 @@ change only its content.
 - **Dismiss for good.** The card's Dismiss sets `v-model:agent-setup` to `false`; store it on the
   server as the `ui.onboarding` user preference, never in local storage only, so it holds on every
   device.
-- **No token on screen.** The MCP server and the CLI sign the person in through the browser (OAuth,
-  `azion login`); the card never creates, shows or stores a token.
+- **Commands follow the Azion docs.** The Azion MCP servers take a personal token in
+  `Authorization: Token <token>`; the card links Personal Tokens and writes the token into the
+  snippet only when the app passes `token`. Never store it in the page or a committed file.
 - **Connected means a real call.** Pass `agentConnection` only when the platform saw the agent's first
   call; a copy event is not a connection.
 - **An app with no sign-up of its own** (it signs in with a personal token or a company login) lands

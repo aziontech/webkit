@@ -66,13 +66,13 @@ const agents: Agent[] = [
     context: 'Indexed codebase',
     openSource: false,
     description:
-      'Agent mode inside your editor, with workspace context and pull-request integration. A file in the project connects Azion.'
+      'Agent mode inside your editor, with workspace context and pull-request integration. Azion goes in your user mcp-config.json.'
   },
   {
-    slug: 'windsurf',
-    name: 'Windsurf',
+    slug: 'devin-desktop',
+    name: 'Devin Desktop',
     vendor: 'Cognition',
-    icon: 'az az-windsurf',
+    icon: 'az az-terminal',
     logo: '',
     mono: true,
     workflows: ['IDE'],
@@ -80,7 +80,8 @@ const agents: Agent[] = [
     model: 'Multi-provider',
     context: 'Indexed codebase',
     openSource: false,
-    description: 'Agentic IDE built around multi-step tasks. Connects to Azion through mcp-remote.'
+    description:
+      'Agentic IDE from Cognition, formerly Windsurf. Azion goes in your user mcp_config.json.'
   },
   {
     slug: 'codex',
@@ -222,7 +223,7 @@ export const keyConcepts = [
     title: 'MCP',
     icon: 'az az-server',
     description:
-      'The Model Context Protocol, the standard that lets an agent call external tools. Azion ships one MCP server, and every agent on this page speaks it.'
+      'The Model Context Protocol, the standard that lets an agent call external tools. Azion ships five MCP servers, one per area of the platform, and every agent on this page speaks MCP.'
   },
   {
     title: 'Agent context',

@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The catalog card on Claude Code: pick an agent, the command that adds the Azion MCP server with a browser sign-in (no token), and Copy first prompt, whose prompt installs the CLI and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.",
+   "summary": "The catalog card on Claude Code: pick an agent, a link to create the personal token, the Azion docs command that adds the `azion-docs` MCP server with `[TOKEN VALUE]` in its header, and Copy first prompt, whose prompt installs the CLI with the curl script and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.",
    "file": "examples/agent-setup-card/default.vue"
   },
   {
@@ -12,7 +12,7 @@
   },
   {
    "name": "Connected",
-   "summary": "Cursor picked and its first call seen: the project `mcp.json` snippet and the Connected status row, without the Dismiss button.",
+   "summary": "Cursor picked and its first call seen: the `~/.cursor/mcp.json` snippet and the Connected status row, without the Dismiss button.",
    "file": "examples/agent-setup-card/connected.vue"
   }
  ]
