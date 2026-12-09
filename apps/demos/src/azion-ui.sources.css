@@ -131,6 +131,7 @@
 @source "../node_modules/@aziontech/ui/src/assets/visuals/bot-manager-rule-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/bot-manager-traffic-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/cli-terminal-deploy-widget.vue";
+@source "../node_modules/@aziontech/ui/src/assets/visuals/cli-terminal-staging-widget.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/cli-terminal-start-widget.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/data-stream-connector-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/data-stream-sampling-fragment.vue";
@@ -176,6 +177,7 @@
 @source "../node_modules/@aziontech/ui/src/assets/visuals/waf-allowed-rule-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/waf-firewall-rule-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/waf-threat-fragment.vue";
+@source "../node_modules/@aziontech/ui/src/assets/visuals/workload-create-template-widget.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/workload-deploy-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/workload-deploy-logs-widget.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/workload-deployments-widget.vue";
@@ -442,6 +444,7 @@
 @source "../node_modules/@aziontech/ui/src/components/content/carousel/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-console-mockup-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-console-mockup-shell-context.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-create-template-walkthrough.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-mockup-anchors.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-mockup-autoplay.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-mockup-cursor.ts";
@@ -461,6 +464,7 @@
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/pick-frames.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/sample-values.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/window-widget.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/workload-create-template-data.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/workload-overview-data.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/lib/workload-topology-data.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/parts/cli-terminal-stage.vue";

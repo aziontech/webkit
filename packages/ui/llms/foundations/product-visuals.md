@@ -4,7 +4,7 @@
 
 Pass the name to `ConsoleMockup` (`name`) or to a section that shows one (`widget` on a `FeatureWidgetsSection` item). A `screen` is a full console page; a `fragment` is the one part of a screen a sentence talks about.
 
-73 names. These are the only values the components accept. An unknown name renders nothing and warns in the console. The MCP tool `list_assets({ kind: "productVisuals" })` returns the same list (with a `query` to filter), and `catalog.json#assets.productVisuals` points at it as data.
+75 names. These are the only values the components accept. An unknown name renders nothing and warns in the console. The MCP tool `list_assets({ kind: "productVisuals" })` returns the same list (with a `query` to filter), and `catalog.json#assets.productVisuals` points at it as data.
 
 Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMockup](../components/console-mockup.md), [DocMarkdown](../components/doc-markdown.md), [FeatureScrollSection](../components/feature-scroll-section.md), [FeatureTabsSection](../components/feature-tabs-section.md), [FeatureWidgetsSection](../components/feature-widgets-section.md), [GenerativeView](../components/generative-view.md), [MediaSplitSection](../components/media-split-section.md), [MediaSplitStackSection](../components/media-split-stack-section.md), [SitePage](../components/site-page.md).
 
@@ -42,6 +42,7 @@ Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMo
 | `bot-manager-rule` | firewall | bot-manager | fragment |
 | `bot-manager-traffic` | firewall | bot-manager | fragment |
 | `cli-terminal-deploy` | platform | cli | screen |
+| `cli-terminal-staging` | platform | cli | screen |
 | `cli-terminal-start` | platform | cli | screen |
 | `data-stream-connector` | events | data-stream | fragment |
 | `data-stream-sampling` | events | data-stream | fragment |
@@ -87,6 +88,7 @@ Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMo
 | `waf-allowed-rule` | firewall | web-application-firewall | fragment |
 | `waf-firewall-rule` | firewall | web-application-firewall | fragment |
 | `waf-threat` | firewall | web-application-firewall | fragment |
+| `workload-create-template` | workloads | workloads | screen |
 | `workload-deploy` | workloads | workloads | fragment |
 | `workload-deploy-logs` | workloads | workloads | screen |
 | `workload-deployments` | workloads | workloads | screen |

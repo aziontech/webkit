@@ -5,7 +5,9 @@
   const FRAMED = [
     'application-version',
     'cli-terminal-deploy',
+    'cli-terminal-staging',
     'cli-terminal-start',
+    'workload-create-template',
     'workload-deploy-logs',
     'workload-deployments',
     'workload-domains',

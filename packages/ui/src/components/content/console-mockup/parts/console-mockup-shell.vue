@@ -410,6 +410,7 @@
                 >
               </span>
               <Button
+                data-cursor="create"
                 tabindex="-1"
                 :label="t('consoleMockupShell.create')"
                 variant="primary"

@@ -103,6 +103,12 @@
    "category": "platform"
   },
   {
+   "name": "cli-terminal-staging",
+   "type": "screen",
+   "product": "cli",
+   "category": "platform"
+  },
+  {
    "name": "cli-terminal-start",
    "type": "screen",
    "product": "cli",
@@ -371,6 +377,12 @@
    "type": "fragment",
    "product": "web-application-firewall",
    "category": "firewall"
+  },
+  {
+   "name": "workload-create-template",
+   "type": "screen",
+   "product": "workloads",
+   "category": "workloads"
   },
   {
    "name": "workload-deploy",

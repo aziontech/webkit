@@ -474,7 +474,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "125.8 KB",
+    "limit": "125.85 KB",
     "entryOnly": true
   },
   {

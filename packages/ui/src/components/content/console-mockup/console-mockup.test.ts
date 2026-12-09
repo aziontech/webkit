@@ -529,6 +529,7 @@ describe('ConsoleMockup', () => {
     it.each([
       { props: { name: 'cli-terminal-start' }, width: 414 },
       { props: { name: 'cli-terminal-deploy' }, width: 414 },
+      { props: { name: 'cli-terminal-staging' }, width: 414 },
       { props: { name: 'functions-start', tab: 'cli' }, width: 414 },
       { props: { name: 'functions-start', tab: 'agents' }, width: 1280 }
     ])(
@@ -587,6 +588,48 @@ describe('ConsoleMockup', () => {
         .toBe(4)
       expect(frame.querySelector('article[data-from="user"]')).not.toBeNull()
       expect(frame.querySelector('[data-testid="prompt-input"]')).not.toBeNull()
+    })
+
+    it('walks from the Overview to the template list once it plays, and pauses from its control', async () => {
+      if (reducedMotion()) return
+      const fixture = document.createElement('style')
+      fixture.textContent = FIXTURE_CSS
+      document.head.appendChild(fixture)
+      try {
+        await page.viewport(1280, 896)
+        const view = render(sessionHost({ name: 'workload-create-template' }))
+        const control = await view.findByTestId(PAUSE_TESTID, {}, { timeout: 5000 })
+        const frame = await frameOf(view)
+        expect(control.closest('[inert]')).toBeNull()
+        await expect
+          .poll(() => frame.textContent, { timeout: 5000, interval: 50 })
+          .toContain('Start from Template')
+
+        control.focus()
+        await userEvent.keyboard('{Enter}')
+        expect(control.getAttribute('aria-label')).toBe('Play animation')
+        await expect.poll(() => frame.textContent, { timeout: 3000 }).toContain('Hello World')
+      } finally {
+        fixture.remove()
+      }
+    })
+
+    it('settles the create-from-template walkthrough on the live workload and its page', async () => {
+      const view = render(host({ name: 'workload-create-template', motion: 'still' }))
+      const frame = await frameOf(view)
+      await expect.poll(() => frame.textContent, { timeout: 5000 }).toContain('Hello World')
+      expect(frame.textContent).toContain('h3llo9wq2x.map.azionedge.net')
+      expect(frame.querySelector('[data-cursor="create"]')).not.toBeNull()
+      expect(frame.querySelector('[data-cursor="domain"]')).not.toBeNull()
+    })
+
+    it('promotes the staging release to production in the staging CLI session', async () => {
+      const view = render(sessionHost({ name: 'cli-terminal-staging', motion: 'still' }))
+      const frame = await frameOf(view)
+      await expect
+        .poll(() => frame.textContent, { timeout: 5000 })
+        .toContain('Release 4128 is now active')
+      expect(frame.textContent).toContain('azion deploy --environment Staging --auto')
     })
 
     it('has no violations with the session pause control shown', async () => {

@@ -5,7 +5,7 @@ export interface TerminalScriptLine {
   done?: string
 }
 
-export type TerminalScriptName = 'start' | 'deploy'
+export type TerminalScriptName = 'start' | 'deploy' | 'staging'
 
 export interface AgentClient {
   mark: string
@@ -26,6 +26,8 @@ export interface AgentTranscriptEntry {
 const FUNCTION_NAME = 'auth-handler'
 const FUNCTION_DOMAIN = 'k7q2fmx4ze.map.azionedge.net'
 const FUNCTION_APPLICATION = 'azion-site'
+const STAGING_DOMAIN = 'p3vx8nq1tb.map.azionedge.net'
+const PRODUCTION_DOMAIN = 'www.example.com'
 
 const command = (text: string): TerminalScriptLine => ({ kind: 'command', text })
 const out = (text: string): TerminalScriptLine => ({ kind: 'output', text })
@@ -64,6 +66,21 @@ export const TERMINAL_SCRIPTS: Record<TerminalScriptName, TerminalScriptLine[]> 
     gap,
     command(`curl https://${FUNCTION_DOMAIN}/`),
     out('Hello World')
+  ],
+  staging: [
+    command('azion deploy --environment Staging --auto'),
+    progress('Uploading source files', 'Upload completed successfully!'),
+    progress('Building release 4127', 'Release 4127 is ready'),
+    out(`Domain: https://${STAGING_DOMAIN}`),
+    gap,
+    command(`curl -I https://${STAGING_DOMAIN}/`),
+    out('HTTP/2 200'),
+    gap,
+    command('azion deploy --environment Production --auto'),
+    progress('Uploading source files', 'Upload completed successfully!'),
+    progress('Building release 4128', 'Release 4128 is ready'),
+    out('Release 4128 is now active'),
+    out(`Domain: https://${PRODUCTION_DOMAIN}`)
   ]
 }
 

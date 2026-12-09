@@ -7,7 +7,10 @@ export type ConsoleMockupLoader = () => Promise<{ default: Component }>
 const consoleMockupScreens = {
   'application-version': () => import('../../../assets/visuals/application-version-widget.vue'),
   'cli-terminal-deploy': () => import('../../../assets/visuals/cli-terminal-deploy-widget.vue'),
+  'cli-terminal-staging': () => import('../../../assets/visuals/cli-terminal-staging-widget.vue'),
   'cli-terminal-start': () => import('../../../assets/visuals/cli-terminal-start-widget.vue'),
+  'workload-create-template': () =>
+    import('../../../assets/visuals/workload-create-template-widget.vue'),
   'workload-deploy-logs': () => import('../../../assets/visuals/workload-deploy-logs-widget.vue'),
   'workload-deployments': () => import('../../../assets/visuals/workload-deployments-widget.vue'),
   'workload-domains': () => import('../../../assets/visuals/workload-domains-widget.vue'),
