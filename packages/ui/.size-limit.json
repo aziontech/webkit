@@ -841,6 +841,11 @@
     "limit": "10.48 KB"
   },
   {
+    "name": "meter",
+    "path": "src/components/chart/meter/meter.vue",
+    "limit": "2.7 KB"
+  },
+  {
     "name": "map-chart",
     "path": "src/components/chart/map-chart/map-chart.vue",
     "limit": "18 KB",

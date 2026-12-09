@@ -516,6 +516,12 @@ export const gaugeChart = {
   range: 'Range {min} to {max}'
 } as const
 
+export const meter = {
+  label: 'Meter',
+  valueOf: '{value} of {max}',
+  valueWithStatus: '{value}, {status}'
+} as const
+
 export const mapChart = {
   emptyTitle: 'No data available',
   roleDescription: 'map',
@@ -1980,6 +1986,7 @@ export const en = {
   videoPlayer,
   footer,
   gaugeChart,
+  meter,
   appHeader,
   helpPanel,
   hint,

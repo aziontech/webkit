@@ -1,0 +1,19 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "Storage a bucket uses against the account limit, with the value formatted as bytes.",
+   "file": "examples/meter/default.vue"
+  },
+  {
+   "name": "Thresholds",
+   "summary": "Three plan quotas with the same bands: under 75% brand, from 75% warning, from 90% danger, and one reading over its limit that keeps its real value.",
+   "file": "examples/meter/thresholds.vue"
+  },
+  {
+   "name": "Sizes",
+   "summary": "All bar heights stacked: `small`, `medium`, `large`.",
+   "file": "examples/meter/sizes.vue"
+  }
+ ]
+}

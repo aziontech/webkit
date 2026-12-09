@@ -1,0 +1,112 @@
+{
+ "name": "meter",
+ "binding": "Meter",
+ "import": "@aziontech/ui/meter",
+ "treeShakeableImport": "@aziontech/ui/meter",
+ "category": "chart",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use Meter for one reading inside a known range: storage used against a limit, a plan's usage against what it includes, a goal against its target. It never finishes and can go past its limit. The progress of a task is a Progress, and a reading shown as a dial in a chart card is a GaugeChart.",
+ "setup": null,
+ "useWhen": [
+  "A quota or limit: storage, requests, data transfer, tokens, database size.",
+  "A goal against its target, coloured by how close it is.",
+  "A reading in a table cell or a list row, where a dial is too big."
+ ],
+ "avoidWhen": [
+  "The progress of a task that ends (an upload, a build) → use `progress`.",
+  "A reading that leads a dashboard card, with loading, empty and error states → use `gauge-chart`.",
+  "Shares of a whole across several rows → use `bar-list`."
+ ],
+ "related": [
+  "`progress` — the state of work toward completion, announced as a progress bar.",
+  "`gauge-chart` — the same reading and bands drawn as a dial in the chart family.",
+  "`bar-list` — ranked shares of a total."
+ ],
+ "bestPractices": [
+  "Pass the reading and the limit on the same scale (`:value=\"7.2e9\" :max=\"10e9\"`) and format both with `formatValue`; don't convert to a percentage yourself.",
+  "Give it a `label` when it stands alone. In a table cell, leave the label out and pass `aria-label`; the column header names the reading for sighted users.",
+  "Use `thresholds` for the warning and danger bands, with a `label` on each band, so the colour and the spoken text agree.",
+  "A value past `max` is real data: the fill stops at the end of the track and the text keeps the real number."
+ ],
+ "props": [
+  {
+   "name": "value",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "The reading, on the scale of `min` to `max`. A value past `max` fills the track and keeps its real text."
+  },
+  {
+   "name": "min",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Start of the range."
+  },
+  {
+   "name": "max",
+   "type": "number",
+   "default": "100",
+   "required": "false",
+   "doc": "End of the range: the limit, quota or target."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible name of the reading, shown above the bar with the value; it also names the meter."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the bar: what the limit is, or what happens when it is reached."
+  },
+  {
+   "name": "thresholds",
+   "type": "ChartThreshold[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Bands from low to high; the fill takes the color of the band the value falls in."
+  },
+  {
+   "name": "formatValue",
+   "type": "(value: number) => string",
+   "default": "formatCompact",
+   "required": "false",
+   "doc": "Formats the reading and the limit, for example as bytes."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Bar height: 4, 8 or 12 pixels."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "file": "examples/meter/default.vue"
+  },
+  {
+   "name": "Thresholds",
+   "file": "examples/meter/thresholds.vue"
+  },
+  {
+   "name": "Sizes",
+   "file": "examples/meter/sizes.vue"
+  }
+ ],
+ "docs": "components/meter.md"
+}

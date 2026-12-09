@@ -81,6 +81,12 @@ export const CONTENT_CHANNELS = {
   'chart/donut-chart': { docs: 'DonutChart', site: 'scene:DonutChart' },
   'chart/gauge-chart': { docs: 'GaugeChart', site: 'scene:GaugeChart' },
   'chart/map-chart': { docs: 'MapChart', site: 'scene:MapChart' },
+  'chart/meter': {
+    outOfScope: {
+      docs: 'A usage bar for live account data in an app; a page shows a number or a GaugeChart.',
+      site: 'A usage bar for live account data in an app; a page shows a number or a GaugeChart.'
+    }
+  },
   'chart/spark-chart': { docs: 'SparkChart', site: 'scene:SparkChart' },
   'chart/stat-tile': { docs: 'StatTile', site: 'scene:StatTile' },
   'chart/stat-tile-group': { docs: 'StatTileGroup', site: 'scene:StatTileGroup' },

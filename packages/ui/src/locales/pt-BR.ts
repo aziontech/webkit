@@ -737,6 +737,11 @@ export const ptBR: Messages = {
     valueWithStatus: '{value}, {status}',
     range: 'Intervalo de {min} a {max}'
   },
+  meter: {
+    label: 'Medidor',
+    valueOf: '{value} de {max}',
+    valueWithStatus: '{value}, {status}'
+  },
   mapChart: {
     emptyTitle: 'Nenhum dado disponível',
     roleDescription: 'mapa',

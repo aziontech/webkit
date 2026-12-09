@@ -737,6 +737,11 @@ export const es: Messages = {
     valueWithStatus: '{value}, {status}',
     range: 'Rango de {min} a {max}'
   },
+  meter: {
+    label: 'Medidor',
+    valueOf: '{value} de {max}',
+    valueWithStatus: '{value}, {status}'
+  },
   mapChart: {
     emptyTitle: 'No hay datos disponibles',
     roleDescription: 'mapa',

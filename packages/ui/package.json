@@ -482,6 +482,10 @@
       "types": "./types/components/chart/donut-chart/donut-chart.vue.d.ts",
       "default": "./src/components/chart/donut-chart/donut-chart.vue"
     },
+    "./meter": {
+      "types": "./types/components/chart/meter/meter.vue.d.ts",
+      "default": "./src/components/chart/meter/meter.vue"
+    },
     "./gauge-chart": {
       "types": "./types/components/chart/gauge-chart/gauge-chart.vue.d.ts",
       "default": "./src/components/chart/gauge-chart/gauge-chart.vue"
@@ -3026,6 +3030,9 @@
       ],
       "donut-chart": [
         "./types/components/chart/donut-chart/donut-chart.vue.d.ts"
+      ],
+      "meter": [
+        "./types/components/chart/meter/meter.vue.d.ts"
       ],
       "gauge-chart": [
         "./types/components/chart/gauge-chart/gauge-chart.vue.d.ts"

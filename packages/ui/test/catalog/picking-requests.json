@@ -339,7 +339,7 @@
     {
       "tool": "components",
       "query": "usage meter quota",
-      "top1": "progress"
+      "top1": "meter"
     },
     {
       "tool": "components",

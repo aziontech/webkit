@@ -1,0 +1,97 @@
+import { render } from '@testing-library/vue'
+import { describe, expect, it } from 'vitest'
+
+import Default from '../../../../examples/meter/default.vue'
+import InTable from '../../../../examples/meter/in-table.vue'
+import Thresholds from '../../../../examples/meter/thresholds.vue'
+import { expectNoA11yViolations } from '../../../test/axe'
+import Meter from './meter.vue'
+
+describe('Meter', () => {
+  it('renders the meter role with the range and the default testid', () => {
+    const { getByRole, getByTestId } = render(Meter, { props: { value: 40, max: 200 } })
+
+    const meter = getByRole('meter')
+    expect(getByTestId('meter__track')).toBe(meter)
+    expect(meter.getAttribute('aria-valuemin')).toBe('0')
+    expect(meter.getAttribute('aria-valuemax')).toBe('200')
+    expect(meter.getAttribute('aria-valuenow')).toBe('40')
+    expect(meter.getAttribute('aria-valuetext')).toBe('40 of 200')
+    expect(meter.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('mirrors size on the root and the track as data-size', () => {
+    const { getByRole, getByTestId } = render(Meter, { props: { value: 1, max: 2, size: 'large' } })
+
+    expect(getByTestId('meter').getAttribute('data-size')).toBe('large')
+    expect(getByRole('meter').getAttribute('data-size')).toBe('large')
+  })
+
+  it('is named by its visible label and reads the value once', () => {
+    const { getByRole, getByTestId } = render(Meter, {
+      props: { label: 'Storage used', value: 7, max: 10 }
+    })
+
+    expect(getByRole('meter', { name: 'Storage used' })).toBeTruthy()
+    expect(getByTestId('meter__value').getAttribute('aria-hidden')).toBe('true')
+    expect(getByTestId('meter__value').textContent).toBe('7 of 10')
+  })
+
+  it('takes aria-label when there is no visible label, and falls back to the locale name', () => {
+    const named = render(Meter, { attrs: { 'aria-label': 'Storage of site-assets' } })
+    expect(named.getByRole('meter', { name: 'Storage of site-assets' })).toBeTruthy()
+    named.unmount()
+
+    const bare = render(Meter)
+    expect(bare.getByRole('meter', { name: 'Meter' })).toBeTruthy()
+  })
+
+  it('colours the fill by the band the value falls in and says the band name', () => {
+    const { getByRole, getByTestId } = render(Meter, {
+      props: {
+        value: 92,
+        thresholds: [
+          { value: 75, severity: 'warning', label: 'Near the limit' },
+          { value: 90, severity: 'danger', label: 'At the limit' }
+        ]
+      }
+    })
+
+    expect(getByTestId('meter').getAttribute('data-severity')).toBe('danger')
+    expect(getByRole('meter').getAttribute('aria-valuetext')).toBe('92 of 100, At the limit')
+    expect(getByTestId('meter__fill').style.backgroundColor).toBe('var(--chart-status-danger)')
+  })
+
+  it('fills the track past the limit and keeps the real value in the text', () => {
+    const { getByRole, getByTestId } = render(Meter, { props: { value: 12, max: 10 } })
+
+    expect(getByRole('meter').getAttribute('aria-valuenow')).toBe('10')
+    expect(getByRole('meter').getAttribute('aria-valuetext')).toBe('12 of 10')
+    expect(getByTestId('meter__fill').style.width).toBe('100%')
+    expect(getByTestId('meter').hasAttribute('data-over')).toBe(true)
+  })
+
+  it('measures the fill from min, not from zero', () => {
+    const { getByTestId } = render(Meter, { props: { value: 60, min: 50, max: 100 } })
+
+    expect(getByTestId('meter__fill').style.width).toBe('20%')
+  })
+
+  it('describes the meter with its description', () => {
+    const { getByRole, getByText } = render(Meter, {
+      props: { label: 'Storage', description: 'The limit is 10 GB.' }
+    })
+
+    const id = getByRole('meter').getAttribute('aria-describedby')
+    expect(id).toBeTruthy()
+    expect(getByText('The limit is 10 GB.').id).toBe(id)
+  })
+
+  it('has no axe violations in its examples', async () => {
+    for (const example of [Default, Thresholds, InTable]) {
+      const { container, unmount } = render(example)
+      await expectNoA11yViolations(container)
+      unmount()
+    }
+  })
+})

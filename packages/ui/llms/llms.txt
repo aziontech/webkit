@@ -225,6 +225,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [DonutChart](components/donut-chart.md): A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it.
 - [GaugeChart](components/gauge-chart.md): Use GaugeChart for one value against a known range with thresholds; for threshold lines or bands inside a Chart use Chart.Reference, and for one headline metric with a delta use StatTile.
 - [MapChart](components/map-chart.md): Values by place on the dotted world map of `NetworkMap`: countries shaded on a five-step sequential scale (a choropleth on the dot grid) and locations drawn as bubbles whose area follows the value.
+- [Meter](components/meter.md): Preview. Use Meter for one reading inside a known range: storage used against a limit, a plan's usage against what it includes, a goal against its target.
 - [SparkChart](components/spark-chart.md): A word-sized chart: one series drawn as an area, a line or bars, with no axes, grid, legend or tooltip, filling the width of its container at a fixed height.
 - [StatTile](components/stat-tile.md): Use StatTile to show one headline metric (figure, delta, sparkline) in product UI; the strip of related metrics is a StatTileGroup, one value against a range with thresholds is a GaugeChart, and a money amount on its…
 - [StatTileGroup](components/stat-tile-group.md): Use StatTileGroup for the strip of related metrics at the top of a product overview; one metric on its own is a StatTile.

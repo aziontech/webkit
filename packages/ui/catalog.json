@@ -5587,6 +5587,18 @@
    "examplesFile": "catalog/examples/donut-chart.json",
    "docsFile": "catalog/components/donut-chart.json"
   },
+  "meter": {
+   "import": "@aziontech/ui/meter",
+   "target": "./src/components/chart/meter/meter.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/meter",
+   "category": "chart",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/meter.json",
+   "docsFile": "catalog/components/meter.json"
+  },
   "gauge-chart": {
    "import": "@aziontech/ui/gauge-chart",
    "target": "./src/components/chart/gauge-chart/gauge-chart.vue",

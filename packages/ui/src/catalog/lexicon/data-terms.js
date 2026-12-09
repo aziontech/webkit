@@ -1,6 +1,7 @@
 export const DATA_TERMS = {
   toast: ['notificação', 'notificación', 'aviso temporário'],
-  progress: ['barra de progresso', 'barra de progreso', 'usage', 'quota', 'meter', 'progress bar'],
+  progress: ['barra de progresso', 'barra de progreso', 'progress bar'],
+  meter: ['meter', 'usage', 'quota', 'usage bar', 'storage used', 'limit used', 'medidor', 'cota'],
   pagination: ['paginação', 'paginación'],
   table: [
     'tabela',
