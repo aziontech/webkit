@@ -1663,7 +1663,7 @@ export const es: Messages = {
     pickAgent: 'Elige tu agente',
     token: 'Crea un token personal',
     tokenHint:
-      'Los servidores MCP de Azion firman cada llamada con tu token personal. La consola lo muestra una sola vez: ponlo en tu configuración de usuario, nunca en un archivo que subes al repositorio.',
+      'Los servidores MCP de Azion firman cada llamada con tu token personal. La consola lo muestra una sola vez: guárdalo en tu configuración de usuario, nunca en un archivo del repositorio.',
     tokenReady:
       'Tu token personal ya está en la configuración de abajo. Mantenlo fuera de cualquier archivo que subes al repositorio.',
     createToken: 'Crear un token personal',
