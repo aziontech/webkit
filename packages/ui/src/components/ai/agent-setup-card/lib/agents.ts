@@ -100,7 +100,7 @@ export const AGENT_SETUP_AGENTS: Record<AgentSetupCardAgentId, AgentSetupDefinit
   },
   'devin-desktop': {
     label: 'Devin Desktop',
-    icon: 'az az-terminal',
+    icon: 'az-color az-devin',
     snippet: (url, token) => [
       jsonFile('~/.config/devin/mcp_config.json', {
         mcpServers: {

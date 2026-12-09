@@ -40,7 +40,7 @@ export const others = [
     slug: 'devin-desktop',
     name: 'Devin Desktop',
     vendor: 'Cognition',
-    icon: 'az az-terminal',
+    icon: 'az-color az-devin',
     logo: '',
     mono: true,
     description:

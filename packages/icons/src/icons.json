@@ -5787,6 +5787,17 @@
       "legacy": []
     },
     {
+      "name": "devin",
+      "set": "color",
+      "group": "external",
+      "category": "ai-tool",
+      "shows": "The Devin symbol",
+      "means": "Devin (AI coding agent)",
+      "status": "stable",
+      "keywords": ["cognition", "devin desktop"],
+      "legacy": []
+    },
+    {
       "name": "warp",
       "set": "color",
       "group": "external",

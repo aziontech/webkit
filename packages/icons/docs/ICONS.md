@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-763 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+764 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -26,11 +26,11 @@
   - Layout (24) — Alignment, grids, columns, windows, menus and controls.
   - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
-- **External** (355) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
+- **External** (356) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
   - Frameworks (51) — Web frameworks and site generators an app can be built with.
   - Languages (17) — Programming and markup languages.
   - AI models (38) — AI models and the labs that make them: language, vision, embedding, speech and audio models, open and closed.
-  - AI tools (19) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
+  - AI tools (20) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
   - Developer tools (22) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
   - Databases (38) — Databases, data platforms and the ORMs an app connects to them with.
   - Content management (8) — Headless CMSs and site builders an app reads its content from.
@@ -734,6 +734,7 @@ AI agents, coding assistants, agent frameworks and the Model Context Protocol th
 | `az-color az-github-copilot` | GitHub Copilot (AI tool) | The GitHub Copilot logo |  |
 | `az-color az-codex` | Codex by OpenAI (AI tool) | The Codex logo |  |
 | `az-color az-opencode` | OpenCode (AI tool) | The OpenCode logo |  |
+| `az-color az-devin` | Devin (AI coding agent) | The Devin symbol |  |
 | `az-color az-warp` | Warp (AI tool) | The Warp logo |  |
 | `az-color az-kiro` | Kiro (AI tool) | The Kiro logo |  |
 | `az-color az-amazon-bedrock` | Amazon Bedrock (AI models) | The AWS architecture icon for Amazon Bedrock |  |

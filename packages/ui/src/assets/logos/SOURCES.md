@@ -64,6 +64,18 @@ onto the 14×14 canvas, with a black ink part turned into `currentColor` so it f
   also CC0."
 - **Changes:** `fill="currentColor"` only.
 
+### Devin — `@aziontech/icons`, `packages/icons/src/svg-raw/az-color/az-devin.svg` (`az-color az-devin`)
+
+- **Source:** the Devin brand assets page, https://devin.ai/brand → "Devin · Symbol · SVG",
+  https://devin.ai/assets/brand/logos/devin/Devin_Symbol.svg (71×80). Devin Desktop (formerly
+  Windsurf) is one of the coding agents in `AgentSetupCard` and the `shell-docs` agent guide.
+- **Fetched:** 2026-12-09.
+- **Terms (devin.ai/brand):** "The official logos and motion assets for Devin and Cognition. Ready
+  for whatever you're making." The page publishes the files for download with no permission
+  requirement and no further usage rules.
+- **Changes:** the one path, scaled by 0.175 and centred on the 14×14 canvas; its `#0D0D09` ink is
+  `currentColor` (R3-LOGO-2), so it turns light in the dark theme.
+
 ### Vendors with Azion's consent — `@aziontech/icons` colour logos
 
 **Consent:** owner decision of 2026-12-04 (R3-LOGO-1): Azion has the consent of DataDome,

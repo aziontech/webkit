@@ -6887,6 +6887,18 @@
    ]
   },
   {
+   "name": "az-devin",
+   "class": "az-color az-devin",
+   "set": "color",
+   "group": "external",
+   "category": "ai-tool",
+   "label": "Devin (AI coding agent)",
+   "keywords": [
+    "cognition",
+    "devin desktop"
+   ]
+  },
+  {
    "name": "az-warp",
    "class": "az-color az-warp",
    "set": "color",
