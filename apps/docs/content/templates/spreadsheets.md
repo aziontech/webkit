@@ -10,7 +10,7 @@ source: Brand › Color, Typography, Logo and Writing style; Azion UI 6.0 theme
 
 Every Azion workbook is built from one model: an About sheet first, then data sheets and report sheets, one set of cell styles and one set of number formats. A pricing model in Excel, a tracker in Google Sheets and a workbook an agent writes as `.xlsx` read the same way, because each starts from the values on this page. A spreadsheet is a working tool first: the brand shows in its fonts, its header row and its one orange accent, never at the cost of sorting, filtering or formulas.
 
-The master files (`.xltx` and the Google Sheets template) are for the Azion team and come with Azion SSO. Until then, build from this page: every value a master holds is written here.
+The master files (`.xltx` and the Google Sheets template) are for the Azion team and come with Azion SSO. Until then, every workbook is built with the generator in `apps/docs/templates-generator/` in the Azion UI repository: it holds every value on this page as code.
 
 ## Workbook
 
@@ -198,11 +198,13 @@ workbook:
 
 ## Build it with an agent
 
+Build every workbook with the generator in `apps/docs/templates-generator/` (its README says how): `make_sheet.py` already holds the named cell styles, the About sheet, the data tables, the summary chart and the print setup. Write a script that imports its helpers and fills in your content. Don't write the file from scratch or start from an old Azion file: the generator already overrides the defaults an Office library fills in on its own, and a file built without it drifts from this page.
+
 Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `spreadsheets.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
 1. Read this page and Brand › Writing style. Settle what the workbook is for, who types in it, where its data comes from and who owns it.
 2. Plan the sheets: About, then the report sheets, then one data sheet per table, then the lists behind drop-downs.
-3. Build the theme, the default font and every named cell style first, then the sheets. Data sheets are tables at A1; every report figure is a formula.
+3. Write a script in the generator folder that imports `make_sheet` and starts from its `main()`: it sets the theme, the default font and every named cell style, and builds the About sheet. Data sheets are tables at A1; every report figure is a formula.
 4. Write formulas, not typed results, so the workbook recalculates; keep inputs in Input cells and point formulas at them.
 5. Fill the About sheet last, so its list of sheets and its legend match what exists.
 6. Open the file, recalculate, and check it against the list below: no `#REF!`, `#DIV/0!` or `#N/A`, no text stored as a number.

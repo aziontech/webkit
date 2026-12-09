@@ -10,7 +10,7 @@ source: Brand › Color, Typography, Logo and Imagery; Azion UI 6.0 theme
 
 Every Azion deck is built from one model: a 16:9 dark canvas, one grid, one theme, twelve layouts. A person in PowerPoint, a person in Google Slides and an agent writing a `.pptx` all start from the values on this page, so two decks made by different people look like one series. The brand rules behind each value live in Brand › Color, Typography and Logo; this page turns them into a deck.
 
-The master files (`.potx` and the Google Slides master) are for the Azion team and come with Azion SSO. Until then, build from this page: every value a master holds is written here.
+The master files (`.potx` and the Google Slides master) are for the Azion team and come with Azion SSO. Until then, every deck is built with the generator in `apps/docs/templates-generator/` in the Azion UI repository: it holds every value on this page as code.
 
 ## Canvas and grid
 
@@ -190,13 +190,15 @@ deck:
 
 ## Build it with an agent
 
+Build every deck with the generator in `apps/docs/templates-generator/` (its README says how): `make_deck.py` already holds one function per layout of the twelve. Write a script that imports its helpers and fills in your content. Don't write the file from scratch or start from an old Azion file: the generator already overrides the defaults an Office library fills in on its own, and a file built without it drifts from this page.
+
 Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `slides.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
 1. Read this page and Brand › Writing style. Ask for the topic, the audience, the date and the owner if the request does not say.
 2. Outline the deck as a list of slides, each with its layout from the twelve and its one message. Open with Cover, close with Closing, put a Section before each part of a deck longer than ten slides.
-3. Build the theme first (slots, fonts), then one master layout per row of the layouts table, then the slides. Every text box takes a named style; no shape gets a color outside the theme.
-4. Place the logo files from `/logos/`, at the sizes above.
-5. Check the deck against the list below, render every slide to an image and look at it, and fix what overflows.
+3. Write a script in the generator folder that imports `make_deck`, sets `DECK` and `CLASSIFICATION`, and calls one layout function per slide, with your words in place of the sample's. The theme, the footer and the logo come from the generator; don't set them by hand.
+4. When a slide needs something no layout function does, add a helper built from `brand.py` values instead of placing shapes by hand.
+5. Run `render.sh` and `sheet.py`, look at every slide, check the deck against the list below, and fix what overflows.
 
 ## Before you share a deck
 

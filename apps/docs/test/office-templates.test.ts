@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { brandColors } from '@aziontech/theme/brand-palette'
@@ -33,6 +33,20 @@ test('each office template is a written model page with a spec block and a share
     assert.match(text, /Rubik/, name)
     assert.match(text, /Roboto Mono/, name)
   }
+})
+
+test('every model and the agent skill send the builder to the generator, which exists', () => {
+  for (const file of [
+    'README.md',
+    'brand.py',
+    'make_deck.py',
+    'make_docs.py',
+    'make_sheet.py',
+    'render.sh'
+  ])
+    assert.ok(existsSync(new URL(`../templates-generator/${file}`, import.meta.url)), file)
+  for (const name of [...MODELS, 'agent-skill'])
+    assert.match(read(`content/templates/${name}.md`), /`apps\/docs\/templates-generator\/`/, name)
 })
 
 test('the office templates use only brand palette colors, white paper and the logo inks', () => {

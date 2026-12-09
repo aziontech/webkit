@@ -10,7 +10,7 @@ source: Brand › Color, Typography, Logo and Writing style; Azion UI 6.0 theme
 
 Every Azion document is built from one model: a white page, one set of named styles, one cover, one header and footer, in four families. A proposal written in Word, a contract the other party redlines, a policy written in Google Docs and a report an agent writes as `.docx` come out the same, because each starts from the values on this page. The brand rules behind each value live in Brand › Color, Typography and Logo; this page turns them into a document.
 
-The master files (`.dotx` and the Google Docs template) are for the Azion team and come with Azion SSO. Until then, build from this page: every value a master holds is written here.
+The master files (`.dotx` and the Google Docs template) are for the Azion team and come with Azion SSO. Until then, every document is built with the generator in `apps/docs/templates-generator/` in the Azion UI repository: it holds every value on this page as code.
 
 ## The four families
 
@@ -249,13 +249,14 @@ document:
 
 ## Build it with an agent
 
+Build every document with the generator in `apps/docs/templates-generator/` (its README says how): `make_docs.py` already holds the theme, the named styles, the page header with the logo, the tables and the three sample kinds (`proposal()`, `contract()`, `policy()`). Write a script that imports its helpers and fills in your content. Don't write the file from scratch or start from an old Azion file: the generator already overrides the defaults an Office library fills in on its own, and a file built without it drifts from this page.
+
 Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `documents.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
 1. Read this page and Brand › Writing style. Settle the family (commercial, report, legal, corporate) and the kind, the language, the reader and the owner before writing.
-2. Build the theme and every named style first, then the cover, header and footer of that kind, then the text.
-3. Write headings as Heading 1 to 3, lists as List Bullet or List Number, tables with "Azion Table" and a caption. Never format one paragraph by hand.
-4. Take `azion-logo-default-orange.svg` from `/logos/` and place it in the page header, 6 mm tall, on every page. Never put it in the body.
-5. Check the document against the list below, render it to PDF, look at every page, and fix widows, overflowing tables and empty pages.
+2. Write a script in the generator folder that imports `make_docs` and copies the sample of the nearest kind: `proposal()` for commercial and report, `contract()` for legal, `policy()` for corporate. It sets the theme, every named style, the cover, and the page header with the logo (6 mm, every page) and the footer; keep those calls.
+3. Replace the sample text with yours. Headings are Heading 1 to 3, lists are List Bullet or List Number, and tables go through `table()` with a caption. Never format one paragraph by hand.
+4. Run `render.sh` and `sheet.py`, look at every page, check the document against the list below, and fix widows, overflowing tables and empty pages.
 
 ## Before you share a document
 

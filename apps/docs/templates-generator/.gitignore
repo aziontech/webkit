@@ -1,0 +1,6 @@
+out/
+preview/
+__pycache__/
+
+# The generator embeds these logos in every Office file it builds.
+!assets/*.png
