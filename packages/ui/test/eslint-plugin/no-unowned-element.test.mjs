@@ -36,7 +36,7 @@ test('no-unowned-element: consumer files (no owners)', () => {
       sfc('<svg><a href="#x"><circle r="2" /></a></svg>'),
       sfc('<Table><Table.Row /></Table>'),
       sfc('<div role="region" class="animate-fade-in" />'),
-      sfc('<span class="animate-pulse-settle" />')
+      sfc('<span class="animate-ping-settle" />')
     ],
     invalid: [
       bad('<button type="button">Save</button>', 'element'),

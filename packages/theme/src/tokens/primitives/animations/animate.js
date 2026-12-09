@@ -37,7 +37,6 @@ export const animate = {
   blink: 'blink 1s step-end infinite',
   'spin-settle': `spin ${SETTLE_SPIN} cubic-bezier(0.4, 0, 0.2, 1)`,
   'ping-settle': 'ping 1s cubic-bezier(0, 0, 0.2, 1) 3',
-  'pulse-settle': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 2',
   'status-pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
   'blink-settle': 'blink 1s step-end 4',
   'fade-in': 'fadeIn 220ms ease-in-out',
@@ -69,7 +68,7 @@ export const useWhen = {
   'progress-indeterminate-short':
     'Owned by the Progress component: the secondary short sweep that follows progress-indeterminate. Never by hand.',
   'status-pulse':
-    'A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (pulse-settle).',
+    'A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (ping-settle).',
   blink:
     'The caret while text is being typed or streamed (StreamingResponse); it stops when the typing does. A typing loop that never ends needs a visible pause control. A caret that is only decoration is blink-settle.',
   'blink-settle':
@@ -78,8 +77,6 @@ export const useWhen = {
     'One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton and CopyPromptButton. Ends on its start frame. Not for loading (Spinner).',
   'ping-settle':
     'Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2), as in the TutorialPanel hotspot. Remount the element to replay it. Not for a status that lasts (status-pulse).',
-  'pulse-settle':
-    'Two opacity pulses, then still at full strength (4s): a decorative pulse that stops by itself within 5 seconds (WCAG 2.2.2), as in the NetworkMap points. Keep any stagger delay under 1s so the last pulse still ends within 5 seconds. Not for a live status (status-pulse).',
   'fade-in':
     'Something appearing in place with no direction: a backdrop, an in-page Alert or banner, a disclosure body opening, a skeleton swapping to its content in place, an overlay that covers the page. Not for an anchored popup (popup-scale-in), a side panel (slide-in-*) or content settling into a page (content-enter).',
   'fade-out':

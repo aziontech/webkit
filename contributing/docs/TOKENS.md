@@ -440,7 +440,6 @@ Use **only** the named utilities below; they ship with `motion-safe` / `motion-r
 | `animate-flow-dash-settle`                          | the same marching dashes, six runs, then still                      | `slow-02` · `linear` × 6 (4.2s)                                               |
 | `animate-spin-settle`                               | one eased revolution, then still                                    | 4.2s · `ease-in-out` · once                                                   |
 | `animate-ping-settle`                               | three attention rings, then still                                   | 1s · `ease-out` × 3 (3s)                                                      |
-| `animate-pulse-settle`                              | two opacity pulses, then still at full strength                     | 2s × 2 (4s)                                                                   |
 | `animate-blink-settle`                              | four caret blinks, then a solid caret                               | 1s · `step-end` × 4 (4s)                                                      |
 | `animate-texture-wave-a` · `animate-texture-wave-b` | the two pixelate texture bands drift apart and ease to a stop, held | 4.8s · `productive-entrance` · once, `forwards`                               |
 | `animate-status-pulse`                              | opacity pulse while a status is live                                | 2s · infinite                                                                 |

@@ -47,14 +47,14 @@ Never guess a duration, curve, or utility name. Resolve them the same way every 
 The `animate-*` utilities from the animation token catalog (listed by the Azion UI MCP) — they ship with
 `motion-safe` / `motion-reduce` variants:
 
-| Utility                                                                                                                      | Behavior                                                                                       |
-| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `animate-fade-in` / `animate-fade-out`                                                                                       | opacity in / out                                                                               |
-| `animate-popup-scale-in` / `animate-popup-scale-out`                                                                         | scale + fade for popovers/menus                                                                |
-| `animate-slide-in-start` / `animate-slide-out-start`                                                                         | start-anchored panel enter/leave (sidebar, nav drawer)                                         |
-| `animate-slide-in-end` / `animate-slide-out-end`                                                                             | end-anchored panel enter/leave (settings/detail drawer)                                        |
-| `animate-blink`                                                                                                              | caret/blink                                                                                    |
-| `animate-blink-settle` / `animate-ping-settle` / `animate-pulse-settle` / `animate-spin-settle` / `animate-flow-dash-settle` | a decorative blink, ring, pulse, turn or dash that runs a few times and stops within 5 seconds |
+| Utility                                                                                             | Behavior                                                                                       |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `animate-fade-in` / `animate-fade-out`                                                              | opacity in / out                                                                               |
+| `animate-popup-scale-in` / `animate-popup-scale-out`                                                | scale + fade for popovers/menus                                                                |
+| `animate-slide-in-start` / `animate-slide-out-start`                                                | start-anchored panel enter/leave (sidebar, nav drawer)                                         |
+| `animate-slide-in-end` / `animate-slide-out-end`                                                    | end-anchored panel enter/leave (settings/detail drawer)                                        |
+| `animate-blink`                                                                                     | caret/blink                                                                                    |
+| `animate-blink-settle` / `animate-ping-settle` / `animate-spin-settle` / `animate-flow-dash-settle` | a decorative blink, ring, pulse, turn or dash that runs a few times and stops within 5 seconds |
 
 Decorative motion that starts by itself must stop by itself within 5 seconds (WCAG 2.2.2), so a
 decorative loop uses a `*-settle` utility; the infinite ones are for loading and live status only.
