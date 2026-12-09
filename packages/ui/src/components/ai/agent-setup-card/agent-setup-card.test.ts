@@ -40,6 +40,16 @@ describe('AgentSetupCard', () => {
     )
   })
 
+  it('links tokenHref from the token step', () => {
+    const { getByTestId } = render(AgentSetupCard, {
+      props: { tokenHref: '/account/personal-tokens' }
+    })
+    expect(getByTestId('agent-setup-card__token')).toHaveAttribute(
+      'href',
+      '/account/personal-tokens'
+    )
+  })
+
   it('writes a given token into the snippet and hides the create link', () => {
     const { getByTestId, queryByTestId } = render(AgentSetupCard, {
       props: { token: 'azion123', agent: 'gemini-cli' }
