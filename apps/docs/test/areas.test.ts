@@ -234,12 +234,20 @@ test('every page the areas proposal lists is built, in its area and in its sideb
   for (const id of Object.keys(PROPOSAL)) assert.match(tree, new RegExp(`area === '${id}'`), id)
 })
 
+// Team pages the owner opened before the SSO gate (ROADMAP 2.23): they show their content,
+// still noindex and out of search, until the gate covers them.
+const TEAM_OPEN = new Set(['/marketing/client-logos'])
+
 test('a page still being written has its own body file with a Coming soon state', () => {
   for (const path of PLANNED_PAGES.map((page) => page.path)) {
     const file = `src/pages/planned/${plannedBody(path)}`
     assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file)
-    assert.match(read(file), /<PlannedNotice/, file)
+    if (!TEAM_OPEN.has(path)) assert.match(read(file), /<PlannedNotice/, file)
   }
+  assert.match(
+    read('src/pages/planned/marketing-client-logos.vue'),
+    /logos\/clients\/\*\.\{svg,png,webp\}/
+  )
   assert.match(read('src/pages/brand-page.vue'), /from '\.\/planned\/brand\.vue'/)
   assert.match(read('src/pages/brand-voice-page.vue'), /from '\.\/planned\/brand-voice\.vue'/)
   const notice = read('src/components/planned-notice.vue')
@@ -290,6 +298,7 @@ test('a Marketing template is a team-only notice: no files, no downloads, no ind
   for (const item of team) {
     assert.equal(item.area, 'marketing', item.path)
     assert.ok(isEnglishOnlyPage(item), item.path)
+    if (TEAM_OPEN.has(item.path)) continue
     const body = read(`src/pages/planned/${plannedBody(item.path)}`)
     assert.match(body, /\bteam\b/, item.path)
     assert.doesNotMatch(body, files, item.path)
