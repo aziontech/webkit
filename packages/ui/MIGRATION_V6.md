@@ -2407,6 +2407,17 @@ mockup fades a host sets are `--console-mockup-fade-start` / `-end` / `-edge` / 
 `migrate v6` rewrites all of them. A page section's own variables carry its `-section` name
 (`--process-scroll-section-offset`, `--console-showcase-section-crop`, …).
 
+### `NetworkMap` draws a globe, and `region` frames the view
+
+`NetworkMap` is now drawn on a canvas, flat (`projection="map"`, the default) or as a globe
+(`projection="globe"`). `region` used to light only that region's data centers on a world that was
+always framed; it now centers and zooms the view on the region, and also takes a
+`{ longitude, latitude, zoom }` view (`latin-america`, `brazil` and `middle-east` are new names).
+Every v5 value is still accepted, so nothing breaks at build time; check each band that sets a
+`region` other than `world`, and set `scale` / `offsetX` / `offsetY` again if the framing moved.
+New props: `cities`, `replaceCities`, `labels` and `duration`. With `animated`, the motion plays
+once when the layer comes into view and settles within five seconds.
+
 ## 5. Field report: Azion Console
 
 The codemod ran on a copy of `azion-console-kit` (November 2026). The console declares

@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import SpinningGlobe from '../../../assets/globe/spinning-globe.vue'
   import NetworkMap from '../../content/network-map/network-map.vue'
   import Texture from '../../content/texture/texture.vue'
 
@@ -63,11 +62,14 @@
         class="absolute inset-0 mx-auto flex w-full max-w-(--layout-measure-site) items-center justify-end"
       >
         <div :class="GLOBE_FRAME_CLASS">
-          <SpinningGlobe
-            :animated="animated"
+          <NetworkMap
+            projection="globe"
+            region="atlantic"
+            density="high"
             :scale="1"
             :opacity="0.6"
-            density="high"
+            :animated="animated"
+            traffic
           />
         </div>
       </div>

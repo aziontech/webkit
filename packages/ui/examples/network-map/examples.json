@@ -4,18 +4,28 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The whole world at medium density. The layer fills its nearest positioned ancestor, so the box it sits in is what gives it a size; `position` parks the map in the room `scale` leaves, and `offsetX` / `offsetY` shift it from there, past the box edge when large enough.",
+      "summary": "The whole world laid flat at medium density. The layer fills its nearest positioned ancestor, so the box it sits in is what gives it a size; `position` parks the drawing in the room `scale` leaves, and `offsetX` / `offsetY` shift it from there, past the box edge when large enough.",
       "file": "default.vue"
     },
     {
+      "name": "Projections",
+      "summary": "`map` lays the world flat and `globe` draws it as a sphere; both take the same region, density, cities, labels and traffic. Here the view frames Latin America with its hubs named and traffic on.",
+      "file": "projections.vue"
+    },
+    {
       "name": "Regions",
-      "summary": "Every region that holds data centers, each lighting only its own. `scale`, `offsetX` and `offsetY` zoom each tile onto its region, so the tiles read apart. `asia` and `oceania` hold none and would read as a bare landmass, so they are left out.",
+      "summary": "Every named `region`: the view centers and zooms on it. Pass `{ longitude, latitude, zoom }` instead for any other view.",
       "file": "regions.vue"
     },
     {
       "name": "Densities",
-      "summary": "Levels are cumulative: `low` lights 65 data centers, `medium` 186 and `high` 275. `none` draws the landmass alone.",
+      "summary": "Levels are cumulative: `low` lights the hubs, `medium` adds the cities and `high` adds the field of edge locations between them. `none` draws the landmass alone.",
       "file": "densities.vue"
+    },
+    {
+      "name": "Cities",
+      "summary": "`cities` adds cities to the built-in list, and a city with a built-in name replaces it; `replaceCities` draws only yours. A `hub` pulses, carries traffic and is named first; a `city` is a smaller point. `labels` names the hubs or every city that fits.",
+      "file": "cities.vue"
     },
     {
       "name": "Fades",
@@ -24,12 +34,12 @@
     },
     {
       "name": "Animated",
-      "summary": "The data centers pulse in three staggered waves. The pulse stops under reduced motion, leaving the data centers static.",
+      "summary": "When the drawing comes into view the globe turns into place, the hubs pulse and, with `traffic`, packets cross the arcs; everything settles within five seconds. Under reduced motion it draws the settled frame at once.",
       "file": "animated.vue"
     },
     {
       "name": "Traffic",
-      "summary": "`traffic` draws a mesh between lit data centers: faint grey links and orange packets that grow out of one data center and are absorbed into another, each ray on its own clock. Under reduced motion only the links remain.",
+      "summary": "`traffic` draws an arc from each hub to its two nearest hubs; while `animated`, packets cross them until the motion settles. Over the Atlantic at high density.",
       "file": "traffic.vue"
     },
     {

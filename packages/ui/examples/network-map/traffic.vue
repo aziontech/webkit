@@ -3,12 +3,13 @@
 </script>
 
 <template>
-  <div class="relative h-80 w-full overflow-hidden bg-(--bg-canvas)">
+  <div class="relative h-96 w-full overflow-hidden bg-(--bg-canvas)">
     <NetworkMap
+      projection="globe"
       region="atlantic"
       density="high"
-      :opacity="0.4"
-      :scale="1"
+      :opacity="0.5"
+      :scale="0.9"
       animated
       traffic
     />

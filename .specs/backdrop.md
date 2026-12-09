@@ -3,18 +3,18 @@ name: backdrop
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: bb984a0efb30350f21d14d6b0bc5aad71622eede2a9af6e64671b7e1d32bb310
+checksum: b8f63cea6ff4a04d3c364ac902bd1a1a313e618c5d998157f6ff0debf0a8c111
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-09
 ---
 
 # Backdrop — Component Spec
 
 ## Purpose
 
-The decorative backdrop a site, hub or docs band stands on, for a `Hero` `background` slot or any band with `relative overflow-hidden`: `globe` hangs half a globe past the page's inline-end rule over the dot lattice, `map` insets the world map beside the copy, `network` lays the map full bleed with its data centers lit, the sample's `MapMesh` traffic crossing between them (`NetworkMap` `traffic`: links and packets, the links alone as the still frame under reduced motion) and a scrim over the copy column. From the design sample's `shared/ui/banners` (GlobeBanner, MapBanner, NetworkBanner), drawn with Azion UI's own `SpinningGlobe` and `NetworkMap` so there is one map and one globe in the system. The inventory's "`Banner` `art` variants" became this sibling component, `backdrop`: `Banner` is an announcement band with its own surfaces, and a backdrop layer is a different thing.
+The decorative backdrop a site, hub or docs band stands on, for a `Hero` `background` slot or any band with `relative overflow-hidden`: `globe` hangs half a globe past the page's inline-end rule over the dot lattice, `map` insets the world map beside the copy, `network` lays the map full bleed with its data centers lit, the sample's `MapMesh` traffic crossing between them (`NetworkMap` `traffic`: arcs and packets, the arcs alone as the still frame under reduced motion) and a scrim over the copy column. From the design sample's `shared/ui/banners` (GlobeBanner, MapBanner, NetworkBanner), drawn with Azion UI's own `NetworkMap` (`projection="globe"` for the globe) so there is one map and one globe in the system. The inventory's "`Banner` `art` variants" became this sibling component, `backdrop`: `Banner` is an announcement band with its own surfaces, and a backdrop layer is a different thing.
 
 ## When to use
 
@@ -89,7 +89,7 @@ From `SpinningGlobe` (one easing turn into place that stops by itself within fiv
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | fades         | alpha masks on the art (`mask-image` + `mask-composite: intersect`), never a canvas-coloured wash, so no banding shows on the light canvas |
 | lattice       | From `Texture`                                                                                                                             |
-| map and globe | From `NetworkMap` and `SpinningGlobe` (`--text-muted`, `--primary`, illustration tokens)                                                   |
+| map and globe | From `NetworkMap` (`--text-default` / `--text-muted`, `--primary`)                                                                         |
 | globe width   | `var(--container-5xl)`, `var(--layout-measure-site)`; sized off the band height through a size container (`100cqh`)                        |
 
 ## Theme gaps
@@ -119,8 +119,8 @@ From `SpinningGlobe` (one easing turn into place that stops by itself within fiv
 
 ## Performance
 
-- Bundle budget: 10.8 KB gzip for `./backdrop` in `.size-limit.json` (map data and globe included).
-- The globe draws to a canvas, pauses off screen and stops requesting frames once its turn settles (from `SpinningGlobe`).
+- Bundle budget: 12 KB gzip for `./backdrop` in `.size-limit.json` (NetworkMap and its data included).
+- The globe and the maps draw to a canvas; with `animated` the globe turns into place once in view and everything settles within five seconds (from `NetworkMap`).
 
 ## Examples
 

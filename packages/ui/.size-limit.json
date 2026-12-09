@@ -341,7 +341,7 @@
   {
     "name": "backdrop",
     "path": "src/components/marketing/backdrop/backdrop.vue",
-    "limit": "10.8 KB"
+    "limit": "12.35 KB"
   },
   {
     "name": "hero",
@@ -458,7 +458,7 @@
   {
     "name": "network-map",
     "path": "src/components/content/network-map/network-map.vue",
-    "limit": "7.15 KB"
+    "limit": "10.4 KB"
   },
   {
     "name": "spinning-globe",
@@ -609,7 +609,7 @@
   {
     "name": "network-section",
     "path": "src/components/section/network-section/network-section.vue",
-    "limit": "28.6 KB",
+    "limit": "31.85 KB",
     "entryOnly": true
   },
   {

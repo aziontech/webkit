@@ -57,7 +57,6 @@
    "--animate-popup-scale-out",
    "--animate-progress-indeterminate",
    "--animate-progress-indeterminate-short",
-   "--animate-pulse-settle",
    "--animate-shimmer",
    "--animate-slide-in-end",
    "--animate-slide-in-start",
@@ -901,7 +900,6 @@
     "--animate-popup-scale-out",
     "--animate-progress-indeterminate",
     "--animate-progress-indeterminate-short",
-    "--animate-pulse-settle",
     "--animate-shimmer",
     "--animate-slide-in-end",
     "--animate-slide-in-start",
@@ -1769,7 +1767,6 @@
    "popup-scale-out",
    "progress-indeterminate",
    "progress-indeterminate-short",
-   "pulse-settle",
    "shimmer",
    "slide-in-end",
    "slide-in-start",
@@ -2039,16 +2036,6 @@
      "blocks": []
     }
    },
-   "pulse-settle": {
-    "value": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 2",
-    "useWhen": "Two opacity pulses, then still at full strength (4s): a decorative pulse that stops by itself within 5 seconds (WCAG 2.2.2), as in the NetworkMap points. Keep any stagger delay under 1s so the last pulse still ends within 5 seconds. Not for a live status (status-pulse).",
-    "usedBy": {
-     "components": [
-      "NetworkMap"
-     ],
-     "blocks": []
-    }
-   },
    "shimmer": {
     "value": "shimmer 1.6s linear infinite",
     "useWhen": "Owned by the Skeleton component: render <Skeleton />, never the class by hand. For the placeholder of content that is still loading. Not on real text or on a running step, which shows a Spinner.",
@@ -2123,7 +2110,7 @@
    },
    "status-pulse": {
     "value": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-    "useWhen": "A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (pulse-settle).",
+    "useWhen": "A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (ping-settle).",
     "usedBy": {
      "components": [
       "ArtifactCanvas",

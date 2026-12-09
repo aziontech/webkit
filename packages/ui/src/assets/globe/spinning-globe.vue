@@ -4,8 +4,7 @@
   import type {
     NetworkMapDensity,
     NetworkMapFade,
-    NetworkMapPosition,
-    NetworkMapRegion
+    NetworkMapPosition
   } from '../../components/content/network-map/network-map.vue'
   import { NETWORK_MAP_REGIONS } from '../../components/content/network-map/network-map-data'
   import { GLOBE_NODE_TIERS, type GlobeNode } from './globe-data'
@@ -15,7 +14,7 @@
 
   export interface SpinningGlobeProps {
     /** Which part of the world has its data centers lit; the globe always shows the whole world. */
-    region?: NetworkMapRegion
+    region?: keyof typeof NETWORK_MAP_REGIONS
     /** How many data centers are lit, from `none` to `high`. */
     density?: NetworkMapDensity
     /** Turns the globe into place, easing to a stop within five seconds; static when false. */

@@ -5,7 +5,7 @@
   const source = [
     '## Where requests are served',
     '',
-    '<NetworkMap region="world" density="medium" opacity={0.4} position="center" scale={0.85} fade="none" />'
+    '<NetworkMap projection="globe" region="atlantic" density="medium" opacity={0.5} scale={0.9} labels="hubs" traffic />'
   ].join('\n')
 </script>
 

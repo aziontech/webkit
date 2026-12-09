@@ -1,6 +1,6 @@
 # Network Map
 
-> A decorative, full-bleed layer that paints the dotted world map with Azion's data centers lit in the brand accent. It is a material — it takes no content and claims no space — but unlike a static illustration it is tuned by the consumer (region, data center density, landmass opacity, static or animated) to sit behind a band's copy.
+> A decorative, full-bleed layer that draws the dotted world with Azion's network lit in the brand accent: hubs that pulse, cities, the field of edge locations between them and, on request, traffic arcing between hubs. It draws the world flat (`map`) or as a sphere (`globe`), framed on any region. It is a material: it takes no content and claims no space, but the consumer tunes it (projection, region, density, cities, labels, traffic, opacity, placement, motion) to sit behind a band's copy.
 
 - Import: `import NetworkMap from '@aziontech/ui/network-map'`
 - Category: content · Surface: app · Structure: monolithic
@@ -8,48 +8,55 @@
 
 ## When to use
 
-- Use NetworkMap as a decorative world-map backdrop; for data by location use MapChart.
+- Use NetworkMap as a decorative world map or globe backdrop; for data by location use MapChart.
 - As the backdrop of a band whose subject is the network (reach, data centers, latency, resilience), composed as a sibling under the band's copy inside a positioned, clipping ancestor.
-- When a band is about one part of the network, so only that region's data centers should light (`region`) while the whole world stays drawn.
-- When the same artwork has to read with more or fewer data centers lit, or with none at all (`density="none"`), from one component instead of separate exports.
+- When a band is about one part of the network: frame it with `region`, a named region or any `{ longitude, latitude, zoom }`.
+- When the same artwork has to read with more or less of the network lit, with named cities, or with a custom list of cities, from one component instead of separate exports.
 
 ## Do
 
 - Give the layer a positioned ancestor (`relative overflow-hidden`); it fills that box and nothing else.
-- Never offset or resize the layer with utilities (`left-*`, `w-*`, `inset-*`). It always fills its positioned ancestor, and `position` + `fade` place the map inside that box — so a fade measures from the band's own edges. An offset box moves the fade's edges off the band's and makes the two placements fight.
-- To make the map smaller or larger inside its box, set `scale` instead of resizing the layer. The map shrinks toward its `position` corner, so there is no hard edge and the fade keeps measuring from the band's edges.
-- Keep `opacity` low (the default `0.4`) when copy sits over the landmass; the data centers keep full strength so the network still reads.
-- For copy on one side of a band, park the map on the other side with `position` and fade it toward the copy (`position="right"` + `fade="left"`); the default stops need no consumer class.
+- Never offset or resize the layer with utilities (`left-*`, `w-*`, `inset-*`). It always fills its positioned ancestor, and `position` + `fade` place the drawing inside that box, so a fade measures from the band's own edges.
+- To make the drawing smaller or larger inside its box, set `scale` instead of resizing the layer; to nudge it or let it run off the band, set `offsetX` / `offsetY`.
+- Keep `opacity` low (the default `0.4`) when copy sits over the landmass; the network keeps full strength so it still reads.
+- For copy on one side of a band, park the drawing on the other side with `position` and fade it toward the copy (`position="right"` + `fade="left"`).
 - Tune where a fade holds and ends with `--network-map-fade-start` / `--network-map-fade-end` only when the default stops do not fit, instead of adding masks.
+- Use `globe` when the band is about reach (the whole network at a glance) and `map` when it needs every continent at once or sits in a wide, short band.
+- Turn `labels` on only where the copy talks about places and the drawing is large enough to read them; labels that do not fit, collide or sit on the far side of the globe are skipped.
 - Leave `animated` off by default; turn it on for the one band per page whose subject is the network.
-- To nudge the map or let it run off the band, set `offsetX` / `offsetY` (for example `:offset-x="0.15"` to bleed right, `:offset-y="-0.1"` to bleed up) instead of offsetting the layer.
-- The landmass is the design's pixel map cell for cell (4,987 cells on a 10-unit grid), and the default `medium` density lights the design's data center field exactly: 172 cells, each metro a capital with up to two satellites, pulsing in the design's three phases. `low` lights the capitals alone (71); `high` adds 31 outlying data centers.
-- `asia` and `oceania` hold no data centers — the artwork carries no accent field there — so either region lights none and the map reads as landmass alone, which looks like a broken map or no coverage on a page: do not place them, and the Regions example leaves them out.
 
 ## Don’t
 
 - For a real node/edge diagram driven by data → use `flow-diagram`.
+- For values by country or by point → use `map-chart`.
 - As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
 - [registration-frame](registration-frame.md) — the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
+- [map-chart](map-chart.md) — the chart for data by location, on the same continents.
+- [backdrop](backdrop.md) — the site's ready-made band backdrops, two of which are a NetworkMap.
 
 ## Props
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `region` | `'world' \| 'atlantic' \| 'americas' \| 'north-america' \| 'south-america' \| 'europe' \| 'africa' \| 'asia' \| 'oceania'` | `'world'` | false | Which part of the world has its data centers lit; the map always frames the whole world. |
-| `density` | `'none' \| 'low' \| 'medium' \| 'high'` | `'medium'` | false | How many data centers are lit, from `none` to `high`. |
-| `animated` | `boolean` | `false` | false | Pulses the data centers in three staggered waves that settle within five seconds; static when false. |
-| `opacity` | `number` | `0.4` | false | Opacity of the landmass dots, from 0 to 1; the data centers stay at full strength. |
-| `position` | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'center'` | false | Where the map parks in the space the box leaves over. |
-| `scale` | `number` | `0.85` | false | Size of the map relative to the box; 1 fits it, below 1 shrinks it toward its position, above 1 enlarges it. |
-| `offsetX` | `number` | `0` | false | Horizontal shift as a fraction of the map width; negative moves it left, positive right, past the box edge if large enough. |
-| `offsetY` | `number` | `0` | false | Vertical shift as a fraction of the map height; negative moves it up, positive down, past the box edge if large enough. |
-| `fade` | `'none' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'edges' \| 'vignette'` | `'none'` | false | Fades the map out along an axis so it meets content without a hard edge. |
-| `traffic` | `boolean` | `false` | false | Draws traffic between lit data centers: faint links and, while `animated`, packets that cross them; the links alone under reduced motion. |
+| `projection` | `'map' \| 'globe'` | `'map'` | false | `map` lays the world flat; `globe` draws it as a sphere that turns into place. |
+| `region` | `'world' \| 'atlantic' \| 'americas' \| 'north-america' \| 'latin-america' \| 'south-america' \| 'brazil' \| 'europe' \| 'africa' \| 'middle-east' \| 'asia' \| 'oceania' \| NetworkMapView` | `'world'` | false | A named region, or any `{ longitude, latitude, zoom }`, that the view centers and zooms to. |
+| `density` | `'none' \| 'low' \| 'medium' \| 'high'` | `'medium'` | false | How much of the network is lit: `low` the hubs, `medium` adds the cities, `high` adds the field of edge locations; `none` draws the landmass alone. |
+| `cities` | `NetworkMapCity[]` | `[]` | false | Cities drawn on top of the built-in ones; a city with a built-in name replaces it. |
+| `replaceCities` | `boolean` | `false` | false | Draws only the cities given in `cities`, without the built-in list. |
+| `labels` | `'none' \| 'hubs' \| 'all'` | `'none'` | false | Names drawn next to the cities: `hubs` names the hubs, `all` every city that fits. |
+| `traffic` | `boolean` | `false` | false | Draws traffic: an arc from each hub to its two nearest hubs, with packets crossing them while `animated`. |
+| `animated` | `boolean` | `false` | false | Plays the motion once when the drawing comes into view: the globe turns into place, the hubs pulse and packets cross the arcs, all settling within five seconds. Static when false or under reduced motion. |
+| `duration` | `number` | `60` | false | Pace of the globe's turn into place: the seconds one full turn would take at its average speed. |
+| `opacity` | `number` | `0.4` | false | Opacity of the landmass dots, from 0 to 1; the network stays at full strength. |
+| `position` | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'center'` | false | Where the drawing parks in the space the box leaves over. |
+| `scale` | `number` | `0.85` | false | Size relative to the box; 1 fits it, below 1 shrinks it toward its position, above 1 lets it overflow. |
+| `offsetX` | `number` | `0` | false | Horizontal shift as a fraction of the drawing's width; negative moves it left, positive right. |
+| `offsetY` | `number` | `0` | false | Vertical shift as a fraction of the drawing's height; negative moves it up, positive down. |
+| `fade` | `'none' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'edges' \| 'vignette'` | `'none'` | false | Fades the drawing out along an axis so it meets content without a hard edge. |
 
 ## Assets
 
@@ -58,25 +65,24 @@
 ## States
 
 - Visual states: `default`
-- `data-region`, `data-density` and `data-fade` on the root mirror their props; `data-fade` drives the mask that fades the layer out
-- `density="none"` draws the landmass alone, with no hole where a data center would be — every data center cell is also a landmass cell
-- `density` levels are cumulative: `low` (65 data centers) ⊂ `medium` (186) ⊂ `high` (275); `core` carries a data center on every main Brazilian capital, so they light at every density
-- Each data center path carries `data-animated` (present only when `animated` is set) and `data-phase` (`0` / `1` / `2`), which select the pulse and its wave delay
-- The map always frames the whole world; `region` only chooses which data centers light — a data center renders when its cell falls inside the region's bounds, and a phase with no data center left renders no path
-- `scale` sizes the map around the `position` anchor, so it renders at that fraction of its fitted size while the anchored edge stays put; a value of 0 or below falls back to `1`
-- `offsetX` / `offsetY` translate the map after `position` and `scale` place it, by that fraction of the map's own width / height; the sign is the direction (negative left / up, positive right / down), so each axis moves independently of the anchor
-- The default `scale` of `0.85` leaves room on both axes, so every `position` moves the map in any box shape. At `1` the fitted map fills one axis edge to edge, so `position` acts only on the other axis: `top` / `center` / `bottom` render alike in a wide box, and `left` / `center` / `right` in a tall one
-- `top` / `bottom` / `left` / `right` fade the map out toward that edge: full ink from the opposite edge up to `--network-map-fade-start`, zero at `--network-map-fade-end`, both measured from the opposite edge. `top` / `bottom` default to 16% / 55%; `left` / `right` default to 50% / 80%, which clears a copy column on that side of a band
-- Custom properties tune the fade in place, set from the consumer's class: `--network-map-fade-start` / `--network-map-fade-end` (where the fade holds full ink and where it reaches zero)
+- The root mirrors `data-projection`, `data-region` (the region name, or `custom` for a view object), `data-density` and `data-fade`; `data-fade` drives the mask that fades the layer out. `data-moving` is present only while the motion plays.
+- The drawing is a `<canvas>` (`data-testid="<testid>__canvas"`) painted on mount, on resize, on a theme change and when a prop changes. The server renders the empty layer; nothing is drawn before the component mounts.
+- Built-in network: 43 hubs and 56 cities across the Americas, Europe, Africa, the Middle East, Asia and Oceania, plus a field of 407 edge locations. `density` is cumulative: `low` the hubs, `medium` adds the cities, `high` adds the edge locations. `traffic` and `labels` follow what `density` lights.
+- `cities` merges by name over the built-in list; `replaceCities` drops the built-in list. A `hub` draws a halo, carries traffic and is named first; a `city` is a smaller point.
+- `region` centers the view on its longitude and latitude and magnifies it by its zoom. On `map`, `world` frames the whole landmass; on `globe`, it shows the Americas and the Atlantic. A named region's view is the same on both projections.
+- `globe` hides the far side; dots, cities and labels fade toward the rim. `map` wraps the world at 180° from the view's center.
+- `scale` sizes the drawing around the `position` anchor (the globe's diameter, or the whole world's width on the map, relative to the box); 0 or below falls back to `1`. `offsetX` / `offsetY` move it after that by a fraction of its own width / height.
+- `top` / `bottom` / `left` / `right` fade the layer toward that edge: full ink from the opposite edge up to `--network-map-fade-start`, zero at `--network-map-fade-end`. `top` / `bottom` default to 16% / 55%; `left` / `right` to 50% / 80%; `edges` to 12% at both sides; `vignette` to 40% / 100% from the center.
+- Labels are drawn in the root's `text-label-sm` type, skipped when they would leave the box, collide with a label already drawn, or sit near the globe's rim.
 
 ## Accessibility
 
-- Decorative: the root is `aria-hidden="true"` and `pointer-events-none`; the network's claims are carried by the band's copy, never by the artwork
+- Decorative: the root is `aria-hidden="true"` and `pointer-events-none`; the network's claims, and the names of any labelled city, are carried by the band's copy, never by the artwork
 - Keyboard map: none — the layer is not focusable and has no interactive parts
 - Visible focus: not applicable (nothing receives focus)
 - Contrast: not applicable to the artwork (decorative); the copy above it keeps its own ≥4.5:1 against the band, which the low default `opacity` protects
-- `motion-reduce:animate-none` stops the pulse under reduced motion
-- Pause, Stop, Hide (WCAG 2.2.2): with `animated`, the data center pulse and the traffic packets stop by themselves within 5 seconds of mount (pulses by 4.7 s, packets by 4.8 s) and rest on the static map, so the layer needs no pause control
+- Reduced motion: no motion plays; the settled frame is drawn at once, and motion stops at once if the preference turns on mid-play
+- Pause, Stop, Hide (WCAG 2.2.2): with `animated`, every motion stops by itself within 4.8 s and rests on the static drawing, so the layer needs no pause control
 - Touch target: not applicable (no interactive parts)
 
 ## Examples
@@ -102,37 +108,28 @@
 </template>
 ```
 
-### Regions
+### Projections
 
 ```vue
 <script setup>
   import NetworkMap from '@aziontech/ui/network-map'
-
-  const regions = [
-    { region: 'world', scale: 0.85, offsetX: 0, offsetY: 0 },
-    { region: 'atlantic', scale: 1.66, offsetX: 0.226, offsetY: 0.03 },
-    { region: 'americas', scale: 0.92, offsetX: 0.291, offsetY: 0 },
-    { region: 'north-america', scale: 1.56, offsetX: 0.303, offsetY: 0.215 },
-    { region: 'south-america', scale: 1.81, offsetX: 0.228, offsetY: -0.253 },
-    { region: 'europe', scale: 2.59, offsetX: -0.061, offsetY: 0.306 },
-    { region: 'africa', scale: 1.81, offsetX: -0.049, offsetY: -0.104 }
-  ]
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3">
+  <div class="grid grid-cols-1 gap-(--spacing-md) md:grid-cols-2">
     <div
-      v-for="tile in regions"
-      :key="tile.region"
+      v-for="projection in ['map', 'globe']"
+      :key="projection"
       class="flex flex-col gap-(--spacing-xs)"
     >
-      <span class="text-label-sm text-(--text-muted)">{{ tile.region }}</span>
-      <div class="relative h-64 w-full overflow-hidden bg-(--bg-canvas)">
+      <span class="text-label-sm text-(--text-muted)">{{ projection }}</span>
+      <div class="relative h-72 w-full overflow-hidden bg-(--bg-canvas)">
         <NetworkMap
-          :region="tile.region"
-          :scale="tile.scale"
-          :offset-x="tile.offsetX"
-          :offset-y="tile.offsetY"
+          :projection="projection"
+          region="latin-america"
+          :opacity="0.5"
+          labels="hubs"
+          traffic
         />
       </div>
     </div>
@@ -140,37 +137,43 @@
 </template>
 ```
 
-### Densities
+### Regions
 
 ```vue
 <script setup>
   import NetworkMap from '@aziontech/ui/network-map'
+
+  const regions = [
+    'world',
+    'atlantic',
+    'americas',
+    'north-america',
+    'latin-america',
+    'south-america',
+    'brazil',
+    'europe',
+    'africa',
+    'middle-east',
+    'asia',
+    'oceania'
+  ]
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2">
-    <div class="flex flex-col gap-(--spacing-xs)">
-      <span class="text-label-sm text-(--text-muted)">none</span>
-      <div class="relative h-64 w-full overflow-hidden bg-(--bg-canvas)">
-        <NetworkMap density="none" />
-      </div>
-    </div>
-    <div class="flex flex-col gap-(--spacing-xs)">
-      <span class="text-label-sm text-(--text-muted)">low</span>
-      <div class="relative h-64 w-full overflow-hidden bg-(--bg-canvas)">
-        <NetworkMap density="low" />
-      </div>
-    </div>
-    <div class="flex flex-col gap-(--spacing-xs)">
-      <span class="text-label-sm text-(--text-muted)">medium</span>
-      <div class="relative h-64 w-full overflow-hidden bg-(--bg-canvas)">
-        <NetworkMap density="medium" />
-      </div>
-    </div>
-    <div class="flex flex-col gap-(--spacing-xs)">
-      <span class="text-label-sm text-(--text-muted)">high</span>
-      <div class="relative h-64 w-full overflow-hidden bg-(--bg-canvas)">
-        <NetworkMap density="high" />
+  <div class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3">
+    <div
+      v-for="region in regions"
+      :key="region"
+      class="flex flex-col gap-(--spacing-xs)"
+    >
+      <span class="text-label-sm text-(--text-muted)">{{ region }}</span>
+      <div class="relative h-56 w-full overflow-hidden bg-(--bg-canvas)">
+        <NetworkMap
+          projection="globe"
+          :region="region"
+          :scale="0.9"
+          :opacity="0.5"
+        />
       </div>
     </div>
   </div>

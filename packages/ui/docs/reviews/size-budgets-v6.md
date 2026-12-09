@@ -5804,3 +5804,7 @@ Budget-raise: architecture-tabs-section 19.4 KB → 19.45 KB (measured 19.42 KB)
 Budget-raise: package unpacked 38,180,000 → 38,190,000 bytes (measured 38,187,026): the run R4 lanes and the asset-library commits each fit the budget, merged they do not (R4-INT-2, raises added at merge).
 
 Budget-raise: media-tabs 10.75 KB → 10.8 KB (measured 10.75 KB), console-trace-scene 78.6 KB → 78.8 KB (measured 78.76 KB), feature-scroll-section 27.85 KB → 28 KB (measured 27.97 KB), feature-tabs-section 59.75 KB → 59.9 KB (measured 59.88 KB): Vite 8.4.1 and rolldown 1.3.4 split these four entries' static imports a little differently (R4-INT-10); every other entry stays within its budget and doc-markdown drops to 43.81 KB.
+
+Budget-raise: network-map 7.15 KB → 10.4 KB (measured 10.37 KB), network-section 28.6 KB → 31.85 KB (measured 31.79 KB), backdrop 10.8 KB → 12.35 KB (measured 12.31 KB): NetworkMap draws the network globe (DECISIONS NMG-1): a canvas engine with its own landmass rows, 99 cities and 407 edge locations replaces the SVG pixel map, and the Backdrop globe moves from SpinningGlobe onto it (backdrop was 17.44 KB with both). Owner approval needed for a JS entry raise (R4-OD-3).
+
+Budget-raise: package unpacked 38,270,000 → 38,310,000 bytes (measured 38,301,559): NetworkMap draws the network globe (DECISIONS NMG-1): the canvas engine's land, city and edge-location data, its composables, two new examples and the longer spec and llms pages.

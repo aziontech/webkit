@@ -28,11 +28,14 @@ describe('Backdrop', () => {
   it('draws the globe over the dot lattice', () => {
     const { getByTestId } = render(Backdrop, { props: { variant: 'globe' } })
     const root = getByTestId('backdrop')
-    expect(root.querySelector('[data-testid="spinning-globe"]')).not.toBeNull()
+    expect(root.querySelector('[data-testid="network-map"]')).toHaveAttribute(
+      'data-projection',
+      'globe'
+    )
     expect(root.querySelector('[data-testid="texture"]')).not.toBeNull()
   })
 
-  it('lays the network map full bleed with its PoPs lit', () => {
+  it('lays the network map full bleed with its edge locations lit', () => {
     const { getByTestId } = render(Backdrop, { props: { variant: 'network' } })
     const map = getByTestId('backdrop').querySelector('[data-testid="network-map"]')
     expect(map).toHaveAttribute('data-density', 'high')
@@ -41,7 +44,8 @@ describe('Backdrop', () => {
   it('passes animated through so the art can hold a still frame', () => {
     const { getByTestId } = render(Backdrop, { props: { variant: 'map', animated: false } })
     const map = getByTestId('backdrop').querySelector('[data-testid="network-map"]')
-    expect(map?.querySelector('[data-animated]')).toBeNull()
+    expect(map).not.toHaveAttribute('data-moving')
+    expect(map?.querySelector('canvas')?.getAnimations()).toHaveLength(0)
   })
 
   it.each(['map', 'network'] as const)(
