@@ -1543,7 +1543,7 @@ A component joins when a model can draw it from JSON alone and the view only sho
 
 **Result (run R4, 2026-12-05).** 29 components (46 names) joined; the catalog holds 96 names (R4-GU-1). Three stayed out: `CardList` (its cards draw only through scoped slots), `PlanFeatureList` (renders nothing with no items, so it fails the required-props test) and the `ItemSeparator` part (an `li role="none"` axe reports inside `ItemGroup`) (R4-GU-2). Wave B changes stayed in the chat entry and `GenerativeView` (R4-GU-4), apart from two additive props, `MapChart` `valueFormat` and `IntegrationCard` `logoName` (R4-GU-5). A2UI `Row` maps to `BentoGrid` or `CardGrid` (R4-GU-7). "Show every component" draws all 46 names in the demos assistant; its end-to-end test is written, not yet run (R4-GU-8).
 
-## Fase 1-2 — Dependency upgrades before 6.0 (owner, 2026-12-09)
+## Phase 1-2 — Dependency upgrades before 6.0 (owner, 2026-12-09)
 
 The owner approved three upgrades before 6.0 closes, because they change what consumers install.
 

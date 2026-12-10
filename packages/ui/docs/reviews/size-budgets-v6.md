@@ -5817,7 +5817,7 @@ Budget-raise: new entry agent-setup-card 45.75 KB (measured 45.67 KB, entry and 
 
 Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config-provider 16.2 KB → 16.45 KB (measured 16.40 KB), locales-pt-BR 14.6 KB → 14.85 KB (measured 14.80 KB), locales-es 14.75 KB → 15 KB (measured 14.93 KB): AgentSetupCard follows the Azion docs (decision AOB-4): a personal token step with its Link, a snippet per agent with two tabs for Codex and OpenCode, and the longer how-to and token strings in the three locale catalogs. Owner approved raises for this work (R4-OD-3).
 
-## Run Fase 1-2, lane deps (2026-12-10)
+## Run Phase 1-2, lane deps (2026-12-10)
 
 Budget-raise: data-table 66.75 KB → 67.25 KB (measured 67.05 KB): DataTable runs on `@tanstack/vue-table` 9 (F12-DEPS-2), whose engine registers its features and row models through `tableFeatures` and brings `@tanstack/store` for its state atoms.
 
