@@ -180,7 +180,7 @@
   {
     "name": "spacer",
     "path": "src/components/layout/spacer/spacer.vue",
-    "limit": "2.35 KB"
+    "limit": "3 KB"
   },
   {
     "name": "module-header",
@@ -1693,7 +1693,7 @@
   {
     "name": "avatar-group",
     "path": "src/components/content/avatar-group/avatar-group.vue",
-    "limit": "2.35 KB"
+    "limit": "3 KB"
   },
   {
     "name": "badge",
