@@ -2,6 +2,8 @@
   import { computed, ref, useAttrs, useId, watch } from 'vue'
 
   import { useFieldControl } from '../../../composables/use-field-control'
+  import { passPress } from '../../../composables/use-shortcuts/lib/pass-press'
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import type { Severity } from '../../../utils/severity'
@@ -13,6 +15,7 @@
     withoutKeys,
     worstSeverityByLine
   } from './lib/editor-view'
+  import { isSubmitPress, submitKeyshortcuts } from './lib/submit-press'
   import type { CodeEditorMonacoModule } from './monaco'
   import CodeEditorPane from './parts/code-editor-pane.vue'
   import CodeEditorProblems from './parts/code-editor-problems.vue'
@@ -113,6 +116,7 @@
     ready: [editor: unknown]
     'load-error': [error: unknown]
     'markers-change': [markers: CodeEditorMarker[]]
+    submit: [event: KeyboardEvent]
   }>()
 
   defineSlots<{
@@ -154,6 +158,10 @@
   const loadFailed = ref(false)
 
   const isReadonly = computed(() => props.readonly || isDisabled.value)
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const submitOn = computed(() => shortcutsEnabled.value && !isDisabled.value)
+  const keyShortcuts = computed(() => (submitOn.value ? submitKeyshortcuts() : ''))
 
   const markerByLine = computed(() => worstSeverityByLine(props.markers))
 
@@ -205,7 +213,7 @@
         modified: `${name}, ${t('codeEditor.modified')}`
       }
     },
-    a11y: { id: controlId, describedBy, invalid: isInvalid, disabled: isDisabled },
+    a11y: { id: controlId, describedBy, invalid: isInvalid, disabled: isDisabled, keyShortcuts },
     ready: (instance) => emit('ready', instance),
     failed: (error) => emit('load-error', error),
     changed: (markers) => emit('markers-change', markers)
@@ -215,6 +223,15 @@
     [isReadonly, () => props.showLineNumbers, () => props.padLineNumbers, () => props.ariaLabel],
     refresh
   )
+
+  const onSubmitPress = (event: KeyboardEvent) => {
+    const root = rootEl.value
+    if (!root || event.target === root || !submitOn.value || !isSubmitPress(event)) return
+    emit('submit', event)
+    const host = monacoHostEl.value
+    if (!(event.target instanceof Node) || !host?.contains(event.target)) return
+    passPress(event, root)
+  }
 
   const goTo = (marker: CodeEditorMarker) => {
     const column = marker.column ?? 1
@@ -267,6 +284,7 @@
     :data-bordered="bordered || null"
     :aria-busy="mode === 'loading' || undefined"
     :class="ROOT_CLASS"
+    @keydown.capture="onSubmitPress"
   >
     <div
       v-if="$slots['toolbar']"
@@ -305,6 +323,7 @@
           :changes="diff ? changes[pane.main ? 'modified' : 'original'] : null"
           :control-id="pane.main ? controlId : undefined"
           :plain-label="plainLabel"
+          :key-shortcuts="keyShortcuts"
           :described-by="describedBy"
           :invalid="isInvalid"
           :disabled="isDisabled"
