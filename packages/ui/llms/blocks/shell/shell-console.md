@@ -33,11 +33,11 @@ Composed once in `App.vue` around `RouterView` (imported from `console-layout-ro
 
 ### B. Actions — `Button` (required)
 
-In the `actions` slot: Create (`primary`, `medium`, with its icon) while not compact. In the page body: Documentation (`outline`) and the create action, and Upgrade to Pro as an item of the account menu.
+In the `actions` slot: Create (`primary`, `medium`, with its icon) while not compact. It starts a new project, so it is a link to the app's create hub (`create/create-hub`, `href="/create"` in the sample; point it at your route), followed with the app's router; the page's own create action stays in the page body. In the page body: Documentation (`outline`) and the create action, and Upgrade to Pro as an item of the account menu. A console with no create hub drops Create from its copy rather than shipping a button that does nothing.
 
 ### C. Agent — `HighlightButton` (required)
 
-The AI assistant entry in the `actions` slot, after Create, while not compact. It goes to the assistant page, so it is a link (`href="/assistant"`, followed with the app's router), not a button; an Agent that opens a panel in place (the workload drawer of `ai/ai-chat-drawer`) is a button with `aria-expanded` and `aria-controls` instead.
+The AI assistant entry in the `actions` slot, after Create, while not compact. Its data source is the app's assistant: a console without one drops Agent (both forms) from its copy, and nothing else moves. It goes to the assistant page, so it is a link (`href="/assistant"`, followed with the app's router), not a button; an Agent that opens a panel in place (the workload drawer of `ai/ai-chat-drawer`) is a button with `aria-expanded` and `aria-controls` instead.
 
 ### D. Hints — `Tooltip` (required)
 
@@ -61,7 +61,7 @@ Inside the account menu, a `DropdownMenu.Group` labelled `Theme` with three `typ
 
 ### I. System status — `StatusIndicator` (required)
 
-At the foot of the account menu: `All systems operational` with `success` severity; switch severity and label when the status page reports an incident.
+At the foot of the account menu: `All systems operational` with `success` severity; switch severity and label when the status page reports an incident. The source is the status page's summary, fetched by the app (the block fetches nothing); while it has not answered, or when the console has no status source, drop the foot rather than claim the systems are fine.
 
 ### J. Page title — `PageHeader` (stand-in body)
 
@@ -283,6 +283,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
             variant="primary"
             size="medium"
             aria-label="Create"
+            href="/create"
           />
         </Tooltip>
         <Tooltip
@@ -304,6 +305,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
           variant="primary"
           size="medium"
           icon="az az-circle-plus"
+          href="/create"
         />
         <HighlightButton
           label="Agent"
