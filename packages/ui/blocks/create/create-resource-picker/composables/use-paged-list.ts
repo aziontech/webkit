@@ -11,6 +11,13 @@ import type { ResourcePickerOption } from '../create-resource-picker.vue'
 
 const PAGE_SIZE = 5
 
+export interface PagedListSummaryCopy {
+  loading: (count: number) => string
+  noMatch: (query: string) => string
+  shown: (shown: number, total: number) => string
+  count: (count: number) => string
+}
+
 export interface UsePagedListReturn {
   query: WritableComputedRef<string>
   paged: ComputedRef<boolean>
@@ -24,7 +31,7 @@ export interface UsePagedListReturn {
 
 export const usePagedList = (
   source: MaybeRefOrGetter<ResourcePickerOption[]>,
-  noun: string,
+  text: MaybeRefOrGetter<PagedListSummaryCopy>,
   loading: MaybeRefOrGetter<boolean>,
   chosen: MaybeRefOrGetter<string>
 ): UsePagedListReturn => {
@@ -58,13 +65,13 @@ export const usePagedList = (
   const nextBatch = computed(() => Math.min(PAGE_SIZE, remaining.value))
 
   const summary = computed(() => {
-    if (toValue(loading)) return 'Loading ' + nextBatch.value + ' more ' + noun + 's'
-    if (query.value.trim() && !matches.value.length) return 'No ' + noun + ' matches ' + query.value
-    if (remaining.value)
-      return visible.value.length + ' of ' + matches.value.length + ' ' + noun + 's'
+    const copy = toValue(text)
+    if (toValue(loading)) return copy.loading(nextBatch.value)
+    if (query.value.trim() && !matches.value.length) return copy.noMatch(query.value)
+    if (remaining.value) return copy.shown(visible.value.length, matches.value.length)
     return query.value.trim()
-      ? matches.value.length + ' of ' + options.value.length + ' ' + noun + 's'
-      : options.value.length + ' ' + noun + 's'
+      ? copy.shown(matches.value.length, options.value.length)
+      : copy.count(options.value.length)
   })
 
   const showMore = () => {

@@ -10,10 +10,16 @@
   import Switch from '@aziontech/ui/switch'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
-  import { onBeforeUnmount, reactive, ref, watch } from 'vue'
+  import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 
   import { usePagedList } from '../composables/use-paged-list'
+  import { RESOURCE_PICKER_COPY, type ResourcePickerCopy } from '../resource-picker-copy'
   import { sampleFirewallModules as firewallModules, sampleFirewalls as firewalls } from '../sample'
+
+  export interface FirewallBindingProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourcePickerCopy>
+  }
 
   interface PickerOption {
     value: string
@@ -27,22 +33,34 @@
     loading?: boolean
   }
 
-  const firewallModes = [
-    { label: 'Existing firewall', value: 'existing' },
-    { label: 'New firewall', value: 'new' }
-  ]
+  const props = withDefaults(defineProps<FirewallBindingProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<ResourcePickerCopy>(() => ({ ...RESOURCE_PICKER_COPY, ...props.labels }))
+
+  const firewallModes = computed(() => [
+    { label: copy.value.existingFirewall, value: 'existing' },
+    { label: copy.value.newFirewall, value: 'new' }
+  ])
   const projectName = 'web-app'
   const wireWidths = ['62%', '48%', '70%', '54%', '44%']
   const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 
-  const usePicker = (options: PickerOption[], noun: string, initial: PickerInitial = {}) => {
+  const usePicker = (options: PickerOption[], initial: PickerInitial = {}) => {
     const chosen = ref(initial.chosen ?? '')
     const message = ref(initial.message ?? '')
     const loading = ref(initial.loading ?? false)
     let timer: ReturnType<typeof setTimeout> | undefined
     onBeforeUnmount(() => clearTimeout(timer))
 
-    const { showMore, ...list } = usePagedList(options, noun, loading, chosen)
+    const summary = computed(() => ({
+      loading: copy.value.firewallsLoading,
+      noMatch: copy.value.firewallStatusNoMatch,
+      shown: copy.value.firewallsShown,
+      count: copy.value.firewallsCount
+    }))
+    const { showMore, ...list } = usePagedList(options, summary, loading, chosen)
 
     const loadMore = () => {
       if (loading.value || !list.remaining.value) return
@@ -65,7 +83,7 @@
     networkShield: false,
     botManager: false
   })
-  const firewallPicker = usePicker(firewalls, 'firewall', {
+  const firewallPicker = usePicker(firewalls, {
     chosen: '',
     loading: false,
     message: ''
@@ -87,13 +105,13 @@
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Protect with a firewall"
-            description="Filters requests before they reach your code. Off by default. Turn it on to bind an existing firewall, or create one with the project."
+            :title="copy.firewallToggle"
+            :description="copy.firewallToggleDescription"
             variant="compact"
           >
             <Switch
               v-model="enabled"
-              aria-label="Protect with a firewall"
+              :aria-label="copy.firewallToggle"
             />
           </SettingsRow>
         </Item.List>
@@ -113,7 +131,7 @@
                   :options="firewallModes"
                   size="large"
                   fluid
-                  aria-label="Where the firewall comes from"
+                  :aria-label="copy.firewallSourceLabel"
                 />
 
                 <div
@@ -126,17 +144,17 @@
                   >
                     <Field.Label
                       for="firewall-name"
-                      hint="Created alongside the resource this flow provisions."
-                      >Firewall name</Field.Label
+                      :hint="copy.firewallNameHint"
+                      >{{ copy.firewallNameLabel }}</Field.Label
                     >
                     <Input
                       id="firewall-name"
                       v-model="name"
                       size="large"
-                      placeholder="my-firewall"
+                      :placeholder="copy.firewallNamePlaceholder"
                     />
                     <Field.Description>{{
-                      firewallPicker.message || 'Lowercase letters, numbers, and hyphens.'
+                      firewallPicker.message || copy.nameHint
                     }}</Field.Description>
                   </Field>
                 </div>
@@ -156,8 +174,8 @@
                     v-model="firewallPicker.query"
                     size="large"
                     class="w-full"
-                    placeholder="Search firewalls"
-                    aria-label="Search firewalls"
+                    :placeholder="copy.searchFirewalls"
+                    :aria-label="copy.searchFirewalls"
                   >
                     <template #leading>
                       <i
@@ -175,7 +193,7 @@
                 <div
                   class="border-t border-(--border-default)"
                   role="radiogroup"
-                  aria-label="Firewalls"
+                  :aria-label="copy.firewallsLabel"
                 >
                   <Item.List>
                     <Item
@@ -259,7 +277,7 @@
                   >
                     <Button
                       type="button"
-                      :label="'Load ' + firewallPicker.nextBatch + ' more'"
+                      :label="copy.loadMore(firewallPicker.nextBatch)"
                       variant="ghost"
                       size="small"
                       class="w-full"
@@ -272,8 +290,7 @@
                     v-if="!firewallPicker.matches.length"
                     class="px-(--spacing-md) py-(--spacing-md) text-body-sm text-(--text-muted)"
                   >
-                    No firewall matches “{{ firewallPicker.query }}”. Create one instead, or clear
-                    the search.
+                    {{ copy.firewallNoMatch(firewallPicker.query) }}
                   </p>
 
                   <span
@@ -291,7 +308,7 @@
                 <h3
                   class="px-(--spacing-md) pb-(--spacing-xs) pt-(--spacing-md) text-label-sm text-(--text-muted)"
                 >
-                  Firewall modules
+                  {{ copy.firewallModules }}
                 </h3>
                 <Item.List>
                   <SettingsRow

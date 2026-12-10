@@ -22,7 +22,6 @@
   "create/create-hub",
   "create/create-page",
   "create/create-release-impact",
-  "create/create-resource-picker",
   "create/create-ticket",
   "create/create-wizard",
   "dashboard/dashboard-alerts",
