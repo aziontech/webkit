@@ -4,7 +4,6 @@
   import ConsoleApplicationScene from '@aziontech/ui/assets/console-application-scene'
   import ConsoleTraceScene from '@aziontech/ui/assets/console-trace-scene'
   import RuntimeApiScene from '@aziontech/ui/assets/runtime-api-scene'
-  import SpinningGlobe from '@aziontech/ui/assets/spinning-globe'
   import Card from '@aziontech/ui/card'
   import ConsoleMockup from '@aziontech/ui/console-mockup'
   import CopyText from '@aziontech/ui/copy-text'
@@ -550,11 +549,8 @@
                   />
                   <NetworkMap
                     v-else-if="item.component === 'NetworkMap'"
+                    :projection="item.projection === 'globe' ? 'globe' : 'map'"
                     class="absolute inset-0"
-                  />
-                  <SpinningGlobe
-                    v-else-if="item.component === 'SpinningGlobe'"
-                    class="size-full"
                   />
                 </DeferredRender>
               </div>
@@ -566,6 +562,9 @@
                 <code class="text-code-sm">{{ item.component }}</code>
                 <template v-if="item.variant">
                   · <code class="text-code-sm">variant="{{ item.variant }}"</code>
+                </template>
+                <template v-if="item.projection">
+                  · <code class="text-code-sm">projection="{{ item.projection }}"</code>
                 </template>
                 — {{ item.label }}
               </p>

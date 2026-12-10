@@ -25,8 +25,8 @@ export const BACKDROP_SCENES = [
   'DiagramSet',
   'FunctionsHeroCanvas',
   'Illustration',
-  'RuntimeApiCloud',
-  'SpinningGlobe'
+  'NetworkMap',
+  'RuntimeApiCloud'
 ]
 
 const GROUND_COMPONENTS = ['ConsoleMockup', 'ConsoleMockupShell']

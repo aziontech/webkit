@@ -4573,6 +4573,7 @@
   "assets/rocketchat-extended-color.svg": "assets/rocket-chat-extended-color.svg",
   "assets/rocketchat-extended-mono.svg": "assets/rocket-chat-extended-mono.svg",
   "assets/rocketchat-extended-reversed.svg": "assets/rocket-chat-extended-reversed.svg",
+  "assets/spinning-globe": "network-map",
   "assets/todocartoes-extended-mono.svg": "assets/todo-cartoes-extended-mono.svg",
   "assets/todocartoes-extended-reversed.svg": "assets/todo-cartoes-extended-reversed.svg",
   "band-stack": "split-stack",
@@ -12080,13 +12081,6 @@
    "target": "./src/assets/logos/certifications/soc-symbol-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/soc-symbol-color.svg",
-   "surface": "site"
-  },
-  "assets/spinning-globe": {
-   "import": "@aziontech/ui/assets/spinning-globe",
-   "target": "./src/assets/globe/spinning-globe.vue",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/spinning-globe",
    "surface": "site"
   },
   "assets/sqlite-symbol-mono.svg": {

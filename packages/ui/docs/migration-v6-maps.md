@@ -45,7 +45,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Components, types and parts
 
-`v6.json`, 927 entries.
+`v6.json`, 928 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -218,6 +218,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | components | `topology-diagram` | `flow-diagram` |
 | components | `flow-diagram-parallel` | `flow-diagram-group` |
 | components | `flow-parallel` | `flow-diagram-group` |
+| components | `assets/spinning-globe` | `network-map` |
 | removed | `dialog-portal` | delete the <DialogPortal> wrapper (keep its children): DialogContent renders the portal and the overlay itself |
 | removed | `dialog-overlay` | delete the <DialogOverlay /> element: DialogContent renders the portal and the overlay itself |
 | removed | `drawer-portal` | delete the <DrawerPortal> wrapper (keep its children): DrawerContent renders the portal and the overlay itself |
@@ -979,7 +980,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 660 entries.
+`v6-props.json`, 662 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1474,6 +1475,8 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | hero-title › centered › value | `true` | `'center'` |
 | hero-title | `mobileCentered` | `mobileAlign` |
 | hero-title › mobileCentered › value | `true` | `'center'` |
+| network-map | `tilt` | (removed) |
+| network-map | `longitude` | (removed) |
 | newsletter-section | `error` | `failed` |
 | media-split | `align` | `align` |
 | media-split › align › value | `top` | `start` |
@@ -1952,7 +1955,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Test ids
 
-`v6-testids.json`, 435 entries.
+`v6-testids.json`, 436 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1983,7 +1986,8 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 |  | `ai-suggestion-group` | `suggestion-group` |
 |  | `ai-tool-approval` | `tool-approval` |
 |  | `ai-tool-call` | `tool-call` |
-|  | `assets-spinning-globe` | `spinning-globe` |
+|  | `assets-spinning-globe` | `network-map` |
+|  | `spinning-globe` | `network-map` |
 |  | `chart-bar-list` | `bar-list` |
 |  | `chart-chart` | `chart` |
 |  | `chart-chart-card` | `chart-card` |

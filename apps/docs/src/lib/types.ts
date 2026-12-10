@@ -128,6 +128,7 @@ export type DocsNamedAsset = {
   label?: string
   component?: string
   variant?: string
+  projection?: string
   product?: string
   category?: string
   type?: string

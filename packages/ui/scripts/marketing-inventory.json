@@ -1,8 +1,9 @@
 {
   "renamed": {
+    "assets/spinning-globe": "network-map (projection=\"globe\"; retired in 6.0, F12-KF-1)",
     "doc-pagination": "doc-previous-next (dup plan DO-2)",
     "sample:shared/ui/banners/GlobeBanner": "backdrop (kind=\"globe\")",
-    "sample:shared/ui/banners/GlobeDisc": "backdrop (kind=\"globe\") on assets/spinning-globe",
+    "sample:shared/ui/banners/GlobeDisc": "backdrop (kind=\"globe\") on network-map (projection=\"globe\")",
     "sample:shared/ui/banners/MapBanner": "backdrop (kind=\"map\") on network-map",
     "sample:shared/ui/banners/NetworkBanner": "backdrop (kind=\"network\") on network-map",
     "sample:shared/ui/flow-diagram/FlowDiagramCard": "flow-diagram-node (unstyled) with flow-diagram-anchor and a tag, as composed in assets/console-trace-scene",
@@ -28,7 +29,7 @@
     "sample:site/ui/FunctionsHeroCanvas": "assets/runtime-api-scene (hero-section #bottom or #top)",
     "sample:site/ui/RecognitionSealScene": "an <img> of the badge in a scene slot (hero-section #bottom or console-showcase-section #scene)",
     "sample:site/ui/RuntimeApiCloud": "assets/runtime-api-cloud",
-    "sample:site/ui/SpinningGlobe": "assets/spinning-globe",
+    "sample:site/ui/SpinningGlobe": "network-map (projection=\"globe\"; SpinningGlobe retired, F12-KF-1)",
     "sample:site/ui/WorkloadTopologyScene": "console-mockup (name=\"workload-topology-flow\") in hero-section #bottom",
     "sample:site/ui/diagram/DiagramSet": "scene DiagramSet (src/assets/scenes/diagram-set, one diagram per tab) in console-showcase-section #scene; architecture-tabs-section tabs carry their own diagram",
     "sample:site/ui/sections/ArticleIndex": "article-index-section (filters=\"category-search\" or \"facets\")",

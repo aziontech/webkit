@@ -2418,6 +2418,18 @@ Every v5 value is still accepted, so nothing breaks at build time; check each ba
 New props: `cities`, `replaceCities`, `labels` and `duration`. With `animated`, the motion plays
 once when the layer comes into view and settles within five seconds.
 
+### `SpinningGlobe` is retired: use `NetworkMap` with `projection="globe"`
+
+`@aziontech/ui/assets/spinning-globe` and the `SpinningGlobe` scene are removed: `NetworkMap` draws
+the same globe (`projection="globe"`). `migrate v6` rewrites the import and the tag, adds
+`projection="globe"` and keeps every other prop (`region`, `density`, `animated`, `opacity`,
+`position`, `scale`, `offsetX`, `offsetY`, `fade`, `duration`). `tilt` and `longitude` have no
+counterpart: the codemod lists them as manual work; face another part of the world with `region`
+(a named region or `{ longitude, latitude, zoom }`). On a globe `region` now turns and zooms the
+view instead of lighting only that region's data centers. Page JSON that names the scene
+`SpinningGlobe` keeps rendering, drawn by `NetworkMap` as a globe; write `NetworkMap` with
+`props: { projection: 'globe' }` in new data. The test id `spinning-globe` is `network-map`.
+
 ### Agent onboarding: `AgentSetupCard`, and Windsurf is Devin Desktop
 
 The block `create/create-agent-onboarding` is gone (decision AOB-1): render `AgentSetupCard`

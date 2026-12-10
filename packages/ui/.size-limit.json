@@ -461,11 +461,6 @@
     "limit": "10.4 KB"
   },
   {
-    "name": "spinning-globe",
-    "path": "src/assets/globe/spinning-globe.vue",
-    "limit": "6.65 KB"
-  },
-  {
     "name": "brand-globe-scene",
     "path": "src/assets/globe/brand-globe-scene.vue",
     "limit": "15 KB",

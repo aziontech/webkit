@@ -36,15 +36,18 @@ function addNamedRenames(imp, migration, renames) {
 }
 
 export function collectRenames(source, plan, migration) {
-  const renames = { bindings: new Map(), identifiers: new Map(), types: [] }
+  const renames = { bindings: new Map(), identifiers: new Map(), types: [], added: new Map() }
   for (const imp of azionUiImports(source)) {
     const resolved = plan.get(imp.subpath)
     if (resolved.manual) continue
     const { next, match } = resolved
-    if (match && next !== imp.subpath) addBindingRenames(imp, match, renames)
+    const moved = match && next !== imp.subpath
+    if (moved) addBindingRenames(imp, match, renames)
     addNamedRenames(imp, migration, renames)
     for (const name of imp.names) {
-      renames.bindings.set(renames.identifiers.get(name) || name, next)
+      const binding = renames.identifiers.get(name) || name
+      renames.bindings.set(binding, next)
+      if (moved && match.rule.props) renames.added.set(binding, match.rule.props)
     }
   }
   return renames

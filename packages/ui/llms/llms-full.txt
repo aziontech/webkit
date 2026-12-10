@@ -2452,7 +2452,7 @@ Used by: ArchitectureTabsSection, Backdrop, CliTerminalSection, ClosingCallToAct
 
 ## Names
 
-`texture-dots` · `texture-grid` · `texture-lines` · `texture-dither` · `texture-pixelate` · `network-map` · `spinning-globe`
+`texture-dots` · `texture-grid` · `texture-lines` · `texture-dither` · `texture-pixelate` · `network-map` · `network-globe`
 
 Descriptions: foundations/backdrops.md.
 
