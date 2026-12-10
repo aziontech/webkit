@@ -5,9 +5,9 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
-  import ResourceLoadState from './parts/resource-load-state.vue'
   import { resourceTabs, sampleResource } from './resource-detail.sample'
   import ResourceGetStarted from './resource-detail-resource-get-started.vue'
+  import ResourceLoadState from './resource-detail-resource-load-state.vue'
   import ResourceSummaryCard from './resource-detail-resource-summary-card.vue'
   import ResourceTabBar from './resource-detail-resource-tab-bar.vue'
   import TabRouteEmpty from './resource-detail-tab-route-empty.vue'

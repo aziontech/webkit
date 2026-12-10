@@ -12,9 +12,9 @@
   import type { ResourceDetailFact, ResourceDetailResource } from './resource-detail.vue'
   import SummaryFact from './resource-detail-summary-fact.vue'
   import SummaryFacts from './resource-detail-summary-facts.vue'
+  import SummaryModified from './resource-detail-summary-modified.vue'
   import SummaryStateBand from './resource-detail-summary-state-band.vue'
   import SummarySubjectBand from './resource-detail-summary-subject-band.vue'
-  import SummaryModified from './summary-modified.vue'
 
   export interface ResourceSummaryCardProps {
     /** The resource the card sums up. */
