@@ -5,6 +5,22 @@ import AccountActivityHistory from '../../../../blocks/account/account-activity-
 import Empty from '../../../../blocks/account/account-activity-history/variants/empty.vue'
 
 describe('account/account-activity-history', () => {
+  it('rewords its heading and table through labels', () => {
+    const view = render(AccountActivityHistory, {
+      props: {
+        labels: {
+          title: 'Histórico de atividades',
+          tableAriaLabel: 'Histórico',
+          category: 'Categoria'
+        }
+      }
+    })
+    expect(view.getByText('Histórico de atividades')).toBeTruthy()
+    expect(view.getByRole('table', { name: 'Histórico' })).toBeTruthy()
+    expect(view.getAllByText('Categoria').length).toBeGreaterThan(0)
+    expect(view.container.textContent).toContain('IP address')
+  })
+
   it('repeats who did it in the event cell for a phone', () => {
     const view = render(AccountActivityHistory)
     const summary = view.container.querySelector<HTMLElement>('[data-slot="narrow-summary"]')

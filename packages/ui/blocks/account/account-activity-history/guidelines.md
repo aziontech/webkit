@@ -102,6 +102,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `activity-history-copy.ts`; pass `labels` with any key (`{ title: 'Histórico de atividades' }`) to replace it.
 - **Title:** `Activity history`. **Filter:** `Filter activity`. **Period:** `Activity period`.
 - **Categories:** `Sign-in`, `Security`, `Users`, `Billing`, `Deploy`.
 - **Empty period:** `No activity in this period`, then `Nothing happened in the account in the selected period. Select a longer period to see older events.` and `Show the last <next preset>`; at 90 days, `Nothing happened in the account in the last 90 days, the longest period events are kept.` with no action.

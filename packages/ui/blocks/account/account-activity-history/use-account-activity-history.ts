@@ -2,6 +2,7 @@ import type { DateRangeUnit, DateRangeValue, RelativeOption } from '@aziontech/u
 import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
 
 import type { ActivityHistoryEvent } from './account-activity-history.vue'
+import type { ActivityHistoryCopy } from './activity-history-copy'
 
 export interface UseAccountActivityHistoryOptions {
   /** The selected period; widening writes the next longer preset to it. */
@@ -10,6 +11,8 @@ export interface UseAccountActivityHistoryOptions {
   entries: MaybeRefOrGetter<ActivityHistoryEvent[]>
   /** The moment relative periods count back from, in milliseconds. */
   referenceTime: MaybeRefOrGetter<number>
+  /** The block's copy; the widen label reads from it. */
+  copy: MaybeRefOrGetter<ActivityHistoryCopy>
 }
 
 export interface UseAccountActivityHistoryReturn {
@@ -84,9 +87,7 @@ export function useAccountActivityHistory(
   const widenLabel = computed(() => {
     const next = widerRange.value
     if (!next) return ''
-    return next.amount === 1
-      ? `Show the last ${next.unit}`
-      : `Show the last ${next.amount} ${next.unit}s`
+    return toValue(options.copy).widenRange(next.amount, next.unit)
   })
 
   const widenRange = () => {

@@ -8,6 +8,7 @@
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from './activity-history-copy'
   import ActivityControls from './parts/activity-controls.vue'
   import ActivityEmptyPeriod from './parts/activity-empty-period.vue'
   import ActivityTable from './parts/activity-table.vue'
@@ -33,6 +34,9 @@
     at: Date
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type ActivityHistoryLabels = Partial<ActivityHistoryCopy>
+
   export interface ActivityHistoryProps {
     /** The events to list; the period, the filter, the sort and the pages run in the browser. Left out, the sample renders. */
     events?: ActivityHistoryEvent[]
@@ -44,6 +48,8 @@
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ActivityHistoryLabels
   }
 
   const props = withDefaults(defineProps<ActivityHistoryProps>(), {
@@ -51,7 +57,8 @@
     now: undefined,
     loading: false,
     error: '',
-    defaultText: ''
+    defaultText: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -62,6 +69,8 @@
   const range = defineModel<DateRangeValue>('range', {
     default: () => ({ type: 'relative', amount: 30, unit: 'day', key: 'last-30-days' })
   })
+
+  const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 
   const entries = computed<ActivityHistoryEvent[]>(
     () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
@@ -74,33 +83,40 @@
   const { relativeOptions, inRange, widenLabel, widenRange } = useAccountActivityHistory({
     range,
     entries,
-    referenceTime
+    referenceTime,
+    copy
   })
 
   const optionsOf = (key: 'category' | 'user') =>
     [...new Set(entries.value.map((entry) => entry[key]))].sort().map((value) => ({ value }))
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'event', label: 'Event' },
-    { key: 'category', label: 'Category', options: optionsOf('category') },
-    { key: 'user', label: 'User', options: optionsOf('user') },
-    { key: 'ip', label: 'IP address' }
+    { key: 'event', label: copy.value.event },
+    { key: 'category', label: copy.value.category, options: optionsOf('category') },
+    { key: 'user', label: copy.value.user, options: optionsOf('user') },
+    { key: 'ip', label: copy.value.ip }
   ])
 
-  const columns: TableColumn[] = [
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'event',
-      header: 'Event',
+      header: copy.value.event,
       principal: true,
       hideable: false,
       grow: 2,
       minWidth: 240
     },
-    { accessorKey: 'category', header: 'Category', sortable: true, minWidth: 120, narrow: false },
-    { accessorKey: 'user', header: 'User', sortable: true, minWidth: 200, narrow: false },
-    { accessorKey: 'ip', header: 'IP address', minWidth: 150, narrow: false },
-    { accessorKey: 'at', header: 'Date', sortable: true, minWidth: 150, narrow: false }
-  ]
+    {
+      accessorKey: 'category',
+      header: copy.value.category,
+      sortable: true,
+      minWidth: 120,
+      narrow: false
+    },
+    { accessorKey: 'user', header: copy.value.user, sortable: true, minWidth: 200, narrow: false },
+    { accessorKey: 'ip', header: copy.value.ip, minWidth: 150, narrow: false },
+    { accessorKey: 'at', header: copy.value.date, sortable: true, minWidth: 150, narrow: false }
+  ])
 
   const {
     paginationProps,
@@ -135,13 +151,13 @@
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader
-          title="Activity history"
-          description="Who did what in this account, from where and when. Events are kept for 90 days."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template #actions>
             <Button
-              label="Documentation"
-              aria-label="Documentation (opens in a new tab)"
+              :label="copy.documentation"
+              :aria-label="copy.documentationAriaLabel"
               icon="az az-book"
               variant="outline"
               size="medium"
@@ -159,6 +175,7 @@
             :relative-options="relativeOptions"
             :loading="loading"
             :export-disabled="!matchingItems.length"
+            :labels="labels"
             @refresh="emit('refresh', $event)"
             @export="exportCsv"
           />
@@ -170,7 +187,7 @@
             {{ error }}
             <template #actions>
               <Button
-                label="Retry"
+                :label="copy.retry"
                 variant="secondary"
                 size="small"
                 @click="emit('retry', $event)"
@@ -182,6 +199,7 @@
             key="card-1"
             v-else-if="!loading && status === 'empty'"
             :widen-label="widenLabel"
+            :labels="labels"
             @widen="widenRange"
           />
 
@@ -192,6 +210,7 @@
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"
+            :labels="labels"
             @clear="clearFilters"
           />
         </section>
