@@ -72,7 +72,10 @@ const SETTLED_MOTION =
 function axeOptions(pass: A11yPass): axe.RunOptions {
   return {
     runOnly: { type: 'tag', values: WCAG_21_AA },
-    rules: pass === 'media' ? { 'color-contrast': { enabled: false } } : {},
+    rules: {
+      'label-content-name-mismatch': { enabled: true },
+      ...(pass === 'media' ? { 'color-contrast': { enabled: false } } : {})
+    },
     resultTypes: ['violations']
   }
 }
