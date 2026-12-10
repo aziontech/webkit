@@ -1,5 +1,5 @@
 // Screen-reader smoke: what assistive technology reads for each overlay once open and for the
-// form blocks, pinned as Playwright accessibility-tree snapshots (`locator.ariaSnapshot()`
+// form blocks and the console shell's landmarks, pinned as Playwright accessibility-tree snapshots (`locator.ariaSnapshot()`
 // through the `ariaSnapshot` browser command). Axe checks rules; these snapshots pin the
 // result: roles, names, states and order. A change here is reviewed like a visual diff.
 import './reflow.css'
@@ -8,9 +8,10 @@ import { cleanup, render, screen } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { commands, userEvent } from 'vitest/browser'
 import type { Component } from 'vue'
-import { nextTick } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 
 import SinglePageCreate from '../../blocks/create/create-page/create-page.vue'
+import ConsoleShell from '../../blocks/shell/shell-console/shell-console.vue'
 import FormValidationSectionRejected from '../../blocks/state/state-form-validation/variants/section-rejected.vue'
 import CommandDefault from '../../examples/command/default.vue'
 import DialogDefault from '../../examples/dialog/default.vue'
@@ -318,6 +319,39 @@ describe('screen-reader smoke · form blocks', () => {
             - button "Advanced"
         - button "Cancel"
         - button "Save""
+    `)
+  })
+})
+
+describe('screen-reader smoke · console blocks', () => {
+  it('shell-console landmarks and header', async () => {
+    render(
+      defineComponent({
+        render: () => h('div', { style: { width: '1280px' } }, [h(ConsoleShell)])
+      })
+    )
+    await settle()
+    const page = await commands.ariaSnapshot('[data-testid="console-layout"]')
+    const landmarks = page
+      .split('\n')
+      .filter((line) => !line.startsWith(' '))
+      .join('\n')
+    expect(landmarks).toMatchInlineSnapshot(`
+      "- link "Skip to content":
+      - navigation "Main navigation":
+      - banner "Global header":
+      - main:"
+    `)
+    expect(await commands.ariaSnapshot('[data-testid="console-layout__header"]'))
+      .toMatchInlineSnapshot(`
+      "- banner "Global header":
+        - button "Search"
+        - link "Create":
+          - /url: /create
+        - link "Agent":
+          - /url: /assistant
+        - button "AC, Amy Chen, Account menu":
+          - img "AC""
     `)
   })
 })
