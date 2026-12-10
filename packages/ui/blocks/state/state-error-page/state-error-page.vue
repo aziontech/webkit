@@ -4,6 +4,12 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import StatusCode from '@aziontech/ui/status-code'
   import Timestamp from '@aziontech/ui/timestamp'
+  import { computed } from 'vue'
+
+  import { ERROR_PAGE_COPY, type ErrorPageCopy } from './error-page-copy'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type StateErrorPageLabels = Partial<ErrorPageCopy>
 
   export interface StateErrorPageProps {
     /** HTTP status code the page answers with. */
@@ -22,17 +28,20 @@
     homeHref?: string
     /** Where Docs goes; it opens in a new tab. */
     docsHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: StateErrorPageLabels
   }
 
-  withDefaults(defineProps<StateErrorPageProps>(), {
+  const props = withDefaults(defineProps<StateErrorPageProps>(), {
     code: 404,
     errorCode: 'NOT_FOUND',
-    title: 'Page not found',
-    description: 'There is nothing at this address. Check the URL or head back to the start.',
+    title: '',
+    description: '',
     requestId: 'req_7f3c91ab',
     time: '2026-11-18T14:02:11Z',
     homeHref: '/',
-    docsHref: 'https://example.com/docs'
+    docsHref: 'https://example.com/docs',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -43,17 +52,19 @@
     /** Replaces Go to home and Docs; two buttons at most. */
     actions(): unknown
   }>()
+
+  const copy = computed<ErrorPageCopy>(() => ({ ...ERROR_PAGE_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     class="flex w-full flex-1 flex-col items-center justify-center px-(--spacing-md) py-(--spacing-xl)"
   >
-    <h1 class="sr-only">Error {{ code }}</h1>
+    <h1 class="sr-only">{{ copy.heading(code) }}</h1>
     <div class="w-full max-w-(--container-md)">
       <EmptyState
-        :title="title"
-        :description="description"
+        :title="title || copy.title"
+        :description="description || copy.description"
       >
         <template #icon>
           <StatusCode :code="code" />
@@ -62,7 +73,7 @@
           <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
             <slot name="actions">
               <Button
-                label="Go to home"
+                :label="copy.goHome"
                 variant="secondary"
                 size="medium"
                 icon="az az-home"
@@ -70,8 +81,8 @@
                 @click="(event: MouseEvent) => emit('home', event)"
               />
               <Button
-                label="Docs"
-                aria-label="Docs (opens in a new tab)"
+                :label="copy.docs"
+                :aria-label="copy.docsNewTab"
                 variant="outline"
                 icon="az az-book"
                 size="medium"
@@ -88,19 +99,20 @@
               data-testid="state-error-page__reference"
             >
               <span>
-                Code <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
+                {{ copy.code }}
+                <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
               </span>
               <span
                 class="inline-flex max-w-full flex-wrap items-center justify-center gap-(--spacing-2xs)"
               >
-                ID
+                {{ copy.requestId }}
                 <bdi class="text-label-code-sm whitespace-nowrap text-(--text-default)">{{
                   requestId
                 }}</bdi>
                 <CopyButton
                   :value="requestId"
-                  aria-label="Copy the request ID"
-                  copied-label="Request ID copied"
+                  :aria-label="copy.copyRequestId"
+                  :copied-label="copy.requestIdCopied"
                   size="small"
                 />
               </span>

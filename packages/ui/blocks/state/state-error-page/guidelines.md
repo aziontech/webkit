@@ -109,6 +109,7 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `error-page-copy.ts`; pass `labels` with any key (`{ goHome: 'Ir para o início' }`) to replace it.
 - **Title:** what happened, sentence case, no code: `Page not found`, `Your session expired`, `You don't have access to this page`, `Too many requests`, `Something went wrong on our side`, `Back soon: scheduled maintenance`.
 - **Description:** why, and what to do, in one sentence; on a 5xx, reassure: `Nothing you saved was lost.`
 - **Actions:** where it goes (`Go to home`, `Back to services`) or what it does (`Sign in`, `Request access`, `Try again`).

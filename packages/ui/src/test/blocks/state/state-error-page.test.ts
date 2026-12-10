@@ -89,4 +89,13 @@ describe('state/state-error-page', () => {
       )
     }
   )
+
+  it('rewords its page and actions through labels', () => {
+    const view = render(StateErrorPage, {
+      props: { labels: { goHome: 'Ir para o início', title: 'Página não encontrada' } }
+    })
+    expect(view.getByRole('link', { name: /Ir para o início/ })).toBeTruthy()
+    expect(view.container.textContent).toContain('Página não encontrada')
+    expect(view.getByRole('heading', { name: 'Error 404' })).toBeTruthy()
+  })
 })
