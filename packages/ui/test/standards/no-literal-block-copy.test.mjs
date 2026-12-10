@@ -68,3 +68,13 @@ test('the baseline only lists blocks that exist and is sorted', () => {
   for (const id of baseline)
     assert.ok(readFileSync(new URL(`../../blocks/${id}/block.json`, import.meta.url), 'utf-8'), id)
 })
+
+test('every content exemption names a block file that exists and gives its reason', () => {
+  const content = JSON.parse(
+    readFileSync(new URL('../../scripts/block-copy-content.json', import.meta.url), 'utf-8')
+  )
+  for (const [path, reason] of Object.entries(content)) {
+    assert.ok(readFileSync(new URL(`../../blocks/${path}`, import.meta.url), 'utf-8'), path)
+    assert.ok(reason.length > 20, path)
+  }
+})
