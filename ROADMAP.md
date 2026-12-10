@@ -1575,6 +1575,17 @@ A component joins when a model can draw it from JSON alone and the view only sho
 | Raise the stylelint floor `azion-ui init` writes to `^18`                          | Open: when the Node floor of consuming apps reaches 22.22.2                                         |
 | Give the `types-tests` gate more heap                                              | Open: it needs about 5 GB; document `NODE_OPTIONS=--max-old-space-size=8192` or split the typecheck |
 
+## Phase 1-2 — Dependency upgrades before 6.0 (owner, 2026-12-09)
+
+The owner approved three upgrades before 6.0 closes, because they change what consumers install.
+
+| #   | Item                                                                                           | Status                                                                                                                                                                                                               |
+| --- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `@vueuse/core` 10.11 → 15 in `@aziontech/ui`; decide dependency or peer                        | Done (F12-DEPS-1): ^15.1.0, no call changed, stays a dependency                                                                                                                                                      |
+| 2   | `@tanstack/vue-table` 8.21 → 9 in DataTable; check whether TanStack types reach the public API | Done (F12-DEPS-2): they do (slot scopes, `useTableContext`, `v-model:columnVisibility`); ^9.3.1 with an explicit feature set, `TableEngineFeatures` exported, `MIGRATION_V6.md` and the DataTable spec (v23) updated |
+| 3   | `vue-router` 5 in the demos, the docs site and the `create` starter; check `vite-ssg`          | Done (F12-DEPS-3, F12-DEPS-4): ^5.6.1 everywhere; `vite-ssg` 28.3 already accepts it and stays                                                                                                                       |
+| 4   | `vite-ssg` 29 (`@unhead/vue` 3, `jsdom` 31) for the docs site                                  | Open: its own change, the docs head tags move to `@unhead/vue` 3                                                                                                                                                     |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in

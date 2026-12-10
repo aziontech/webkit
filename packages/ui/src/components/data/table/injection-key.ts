@@ -1,13 +1,18 @@
 import type {
   Column,
   ColumnOrderState,
+  ColumnVisibilityState,
   SortingState,
-  Table as TanstackTable,
-  VisibilityState
+  Table as TanstackTable
 } from '@tanstack/vue-table'
 import type { Component, ComputedRef, InjectionKey, Ref } from 'vue'
 
+import type { dataTableFeatures } from '../data-table/lib/table-features'
+
 export type TableRowRecord = Record<string, unknown>
+
+/** The TanStack Table features the data-driven table registers; the first type argument of its TanStack types. */
+export type TableEngineFeatures = typeof dataTableFeatures
 
 /** Comparison operators; `within` (a period id such as `7d`) and `between` (epoch-millisecond bounds) back the filter menu's date fields. */
 export type TableFilterOperator =
@@ -62,7 +67,7 @@ export interface TableStateSnapshot {
   page?: number
   /** Rows per page. */
   pageSize?: number
-  columnVisibility?: VisibilityState
+  columnVisibility?: ColumnVisibilityState
   columnOrder?: ColumnOrderState
   globalFilter?: string
   filters?: TableAppliedFilter[]
@@ -102,7 +107,7 @@ export interface TableContext {
   /** Root data-testid; sub-components derive BEM-suffixed ids from it. */
   testId: string
   /** TanStack table instance in data-driven mode; null in composition mode. */
-  table: ComputedRef<TanstackTable<TableRowRecord> | null>
+  table: ComputedRef<TanstackTable<TableEngineFeatures, TableRowRecord> | null>
   /** Records of the currently-selected rows (data-driven mode). */
   selectedRows: ComputedRef<TableRowRecord[]>
   /** Count of selected rows. */
@@ -236,15 +241,15 @@ export type TableCellSlotProps<TRecord, TValue> = {
 }
 
 /** Scope of a data-driven header slot named header- plus the column id. */
-export type TableHeaderSlotProps<TRecord> = {
+export type TableHeaderSlotProps<TRecord extends object> = {
   /** The TanStack column. */
-  column: Column<TRecord, unknown>
+  column: Column<TableEngineFeatures, TRecord, unknown>
 }
 
 /** Scope of the toolbar and filters slots. */
-export type TableToolbarSlotProps<TRecord> = {
+export type TableToolbarSlotProps<TRecord extends object> = {
   /** The TanStack table instance in data-driven mode; undefined in composition mode. */
-  table: TanstackTable<TRecord> | undefined
+  table: TanstackTable<TableEngineFeatures, TRecord> | undefined
   /** Records of the selected rows. */
   selectedRows: TRecord[]
   /** Number of selected rows. */
@@ -265,6 +270,6 @@ export type TableCellSlots<TRecord> = {
 }
 
 /** Data-driven header slots, one per column id. */
-export type TableHeaderSlots<TRecord> = {
+export type TableHeaderSlots<TRecord extends object> = {
   [name: `header-${string}`]: (props: TableHeaderSlotProps<TRecord>) => unknown
 }

@@ -143,6 +143,7 @@ for (const template of Object.keys(TEMPLATES)) {
       assert.ok(pkg.dependencies[dep], `${template}: ${dep}`)
       assert.doesNotMatch(pkg.dependencies[dep], /workspace:/)
     }
+    assert.match(pkg.dependencies['vue-router'], /^\^5\./, `${template}: vue-router 5`)
     assert.ok(pkg.devDependencies.vite && pkg.devDependencies.eslint)
     assert.ok(!JSON.stringify(pkg).includes('workspace:'))
     assert.ok(!readFileSync(join(target, 'tsconfig.json'), 'utf8').includes('extends'))

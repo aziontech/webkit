@@ -1,10 +1,14 @@
-import type { Table as TanstackTable } from '@tanstack/vue-table'
 import { computed, type ComputedRef } from 'vue'
 
-import type { DataTableHeader, DataTableRecord, DataTableRow } from '../injection-key'
+import type {
+  DataTableEngine,
+  DataTableHeader,
+  DataTableRecord,
+  DataTableRow
+} from '../injection-key'
 
 export interface DataTableRowsOptions {
-  table: TanstackTable<DataTableRecord>
+  table: DataTableEngine
   records: () => DataTableRecord[]
   lean: () => boolean
   tree: () => boolean
@@ -45,7 +49,7 @@ const useSelection = (o: DataTableRowsOptions, sourceIds: ComputedRef<string[]>)
       const model = table.getSelectedRowModel()
       return (o.tree() ? model.flatRows : model.rows).map((row) => row.original)
     }
-    const selection = table.getState().rowSelection
+    const selection = table.atoms.rowSelection.get()
     return o.records().filter((row) => selection[o.rowKeyOf(row)])
   })
   const selectedCount = computed<number>(() => selectedRows.value.length)

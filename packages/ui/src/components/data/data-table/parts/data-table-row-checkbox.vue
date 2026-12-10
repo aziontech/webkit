@@ -1,14 +1,14 @@
 <script setup lang="ts">
-  import type { Row } from '@tanstack/vue-table'
   import { computed } from 'vue'
 
   import Checkbox from '../../../input/checkbox/checkbox.vue'
+  import type { DataTableRow } from '../injection-key'
 
   defineOptions({ name: 'DataTableRowCheckbox' })
 
   export interface DataTableRowCheckboxProps {
     /** The row the checkbox selects. */
-    row: Row<Record<string, unknown>>
+    row: DataTableRow
     /** Accessible name of the checkbox. */
     label: string
   }

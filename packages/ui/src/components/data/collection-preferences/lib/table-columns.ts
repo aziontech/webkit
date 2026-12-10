@@ -1,13 +1,13 @@
 import type { Table as TanstackTable } from '@tanstack/vue-table'
 
 import type { CollectionColumnPreference } from '../../../../composables/use-collection/lib/preferences'
-import type { TableRowRecord } from '../../table/injection-key'
+import type { TableEngineFeatures, TableRowRecord } from '../../table/injection-key'
 
 type ColumnMeta = { type?: string; label?: string }
 
 type PanelColumn = { id: string; label: string; locked?: boolean }
 
-type LinkedTable = TanstackTable<TableRowRecord>
+type LinkedTable = TanstackTable<TableEngineFeatures, TableRowRecord>
 
 export const tableColumns = (table: LinkedTable): PanelColumn[] =>
   table
@@ -24,15 +24,14 @@ export const tableColumns = (table: LinkedTable): PanelColumn[] =>
       }
     })
 
+const orderOf = (table: LinkedTable): string[] => table.atoms.columnOrder.get()
+
 const tableOrder = (table: LinkedTable, columns: PanelColumn[]): CollectionColumnPreference[] => {
   const ids = new Set(columns.map((c) => c.id))
   return table
     .getAllLeafColumns()
     .filter((column) => ids.has(column.id))
-    .sort(
-      (a, b) =>
-        table.getState().columnOrder.indexOf(a.id) - table.getState().columnOrder.indexOf(b.id)
-    )
+    .sort((a, b) => orderOf(table).indexOf(a.id) - orderOf(table).indexOf(b.id))
     .map((column) => ({ id: column.id, visible: column.getIsVisible() }))
 }
 

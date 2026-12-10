@@ -5885,3 +5885,39 @@ Budget-raise: config-provider 16.45 KB → 16.5 KB (measured 16.46 KB): the prov
 ## Run phase 1-2, integration of lanes 7 to 12 (2026-12-10)
 
 Budget-raise: unpacked package 38,460,000 → 38,610,000 bytes (measured 38,609,440): console-p0 (block products, `resource-definition`, the route checks and five lint rules, its own raise 38,380,000 → 38,410,000), new-parts (`useReferenceLabels`, `TableCellCategory`), cli-leftovers (`init/nuxt-config.js`), file-size (`FileSize`) and console-shell, with the `llms/` pages that repeat their specs and guidelines (F12-INT-4). The raise is above the 120 KB a lane may take without review (R4-OD-3), because it adds five lanes together (R4-INT-2).
+
+## Run Phase 1-2, lane deps (2026-12-10)
+
+Budget-raise: data-table 66.75 KB → 67.25 KB (measured 67.05 KB): DataTable runs on `@tanstack/vue-table` 9 (F12-DEPS-2), whose engine registers its features and row models through `tableFeatures` and brings `@tanstack/store` for its state atoms.
+
+Budget-raise: media-tabs 10.8 KB → 10.95 KB (measured 10.94 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: quote-tabs 25.55 KB → 25.75 KB (measured 25.73 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: console-application-scene 125.85 KB → 126.45 KB (measured 126.44 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: article-highlight-section 13.25 KB → 13.4 KB (measured 13.39 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: story-index-section 41.6 KB → 41.75 KB (measured 41.72 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: site-header-section 63.8 KB → 63.85 KB (measured 63.82 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: feature-scroll-section 28 KB → 28.35 KB (measured 28.34 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: client-quotes-section 28.9 KB → 28.95 KB (measured 28.94 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: listing-index-section 49.95 KB → 50.15 KB (measured 50.13 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: architecture-tabs-section 19.45 KB → 19.6 KB (measured 19.55 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: feature-tabs-section 59.9 KB → 60.3 KB (measured 60.25 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: gauge-chart 10.48 KB → 10.5 KB (measured 10.49 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: map-chart 18 KB → 18.2 KB (measured 18.16 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: stat-tile 9.8 KB → 9.95 KB (measured 9.90 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: bar-list 9.5 KB → 9.65 KB (measured 9.64 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+Budget-raise: spark-chart 5.15 KB → 5.3 KB (measured 5.29 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
