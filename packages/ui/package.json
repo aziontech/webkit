@@ -2625,6 +2625,10 @@
       "types": "./types/utils/leave-link.d.ts",
       "default": "./src/utils/leave-link.ts"
     },
+    "./utils/resource-definition": {
+      "types": "./types/utils/resource-definition.d.ts",
+      "default": "./src/utils/resource-definition.ts"
+    },
     "./utils/radio-list": {
       "types": "./types/utils/radio-list.d.ts",
       "default": "./src/utils/radio-list.ts"

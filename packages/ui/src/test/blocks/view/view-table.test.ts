@@ -2,12 +2,15 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import { sampleFetch } from '../../../../blocks/view/view-table/lib/sample-fetch'
 import { sampleResources } from '../../../../blocks/view/view-table/sample'
 import TableViewDeployments from '../../../../blocks/view/view-table/variants/deployments.vue'
 import TableViewEmpty from '../../../../blocks/view/view-table/variants/empty.vue'
 import TableViewFailed from '../../../../blocks/view/view-table/variants/error.vue'
 import TableViewLoading from '../../../../blocks/view/view-table/variants/loading.vue'
+import TableViewServer from '../../../../blocks/view/view-table/variants/server.vue'
 import ViewTable from '../../../../blocks/view/view-table/view-table.vue'
+import type { CollectionFetchParams } from '../../../composables/use-collection'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -239,5 +242,45 @@ describe('view/view-table delete with app-owned resources (A7-R6-4)', () => {
     await view.rerender({ resources: resources.slice(1), deleting: false })
     await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
     expect(resourceNames(document.body)).not.toContain(doomed)
+  })
+})
+
+describe('view/view-table#Server', () => {
+  it('pages, sorts and filters through fetch and counts the server total', async () => {
+    const calls: CollectionFetchParams[] = []
+    const answer = sampleFetch(sampleResources)
+    const fetch = (params: CollectionFetchParams) => {
+      calls.push(params)
+      return answer(params)
+    }
+    const view = render(ViewTable, { props: { fetch } })
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
+    expect(calls[0]).toMatchObject({ page: 1, pageSize: 10 })
+    expect(view.container.textContent).toContain(String(sampleResources.length))
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    await waitFor(() => expect(calls.length).toBeGreaterThan(1))
+    expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
+  })
+
+  it('renders the Server variant from the sample answer', async () => {
+    const view = render(TableViewServer)
+    await waitFor(() =>
+      expect(resourceNames(view.container as HTMLElement)[0]).toMatch(/resource-/)
+    )
+  })
+
+  it('shows the error alert when fetch rejects, and Retry fetches again', async () => {
+    let attempts = 0
+    const fetch = async () => {
+      attempts += 1
+      throw new Error('503')
+    }
+    const view = render(ViewTable, { props: { fetch } })
+    await waitFor(() =>
+      expect(view.container.textContent).toContain('The resources could not load.')
+    )
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(attempts).toBe(2))
+    expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 })

@@ -8,17 +8,26 @@
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
 
-  withDefaults(
-    defineProps<{
-      propertyFilterProps: CollectionPropertyFilterProps
-      preferencesProps: CollectionPreferencesProps
-      label: string
-      loading?: boolean
-      disabled?: boolean
-      downloadDisabled?: boolean
-    }>(),
-    { loading: false, disabled: false, downloadDisabled: false }
-  )
+  export interface ViewTableCollectionControlsProps {
+    /** The `propertyFilterProps` of `useCollection`, bound to the filter. */
+    propertyFilterProps: CollectionPropertyFilterProps
+    /** The `preferencesProps` of `useCollection`, bound to the preferences dialog. */
+    preferencesProps: CollectionPreferencesProps
+    /** The filter's placeholder and accessible name: Filter network lists. */
+    label: string
+    /** A request is in flight: Refresh spins. */
+    loading?: boolean
+    /** The list cannot be filtered yet (first load, failed load). */
+    disabled?: boolean
+    /** Nothing matches, so there is nothing to download. */
+    downloadDisabled?: boolean
+  }
+
+  withDefaults(defineProps<ViewTableCollectionControlsProps>(), {
+    loading: false,
+    disabled: false,
+    downloadDisabled: false
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
