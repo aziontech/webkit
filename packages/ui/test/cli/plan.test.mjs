@@ -555,12 +555,12 @@ test('planInit copies the .claude/rules/azion-ui-*.md bundle', () => {
       '.agents/skills/azion-ui-verify/SKILL.md',
       '.agents/skills/azion-ui-adoption/SKILL.md',
       '.agents/skills/azion-ui-azion-api/SKILL.md',
-      '.agents/skills/azion-ui-azion-resources/SKILL.md',
       '.agents/skills/azion-ui-query-explorer/SKILL.md',
       '.agents/skills/azion-ui-in-product-help/SKILL.md',
       '.agents/skills/azion-ui-api-data/SKILL.md',
       '.agents/skills/azion-ui-site-pages/SKILL.md',
       '.agents/skills/azion-ui-product-screens/SKILL.md',
+      '.agents/skills/azion-ui-product-screens/references/console-screens.md',
       '.agents/agents/azion-ui-advisor.md',
       '.agents/agents/azion-ui-adopter.md',
       '.agents/agents/azion-ui-reviewer.md',
@@ -571,6 +571,7 @@ test('planInit copies the .claude/rules/azion-ui-*.md bundle', () => {
     }
     // Dropped (false positives) and merged skills must NOT ship — locks the redundancy pass.
     for (const gone of [
+      '.agents/skills/azion-ui-azion-resources/SKILL.md',
       '.agents/skills/azion-ui-performance-ux/SKILL.md',
       '.agents/skills/azion-ui-content-microcopy/SKILL.md',
       '.agents/skills/azion-ui-i18n-readiness/SKILL.md',

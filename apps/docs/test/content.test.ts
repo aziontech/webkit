@@ -94,8 +94,13 @@ test('a component page never renders the spec Constraints block written for agen
 
 function patternSources(): string[] {
   const file = new URL('../../../skills/patterns.json', import.meta.url)
-  const data = JSON.parse(readFileSync(file, 'utf8')) as { patterns: { skill: string }[] }
-  return data.patterns.map((page) => `skills/${page.skill}/SKILL.md`)
+  const data = JSON.parse(readFileSync(file, 'utf8')) as {
+    patterns: { skill: string; references?: { file: string }[] }[]
+  }
+  return data.patterns.flatMap((page) => [
+    `skills/${page.skill}/SKILL.md`,
+    ...(page.references ?? []).map((reference) => `skills/${page.skill}/${reference.file}`)
+  ])
 }
 
 test('no foundations or patterns page the docs render holds a task list', () => {
@@ -370,4 +375,44 @@ test('the Generative UI page renders its tree example, the A2UI mapping and its 
   const html = parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
   assert.match(html, /a2uiComponentMap[\s\S]*<table[^>]*>[\s\S]*<code>Button<\/code>/)
   assert.ok(toc.some((heading) => heading.id === 'a2ui'))
+})
+
+test('every reference file of a rendered skill is listed, rendered and linked (F12-SR-1)', async () => {
+  const repo = fileURLToPath(new URL('../../../', import.meta.url))
+  const { PATTERNS } = await import('../src/lib/patterns.ts')
+  for (const page of PATTERNS) {
+    const folder = `${repo}${page.markdown.replace(/SKILL\.md$/, 'references')}`
+    const onDisk = existsSync(folder)
+      ? readdirSync(folder)
+          .filter((name) => name.endsWith('.md'))
+          .map((name) => `${page.markdown.replace(/SKILL\.md$/, 'references')}/${name}`)
+          .sort()
+      : []
+    const listed = page.references.map((reference) => reference.markdown).sort()
+    assert.deepEqual(listed, onDisk, `skills/patterns.json references of ${page.slug}`)
+    for (const reference of page.references) {
+      const source = readFileSync(`${repo}${reference.markdown}`, 'utf8')
+      assert.match(source, new RegExp(`^# ${reference.title}$`, 'm'), reference.markdown)
+      assert.ok(
+        readFileSync(`${repo}${page.markdown}`, 'utf8').includes(
+          `(references/${reference.slug}.md)`
+        ),
+        `${page.markdown} links ${reference.markdown}`
+      )
+    }
+  }
+  const loaders = readFileSync(new URL('../src/lib/markdown-loaders.ts', import.meta.url), 'utf8')
+  assert.ok(loaders.includes("'../../../../skills/*/references/*.md'"))
+})
+
+test('a reference page renders through the markdown pipeline with its links resolved', async () => {
+  const { PATTERN_REFERENCES } = await import('../src/lib/patterns.ts')
+  const repo = fileURLToPath(new URL('../../../', import.meta.url))
+  for (const reference of PATTERN_REFERENCES) {
+    const doc = await renderMarkdownFile(`${repo}${reference.markdown}`)
+    assert.equal(doc.title, reference.title)
+    assert.ok(doc.toc.length > 3, reference.path)
+    const html = JSON.stringify(doc.parts)
+    assert.doesNotMatch(html, /references\/[a-z-]+\.md|SKILL\.md/, reference.path)
+  }
 })

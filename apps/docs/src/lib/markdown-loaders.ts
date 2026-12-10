@@ -15,7 +15,6 @@ export const foundationDocs = import.meta.glob<MarkdownDoc>(
     '../../../../skills/azion-ui-api-data/SKILL.md',
     '../../../../skills/azion-ui-architecture-maps/SKILL.md',
     '../../../../skills/azion-ui-azion-api/SKILL.md',
-    '../../../../skills/azion-ui-azion-resources/SKILL.md',
     '../../../../skills/azion-ui-create-surface/SKILL.md',
     '../../../../skills/azion-ui-data-viz/SKILL.md',
     '../../../../skills/azion-ui-errors/SKILL.md',
@@ -30,7 +29,8 @@ export const foundationDocs = import.meta.glob<MarkdownDoc>(
     '../../../../skills/azion-ui-query-explorer/SKILL.md',
     '../../../../skills/azion-ui-site-pages/SKILL.md',
     '../../../../skills/azion-ui-tables/SKILL.md',
-    '../../../../skills/azion-ui-states/SKILL.md'
+    '../../../../skills/azion-ui-states/SKILL.md',
+    '../../../../skills/*/references/*.md'
   ],
   { query: '?markdown', import: 'default' }
 )

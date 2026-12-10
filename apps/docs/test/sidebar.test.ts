@@ -22,7 +22,7 @@ import {
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import type { Messages } from '../src/lib/i18n.ts'
 import { createNav } from '../src/lib/nav-build.ts'
-import { PATTERN_SLUGS, patternHref } from '../src/lib/patterns.ts'
+import { PATTERN_REFERENCES, PATTERN_SLUGS, patternHref } from '../src/lib/patterns.ts'
 import { levelId, openLevel, sidebarTree } from '../src/lib/sidebar-tree.ts'
 
 const index = navIndex(buildIndex())
@@ -70,7 +70,8 @@ const ROUTES = [
   ...FOUNDATION_SLUGS.map((slug) => `/foundations/${slug}`),
   ...index.components.map((item) => `/components/${item.name}`),
   ...index.blocks.map((item) => `/blocks/${item.id}`),
-  ...PATTERN_SLUGS.map(patternHref).filter((route) => route.startsWith('/patterns/'))
+  ...PATTERN_SLUGS.map(patternHref).filter((route) => route.startsWith('/patterns/')),
+  ...PATTERN_REFERENCES.map((reference) => reference.path)
 ]
 
 const rows = (groups: SidebarMenuGroupNode[]): SidebarMenuNode[] =>

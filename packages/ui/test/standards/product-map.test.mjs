@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const REPO_ROOT = resolve(PKG_ROOT, '..', '..')
 const SOURCES = [
-  'skills/azion-ui-azion-resources/SKILL.md',
+  'skills/azion-ui-product-screens/references/console-screens.md',
   'skills/azion-ui-states/SKILL.md',
   'fragments/AGENTS.md'
 ]

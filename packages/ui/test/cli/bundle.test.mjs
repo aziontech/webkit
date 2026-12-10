@@ -376,7 +376,8 @@ test('the bundle is read from the repo-root layout: skills/, rules/, agents/, fr
   assert.ok(bundle.includes('rules/azion-ui-keyboard.md'))
   assert.ok(bundle.includes('rules/azion-ui-api-data.md'))
   assert.ok(bundle.includes('agents/azion-ui-advisor.md'))
-  assert.ok(bundle.includes('skills/azion-ui-azion-resources/SKILL.md'))
+  assert.ok(bundle.includes('skills/azion-ui-product-screens/references/console-screens.md'))
+  assert.ok(!bundle.includes('skills/azion-ui-azion-resources/SKILL.md'))
   assert.equal(bundle.filter((rel) => rel.startsWith('skills/')).length, 28)
 })
 
