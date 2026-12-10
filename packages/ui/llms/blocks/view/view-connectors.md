@@ -1,12 +1,12 @@
 # ViewConnectors (`view/view-connectors`)
 
-> The Connectors screens of the console, driven by one resource definition (`lib/connector-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with the connector's own columns: a medium `PageHeader` (Connectors, its one-line description, the outlined medium Documentation and the primary medium Create connector), the controls row (`PropertyFilter` over Name, Type, Status and Target, with the API codes read through the definition's labels: HTTP, Object Storage, Live Ingest; Refresh, Download CSV and `CollectionPreferences`), and a flush `Card` holding a borderless `DataTable` on `useCollection` (Name as a `TableCellLink` to the connector, Type, Status as `TableCellStatus`, a hidden ID as `TableCellId`, Target as a `TableCellLink` with its glyph: the bucket links to Object Storage, the addresses copy and show the rest behind `+N`, and Last modified as `TableCellTime`), the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` whose sentence of consequence comes from the definition. Loading keeps the heading and shows skeleton rows; a failed load swaps the table for a danger `Alert` with Retry; no match fills the table with Clear filters; an account with none shows a flush `Card` with one medium `EmptyState` and the only Create connector. The form (`parts/connector-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create connector, Escape cancels through the unsaved-changes guard), and settings, titled with the connector's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s: General (Name, the type as card radios, locked once created, and Active), Origin (by type: an `AttributeEditor` of addresses with port, Primary or Backup role and weight, plus the load balancer switch with its method and retries; an Object Storage bucket `Select` and prefix; or the Live Ingest endpoint) and Connection, a collapsed Advanced band (transport policy, host header, path prefix, timeouts, follow redirects). Fields turn invalid only after a save press, with a `FieldError` under each and focus on the first; the block emits `submit` with the typed values and the app passes `saving` or `saveError`.
+> The Connectors screens of the console, driven by one resource definition (`lib/connector-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with the connector's own columns: a medium `PageHeader` (Connectors, its one-line description, the outlined medium Documentation and the primary medium Create connector), the `CollectionControls` row (its filter over Name, Type, Status and Target, with the API codes read through the definition's labels: HTTP, Object Storage, Live Ingest; Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection` (Name as a `TableCellLink` to the connector, Type, Status as `TableCellStatus`, a hidden ID as `TableCellId`, Target as a `TableCellLink` with its glyph: the bucket links to Object Storage, the addresses copy and show the rest behind `+N`, and Last modified as `TableCellTime`), the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` whose sentence of consequence comes from the definition. Loading keeps the heading and shows skeleton rows; a failed load swaps the table for a danger `Alert` with Retry; no match fills the table with Clear filters; an account with none shows a flush `Card` with one medium `EmptyState` and the only Create connector. The form (`parts/connector-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create connector, Escape cancels through the unsaved-changes guard), and settings, titled with the connector's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s: General (Name, the type as card radios, locked once created, and Active), Origin (by type: an `AttributeEditor` of addresses with port, Primary or Backup role and weight, plus the load balancer switch with its method and retries; an Object Storage bucket `Select` and prefix; or the Live Ingest endpoint) and Connection, a collapsed Advanced band (transport policy, host header, path prefix, timeouts, follow redirects). Fields turn invalid only after a save press, with a `FieldError` under each and focus on the first; the block emits `submit` with the typed values and the app passes `saving` or `saveError`.
 
 - Surface: app
 - Source: `blocks/view/view-connectors/view-connectors.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-connectors")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-azion-resources`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -32,9 +32,9 @@ The Connectors screens of the console: the list of connectors and the page that 
 
 Medium `PageHeader` with the definition's plural noun (Connectors) and description, the outlined medium Documentation (opens in a new tab) and the primary medium Create connector at the same height. While the list is empty the heading hides its own Create; the empty card holds the only one.
 
-### B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
+### B. Controls row — `CollectionControls` (required)
 
-`parts/connector-list-controls.vue`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter connectors over Name, Type, Status and Target (Type and Status suggest their values by label: HTTP, Object Storage, Live Ingest; Active, Inactive), then Refresh, Download CSV and `CollectionPreferences`, every control medium.
+`CollectionControls`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter connectors over Name, Type, Status and Target (Type and Status suggest their values by label: HTTP, Object Storage, Live Ingest; Active, Inactive), then Refresh, Download CSV and `CollectionPreferences`, every control medium.
 
 ### C. Connectors table — `Card`, `DataTable`, `DataTablePagination` (required)
 
@@ -214,6 +214,7 @@ Each variant is the same screen in another state: `get_block("view/view-connecto
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
@@ -237,7 +238,6 @@ Each variant is the same screen in another state: `get_block("view/view-connecto
   import { computed, ref, watch } from 'vue'
 
   import { connectorLabel, connectorResource as definition } from './lib/connector-resource'
-  import ConnectorListControls from './parts/connector-list-controls.vue'
   import ConnectorRowActions from './parts/connector-row-actions.vue'
   import { sampleConnectors } from './sample'
 
@@ -340,7 +340,6 @@ Each variant is the same screen in another state: `get_block("view/view-connecto
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     refresh,
     error: fetchError,
@@ -367,6 +366,8 @@ Each variant is the same screen in another state: `get_block("view/view-connecto
     },
     url: true
   })
+
+  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
 
   const failure = computed(() =>
     props.error || fetchError.value
@@ -459,13 +460,13 @@ Each variant is the same screen in another state: `get_block("view/view-connecto
         </template>
       </PageHeader>
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <ConnectorListControls
+        <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
           :label="`Filter ${noun.pluralLower}`"
           :loading="loading || fetching"
           :disabled="blocked"
-          :download-disabled="blocked || !matchingItems.length"
+          :download-scope="downloadScope"
           @refresh="(event: MouseEvent) => reload(event, 'refresh')"
           @download="exportCsv"
         />
@@ -917,94 +918,6 @@ export const blankConnector = (): ViewConnectorsFormValues => ({
 
 export const cloneConnector = (values: ViewConnectorsFormValues): ViewConnectorsFormValues =>
   JSON.parse(JSON.stringify(values)) as ViewConnectorsFormValues
-```
-
-## `parts/connector-list-controls.vue`
-
-```ts
-<script setup lang="ts">
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
-  import IconButton from '@aziontech/ui/icon-button'
-  import PropertyFilter from '@aziontech/ui/property-filter'
-  import Tooltip from '@aziontech/ui/tooltip'
-  import type {
-    CollectionPreferencesProps,
-    CollectionPropertyFilterProps
-  } from '@aziontech/ui/use-collection'
-
-  export interface ViewConnectorsListControlsProps {
-    /** The `propertyFilterProps` of `useCollection`, bound to the filter. */
-    propertyFilterProps: CollectionPropertyFilterProps
-    /** The `preferencesProps` of `useCollection`, bound to the preferences dialog. */
-    preferencesProps: CollectionPreferencesProps
-    /** The filter's placeholder and accessible name: Filter connectors. */
-    label: string
-    /** A request is in flight: Refresh spins. */
-    loading?: boolean
-    /** The list cannot be filtered yet (first load, failed load). */
-    disabled?: boolean
-    /** Nothing matches, so there is nothing to download. */
-    downloadDisabled?: boolean
-  }
-
-  withDefaults(defineProps<ViewConnectorsListControlsProps>(), {
-    loading: false,
-    disabled: false,
-    downloadDisabled: false
-  })
-
-  const emit = defineEmits<{
-    refresh: [event: MouseEvent]
-    download: [event: MouseEvent]
-  }>()
-</script>
-
-<template>
-  <header class="flex items-start gap-(--layout-group-gap)">
-    <div class="flex min-w-0 grow">
-      <PropertyFilter
-        v-bind="propertyFilterProps"
-        :show-clear="loading || propertyFilterProps.totalCount > 0"
-        :placeholder="label"
-        :aria-label="label"
-        :disabled="disabled"
-      />
-    </div>
-    <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-      <Tooltip
-        content="Refresh"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-refresh"
-          variant="outline"
-          size="medium"
-          :loading="loading"
-          aria-label="Refresh"
-          @click="(event: MouseEvent) => emit('refresh', event)"
-        />
-      </Tooltip>
-      <Tooltip
-        content="Download CSV"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-download"
-          variant="outline"
-          size="medium"
-          :disabled="downloadDisabled"
-          aria-label="Download CSV"
-          @click="(event: MouseEvent) => emit('download', event)"
-        />
-      </Tooltip>
-      <CollectionPreferences
-        v-bind="preferencesProps"
-        title="Table preferences"
-        :disabled="disabled"
-      />
-    </div>
-  </header>
-</template>
 ```
 
 ## `parts/connector-row-actions.vue`

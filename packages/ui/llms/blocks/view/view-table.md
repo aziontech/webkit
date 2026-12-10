@@ -1,11 +1,11 @@
 # ViewTable (`view/view-table`)
 
-> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: a `PropertyFilter` grows to fill the controls row and turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row) and `CollectionPreferences`, a dialog for the page size, the columns (shown, hidden and ordered; Name always shows), wrapped lines, striped rows and density, saved in localStorage. Any resource index takes this shape with its own columns and properties. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `EmptyState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: the `CollectionControls` row, whose filter grows to fill it, turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row; the loaded page in server mode) and the preferences dialog for the page size, the columns (shown, hidden and ordered; Name always shows), wrapped lines, striped rows and density, saved in localStorage. Any resource index takes this shape with its own columns and properties. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `EmptyState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [PageHeader](../../components/page-header.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -39,15 +39,17 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 `PageHeader` at its medium size carries the module name as the title and one sentence of purpose as the description. Its actions slot holds the outlined medium Documentation button, which opens the docs in a new tab, and the primary `Create <Object>` button at the same `size="medium"`, set apart by its colour, as `skills/azion-ui-lists` asks; everything on the controls row stays medium. On a phone the actions stack below the copy at full width. At first level this heading is the only place the module name appears; the breadcrumb starts at the second level.
 
-### B. Property filter — `PropertyFilter` (required)
+### B. Property filter — `CollectionControls` (required)
+
+The whole controls row (B, C and D) is one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`; it emits `refresh` and `download`. In server mode (`fetch`) the page passes `download-scope="page"`, so Download says it writes the loaded page only (an app whose API has `exportAll` passes `filtered` and writes every match with `exportItems`), and an API that cannot filter a property passes `filterable-keys`, so the row names what it leaves out.
 
 One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the controls row. Typing suggests a property, then an operator, then a value, and each choice becomes a removable token (`Status = Live`); text typed without a property is a free-text token over the `filtering.fields` (name, ID, domain, owner, status). Enumerable columns (Status, Author) are properties with `options`; free-text columns people name (Name, Domain) are plain properties. Two tokens or more offer Match all or Match any; the row ends on Clear filters and the match count. Every change rewinds to the first page. It replaces the search field, the filter popover, the chip row and any row of `Select`s. While nothing matches, it takes `:show-clear="loading || propertyFilterProps.totalCount > 0"`, so its own Clear filters and "0 matches" give way to the no-match state, and the page offers one way back.
 
-### C. Listing actions — `Tooltip`, `IconButton` (optional)
+### C. Listing actions — `CollectionControls` (required)
 
-Beside the filter, outlined medium `IconButton`s for Refresh (the button and the table show their loading state) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
+Beside the filter, outlined medium `IconButton`s for Refresh (the button and the table show their loading state) and Download CSV (every matching row across all pages, not only the visible page; disabled with its reason when nothing matches; in server mode, without `exportAll`, labelled Download this page as CSV), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
 
-### D. Table preferences — `CollectionPreferences` (required)
+### D. Table preferences — `CollectionControls` (required)
 
 The last control of the row. `CollectionPreferences` bound with `v-bind="preferencesProps"` opens a dialog that edits a draft and applies it on Confirm: the page size (10, 25, 50), the columns (shown, hidden and reordered), wrapped lines, striped rows and density. The Name and actions columns are `hideable: false`, so the panel locks them. `preferences.storageKey` saves the choice in localStorage per list; `defaults.columns` hides the ID column until someone shows it.
 
@@ -79,7 +81,7 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the part `parts/collection-controls.vue`, typed by `ViewTableCollectionControlsProps`, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
 | Prop          | Type                                    | What it does                                                                                                                                                                                                              |
 | ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -158,7 +160,7 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
 - **Properties:** the column header's words, e.g. "Name", "Author", "Status", "Domain".
-- **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "Row actions". Preferences title: "Table preferences".
+- **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "Row actions". Preferences title: "Preferences" (the catalog default of `CollectionControls`).
 - **Column headers:** one or two words without punctuation, e.g. "Name", "Status", "ID", "Domains", "Last modified".
 - **No match:** "No matching resources", then "No resource matches these filters.", and the action "Clear filters".
 - **Empty:** title states the fact, e.g. "No resources yet"; description is one sentence with what to do, e.g. "Create a resource to start serving traffic on your domains."
@@ -217,6 +219,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
@@ -238,7 +241,6 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
-  import CollectionControls from './parts/collection-controls.vue'
   import ResourceRowActions from './parts/resource-row-actions.vue'
   import { sampleResources } from './sample'
 
@@ -347,7 +349,6 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     refresh,
     error: fetchError,
@@ -370,6 +371,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     },
     url: true
   })
+
+  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
 
   const failure = computed(() =>
     props.error || fetchError.value ? props.error || 'The resources could not load.' : ''
@@ -467,7 +470,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
             label="Filter resources"
             :loading="loading || fetching"
             :disabled="blocked"
-            :download-disabled="blocked || !matchingItems.length"
+            :download-scope="downloadScope"
             @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />
@@ -747,100 +750,13 @@ export function sampleFetch(records: TableViewResource[]) {
 }
 ```
 
-## `parts/collection-controls.vue`
-
-```ts
-<script setup lang="ts">
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
-  import IconButton from '@aziontech/ui/icon-button'
-  import PropertyFilter from '@aziontech/ui/property-filter'
-  import Tooltip from '@aziontech/ui/tooltip'
-  import type {
-    CollectionPreferencesProps,
-    CollectionPropertyFilterProps
-  } from '@aziontech/ui/use-collection'
-
-  export interface ViewTableCollectionControlsProps {
-    /** The `propertyFilterProps` of `useCollection`, bound to the filter. */
-    propertyFilterProps: CollectionPropertyFilterProps
-    /** The `preferencesProps` of `useCollection`, bound to the preferences dialog. */
-    preferencesProps: CollectionPreferencesProps
-    /** The filter's placeholder and accessible name: Filter network lists. */
-    label: string
-    /** A request is in flight: Refresh spins. */
-    loading?: boolean
-    /** The list cannot be filtered yet (first load, failed load). */
-    disabled?: boolean
-    /** Nothing matches, so there is nothing to download. */
-    downloadDisabled?: boolean
-  }
-
-  withDefaults(defineProps<ViewTableCollectionControlsProps>(), {
-    loading: false,
-    disabled: false,
-    downloadDisabled: false
-  })
-
-  const emit = defineEmits<{
-    refresh: [event: MouseEvent]
-    download: [event: MouseEvent]
-  }>()
-</script>
-
-<template>
-  <header class="flex items-start gap-(--layout-group-gap)">
-    <div class="flex min-w-0 grow">
-      <PropertyFilter
-        v-bind="propertyFilterProps"
-        :show-clear="loading || propertyFilterProps.totalCount > 0"
-        :placeholder="label"
-        :aria-label="label"
-        :disabled="disabled"
-      />
-    </div>
-    <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-      <Tooltip
-        content="Refresh"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-refresh"
-          variant="outline"
-          size="medium"
-          :loading="loading"
-          aria-label="Refresh"
-          @click="(event: MouseEvent) => emit('refresh', event)"
-        />
-      </Tooltip>
-      <Tooltip
-        content="Download CSV"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-download"
-          variant="outline"
-          size="medium"
-          :disabled="downloadDisabled"
-          aria-label="Download CSV"
-          @click="(event: MouseEvent) => emit('download', event)"
-        />
-      </Tooltip>
-      <CollectionPreferences
-        v-bind="preferencesProps"
-        title="Table preferences"
-        :disabled="disabled"
-      />
-    </div>
-  </header>
-</template>
-```
-
 ## `parts/deployments-page.vue`
 
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -851,7 +767,6 @@ export function sampleFetch(records: TableViewResource[]) {
 
   import { type Deployment, deploymentColumns, deploymentProperties } from '../lib/deployments'
   import { deploymentsReferenceTime, sampleDeployments } from '../sample'
-  import CollectionControls from './collection-controls.vue'
   import DeploymentsTable from './deployments-table.vue'
 
   const items = ref<Deployment[]>(sampleDeployments)
@@ -862,7 +777,6 @@ export function sampleFetch(records: TableViewResource[]) {
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     loading: fetching
   } = useCollection({
@@ -970,8 +884,7 @@ export function sampleFetch(records: TableViewResource[]) {
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
             label="Filter deployments"
-            :loading="loading"
-            :download-disabled="!matchingItems.length"
+            :loading="loading || fetching"
             @refresh="refresh"
             @download="exportCsv"
           />

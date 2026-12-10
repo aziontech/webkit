@@ -27,17 +27,17 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 `PageHeader` at its medium size carries the module name as the title and one sentence of purpose as the description. Its actions slot holds the outlined medium Documentation button, which opens the docs in a new tab, and the primary `Create <Object>` button at the same `size="medium"`, set apart by its colour, as `skills/azion-ui-lists` asks; everything on the controls row stays medium. On a phone the actions stack below the copy at full width. At first level this heading is the only place the module name appears; the breadcrumb starts at the second level.
 
-### B. Property filter — `CollectionControls`, `PropertyFilter` (required)
+### B. Property filter — `CollectionControls` (required)
 
 The whole controls row (B, C and D) is one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`; it emits `refresh` and `download`. In server mode (`fetch`) the page passes `download-scope="page"`, so Download says it writes the loaded page only (an app whose API has `exportAll` passes `filtered` and writes every match with `exportItems`), and an API that cannot filter a property passes `filterable-keys`, so the row names what it leaves out.
 
 One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the controls row. Typing suggests a property, then an operator, then a value, and each choice becomes a removable token (`Status = Live`); text typed without a property is a free-text token over the `filtering.fields` (name, ID, domain, owner, status). Enumerable columns (Status, Author) are properties with `options`; free-text columns people name (Name, Domain) are plain properties. Two tokens or more offer Match all or Match any; the row ends on Clear filters and the match count. Every change rewinds to the first page. It replaces the search field, the filter popover, the chip row and any row of `Select`s. While nothing matches, it takes `:show-clear="loading || propertyFilterProps.totalCount > 0"`, so its own Clear filters and "0 matches" give way to the no-match state, and the page offers one way back.
 
-### C. Listing actions — `Tooltip`, `IconButton` (optional)
+### C. Listing actions — `CollectionControls` (required)
 
 Beside the filter, outlined medium `IconButton`s for Refresh (the button and the table show their loading state) and Download CSV (every matching row across all pages, not only the visible page; disabled with its reason when nothing matches; in server mode, without `exportAll`, labelled Download this page as CSV), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
 
-### D. Table preferences — `CollectionPreferences` (required)
+### D. Table preferences — `CollectionControls` (required)
 
 The last control of the row. `CollectionPreferences` bound with `v-bind="preferencesProps"` opens a dialog that edits a draft and applies it on Confirm: the page size (10, 25, 50), the columns (shown, hidden and reordered), wrapped lines, striped rows and density. The Name and actions columns are `hideable: false`, so the panel locks them. `preferences.storageKey` saves the choice in localStorage per list; `defaults.columns` hides the ID column until someone shows it.
 

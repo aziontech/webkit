@@ -39,7 +39,6 @@
  "fileSources": [
   "lib/deployments.ts",
   "lib/sample-fetch.ts",
-  "parts/collection-controls.vue",
   "parts/deployments-page.vue",
   "parts/deployments-table.vue",
   "parts/resource-row-actions.vue",
