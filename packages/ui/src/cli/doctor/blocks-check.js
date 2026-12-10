@@ -50,7 +50,7 @@ export function routedPageCount(projectDir) {
 }
 
 /** @returns {{ present: boolean, count: number, invalid: boolean }} */
-export function recordedBlocks(projectDir) {
+function recordedBlocks(projectDir) {
   const path = join(projectDir, MANIFEST)
   if (!existsSync(path)) return { present: false, count: 0, invalid: false }
   try {

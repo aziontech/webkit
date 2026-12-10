@@ -51,7 +51,7 @@ function productTerms(products) {
   })
 }
 
-export function blockProducts(p) {
+function blockProducts(p) {
   const all = [...(p.products || []), ...(p.variants || []).flatMap((v) => v.products || [])]
   return [...new Set(all)]
 }
@@ -60,7 +60,7 @@ function variantTerms(v) {
   return [...productTerms(v.products), ...(v.aliases || []).map(normalize)]
 }
 
-export function matchedVariant(p, q) {
+function matchedVariant(p, q) {
   const hits = (p.variants || []).filter((v) => variantTerms(v).some((t) => hasPhrase(q, t)))
   if (!hits.length) return null
   const words = (v) => variantTerms(v).filter((t) => hasPhrase(q, t)).length

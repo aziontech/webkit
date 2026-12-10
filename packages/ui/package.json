@@ -4373,6 +4373,9 @@
       "utils/leave-link": [
         "./types/utils/leave-link.d.ts"
       ],
+      "utils/resource-definition": [
+        "./types/utils/resource-definition.d.ts"
+      ],
       "utils/radio-list": [
         "./types/utils/radio-list.d.ts"
       ],

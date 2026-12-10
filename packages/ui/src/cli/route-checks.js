@@ -74,7 +74,7 @@ function routeCreates() {
     .filter((text) => /^create\b/i.test(text))
 }
 
-export function collectRoute() {
+function collectRoute() {
   return {
     url: location.href,
     lang: document.documentElement.getAttribute('lang') || '',

@@ -12,7 +12,7 @@ function rootElements(children) {
   })
 }
 
-export function blockRoots(sfc) {
+function blockRoots(sfc) {
   const { descriptor } = parse(sfc)
   if (!descriptor.template) return []
   return rootElements(descriptor.template.ast.children)
