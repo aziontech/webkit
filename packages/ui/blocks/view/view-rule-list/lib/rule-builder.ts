@@ -32,6 +32,7 @@ export interface SelectArgument {
   kind: 'select'
   field: ArgumentField
   source: OptionSource
+  placeholder: string
   label: string
 }
 
