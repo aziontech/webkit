@@ -1,0 +1,50 @@
+import { cleanup, fireEvent, render } from '@testing-library/vue'
+import { afterEach, describe, expect, it } from 'vitest'
+
+import StateCreateUnavailable from '../../../../blocks/state/state-create-unavailable/state-create-unavailable.vue'
+import NoEndpoint from '../../../../blocks/state/state-create-unavailable/variants/no-endpoint.vue'
+import { expectNoA11yViolations } from '../../axe'
+
+afterEach(() => cleanup())
+describe('state/state-create-unavailable', () => {
+  it('keeps the route heading, says what is missing and offers the CLI way in', async () => {
+    const view = render(StateCreateUnavailable)
+    expect(view.getByRole('heading', { level: 1, name: 'Create resource' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: "Resources can't be created here yet" })).toBeTruthy()
+    const back = view.getByRole('link', { name: /Back to Resources/ })
+    expect(back.getAttribute('href')).toBe('/resources')
+    const docs = view.getByRole('link', { name: 'Documentation (opens in a new tab)' })
+    expect(docs.getAttribute('target')).toBe('_blank')
+    expect((view.getByLabelText('Via CLI command') as HTMLInputElement).value).toBe('azion deploy')
+    expect(view.queryByRole('button', { name: /Save|Create/ })).toBeNull()
+    expect(view.queryByRole('form')).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('renders the copy it is given and emits back', async () => {
+    const view = render(StateCreateUnavailable, {
+      props: {
+        title: 'Create network list',
+        emptyTitle: "Network lists can't be created here yet",
+        backHref: '/network-lists',
+        backLabel: 'Back to Network lists',
+        command: 'azion link'
+      }
+    })
+    expect(view.getByRole('heading', { level: 1, name: 'Create network list' })).toBeTruthy()
+    expect((view.getByLabelText('Via CLI command') as HTMLInputElement).value).toBe('azion link')
+    const back = view.getByRole('link', { name: /Back to Network lists/ })
+    back.addEventListener('click', (event) => event.preventDefault())
+    await fireEvent.click(back)
+    expect(view.emitted<unknown[]>('back')?.[0][0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('NoEndpoint says no surface can create it and draws no CLI row', async () => {
+    const view = render(NoEndpoint)
+    expect(view.getByRole('heading', { name: "Resources can't be created yet" })).toBeTruthy()
+    expect(view.container.textContent).toContain('neither this console nor the CLI')
+    expect(view.queryByLabelText('Via CLI command')).toBeNull()
+    expect(view.getByRole('link', { name: /Back to Resources/ })).toBeTruthy()
+    await expectNoA11yViolations(view.container)
+  })
+})
