@@ -1,0 +1,54 @@
+{
+ "variants": [
+  {
+   "name": "Settings",
+   "summary": "The Settings tab: General, Settings, Protection and Branch tracking bands, then the Danger zone; editing a field raises the SaveBar and puts the dot on the tab.",
+   "file": "blocks/detail/detail-environment/variants/settings.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "A save that failed: the edits (a new policy, with its warning, and a new allowlist range) stay, the SaveBar stays up and a danger Alert says why at the top of the form.",
+   "file": "blocks/detail/detail-environment/variants/save-error.vue"
+  },
+  {
+   "name": "NoDeployments",
+   "summary": "A new environment: No deployment in the summary, Public access, branch tracking Off, and the Deployments and Domains cards each hold an empty state with Deploy and Add domain.",
+   "file": "blocks/detail/detail-environment/variants/no-deployments.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The tab bar stays; the summary list, the deployments and the domains show skeletons.",
+   "file": "blocks/detail/detail-environment/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The environment could not load: a danger Alert with Retry under the tab bar.",
+   "file": "blocks/detail/detail-environment/variants/error.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "No environment has the ID: an Environment not found page with the ID and Back to workloads.",
+   "file": "blocks/detail/detail-environment/variants/not-found.vue"
+  },
+  {
+   "name": "Delete",
+   "summary": "The delete confirmation open from the Danger zone, naming the domains that stop resolving and asking for the environment's name.",
+   "file": "blocks/detail/detail-environment/variants/delete.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-environment/detail-environment.vue",
+ "guidelinesFile": "blocks/detail/detail-environment/guidelines.md",
+ "fileSources": [
+  "composables/use-environment-draft.ts",
+  "lib/environment-vocabulary.ts",
+  "parts/environment-danger-zone.vue",
+  "parts/environment-deployments.vue",
+  "parts/environment-domains.vue",
+  "parts/environment-not-found.vue",
+  "parts/environment-save-bar.vue",
+  "parts/environment-settings.vue",
+  "parts/environment-summary-card.vue",
+  "parts/environment-tab-bar.vue",
+  "sample.ts"
+ ]
+}

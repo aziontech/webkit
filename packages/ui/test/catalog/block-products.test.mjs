@@ -18,6 +18,7 @@ const CONSOLE_RESOURCES = [
   'Variables',
   'Network Lists',
   'Certificates',
+  'Certificate Revocation Lists',
   'Deployments',
   'Environments',
   'Real-Time Purge',
@@ -54,6 +55,7 @@ test('a product name finds the block and the variant that draws it', () => {
   assert.equal(top('waf'), 'view/view-waf-tuning')
   assert.equal(top('network lists'), 'edit/edit-variables#NetworkList')
   assert.equal(top('real-time purge'), 'create/create-page#CreatePurge')
+  assert.equal(top('certificate revocation lists'), 'view/view-revocation-lists')
   const certificate = searchBlocks(catalog, 'certificates').matches[0]
   assert.equal(certificate.variant, 'Certificate')
   assert.ok(certificate.products.includes('Certificates'))

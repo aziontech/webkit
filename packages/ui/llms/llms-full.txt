@@ -4922,7 +4922,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - Surface: app
 - Source: `blocks/create/create-drawer/create-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-drawer")`
-- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -7610,6 +7610,143 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-domai
 ## Variants
 
 `Default` (primary) · `Loading` · `Empty` · `Error`. Code: [blocks/detail/detail-domains-card.md](blocks/detail/detail-domains-card.md), `get_block("detail/detail-domains-card", { variant })`.
+
+---
+
+<!-- blocks/detail/detail-environment.md -->
+
+# DetailEnvironment (`detail/detail-environment`)
+
+> The page of one environment of a service, such as production or staging: a visually hidden page heading with its name over sticky `PageTabs` (Overview, Settings; Settings carries the unsaved-changes dot while the form…
+
+- Surface: app
+- Source: `blocks/detail/detail-environment/detail-environment.vue` in `@aziontech/ui`
+- MCP: `get_block("detail/detail-environment")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: Alert, Button, Card, ConfirmDialog, CopyText, DataTable, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, Link, PageTabs, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Skills: `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`, `azion-ui-tables`
+
+## Asked as
+
+environment page; environment overview; environment settings; environment detail; one environment; staging environment; production environment; deployment environment; edit environment; delete environment; ip allowlist; branch tracking; robots policy; página do ambiente; visão geral do ambiente; configurações do ambiente; excluir ambiente; página del entorno; resumen del entorno; configuración del entorno; eliminar entorno
+
+The page of one environment of a service (staging, production, a preview). The person lands here from the service's environment switch or a deployment to answer three questions: what is serving here now, who can reach it and how it gets new versions, and which addresses point at it. Overview answers them on one screen; Settings changes them; the Danger zone removes the environment. It is the page the create-drawer's Create environment leads to once the environment exists.
+
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The service page (`detail/detail-resource`) links each environment here at `/workloads/:service/environments/:id`.
+
+## When to use
+
+- The page of one environment, opened from a service, a deployment or a domain.
+- Changing an environment's deployment policy, robots policy, IP allowlist or branch tracking after it was created.
+- Deleting an environment, with the domains that stop resolving named first.
+
+## When not to use
+
+- Creating an environment: use the `CreateEnvironment` state of `create/create-drawer`.
+- The service with all its environments, versions and topology: use `detail/detail-resource`.
+- The full deployment history with filters: use the `Deployments` state of `view/view-table`.
+- The build and deploy settings shared by environments: use `account/account-deployment-settings`.
+
+## Building blocks
+
+- A. Page heading and tabs — `PageTabs`, `Tabs` (required)
+- B. Failed load — `Alert` (required)
+- C. Summary card — `Card`, `KeyValueList`, `StatusIndicator`, `Link`, `CopyText`, `Skeleton` (required)
+- D. Deployments — `Subheader`, `DataTable`, `TableCellLink`, `Tag`, `TableCellTime`, `EmptyState`, `Button` (required)
+- E. Domains — `TableCellStatus` (required)
+- F. Settings form — `SettingsGroup`, `SettingsRow`, `Item`, `Input`, `Textarea`, `Select`, `Switch`, `FieldError` (required)
+- G. Save bar — `SaveBar`, `Kbd`, `ConfirmDialog` (required)
+- H. Danger zone — `ConfirmDialog` (required)
+- I. Not found — `EmptyState` (required)
+
+What each part takes: [blocks/detail/detail-environment.md](blocks/detail/detail-environment.md).
+
+## Data
+
+The block takes its records through props and emits every action; it calls no API. Every type is exported from `detail-environment.vue`; `sample.ts` holds the sample environment (staging of acme-store), its runs, its domains and the service's environment names. A left-out `environment` renders the sample; a given `environment` with no `deployments` or `domains` shows their empty cards.
+
+Prop: `environment`, `deployments`, `domains`, `environmentNames`, `loading`, `error`, `notFound`, `draft`, `saving`, `saveError`, `deleteDisabledReason`, `deleting`, `deleteError`.
+
+Model: `v-model:tab`, `v-model:deleteOpen`.
+
+Event: `save`, `delete`, `retry`, `deploy`, `add-domain`, `deployment-click`.
+
+The page exposes `confirmLeave()`, which asks with the unsaved-changes dialog while the settings hold edits and resolves `true` when the page may be left. Call it from the router: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave())`.
+
+What each prop and event does, and the go-live code: [blocks/detail/detail-environment.md](blocks/detail/detail-environment.md).
+
+## Live on API v6
+
+Not pinned yet: the console review names no environment path in the v6 contract, so no request here is tied to an endpoint. When one is pinned, map it like this and keep the page as it is:
+
+| Block | API v6 | When the API has no such field |
+| --- | --- | --- |
+| `environment` | not pinned yet | Required; render `notFound` on a 404. |
+| `deploymentPolicy`, `robotsPolicy`, `ipAllowlist`, `branchTracking` | not pinned yet | Use the create-drawer's values (`single_version`, `versioned_urls`; `preserve_origin`, `index`, `noindex`; `branch_is`, `branch_starts_with`, `branch_ends_with`). |
+| `deploymentSetting` | not pinned yet | Pass `null` and the summary says None. |
+| `deployments` | not pinned yet | Query the deployments list filtered by environment; the block takes the result as is. |
+| `domains` | not pinned yet | Query the domains filtered by environment, or by the workload's routes to it. |
+| `save`, `delete` | not pinned yet | Send `values` as one update; send the delete by ID. |
+
+The gaps (no environment path, no environment filter on deployments and domains) are recorded as decision F12-BC-3 in `contributing/docs/DECISIONS.md`; the page keeps every band because of them.
+
+## Do
+
+- Show what serves now in the first band, with its version, before any setting.
+- Say what each policy means where it is chosen and where it is shown.
+- Keep the edits when the person switches tabs, and mark the Settings tab while they are unsaved.
+- Check the allowlist on save and name the first wrong entry.
+- Name the domains that stop resolving before a delete, and explain with `disabledReason` why one is not possible.
+
+## Don't
+
+- Don't open a drawer for these settings; the environment has its own Settings tab.
+- Don't save on change or without the SaveBar; the person decides when the policy changes.
+- Don't hide Deployments or Domains when the API needs another call for them; fetch them and pass them.
+- Don't disable Delete without a reason, and don't delete without the typed name.
+- Don't put the environment name in a visible `h1` above the tabs; the summary card names it.
+
+## Copy
+
+- **Tabs:** "Overview", "Settings".
+- **Status:** "Serving AZ4K2MNB", "Deploying AZ4K9QPL", "No deployment".
+- **Bands:** "Deployments" ("The latest runs to staging."), "Domains" ("The addresses that route to staging."), "General", "Settings", "Protection", "Branch tracking", "Danger zone".
+- **Empty:** "Nothing deployed to staging yet"; "No domains route to staging".
+- **Errors:** "Enter a name for the environment.", "The service already has an environment named production.", "192.0.2.300 is not an IPv4 address or CIDR range, such as 203.0.113.0/24.", "Enter the branch to track, such as main."
+- **Not found:** "Environment not found", "No environment has the ID 4417299. It may have been deleted, or it belongs to another account."
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+
+## Accessibility
+
+- The layout owns `main`; the hidden `h1` names the environment, and the not-found title is the `h1` there.
+- The tabs are `PageTabs`: arrow keys move between them, and the dirty dot has a text equivalent.
+- Every control in a `SettingsRow` takes the row title as its `aria-label` (the Branch match row names its pattern field "Branch match pattern"); Name is `required` on the control; errors are tied with `aria-describedby` and focus moves to the first one on Save.
+- ⌘ S saves only while keyboard shortcuts are on; the Save button carries `aria-keyshortcuts` then.
+- The delete dialog traps focus, is named by its title and labels its input by the prompt; a disabled Delete stays focusable and reads its reason.
+- Statuses are words, never colour alone.
+
+## States
+
+- Default: the Overview of staging: Serving the current version with Deploying beside it for the run that builds, the allowlist, branch tracking, the deployments and the domains.
+- Settings: the Settings tab with every band and the Danger zone.
+- SaveError: the Settings tab with unsaved edits, the policy warning, the SaveBar up and the save error at the top.
+- NoDeployments: a new environment with public access, no branch tracking and both empty cards.
+- Loading: skeletons under the tabs.
+- Error: a danger `Alert` with Retry under the tabs.
+- NotFound: the Environment not found page.
+- Delete: the delete confirmation open from the Danger zone.
+
+## Related
+
+- `create/create-drawer` — Create environment and Add domain, opened from this page.
+- `detail/detail-resource` — the service the environment belongs to.
+- `view/view-table` — its Deployments state is where View all leads.
+- `account/account-deployment-settings` — the Deployment Settings an environment builds with.
+- `edit/edit-delete-dialog` — the confirmation behind Delete.
+
+## Variants
+
+`Default` (primary) · `Settings` · `SaveError` · `NoDeployments` · `Loading` · `Error` · `NotFound` · `Delete`. Code: [blocks/detail/detail-environment.md](blocks/detail/detail-environment.md), `get_block("detail/detail-environment", { variant })`.
 
 ---
 
@@ -11859,6 +11996,152 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 ## Variants
 
 `Tables` (primary) · `Schema` · `NoTables` · `NoMatch` · `RowNoMatch` · `Query` · `Templates` · `Loading` · `Error` · `TableData` · `ImportCsv` · `CreateDatabase`. Code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md), `get_block("view/view-query-editor", { variant })`.
+
+---
+
+<!-- blocks/view/view-revocation-lists.md -->
+
+# ViewRevocationLists (`view/view-revocation-lists`)
+
+> The Certificate Revocation Lists page and its detail page.
+
+- Surface: app
+- Source: `blocks/view/view-revocation-lists/view-revocation-lists.vue` in `@aziontech/ui`
+- MCP: `get_block("view/view-revocation-lists")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: Alert, Button, Card, CollectionPreferences, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
+- Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-create-surface`, `azion-ui-states`
+
+## Asked as
+
+certificate revocation lists; certificate revocation list; revocation list; revocation lists; crl; crls; upload crl; replace crl; revoked certificates; mutual tls revocation; mtls crl; client certificate revocation; lista de revogação de certificados; listas de revogação; certificados revogados; enviar crl; substituir crl; lista de revocación de certificados; listas de revocación; certificados revocados; subir crl; reemplazar crl
+
+The list of certificate revocation lists (CRLs) an account has uploaded, and the page of one list. A workload with mutual TLS rejects every client certificate a list names, so the person here has three jobs: keep each list current before its issuer's next update, see which workloads a list protects, and find out whether one certificate is revoked. The list page answers the first two at a glance (Status and Used by); the detail page answers the third with the revoked certificates in their own table. Create and Replace share one drawer that reads the list in the browser, so a wrong file, an expired list or a list from another issuer is refused before anything is sent.
+
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The detail page is the part `parts/revocation-list-detail.vue`, rendered at `/certificate-revocation-lists/:id`.
+
+## When to use
+
+- The Certificate Revocation Lists module the sidebar routes to, under Certificates.
+- A page that shows one CRL: its issuer, its dates, the workloads that use it and the certificates it revokes.
+- Uploading or replacing a CRL in PEM or DER, with what the file holds shown before it is saved.
+
+## When not to use
+
+- Server certificates and the trusted CA certificates of mutual TLS: use the `Certificate` state of `create/create-drawer` to add one, and a resource list such as `view/view-table` to list them.
+- Turning mutual TLS on for a workload and choosing its trusted CA: use `edit/edit-resource` (the workload settings).
+- Lists of IP addresses, countries or ASNs: use the `NetworkList` state of `edit/edit-variables`.
+- An account that has never uploaded a list and needs the concept taught first: use `state/state-first-use`.
+
+## Building blocks
+
+- A. Page heading — `PageHeader`, `Button` (required)
+- B. Listing controls — `PropertyFilter`, `IconButton`, `Tooltip`, `CollectionPreferences` (required)
+- C. Failed load — `Alert` (required)
+- D. Empty listing — `Card`, `EmptyState` (required)
+- E. Lists table — `DataTable`, `DataTablePagination` (required)
+- F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellTime`, `TableCellId` (required)
+- G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
+- I. Delete confirmation — `ConfirmDialog` (required)
+- J. Detail facts — `KeyValueList`, `StatusIndicator`, `Link` (required)
+- K. Revoked certificates — `Subheader`, `CopyText` (required)
+- L. Danger zone — `SettingsGroup`, `SettingsRow`, `Item` (required)
+
+What each part takes: [blocks/view/view-revocation-lists.md](blocks/view/view-revocation-lists.md).
+
+## Data
+
+The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the sample lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the sample statuses are computed against. Status is never a field of the record: the page computes it from `nextUpdate` and `now`.
+
+Prop: `revocationLists`, `loading`, `error`, `defaultText`, `now`, `saving`, `saveError`, `deleting`, `deleteError`, `defaultPem`, `fetch`.
+
+Model: `v-model:createOpen`, `v-model:replaceKey`.
+
+Event: `create`, `replace`, `delete`, `refresh`, `retry`, `row-action`.
+
+The detail part takes `list`, `loading`, `error`, `now`, `saving`, `saveError`, `deleting`, `deleteError` and `defaultPem`, the models `replaceOpen` and `deleteOpen`, and emits `replace`, `delete`, `download` and `retry`. Parse a PEM in the app the same way with `parsePemRevocationList` from `@aziontech/ui/utils/pem`, which the drawer uses.
+
+What each prop and event does, and the go-live code: [blocks/view/view-revocation-lists.md](blocks/view/view-revocation-lists.md).
+
+## Live on API v6
+
+Not pinned yet: the console review names no CRL path in the v6 contract, so no request here is tied to an endpoint. When one is pinned, map it like this and keep the page as it is:
+
+| Block | API v6 | When the API has no such field |
+| --- | --- | --- |
+| list, `fetch` | not pinned yet | Pass `revocationLists`; the page filters and pages in the browser. |
+| `create` | not pinned yet | Send `values.pem`; `issuer`, the dates and the count were read by the browser and need no upload. |
+| `replace` | not pinned yet | Send the new PEM for the list's ID. |
+| `delete` | not pinned yet | No change. |
+| `row-action` Download, detail `download` | not pinned yet | Build the file from the PEM the app keeps. |
+| `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | not pinned yet | Read them from the stored PEM with `parsePemRevocationList`; never drop the columns. |
+| `usedBy` | not pinned yet | Compute it from the workloads whose mutual TLS names the list; keep the column and the consequence sentence. |
+
+The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the API must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render. The gaps (no CRL path, no entries list, no reverse reference to workloads) are recorded as decision F12-BC-3 in `contributing/docs/DECISIONS.md`; the screen does not lose a column or a check because of them.
+
+## Do
+
+- Read the list in the browser and show what it holds before the save, so a wrong file never reaches the API.
+- Compute Status from the next update and the current time; warn seven days ahead, on the list page and on the detail page.
+- Name the workloads that stop checking certificates in the delete dialog.
+- Keep one drawer for Create and Replace, so the checks and the details read the same.
+- Keep the revoked certificates filterable by serial number: finding one certificate is why people open the page.
+
+## Don't
+
+- Don't store a status on the record or trust one from the server; the clock moves and the status with it.
+- Don't accept an expired list, a list from another issuer, or an older list as a replacement.
+- Don't hide Used by or the revoked certificates when the API cannot return them; compute them in the app.
+- Don't delete a list without the typed confirmation, and don't drop the row before the API answers.
+- Don't show the PEM text on the detail page; Download gives the file.
+
+## Copy
+
+- **Title:** "Certificate Revocation Lists", the product name. Description: "Lists of revoked client certificates that workloads reject during mutual TLS."
+- **Actions:** "Create revocation list", "Replace list", "Download", "Delete revocation list".
+- **Statuses:** "Current", "Expiring soon", "Expired"; on the detail page "Expires in 5 days", "Expired 3 days ago".
+- **Notices:** "Acme Devices CA publishes the next list on Nov 15, 2026. Replace this one when it does, or it expires."; "This list expired on Nov 15, 2026. Certificates Acme Devices CA revoked since then are still accepted. Replace it with the latest list."
+- **Field errors:** "Paste or upload the revocation list.", "This is not a certificate revocation list. A PEM list starts with -----BEGIN X509 CRL----- and ends with -----END X509 CRL-----.", "This list expired on Nov 1, 2026. Download the latest list from Acme Contractors CA and upload it.", "This list is issued by Acme Devices CA, not Acme Partners CA. Upload a list from Acme Partners CA, or create a new revocation list.", "This list is older than the one in use, published on Oct 25, 2026. Upload the latest list from Acme Partners CA."
+- **Empty:** "No revocation lists yet"; "No revoked certificates"; no match "No matching revocation lists".
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+
+## Accessibility
+
+- The layout owns the one `main`; the `PageHeader` title is the page's only `h1`.
+- The filter has an `aria-label` that matches its placeholder; every icon-only button has an `aria-label` and a `Tooltip` with the same words.
+- The rows are one tab stop with arrow keys; Enter opens the focused list and Delete opens its confirmation.
+- The drawer traps focus, is named by its title, returns focus to its trigger, and announces the file it read through `useAnnouncer`; ⌘ Enter submits only while keyboard shortcuts are on.
+- Field errors are tied to their fields with `Field.Error`; the save error is an `Alert` read when it appears.
+- The status is text, never colour alone: each `TableCellStatus` and `StatusIndicator` carries its word.
+
+## States
+
+- Default: the sample lists, one of each status; the filter, sort, pages, Refresh, Download CSV and preferences work, and Create adds a sample row, Replace updates one and Delete removes one after the confirmation; with records or `fetch` passed, they only emit.
+- Empty: `revocationLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create revocation list.
+- Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
+- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- NoMatch: `defaultText="vendors"`; the token stays and the table says No matching revocation lists with Clear filters.
+- Create: the drawer open with a pasted PEM and its details read.
+- CreateError: the drawer with `saveError` above the footer and the values kept.
+- Replace: the drawer replacing `partners-crl`; it keeps the name, shows the new list's details, and refuses a list from another issuer or older than the current one.
+- Detail: the page of `devices-crl`, expiring in five days, with the warning notice, the facts, the revoked certificates and the Danger zone.
+- DetailExpired: the same list after its next update; Status reads Expired and the notice is danger.
+- DetailLoading: the actions are disabled and the facts and the table show skeletons.
+- DetailError: a danger `Alert` with Retry in place of the body.
+- DetailDelete: the delete confirmation open from the Danger zone.
+
+## Related
+
+- `create/create-drawer` — its `Certificate` state adds the server and trusted CA certificates these lists go with.
+- `edit/edit-resource` — the workload settings where mutual TLS chooses its trusted CA.
+- `view/view-table` — the list shape this page follows.
+- `edit/edit-delete-dialog` — the confirmation behind Delete.
+- `@aziontech/ui/utils/pem` — the parser the drawer uses, for the app's own checks.
+
+## Variants
+
+`Default` (primary) · `Empty` · `Loading` · `Error` · `NoMatch` · `Create` · `CreateError` · `Replace` · `Detail` · `DetailExpired` · `DetailLoading` · `DetailError` · `DetailDelete`. Code: [blocks/view/view-revocation-lists.md](blocks/view/view-revocation-lists.md), `get_block("view/view-revocation-lists", { variant })`.
 
 ---
 
