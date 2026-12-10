@@ -24,7 +24,7 @@ The block is a page body: render it in the default slot of `ConsoleLayout` (`she
 ## When to use
 
 - A route that matches nothing: the catch-all route renders the primary (404).
-- A session that ended while the user was away: SessionExpired (401). Never for a first visit with no session; that goes straight to sign-in with no notice.
+- A session that ended while the user was away, on a surface whose sign-in lives on another host (single sign-on): SessionExpired (401). An app that owns its sign-in route sends the person there instead, and the card draws the notice (`auth/auth-sign-in` `SessionExpired`). Never for a first visit with no session; that goes straight to sign-in with no notice.
 - A route the user's role does not include: Forbidden (403), instead of hiding the page or sending them home.
 - A request the API refused for the rate limit: RateLimited (429).
 - A page whose server request failed as a whole: ServerError (500).
@@ -56,7 +56,7 @@ Two at most, side by side, wrapping on narrow screens. The way out is secondary 
 
 ### D. Reference line — `CopyButton`, `Timestamp`
 
-Under the actions, in muted text: `Code` and the machine-readable error code, `ID` and the request ID with a `CopyButton`, and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state.
+Under the actions, in muted text and centred: `Code` and the machine-readable error code, then on its own line `ID` and the request ID with a `CopyButton` (a UUID stays whole, never broken mid-value, and no separator is left hanging), and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state.
 
 ## Data
 
@@ -124,7 +124,7 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 - **Title:** what happened, sentence case, no code: `Page not found`, `Your session expired`, `You don't have access to this page`, `Too many requests`, `Something went wrong on our side`, `Back soon: scheduled maintenance`.
 - **Description:** why, and what to do, in one sentence; on a 5xx, reassure: `Nothing you saved was lost.`
 - **Actions:** where it goes (`Go to home`, `Back to services`) or what it does (`Sign in`, `Request access`, `Try again`).
-- **Reference line:** `Code NOT_FOUND · ID req_7f3c91ab` with the time in UTC on the line below, codes in `text-label-code-sm` inside `<bdi>`, with a `CopyButton` (`Copy the request ID`).
+- **Reference line:** `Code NOT_FOUND` over `ID req_7f3c91ab`, with the time in UTC on the line below, codes in `text-label-code-sm` inside `<bdi>`, with a `CopyButton` (`Copy the request ID`).
 
 ## Accessibility
 
@@ -254,20 +254,19 @@ Each variant is the same screen in another state: `get_block("state/state-error-
             class="flex flex-col items-center gap-(--spacing-2xs) text-body-xs text-(--text-muted)"
           >
             <p
-              class="m-0 flex flex-col items-center justify-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs) sm:flex-row sm:flex-wrap"
+              class="m-0 flex flex-col items-center justify-center gap-(--spacing-2xs)"
               data-testid="state-error-page__reference"
             >
               <span>
                 Code <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
               </span>
               <span
-                aria-hidden="true"
-                class="hidden sm:inline"
-                data-testid="state-error-page__separator"
-                >·</span
+                class="inline-flex max-w-full flex-wrap items-center justify-center gap-(--spacing-2xs)"
               >
-              <span class="inline-flex items-center gap-(--spacing-2xs)">
-                ID <bdi class="text-label-code-sm text-(--text-default)">{{ requestId }}</bdi>
+                ID
+                <bdi class="text-label-code-sm whitespace-nowrap text-(--text-default)">{{
+                  requestId
+                }}</bdi>
                 <CopyButton
                   :value="requestId"
                   aria-label="Copy the request ID"

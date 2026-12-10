@@ -1396,6 +1396,10 @@ default, is stuck in one language and drifts from the rest of the product.
   `key-name`; `⌘`, `⌥` and `⇧` stay symbols on macOS.
 - Build a sentence from fragments (`'Step ' + n + ' of ' + total`): plural rules and word order
   differ by language. Azion UI's catalog keys take parameters (`Step {step} of {total}`).
+- Pass a plural message a named count that differs from the plural count. With vue-i18n,
+  `t('upload', { n: files.length }, files.length)` picks the form and prints the number from the
+  same value; a named `n` left at another value prints "Upload 1 files". A label with no item
+  ("Upload files" before anything is picked) is its own key, never the plural at 0.
 
 ## Example
 
@@ -4397,8 +4401,8 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 - DeviceAuthorization: device or CLI sign-in. The code the terminal printed (`WDJB-MJHT`) in large mono text, the request details in a split `KeyValueList`, the account and the two scopes, Cancel / Confirm. `Code does not match? Enter the code` swaps to an 8-character alphanumeric `OtpInput` grouped by 4: a rejected code (`00000000` in the demo) is the field's reason, cleared and focused; no answer (`99999999`) is a warning notice with Retry; an accepted code returns to the confirm step showing it. Confirm reports `success`, Cancel `info`.
 
 - PersonalToken: sign in with an Azion personal token. One masked, monospace field with show and hide, a link to how tokens are made, required and no-spaces checks, Remember for this tab (off), then `sign-in` `(event, token)`; the app answers with `loading` and `error`.
-- RejectedToken: `error="rejected"`, the card after a 401, the danger notice under the heading and the empty field focused.
-- NoAccessToken: `error="no-access"`, the card after a 403, a danger notice that asks for a token with access, the empty field focused.
+- RejectedToken: `error="rejected"`, the card after a 401: no notice; the cleared field is `invalid` with the reason in its `Field.Error` and focused (section R).
+- NoAccessToken: `error="no-access"`, the card after a 403: no notice; the cleared field is `invalid`, its `Field.Error` asks for a token with access, and it is focused (section R).
 
 ## Related
 
@@ -5223,6 +5227,34 @@ Event: `submit`, `cancel`.
 
 What each prop and event does, and the go-live code: [blocks/create/create-page.md](blocks/create/create-page.md).
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Each form ends in one create request, sent by the page that renders the block when the form
+submits; the block validates and shows the pending and failed states.
+
+| Variant / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| CreatePurge submit | the purge endpoint, one request per purge | `POST`, path not pinned yet |
+| CreateService submit | the resource's create endpoint | `POST`, path not pinned yet |
+| CreateZone submit | the zone's create endpoint | `POST`, path not pinned yet |
+| CreateOrganization submit | the organization's create endpoint | `POST`, path not pinned yet |
+| Cancel, Back | leave the route | none |
+
+CreatePurge maps its form onto the purge request:
+
+| Form field | v6 field (per the review) | Notes |
+| --- | --- | --- |
+| `layer` | the purge layer; its enum is `cache` only | fixed to `cache`, so the form has no Layer control; a second layer brings the choice back |
+| `type` | the purge type (Cache key, URL, Wildcard) | value names not pinned yet |
+| `arguments` | the list of keys, URLs or expressions, one per line | name not pinned yet |
+
+A create route with no create endpoint, or no form the API can fill, has no guideline or
+`state/*` block yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
 ## Do
 
 - Put every required field in the first band; never inside Advanced, so a failed submit always points at something on screen.
@@ -5256,7 +5288,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-page.
 ## Accessibility
 
 - **Escape on the page = Cancel.** `useEscapeToCancel(onCancel)` runs the same path as the Cancel button: a clean form leaves at once, an edited one opens the Unsaved changes dialog. It stays inert while the create request is in flight, while an IME is composing, when another handler already used the key, while a menu, listbox, popover, tooltip or dialog is open (the open Select or DatePicker closes first, and Escape on the Unsaved changes dialog only keeps editing) and when focus is in a control that uses Escape itself (an open combobox, a search field). Edit and settings pages are places, not tasks: Escape stays inert there.
-- **The page opens with the cursor in the first field.** `onMounted` focuses Name (CreatePurge: the chosen Layer card), so a keyboard user types at once.
+- **The page opens with the cursor in the first field.** `onMounted` focuses Name (CreatePurge: the chosen Purge type card), so a keyboard user types at once.
 - **⌘ Enter and ⌘ S submit (`Ctrl` off Apple).** The bar reads as a save bar, so ⌘ S saves too instead of opening the browser's Save page dialog. `useShortcuts` binds `meta+enter` and `meta+s` to the form's `requestSubmit()`, the same path as the bar's submit button, from any field and from the Purge list textarea, where a bare Enter only adds a line. It stays inert while the request is in flight and lists the action (Create domain, Purge…) in the `?` dialog. The submit button carries `aria-keyshortcuts` and an `aria-hidden` `Kbd` that prints the platform's key.
 - One `main` landmark holding one `form`, labelled by the `PageHeader` title through `aria-labelledby`, with `novalidate` so the page's own messages replace the browser's.
 - A `fieldset` with a visually hidden `legend` groups the sections.
@@ -5267,10 +5299,10 @@ What each prop and event does, and the go-live code: [blocks/create/create-page.
 
 ## States
 
-- Default: the Create domain page at rest (no `defaultValues`, not `loading`); General holds Name and Domain name, Tags holds a `TagEditor` (key and value tags with key suggestions, checked on submit with `validate()`; never a comma-separated text field), Advanced is collapsed, the bar shows Cancel and Save. `loading` locks the form and spins Save, and `error` raises the error toast with Retry. Importing a zone file belongs to CreateZone, not to this page.
+- Default: the Create domain page at rest (no `defaultValues`, not `loading`); General holds Name and Domain name, Tags holds a `TagEditor` (key and value tags with key suggestions, checked on submit with `validate()`; never a comma-separated text field), Advanced is collapsed, the bar shows Cancel and Save. `loading` locks the form and spins Save, and `error` shows the danger `Alert` of section H with Retry. Importing a zone file belongs to CreateZone, not to this page.
 - CreateZone: Create zone after a zone file is imported; a Records section lists each imported record (type `Tag`, value, TTL) with a Remove `IconButton` per row and Discard import in the card footer; each removal and the discard confirm in a toast with Undo, which puts the records back. Import in the bar and a paste into Domain name both read a BIND zone file, skip the SOA and nameserver records, fill an empty Name and Domain name from `$ORIGIN`, and confirm in a toast; a file with no records raises an error toast. The list previews the first 50 records with an "and N more" line, and a re-import skips records already listed.
-- CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with Owner and Active `Tag`s, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast or an error toast with Retry.
-- CreatePurge: a Target band of radio choice cards for Layer and Purge type, an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
+- CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with Owner and Active `Tag`s, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast, or in the danger `Alert` of section H with Retry.
+- CreatePurge: a Target band of radio choice cards for the Purge type (the layer is always the cache, so it has no control), an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
 - CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each under an `h2`, under the same centred `SaveBar` with Cancel and Save.
 - RequiredFields: Create service after Save on the empty form; Name and Address show "This field is required." until edited.
 
@@ -6595,6 +6627,42 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 Event: `retry`, `update:agentSetup`, `create-project`, `check-domain`, `register-domain`, `copy-command`, `copy-prompt`.
 
 What each prop and event does, and the go-live code: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboard-home.md).
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Home gathers several sources, and per the review only some of them are v6 REST resources: the
+usage figures come from GraphQL, and Projects and Domains are not v6 resources.
+
+| Prop / event | Source (per the review) | Method |
+| --- | --- | --- |
+| `metrics` | the GraphQL metrics API, one query for the period | GraphQL query, not pinned yet |
+| `resources` | the v6 lists of the resources Home shows, first page each | `GET`, paths not pinned yet |
+| `projects` | not a v6 resource | none: pass `null` |
+| `domains` | not a v6 resource | none: pass `null` |
+| `recents` | the app's own record of what the person opened | local only |
+| `userName` | the signed-in account; identity is not a v6 resource | the app's session, not pinned yet |
+| `check-domain` | a domain availability check | not pinned yet |
+| `register-domain` | a domain registration | not pinned yet |
+| `retry` | every request above again | as above |
+
+| Block field | Source | When there is no source |
+| --- | --- | --- |
+| `metrics[tile].value`, `.delta` | GraphQL | leave the tile out of `metrics`: it reads as a dash, never a zero |
+| `HomeDashboardResource.name`, `href` | the resource's `name` and its route | always present for a listed row |
+| `presetIcon`, `presetLabel` | none in v6 | left empty: the row shows the name alone |
+| `typeLabel` (Recents) | the app's own record | local only |
+| Projects panel, Domains panel | none in v6 | pass `null`: the panel is hidden and the grid closes up; `[]` would claim No projects yet |
+
+**No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill
+stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show
+the unavailable band under the one Retry alert, and Recents stays on screen because it is local.
+
+First access reads only the lists that have a source: with `projects` and `domains` passed as
+`null`, an account whose resources and recents are both empty opens the first-access screen.
 
 ## Do
 
@@ -7930,12 +7998,12 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-produ
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-resource")`
-- Components: Accordion, Alert, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, Item, Item, Kbd, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, SaveBar, Select, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellLink`, `TableCellTime`, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
+- Components: Accordion, Alert, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, Item, Item, Kbd, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Subheader, `TableCellLink`, `TableCellTime`, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
 
-overview page; resource overview; detail page; summary page; application overview; página de visão geral; detalhe do recurso; página de resumo; details page with tabs; versions tab; build tab; detalhe com abas; resource summary; summary card; overview card; resource facts; status card; resumo do recurso; cartão de resumo; visão geral; details page; resource details; página de detalhes; application detail; application tabs; topology tab; deployment topology; detalhe da aplicação; topologia; first deploy; not deployed; connected repository; primeiro deploy; resource overview tabs; service details; policy details
+overview page; resource overview; detail page; summary page; application overview; página de visão geral; detalhe do recurso; página de resumo; details page with tabs; versions tab; build tab; detalhe com abas; resource summary; summary card; overview card; resource facts; status card; resumo do recurso; cartão de resumo; visão geral; details page; resource details; página de detalhes; application detail; application tabs; topology tab; deployment topology; detalhe da aplicação; topologia; first deploy; not deployed; connected repository; primeiro deploy; resource overview tabs; service details; policy details; resource loading; resource not found; load error; carregando recurso; recurso não encontrado
 
 The second-level page of one resource. The user arrives from a list row or a deploy flow to answer three questions about it: where it lives and whether it is serving, what it is made of, and what to do next. The page names the resource in the breadcrumb, splits its concerns into tabs, and opens the Overview tab on one summary card of facts, followed by whatever the resource needs next: Get started for a resource made from the CLI, the production checklist and topology for a service. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`.
 
@@ -7985,15 +8053,47 @@ What each part takes: [blocks/detail/detail-resource.md](blocks/detail/detail-re
 
 The primary (ResourceOverview) takes the resource through a prop, owns the open tab as a model and emits its actions; it fetches nothing. `ResourceDetailResource`, `ResourceDetailTab` and `ResourceDetailProps` are exported from `detail-resource.vue`, and `sample.ts` holds the sample resource the block renders when `resource` is left out. The other variants are whole screens of their own (a service, a policy, an application with working tabs); their records are in `sample.ts` too.
 
-Prop / model: `resource`, `v-model:tab`.
+Prop / model: `resource`, `v-model:tab`, `loading`, `error`.
 
-Event: `resource-action`, `connect-repository`.
+Event: `resource-action`, `connect-repository`, `retry`.
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
 Event: `disconnect`.
 
 What each prop and event does, and the go-live code: [blocks/detail/detail-resource.md](blocks/detail/detail-resource.md).
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| `resource` | the application item | `GET`, path not pinned yet |
+| `retry` | the same item again | `GET` |
+| `resource-action` | Copy URL copies; Settings opens its route | none |
+| `connect-repository` | opens the Build route | none |
+| `v-model:tab` | the route | none |
+
+An application in v6 has `id`, `name`, `modules`, `debug`, `last_editor` and `last_modified`. The
+summary card keeps every fact the pattern needs; `azion-application.ts` fills what v6 supplies
+and lists the rest in `unavailable`, so each reads Not available instead of a claim:
+
+| Block field (`ResourceDetailResource`) | v6 field (`AzionApplication`) | When v6 has no such field |
+| --- | --- | --- |
+| `name` | `name` | always present |
+| `modifiedAt`, `modifiedBy` | `last_modified`, `last_editor` | always present; the card shows Last modified in place of Created |
+| `createdAt`, `createdBy` | none | `created` unavailable: the Last modified fact takes its place |
+| `domain` | none | the subject reads Address not available; Visit is hidden |
+| `deploymentId`, `environment` | none | Deployment reads Not available, never None |
+| `status`, `statusSeverity` | none | Status reads Not available, never Not deployed |
+| `framework`, `frameworkIcon` | none | the Framework fact is hidden |
+
+Routes: the sample builds the tab routes from `name`; a v6 page builds them from the application
+`id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the
+version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Do
 
@@ -8048,6 +8148,9 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - ResourceVersions: the Versions tab, a small Versions heading with Add version over the controls row and the versions table.
 - ResourceBuild: the Build tab, the Git repository, Build configuration and Deployment bands, with a save bar once a command changes.
 - ResourceBuildConnected: the Build tab of a resource with a connected repository, its link and a danger Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, and the save bar once a value changes.
+- Loading: `loading` with no `resource` yet. The tab bar stays; the column draws the summary card and Get started as `Skeleton` wires inside a busy status region named "Loading the resource.", and the sample never shows. With a `resource` already set, `loading` keeps the page as it is.
+- Error: `error` set to the message. The tab bar stays and the column holds a danger `Alert` with the message and Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
+- NotFound: a resource link that points nowhere. The trail ends on the missing name through `ConsoleLayout.Breadcrumb` and the body is a bordered `EmptyState`, Resource not found, with View resources back to the list.
 
 ### Service
 
@@ -8078,7 +8181,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ## Variants
 
-`ResourceOverview` (primary) · `Resource` · `Service` · `Policy` · `ResourceVersions` · `ResourceBuild` · `ServiceOverview` · `Application` · `NoDeployment` · `FirstDeploy` · `ResourceBuildConnected` · `ApplicationBuild`. Code: [blocks/detail/detail-resource.md](blocks/detail/detail-resource.md), `get_block("detail/detail-resource", { variant })`.
+`ResourceOverview` (primary) · `Resource` · `Service` · `Policy` · `ResourceVersions` · `ResourceBuild` · `ServiceOverview` · `Application` · `NoDeployment` · `FirstDeploy` · `ResourceBuildConnected` · `ApplicationBuild` · `Loading` · `Error` · `NotFound`. Code: [blocks/detail/detail-resource.md](blocks/detail/detail-resource.md), `get_block("detail/detail-resource", { variant })`.
 
 ---
 
@@ -8205,12 +8308,12 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
 
-version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função
+version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função; version loading; version load error; carregando versão; erro ao carregar versão
 
 One version of a resource, opened from its Versions tab. The user is here to change a draft and ship it, or to read what a built version holds and redeploy it or branch a new version from it. The page keeps the version they are on in the breadcrumb, where they can switch to another, puts the version's settings in tabs, pins the state and the save or deploy action to the bottom, and opens the version history beside the work when they need to see what changed. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`. The workspace pins its own bars, so its root carries `data-layout-fill`: the layout's `main` stops scrolling, the root fills it (`h-dvh` only sizes a standalone preview) and its panes scroll.
 
@@ -8250,13 +8353,56 @@ While Add version copies a built version into a new draft (`creating`), the work
 
 ## Data
 
-The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert, and `unknown` (a state the app's mapping does not know) is read-only with a neutral tag and no action.
 
-Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `now`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
+Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `now`, `loading`, `error`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
 
-Event: `save`, `save-description`, `add-version`, `add-environment`, `redeploy`, `revert`.
+Event: `save`, `save-description`, `add-version`, `add-environment`, `redeploy`, `revert`, `retry`.
 
 What each prop and event does, and the go-live code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md).
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| `versions` | the resource's versions list, paged on the server | `GET`, path not pinned yet |
+| `settings` | the viewed version's settings | `GET`, path not pinned yet |
+| `environments` | the environments the resource deploys to | `GET`, path not pinned yet |
+| `save` | the draft version, then its build or deploy | write methods and paths not pinned yet |
+| `save-description` | the version's description | not pinned yet |
+| `add-version` | a new version copied from the viewed one | `POST`, path not pinned yet |
+| `redeploy`, `revert` | a deploy of the version | not pinned yet |
+| `revertDiff` | No v6 source: v6 has no version diff | see below |
+
+API v6 versions have ten states, none of them named `deployed`, under three lifecycle models.
+The block keeps its four states and `azion-version.ts` maps onto them:
+
+| Block state | v6 (per the review) | What the page shows |
+| --- | --- | --- |
+| `draft` | a state the app lists in `states.editable` | the editable page and the Save split button |
+| `deployed` | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy |
+| `ready` | a built state the environment does not serve | read-only, Revert |
+| `unknown` | any state the app has not listed | read-only, a neutral Unknown state tag, no action |
+
+The ten state names and which lifecycle model a resource follows are not pinned yet, so the app
+passes them (`AzionVersionStates`, one set per lifecycle model). `deployed` is never read from a
+state: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`).
+When the app cannot tell which version is live, it passes no `liveVersionId` and every built
+version reads as `ready`; the page never calls a version deployed on a guess.
+
+| Block field (`VersionDetailVersion`) | v6 field | When v6 has no such field |
+| --- | --- | --- |
+| `id` | `id` | always present |
+| `state` | `state`, through the adapter | `unknown` |
+| `name`, `comment`, `author`, `createdAt` | not pinned yet; the app maps them in `toVersionDetailVersions` | empty text; the history shows no author |
+
+**No v6 source: version diff.** The revert dialog lists a diff against the deployed version, and
+v6 has none. Until it does, pass a `revertDiff` with no settings and no rules and a `rulesNote`
+that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Do
 
@@ -8318,6 +8464,8 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-versi
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
 - NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
+- Loading: `loading` with no `versions` yet. The trail keeps Resources, the resource (when `resource` is set) and the version id, and the workspace is drawn as the Creating `Skeleton` wires in a busy status region named "Loading the version."; the sample never shows.
+- Error: `error` set to the message. The same trail, then a danger `Alert` with the message and Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
 - Source: `tab="source"` with its panel in the `#source` slot, the file list of the version bucket with its folder path and Open in Object Storage.
 - DeviceGroups: `tab="device-groups"` with its panel in the `#device-groups` slot, the groups table and the add or edit drawer with the User-Agent expression.
 - CacheSettings: `tab="cache-settings"` with its panel in the `#cache-settings` slot, the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
@@ -8337,7 +8485,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-versi
 
 ## Variants
 
-`Draft` (primary) · `Deployed` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
+`Draft` (primary) · `Deployed` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
 
 ---
 
@@ -8643,6 +8791,48 @@ Event: `submit`, `discard`.
 Slot: `sections`.
 
 What each prop and event does, and the go-live code: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.md).
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Each settings variant reads one record and saves it back; the page that renders the block sends
+the requests and drives `loading` and `error`.
+
+| Variant / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| every variant, the record | the resource's item endpoint | `GET`, path not pinned yet |
+| every variant, Save | the same item | write method and path not pinned yet |
+| DataStream, the record | the data stream item: `inputs[]`, `transform[]`, `outputs[]` | `GET`, path not pinned yet |
+| DataStream `submit` | the same three lists, built by `toAzionDataStream` | write method and path not pinned yet |
+| WafSettings | No v6 source for WAF tuning | see below |
+
+**DataStream.** API v6 holds a stream as three lists instead of the form's one flat record, and
+its outputs are discriminated by type. `azion-data-stream.ts` maps between the two:
+
+| Form field (`DataStreamRecord`) | v6 (`AzionDataStream`) | Notes |
+| --- | --- | --- |
+| `name`, `active` | the stream |  |
+| `source`, `scope`, `workloads`, `sampling`, `samplingRate` | `inputs[0]` | `workloads` only with `scope: 'filtered'`, `sampling` only with `'all'` |
+| `template`, `templateName`, `dataSet` | `transform[0]` | `templateName` and `dataSet` only for the custom template |
+| `connector` | `outputs[0].type` | the discriminator; its name is not pinned yet |
+| `url`, `payloadFormat`, `lineSeparator`, `headers` | `outputs[0]` with `type: 'standard'` |  |
+| `bootstrapServers`, `topic` | `outputs[0]` with `type: 'kafka'` |  |
+| `bucket`, `region`, `accessKey`, `secretKey` | `outputs[0]` with `type: 's3'` |  |
+| `analyticsUrl`, `apiKey` | `outputs[0]` with `type: 'analytics'` |  |
+
+The names inside each entry are not pinned yet, so the adapter uses the form's own names; rename
+them in `azion-data-stream.ts` alone once the contract lands. A save sends only the fields of the
+chosen connector, scope and template, so a hidden row never ships a value. The form edits the
+first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of
+the saved stream as it was, so a stream with two outputs never loses one on Save.
+
+**No v6 source: WAF tuning.** The review finds no v6 source for tuning a WAF. WafSettings keeps
+its form, because the pattern needs it: while the app has no endpoint, render it with every field
+read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed
+here yet, never a form whose Save goes nowhere.
 
 ## Do
 
@@ -9093,7 +9283,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-variables
 
 ## States
 
-- List: the variables list page with the controls row and table, from `variables` (the sample when left out); the drawer is closed. `loading` spins Refresh and puts the table in its loading state.
+- List: the variables list page with the controls row and table, from `variables` (the sample when left out); the drawer is closed. `loading` spins Refresh; the table draws skeleton rows only on a first load and keeps its rows during a refresh.
 - First use: `variables` is `[]`; the card holds the state-first-use `EmptyState` with Create variable.
 - No match: the filter matches nothing; the table shows the no-match `EmptyState` with Clear filters.
 - Edit: a row's Edit opens the drawer on that variable; Save emits `save` with the variable and replaces it in the list and raises "<KEY> updated.".
@@ -10435,7 +10625,7 @@ The block is a page body: render it in the default slot of `ConsoleLayout` (`she
 ## When to use
 
 - A route that matches nothing: the catch-all route renders the primary (404).
-- A session that ended while the user was away: SessionExpired (401). Never for a first visit with no session; that goes straight to sign-in with no notice.
+- A session that ended while the user was away, on a surface whose sign-in lives on another host (single sign-on): SessionExpired (401). An app that owns its sign-in route sends the person there instead, and the card draws the notice (`auth/auth-sign-in` `SessionExpired`). Never for a first visit with no session; that goes straight to sign-in with no notice.
 - A route the user's role does not include: Forbidden (403), instead of hiding the page or sending them home.
 - A request the API refused for the rate limit: RateLimited (429).
 - A page whose server request failed as a whole: ServerError (500).
@@ -10494,7 +10684,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-error-p
 - **Title:** what happened, sentence case, no code: `Page not found`, `Your session expired`, `You don't have access to this page`, `Too many requests`, `Something went wrong on our side`, `Back soon: scheduled maintenance`.
 - **Description:** why, and what to do, in one sentence; on a 5xx, reassure: `Nothing you saved was lost.`
 - **Actions:** where it goes (`Go to home`, `Back to services`) or what it does (`Sign in`, `Request access`, `Try again`).
-- **Reference line:** `Code NOT_FOUND · ID req_7f3c91ab` with the time in UTC on the line below, codes in `text-label-code-sm` inside `<bdi>`, with a `CopyButton` (`Copy the request ID`).
+- **Reference line:** `Code NOT_FOUND` over `ID req_7f3c91ab`, with the time in UTC on the line below, codes in `text-label-code-sm` inside `<bdi>`, with a `CopyButton` (`Copy the request ID`).
 
 ## Accessibility
 
@@ -11507,6 +11697,39 @@ Event: `open`, `download`, `delete`, `upload`, `add-folder`, `move`, `refresh`, 
 
 What each prop and event does, and the go-live code: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md).
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| `entries` | `/v6/workspace/storage/buckets/{bucket_name}/objects` | `GET`, paged on the server |
+| `refresh`, `retry` | the same listing again | `GET` |
+| `v-model:path` | the same listing, narrowed to the folder's key prefix | `GET` |
+| `download` | the object under the listing path | `GET`, path not pinned yet |
+| `delete` | the object under the listing path | `DELETE`, path not pinned yet |
+| `upload` | the object under the listing path | path not pinned yet |
+| `move` | no move operation is named; a copy then a delete per object | not pinned yet |
+| `add-folder` | a folder is a key prefix; it exists once an object is under it | none until the first upload |
+
+`azion-storage.ts` maps one listing to entries:
+
+| Block field (`FileBrowserEntry`) | v6 field (`AzionStorageObject`) | When v6 has no such field |
+| --- | --- | --- |
+| `name` | `key`, less the open folder's prefix | always present |
+| `kind` | a slash in the rest of `key`, or `is_folder` | a key with no slash is a file |
+| `bytes` | `size` | the Size cell stays empty |
+| `modifiedAt` | `last_modified` | the Last modified cell stays empty |
+| `editor` | none | the time renders without an avatar |
+
+The names inside a listing page (`results`, `continuation_token`, `key`, `size`, `last_modified`,
+`is_folder`) and the query names of the example (`prefix`, `max_object_count`) are the ones the
+adapter already used; they are not pinned yet against v6, so check them when the contract lands.
+A folder's size and editor have no source: the folder row shows neither, never a sum the page
+did not get.
+
 ## Do
 
 - Keep the storage name, search, path and Add to files inside the table toolbar, on the same surface as the rows.
@@ -11785,6 +12008,44 @@ Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retr
 
 What each prop and event does, and the go-live code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md).
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+API v6 has one operation for a database: `POST .../databases/{id}/query`, which runs a statement.
+It has no tables listing, so every table, column and row the block shows comes from a statement
+the page runs through that same endpoint.
+
+| Prop / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| `run` | the statement in the editor | `POST .../databases/{id}/query` |
+| `result` | the answer of the last `run` | from `run` |
+| `tables` | a statement against the schema catalog the database exposes, then one per table | `POST .../databases/{id}/query` |
+| `refresh-tables` | the schema statement again | `POST` |
+| `refresh`, `retry` | the open table's rows statement again | `POST` |
+| `delete-table` | a `DROP TABLE` statement | `POST` |
+| `delete-rows` | a `DELETE` statement with the rows' keys | `POST` |
+| `insert-row`, `add-column`, `import-csv`, `create-table` | open their forms; the statement they build | `POST` |
+| `history` | none: the queries the person ran, kept by the app | local only |
+| `delete-query` | removes the entry from the app's own history | local only |
+| `download-results` | writes the result the page already holds | none |
+
+| Block field | Source | When there is no source |
+| --- | --- | --- |
+| `QueryEditorTable.name`, `id` | the schema catalog statement | see "Database tables" below |
+| `QueryEditorColumn` (`name`, `type`, `primaryKey`, `notNull`) | the schema catalog statement for the table | a column the catalog does not describe shows its name with no type or key |
+| `QueryEditorTable.rows` | a `SELECT` on the table, one page at a time | the rows table shows its loading and error states |
+| `QueryEditorHistoryEntry` | none in v6 | local only: the app keeps it per database and person |
+
+**No v6 source: database tables.** v6 lists no tables. When the database answers the schema
+catalog statement, the side panel lists what it returns. When it does not, the Tables tab has no
+honest source: open the page on the Editor tab (`v-model:tab="editor"`) and keep the editor and
+its history working. Do not pass `[]` as if the database were empty, because No tables yet and
+Create table would claim a fact the page does not know. The block has no "tables not available"
+state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
 ## Do
 
 - Keep both tabs on the same layout: side panel to list, working pane to act.
@@ -11917,6 +12178,49 @@ Event: `edit`, `create`, `retry`, `save`.
 
 What each prop and event does, and the go-live code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md).
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+API v6 keeps the rules of an application in two lists, request rules and response rules, each
+rule with an `order` field and a `last_editor`; a firewall has request rules only. The block keeps
+its one page with a phase per list: `azion-rules.ts` merges the two lists into `rules` and hands
+the saved order back per list.
+
+| Prop / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| `rules` | the request rules list and the response rules list, both paged | `GET` twice, paths not pinned yet |
+| `retry` | both lists again | `GET` |
+| `save` | each moved rule's `order` on the list it belongs to | write method and path not pinned yet |
+| `edit` | opens the rule's route | none |
+| `create` | opens the create route for the phase | none |
+
+| Block field (`RuleListRule`) | v6 field (`AzionRule`) | When v6 has no such field |
+| --- | --- | --- |
+| `id`, `name` | `id`, `name` | always present |
+| `phase` | which of the two lists the rule came from | always known |
+| run order | `order`, lower first, sorted per phase | always present |
+| `author` | `last_editor` | always present |
+| `description` | `description`, when the response carries it | empty; the row shows the name alone |
+| `modified` | `last_modified`, when the response carries it | empty; the time cell renders nothing |
+| `active` | `active`, when the response carries it | the adapter reads the rule as running; the copied page drops the Status switch column |
+| `locked` | none | `false`: no rule is pinned first, so every rule moves |
+
+`toAzionRuleOrder(rules)` returns the rule ids of each phase in run order, so the page writes each
+rule's `order` back to the list it came from. A save that reaches one list and fails on the other
+keeps the draft: pass `saveError` and the review dialog stays open on Save again.
+
+Reduced states the page handles:
+
+- **No `active` on the response.** Without it the list cannot turn a rule off: drop the Status
+  column and the switch from the copied page instead of showing switches that save nothing.
+- **A locked rule.** v6 names no lock, so nothing is pinned first; the Default rule still leads
+  the request phase because its `order` is lowest.
+- **A parent version that cannot change.** The block has no read-only list yet; the gap is in
+  the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
 ## Do
 
 - Keep phases separate: a rule moves only within its phase, and drag ignores drops on another phase.
@@ -12045,6 +12349,47 @@ Prop: `resources`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`.
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
 What each prop and event does, and the go-live code: [blocks/view/view-table.md](blocks/view/view-table.md).
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review
+(156 paths); a path written as not pinned yet waits on the roadmap item "pin the API v6 contract".
+What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Every v6 list is paged on the server, so a live index binds the table through `useCollection` in
+server mode (`fetch`), which sends the filter, the sort and the page and renders the page it gets
+back. The block keeps its filter row, its sort and its pagination footer; only where they run moves.
+
+| Prop / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| `resources` | the resource's list endpoint, one page per request | `GET`, path not pinned yet |
+| `refresh` | the same page again | `GET` |
+| `retry` | the same page again | `GET` |
+| `delete` | the resource's item endpoint | `DELETE`, path not pinned yet |
+| `row-action` | Deploy and Clone: not pinned yet; View details opens the route | none for View details |
+| `create` | opens the create route | none |
+
+| Block field | v6 field (per the review) | When v6 has no such field |
+| --- | --- | --- |
+| `id` | `id` | always present |
+| `name` | `name` | always present |
+| `owner` | `last_editor`, where the resource carries it | the cell renders empty; the Last modified time still reads |
+| `modifiedAt` | `last_modified`, where the resource carries it | drop the Last modified column from the copied `columns` |
+| `domain`, `domains` | no field on the application record | drop the Domains column from the copied `columns`; never show a guessed host |
+| `status` | not named by the review | drop the Status column and its filter property until the contract names one |
+
+Reduced states the page handles:
+
+- **A column the list cannot filter or sort.** Search exists on 26 of 56 v6 lists and ordering on
+  21, with no OR between filters. Offer in the `PropertyFilter` only the properties the endpoint
+  filters, set `sortable` only on the columns it orders, and keep the free-text search only where
+  the endpoint has `search`. The UI never filters one page in the browser and calls it a result.
+- **Download CSV in server mode.** Pass `exportAll`, which walks every page of the same query;
+  without it the collection exports the loaded page only, so name the copied action for what it
+  writes (Download this page as CSV).
+- **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2
+  list endpoints), so a reference cell shows the id with `TableCellId` until the name resolves,
+  never Unknown for a lookup that has not run.
 
 ## Do
 
@@ -37424,7 +37769,7 @@ function useCollection<T extends object, C extends CollectionColumn = Collection
 | `itemKey` | `keyof T & string` | no | Field that identifies an item (selection, row keys). |
 | `columns` | `MaybeRefOrGetter<readonly C[]>` | no | Columns bound to a Table; their order and visibility follow the preferences. |
 | `filtering` | `{ fields?: string[]; defaultText?: string; debounce?: number }` | no | Free-text filtering: fields searched (all scalar fields by default), initial text, server debounce in ms. |
-| `propertyFiltering` | `{ properties: MaybeRefOrGetter<readonly FilteringProperty[]> defaultQuery?: PropertyFilterQuery }` | no | Property filtering: the properties offered and the initial query. |
+| `propertyFiltering` | `{ properties: MaybeRefOrGetter<readonly FilteringProperty[]> defaultQuery?: PropertyFilterQuery /** Offers Match all / Match any; false keeps every token combined with AND (a server that has no OR). Default true. */ showOperations?: boolean /** Accepts typed text with no property as a free-text token; false when the server cannot search. Default true. */ freeText?: boolean }` | no | Property filtering: the properties offered and the initial query. |
 | `sorting` | `{ defaultState?: CollectionSort[] multiple?: boolean comparators?: Record<string, (a: T, b: T) => number> }` | no | Sorting: initial state, several columns at once, custom comparators by column id. |
 | `pagination` | `{ pageSize?: number; pageSizeOptions?: number[] }` | no | Pagination: page size and the sizes offered. Without it every match shows on one page. |
 | `selection` | `{ mode?: CollectionSelectionMode defaultSelectedKeys?: string[] keepSelection?: boolean }` | no | Selection: single or multi, initial keys, keep selected items hidden by a filter. |

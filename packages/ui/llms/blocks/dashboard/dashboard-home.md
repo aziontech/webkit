@@ -91,7 +91,9 @@ resource panels. A main column and, from `xl`, an aside rail of `--container-xs`
 ### F. Loading — `Skeleton` (required)
 
 While Home's data loads (`loading`), each usage tile holds a skeleton figure and each panel keeps its
-heading over three `Skeleton` rows, so the grid does not reflow when the rows arrive.
+heading over three `Skeleton` rows, so the grid does not reflow when the rows arrive. Recents are
+the app's own record of what the person opened, not an API answer, so that panel never takes the
+skeleton or the unavailable band: it shows the `recents` it is given while the rest loads or fails.
 
 ### G. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
 
@@ -167,6 +169,42 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
 ```
 
 Then delete `sample.ts` and its import.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Home gathers several sources, and per the review only some of them are v6 REST resources: the
+usage figures come from GraphQL, and Projects and Domains are not v6 resources.
+
+| Prop / event      | Source (per the review)                                   | Method                            |
+| ----------------- | --------------------------------------------------------- | --------------------------------- |
+| `metrics`         | the GraphQL metrics API, one query for the period         | GraphQL query, not pinned yet     |
+| `resources`       | the v6 lists of the resources Home shows, first page each | `GET`, paths not pinned yet       |
+| `projects`        | not a v6 resource                                         | none: pass `null`                 |
+| `domains`         | not a v6 resource                                         | none: pass `null`                 |
+| `recents`         | the app's own record of what the person opened            | local only                        |
+| `userName`        | the signed-in account; identity is not a v6 resource      | the app's session, not pinned yet |
+| `check-domain`    | a domain availability check                               | not pinned yet                    |
+| `register-domain` | a domain registration                                     | not pinned yet                    |
+| `retry`           | every request above again                                 | as above                          |
+
+| Block field                          | Source                              | When there is no source                                                                   |
+| ------------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| `metrics[tile].value`, `.delta`      | GraphQL                             | leave the tile out of `metrics`: it reads as a dash, never a zero                         |
+| `HomeDashboardResource.name`, `href` | the resource's `name` and its route | always present for a listed row                                                           |
+| `presetIcon`, `presetLabel`          | none in v6                          | left empty: the row shows the name alone                                                  |
+| `typeLabel` (Recents)                | the app's own record                | local only                                                                                |
+| Projects panel, Domains panel        | none in v6                          | pass `null`: the panel is hidden and the grid closes up; `[]` would claim No projects yet |
+
+**No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill
+stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show
+the unavailable band under the one Retry alert, and Recents stays on screen because it is local.
+
+First access reads only the lists that have a source: with `projects` and `domains` passed as
+`null`, an account whose resources and recents are both empty opens the first-access screen.
 
 ## Do
 
@@ -305,14 +343,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     metrics?: HomeDashboardMetrics
     /** What every usage delta compares against, read beside it. */
     comparison?: string
-    /** Rows of the Projects panel. */
-    projects?: HomeDashboardResource[]
-    /** Rows of the Resources panel. */
-    resources?: HomeDashboardResource[]
-    /** Rows of the Domains panel. */
-    domains?: HomeDashboardResource[]
-    /** Rows of the Recents panel, most recent first. */
-    recents?: HomeDashboardResource[]
+    /** Rows of the Projects panel; null hides the panel when the app has no source for it. */
+    projects?: HomeDashboardResource[] | null
+    /** Rows of the Resources panel; null hides the panel when the app has no source for it. */
+    resources?: HomeDashboardResource[] | null
+    /** Rows of the Domains panel; null hides the panel when the app has no source for it. */
+    domains?: HomeDashboardResource[] | null
+    /** Rows of the Recents panel, most recent first; null hides the panel when the app has no source for it. */
+    recents?: HomeDashboardResource[] | null
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
     /** What the app knows about the coding agent's first call; unset hides the status row of the agent setup card. */
@@ -379,20 +417,28 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     }))
   )
 
-  const lists = computed<Record<PanelKey, HomeDashboardResource[]>>(() => ({
-    projects: fallback(props.projects, sampleProjects, []),
-    resources: fallback(props.resources, sampleResources, []),
-    domains: fallback(props.domains, sampleDomains, []),
-    recents: fallback(props.recents, sampleRecents, [])
+  const listOf = (
+    value: HomeDashboardResource[] | null | undefined,
+    sample: HomeDashboardResource[]
+  ) => (value === undefined ? fallback(value, sample, []) : value)
+
+  const lists = computed<Record<PanelKey, HomeDashboardResource[] | null>>(() => ({
+    projects: listOf(props.projects, sampleProjects),
+    resources: listOf(props.resources, sampleResources),
+    domains: listOf(props.domains, sampleDomains),
+    recents: listOf(props.recents, sampleRecents)
   }))
   const panels = computed(() =>
-    panelDefinitions.map((definition) => ({
-      ...definition,
-      resources: lists.value[definition.key]
-    }))
+    panelDefinitions.flatMap((definition) => {
+      const resources = lists.value[definition.key]
+      return resources ? [{ ...definition, resources }] : []
+    })
   )
   const firstAccess = computed(
-    () => !blank.value && Object.values(lists.value).every((list) => list.length === 0)
+    () =>
+      !blank.value &&
+      panels.value.length > 0 &&
+      panels.value.every((panel) => panel.resources.length === 0)
   )
 </script>
 
@@ -1043,6 +1089,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   import Item from '@aziontech/ui/item'
   import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
   import type { HomeDashboardResource } from '../dashboard-home.vue'
 
@@ -1071,17 +1118,23 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     error: string
   }
 
-  defineProps<HomePanelsProps>()
+  const props = defineProps<HomePanelsProps>()
+
+  const columns = computed(() =>
+    props.panels.reduce((total, panel) => total + (panel.recent ? 2 : 1), 0)
+  )
 
   const CARD_GRID_CLASS =
     'mt-(--spacing-lg) grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
     'sm:grid-cols-2 lg:grid-cols-3 xl:min-h-0 xl:flex-1 xl:grid-cols-5 xl:gap-(--layout-section-gap) ' +
+    'xl:data-[columns=2]:grid-cols-2 xl:data-[columns=3]:grid-cols-3 xl:data-[columns=4]:grid-cols-4 ' +
     '[--content-enter-delay:var(--transition-duration-fast-01)]'
 </script>
 
 <template>
   <section
     :class="CARD_GRID_CLASS"
+    :data-columns="columns"
     aria-label="Resources"
   >
     <div
@@ -1108,13 +1161,13 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
           enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
           <div
-            v-if="error"
+            v-if="error && !panel.recent"
             data-slot="unavailable-band"
             aria-hidden="true"
             class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
           />
           <div
-            v-else-if="loading"
+            v-else-if="loading && !panel.recent"
             key="panel-loading"
             class="flex flex-col gap-(--spacing-xs)"
           >

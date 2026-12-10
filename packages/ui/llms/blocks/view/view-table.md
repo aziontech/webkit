@@ -45,7 +45,7 @@ One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the
 
 ### C. Listing actions — `Tooltip`, `IconButton` (optional)
 
-Beside the filter, outlined medium `IconButton`s for Refresh (the button and the table show their loading state) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
+Beside the filter, outlined medium `IconButton`s for Refresh (the button spins; the rows stay on screen, decision F12-P12-3) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
 
 ### D. Table preferences — `CollectionPreferences` (required)
 
@@ -53,7 +53,7 @@ The last control of the row. `CollectionPreferences` bound with `v-bind="prefere
 
 ### E. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
 
-`Card :padded="false"` around `DataTable :bordered="false"` bound with `v-bind="tableProps"`, which hands it one page of rows, the ordered and visible columns, the sort, density, wrap and stripes, while `<DataTablePagination v-bind="paginationProps" manual />` in its `pagination` slot is the pagination footer; the table renders and never filters or slices on its own. `sortable` makes Name, Status and Last modified sortable; `:loading` joins Refresh with the collection's own fetch. The Name column is `principal`; the actions column is `type: 'action'`. Status comes right after Name, so a phone shows the column people scan without scrolling. While the table is narrower than `--container-sm` (a phone), ID, Domains and Last modified hide (`narrow: false`), so Name, Status and the row menu fit whole and the frozen actions column never covers half a cell; from there up the table keeps its grid and scrolls sideways inside the card, as the console does. Do not set `stackable` on a resource index, whose rows are compared across columns.
+`Card :padded="false"` around `DataTable :bordered="false"` bound with `v-bind="tableProps"`, which hands it one page of rows, the ordered and visible columns, the sort, density, wrap and stripes, while `<DataTablePagination v-bind="paginationProps" manual />` in its `pagination` slot is the pagination footer; the table renders and never filters or slices on its own. `sortable` makes Name, Status and Last modified sortable; `:loading` is set only while the table has no rows (a first load); a refresh keeps the rows and spins Refresh, as `skills/azion-ui-tables` asks. The Name column is `principal`; the actions column is `type: 'action'`. Status comes right after Name, so a phone shows the column people scan without scrolling. While the table is narrower than `--container-sm` (a phone), ID, Domains and Last modified hide (`narrow: false`), so Name, Status and the row menu fit whole and the frozen actions column never covers half a cell; from there up the table keeps its grid and scrolls sideways inside the card, as the console does. Do not set `stackable` on a resource index, whose rows are compared across columns.
 
 ### F. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
 
@@ -129,6 +129,47 @@ To go live, render the block from a page that owns the request and pass what it 
 ```
 
 Then delete `sampleResources` and its import (keep `sample.ts` only if you copied the Deployments state, which reads `sampleDeployments` from it). A list too large for the browser moves to `useCollection` server mode (`fetch`), which pages and filters on the server.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review
+(156 paths); a path written as not pinned yet waits on the roadmap item "pin the API v6 contract".
+What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Every v6 list is paged on the server, so a live index binds the table through `useCollection` in
+server mode (`fetch`), which sends the filter, the sort and the page and renders the page it gets
+back. The block keeps its filter row, its sort and its pagination footer; only where they run moves.
+
+| Prop / event | API v6 (per the review)                                        | Method                        |
+| ------------ | -------------------------------------------------------------- | ----------------------------- |
+| `resources`  | the resource's list endpoint, one page per request             | `GET`, path not pinned yet    |
+| `refresh`    | the same page again                                            | `GET`                         |
+| `retry`      | the same page again                                            | `GET`                         |
+| `delete`     | the resource's item endpoint                                   | `DELETE`, path not pinned yet |
+| `row-action` | Deploy and Clone: not pinned yet; View details opens the route | none for View details         |
+| `create`     | opens the create route                                         | none                          |
+
+| Block field         | v6 field (per the review)                      | When v6 has no such field                                                    |
+| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| `id`                | `id`                                           | always present                                                               |
+| `name`              | `name`                                         | always present                                                               |
+| `owner`             | `last_editor`, where the resource carries it   | the cell renders empty; the Last modified time still reads                   |
+| `modifiedAt`        | `last_modified`, where the resource carries it | drop the Last modified column from the copied `columns`                      |
+| `domain`, `domains` | no field on the application record             | drop the Domains column from the copied `columns`; never show a guessed host |
+| `status`            | not named by the review                        | drop the Status column and its filter property until the contract names one  |
+
+Reduced states the page handles:
+
+- **A column the list cannot filter or sort.** Search exists on 26 of 56 v6 lists and ordering on
+  21, with no OR between filters. Offer in the `PropertyFilter` only the properties the endpoint
+  filters, set `sortable` only on the columns it orders, and keep the free-text search only where
+  the endpoint has `search`. The UI never filters one page in the browser and calls it a result.
+- **Download CSV in server mode.** Pass `exportAll`, which walks every page of the same query;
+  without it the collection exports the loaded page only, so name the copied action for what it
+  writes (Download this page as CSV).
+- **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2
+  list endpoints), so a reference cell shows the id with `TableCellId` until the name resolves,
+  never Unknown for a lookup that has not run.
 
 ## Do
 
@@ -481,7 +522,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                 <DataTable
                   ref="resourcesTableEl"
                   v-bind="tableProps"
-                  :loading="loading || fetching"
+                  :loading="(loading || fetching) && items.length === 0"
                   sortable
                   :bordered="false"
                   @row-click="onRowOpen"

@@ -82,6 +82,10 @@ default, is stuck in one language and drifts from the rest of the product.
   `key-name`; `⌘`, `⌥` and `⇧` stay symbols on macOS.
 - Build a sentence from fragments (`'Step ' + n + ' of ' + total`): plural rules and word order
   differ by language. Azion UI's catalog keys take parameters (`Step {step} of {total}`).
+- Pass a plural message a named count that differs from the plural count. With vue-i18n,
+  `t('upload', { n: files.length }, files.length)` picks the form and prints the number from the
+  same value; a named `n` left at another value prints "Upload 1 files". A label with no item
+  ("Upload files" before anything is picked) is its own key, never the plural at 0.
 
 ## Example
 

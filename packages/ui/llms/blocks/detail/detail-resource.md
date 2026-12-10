@@ -5,12 +5,12 @@
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-resource")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), `FlowDiagramBind`, [FlowDiagram](../../components/flow-diagram.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [Popover](../../components/popover.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), `FlowDiagramBind`, [FlowDiagram](../../components/flow-diagram.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [Popover](../../components/popover.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
 
-overview page; resource overview; detail page; summary page; application overview; página de visão geral; detalhe do recurso; página de resumo; details page with tabs; versions tab; build tab; detalhe com abas; resource summary; summary card; overview card; resource facts; status card; resumo do recurso; cartão de resumo; visão geral; details page; resource details; página de detalhes; application detail; application tabs; topology tab; deployment topology; detalhe da aplicação; topologia; first deploy; not deployed; connected repository; primeiro deploy; resource overview tabs; service details; policy details
+overview page; resource overview; detail page; summary page; application overview; página de visão geral; detalhe do recurso; página de resumo; details page with tabs; versions tab; build tab; detalhe com abas; resource summary; summary card; overview card; resource facts; status card; resumo do recurso; cartão de resumo; visão geral; details page; resource details; página de detalhes; application detail; application tabs; topology tab; deployment topology; detalhe da aplicação; topologia; first deploy; not deployed; connected repository; primeiro deploy; resource overview tabs; service details; policy details; resource loading; resource not found; load error; carregando recurso; recurso não encontrado
 
 The second-level page of one resource. The user arrives from a list row or a deploy flow to answer three questions about it: where it lives and whether it is serving, what it is made of, and what to do next. The page names the resource in the breadcrumb, splits its concerns into tabs, and opens the Overview tab on one summary card of facts, followed by whatever the resource needs next: Get started for a resource made from the CLI, the production checklist and topology for a service. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`.
 
@@ -76,11 +76,14 @@ The primary (ResourceOverview) takes the resource through a prop, owns the open 
 | ------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `resource`    | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab routes. |
 | `v-model:tab` | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the route.                                 |
+| `loading`     | `boolean`                | The resource is loading: with no `resource` passed, the summary and Get started hold skeletons in a busy region. |
+| `error`       | `string`                 | Why the resource failed to load: a danger `Alert` with Retry in place of the summary; the tabs stay.             |
 
 | Event                | Payload          | When                                                        |
 | -------------------- | ---------------- | ----------------------------------------------------------- |
 | `resource-action`    | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
 | `connect-repository` | `(event)`        | Connect Git repository under Source.                        |
+| `retry`              | `(event)`        | Retry in the load error `Alert`.                            |
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
@@ -114,6 +117,38 @@ To go live, render the block from a page that owns the request and the route:
 ```
 
 Then delete `sample.ts` and its import.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event         | API v6 (per the review)                   | Method                     |
+| -------------------- | ----------------------------------------- | -------------------------- |
+| `resource`           | the application item                      | `GET`, path not pinned yet |
+| `retry`              | the same item again                       | `GET`                      |
+| `resource-action`    | Copy URL copies; Settings opens its route | none                       |
+| `connect-repository` | opens the Build route                     | none                       |
+| `v-model:tab`        | the route                                 | none                       |
+
+An application in v6 has `id`, `name`, `modules`, `debug`, `last_editor` and `last_modified`. The
+summary card keeps every fact the pattern needs; `azion-application.ts` fills what v6 supplies
+and lists the rest in `unavailable`, so each reads Not available instead of a claim:
+
+| Block field (`ResourceDetailResource`) | v6 field (`AzionApplication`)  | When v6 has no such field                                        |
+| -------------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
+| `name`                                 | `name`                         | always present                                                   |
+| `modifiedAt`, `modifiedBy`             | `last_modified`, `last_editor` | always present; the card shows Last modified in place of Created |
+| `createdAt`, `createdBy`               | none                           | `created` unavailable: the Last modified fact takes its place    |
+| `domain`                               | none                           | the subject reads Address not available; Visit is hidden         |
+| `deploymentId`, `environment`          | none                           | Deployment reads Not available, never None                       |
+| `status`, `statusSeverity`             | none                           | Status reads Not available, never Not deployed                   |
+| `framework`, `frameworkIcon`           | none                           | the Framework fact is hidden                                     |
+
+Routes: the sample builds the tab routes from `name`; a v6 page builds them from the application
+`id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the
+version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Do
 
@@ -168,6 +203,9 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - ResourceVersions: the Versions tab, a small Versions heading with Add version over the controls row and the versions table.
 - ResourceBuild: the Build tab, the Git repository, Build configuration and Deployment bands, with a save bar once a command changes.
 - ResourceBuildConnected: the Build tab of a resource with a connected repository, its link and a danger Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, and the save bar once a value changes.
+- Loading: `loading` with no `resource` yet. The tab bar stays; the column draws the summary card and Get started as `Skeleton` wires inside a busy status region named "Loading the resource.", and the sample never shows. With a `resource` already set, `loading` keeps the page as it is.
+- Error: `error` set to the message. The tab bar stays and the column holds a danger `Alert` with the message and Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
+- NotFound: a resource link that points nowhere. The trail ends on the missing name through `ConsoleLayout.Breadcrumb` and the body is a bordered `EmptyState`, Resource not found, with View resources back to the list.
 
 ### Service
 
@@ -210,6 +248,9 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - `FirstDeploy` — The summary cards before and during the first deploy: a resource never deployed (Not deployed yet in place of the address, None for Deployment and Domains, Not deployed as its status, Not yet as its creation, Connect Git repository and Project upload under Source, and the state band naming the three ways to deploy), then two service cards whose Status reads Deploying · Build with a loading `StatusIndicator`, and Inactive.
 - `ResourceBuildConnected` — The Build tab of a resource with a connected repository: the Git repository band holds the repository link with a danger Disconnect and the Production branch and Preview branch rows, then the Build configuration and Deployment bands. Editing a branch or a command raises the save bar.
 - `ApplicationBuild` — An application page body with the Overview, Versions, Build and Deployments tabs and no topology: the Overview summary says every push to the production branch deploys and that a project can be dropped on the page; dragging files over the page raises the dashed state-project-intake drop target, and dropping them (or Deploy on the tab row) opens a deploy `Drawer` that names the source and runs through the state-async-submit toast with Edit and Redeploy. The Build tab edits the connected repository branches and the build commands behind a save bar, and leaving it with unsaved changes asks first in a `ConfirmDialog` (`useUnsavedChanges`).
+- `Loading` — The first paint of a resource page (`loading` with no `resource`): the tab bar stays and the column draws the summary card and Get started as `Skeleton` wires inside a busy status region; the sample never shows.
+- `Error` — A resource that failed to load (`error`): the tab bar stays and the column holds a danger `Alert` with the message and Retry, which emits `retry`.
+- `NotFound` — A resource link that points nowhere: the trail ends on the missing name and the body is a bordered `EmptyState`, Resource not found, saying it may have been deleted, with View resources back to the list.
 
 Each variant is the same screen in another state: `get_block("detail/detail-resource", { variant })`, or the file under `blocks/detail/detail-resource/variants/`.
 
@@ -224,6 +265,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
   import { computed } from 'vue'
 
   import ResourceGetStarted from './parts/resource-get-started.vue'
+  import ResourceLoadState from './parts/resource-load-state.vue'
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
@@ -254,15 +296,30 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
     framework: string
     /** The framework icon class, a colored icon such as az-color az-nextjs. */
     frameworkIcon: string
+    /** The facts the data source cannot supply; each reads Not available instead of a value, None or Not deployed, and an unavailable framework is hidden. */
+    unavailable?: ResourceDetailFact[]
+    /** When it last changed, as an ISO 8601 string; with created unavailable, the card shows Last modified in its place. */
+    modifiedAt?: string
+    /** Who changed it last. */
+    modifiedBy?: string
   }
+
+  /** A fact of the summary card the data source may not supply. */
+  export type ResourceDetailFact = 'deployment' | 'domains' | 'status' | 'created' | 'framework'
 
   export interface ResourceDetailProps {
     /** The resource the page shows. Left out, the sample renders. */
     resource?: ResourceDetailResource
+    /** The resource is loading; with no resource yet, the page draws its skeleton. */
+    loading?: boolean
+    /** The message the failed state shows, with Retry; empty when the load did not fail. */
+    error?: string
   }
 
   const props = withDefaults(defineProps<ResourceDetailProps>(), {
-    resource: undefined
+    resource: undefined,
+    loading: false,
+    error: ''
   })
 
   const emit = defineEmits<{
@@ -271,11 +328,16 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
       value: DropdownMenuItemValue
     ]
     'connect-repository': [event: MouseEvent]
+    retry: [event: MouseEvent]
   }>()
 
   const activeTab = defineModel<ResourceDetailTab>('tab', { default: 'overview' })
 
+  const blocked = computed(() => props.error !== '' || (props.loading && !props.resource))
   const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
+  const heading = computed(
+    () => props.resource?.name ?? (blocked.value ? 'Resource' : resource.value.name)
+  )
 
   const { formatRelativeTime } = useLocale()
   const created = computed(
@@ -289,7 +351,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <h1 class="sr-only">{{ resource.name }}</h1>
+    <h1 class="sr-only">{{ heading }}</h1>
     <ResourceTabBar
       v-model="activeTab"
       :tabs="resourceTabs"
@@ -300,7 +362,17 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
       enter-active-class="animate-content-enter motion-reduce:animate-none"
     >
       <div
-        v-if="activeTab === 'overview'"
+        v-if="blocked"
+        :key="error ? 'error' : 'loading'"
+        class="relative flex min-h-0 flex-1 flex-col"
+      >
+        <ResourceLoadState
+          :error="error"
+          @retry="(event) => emit('retry', event)"
+        />
+      </div>
+      <div
+        v-else-if="activeTab === 'overview'"
         class="relative flex min-h-0 flex-1 flex-col"
       >
         <section class="min-h-0 flex-1">
@@ -1177,6 +1249,50 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
 }
 ```
 
+## `azion-application.ts`
+
+```ts
+import type { ResourceDetailFact, ResourceDetailResource } from './detail-resource.vue'
+
+/** An application as API v6 returns it: the fields the summary card can show. */
+export interface AzionApplication {
+  /** Application id; the page builds its routes from it. */
+  id: string | number
+  /** Application name. */
+  name: string
+  /** Who changed the application last. */
+  last_editor: string
+  /** When the application changed last, as an ISO time. */
+  last_modified: string
+}
+
+export const AZION_APPLICATION_UNAVAILABLE: readonly ResourceDetailFact[] = [
+  'deployment',
+  'domains',
+  'status',
+  'created',
+  'framework'
+]
+
+export const toResourceDetailResource = (
+  application: AzionApplication
+): ResourceDetailResource => ({
+  name: application.name,
+  domain: '',
+  deploymentId: '',
+  environment: '',
+  status: '',
+  statusSeverity: 'neutral',
+  createdAt: new Date(application.last_modified),
+  createdBy: application.last_editor,
+  framework: '',
+  frameworkIcon: '',
+  unavailable: [...AZION_APPLICATION_UNAVAILABLE],
+  modifiedAt: application.last_modified,
+  modifiedBy: application.last_editor
+})
+```
+
 ## `parts/application-deployments-tab.vue`
 
 ```ts
@@ -1584,6 +1700,105 @@ jobs:
 </template>
 ```
 
+## `parts/resource-load-state.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Card from '@aziontech/ui/card'
+  import Skeleton from '@aziontech/ui/skeleton'
+
+  export interface ResourceLoadStateProps {
+    /** The message the failed state shows; empty while the page loads. */
+    error?: string
+  }
+
+  withDefaults(defineProps<ResourceLoadStateProps>(), { error: '' })
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+  }>()
+
+  const facts = ['58%', '44%', '66%', '50%', '40%', '62%']
+</script>
+
+<template>
+  <div class="layout-column layout-boundary flex min-w-0 flex-col">
+    <section
+      class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
+    >
+      <Alert
+        v-if="error"
+        severity="danger"
+        :label="error"
+        action-label="Retry"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
+      <div
+        v-else
+        role="status"
+        aria-busy="true"
+        data-testid="resource-detail-wire"
+      >
+        <span class="sr-only">Loading the resource.</span>
+        <div
+          class="flex flex-col gap-(--layout-section-gap)"
+          aria-hidden="true"
+        >
+          <Card :padded="false">
+            <template #default>
+              <div class="flex flex-col divide-y divide-(--border-default)">
+                <div class="flex items-center gap-(--spacing-sm) p-(--spacing-md)">
+                  <Skeleton
+                    width="2rem"
+                    height="2rem"
+                  />
+                  <Skeleton
+                    width="16rem"
+                    height="1.25rem"
+                  />
+                </div>
+                <div
+                  class="grid grid-cols-1 gap-(--spacing-md) p-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  <div
+                    v-for="(width, index) in facts"
+                    :key="index"
+                    class="flex min-w-0 flex-col gap-(--spacing-xs)"
+                  >
+                    <Skeleton
+                      width="5rem"
+                      height="0.75rem"
+                    />
+                    <Skeleton
+                      :width="width"
+                      height="0.875rem"
+                    />
+                  </div>
+                </div>
+                <div class="p-(--spacing-md)">
+                  <Skeleton
+                    width="70%"
+                    height="0.875rem"
+                  />
+                </div>
+              </div>
+            </template>
+          </Card>
+          <div class="flex flex-col gap-(--layout-group-gap)">
+            <Skeleton
+              width="6rem"
+              height="1rem"
+            />
+            <Skeleton height="8rem" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+```
+
 ## `parts/resource-summary-card.vue`
 
 ```ts
@@ -1598,9 +1813,10 @@ jobs:
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
-  import type { ResourceDetailResource } from '../detail-resource.vue'
+  import type { ResourceDetailFact, ResourceDetailResource } from '../detail-resource.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
+  import SummaryModified from './summary-modified.vue'
   import SummaryStateBand from './summary-state-band.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
 
@@ -1623,7 +1839,10 @@ jobs:
   }>()
 
   const address = computed(() => `https://${props.resource.domain}`)
-  const deployed = computed(() => props.resource.deploymentId !== '')
+  const missing = (fact: ResourceDetailFact) => props.resource.unavailable?.includes(fact) ?? false
+  const deployed = computed(() => !missing('deployment') && props.resource.deploymentId !== '')
+  const addressed = computed(() => deployed.value && !missing('domains'))
+  const createdKnown = computed(() => !missing('created'))
 
   const menu = [
     [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
@@ -1636,25 +1855,29 @@ jobs:
     <template #default>
       <SummarySubjectBand
         icon="az az-globe"
-        :label="deployed ? resource.domain : ''"
-        :href="deployed ? address : ''"
-        :visit="deployed ? address : ''"
+        :label="addressed ? resource.domain : ''"
+        :href="addressed ? address : ''"
+        :visit="addressed ? address : ''"
         actions-label="Resource actions"
         :menu="menu"
         @select="(event, value) => emit('action', event, value)"
       >
         <template
-          v-if="!deployed"
+          v-if="!addressed"
           #subject
         >
-          <span class="truncate text-body-sm text-(--text-muted)">Not deployed yet</span>
+          <span class="truncate text-body-sm text-(--text-muted)">{{
+            missing('deployment') || missing('domains')
+              ? 'Address not available'
+              : 'Not deployed yet'
+          }}</span>
         </template>
       </SummarySubjectBand>
 
       <SummaryFacts>
         <SummaryFact
           label="Deployment"
-          empty="None"
+          :empty="missing('deployment') ? 'Not available' : 'None'"
           class="lg:col-span-2"
         >
           <template v-if="deployed">
@@ -1681,11 +1904,11 @@ jobs:
 
         <SummaryFact
           label="Domains"
-          empty="None"
+          :empty="missing('domains') ? 'Not available' : 'None'"
           class="lg:col-span-2"
         >
           <div
-            v-if="deployed"
+            v-if="addressed"
             class="flex min-w-0"
           >
             <TableCellLink
@@ -1697,18 +1920,33 @@ jobs:
 
         <SummaryFact
           label="Status"
-          empty="Not deployed"
+          :empty="missing('status') ? 'Not available' : 'Not deployed'"
           value-class=""
           class="lg:col-span-2"
         >
           <StatusIndicator
-            v-if="deployed"
+            v-if="deployed && !missing('status')"
             :severity="resource.statusSeverity"
             :label="resource.status"
           />
         </SummaryFact>
 
         <SummaryFact
+          v-if="!createdKnown"
+          key="modified"
+          label="Last modified"
+          empty="Not available"
+          class="lg:col-span-2"
+        >
+          <SummaryModified
+            v-if="resource.modifiedAt"
+            :at="resource.modifiedAt"
+            :by="resource.modifiedBy ?? ''"
+          />
+        </SummaryFact>
+        <SummaryFact
+          v-else
+          key="created"
           label="Created"
           class="lg:col-span-2"
         >
@@ -1737,6 +1975,8 @@ jobs:
         </SummaryFact>
 
         <SummaryFact
+          v-if="!missing('framework')"
+          key="framework"
           label="Framework"
           class="lg:col-span-2"
         >
