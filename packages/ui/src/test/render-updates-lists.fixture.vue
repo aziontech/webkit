@@ -86,7 +86,7 @@
     <Item
       v-for="id in ids"
       :key="id"
-      v-memo="[id === state.value]"
+      v-memo="[]"
       :clickable="id === state.value"
     >
       <Item.Content>
@@ -158,6 +158,7 @@
     </ContextMenu.Group>
   </ContextMenu>
   <NavigationMenu
+    key="navigation-menu-hover"
     v-else-if="scenario === 'navigation-menu'"
     aria-label="Primary"
   >
@@ -171,6 +172,22 @@
           :active="id === 'i1'"
           >{{ id }}</NavigationMenu.Link
         >
+      </NavigationMenu.Item>
+    </NavigationMenu.List>
+  </NavigationMenu>
+  <NavigationMenu
+    key="navigation-menu-active"
+    v-else-if="scenario === 'navigation-menu-active'"
+    aria-label="Primary"
+    :active-key="state.value"
+  >
+    <NavigationMenu.List>
+      <NavigationMenu.Item
+        v-for="id in ids.slice(0, 200)"
+        :key="id"
+        :value="id"
+      >
+        <NavigationMenu.Link :href="`/${id}`">{{ id }}</NavigationMenu.Link>
       </NavigationMenu.Item>
     </NavigationMenu.List>
   </NavigationMenu>
