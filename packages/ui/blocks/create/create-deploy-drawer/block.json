@@ -27,6 +27,7 @@
   "files": [
     "sample.ts",
     "lib/list-format.ts",
+    "lib/deploy-drawer-copy.ts",
     "parts/build-item.vue",
     "parts/deploy-loading.vue",
     "parts/deploy-resources-card.vue",

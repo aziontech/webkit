@@ -5,8 +5,9 @@
   import Popover from '@aziontech/ui/popover'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerBoundProject } from '../sample'
   import type { DeployDrawerProject } from '../types'
   import ProjectMedia from './project-media.vue'
@@ -18,9 +19,17 @@
     boundProjects: DeployDrawerBoundProject[]
     /** The picked project is the one last deployed to. */
     lastUsed?: boolean
+    /** The service the projects serve, named over the project list. */
+    serviceName?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  withDefaults(defineProps<BoundProjectCardProps>(), { lastUsed: false })
+  const props = withDefaults(defineProps<BoundProjectCardProps>(), {
+    lastUsed: false,
+    serviceName: 'web-app',
+    labels: () => ({})
+  })
 
   /** Use an existing project or create one. */
   const projectMode = defineModel<string>('projectMode', { required: true })
@@ -28,10 +37,12 @@
   /** The existing project picked. */
   const projectId = defineModel<string>('projectId', { required: true })
 
-  const projectModes = [
-    { value: 'existing', label: 'Use existing' },
-    { value: 'new', label: 'Create new' }
-  ]
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
+  const projectModes = computed(() => [
+    { value: 'existing', label: copy.value.useExisting },
+    { value: 'new', label: copy.value.createNew }
+  ])
 
   const projectOpen = ref(false)
 
@@ -49,7 +60,7 @@
         :options="projectModes"
         size="medium"
         fluid
-        aria-label="Project"
+        :aria-label="copy.project"
         class="w-full"
       />
     </template>
@@ -65,7 +76,7 @@
               <Item.Title>{{ project.name }}</Item.Title>
               <Tag
                 v-if="lastUsed"
-                label="Last used"
+                :label="copy.lastUsed"
                 severity="info"
                 size="small"
                 class="shrink-0"
@@ -85,7 +96,7 @@
             >
               <Popover.Trigger>
                 <Button
-                  label="Change"
+                  :label="copy.change"
                   variant="outline"
                   size="small"
                   icon="az az-chevron-down"
@@ -95,7 +106,7 @@
               <Popover.Content>
                 <div class="flex min-w-0 flex-col p-(--spacing-2xs)">
                   <p class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)">
-                    Projects serving web-app
+                    {{ copy.projectsServing(serviceName) }}
                   </p>
                   <div class="max-h-72 overflow-y-auto overscroll-contain">
                     <Item
@@ -113,7 +124,7 @@
                           </span>
                           <Tag
                             v-if="index === 0 && entry.environment"
-                            label="Last used"
+                            :label="copy.lastUsed"
                             severity="info"
                             size="small"
                             class="shrink-0"

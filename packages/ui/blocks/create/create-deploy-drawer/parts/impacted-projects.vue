@@ -4,6 +4,7 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerImpact } from '../types'
   import DomainGroupItem from './domain-group-item.vue'
   import ProjectMedia from './project-media.vue'
@@ -13,15 +14,20 @@
     impacted: DeployDrawerImpact[]
     /** The projects are reloading; skeleton rows stand in. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  const props = withDefaults(defineProps<ImpactedProjectsProps>(), { loading: false })
+  const props = withDefaults(defineProps<ImpactedProjectsProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const impactedCount = computed(() =>
     props.impacted.reduce((total, group) => total + group.projects.length, 0)
   )
-
-  const projectsLabel = (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`
 </script>
 
 <template>
@@ -73,11 +79,11 @@
             class="az az-sitemap text-body-xs"
             aria-hidden="true"
           />
-          <span>{{ group.environment }} · {{ projectsLabel(group.projects.length) }}</span>
+          <span>{{ group.environment }} · {{ copy.projectsCount(group.projects.length) }}</span>
         </p>
         <ul
           class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-xs) p-0"
-          :aria-label="`Projects impacted in ${group.environment} (${group.projects.length})`"
+          :aria-label="copy.impactedIn(group.environment, group.projects.length)"
         >
           <li
             v-for="target in group.projects"
@@ -94,7 +100,7 @@
                   <Item.Title>{{ target.name }}</Item.Title>
                   <Tag
                     v-if="target.selected"
-                    label="Selected"
+                    :label="copy.selected"
                     severity="neutral"
                     size="small"
                     class="shrink-0"
@@ -105,6 +111,7 @@
                     v-for="domainGroup in target.domains"
                     :key="domainGroup.environment"
                     :group="domainGroup"
+                    :labels="labels"
                   />
                 </ul>
               </Item.Content>

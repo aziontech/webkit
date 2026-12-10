@@ -5,7 +5,9 @@
   import Item from '@aziontech/ui/item'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type {
     DeployDrawerProject,
     DeployDrawerProjectGroup,
@@ -19,9 +21,11 @@
     project: DeployDrawerProject
     /** The projects to pick from, in groups. */
     projectGroups: DeployDrawerProjectGroup[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  defineProps<ProjectCardProps>()
+  const props = withDefaults(defineProps<ProjectCardProps>(), { labels: () => ({}) })
 
   /** Use an existing project or create one. */
   const projectMode = defineModel<DeployDrawerProjectMode>('projectMode', { required: true })
@@ -29,10 +33,12 @@
   /** The existing project picked. */
   const projectId = defineModel<string>('projectId', { required: true })
 
-  const projectModes = [
-    { value: 'existing', label: 'Use existing' },
-    { value: 'new', label: 'Create new' }
-  ]
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
+  const projectModes = computed(() => [
+    { value: 'existing', label: copy.value.useExisting },
+    { value: 'new', label: copy.value.createNew }
+  ])
 </script>
 
 <template>
@@ -43,7 +49,7 @@
         :options="projectModes"
         size="medium"
         fluid
-        aria-label="Project"
+        :aria-label="copy.project"
         class="w-full"
       />
     </template>
@@ -59,14 +65,14 @@
               <Item.Title>{{ project.name }}</Item.Title>
               <Tag
                 v-if="projectMode === 'new'"
-                label="New"
+                :label="copy.newTag"
                 severity="success"
                 size="small"
                 class="shrink-0"
               />
             </span>
             <Item.Description v-if="projectMode === 'new'">
-              Gets its domains on the first deploy.
+              {{ copy.newProjectDomains }}
             </Item.Description>
             <ul
               v-else
@@ -76,6 +82,7 @@
                 v-for="domainGroup in project.domains"
                 :key="domainGroup.environment"
                 :group="domainGroup"
+                :labels="labels"
               />
             </ul>
           </Item.Content>
@@ -90,7 +97,7 @@
             >
               <DropdownMenu.Trigger>
                 <Button
-                  label="Change"
+                  :label="copy.change"
                   variant="outline"
                   size="small"
                   icon="az az-chevron-down"

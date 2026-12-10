@@ -4,6 +4,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { computed, ref, useId, watch } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from './lib/deploy-drawer-copy'
   import BuildItem from './parts/build-item.vue'
   import DeployDrawerFrame from './parts/deploy-drawer-frame.vue'
   import DeployLoading from './parts/deploy-loading.vue'
@@ -48,6 +49,9 @@
     DeployDrawerVersion
   } from './types'
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type DeployDrawerLabels = Partial<DeployDrawerCopy>
+
   export interface DeployDrawerProps {
     /** The resources and their dependencies. Left out, the sample renders. */
     resources?: DeployDrawerResource[]
@@ -75,6 +79,8 @@
     impactedLoading?: boolean
     /** Why Deploy cannot run, said in the footer; empty leaves Deploy to the other states. */
     blocker?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployDrawerLabels
   }
 
   const props = withDefaults(defineProps<DeployDrawerProps>(), {
@@ -90,7 +96,8 @@
     dependenciesOpen: false,
     dependenciesLoadingKeys: () => [],
     impactedLoading: false,
-    blocker: ''
+    blocker: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -110,6 +117,8 @@
     /** Alerts under the environment choices, for what the chosen environment changes. */
     'environment-alerts'(props: { environment: string; project: DeployDrawerProject }): unknown
   }>()
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const pending = computed(() => props.loading || props.error !== '')
   const resources = computed<DeployDrawerResource[]>(
@@ -165,9 +174,8 @@
         .filter((row) => row.versions.length && versionOf(row)?.id !== liveVersionId(row)).length
   )
 
-  const changeSummary = computed(
-    () =>
-      `${changeCount.value} ${changeCount.value === 1 ? 'change goes' : 'changes go'} live in ${environment.value}.`
+  const changeSummary = computed(() =>
+    copy.value.changeSummary(changeCount.value, environment.value)
   )
 
   const blockerId = useId()
@@ -193,7 +201,7 @@
       props.dependenciesLoadingKeys.length > 0
   )
 
-  const title = computed(() => (props.build ? 'Build and deployment' : 'Deploy'))
+  const title = computed(() => (props.build ? copy.value.buildTitle : copy.value.deploy))
 
   const submit = (event: Event) => {
     if (blocked.value) return
@@ -218,17 +226,21 @@
     :title="title"
     :blocked="blocked"
     :reason-id="blocker ? blockerId : ''"
+    :labels="labels"
     @submit="submit"
   >
     <Transition
       mode="out-in"
       enter-active-class="animate-content-enter motion-reduce:animate-none"
     >
-      <DeployLoading v-if="loading" />
+      <DeployLoading
+        v-if="loading"
+        :labels="labels"
+      />
 
       <SettingsGroup
         v-else-if="error"
-        label="Deploy targets"
+        :label="copy.deployTargets"
       >
         <div class="flex min-w-0 flex-col items-start gap-(--spacing-sm)">
           <Alert
@@ -236,7 +248,7 @@
             :label="error"
           />
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="outline"
             size="small"
             icon="az az-refresh"
@@ -251,12 +263,13 @@
       >
         <legend class="sr-only">{{ title }}</legend>
         <SettingsGroup
-          label="Resources"
-          hint="The service version this deployment sends live, and the version of every module and integration it references."
+          :label="copy.resources"
+          :hint="copy.resourcesHint"
         >
           <BuildItem
             v-if="build"
             :build="build"
+            :labels="labels"
           />
           <DeployResourcesCard
             v-else
@@ -264,6 +277,7 @@
             :resources="resources"
             :dependencies-open="dependenciesOpen"
             :dependencies-loading-keys="dependenciesLoadingKeys"
+            :labels="labels"
           />
         </SettingsGroup>
 
@@ -273,25 +287,27 @@
           class="mt-(--layout-section-gap) flex min-w-0 flex-col data-[pending]:opacity-50"
         >
           <SettingsGroup
-            label="Project"
-            hint="The project whose domains serve the service. Create one to deploy it on a new domain."
+            :label="copy.project"
+            :hint="copy.projectHint"
           >
             <ProjectCard
               v-model:project-mode="projectMode"
               v-model:project-id="projectId"
               :project="project"
               :project-groups="projectGroups"
+              :labels="labels"
             />
           </SettingsGroup>
 
           <SettingsGroup
-            label="Environment"
-            hint="Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project."
+            :label="copy.environment"
+            :hint="copy.environmentHint"
           >
             <EnvironmentChoices
               v-model="environment"
               :environments="environmentChoices"
               name="service-deploy-environment"
+              :labels="labels"
             />
 
             <slot
@@ -303,12 +319,13 @@
 
           <SettingsGroup
             v-if="impacted.length"
-            label="Projects impacted"
-            hint="This environment deploys with shared Deployment Settings, so the deployment reaches every project below, in every environment they are linked to, and the domains they serve."
+            :label="copy.projectsImpacted"
+            :hint="copy.projectsImpactedHint"
           >
             <ImpactedProjects
               :impacted="impacted"
               :loading="impactedLoading"
+              :labels="labels"
             />
           </SettingsGroup>
         </div>
@@ -317,7 +334,7 @@
           class="sr-only"
           role="status"
         >
-          {{ impactedLoading ? 'Loading the projects this deployment reaches' : '' }}
+          {{ impactedLoading ? copy.loadingImpacted : '' }}
         </span>
       </fieldset>
     </Transition>

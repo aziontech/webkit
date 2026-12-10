@@ -15,7 +15,9 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
+
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
 
   export interface DeployDrawerFrameProps {
     /** Drawer title and form name. */
@@ -28,15 +30,21 @@
     blocked?: boolean
     /** The id of the footer text that says why Deploy cannot run. */
     reasonId?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
   const props = withDefaults(defineProps<DeployDrawerFrameProps>(), {
-    title: 'Deploy',
+    title: '',
     description: '',
     loading: false,
     blocked: false,
-    reasonId: ''
+    reasonId: '',
+    labels: () => ({})
   })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+  const heading = computed(() => props.title || copy.value.deploy)
 
   const emit = defineEmits<{
     submit: [event: Event]
@@ -62,8 +70,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Deploy',
-    group: 'Drawer',
+    label: () => copy.value.deploy,
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !props.blocked,
     handler: () => formEl.value?.requestSubmit()
@@ -78,7 +86,7 @@
   >
     <DrawerTrigger>
       <Button
-        label="Deploy"
+        :label="copy.deploy"
         variant="outline"
         size="medium"
         icon="az az-cloud-upload"
@@ -89,13 +97,13 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="title"
+        :aria-label="heading"
         novalidate
         @submit.prevent="onSubmit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>{{ title }}</DrawerTitle>
+            <DrawerTitle>{{ heading }}</DrawerTitle>
             <p
               v-if="description"
               class="text-body-sm text-(--text-muted)"
@@ -112,8 +120,8 @@
             aria-busy="true"
           >
             <SettingsGroup
-              label="Resources"
-              hint="Everything this project serves, at the version this deployment sends live, with the version of every dependency they reference."
+              :label="copy.resources"
+              :hint="copy.frameResourcesHint"
             >
               <div aria-hidden="true">
                 <Skeleton height="var(--size-40)" />
@@ -121,8 +129,8 @@
             </SettingsGroup>
 
             <SettingsGroup
-              label="Environment"
-              hint="Where the deployment goes live. Each environment goes live with its own Deployment Settings."
+              :label="copy.environment"
+              :hint="copy.frameEnvironmentHint"
             >
               <div
                 class="flex min-w-0 flex-col gap-(--spacing-xs)"
@@ -140,7 +148,7 @@
               class="sr-only"
               role="status"
             >
-              Loading the resources and environments for this deployment.
+              {{ copy.loadingTargets }}
             </span>
           </div>
           <slot v-else />
@@ -154,7 +162,7 @@
             <div class="ms-auto flex items-center gap-(--spacing-sm)">
               <Button
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 @click="open = false"
@@ -170,7 +178,7 @@
                   shortcutsEnabled && !blocked ? toAriaKeyshortcuts('meta+enter') : undefined
                 "
               >
-                Deploy
+                {{ copy.deploy }}
                 <Kbd
                   v-if="!blocked"
                   meta

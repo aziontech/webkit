@@ -5,15 +5,21 @@
   import Popover from '@aziontech/ui/popover'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerDomainGroup } from '../types'
 
   export interface DomainGroupItemProps {
     /** The domains of a project in one environment. */
     group: DeployDrawerDomainGroup
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  defineProps<DomainGroupItemProps>()
+  const props = withDefaults(defineProps<DomainGroupItemProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -26,7 +32,7 @@
     />
     <div class="flex min-w-0">
       <Tooltip
-        :content="`Open ${group.domains[0]} in a new tab`"
+        :content="copy.openInNewTab(group.domains[0])"
         class="w-full"
       >
         <Link
@@ -52,7 +58,7 @@
       align="start"
       size="small"
     >
-      <Popover.Trigger :aria-label="`${group.total - 1} more domains`">
+      <Popover.Trigger :aria-label="copy.moreDomains(group.total - 1)">
         <div class="relative shrink-0 cursor-pointer">
           <span
             aria-hidden="true"
@@ -76,8 +82,8 @@
           <Input
             v-if="group.total > 10"
             size="medium"
-            placeholder="Search domains"
-            aria-label="Search domains"
+            :placeholder="copy.searchDomains"
+            :aria-label="copy.searchDomains"
           >
             <template #leading>
               <i
@@ -108,7 +114,7 @@
           class="border-t border-(--border-default) p-(--spacing-2xs)"
         >
           <Button
-            :label="`Load ${Math.min(10, group.total - group.domains.length)} more`"
+            :label="copy.loadMore(Math.min(10, group.total - group.domains.length))"
             variant="ghost"
             size="small"
             class="w-full"

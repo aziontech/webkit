@@ -5,7 +5,9 @@
   import Input from '@aziontech/ui/input'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerDependency } from '../types'
 
   export interface VersionPickerProps {
@@ -13,9 +15,14 @@
     row: DeployDrawerDependency
     /** The version picked now, marked selected. */
     selectedId?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  withDefaults(defineProps<VersionPickerProps>(), { selectedId: '' })
+  const props = withDefaults(defineProps<VersionPickerProps>(), {
+    selectedId: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     pick: [id: string]
@@ -23,10 +30,12 @@
 
   const open = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
   const versionSummary = (row: DeployDrawerDependency) =>
     row.total > row.versions.length
-      ? `${row.versions.length} of ${row.total} Ready versions`
-      : `${row.total} Ready versions`
+      ? copy.value.versionsShown(row.versions.length, row.total)
+      : copy.value.versionsCount(row.total)
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -36,8 +45,8 @@
   <Button
     v-if="!row.versions.length && row.buildHref"
     :href="row.buildHref"
-    label="Build version"
-    :aria-label="`Build a version of ${row.name}`"
+    :label="copy.buildVersion"
+    :aria-label="copy.buildVersionOf(row.name)"
     variant="outline"
     size="small"
     icon="az az-arrow-right"
@@ -52,8 +61,8 @@
   >
     <DropdownMenu.Trigger>
       <Button
-        label="Change version"
-        :aria-label="`Change version of ${row.name}`"
+        :label="copy.changeVersion"
+        :aria-label="copy.changeVersionOf(row.name)"
         variant="outline"
         size="small"
         icon="az az-chevron-down"
@@ -69,8 +78,8 @@
         <Input
           v-if="row.total > row.versions.length"
           size="medium"
-          placeholder="Search versions"
-          aria-label="Search versions"
+          :placeholder="copy.searchVersions"
+          :aria-label="copy.searchVersions"
         >
           <template #leading>
             <i
@@ -88,7 +97,9 @@
         :value="entry.id"
         :label="entry.name"
         :selected="entry.id === selectedId"
-        :aria-label="`${entry.name}${entry.active ? ', active' : ''}, by ${entry.author}, ${ago(entry.createdAt)}`"
+        :aria-label="
+          copy.versionLabel(entry.name, !!entry.active, entry.author, ago(entry.createdAt))
+        "
       >
         <template #leading>
           <Avatar
@@ -102,7 +113,7 @@
           <span class="truncate">{{ entry.name }}</span>
           <Tag
             v-if="entry.active"
-            label="Active"
+            :label="copy.active"
             severity="success"
             size="small"
             class="shrink-0"
@@ -119,7 +130,7 @@
     >
       <div class="border-t border-(--border-default) px-(--spacing-2xs) pt-(--spacing-2xs)">
         <Button
-          :label="`Load ${Math.min(row.versions.length, row.total - row.versions.length)} more`"
+          :label="copy.loadMore(Math.min(row.versions.length, row.total - row.versions.length))"
           variant="ghost"
           size="small"
           class="w-full"

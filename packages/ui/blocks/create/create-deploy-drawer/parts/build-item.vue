@@ -3,15 +3,21 @@
   import Spinner from '@aziontech/ui/spinner'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerBuild } from '../types'
 
   export interface BuildItemProps {
     /** The build in progress. */
     build: DeployDrawerBuild
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  defineProps<BuildItemProps>()
+  const props = withDefaults(defineProps<BuildItemProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
   const seconds = (value: number) =>
@@ -44,9 +50,7 @@
           class="shrink-0"
         />
       </span>
-      <Item.Description
-        >Building… Project and environment unlock when the build finishes.</Item.Description
-      >
+      <Item.Description>{{ copy.building }}</Item.Description>
     </Item.Content>
     <Item.Actions>
       <span

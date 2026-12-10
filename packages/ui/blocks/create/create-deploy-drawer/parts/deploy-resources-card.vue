@@ -7,8 +7,9 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { reactive } from 'vue'
+  import { computed, reactive } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import { listFormat } from '../lib/list-format'
   import type { DeployDrawerDependency, DeployDrawerResource } from '../types'
   import VersionPicker from './version-picker.vue'
@@ -20,12 +21,19 @@
     dependenciesOpen?: boolean
     /** Keys of the resources whose dependencies are reloading; skeleton rows stand in. */
     dependenciesLoadingKeys?: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
   const props = withDefaults(defineProps<DeployResourcesCardProps>(), {
     dependenciesOpen: false,
-    dependenciesLoadingKeys: () => []
+    dependenciesLoadingKeys: () => [],
+    labels: () => ({})
   })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
+  const others = (names: string[] | undefined) => listFormat(names ?? [], copy.value.listAnd)
 
   /** The picked version id per resource key; a resource with no pick shows its first version. */
   const picks = defineModel<Record<string, string>>('picks', { default: () => ({}) })
@@ -45,10 +53,7 @@
 
   const sharedDependencyLabel = (row: DeployDrawerResource) => {
     const shared = sharedDependency(row)
-    return (
-      `${shared?.name} is shared, so it deploys at one version. ` +
-      `Changing it here changes it for ${listFormat(shared?.sharedWith ?? [])} too.`
-    )
+    return copy.value.sharedDependency(shared?.name ?? '', others(shared?.sharedWith))
   }
 
   const dependenciesLoading = (row: DeployDrawerResource) =>
@@ -86,7 +91,7 @@
               <Item.Title>{{ row.name }}</Item.Title>
               <Tag
                 v-if="!row.note"
-                :label="row.versions.length ? 'Ready' : 'No ready version'"
+                :label="row.versions.length ? copy.ready : copy.noReadyVersion"
                 :severity="row.versions.length ? 'success' : 'warning'"
                 size="small"
                 class="shrink-0"
@@ -104,6 +109,7 @@
               v-model:open="versionOpen[row.key]"
               :row="row"
               :selected-id="versionOf(row)?.id"
+              :labels="labels"
               @pick="(id: string) => pickVersion(row, id)"
             />
           </Item.Actions>
@@ -118,7 +124,7 @@
           >
             <Accordion.Item value="dependencies">
               <Accordion.Trigger>
-                <span class="text-label-sm text-(--text-default)">Dependencies</span>
+                <span class="text-label-sm text-(--text-default)">{{ copy.dependencies }}</span>
               </Accordion.Trigger>
               <Accordion.Content>
                 <div class="min-w-0">
@@ -158,7 +164,7 @@
                     v-else-if="!row.dependencies.length"
                     class="text-body-sm text-(--text-muted)"
                   >
-                    {{ row.name }} references no other resources.
+                    {{ copy.noDependencies(row.name) }}
                   </p>
                   <div
                     v-else
@@ -194,15 +200,15 @@
                             <Item.Title>{{ dependency.name }}</Item.Title>
                             <Tooltip
                               v-if="dependency.sharedWith?.length"
-                              :content="`Also referenced by ${listFormat(dependency.sharedWith ?? [])}.`"
+                              :content="copy.alsoReferencedBy(others(dependency.sharedWith))"
                             >
                               <span
                                 tabindex="0"
                                 class="inline-flex shrink-0 rounded-(--shape-button) focus-ring"
-                                :aria-label="`Shared, also referenced by ${listFormat(dependency.sharedWith ?? [])}`"
+                                :aria-label="copy.sharedLabel(others(dependency.sharedWith))"
                               >
                                 <Tag
-                                  label="Shared"
+                                  :label="copy.shared"
                                   severity="info"
                                   size="small"
                                   icon="az az-link"
@@ -211,7 +217,7 @@
                             </Tooltip>
                             <Tag
                               v-if="!dependency.note"
-                              :label="dependency.versions.length ? 'Ready' : 'No ready version'"
+                              :label="dependency.versions.length ? copy.ready : copy.noReadyVersion"
                               :severity="dependency.versions.length ? 'success' : 'warning'"
                               size="small"
                               class="shrink-0"
@@ -219,9 +225,7 @@
                           </span>
                           <Item.Description>
                             {{
-                              dependency.note ||
-                              versionOf(dependency)?.name ||
-                              'Build a version to deploy it.'
+                              dependency.note || versionOf(dependency)?.name || copy.buildToDeploy
                             }}
                           </Item.Description>
                         </Item.Content>
@@ -230,6 +234,7 @@
                             v-model:open="versionOpen[dependency.key]"
                             :row="dependency"
                             :selected-id="versionOf(dependency)?.id"
+                            :labels="labels"
                             @pick="(id: string) => pickVersion(dependency, id)"
                           />
                         </Item.Actions>
@@ -240,7 +245,7 @@
                     class="sr-only"
                     role="status"
                   >
-                    {{ dependenciesLoading(row) ? 'Loading dependencies' : '' }}
+                    {{ dependenciesLoading(row) ? copy.loadingDependencies : '' }}
                   </span>
                 </div>
               </Accordion.Content>
