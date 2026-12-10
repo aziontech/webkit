@@ -80,81 +80,8 @@ No built-in strings: every visible text comes from `items`, and the accessible n
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import PlanFeatureList from '@aziontech/ui/plan-feature-list'
-
-  const features = [
-    { label: 'Unlimited applications' },
-    { label: 'Unlimited workloads' },
-    { label: 'Custom domains' },
-    { label: 'Priority support' }
-  ]
-</script>
-
-<template>
-  <PlanFeatureList
-    :items="features"
-    aria-label="Pro plan features"
-  />
-</template>
-```
-
-### Columns
-
-```vue
-<script setup>
-  import PlanFeatureList from '@aziontech/ui/plan-feature-list'
-
-  const features = [
-    { label: 'Unlimited applications' },
-    { label: 'Unlimited workloads' },
-    { label: 'Custom domains' },
-    { label: 'Priority support' },
-    { label: 'Real-Time Metrics' },
-    { label: 'Data Stream' },
-    { label: 'Web Application Firewall' },
-    { label: 'Team permissions' }
-  ]
-</script>
-
-<template>
-  <PlanFeatureList
-    :items="features"
-    :columns="2"
-    aria-label="Pro plan features"
-  />
-</template>
-```
-
-### WithDescriptions
-
-```vue
-<script setup>
-  import PlanFeatureList from '@aziontech/ui/plan-feature-list'
-
-  const features = [
-    {
-      label: 'Unlimited applications',
-      description: 'Deploy as many applications as your projects need.'
-    },
-    {
-      label: 'Custom domains',
-      description: 'Serve every application from your own domain, with managed certificates.'
-    },
-    {
-      label: 'Priority support',
-      description: 'Reach the support team by chat and get an answer within one business day.'
-    }
-  ]
-</script>
-
-<template>
-  <PlanFeatureList
-    :items="features"
-    aria-label="Pro plan features"
-  />
-</template>
-```
+- Default: `examples/plan-feature-list/default.vue`
+- Columns: `examples/plan-feature-list/columns.vue`
+- WithDescriptions: `examples/plan-feature-list/with-descriptions.vue`

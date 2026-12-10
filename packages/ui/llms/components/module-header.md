@@ -80,83 +80,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import ModuleHeader from '@aziontech/ui/module-header'
-</script>
-
-<template>
-  <ModuleHeader
-    eyebrow="Platform"
-    title="Everything runs at the edge"
-    description="One platform for applications, security and observability."
-  />
-</template>
-```
-
-### Alignments
-
-```vue
-<script setup>
-  import ModuleHeader from '@aziontech/ui/module-header'
-</script>
-
-<template>
-  <div>
-    <ModuleHeader
-      align="center"
-      eyebrow="Platform"
-      title="Build once, run everywhere"
-      description="One deploy serves your application from every region, with no servers to manage."
-    />
-    <ModuleHeader
-      align="start"
-      eyebrow="Observability"
-      title="See every request as it happens"
-      description="Logs, metrics and traces stream to one place, ready to query in seconds."
-    />
-    <ModuleHeader
-      align="split"
-      eyebrow="Security"
-      title="Protect every request"
-      description="Firewall rules, bot protection and DDoS mitigation run before your code, on the same network, so a blocked request never costs you compute."
-    />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import ModuleHeader from '@aziontech/ui/module-header'
-</script>
-
-<template>
-  <div>
-    <ModuleHeader
-      size="small"
-      align="start"
-      eyebrow="Functions"
-      title="Runtime APIs"
-      description="Fetch, streams and crypto work the way they do in the browser."
-    />
-    <ModuleHeader
-      size="medium"
-      align="start"
-      eyebrow="Security"
-      title="Protect every request"
-      description="Firewall rules and bot protection run before your code, on the same network."
-    />
-    <ModuleHeader
-      size="large"
-      align="start"
-      eyebrow="Platform"
-      title="Build once, run everywhere"
-      description="One deploy serves your application from every region, with no servers to manage."
-    />
-  </div>
-</template>
-```
+- Default: `examples/module-header/default.vue`
+- Alignments: `examples/module-header/alignments.vue`
+- Sizes: `examples/module-header/sizes.vue`

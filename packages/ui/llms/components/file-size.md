@@ -75,32 +75,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import FileSize from '@aziontech/ui/file-size'
-</script>
-
-<template>
-  <ul class="flex flex-col gap-(--spacing-xs)">
-    <li><FileSize :bytes="0" /></li>
-    <li><FileSize :bytes="512" /></li>
-    <li><FileSize :bytes="24678" /></li>
-    <li><FileSize :bytes="1258291" /></li>
-    <li><FileSize :bytes="5368709120" /></li>
-  </ul>
-</template>
-```
-
-### Unknown
-
-```vue
-<script setup>
-  import FileSize from '@aziontech/ui/file-size'
-</script>
-
-<template>
-  <FileSize />
-</template>
-```
+- Default: `examples/file-size/default.vue`
+- Unknown: `examples/file-size/unknown.vue`

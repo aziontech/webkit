@@ -11,9 +11,9 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## How this file is cut
 
 - Each component appears with its first example only, its sub-component notes cut to their first sentence, related names without links, and without its right-to-left, internationalization and responsive notes.
-- Each block appears with its guidelines, its building blocks as names and its variants as names; the code is on the block page.
+- Each block appears with its guidelines, its building blocks as names and its variants as names; the block page names its files.
 - Classes on a component tag: Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot. A component marked style seam says so on its own entry.
-- Every page under `llms/` is complete: open it (the path is in the comment above each entry) for every example, part and variant.
+- Every page under `llms/` is complete: open it (the path is in the comment above each entry) for every example, part, variant and file.
 
 ---
 
@@ -2073,7 +2073,7 @@ Do not guess a component name or import path. Look it up.
    - `get_component`, `get_import`, `get_usage_example`, `get_best_practices` — **`name`** (kebab-case, e.g. `"bar-list"`).
    - `list_components` — `category`, `surface`, `cursor`, `limit`; `list_categories` — none; `list_tokens` — `category` (a group such as `bg`, or one token name such as `--bg-surface`; each semantic token comes with its light and dark value and its purpose); `list_assets` — `kind`, `query`.
    - `validate_usage` — `import`, `classes`, `component`: confirm a subpath is real and a class string is allowed.
-2. No MCP? Read `node_modules/@aziontech/ui/llms/llms.txt`. It links one Markdown page per block (`llms/blocks/<id>.md`: guidelines, variants, the primary SFC), per component (`llms/components/<name>.md`: props, events, slots, examples, accessibility, do and don't, with the same data as JSON in `<name>.json`) and per foundation (`llms/foundations/`: tokens, color, typography, spacing, motion, i18n, RTL, devices). `llms-full.txt` is every page in one file.
+2. No MCP? Read `node_modules/@aziontech/ui/llms/llms.txt`. It links one Markdown page per block (`llms/blocks/<id>.md`: guidelines, variants and the path of each file the block ships under `blocks/`), per component (`llms/components/<name>.md`: props, events, slots, examples, accessibility, do and don't, with the same data as JSON in `<name>.json`) and per foundation (`llms/foundations/`: tokens, color, typography, spacing, motion, i18n, RTL, devices). `llms-full.txt` is every page in one file.
 3. Read the catalog directly. `node_modules/@aziontech/ui/catalog.json` has an `imports` object; every key is a real published subpath (`button`, `empty-state`, `table`, ...). If a subpath is not a key there, it does not exist.
 
 ## App-level setup (`setup` in the catalog)

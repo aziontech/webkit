@@ -61,68 +61,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Progress from '@aziontech/ui/progress'
-</script>
-
-<template>
-  <Progress
-    :value="60"
-    aria-label="Uploading site-assets.zip"
-  />
-</template>
-```
-
-### Shapes
-
-```vue
-<script setup>
-  import Progress from '@aziontech/ui/progress'
-</script>
-
-<template>
-  <div class="flex w-(--container-2xs) flex-col gap-(--spacing-md)">
-    <Progress
-      :value="60"
-      variant="rounded"
-      aria-label="Uploading site-assets.zip"
-    />
-    <Progress
-      :value="60"
-      variant="flat"
-      aria-label="Building docs-site"
-    />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Progress from '@aziontech/ui/progress'
-</script>
-
-<template>
-  <div class="flex w-(--container-2xs) flex-col gap-(--spacing-md)">
-    <Progress
-      :value="60"
-      size="small"
-      aria-label="Uploading logo.svg"
-    />
-    <Progress
-      :value="60"
-      size="medium"
-      aria-label="Uploading site-assets.zip"
-    />
-    <Progress
-      :value="60"
-      size="large"
-      aria-label="Uploading backup.tar.gz"
-    />
-  </div>
-</template>
-```
+- Default: `examples/progress/default.vue`
+- Shapes: `examples/progress/shapes.vue`
+- Sizes: `examples/progress/sizes.vue`

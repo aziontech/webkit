@@ -27,6 +27,7 @@ import {
   renderGuidelinesFile,
   renderMarkdownFile
 } from './content.ts'
+import { inlineLlmsPages } from './llms-pages.ts'
 import {
   AZION_UI,
   CATALOG,
@@ -349,6 +350,12 @@ export function docsPlugin(): Plugin {
           createReadStream(proposal.file).pipe(res)
           return
         }
+        const page = url.startsWith('/llms/') ? inlineLlmsPages()[url.slice('/llms/'.length)] : null
+        if (page) {
+          res.setHeader('Content-Type', MIME['.md'])
+          res.end(page)
+          return
+        }
         for (const { prefix, dir, only } of STATIC_DIRS) {
           if (!url.startsWith(prefix)) continue
           if (only && !only.test(url.slice(prefix.length))) continue
@@ -366,6 +373,8 @@ export function docsPlugin(): Plugin {
       const out = config.build.outDir
       if (existsSync(LLMS)) {
         cpSync(LLMS, join(out, 'llms'), { recursive: true })
+        for (const [file, text] of Object.entries(inlineLlmsPages()))
+          writeFileSync(join(out, 'llms', file), text)
         if (existsSync(join(LLMS, 'llms.txt')))
           writeFileSync(
             join(out, 'llms.txt'),

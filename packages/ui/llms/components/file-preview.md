@@ -129,72 +129,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup lang="ts">
-  import FilePreview from '@aziontech/ui/file-preview'
-
-  const settings = JSON.stringify({
-    name: 'acme-store',
-    domains: ['www.example.com', 'shop.example.com'],
-    cache: { ttl: 3600, browser: true },
-    origin: { host: 'origin.example.com', protocol: 'https' }
-  })
-
-  const onDownload = (event: MouseEvent) => {
-    event.preventDefault()
-  }
-</script>
-
-<template>
-  <FilePreview
-    class="max-w-(--container-md)"
-    file-name="settings.json"
-    mime-type="application/json"
-    :bytes="182"
-    :content="settings"
-    @download="onDownload"
-  />
-</template>
-```
-
-### Image
-
-```vue
-<script setup lang="ts">
-  import illustration from '@aziontech/ui/assets/ai-gateway.svg'
-  import FilePreview from '@aziontech/ui/file-preview'
-</script>
-
-<template>
-  <FilePreview
-    class="max-w-(--container-md)"
-    file-name="ai-gateway.svg"
-    mime-type="image/svg+xml"
-    :bytes="18432"
-    :src="illustration"
-  />
-</template>
-```
-
-### PDF
-
-```vue
-<script setup lang="ts">
-  import FilePreview from '@aziontech/ui/file-preview'
-
-  const invoice =
-    'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAyMjMgPj4Kc3RyZWFtCkJUIC9GMSAxOCBUZiA1NiA3NjAgVGQgKEFjbWUgSW5jLiAtIEludm9pY2UgMTA0MikgVGogMCAtMjggVGQgL0YxIDExIFRmIChCaWxsIHRvOiBKYW5lIERvZSwgMTAwIE1hcmtldCBTdHJlZXQsIFNhbiBGcmFuY2lzY28sIENBIDk0MTA1KSBUaiAwIC0xOCBUZCAoRWRnZSBTdG9yYWdlLCBOb3ZlbWJlciAyMDI2OiAkNDkuMDApIFRqIDAgLTE4IFRkIChUb3RhbCBkdWU6ICQ0OS4wMCkgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA1MTUgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo1ODUKJSVFT0YK'
-</script>
-
-<template>
-  <FilePreview
-    class="max-w-(--container-2xl)"
-    file-name="acme-invoice-1042.pdf"
-    mime-type="application/pdf"
-    :bytes="768"
-    :base64="invoice"
-  />
-</template>
-```
+- Default: `examples/file-preview/default.vue`
+- Image: `examples/file-preview/image.vue`
+- PDF: `examples/file-preview/pdf.vue`

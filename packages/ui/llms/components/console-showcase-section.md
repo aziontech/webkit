@@ -96,56 +96,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import ConsoleMockup from '@aziontech/ui/console-mockup'
-  import ConsoleShowcaseSection from '@aziontech/ui/console-showcase-section'
-
-  const tabs = [
-    { value: 'workloads-list', title: 'Workloads' },
-    { value: 'workload-deployments', title: 'Deployments' },
-    { value: 'workload-deploy-logs', title: 'Logs' }
-  ]
-</script>
-
-<template>
-  <ConsoleShowcaseSection
-    eyebrow="Console"
-    title="One console for every workload"
-    description="Deploy, observe and secure from the same place."
-    :tabs="tabs"
-    :crop="0.2"
-  >
-    <template #scene="{ tab }">
-      <ConsoleMockup :name="tab ?? 'workloads-list'" />
-    </template>
-  </ConsoleShowcaseSection>
-</template>
-```
-
-### Diagram
-
-```vue
-<script setup>
-  import ConsoleShowcaseSection from '@aziontech/ui/console-showcase-section'
-  import Illustration from '@aziontech/ui/illustration'
-</script>
-
-<template>
-  <ConsoleShowcaseSection
-    variant="diagram"
-    title="Requests take the shortest path"
-    :primary-action="{ label: 'See the network', href: '/network', trailing: true }"
-  >
-    <template #scene>
-      <Illustration
-        name="global-network"
-        aria-label="Requests routed to the nearest location"
-        class="max-w-(--container-lg)"
-      />
-    </template>
-  </ConsoleShowcaseSection>
-</template>
-```
+- Default: `examples/console-showcase-section/default.vue`
+- Diagram: `examples/console-showcase-section/diagram.vue`

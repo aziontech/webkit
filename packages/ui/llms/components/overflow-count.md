@@ -91,50 +91,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Link from '@aziontech/ui/link'
-  import OverflowCount from '@aziontech/ui/overflow-count'
-
-  const domains = ['shop.example.com', 'api.example.com', 'img.example.com', 'docs.example.com']
-</script>
-
-<template>
-  <div class="flex w-full max-w-(--container-xs) min-w-0 items-center gap-(--spacing-xs)">
-    <Link
-      :href="`https://${domains[0]}`"
-      :label="domains[0]"
-      target="_blank"
-      size="small"
-    />
-    <OverflowCount
-      :items="domains.slice(1).map((label) => ({ label, href: `https://${label}` }))"
-      :noun="{ one: 'domain', other: 'domains' }"
-    />
-  </div>
-</template>
-```
-
-### Long list
-
-```vue
-<script setup>
-  import OverflowCount from '@aziontech/ui/overflow-count'
-
-  const regions = ['north', 'south', 'east', 'west']
-  const tiers = ['edge', 'core', 'cache', 'origin', 'shield', 'relay', 'gateway', 'store', 'queue']
-  const tags = regions.flatMap((region) => tiers.map((tier) => `${region}-${tier}`)).slice(0, 34)
-</script>
-
-<template>
-  <div class="flex items-center gap-(--spacing-xs)">
-    <span class="text-body-sm text-(--text-default)">{{ tags[0] }}</span>
-    <OverflowCount
-      :items="tags.slice(1)"
-      :noun="{ one: 'tag', other: 'tags' }"
-    />
-  </div>
-</template>
-```
+- Default: `examples/overflow-count/default.vue`
+- Long list: `examples/overflow-count/long-list.vue`

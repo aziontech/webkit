@@ -155,7 +155,7 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 
 ## Variants
 
-- `Default` — primary (the code below)
+- `Default` — primary (the files below)
 - `SessionExpired` — 401: the session ended. Your session expired, why (signed out after 12 hours for security), and Sign in, which brings the user back to the same address. Rendered signed out, without the console rail.
 - `Forbidden` — 403: the address exists but the user's role does not include it. You don't have access to this page, who can grant it, and Request access with Switch account.
 - `RateLimited` — 429: the account sent more requests than the limit allows. Too many requests, nothing was lost, and Try again with About rate limits.
@@ -165,125 +165,8 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 
 Each variant is the same screen in another state: `get_block("state/state-error-page", { variant })`, or the file under `blocks/state/state-error-page/variants/`.
 
-## Code (`Default`)
+## Files
 
-```vue
-<script setup lang="ts">
-  import Button from '@aziontech/ui/button'
-  import CopyButton from '@aziontech/ui/copy-button'
-  import EmptyState from '@aziontech/ui/empty-state'
-  import StatusCode from '@aziontech/ui/status-code'
-  import Timestamp from '@aziontech/ui/timestamp'
+The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add state/state-error-page`.
 
-  export interface StateErrorPageProps {
-    /** HTTP status code the page answers with. */
-    code?: number
-    /** Machine-readable error code shown in the reference line (NOT_FOUND). */
-    errorCode?: string
-    /** What happened, in the user's words. */
-    title?: string
-    /** Why it may have happened and what to do next, in one sentence. */
-    description?: string
-    /** The ID of the failed request, to quote to support. */
-    requestId?: string
-    /** When the request failed, as an ISO string. */
-    time?: string
-    /** Where Go to home goes. */
-    homeHref?: string
-    /** Where Docs goes; it opens in a new tab. */
-    docsHref?: string
-  }
-
-  withDefaults(defineProps<StateErrorPageProps>(), {
-    code: 404,
-    errorCode: 'NOT_FOUND',
-    title: 'Page not found',
-    description: 'There is nothing at this address. Check the URL or head back to the start.',
-    requestId: 'req_7f3c91ab',
-    time: '2026-11-18T14:02:11Z',
-    homeHref: '/',
-    docsHref: 'https://example.com/docs'
-  })
-
-  const emit = defineEmits<{
-    home: [event: MouseEvent]
-  }>()
-
-  defineSlots<{
-    /** Replaces Go to home and Docs; two buttons at most. */
-    actions(): unknown
-  }>()
-</script>
-
-<template>
-  <div
-    data-block="state/state-error-page"
-    class="flex w-full flex-1 flex-col items-center justify-center px-(--spacing-md) py-(--spacing-xl)"
-  >
-    <h1 class="sr-only">Error {{ code }}</h1>
-    <div class="w-full max-w-(--container-md)">
-      <EmptyState
-        :title="title"
-        :description="description"
-      >
-        <template #icon>
-          <StatusCode :code="code" />
-        </template>
-        <template #actions>
-          <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
-            <slot name="actions">
-              <Button
-                label="Go to home"
-                variant="secondary"
-                size="medium"
-                icon="az az-home"
-                :href="homeHref"
-                @click="(event: MouseEvent) => emit('home', event)"
-              />
-              <Button
-                label="Docs"
-                aria-label="Docs (opens in a new tab)"
-                variant="outline"
-                icon="az az-book"
-                size="medium"
-                :href="docsHref"
-                target="_blank"
-              />
-            </slot>
-          </div>
-          <div
-            class="flex flex-col items-center gap-(--spacing-2xs) text-body-xs text-(--text-muted)"
-          >
-            <p
-              class="m-0 flex flex-col items-center justify-center gap-(--spacing-2xs)"
-              data-testid="state-error-page__reference"
-            >
-              <span>
-                Code <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
-              </span>
-              <span
-                class="inline-flex max-w-full flex-wrap items-center justify-center gap-(--spacing-2xs)"
-              >
-                ID
-                <bdi class="text-label-code-sm whitespace-nowrap text-(--text-default)">{{
-                  requestId
-                }}</bdi>
-                <CopyButton
-                  :value="requestId"
-                  aria-label="Copy the request ID"
-                  copied-label="Request ID copied"
-                  size="small"
-                />
-              </span>
-            </p>
-            <Timestamp
-              :value="time"
-              format="utc"
-            />
-          </div>
-        </template>
-      </EmptyState>
-    </div>
-  </div>
-</template>
-```
+- `blocks/state/state-error-page/state-error-page.vue` (`Default`)

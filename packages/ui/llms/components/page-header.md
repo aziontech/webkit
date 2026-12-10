@@ -100,78 +100,8 @@ No built-in strings: the title, description and every region come from the consu
 
 ## Examples
 
-### ListPage
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import PageHeader from '@aziontech/ui/page-header'
-</script>
-
-<template>
-  <PageHeader
-    title="Resources"
-    description="View and manage your resources."
-  >
-    <template #actions>
-      <Button
-        label="Documentation"
-        icon="az az-book"
-        variant="outline"
-        size="medium"
-        href="https://example.com/docs/resources"
-        target="_blank"
-      />
-      <Button
-        label="Create resource"
-        icon="az az-plus"
-        variant="primary"
-        size="medium"
-      />
-    </template>
-  </PageHeader>
-</template>
-```
-
-### SettingsPage
-
-```vue
-<script setup>
-  import PageHeader from '@aziontech/ui/page-header'
-</script>
-
-<template>
-  <PageHeader
-    title="Settings"
-    description="Core configuration for this resource."
-    size="small"
-  />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import PageHeader from '@aziontech/ui/page-header'
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-xl)">
-    <PageHeader
-      title="Start a new project"
-      description="Start from a repository or use a framework template."
-      size="large"
-    />
-    <PageHeader
-      title="Resources"
-      description="View and manage your resources."
-    />
-    <PageHeader
-      title="Settings"
-      description="Core configuration for this resource."
-      size="small"
-    />
-  </div>
-</template>
-```
+- ListPage: `examples/page-header/default.vue`
+- SettingsPage: `examples/page-header/settings-page.vue`
+- Sizes: `examples/page-header/sizes.vue`

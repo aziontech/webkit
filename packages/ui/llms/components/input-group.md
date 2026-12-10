@@ -113,74 +113,8 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Field from '@aziontech/ui/field'
-  import InputGroupInput from '@aziontech/ui/input-group-input'
-  import InputGroupRoot from '@aziontech/ui/input-group-root'
-</script>
-
-<template>
-  <Field class="w-full max-w-(--container-xs)">
-    <Field.Label>Domain</Field.Label>
-    <InputGroupRoot>
-      <InputGroupInput placeholder="example.com" />
-    </InputGroupRoot>
-  </Field>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Field from '@aziontech/ui/field'
-  import InputGroup from '@aziontech/ui/input-group'
-
-  const sizes = [
-    { size: 'small', label: 'Domain, small' },
-    { size: 'medium', label: 'Domain, medium' },
-    { size: 'large', label: 'Domain, large' }
-  ]
-</script>
-
-<template>
-  <div class="flex w-full max-w-(--container-xs) flex-col gap-(--spacing-md)">
-    <Field
-      v-for="item in sizes"
-      :key="item.size"
-    >
-      <Field.Label>{{ item.label }}</Field.Label>
-      <InputGroup
-        dir="ltr"
-        :size="item.size"
-      >
-        <InputGroup.Addon>https://</InputGroup.Addon>
-        <InputGroup.Input placeholder="example" />
-        <InputGroup.Addon>.com</InputGroup.Addon>
-      </InputGroup>
-    </Field>
-  </div>
-</template>
-```
-
-### WithAddonStart
-
-```vue
-<script setup>
-  import Field from '@aziontech/ui/field'
-  import InputGroup from '@aziontech/ui/input-group'
-</script>
-
-<template>
-  <Field class="w-full max-w-(--container-xs)">
-    <Field.Label>Domain</Field.Label>
-    <InputGroup dir="ltr">
-      <InputGroup.Addon>https://</InputGroup.Addon>
-      <InputGroup.Input placeholder="example" />
-    </InputGroup>
-  </Field>
-</template>
-```
+- Default: `examples/input-group/default.vue`
+- Sizes: `examples/input-group/sizes.vue`
+- WithAddonStart: `examples/input-group/with-addon-start.vue`

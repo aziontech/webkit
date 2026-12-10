@@ -90,74 +90,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import Subheader from '@aziontech/ui/subheader'
-</script>
-
-<template>
-  <Subheader
-    title="Payment information"
-    description="Where invoices are sent, and whether the plan renews on its own."
-    anchor="payment-information"
-  >
-    <template #actions>
-      <Button
-        label="Update"
-        variant="outline"
-        size="medium"
-      />
-    </template>
-  </Subheader>
-</template>
-```
-
-### WithActions
-
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import Subheader from '@aziontech/ui/subheader'
-</script>
-
-<template>
-  <Subheader
-    title="Payment methods"
-    description="Every card on the account. Invoices are charged to the default one."
-    anchor="payment-methods"
-  >
-    <template #actions>
-      <Button
-        label="Add payment method"
-        variant="outline"
-        size="medium"
-        icon="az az-plus"
-      />
-    </template>
-  </Subheader>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Subheader from '@aziontech/ui/subheader'
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-lg)">
-    <Subheader
-      title="Delivery Settings"
-      description="How the service answers requests at the edge."
-    />
-    <Subheader
-      title="Recent activity"
-      size="small"
-    />
-  </div>
-</template>
-```
+- Default: `examples/subheader/default.vue`
+- WithActions: `examples/subheader/with-actions.vue`
+- Sizes: `examples/subheader/sizes.vue`

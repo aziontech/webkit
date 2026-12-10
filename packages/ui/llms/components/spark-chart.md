@@ -64,78 +64,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import SparkChart from '@aziontech/ui/spark-chart'
-</script>
-
-<template>
-  <div class="w-full max-w-(--container-3xs)">
-    <SparkChart :values="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]" />
-  </div>
-</template>
-```
-
-### Types
-
-```vue
-<script setup>
-  import SparkChart from '@aziontech/ui/spark-chart'
-</script>
-
-<template>
-  <div class="flex flex-wrap gap-(--spacing-lg)">
-    <div class="w-full max-w-(--container-3xs)">
-      <SparkChart
-        type="area"
-        :values="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
-      />
-    </div>
-    <div class="w-full max-w-(--container-3xs)">
-      <SparkChart
-        type="line"
-        :values="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
-      />
-    </div>
-    <div class="w-full max-w-(--container-3xs)">
-      <SparkChart
-        type="bar"
-        :values="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
-      />
-    </div>
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import SparkChart from '@aziontech/ui/spark-chart'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-end gap-(--spacing-lg)">
-    <div class="w-full max-w-(--container-3xs)">
-      <SparkChart
-        size="small"
-        :values="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
-      />
-    </div>
-    <div class="w-full max-w-(--container-3xs)">
-      <SparkChart
-        size="medium"
-        :values="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
-      />
-    </div>
-    <div class="w-full max-w-(--container-3xs)">
-      <SparkChart
-        size="large"
-        :values="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
-      />
-    </div>
-  </div>
-</template>
-```
+- Default: `examples/spark-chart/default.vue`
+- Types: `examples/spark-chart/types.vue`
+- Sizes: `examples/spark-chart/sizes.vue`

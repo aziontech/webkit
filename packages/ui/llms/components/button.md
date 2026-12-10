@@ -125,80 +125,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-</script>
-
-<template>
-  <Button
-    variant="primary"
-    size="large"
-    label="Button"
-  />
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <Button
-      variant="primary"
-      label="Button"
-    />
-    <Button
-      variant="secondary"
-      label="Button"
-    />
-    <Button
-      variant="outline"
-      label="Button"
-    />
-    <Button
-      variant="ghost"
-      label="Button"
-    />
-    <Button
-      variant="danger"
-      label="Button"
-    />
-    <Button
-      variant="link"
-      label="Link button"
-    />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <Button
-      size="small"
-      label="Button"
-    />
-    <Button
-      size="medium"
-      label="Button"
-    />
-    <Button
-      size="large"
-      label="Button"
-    />
-  </div>
-</template>
-```
+- Default: `examples/button/default.vue`
+- Variants: `examples/button/variants.vue`
+- Sizes: `examples/button/sizes.vue`

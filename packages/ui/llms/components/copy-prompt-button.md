@@ -106,69 +106,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import CopyPromptButton from '@aziontech/ui/copy-prompt-button'
-
-  const prompt =
-    'Set up the Azion CLI, connect the Azion docs over MCP and link this project to my Azion account.'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-    <Button
-      label="Get started"
-      variant="primary"
-      size="large"
-      href="https://example.com/docs/get-started"
-    />
-    <CopyPromptButton :value="prompt" />
-  </div>
-</template>
-```
-
-### Agents
-
-```vue
-<script setup>
-  import CopyPromptButton from '@aziontech/ui/copy-prompt-button'
-
-  const prompt = 'Deploy this repository to Azion with the Azion CLI.'
-  const agents = [
-    { name: 'Claude', icon: 'az az-claude' },
-    { name: 'GitHub Copilot', icon: 'az az-microsoft-copilot' },
-    { name: 'Devin Desktop', icon: 'az az-terminal' }
-  ]
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-    <CopyPromptButton
-      :value="prompt"
-      :agents="agents"
-    />
-    <CopyPromptButton
-      :value="prompt"
-      :agents="[]"
-    />
-  </div>
-</template>
-```
-
-### Disabled
-
-```vue
-<script setup>
-  import CopyPromptButton from '@aziontech/ui/copy-prompt-button'
-</script>
-
-<template>
-  <CopyPromptButton
-    value="Set up the Azion CLI."
-    disabled
-  />
-</template>
-```
+- Default: `examples/copy-prompt-button/default.vue`
+- Agents: `examples/copy-prompt-button/agents.vue`
+- Disabled: `examples/copy-prompt-button/disabled.vue`

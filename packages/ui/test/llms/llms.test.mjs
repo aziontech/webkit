@@ -9,6 +9,7 @@ const { assetPagePath, buildLlms, checkLlms, FULL_BUDGETS, undocumentedExports }
 const catalog = JSON.parse(readFileSync(new URL('../../catalog.json', import.meta.url), 'utf-8'))
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf-8'))
 const files = buildLlms()
+const inlineFiles = buildLlms(undefined, { inline: true })
 const components = Object.keys(catalog.imports).filter(
   (n) => catalog.imports[n].kind === 'component'
 )
@@ -128,19 +129,52 @@ test('every component has a page and a JSON API, and every block and foundation 
 })
 
 test('a component page carries the API, guidance, accessibility and code', () => {
-  const page = files['components/button.md']
-  for (const heading of ['## When to use', '## Do', '## Don’t', '## Props', '## Accessibility']) {
-    assert.ok(page.includes(`\n${heading}\n`), heading)
+  for (const page of [files['components/button.md'], inlineFiles['components/button.md']]) {
+    for (const heading of ['## When to use', '## Do', '## Don’t', '## Props', '## Accessibility']) {
+      assert.ok(page.includes(`\n${heading}\n`), heading)
+    }
+    assert.match(page, /import Button from '@aziontech\/ui\/button'/)
   }
-  assert.match(page, /import Button from '@aziontech\/ui\/button'/)
-  assert.match(page, /```vue\n/)
+  assert.match(inlineFiles['components/button.md'], /```vue\n/)
+  assert.match(files['components/button.md'], /^- Default: `examples\/button\/default\.vue`$/m)
 })
 
 test('a block page carries guidelines, variants and the primary SFC', () => {
-  const page = files['blocks/auth/auth-sign-in.md']
-  assert.match(page, /## When to use/)
-  assert.match(page, /## Variants/)
-  assert.match(page, /## Code \(`Login`\)\n\n```vue\n<script setup( lang="ts")?>/)
+  for (const page of [
+    files['blocks/auth/auth-sign-in.md'],
+    inlineFiles['blocks/auth/auth-sign-in.md']
+  ]) {
+    assert.match(page, /## When to use/)
+    assert.match(page, /## Variants/)
+  }
+  assert.match(
+    inlineFiles['blocks/auth/auth-sign-in.md'],
+    /## Code \(`Login`\)\n\n```vue\n<script setup( lang="ts")?>/
+  )
+  assert.match(
+    files['blocks/auth/auth-sign-in.md'],
+    /^- `blocks\/auth\/auth-sign-in\/auth-sign-in\.vue` \(`Login`\)$/m
+  )
+})
+
+test('the shipped pages name the shipped block and example files instead of inlining them', () => {
+  const shipped = (path) => pkg.files.some((entry) => path.startsWith(`${entry}/`))
+  for (const [file, page] of Object.entries(files)) {
+    if (!/^(blocks|components)\/.*\.md$/.test(file)) continue
+    assert.doesNotMatch(page, /^## Code \(/m, file)
+    const named = [
+      ...page.matchAll(/^- (?:[A-Za-z0-9]+: )?`((?:blocks|examples)\/[^`]+\.(?:vue|ts))`/gm)
+    ]
+    for (const [, path] of named) {
+      assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)), `${file} names ${path}`)
+      assert.ok(shipped(path), `${file} names ${path}, which does not ship`)
+    }
+  }
+  const pages = (set) =>
+    Object.entries(set)
+      .filter(([file]) => /^(blocks|components)\/.*\.md$/.test(file))
+      .reduce((total, [, page]) => total + Buffer.byteLength(page), 0)
+  assert.ok(pages(files) < pages(inlineFiles) * 0.7)
 })
 
 test('llms-full.txt and llms-full-site.txt hold every page between them, split by surface, under their budgets', () => {
@@ -172,11 +206,11 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
   assert.doesNotMatch(full, /^- API as JSON:/m)
   assert.match(files['components/button.md'], /^- API as JSON: \[button\.json\]/m)
 
-  const multi = Object.keys(files).find(
-    (f) => /^components\/.*\.md$/.test(f) && (files[f].match(/^### /gm) || []).length > 2
+  const multi = Object.keys(inlineFiles).find(
+    (f) => /^components\/.*\.md$/.test(f) && (inlineFiles[f].match(/^### /gm) || []).length > 2
   )
   assert.ok(multi)
-  assert.ok((files[multi].match(/```vue\n/g) || []).length > 1, multi)
+  assert.ok((inlineFiles[multi].match(/```vue\n/g) || []).length > 1, multi)
   assert.equal((entry(multi).match(/```vue\n/g) || []).length, 1, multi)
 
   const auth = entry('blocks/auth/auth-sign-in.md')
@@ -184,7 +218,7 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
   assert.match(auth, /^- A\. Signed-out bar — `AppHeader` \(required\)$/m)
   assert.doesNotMatch(auth, /^### /m)
   assert.doesNotMatch(auth, /```vue/)
-  assert.match(files['blocks/auth/auth-sign-in.md'], /## Code \(`Login`\)/)
+  assert.match(inlineFiles['blocks/auth/auth-sign-in.md'], /## Code \(`Login`\)/)
 
   const activity = entry('blocks/account/account-activity-history.md')
   assert.match(files['blocks/account/account-activity-history.md'], /^Then delete `sample\.ts`/m)

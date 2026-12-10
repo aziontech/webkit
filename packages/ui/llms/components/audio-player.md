@@ -133,54 +133,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import speech from '@aziontech/ui/assets/placeholder-audio.webm'
-  import AudioPlayer from '@aziontech/ui/audio-player'
-</script>
-
-<template>
-  <AudioPlayer
-    :src="speech"
-    title="Deployment summary"
-    :duration="1.9"
-    transcript="Your application acme-store is live. The last deploy finished in 42 seconds and every check passed."
-  />
-</template>
-```
-
-### Playback rates
-
-```vue
-<script setup>
-  import speech from '@aziontech/ui/assets/placeholder-audio.webm'
-  import AudioPlayer from '@aziontech/ui/audio-player'
-</script>
-
-<template>
-  <AudioPlayer
-    :src="speech"
-    title="Weekly traffic report"
-    :playback-rates="[0.75, 1, 1.5, 2]"
-    downloadable
-    file-name="weekly-traffic-report.webm"
-  />
-</template>
-```
-
-### Loading
-
-```vue
-<script setup>
-  import AudioPlayer from '@aziontech/ui/audio-player'
-</script>
-
-<template>
-  <AudioPlayer
-    title="Deployment summary"
-    loading
-  />
-</template>
-```
+- Default: `examples/audio-player/default.vue`
+- Playback rates: `examples/audio-player/playback-rates.vue`
+- Loading: `examples/audio-player/loading.vue`
