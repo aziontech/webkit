@@ -5203,7 +5203,7 @@ The page a first-level resource is created on when everything it needs fits on o
 - A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 - B. Page heading — `PageHeader` (required)
 - C. Sections — `SettingsGroup`, `Card`, `Item` (required)
-- D. Field rows — `SettingsRow`, `Field`, `Input`, `FieldError` (required)
+- D. Field rows — `SettingsRow`, `Field`, `Input` (required)
 - E. Switch rows — `Switch` (optional)
 - F. Tags — `TagEditor` (optional)
 - G. Commit bar — `SaveBar`, `Button` (required)
