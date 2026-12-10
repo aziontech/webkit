@@ -5,7 +5,8 @@
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, useId, watch } from 'vue'
 
-  import { DNS_ZONE_POLICY_TYPES } from './dns-zone-policy'
+  import { DNS_ZONE_COPY, type DnsZoneCopy } from './dns-zone-copy'
+  import { dnsZonePolicyTypes } from './dns-zone-policy'
   import DnsZoneRecordsTab from './parts/dns-zone-records-tab.vue'
   import DnsZoneSettingsTab from './parts/dns-zone-settings-tab.vue'
   import { sampleRecords, sampleZone } from './sample'
@@ -65,6 +66,8 @@
     description: string
   }
 
+  export type DnsZoneDetailLabels = Partial<DnsZoneCopy>
+
   export interface DnsZoneDetailProps {
     /** The zone; the settings form opens on it and Discard returns to it. Left out, the sample renders. */
     zone?: DnsZoneDetailZone
@@ -78,6 +81,8 @@
     saving?: boolean
     /** Shows Import zone file in the Records heading. */
     importable?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DnsZoneDetailLabels
   }
 
   const props = withDefaults(defineProps<DnsZoneDetailProps>(), {
@@ -86,7 +91,8 @@
     loading: false,
     error: '',
     saving: false,
-    importable: false
+    importable: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -104,15 +110,17 @@
 
   const activeTab = defineModel<DnsZoneDetailTab>('tab', { default: 'main-settings' })
 
+  const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
+
   const zone = computed<DnsZoneDetailZone>(() => props.zone ?? sampleZone)
   const records = computed<DnsZoneDetailRecord[]>(
     () => props.records ?? (props.loading || props.error ? [] : sampleRecords)
   )
 
-  const tabs: { value: DnsZoneDetailTab; label: string }[] = [
-    { value: 'main-settings', label: 'Main settings' },
-    { value: 'records', label: 'Records' }
-  ]
+  const tabs = computed<{ value: DnsZoneDetailTab; label: string }[]>(() => [
+    { value: 'main-settings', label: copy.value.tabMainSettings },
+    { value: 'records', label: copy.value.tabRecords }
+  ])
 
   const settingsOf = (source: DnsZoneDetailZone): DnsZoneDetailSettings => ({
     name: source.name,
@@ -139,8 +147,8 @@
   )
 
   const validate = () => {
-    errors.name = settings.name.trim() ? '' : 'This field is required.'
-    errors.domain = settings.domain.trim() ? '' : 'This field is required.'
+    errors.name = settings.name.trim() ? '' : copy.value.required
+    errors.domain = settings.domain.trim() ? '' : copy.value.required
     return !errors.name && !errors.domain
   }
 
@@ -160,28 +168,37 @@
     emit('discard', event)
   }
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'id', header: 'ID', sortable: true, minWidth: 80 },
-    { accessorKey: 'type', header: 'Type', sortable: true, minWidth: 104 },
-    { accessorKey: 'value', header: 'Value', grow: 2 },
-    { accessorKey: 'ttl', header: 'TTL (seconds)', sortable: true, minWidth: 80 },
-    { accessorKey: 'policy', header: 'Policy', minWidth: 80 },
-    { accessorKey: 'weight', header: 'Weight', minWidth: 80 },
-    { accessorKey: 'description', header: 'Description', grow: 2 },
-    { id: 'actions', type: 'action', hideable: false }
-  ]
+  const columns = computed<TableColumn[]>(() => {
+    const c = copy.value
+    return [
+      {
+        accessorKey: 'name',
+        header: c.columnName,
+        sortable: true,
+        principal: true,
+        hideable: false
+      },
+      { accessorKey: 'id', header: c.columnId, sortable: true, minWidth: 80 },
+      { accessorKey: 'type', header: c.columnType, sortable: true, minWidth: 104 },
+      { accessorKey: 'value', header: c.columnValue, grow: 2 },
+      { accessorKey: 'ttl', header: c.columnTtl, sortable: true, minWidth: 80 },
+      { accessorKey: 'policy', header: c.columnPolicy, minWidth: 80 },
+      { accessorKey: 'weight', header: c.columnWeight, minWidth: 80 },
+      { accessorKey: 'description', header: c.columnDescription, grow: 2 },
+      { id: 'actions', type: 'action', hideable: false }
+    ]
+  })
 
-  const properties: FilteringProperty[] = [
-    { key: 'name', label: 'Name' },
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: copy.value.columnName },
     {
       key: 'type',
-      label: 'Type',
+      label: copy.value.columnType,
       options: ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS'].map((value) => ({ value }))
     },
-    { key: 'policy', label: 'Policy', options: DNS_ZONE_POLICY_TYPES },
-    { key: 'value', label: 'Value' }
-  ]
+    { key: 'policy', label: copy.value.columnPolicy, options: dnsZonePolicyTypes(copy.value) },
+    { key: 'value', label: copy.value.columnValue }
+  ])
 
   const collection = useCollection({
     items: records,
@@ -225,6 +242,7 @@
         :name-message-id="nameMessageId"
         :domain-message-id="domainMessageId"
         :nameserver-message-id="nameserverMessageId"
+        :labels="labels"
         @save="save"
         @shortcut="onSaveShortcut"
         @discard="discard"
@@ -238,6 +256,7 @@
         :error="error"
         :importable="importable"
         :blocked="blocked"
+        :labels="labels"
         @create="(event: MouseEvent) => emit('create', event)"
         @import="(event: MouseEvent) => emit('import', event)"
         @refresh="(event: MouseEvent) => emit('refresh', event)"

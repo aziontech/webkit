@@ -16,6 +16,7 @@
   import { computed } from 'vue'
 
   import type { DnsZoneDetailSettings, DnsZoneDetailZone } from '../detail-dns-zone.vue'
+  import { DNS_ZONE_COPY, type DnsZoneCopy } from '../dns-zone-copy'
 
   export interface DnsZoneSettingsTabProps {
     /** The zone whose nameservers and DNSSEC key the form shows. */
@@ -30,9 +31,11 @@
     domainMessageId: string
     /** Id of the nameserver description. */
     nameserverMessageId: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DnsZoneCopy>
   }
 
-  const props = defineProps<DnsZoneSettingsTabProps>()
+  const props = withDefaults(defineProps<DnsZoneSettingsTabProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     save: [event: Event]
@@ -43,43 +46,26 @@
   const settings = defineModel<DnsZoneDetailSettings>('settings', { required: true })
   const errors = defineModel<{ name: string; domain: string }>('errors', { required: true })
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const dnssecKeys = computed(() => [
-    {
-      label: 'Key tag',
-      value: props.zone.dnssecKey.keyTag,
-      description:
-        'Unique identifier for the DNSSEC key used to sign your zone. Use this value with your domain provider.'
-    },
-    {
-      label: 'Algorithm',
-      value: props.zone.dnssecKey.algorithm,
-      description: 'Specifies the algorithm used to generate the DNSSEC key.'
-    },
-    {
-      label: 'Digest type',
-      value: props.zone.dnssecKey.digestType,
-      description: 'Indicates the hash function used for the DNSSEC digest.'
-    },
-    {
-      label: 'Digest',
-      value: props.zone.dnssecKey.digest,
-      description:
-        'Cryptographic hash of the public key for DNSSEC validation. Provide this to your provider.'
-    }
-  ])
+  const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
 
-  const DNSSEC_DESCRIPTION =
-    'Enable DNSSEC to secure your DNS zone against cache poisoning and spoofing ' +
-    'attacks. Configure the key tag and digest values in your domain provider to ' +
-    'complete the setup.'
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const dnssecKeys = computed(() => {
+    const c = copy.value
+    const key = props.zone.dnssecKey
+    return [
+      { label: c.keyTag, value: key.keyTag, description: c.keyTagDescription },
+      { label: c.algorithm, value: key.algorithm, description: c.algorithmDescription },
+      { label: c.digestType, value: key.digestType, description: c.digestTypeDescription },
+      { label: c.digest, value: key.digest, description: c.digestDescription }
+    ]
+  })
 </script>
 
 <template>
   <section class="flex min-h-0 flex-1 flex-col">
     <form
       class="flex min-h-full min-w-0 flex-col"
-      aria-label="Zone settings"
+      :aria-label="copy.formLabel"
       novalidate
       @submit.prevent="(event: Event) => emit('save', event)"
     >
@@ -89,25 +75,25 @@
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="saving"
           >
-            <legend class="sr-only">Zone settings</legend>
+            <legend class="sr-only">{{ copy.formLabel }}</legend>
             <SettingsGroup
-              label="General"
-              hint="How this zone is identified across the platform."
+              :label="copy.generalLabel"
+              :hint="copy.generalHint"
               anchor="general"
             >
               <Card :padded="false">
                 <template #default>
                   <ItemList>
                     <SettingsRow
-                      title="Name"
+                      :title="copy.nameTitle"
                       required
-                      description="Give a unique and descriptive name to identify your zone."
+                      :description="copy.nameDescription"
                     >
                       <Input
                         v-model="settings.name"
                         size="large"
                         class="w-full"
-                        aria-label="Name"
+                        :aria-label="copy.nameTitle"
                         autocomplete="off"
                         required
                         :invalid="!!errors.name"
@@ -123,15 +109,15 @@
                     </SettingsRow>
 
                     <SettingsRow
-                      title="Domain name"
+                      :title="copy.domainTitle"
                       required
-                      description="Provide the domain name you want to host. Example: example.com."
+                      :description="copy.domainDescription"
                     >
                       <Input
                         v-model="settings.domain"
                         size="large"
                         class="w-full"
-                        aria-label="Domain name"
+                        :aria-label="copy.domainTitle"
                         autocomplete="off"
                         required
                         :invalid="!!errors.domain"
@@ -151,16 +137,16 @@
             </SettingsGroup>
 
             <SettingsGroup
-              label="Configure your nameserver"
-              hint="Make this zone the authoritative DNS for the domain."
+              :label="copy.nameserverLabel"
+              :hint="copy.nameserverHint"
               anchor="configure-your-nameserver"
             >
               <Card :padded="false">
                 <template #default>
                   <ItemList>
                     <SettingsRow
-                      title="Nameservers"
-                      description="Make this zone the authoritative DNS for the domain by copying the nameserver values."
+                      :title="copy.nameserversTitle"
+                      :description="copy.nameserversDescription"
                       stackable
                     >
                       <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -173,21 +159,21 @@
                             :model-value="ns"
                             size="large"
                             class="min-w-0 flex-1"
-                            :aria-label="'Nameserver ' + (index + 1)"
+                            :aria-label="copy.nameserverAt(index + 1)"
                             monospace
                             readonly
                           />
                           <CopyButton
                             variant="ghost"
                             :value="ns"
-                            :aria-label="'Copy nameserver ' + (index + 1)"
+                            :aria-label="copy.copyNameserver(index + 1)"
                             size="small"
                           />
                         </InputGroupRoot>
                       </div>
-                      <FieldDescription :id="nameserverMessageId"
-                        >Add the nameservers in your domain provider.</FieldDescription
-                      >
+                      <FieldDescription :id="nameserverMessageId">{{
+                        copy.nameserversHint
+                      }}</FieldDescription>
                     </SettingsRow>
                   </ItemList>
                 </template>
@@ -195,21 +181,21 @@
             </SettingsGroup>
 
             <SettingsGroup
-              label="DNSSEC"
-              hint="Signs the zone so resolvers can detect spoofed answers."
+              :label="copy.dnssecLabel"
+              :hint="copy.dnssecHint"
               anchor="dnssec"
             >
               <Card :padded="false">
                 <template #default>
                   <ItemList>
                     <SettingsRow
-                      title="Enable DNSSEC"
-                      :description="DNSSEC_DESCRIPTION"
+                      :title="copy.dnssecTitle"
+                      :description="copy.dnssecDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="settings.dnssec"
-                        aria-label="Enable DNSSEC"
+                        :aria-label="copy.dnssecTitle"
                         :disabled="saving"
                       />
                     </SettingsRow>
@@ -237,7 +223,7 @@
                           <CopyButton
                             variant="ghost"
                             :value="key.value"
-                            :aria-label="'Copy ' + key.label"
+                            :aria-label="copy.copyKey(key.label)"
                             size="small"
                           />
                         </InputGroupRoot>
@@ -249,21 +235,21 @@
             </SettingsGroup>
 
             <SettingsGroup
-              label="Status"
-              hint="A zone can be held inactive while its records are being built."
+              :label="copy.statusLabel"
+              :hint="copy.statusHint"
               anchor="status"
             >
               <Card :padded="false">
                 <template #default>
                   <ItemList>
                     <SettingsRow
-                      title="Active"
-                      description="When active, the zone answers authoritative DNS queries for the domain."
+                      :title="copy.activeTitle"
+                      :description="copy.activeDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="settings.active"
-                        aria-label="Active"
+                        :aria-label="copy.activeTitle"
                         :disabled="saving"
                       />
                     </SettingsRow>
@@ -286,12 +272,12 @@
           shortcut="meta+s"
           @save="(event: KeyboardEvent) => emit('shortcut', event)"
         >
-          You have unsaved changes.
+          {{ copy.unsavedChanges }}
 
           <template #actions>
             <Button
               type="button"
-              label="Discard"
+              :label="copy.discard"
               variant="outline"
               size="medium"
               :disabled="saving"
@@ -304,7 +290,7 @@
               :loading="saving"
               :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
-              Save
+              {{ copy.save }}
               <Kbd
                 meta
                 size="small"

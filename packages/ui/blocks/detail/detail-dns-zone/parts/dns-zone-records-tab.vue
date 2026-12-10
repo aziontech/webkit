@@ -18,10 +18,11 @@
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { UseCollectionReturn } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { DnsZoneDetailRecord, DnsZoneDetailZone } from '../detail-dns-zone.vue'
-  import { dnsZonePolicyLabel as policyLabel } from '../dns-zone-policy'
+  import { DNS_ZONE_COPY, type DnsZoneCopy } from '../dns-zone-copy'
+  import { dnsZonePolicyLabel } from '../dns-zone-policy'
 
   export interface DnsZoneRecordsTabProps {
     /** The zone the records belong to. */
@@ -36,9 +37,11 @@
     importable: boolean
     /** The controls are locked while nothing can be filtered. */
     blocked: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DnsZoneCopy>
   }
 
-  const props = defineProps<DnsZoneRecordsTabProps>()
+  const props = withDefaults(defineProps<DnsZoneRecordsTabProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     create: [event: MouseEvent]
@@ -62,6 +65,9 @@
     loading: fetching
   } = props.collection
 
+  const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
+  const policyLabel = (value: string) => dnsZonePolicyLabel(copy.value, value)
+
   const onRowAction = (event: Event, value: DropdownMenuItemValue, record: DnsZoneDetailRecord) =>
     emit('row-action', event, { value, record })
 
@@ -72,14 +78,14 @@
   <section class="min-h-0 flex-1">
     <div class="layout-column layout-boundary flex min-w-0 flex-col">
       <PageHeader
-        title="Records"
-        description="The authoritative records this zone answers with."
+        :title="copy.recordsTitle"
+        :description="copy.recordsDescription"
         size="small"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -88,14 +94,14 @@
           />
           <Button
             v-if="importable"
-            label="Import zone file"
+            :label="copy.importZoneFile"
             icon="az az-file-import"
             variant="outline"
             size="medium"
             @click="(event: MouseEvent) => emit('import', event)"
           />
           <Button
-            label="Add record"
+            :label="copy.addRecord"
             icon="az az-plus"
             variant="outline"
             size="medium"
@@ -109,14 +115,14 @@
             <div class="flex min-w-0 grow">
               <PropertyFilter
                 v-bind="propertyFilterProps"
-                placeholder="Filter records"
-                aria-label="Filter records"
+                :placeholder="copy.filterRecords"
+                :aria-label="copy.filterRecords"
                 :disabled="blocked"
               />
             </div>
             <div class="flex shrink-0 items-center gap-(--spacing-xs)">
               <Tooltip
-                content="Refresh"
+                :content="copy.refresh"
                 class="shrink-0"
               >
                 <IconButton
@@ -124,12 +130,12 @@
                   variant="outline"
                   size="medium"
                   :loading="loading"
-                  aria-label="Refresh"
+                  :aria-label="copy.refresh"
                   @click="(event: MouseEvent) => emit('refresh', event)"
                 />
               </Tooltip>
               <Tooltip
-                content="Download CSV"
+                :content="copy.downloadCsv"
                 class="shrink-0"
               >
                 <IconButton
@@ -137,13 +143,13 @@
                   variant="outline"
                   size="medium"
                   :disabled="blocked || !matchingItems.length"
-                  aria-label="Download CSV"
+                  :aria-label="copy.downloadCsv"
                   @click="tableEl?.exportCsv({ filename: 'records.csv' })"
                 />
               </Tooltip>
               <CollectionPreferences
                 v-bind="preferencesProps"
-                title="Table preferences"
+                :title="copy.tablePreferences"
                 :disabled="blocked"
               />
             </div>
@@ -152,7 +158,7 @@
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
           <Card
@@ -203,7 +209,7 @@
                     <DropdownMenuGroup>
                       <DropdownMenuItem
                         value="edit"
-                        label="Edit"
+                        :label="copy.edit"
                       >
                         <template #leading
                           ><i
@@ -215,7 +221,7 @@
                     <DropdownMenuGroup>
                       <DropdownMenuItem
                         value="delete"
-                        label="Delete"
+                        :label="copy.delete"
                         severity="danger"
                       >
                         <template #leading
@@ -233,12 +239,12 @@
                     v-if="status === 'no-match'"
                     size="medium"
                     icon="az az-filter-off"
-                    title="No matching records"
-                    description="No record matches these filters."
+                    :title="copy.noMatchTitle"
+                    :description="copy.noMatchDescription"
                   >
                     <template #actions>
                       <Button
-                        label="Clear filters"
+                        :label="copy.clearFilters"
                         variant="outline"
                         size="small"
                         @click="clearFilters"
@@ -250,20 +256,20 @@
                     v-else
                     size="medium"
                     icon="az az-list"
-                    title="No records yet"
-                    :description="`Add a record, or import a zone file, so this zone starts answering for ${zone.domain}.`"
+                    :title="copy.emptyTitle"
+                    :description="copy.emptyDescription(zone.domain)"
                   >
                     <template #actions>
                       <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
                         <Button
-                          label="Add record"
+                          :label="copy.addRecord"
                           icon="az az-plus"
                           variant="secondary"
                           size="small"
                           @click="(event: MouseEvent) => emit('create', event)"
                         />
                         <Button
-                          label="Import zone file"
+                          :label="copy.importZoneFile"
                           icon="az az-upload"
                           variant="outline"
                           size="small"
