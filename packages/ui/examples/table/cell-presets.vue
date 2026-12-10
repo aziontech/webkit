@@ -49,18 +49,6 @@
       tags: [],
       updatedAt: new Date(NOW - 9 * 24 * HOUR),
       updatedBy: 'john.smith@example.com'
-    },
-    {
-      id: '1726542',
-      name: 'edge-router',
-      repository: 'example/edge-router',
-      status: '',
-      statusLoading: true,
-      environment: 'Production',
-      domains: ['router.example.com'],
-      tags: ['routing'],
-      updatedAt: new Date(NOW - 5 * 60 * 1000),
-      updatedBy: 'priya.patel@example.com'
     }
   ]
 
@@ -119,11 +107,10 @@
           >—</span
         >
       </template>
-      <template #cell-status="{ value, row }">
+      <template #cell-status="{ value }">
         <TableCellStatus
           :label="value"
           :severity="statusSeverity(value)"
-          :loading="row.statusLoading"
         />
       </template>
       <template #cell-domains="{ row }">
