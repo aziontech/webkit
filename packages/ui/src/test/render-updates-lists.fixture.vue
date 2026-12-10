@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject } from 'vue'
+  import { computed, inject, reactive, watch } from 'vue'
 
   import BarList from '../components/chart/bar-list/bar-list.vue'
   import Chart from '../components/chart/chart'
@@ -14,6 +14,7 @@
   import ContextMenu from '../components/navigation/context-menu'
   import DropdownMenu from '../components/navigation/dropdown-menu'
   import NavigationMenu from '../components/navigation/navigation-menu'
+  import Tabs from '../components/navigation/tabs'
   import { type RenderUpdatesState, RenderUpdatesStateKey } from './render-updates-state'
 
   defineProps<{
@@ -62,6 +63,29 @@
       message: `l${i}` === state.value ? `Line ${i} changed` : `Line ${i}`
     }))
   )
+  interface TimelineEvent {
+    key: string
+    title: string
+    severity: 'neutral' | 'danger'
+  }
+  const events = reactive(
+    range(10).map((g) =>
+      range(100).map((i): TimelineEvent => ({
+        key: `e${g}.${i}`,
+        title: `Event ${g}.${i}`,
+        severity: 'neutral'
+      }))
+    )
+  )
+  watch(
+    () => state.value,
+    (next, previous) => {
+      for (const group of events)
+        for (const event of group)
+          if (event.key === next || event.key === previous)
+            event.severity = event.key === next ? 'danger' : 'neutral'
+    }
+  )
   const headings = range(1000).map((i) => ({ id: `h${i}`, text: `Heading ${i}`, depth: 2 }))
   const transferItems = range(1000).map((i) => ({ value: `t${i}`, label: `Item ${i}` }))
 </script>
@@ -95,6 +119,7 @@
     </Item>
   </Item.List>
   <Timeline
+    key="timeline-shared-value"
     v-else-if="scenario === 'timeline'"
     aria-label="Activity"
   >
@@ -111,6 +136,37 @@
       />
     </Timeline.Group>
   </Timeline>
+  <Timeline
+    key="timeline-events"
+    v-else-if="scenario === 'timeline-events'"
+    aria-label="Activity"
+  >
+    <Timeline.Group
+      v-for="(group, g) in events"
+      :key="g"
+      :label="`Day ${g}`"
+    >
+      <Timeline.Item
+        v-for="event in group"
+        :key="event.key"
+        :title="event.title"
+        :severity="event.severity"
+      />
+    </Timeline.Group>
+  </Timeline>
+  <Tabs
+    v-else-if="scenario === 'tabs-slots'"
+    v-model="state.value"
+  >
+    <Tabs.List>
+      <Tabs.Trigger
+        v-for="i in range(200)"
+        :key="i"
+        :value="`t${i}`"
+        >Tab {{ i }}</Tabs.Trigger
+      >
+    </Tabs.List>
+  </Tabs>
   <DropdownMenu
     key="dropdown-composed"
     v-else-if="scenario === 'dropdown-menu'"

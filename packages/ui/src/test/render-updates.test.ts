@@ -161,6 +161,15 @@ const CASES: Record<CoreScenario, UpdateCase> = {
     },
     changed: () => shownBefore > 0 && optionCount() > shownBefore
   },
+  'select-1k-reposition': {
+    view: 'select',
+    state: { value: 'v1' },
+    open: async (state) => {
+      state.open = true
+      await settle()
+    },
+    change: () => window.dispatchEvent(new Event('resize'))
+  },
   'data-table-500-select-one': {
     view: 'data-table',
     state: { selectedKeys: ['r1'] },

@@ -241,6 +241,11 @@
       "update": 550,
       "update_is": "change the severity of one of 1k items in 10 groups, 20 times"
     },
+    "timeline-1k-update-event": {
+      "mount": 260,
+      "update": 150,
+      "update_is": "change the severity of one of 1k event records in 10 groups, 20 times"
+    },
     "spark-chart-100-update": {
       "mount": 65,
       "update": 55,
@@ -248,8 +253,13 @@
     },
     "doc-table-of-contents-1k-active": {
       "mount": 170,
-      "update": 200,
+      "update": 45,
       "update_is": "move the active heading of 1k headings 20 times"
+    },
+    "doc-table-of-contents-1k-hover": {
+      "mount": 160,
+      "update": 25,
+      "update_is": "hover 20 of 1k headings"
     },
     "table-1k-select": {
       "mount": 305,
@@ -358,7 +368,7 @@
       "update_is": "open another item of 200"
     },
     "tabs-200-switch": {
-      "maxUpdates": 7,
+      "maxUpdates": 4,
       "update_is": "switch to another of 200 tabs"
     },
     "command-1k-move": {
@@ -376,6 +386,10 @@
     "select-1k-reveal": {
       "maxUpdates": 4,
       "update_is": "scroll an open list of 1k options until its next chunk mounts"
+    },
+    "select-1k-reposition": {
+      "maxUpdates": 0,
+      "update_is": "re-anchor an open 1k-option Select after a resize"
     },
     "data-table-500-select-one": {
       "maxUpdates": 12,
@@ -421,6 +435,14 @@
       "maxUpdates": 13,
       "update_is": "change the severity of one of 1k events in 10 groups"
     },
+    "timeline-1k-update-event": {
+      "maxUpdates": 2,
+      "update_is": "change the severity of one of 1k events held as reactive records in 10 groups"
+    },
+    "tabs-200-slots-switch": {
+      "maxUpdates": 4,
+      "update_is": "switch to another of 200 tabs whose triggers take their label in the slot"
+    },
     "dropdown-menu-1k-move": {
       "maxUpdates": 2,
       "update_is": "move the highlighted row down once in an open menu of 1k composed items"
@@ -432,6 +454,14 @@
     "context-menu-1k-move": {
       "maxUpdates": 2,
       "update_is": "move the highlighted row down once in an open context menu of 1k items"
+    },
+    "dropdown-menu-1k-reposition": {
+      "maxUpdates": 0,
+      "update_is": "re-anchor an open DropdownMenu of 1k composed items after a resize"
+    },
+    "context-menu-1k-reposition": {
+      "maxUpdates": 0,
+      "update_is": "re-anchor an open ContextMenu of 1k composed items after a resize"
     },
     "navigation-menu-200-hover": {
       "maxUpdates": 2,
@@ -468,6 +498,10 @@
     "doc-table-of-contents-1k-active": {
       "maxUpdates": 4,
       "update_is": "move the active heading among 1k headings"
+    },
+    "doc-table-of-contents-1k-hover": {
+      "maxUpdates": 0,
+      "update_is": "move the hover highlight to another of 1k headings"
     }
   }
 }
