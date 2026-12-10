@@ -5817,7 +5817,7 @@ Budget-raise: new entry agent-setup-card 45.75 KB (measured 45.67 KB, entry and 
 
 Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config-provider 16.2 KB → 16.45 KB (measured 16.40 KB), locales-pt-BR 14.6 KB → 14.85 KB (measured 14.80 KB), locales-es 14.75 KB → 15 KB (measured 14.93 KB): AgentSetupCard follows the Azion docs (decision AOB-4): a personal token step with its Link, a snippet per agent with two tabs for Codex and OpenCode, and the longer how-to and token strings in the three locale catalogs. Owner approved raises for this work (R4-OD-3).
 
-## Run Fase 1-2, lane perf-slots (2026-12-10)
+## Run phase 1-2, lane perf-slots (2026-12-10)
 
 Budget-raise: navigation-menu 27.6 KB → 27.65 KB (measured 27.62 KB): the root `NavigationMenu.List` writes its sliding highlight's position from a watcher instead of its render, so hovering a link or moving the active link re-renders only the highlight, never the list and its 200 items (601 → 1 component updates, 477 → 2 ms for 20 hovers; F12-PF-1).
 
@@ -5853,7 +5853,7 @@ Budget-raise: console-application-scene 125.85 KB → 125.9 KB (measured 125.86 
 
 Budget-raise: chart-tooltip 3.2 KB → 3.25 KB (measured 3.21 KB): the tooltip measures its panel in the chart's layout space and keeps inside the chart on both axes (F12-KF-2).
 
-## Run Fase 1-2, integration (2026-12-10)
+## Run phase 1-2, integration (2026-12-10)
 
 `feature-scroll-section` and `feature-tabs-section` were set by two lanes: en-split lowered them (23.1 KB, 55.25 KB) and kit-fixes raised the old values (28.1 KB, 60 KB). On the merged tree they measure 23.06 KB and 55.20 KB, so the budgets are 23.15 KB and 55.3 KB, both below their values before the run (28 KB, 59.9 KB); no raise (F12-INT-2).
 
@@ -5867,17 +5867,17 @@ Budget-raise: schema-form 73.5 KB → 74.5 KB (measured 74.35 KB): SchemaForm la
 
 Budget-raise: unpacked package 38,380,000 → 38,410,000 bytes (measured 38,395,554): the console review P0 lane (F12-P0-1 to F12-P0-4) marks every block root with `data-block` (167 block files and their llms pages), adds `products` and variant `aliases` to blocks, the catalog and llms, the SchemaForm Schema mapping and ui options sections in llms, `utils/resource-definition`, two view-table parts, its Server variant and in-memory fetch, and the route checks and lint rules of the CLI and ESLint plugin.
 
-## Run Fase 1-2, lane console-shell (2026-12-10)
+## Run phase 1-2, lane console-shell (2026-12-10)
 
 `ConsoleLayout` focuses the first `h1` of the new page after a route path change, one animation frame after render, and waits with a `MutationObserver` for a heading that renders late (F12-CS-1). `ConsoleLayout.Breadcrumb` warns in development on a one-crumb trail (F12-CS-2); production builds drop it, so its budget does not move.
 
 Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.27 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
 Budget-raise: console-layout 97.65 KB → 97.95 KB (measured 97.89 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
 
-New entries for lane NP of run "Fase 1-2": table-cell-category 1.5 KB (measured 1.45 KB, the preset over TableCellStatus) and use-reference-labels 2.35 KB (measured 2.25 KB, the composable with the `useTranslate` it shares).
+New entries for lane NP of run "phase 1-2": table-cell-category 1.5 KB (measured 1.45 KB, the preset over TableCellStatus) and use-reference-labels 2.35 KB (measured 2.25 KB, the composable with the `useTranslate` it shares).
 
-Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.45 KB, was 16.40 KB): the two `referenceLabels` strings of `useReferenceLabels` (decision F12-NP-3) in the English catalog the provider bundles. Lane NP of run "Fase 1-2"; waits for the owner's approval (R4-OD-3).
+Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.45 KB, was 16.40 KB): the two `referenceLabels` strings of `useReferenceLabels` (decision F12-NP-3) in the English catalog the provider bundles. Lane NP of run "phase 1-2"; waits for the owner's approval (R4-OD-3).
 
-Budget-raise: locales-pt-BR 14.85 KB → 14.95 KB (measured 14.87 KB): the two `referenceLabels` strings of `useReferenceLabels` (decision F12-NP-3) in the Portuguese catalog. Lane NP of run "Fase 1-2"; waits for the owner's approval (R4-OD-3).
+Budget-raise: locales-pt-BR 14.85 KB → 14.95 KB (measured 14.87 KB): the two `referenceLabels` strings of `useReferenceLabels` (decision F12-NP-3) in the Portuguese catalog. Lane NP of run "phase 1-2"; waits for the owner's approval (R4-OD-3).
 
 Budget-raise: config-provider 16.45 KB → 16.5 KB (measured 16.46 KB): the provider's English catalog gains the `fileSize` group (one string, the unknown-size placeholder of the new FileSize component, F12-FS-1); the entry had no headroom after the English split.

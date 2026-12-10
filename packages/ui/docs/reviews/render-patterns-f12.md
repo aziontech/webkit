@@ -1,6 +1,6 @@
 # Slot forwarding and active state in list components (2026-12-10)
 
-Run Fase 1-2, lane perf-slots. ROADMAP "Plan to launch" 2.1 and M2.10 row 87; decisions F12-PF-1 to
+Run phase 1-2, lane perf-slots. ROADMAP "Plan to launch" 2.1 and M2.10 row 87; decisions F12-PF-1 to
 F12-PF-3 in `contributing/docs/DECISIONS.md`.
 
 The final audit of 2026-11-14 fixed two Vue render patterns only where it measured them:

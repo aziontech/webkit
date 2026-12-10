@@ -1,6 +1,6 @@
 # New parts of lane NP: `useReferenceLabels` and `TableCellCategory`
 
-Lane NP of run "Fase 1-2" (2026-12-10). The console review asked for two public parts
+Lane NP of run "phase 1-2" (2026-12-10). The console review asked for two public parts
 (`contributing/docs/CONSOLE_REVIEW_FOLLOWUPS.md`, P2 "rules that exist only as prose", V1.2 "API
 data"). This page is the research and reuse step of the build guide (step 2) and the contract of
 the composable, which has no `.specs/` file (decision F12-NP-2).

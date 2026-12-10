@@ -61,8 +61,6 @@ IIFEs = "IIFEs"
 ALF0CLL8 = "ALF0CLL8"
 
 [default.extend-words]
-# Portuguese "phase", in the name of the run "Fase 1-2" its decisions and reviews cite.
-fase = "fase"
 # Portuguese words a user types to ask for a component; the auto-invoke triggers in contributing/ match them.
 componente = "componente"
 # pt-BR "fale conosco" (contact us), a search keyword of the page-contact block.
