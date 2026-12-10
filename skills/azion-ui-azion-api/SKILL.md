@@ -2,7 +2,7 @@
 name: azion-ui-azion-api
 description: Calling the Azion API from a browser app built on @aziontech/ui — why a direct fetch to api.azion.com fails (CORS), the Vite dev proxy for local work, a same-origin proxy in an Azion Function for production, where the person's personal token lives (memory or sessionStorage, never a bundle, a URL or localStorage), and how each API answer maps to an Azion UI state. Use when an app signs in with a personal token (auth/auth-sign-in PersonalToken) or calls the Azion REST or GraphQL APIs.
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-10
 scope: general
 enforced_by: [azion-ui-example-data, azion-ui-component-states, review]
 ---
@@ -13,9 +13,13 @@ enforced_by: [azion-ui-example-data, azion-ui-component-states, review]
 
 A console app on Azion UI (a dashboard, a storage browser, an events explorer) calls the Azion API with the signed-in person's **personal token**. Three things go wrong the first time: the browser blocks the call, the token ends up somewhere it should not, and API errors surface as a blank screen. The sections below fix all three. The query explorer recipe built on top of it is [Query explorer](../azion-ui-query-explorer/SKILL.md).
 
+## The API version
+
+Build against the API v6 REST paths (`/v6/workspace/…`); the GraphQL metrics keep their own path (`/v4/metrics/graphql`, `dashboard/dashboard-analytics`). Each block's guidelines carry a "Live on API v6" section: the endpoint behind each prop and event, the field mapping, and what the block renders when v6 has no such field (a hidden column, a placeholder, an explicit "not available" state). A block keeps the screen its pattern needs; an API gap never removes good UI. The allowlist below is an example: list the exact paths your app calls.
+
 ## Why a direct call fails
 
-`https://api.azion.com` does not send `Access-Control-Allow-Origin` for your app's origin, so the browser refuses to hand the response to your code. A `fetch('https://api.azion.com/v4/…')` from `http://localhost:5173` or `https://app.example.com` fails with a CORS error before your code sees a status, even though the same request works in `curl`. You cannot fix that from the page (`mode: 'no-cors'` gives an empty, unreadable response). Send every API call to **your own origin** and let a proxy forward it:
+`https://api.azion.com` does not send `Access-Control-Allow-Origin` for your app's origin, so the browser refuses to hand the response to your code. A `fetch('https://api.azion.com/v6/workspace/…')` from `http://localhost:5173` or `https://app.example.com` fails with a CORS error before your code sees a status, even though the same request works in `curl`. You cannot fix that from the page (`mode: 'no-cors'` gives an empty, unreadable response). Send every API call to **your own origin** and let a proxy forward it:
 
 ```ts
 const API = '/azion-api'
@@ -63,7 +67,7 @@ Serve the app and the proxy from the same host (`app.example.com` and `app.examp
 
 ```ts
 const UPSTREAM = 'https://api.azion.com'
-const ALLOWED = /^\/v4\/(workspace|storage|metrics|events)\//
+const ALLOWED = /^\/(v6\/workspace|v4\/metrics)\//
 
 export default {
   async fetch(request: Request): Promise<Response> {
@@ -113,15 +117,16 @@ Sign-out clears it (`token.value = ''` and `sessionStorage.removeItem`). Tell th
 
 ## Map every answer to a state
 
-| Answer                        | What it means                                                                                                 | What the screen does                                                                                                                                                                                                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `200` with data               | success                                                                                                       | Render; an empty list is the component's empty state (`EmptyState`, the table's empty slot), not an error.                                                                                                                                                                          |
-| `204 No Content`              | nothing at that path                                                                                          | Treat as empty, not as a failure (some v4 collections answer 204 instead of `{ results: [] }`).                                                                                                                                                                                     |
-| `401`, `403`                  | token rejected, expired or revoked (401), or valid without the permissions (403)                              | Clear the token and route to sign-in, with `/login?reason=expired` only when the 401 answered a request that carried the person's token (no token at all is a first visit: plain sign-in, no notice); on sign-in itself, `error="rejected"` or `error="no-access"`. Never toast it. |
-| `429`                         | rate limited                                                                                                  | A warning with Retry; read `x-ratelimit-reset` for when.                                                                                                                                                                                                                            |
-| `400` with `{ detail }`       | the request or query is invalid (GraphQL limits and validation arrive this way, not as `errors[]` with `200`) | Show `detail` next to the control that built the request.                                                                                                                                                                                                                           |
-| `200` with GraphQL `errors[]` | the query ran but a field failed                                                                              | Show the messages where the result would be.                                                                                                                                                                                                                                        |
-| `5xx`, network failure        | the API or the network is down                                                                                | The component's `error` state (`Chart`, `FilePreview` and `DataTable` take one) with Retry; keep what the person typed.                                                                                                                                                             |
+| Answer                        | What it means                                                                                                 | What the screen does                                                                                                                                                                                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `200` with data               | success                                                                                                       | Render; an empty list is the component's empty state (`EmptyState`, the table's empty slot), not an error.                                                                                                                                                                                     |
+| `204 No Content`              | nothing at that path                                                                                          | Treat as empty, not as a failure (some collections answer 204 instead of `{ results: [] }`).                                                                                                                                                                                                   |
+| `401`                         | the token is rejected, expired or revoked                                                                     | Clear the token and route to sign-in, with `/login?reason=expired` only when the 401 answered a request that carried the person's token (no token at all is a first visit: plain sign-in, no notice); on sign-in itself, `error="rejected"`. Never toast it.                                   |
+| `403`                         | the token is valid, without the permission this request needs                                                 | On the sign-in check, `error="no-access"` on the card. After sign-in, keep the token and the session: a page whose own request answers 403 renders `state/state-error-page` `Forbidden` inside the shell; a 403 on one action is a danger `Alert` beside that action. Never sign out on a 403. |
+| `429`                         | rate limited                                                                                                  | A warning with Retry; read `x-ratelimit-reset` for when.                                                                                                                                                                                                                                       |
+| `400` with `{ detail }`       | the request or query is invalid (GraphQL limits and validation arrive this way, not as `errors[]` with `200`) | Show `detail` next to the control that built the request.                                                                                                                                                                                                                                      |
+| `200` with GraphQL `errors[]` | the query ran but a field failed                                                                              | Show the messages where the result would be.                                                                                                                                                                                                                                                   |
+| `5xx`, network failure        | the API or the network is down                                                                                | The component's `error` state (`Chart`, `FilePreview` and `DataTable` take one) with Retry; keep what the person typed.                                                                                                                                                                        |
 
 [Errors](../azion-ui-errors/SKILL.md) decides where each message goes (field, section, toast); this table only says which answer is which.
 
@@ -131,7 +136,7 @@ Sign-out clears it (`token.value = ''` and `sessionStorage.removeItem`). Tell th
 - Every browser call goes to your own origin; never `fetch('https://api.azion.com/…')` from the page.
 - The token comes from the person, at sign-in, and stays in memory or `sessionStorage`.
 - Proxies forward the person's `Authorization` header and allowlist paths; they hold no token.
-- A 401 or 403 signs the person out with a reason; it is not a toast and not a retry.
+- A 401 signs the person out with a reason; a 403 after sign-in keeps the session and renders `Forbidden` (or an `Alert` on the one action). Neither is a toast or a retry.
 - Sample hosts in code and docs are `example.com` (`azion-ui-example-data`); never paste a real token, even an expired one.
 
 ## How to check it works
