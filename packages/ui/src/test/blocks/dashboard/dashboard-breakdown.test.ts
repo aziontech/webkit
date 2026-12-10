@@ -31,6 +31,27 @@ describe('dashboard/dashboard-breakdown', () => {
     expect(view.container.textContent).not.toContain('worker-pool')
   })
 
+  it('rewords the page through labels', () => {
+    const view = render(DashboardBreakdown, {
+      props: {
+        labels: {
+          title: 'Detalhamento de custos',
+          topContributors: 'Maiores contribuintes',
+          exportCsv: 'Exportar CSV'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Detalhamento de custos')
+    expect(view.container.textContent).toContain('Maiores contribuintes')
+    expect(view.getByRole('button', { name: 'Exportar CSV' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Spend by category')
+  })
+
+  it('takes the chart months as periods', () => {
+    const view = render(DashboardBreakdown, { props: { periods: [], series: [] } })
+    expect(view.container.textContent).toContain('No spend in this range')
+  })
+
   it('emits export with the card and still downloads the CSV', async () => {
     const view = render(DashboardBreakdown)
     await fireEvent.click(view.getByRole('button', { name: 'Export CSV' }))

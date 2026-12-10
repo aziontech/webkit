@@ -108,12 +108,13 @@ The block takes its figures and records through props and emits every action; it
 | Prop             | Type                              | What it does                                                                                                                           |
 | ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `kpis`           | `BreakdownDashboardKpis`          | The value, delta and sparkline of each tile, by metric (`total`, `compute`, `database`, `storage`). A metric left out reads as a dash. |
-| `labels`         | `string[]`                        | The month labels of Spend by category.                                                                                                 |
+| `periods`        | `string[]`                        | The months of Spend by category, one per point of each series.                                                                         |
 | `series`         | `ChartSeries[]`                   | Monthly spend, one series per category. `[]` shows the chart's empty state.                                                            |
 | `split`          | `ChartSeries[]`                   | This month's spend by category, one value per series, for the donut.                                                                   |
 | `contributors`   | `BreakdownDashboardContributor[]` | The Top contributors rows. `[]` shows No spend in this range.                                                                          |
 | `loading`        | `boolean`                         | The period is loading; every tile, both charts and the table show their skeleton, and the exports disable.                             |
 | `error`          | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band        |
+| `labels`         | `BreakdownDashboardLabels`        | Copy that replaces the English defaults, key by key.                                                                                   |
 | `v-model:period` | `string`                          | The selected period (`12m`, `6m`, `ytd`); default `12m`. Refetch when it changes.                                                      |
 
 | Event           | Payload         | When                                                                                                             |
@@ -136,7 +137,7 @@ To go live, render the block from a page that owns the request and pass what it 
   <DashboardBreakdown
     v-model:period="period"
     :kpis="data?.kpis ?? {}"
-    :labels="data?.labels ?? []"
+    :periods="data?.periods ?? []"
     :series="data?.series ?? []"
     :split="data?.split ?? []"
     :contributors="data?.contributors ?? []"
@@ -165,6 +166,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `breakdown-copy.ts`; pass `labels` with any key (`{ topContributors: 'Maiores contribuintes' }`) to replace it.
 - **Title:** `Cost breakdown`.
 - **Description:** `How the organization’s spend splits across categories and the resources that drive it.`
 - **Tile labels:** the category name only. `Total spend`, `Compute`, `Database`, `Storage`.

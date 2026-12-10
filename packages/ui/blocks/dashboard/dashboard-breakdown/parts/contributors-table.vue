@@ -5,7 +5,9 @@
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { BREAKDOWN_COPY, type BreakdownCopy } from '../breakdown-copy'
   import type { BreakdownDashboardContributor } from '../dashboard-breakdown.vue'
 
   export interface ContributorsTableProps {
@@ -13,21 +15,25 @@
     contributors: BreakdownDashboardContributor[]
     /** The rows are loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BreakdownCopy>
   }
 
-  defineProps<ContributorsTableProps>()
+  const props = withDefaults(defineProps<ContributorsTableProps>(), { labels: () => ({}) })
 
-  const contributorColumns: TableColumn[] = [
+  const copy = computed<BreakdownCopy>(() => ({ ...BREAKDOWN_COPY, ...props.labels }))
+
+  const contributorColumns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'rank',
-      header: 'Rank',
+      header: copy.value.rankColumn,
       align: 'start',
       sortable: true,
       minWidth: 64
     },
     {
       accessorKey: 'name',
-      header: 'Name',
+      header: copy.value.nameColumn,
       align: 'start',
       sortable: true,
       principal: true,
@@ -35,33 +41,33 @@
     },
     {
       accessorKey: 'category',
-      header: 'Category',
+      header: copy.value.categoryColumn,
       align: 'start',
       sortable: true,
       minWidth: 120
     },
     {
       accessorKey: 'amount',
-      header: 'Amount',
+      header: copy.value.amountColumn,
       align: 'end',
       sortable: true,
       minWidth: 104
     },
     {
       accessorKey: 'share',
-      header: 'Share of total',
+      header: copy.value.shareColumn,
       align: 'start',
       sortable: true,
       minWidth: 160
     },
     {
       accessorKey: 'change',
-      header: 'Change',
+      header: copy.value.changeColumn,
       align: 'end',
       sortable: true,
       minWidth: 104
     }
-  ]
+  ])
 
   const { formatNumber } = useLocale()
   const fixed = (value: number, digits: number) =>
@@ -90,8 +96,8 @@
       <EmptyState
         size="small"
         icon="az az-chart-bar"
-        title="No spend in this range"
-        description="Nothing was billed to the organization in the selected period."
+        :title="copy.noSpendInRange"
+        :description="copy.noSpendInRangeDescription"
       />
     </template>
 
@@ -124,7 +130,7 @@
           <Progress
             :value="row.share"
             size="small"
-            :aria-label="row.name + ' share of total'"
+            :aria-label="copy.shareOfTotal(row.name)"
           />
         </div>
         <span class="tabular-nums">{{ formatters.share(row.share) }}</span>
