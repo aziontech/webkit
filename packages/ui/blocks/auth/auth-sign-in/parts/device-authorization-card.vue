@@ -5,9 +5,11 @@
   import KeyValueList from '@aziontech/ui/key-value-list'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onScopeDispose, ref } from 'vue'
 
   import { useCodeCheck } from '../composables/use-code-check'
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { deviceRequest as request, deviceScopes as scopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
   import ScopeList from './scope-list.vue'
@@ -15,6 +17,19 @@
 
   const CODE_BOX_CLASS =
     'flex flex-col items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-md)'
+
+  export interface DeviceAuthorizationCardProps {
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
+  }
+
+  const props = withDefaults(defineProps<DeviceAuthorizationCardProps>(), { labels: () => ({}) })
+
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const entering = ref(false)
   const code = ref('')
@@ -33,12 +48,11 @@
   const codeCheck = useCodeCheck({
     code,
     length: 8,
-    messages: {
-      empty: 'Enter the code your terminal shows.',
-      short: 'Enter all 8 characters of the code.',
-      rejected:
-        'That code is not valid or has expired. Check your terminal, or start the sign-in again there.'
-    },
+    messages: () => ({
+      empty: copy.value.deviceCodeEmpty,
+      short: copy.value.deviceCodeShort,
+      rejected: copy.value.deviceCodeRejected
+    }),
     focus: focusCode,
     blocked: () => !!pending.value,
     onAccepted: (accepted) => {
@@ -73,12 +87,8 @@
       <PageHeader
         size="large"
         title-id="device-authorization-title"
-        :title="`Connect ${request.client}`"
-        :description="
-          entering
-            ? 'Enter the code your terminal shows to connect it to your account.'
-            : 'Check that this code matches the one in your terminal, then confirm.'
-        "
+        :title="copy.deviceTitle(request.client)"
+        :description="entering ? copy.deviceEnterDescription : copy.deviceCheckDescription"
       />
 
       <Alert
@@ -86,14 +96,14 @@
         v-if="outcome === 'connected'"
         severity="success"
         size="small"
-        label="Device connected. Go back to your terminal; you can close this tab."
+        :label="copy.deviceConnected"
       />
       <Alert
         key="alert-2"
         v-else-if="outcome === 'cancelled'"
         severity="info"
         size="small"
-        label="Request cancelled. The device was not connected."
+        :label="copy.deviceCancelled"
       />
       <Alert
         key="alert-3"
@@ -101,10 +111,10 @@
         severity="warning"
         size="small"
       >
-        We could not check the code. Your entry is kept; try again in a moment.
+        {{ copy.codeUnreachable }}
         <template #actions>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="secondary"
             size="small"
             :loading="checking"
@@ -116,12 +126,12 @@
       <form
         v-if="entering"
         class="flex flex-col gap-(--spacing-lg)"
-        aria-label="Enter the device code"
+        :aria-label="copy.deviceCodeForm"
         novalidate
         @submit.prevent="check"
       >
         <Field :invalid="!!codeError">
-          <Field.Label for="device-code">Device code</Field.Label>
+          <Field.Label for="device-code">{{ copy.deviceCode }}</Field.Label>
           <OtpInput
             id="device-code"
             v-model="code"
@@ -134,12 +144,12 @@
             @complete="check"
           />
           <Field.Description>{{
-            codeError || `Codes expire ${request.expires} after the terminal shows them.`
+            codeError || copy.deviceCodeExpires(request.expires)
           }}</Field.Description>
         </Field>
         <Button
           type="submit"
-          label="Continue"
+          :label="copy.continue"
           variant="primary"
           size="large"
           class="w-full"
@@ -149,34 +159,36 @@
 
       <template v-else>
         <div :class="CODE_BOX_CLASS">
-          <span class="text-label-sm text-(--text-muted)">Device code</span>
+          <span class="text-label-sm text-(--text-muted)">{{ copy.deviceCode }}</span>
           <span class="text-heading-code-md text-(--text-default)">{{ grouped }}</span>
         </div>
 
         <KeyValueList
           variant="split"
-          aria-label="Request details"
+          :aria-label="copy.requestDetails"
         >
-          <KeyValueList.Item label="Application">{{ request.client }}</KeyValueList.Item>
-          <KeyValueList.Item label="Device">{{ request.device }}</KeyValueList.Item>
-          <KeyValueList.Item label="IP address">{{ request.address }}</KeyValueList.Item>
-          <KeyValueList.Item label="Requested">{{ request.requested }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.application">{{ request.client }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.device">{{ request.device }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.ipAddress">{{ request.address }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.requested">{{ request.requested }}</KeyValueList.Item>
         </KeyValueList>
 
         <SignedInAs
           :account="signedInAccount"
+          :copy="copy"
           :disabled="!!pending || settled"
         />
 
         <ScopeList
           heading-id="device-authorization-scopes"
           :client="request.client"
+          :copy="copy"
           :scopes="scopes"
         />
 
         <div class="grid grid-cols-2 gap-(--spacing-sm)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="secondary"
             size="large"
             class="w-full"
@@ -185,7 +197,7 @@
             @click="respond('cancel')"
           />
           <Button
-            label="Confirm"
+            :label="copy.confirm"
             variant="primary"
             size="large"
             class="w-full"
@@ -199,10 +211,10 @@
           v-if="!settled"
           class="flex flex-wrap items-center gap-x-(--spacing-2xs) text-body-sm text-(--text-muted)"
         >
-          Code does not match?
+          {{ copy.codeMismatch }}
           <Button
             variant="link"
-            label="Enter the code"
+            :label="copy.enterTheCode"
             @click="enterCode"
           />
         </p>

@@ -5,11 +5,26 @@
   import Link from '@aziontech/ui/link'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
   import { useCodeCheck } from '../composables/use-code-check'
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { mfaAccount as account } from '../sample'
   import AuthCard from './auth-card.vue'
+
+  export interface MfaCodeCardProps {
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
+  }
+
+  const props = withDefaults(defineProps<MfaCodeCardProps>(), { labels: () => ({}) })
+
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const recovery = ref(false)
   const code = ref('')
@@ -18,22 +33,20 @@
   const codeField = computed(() =>
     recovery.value
       ? {
-          label: 'Recovery code',
+          name: copy.value.recoveryCode,
           length: 8,
-          description:
-            'One of the 8-character codes you saved when you set up multi-factor authentication. Each works once.',
-          empty: 'Enter one of your recovery codes.',
-          short: 'Enter all 8 characters of the recovery code.',
-          rejected: 'That recovery code is not valid or was already used. Try another one.'
+          hint: copy.value.recoveryCodeDescription,
+          empty: copy.value.recoveryCodeEmpty,
+          short: copy.value.recoveryCodeShort,
+          rejected: copy.value.recoveryCodeRejected
         }
       : {
-          label: 'Authentication code',
+          name: copy.value.authenticationCode,
           length: 6,
-          description: `The 6-digit code your authenticator app shows for ${account}.`,
-          empty: 'Enter the 6-digit code from the app.',
-          short: 'Enter all 6 digits of the code.',
-          rejected:
-            'That code is not valid. Enter the current code; the app changes it every 30 seconds.'
+          hint: copy.value.appCodeDescription(account),
+          empty: copy.value.appCodeEmpty,
+          short: copy.value.appCodeShort,
+          rejected: copy.value.appCodeRejected
         }
   )
 
@@ -63,12 +76,8 @@
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
         size="large"
-        title="Verify it's you"
-        :description="
-          recovery
-            ? 'Enter a recovery code to sign in without your authenticator app.'
-            : 'Open your authenticator app and enter the code it shows.'
-        "
+        :title="copy.verifyTitle"
+        :description="recovery ? copy.verifyRecoveryDescription : copy.verifyAppDescription"
       />
 
       <Alert
@@ -76,7 +85,7 @@
         v-if="signedIn"
         severity="success"
         size="small"
-        label="Signed in."
+        :label="copy.signedIn"
       />
       <Alert
         key="alert-2"
@@ -84,10 +93,10 @@
         severity="warning"
         size="small"
       >
-        We could not check the code. Your entry is kept; try again in a moment.
+        {{ copy.codeUnreachable }}
         <template #actions>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="secondary"
             size="small"
             :loading="verifying"
@@ -102,7 +111,7 @@
         @submit.prevent="verify"
       >
         <Field :invalid="!!codeError">
-          <Field.Label for="mfa-code">{{ codeField.label }}</Field.Label>
+          <Field.Label for="mfa-code">{{ codeField.name }}</Field.Label>
           <OtpInput
             id="mfa-code"
             :key="recovery ? 'recovery' : 'app'"
@@ -115,13 +124,13 @@
             @update:model-value="codeCheck.clearError"
             @complete="verify"
           />
-          <Field.Description>{{ codeField.description }}</Field.Description>
+          <Field.Description>{{ codeField.hint }}</Field.Description>
           <Field.Error v-if="codeError">{{ codeError }}</Field.Error>
         </Field>
 
         <Button
           type="submit"
-          label="Verify"
+          :label="copy.verify"
           variant="primary"
           size="large"
           class="w-full"
@@ -133,7 +142,7 @@
       <div class="flex flex-col items-start gap-(--spacing-xs)">
         <Button
           type="button"
-          :label="recovery ? 'Use your authenticator app' : 'Use a recovery code'"
+          :label="recovery ? copy.useAuthenticatorApp : copy.useRecoveryCode"
           variant="link"
           @click="switchMethod"
         />
@@ -141,7 +150,7 @@
           <Link
             inline
             href="/login"
-            >Sign in with another account</Link
+            >{{ copy.anotherAccount }}</Link
           >
         </span>
       </div>

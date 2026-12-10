@@ -3,7 +3,11 @@
   import Button from '@aziontech/ui/button'
   import Item from '@aziontech/ui/item'
 
+  import type { SignInCopy } from '../lib/sign-in-copy'
+
   export interface SignedInAsProps {
+    /** The card copy in the app's language. */
+    copy: SignInCopy
     /** The account that is signed in. */
     account: { name: string; initials: string; email: string }
     /** Switch account is not available, while an answer is in flight or after it. */
@@ -15,7 +19,7 @@
 
 <template>
   <div class="@container/signed-in-as flex flex-col gap-(--spacing-xs)">
-    <h2 class="text-label-md text-(--text-muted)">Signed in as</h2>
+    <h2 class="text-label-md text-(--text-muted)">{{ copy.signedInAs }}</h2>
     <Item
       variant="outline"
       size="small"
@@ -46,7 +50,7 @@
       <div class="@max-sm/signed-in-as:basis-full">
         <Item.Actions>
           <Button
-            label="Switch account"
+            :label="copy.switchAccount"
             variant="outline"
             size="small"
             href="/login?prompt=select_account"

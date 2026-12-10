@@ -1,6 +1,5 @@
 [
   "ai/ai-action-approval",
-  "auth/auth-sign-in",
   "state/state-form-validation",
   "view/view-card",
   "view/view-events-explorer",

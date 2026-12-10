@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import Login from '../../../../blocks/auth/auth-sign-in/auth-sign-in.vue'
+import MfaCodeCard from '../../../../blocks/auth/auth-sign-in/parts/mfa-code-card.vue'
+import OauthConsentCard from '../../../../blocks/auth/auth-sign-in/parts/oauth-consent-card.vue'
 import TokenSignIn from '../../../../blocks/auth/auth-sign-in/token-sign-in.vue'
 import CheckInbox from '../../../../blocks/auth/auth-sign-in/variants/check-inbox.vue'
 import DeviceAuthorization from '../../../../blocks/auth/auth-sign-in/variants/device-authorization.vue'
@@ -42,6 +44,23 @@ describe('auth/auth-sign-in#ProvidersLoading', () => {
     const view = render(Login, { props: { labels: { title: 'Welcome to Acme' } } })
     expect(view.getByRole('heading', { name: 'Welcome to Acme' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Continue with email' })).toBeTruthy()
+  })
+
+  it('rewords the authorize and multi-factor cards through labels', () => {
+    const consent = render(OauthConsentCard, {
+      props: { labels: { allow: 'Permitir', deny: 'Negar', signedInAs: 'Conectado como' } }
+    })
+    expect(consent.getByRole('button', { name: 'Permitir' })).toBeTruthy()
+    expect(consent.getByRole('button', { name: 'Negar' })).toBeTruthy()
+    expect(consent.getByRole('heading', { name: 'Conectado como' })).toBeTruthy()
+    expect(consent.getByRole('link', { name: 'Authorized apps' })).toBeTruthy()
+    consent.unmount()
+    const mfa = render(MfaCodeCard, {
+      props: { labels: { verifyTitle: 'Confirme que é você', verify: 'Verificar' } }
+    })
+    expect(mfa.getByRole('heading', { name: 'Confirme que é você' })).toBeTruthy()
+    expect(mfa.getByRole('button', { name: 'Verificar' })).toBeTruthy()
+    expect(mfa.getByText('Authentication code')).toBeTruthy()
   })
 
   it('holds the provider buttons place with a named status region', async () => {

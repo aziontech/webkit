@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import Item from '@aziontech/ui/item'
 
+  import type { SignInCopy } from '../lib/sign-in-copy'
+
   /** One permission the app asks for. */
   export interface AuthScope {
     /** The scope id. */
@@ -14,6 +16,8 @@
   }
 
   export interface ScopeListProps {
+    /** The card copy in the app's language. */
+    copy: SignInCopy
     /** The id of the list heading. */
     headingId: string
     /** The name of the app that asks. */
@@ -31,7 +35,7 @@
       :id="headingId"
       class="text-label-md text-(--text-muted)"
     >
-      {{ client }} will be able to
+      {{ copy.willBeAbleTo(client) }}
     </h2>
     <Item.List :aria-labelledby="headingId">
       <Item
