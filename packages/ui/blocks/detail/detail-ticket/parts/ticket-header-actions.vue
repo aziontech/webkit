@@ -10,26 +10,31 @@
   import { computed } from 'vue'
 
   import type { DetailTicketAction, DetailTicketAgent } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
 
   export interface TicketHeaderActionsProps {
     /** Other agents who have the ticket open now. */
     viewers: DetailTicketAgent[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = defineProps<TicketHeaderActionsProps>()
+  const props = withDefaults(defineProps<TicketHeaderActionsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     merge: [event: MouseEvent]
     action: [event: MouseEvent | KeyboardEvent, action: DetailTicketAction]
   }>()
 
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
   const shown = computed(() => props.viewers.slice(0, 3))
 
   const viewing = computed(() => {
     const [first, ...rest] = props.viewers
     if (!first) return ''
-    if (!rest.length) return `${first.name} is viewing`
-    return `${first.name} and ${rest.length} ${rest.length === 1 ? 'other' : 'others'} are viewing`
+    if (!rest.length) return copy.value.viewingOne(first.name)
+    return copy.value.viewingMany(first.name, rest.length)
   })
 
   const onSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) =>
@@ -62,7 +67,7 @@
       >
     </div>
     <Button
-      label="Merge"
+      :label="copy.merge"
       icon="az az-git-merge"
       variant="outline"
       size="medium"
@@ -78,13 +83,13 @@
           icon="az az-ellipsis"
           variant="outline"
           size="medium"
-          aria-label="More ticket actions"
+          :aria-label="copy.moreActions"
         />
       </DropdownMenuTrigger>
       <DropdownMenuGroup>
         <DropdownMenuItem
           value="copy-link"
-          label="Copy link"
+          :label="copy.copyLink"
         >
           <template #leading
             ><i
@@ -94,7 +99,7 @@
         </DropdownMenuItem>
         <DropdownMenuItem
           value="print"
-          label="Print"
+          :label="copy.print"
         >
           <template #leading
             ><i
@@ -106,7 +111,7 @@
       <DropdownMenuGroup>
         <DropdownMenuItem
           value="spam"
-          label="Mark as spam"
+          :label="copy.markSpam"
         >
           <template #leading
             ><i
@@ -116,7 +121,7 @@
         </DropdownMenuItem>
         <DropdownMenuItem
           value="delete"
-          label="Delete ticket"
+          :label="copy.deleteTicket"
           severity="danger"
         >
           <template #leading

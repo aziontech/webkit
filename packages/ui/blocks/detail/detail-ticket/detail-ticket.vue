@@ -15,7 +15,8 @@
   import type { TimelineItemSeverity } from '@aziontech/ui/timeline'
   import { computed } from 'vue'
 
-  import { slaPaused, statusSeverity } from './lib/ticket-fields'
+  import { TICKET_COPY, type TicketCopy } from './lib/ticket-copy'
+  import { slaPaused, statusSeverity, ticketStatusLabel } from './lib/ticket-fields'
   import TicketActivity from './parts/ticket-activity.vue'
   import TicketComposer from './parts/ticket-composer.vue'
   import TicketConversation from './parts/ticket-conversation.vue'
@@ -186,6 +187,8 @@
     value: string | string[]
   }
 
+  export type DetailTicketLabels = Partial<TicketCopy>
+
   export interface DetailTicketProps {
     /** The ticket. Left out, the sample renders. */
     ticket?: DetailTicketTicket
@@ -215,6 +218,8 @@
     sending?: boolean
     /** Why the last send failed; the composer keeps the draft and offers Retry. */
     sendError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DetailTicketLabels
   }
 
   const props = withDefaults(defineProps<DetailTicketProps>(), {
@@ -231,7 +236,8 @@
     loading: false,
     error: '',
     sending: false,
-    sendError: ''
+    sendError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -247,6 +253,8 @@
   const draft = defineModel<DetailTicketDraft>('draft', {
     default: () => ({ mode: 'reply', cc: [], body: '', files: [] })
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const blank = computed(() => props.loading || props.error !== '')
   const list = <T,>(value: T[] | undefined, sample: T[]): T[] =>
@@ -281,7 +289,7 @@
     <div class="layout-boundary">
       <div class="layout-column flex min-h-full min-w-0 flex-col">
         <PageHeader
-          :title="current?.subject ?? 'Ticket'"
+          :title="current?.subject ?? copy.titleFallback"
           size="small"
         >
           <template #meta>
@@ -295,7 +303,7 @@
                 >#{{ current.id }}</span
               >
               <Tag
-                :label="current.status"
+                :label="ticketStatusLabel(copy, current.status)"
                 :severity="statusSeverity[current.status]"
                 size="small"
               />
@@ -323,6 +331,7 @@
           >
             <TicketHeaderActions
               :viewers="watching"
+              :labels="labels"
               @merge="onMerge"
               @action="(event, action) => emit('ticket-action', event, action)"
             />
@@ -334,7 +343,7 @@
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
           <div
@@ -346,6 +355,7 @@
                 :messages="thread"
                 :ticket-id="current?.id ?? ''"
                 :loading="loading"
+                :labels="labels"
               />
               <TicketComposer
                 v-model:draft="draft"
@@ -356,13 +366,14 @@
                 :disabled="loading"
                 :sending="sending"
                 :send-error="sendError"
+                :labels="labels"
                 @send="(event, payload) => emit('send', event, payload)"
                 @reopen="onReopen"
               />
             </div>
             <aside
               class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-              aria-label="Ticket details"
+              :aria-label="copy.detailsLabel"
             >
               <TicketProperties
                 :ticket="current"
@@ -370,16 +381,19 @@
                 :groups="groupList"
                 :tag-options="tagList"
                 :loading="loading"
+                :labels="labels"
                 @change="(change) => emit('property-change', change)"
               />
               <TicketRequester
                 :requester="customer"
                 :loading="loading"
+                :labels="labels"
                 @open="(event, requester) => emit('open-customer', event, requester)"
               />
               <TicketActivity
                 :activity="history"
                 :loading="loading"
+                :labels="labels"
               />
             </aside>
           </div>

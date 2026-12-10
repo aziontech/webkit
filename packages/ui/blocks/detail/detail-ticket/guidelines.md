@@ -135,6 +135,7 @@ After a send succeeds, clear the draft, append the message and confirm in a toas
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-copy.ts`; pass `labels` with any key (`{ merge: 'Mesclar' }`) to replace it.
 - **Title:** the ticket's subject; `Ticket` while it loads. **Number:** `#4812`.
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **SLA:** `Next reply`.
 - **Viewers:** `Sam Lee is viewing`, `Sam Lee and 1 other are viewing`. **Actions:** `Merge`, `More ticket actions`, `Copy link`, `Print`, `Mark as spam`, `Delete ticket`.

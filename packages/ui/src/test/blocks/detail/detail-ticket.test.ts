@@ -128,4 +128,13 @@ describe('detail/detail-ticket block', () => {
     const view = render(DetailTicketInternalNote)
     expect(view.getByRole('button', { name: /Add note/ })).toBeTruthy()
   })
+
+  it('rewords its panels and actions through labels', () => {
+    const view = render(DetailTicket, {
+      props: { labels: { propertiesTitle: 'Propriedades', merge: 'Mesclar', statusOpen: 'Aberto' } }
+    })
+    expect(view.container.textContent).toContain('Propriedades')
+    expect(view.getByRole('button', { name: 'Mesclar' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Requester')
+  })
 })
