@@ -357,3 +357,21 @@ Done (decisions F12-BS-1 to F12-BS-4 in `DECISIONS.md`):
 Still open from V1.2 and V2.3: the read-only version of a resource whose editing lives on the
 Settings tab, the FunctionInstance drawer's pending and load-error states, and the V2.3 tooling
 items (the Nuxt `~` type import, stale checksums, baselines of the non-default states).
+
+## Status after the block-states-2 lane (2026-12-10)
+
+Done (decisions F12-BS2-1 to F12-BS2-5 in `DECISIONS.md`):
+
+- **Read-only version settings (V1.2 read-only).** `detail/detail-version` draws the Settings tab of
+  a version that is not a draft as values with a Read-only tag and a notice (`readonlyReason`), not
+  as disabled controls (variants Deployed, UnknownState).
+- **FunctionInstance drawer (V1.2 loading).** `create/create-drawer` takes `edit-key`,
+  `instance-loading` and `instance-error` and emits `edit` and `retry`: skeletons, or a danger
+  alert with Retry, and Save disabled with its reason (variants InstanceLoading, InstanceError).
+- **V2.3 tooling.** `doctor` warns on a `defineProps` type imported through a Nuxt alias; `check`
+  ignores a copy already equal to the canonical block, and `diff --accept` refreshes the recorded
+  checksums; a variant marked `"visual": true` gets styled baselines at light 1280 and dark 390.
+
+Left: the baselines of the 28 marked states are recorded only by `/baselines-regenerate` on a
+pushed branch (until then those shots report as pending, not failed), and the other non-default
+states wait to be marked.
