@@ -14,24 +14,34 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { resourceVersions as versions, resourceVersionStates as versionStates } from '../sample'
+
+  export interface ResourceVersionsTableProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ResourceVersionsTableProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 
-  const columns: TableColumn[] = [
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'name',
-      header: 'Version',
+      header: copy.value.version,
       sortable: true,
       principal: true,
       hideable: false
     },
-    { accessorKey: 'description', header: 'Description', grow: 2 },
-    { accessorKey: 'state', header: 'Status', sortable: true, minWidth: 104 },
-    { accessorKey: 'createdAt', header: 'Created', sortable: true, minWidth: 80 },
+    { accessorKey: 'description', header: copy.value.description, grow: 2 },
+    { accessorKey: 'state', header: copy.value.status, sortable: true, minWidth: 104 },
+    { accessorKey: 'createdAt', header: copy.value.created, sortable: true, minWidth: 80 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const deployable = ['ready', 'active']
   const latestId = 'ANWDC7RA'
@@ -56,7 +66,7 @@
       matchesText(
         row,
         search.value,
-        columns.flatMap((column) => column.accessorKey ?? [])
+        columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -68,7 +78,7 @@
       <div class="flex min-w-0 grow items-center gap-(--spacing-xs)">
         <div class="flex shrink-0 items-center">
           <Button
-            label="Filter"
+            :label="copy.filter"
             variant="outline"
             size="medium"
             icon="az az-filter"
@@ -78,8 +88,8 @@
           <Input
             v-model="search"
             size="medium"
-            placeholder="Search versions"
-            aria-label="Search versions"
+            :placeholder="copy.searchVersions"
+            :aria-label="copy.searchVersions"
             class="w-full"
           >
             <template #leading>
@@ -93,7 +103,7 @@
       </div>
       <div class="flex shrink-0 items-center gap-(--spacing-xs)">
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -101,12 +111,12 @@
             variant="outline"
             size="medium"
             :loading="loading"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="refresh"
           />
         </Tooltip>
         <Tooltip
-          content="Download CSV"
+          :content="copy.downloadCsv"
           class="shrink-0"
         >
           <IconButton
@@ -114,19 +124,19 @@
             variant="outline"
             size="medium"
             :disabled="!tableEl"
-            aria-label="Download CSV"
+            :aria-label="copy.downloadCsv"
             @click="tableEl?.exportCsv({ filename: 'analytics-app-versions.csv' })"
           />
         </Tooltip>
         <Tooltip
-          content="Columns"
+          :content="copy.columns"
           class="shrink-0"
         >
           <IconButton
             icon="az az-columns-3"
             variant="outline"
             size="medium"
-            aria-label="Columns"
+            :aria-label="copy.columns"
           />
         </Tooltip>
       </div>
@@ -155,7 +165,7 @@
                 v-if="row.id === latestId"
                 class="shrink-0 text-body-sm text-(--text-muted)"
               >
-                Latest
+                {{ copy.latest }}
               </span>
             </div>
           </template>
@@ -195,19 +205,19 @@
               align="end"
             >
               <DropdownMenu.Trigger>
-                <Tooltip content="Version actions">
+                <Tooltip :content="copy.versionActions">
                   <IconButton
                     icon="az az-ellipsis"
                     variant="outline"
                     size="small"
-                    aria-label="Version actions"
+                    :aria-label="copy.versionActions"
                   />
                 </Tooltip>
               </DropdownMenu.Trigger>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="open"
-                  label="Open configuration"
+                  :label="copy.openConfiguration"
                 >
                   <template #leading>
                     <i
@@ -218,7 +228,7 @@
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   value="deploy"
-                  label="Deploy"
+                  :label="copy.deploy"
                   :disabled="!deployable.includes(row.state)"
                 >
                   <template #leading>

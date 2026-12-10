@@ -5,7 +5,9 @@
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { buildApplication as APP } from '../sample'
   import SummaryStateBand from './summary-state-band.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
@@ -13,17 +15,25 @@
   export interface ApplicationBuildOverviewProps {
     /** The production branch, named in the facts and the state band. */
     branch: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ApplicationBuildOverviewProps>()
+  const props = withDefaults(defineProps<ApplicationBuildOverviewProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 
-  const menu = [
-    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
-    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
-  ]
+  const menu = computed(() => [
+    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
+    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+  ])
+
+  const CREATED_AT = '2026-11-10T09:00:00Z'
+  const AUTHOR = 'Priya Patel'
+  const FRAMEWORK = 'Vue'
 </script>
 
 <template>
@@ -37,15 +47,16 @@
           :label="APP.host"
           :href="`https://${APP.host}`"
           :visit="`https://${APP.host}`"
-          actions-label="Application actions"
+          :actions-label="copy.applicationActions"
           :menu="menu"
+          :labels="labels"
         />
 
         <div
           class="grid grid-cols-1 gap-(--spacing-sm) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-md) sm:grid-cols-3 lg:grid-cols-6"
         >
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Deployment</span>
+            <span class="text-label-sm text-(--text-muted)">{{ copy.deployment }}</span>
             <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
               <Link
                 :label="APP.deployment"
@@ -53,7 +64,7 @@
                 size="small"
               />
               <Tag
-                label="Production"
+                :label="copy.production"
                 severity="neutral"
                 size="small"
                 class="shrink-0"
@@ -61,29 +72,29 @@
             </div>
           </div>
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Domains</span>
+            <span class="text-label-sm text-(--text-muted)">{{ copy.domains }}</span>
             <div class="flex min-h-7 min-w-0 items-center">
               <span class="truncate text-body-sm text-(--text-default)">{{ APP.host }}</span>
             </div>
           </div>
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Status</span>
+            <span class="text-label-sm text-(--text-muted)">{{ copy.status }}</span>
             <div class="flex min-h-7 min-w-0 items-center">
               <StatusIndicator
                 severity="success"
-                label="Ready"
+                :label="copy.ready"
               />
             </div>
           </div>
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Created</span>
+            <span class="text-label-sm text-(--text-muted)">{{ copy.created }}</span>
             <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate text-body-sm text-(--text-default)"
-                >{{ ago('2026-11-10T09:00:00Z') }} by Priya Patel</span
-              >
+              <span class="truncate text-body-sm text-(--text-default)">{{
+                copy.byline(ago(CREATED_AT), AUTHOR)
+              }}</span>
               <Avatar
-                alt="Priya Patel"
-                label="Priya Patel"
+                :alt="AUTHOR"
+                :label="AUTHOR"
                 size="small"
                 variant="square"
                 class="shrink-0"
@@ -91,7 +102,7 @@
             </div>
           </div>
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Source</span>
+            <span class="text-label-sm text-(--text-muted)">{{ copy.source }}</span>
             <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-sm)">
               <span class="flex min-w-0 items-center gap-(--spacing-xs)">
                 <i
@@ -112,30 +123,31 @@
             </div>
           </div>
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <span class="text-label-sm text-(--text-muted)">Framework</span>
+            <span class="text-label-sm text-(--text-muted)">{{ copy.framework }}</span>
             <div class="flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
               <i
                 class="az-color az-vue shrink-0 text-body-lg"
                 aria-hidden="true"
               />
-              <span class="truncate text-body-sm text-(--text-default)">Vue</span>
+              <span class="truncate text-body-sm text-(--text-default)">{{ FRAMEWORK }}</span>
             </div>
           </div>
         </div>
 
-        <SummaryStateBand docs="https://example.com/docs/cli">
+        <SummaryStateBand
+          docs="https://example.com/docs/cli"
+          :labels="labels"
+        >
           <p
             class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
           >
-            Every push to
+            {{ copy.buildHintLead }}
             <code class="text-body-code-sm text-(--text-default)">{{ branch }}</code>
-            deploys this application to Production. To ship from your machine,
-            <span class="hidden pointer-fine:inline"
-              >drop your project anywhere on this page or
-            </span>
-            run
+            {{ copy.buildHintMiddle }}
+            <span class="hidden pointer-fine:inline">{{ copy.buildHintDrop }} </span>
+            {{ copy.buildHintRun }}
             <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
-            via the CLI.
+            {{ copy.viaCli }}
           </p>
         </SummaryStateBand>
       </template>

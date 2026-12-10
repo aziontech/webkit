@@ -3,21 +3,27 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+
   export interface SummaryModifiedProps {
     /** When it last changed, as an ISO 8601 string. */
     at: string
     /** Who changed it. */
     by: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<SummaryModifiedProps>()
+  const props = withDefaults(defineProps<SummaryModifiedProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const { formatRelativeTime } = useLocale()
   const ago = computed(() => (props.at ? formatRelativeTime(new Date(props.at)) : ''))
 </script>
 
 <template>
-  <span class="truncate text-body-sm text-(--text-default)"> {{ ago }} by {{ by }} </span>
+  <span class="truncate text-body-sm text-(--text-default)"> {{ copy.byline(ago, by) }} </span>
   <Avatar
     :alt="by"
     :label="by"

@@ -3,7 +3,6 @@
   "ai/ai-chat",
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
-  "detail/detail-resource",
   "detail/detail-version",
   "edit/edit-delete-dialog",
   "edit/edit-function",

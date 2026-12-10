@@ -1,4 +1,7 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import type { TopologyStagedChange } from '../use-topology-staging'
 
   export interface TopologyChangesProps {
@@ -8,9 +11,13 @@
     changes: TopologyStagedChange[]
     /** What the list says when nothing is staged. */
     emptyText: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<TopologyChangesProps>()
+  const props = withDefaults(defineProps<TopologyChangesProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -22,7 +29,7 @@
       :id="headingId"
       class="m-0 text-label-md text-(--text-default)"
     >
-      Topology changes
+      {{ copy.topologyChanges }}
     </h3>
     <ul
       v-if="changes.length"
@@ -34,7 +41,9 @@
         class="flex flex-wrap items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
       >
         <span class="text-body-sm text-(--text-default)">{{ change.kind }}</span>
-        <span class="text-body-sm text-(--text-muted)">{{ change.from }} to {{ change.to }}</span>
+        <span class="text-body-sm text-(--text-muted)">{{
+          copy.changeFromTo(change.from, change.to)
+        }}</span>
       </li>
     </ul>
     <p

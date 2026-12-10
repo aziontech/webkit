@@ -9,6 +9,8 @@
   import Subheader from '@aziontech/ui/subheader'
   import { computed, onMounted, onScopeDispose, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+
   export interface TopologyPanelProps {
     /** The element the panel renders as. */
     tag?: 'section' | 'div'
@@ -22,10 +24,13 @@
     stagedCount: number
     /** The last thing that was staged. */
     stagedNote: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<TopologyPanelProps>(), {
-    tag: 'section'
+  const props = withDefaults(defineProps<TopologyPanelProps>(), {
+    tag: 'section',
+    labels: () => ({})
   })
 
   const openKeys = defineModel<string[]>('openKeys', { required: true })
@@ -39,6 +44,8 @@
   defineSlots<{
     'node-actions'?(props: { node: FlowDiagramNodeData }): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const panelEl = ref<HTMLElement | null>(null)
 
@@ -69,7 +76,7 @@
     ref="panelEl"
   >
     <Subheader
-      title="Deployment topology"
+      :title="copy.topologyTitle"
       :description="description"
       size="small"
     />
@@ -79,7 +86,7 @@
         :nodes="nodes"
         :edges="edges"
         :orientation="orientation"
-        aria-label="Deployment topology"
+        :aria-label="copy.topologyTitle"
       >
         <template #actions="{ node }">
           <slot
@@ -103,7 +110,7 @@
       role="status"
       class="m-0 text-body-sm text-(--text-muted)"
     >
-      {{ stagedCount ? `${stagedNote} ${stagedCount} staged. Deploy to apply.` : stagedNote }}
+      {{ stagedCount ? copy.topologyStaged(stagedNote, stagedCount) : stagedNote }}
     </p>
   </component>
 </template>

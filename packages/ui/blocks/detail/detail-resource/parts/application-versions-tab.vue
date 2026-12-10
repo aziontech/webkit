@@ -8,6 +8,9 @@
   import Subheader from '@aziontech/ui/subheader'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   /** One version row of the Versions tab. */
   export interface ApplicationVersionRow {
@@ -28,16 +31,20 @@
     versions: ApplicationVersionRow[]
     /** The name of the newest version, marked Latest. */
     latest: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ApplicationVersionsTabProps>()
+  const props = withDefaults(defineProps<ApplicationVersionsTabProps>(), { labels: () => ({}) })
 
-  const versionColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Version', principal: true, hideable: false },
-    { accessorKey: 'description', header: 'Description', grow: 2 },
-    { accessorKey: 'state', header: 'Status', minWidth: 104 },
-    { accessorKey: 'createdAt', header: 'Created', minWidth: 96 }
-  ]
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const versionColumns = computed<TableColumn[]>(() => [
+    { accessorKey: 'name', header: copy.value.version, principal: true, hideable: false },
+    { accessorKey: 'description', header: copy.value.description, grow: 2 },
+    { accessorKey: 'state', header: copy.value.status, minWidth: 104 },
+    { accessorKey: 'createdAt', header: copy.value.created, minWidth: 96 }
+  ])
   const versionSeverity: Record<string, TagSeverity> = {
     Active: 'success',
     Ready: 'neutral',
@@ -50,12 +57,12 @@
     class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
   >
     <Subheader
-      title="Versions"
+      :title="copy.versions"
       size="small"
     >
       <template #actions>
         <Button
-          label="Add version"
+          :label="copy.addVersion"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -69,7 +76,7 @@
           :columns="versionColumns"
           row-key="id"
           :bordered="false"
-          aria-label="Versions"
+          :aria-label="copy.versions"
         >
           <template #cell-createdAt="{ value }">
             <TableCellTime :value="value" />
@@ -80,7 +87,7 @@
               <span
                 v-if="value === latest"
                 class="shrink-0 text-body-sm text-(--text-muted)"
-                >Latest</span
+                >{{ copy.latest }}</span
               >
             </span>
           </template>
@@ -95,8 +102,8 @@
             <EmptyState
               size="medium"
               icon="az az-history"
-              title="No versions yet"
-              description="Every deploy creates a version of this application."
+              :title="copy.noVersionsTitle"
+              :description="copy.noVersionsDescription"
             />
           </template>
           <template #pagination>

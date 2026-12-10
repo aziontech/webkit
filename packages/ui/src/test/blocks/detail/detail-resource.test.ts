@@ -302,3 +302,21 @@ describe('detail-resource#Loading, Error and NotFound', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Resource not found' })).toBeTruthy()
   })
 })
+
+describe('detail-resource labels', () => {
+  it('rewords its tabs, facts and state band through labels', () => {
+    const view = render(DetailsPage, {
+      props: {
+        labels: {
+          tabOverview: 'Visão geral',
+          deployment: 'Implantação',
+          connectRepository: 'Conectar repositório Git'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Visão geral')
+    expect(view.container.textContent).toContain('Implantação')
+    expect(view.getByRole('button', { name: 'Conectar repositório Git' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Versions')
+  })
+})

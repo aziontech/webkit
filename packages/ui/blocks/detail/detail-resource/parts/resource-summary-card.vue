@@ -10,6 +10,7 @@
   import { computed } from 'vue'
 
   import type { ResourceDetailFact, ResourceDetailResource } from '../detail-resource.vue'
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
   import SummaryModified from './summary-modified.vue'
@@ -21,9 +22,11 @@
     resource: ResourceDetailResource
     /** When and by whom it was created, already formatted. */
     created: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ResourceSummaryCardProps>()
+  const props = withDefaults(defineProps<ResourceSummaryCardProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     action: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -34,16 +37,18 @@
     default(): unknown
   }>()
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const address = computed(() => `https://${props.resource.domain}`)
   const missing = (fact: ResourceDetailFact) => props.resource.unavailable?.includes(fact) ?? false
   const deployed = computed(() => !missing('deployment') && props.resource.deploymentId !== '')
   const addressed = computed(() => deployed.value && !missing('domains'))
   const createdKnown = computed(() => !missing('created'))
 
-  const menu = [
-    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
-    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
-  ]
+  const menu = computed(() => [
+    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
+    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+  ])
 </script>
 
 <template>
@@ -54,8 +59,9 @@
         :label="addressed ? resource.domain : ''"
         :href="addressed ? address : ''"
         :visit="addressed ? address : ''"
-        actions-label="Resource actions"
+        :actions-label="copy.resourceActions"
         :menu="menu"
+        :labels="labels"
         @select="(event, value) => emit('action', event, value)"
       >
         <template
@@ -64,22 +70,22 @@
         >
           <span class="truncate text-body-sm text-(--text-muted)">{{
             missing('deployment') || missing('domains')
-              ? 'Address not available'
-              : 'Not deployed yet'
+              ? copy.addressUnavailable
+              : copy.notDeployedYet
           }}</span>
         </template>
       </SummarySubjectBand>
 
       <SummaryFacts>
         <SummaryFact
-          label="Deployment"
-          :empty="missing('deployment') ? 'Not available' : 'None'"
+          :label="copy.deployment"
+          :empty="missing('deployment') ? copy.notAvailable : copy.none"
           class="lg:col-span-2"
         >
           <template v-if="deployed">
             <div class="flex min-w-0">
               <Tooltip
-                :content="`Open ${resource.deploymentId} in Deployments`"
+                :content="copy.openInDeployments(resource.deploymentId)"
                 class="w-full"
               >
                 <Link
@@ -99,8 +105,8 @@
         </SummaryFact>
 
         <SummaryFact
-          label="Domains"
-          :empty="missing('domains') ? 'Not available' : 'None'"
+          :label="copy.domains"
+          :empty="missing('domains') ? copy.notAvailable : copy.none"
           class="lg:col-span-2"
         >
           <div
@@ -115,8 +121,8 @@
         </SummaryFact>
 
         <SummaryFact
-          label="Status"
-          :empty="missing('status') ? 'Not available' : 'Not deployed'"
+          :label="copy.status"
+          :empty="missing('status') ? copy.notAvailable : copy.notDeployed"
           value-class=""
           class="lg:col-span-2"
         >
@@ -130,20 +136,21 @@
         <SummaryFact
           v-if="!createdKnown"
           key="modified"
-          label="Last modified"
-          empty="Not available"
+          :label="copy.lastModified"
+          :empty="copy.notAvailable"
           class="lg:col-span-2"
         >
           <SummaryModified
             v-if="resource.modifiedAt"
             :at="resource.modifiedAt"
             :by="resource.modifiedBy ?? ''"
+            :labels="labels"
           />
         </SummaryFact>
         <SummaryFact
           v-else
           key="created"
-          label="Created"
+          :label="copy.created"
           class="lg:col-span-2"
         >
           <span
@@ -163,7 +170,7 @@
         </SummaryFact>
 
         <SummaryFact
-          label="Source"
+          :label="copy.source"
           value-class="gap-(--spacing-sm)"
           class="lg:col-span-2"
         >
@@ -173,7 +180,7 @@
         <SummaryFact
           v-if="!missing('framework')"
           key="framework"
-          label="Framework"
+          :label="copy.framework"
           class="lg:col-span-2"
         >
           <i
@@ -187,7 +194,10 @@
         </SummaryFact>
       </SummaryFacts>
 
-      <SummaryStateBand docs="https://example.com/docs/cli">
+      <SummaryStateBand
+        docs="https://example.com/docs/cli"
+        :labels="labels"
+      >
         <slot />
       </SummaryStateBand>
     </template>

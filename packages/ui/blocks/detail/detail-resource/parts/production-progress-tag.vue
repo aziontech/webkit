@@ -2,6 +2,8 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+
   /** One gate of the production checklist. */
   export interface ProductionStep {
     /** Stable key; a topology slot key when the step binds one. */
@@ -23,9 +25,13 @@
   export interface ProductionProgressTagProps {
     /** The steps of the checklist. */
     steps: ProductionStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ProductionProgressTagProps>()
+  const props = withDefaults(defineProps<ProductionProgressTagProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const doneCount = computed(() => props.steps.filter((step) => step.done).length)
   const complete = computed(() => props.steps.length > 0 && doneCount.value === props.steps.length)
@@ -33,7 +39,7 @@
 
 <template>
   <Tag
-    :label="complete ? 'Ready for production' : `${doneCount} of ${steps.length}`"
+    :label="complete ? copy.productionReady : copy.productionProgress(doneCount, steps.length)"
     :severity="complete ? 'success' : 'neutral'"
     size="small"
     class="shrink-0"

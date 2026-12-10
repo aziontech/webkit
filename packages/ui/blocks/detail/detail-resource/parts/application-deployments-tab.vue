@@ -7,6 +7,9 @@
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import TableCellTime from '@aziontech/ui/table-cell-time'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   /** One deployment row of the Deployments tab. */
   export interface ApplicationDeploymentRow {
@@ -27,17 +30,21 @@
     deployments: ApplicationDeploymentRow[]
     /** The status color, by status label. */
     severity: Record<string, StatusIndicatorSeverity>
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ApplicationDeploymentsTabProps>()
+  const props = withDefaults(defineProps<ApplicationDeploymentsTabProps>(), { labels: () => ({}) })
 
-  const deploymentColumns: TableColumn[] = [
-    { accessorKey: 'id', header: 'Deployment', principal: true, hideable: false },
-    { accessorKey: 'version', header: 'Version' },
-    { accessorKey: 'environment', header: 'Environment' },
-    { accessorKey: 'status', header: 'Status', minWidth: 104 },
-    { accessorKey: 'createdAt', header: 'Created', minWidth: 96 }
-  ]
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const deploymentColumns = computed<TableColumn[]>(() => [
+    { accessorKey: 'id', header: copy.value.deployment, principal: true, hideable: false },
+    { accessorKey: 'version', header: copy.value.version },
+    { accessorKey: 'environment', header: copy.value.environment },
+    { accessorKey: 'status', header: copy.value.status, minWidth: 104 },
+    { accessorKey: 'createdAt', header: copy.value.created, minWidth: 96 }
+  ])
 </script>
 
 <template>
@@ -45,7 +52,7 @@
     class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
   >
     <Subheader
-      title="Deployments"
+      :title="copy.deployments"
       size="small"
     />
     <Card :padded="false">
@@ -55,7 +62,7 @@
           :columns="deploymentColumns"
           row-key="id"
           :bordered="false"
-          aria-label="Deployments"
+          :aria-label="copy.deployments"
         >
           <template #cell-createdAt="{ value }">
             <TableCellTime :value="value" />
@@ -70,8 +77,8 @@
             <EmptyState
               size="medium"
               icon="az az-cloud-upload"
-              title="No deployments yet"
-              description="Deploy this application and each run lands here."
+              :title="copy.noDeploymentsTitle"
+              :description="copy.noDeploymentsDescription"
             />
           </template>
           <template #pagination>

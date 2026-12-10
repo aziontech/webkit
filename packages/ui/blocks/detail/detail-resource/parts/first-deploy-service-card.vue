@@ -5,6 +5,7 @@
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import type { FirstDeployService } from '../sample'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
@@ -13,28 +14,32 @@
   export interface FirstDeployServiceCardProps {
     /** The service the card sums up. */
     service: FirstDeployService
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<FirstDeployServiceCardProps>()
+  const props = withDefaults(defineProps<FirstDeployServiceCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const address = computed(() => `https://${props.service.domain}`)
   const statusLabel = computed(() => {
-    if (props.service.deployStep) return `Deploying · ${props.service.deployStep}`
-    return props.service.live ? 'Live' : 'Inactive'
+    if (props.service.deployStep) return copy.value.deployingStep(props.service.deployStep)
+    return props.service.live ? copy.value.live : copy.value.inactive
   })
   const visitDisabledReason = computed(() => {
-    if (props.service.deployStep) return 'Available once the first deploy finishes'
-    return props.service.live ? '' : 'Available once the service is active'
+    if (props.service.deployStep) return copy.value.visitAfterFirstDeploy
+    return props.service.live ? '' : copy.value.visitAfterActive
   })
   const statusSeverity = computed(() => {
     if (props.service.deployStep) return 'info'
     return props.service.live ? 'success' : 'neutral'
   })
 
-  const menu = [
-    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
-    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
-  ]
+  const menu = computed(() => [
+    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
+    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+  ])
 </script>
 
 <template>
@@ -46,19 +51,20 @@
         :href="address"
         :visit="address"
         :visit-disabled-reason="visitDisabledReason"
-        actions-label="Service actions"
+        :actions-label="copy.serviceActions"
         :menu="menu"
+        :labels="labels"
       />
 
       <SummaryFacts columns="sm:grid-cols-4">
         <SummaryFact
-          label="Custom domains"
+          :label="copy.customDomains"
           value-class=""
-          empty="None"
+          :empty="copy.none"
         />
 
         <SummaryFact
-          label="Status"
+          :label="copy.status"
           value-class=""
         >
           <StatusIndicator
@@ -68,22 +74,22 @@
           />
         </SummaryFact>
 
-        <SummaryFact label="Service ID">
+        <SummaryFact :label="copy.serviceId">
           <span class="truncate text-body-sm tabular-nums text-(--text-default)">{{
             service.id
           }}</span>
           <CopyButton
             variant="outline"
             :value="service.id"
-            aria-label="Copy service ID"
+            :aria-label="copy.copyServiceId"
             class="shrink-0"
             size="small"
           />
         </SummaryFact>
 
-        <SummaryFact label="Created">
+        <SummaryFact :label="copy.created">
           <span class="truncate text-body-sm text-(--text-default)">
-            {{ service.createdAt }} by {{ service.createdBy }}
+            {{ copy.byline(service.createdAt, service.createdBy) }}
           </span>
           <Avatar
             :alt="service.createdBy"

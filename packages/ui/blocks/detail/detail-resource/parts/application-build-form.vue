@@ -12,7 +12,9 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { buildToken } from '../sample'
 
   /** The build settings of the application. */
@@ -34,9 +36,11 @@
     dirty: boolean
     /** A save is in flight. */
     saving: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ApplicationBuildFormProps>()
+  const props = withDefaults(defineProps<ApplicationBuildFormProps>(), { labels: () => ({}) })
 
   const build = defineModel<ApplicationBuildSettings>('form', { required: true })
 
@@ -46,6 +50,8 @@
     'save-shortcut': []
     disconnect: [event: MouseEvent]
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
@@ -54,14 +60,14 @@
     class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
   >
     <Subheader
-      title="Build"
-      description="How code reaches this application, and what the CLI builds it with."
+      :title="copy.build"
+      :description="copy.buildDescription"
       size="small"
     />
 
     <form
       class="mt-(--layout-section-gap) flex min-w-0 flex-col"
-      aria-label="Build settings"
+      :aria-label="copy.buildSettings"
       novalidate
       @submit.prevent="emit('save')"
     >
@@ -69,17 +75,17 @@
         class="m-0 flex min-w-0 flex-col border-0 p-0"
         :disabled="saving"
       >
-        <legend class="sr-only">Build settings</legend>
+        <legend class="sr-only">{{ copy.buildSettings }}</legend>
         <SettingsGroup
-          label="Git repository"
-          hint="The repository this application builds from, and the branches a push deploys."
+          :label="copy.gitRepository"
+          :hint="copy.applicationRepositoryHint"
           anchor="git-repository"
         >
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Connected repository"
+                  :title="copy.connectedRepository"
                   variant="compact"
                 >
                   <template #description>
@@ -98,36 +104,36 @@
                   </template>
                   <Button
                     type="button"
-                    label="Disconnect"
+                    :label="copy.disconnect"
                     variant="danger"
                     size="small"
                     @click="(event: MouseEvent) => emit('disconnect', event)"
                   />
                 </SettingsRow>
                 <SettingsRow
-                  title="Production branch"
-                  description="Pushes to this branch build and deploy to Production."
+                  :title="copy.productionBranch"
+                  :description="copy.productionBranchDescription"
                   stackable
                 >
                   <Input
                     v-model="build.productionBranch"
                     size="large"
                     class="w-full"
-                    aria-label="Production branch"
+                    :aria-label="copy.productionBranch"
                     monospace
                     :spellcheck="false"
                   />
                 </SettingsRow>
                 <SettingsRow
-                  title="Preview branch"
-                  description="Pushes to this branch deploy a preview with its own URL. Production is untouched."
+                  :title="copy.previewBranch"
+                  :description="copy.previewBranchDescription"
                   stackable
                 >
                   <Input
                     v-model="build.previewBranch"
                     size="large"
                     class="w-full"
-                    aria-label="Preview branch"
+                    :aria-label="copy.previewBranch"
                     monospace
                     :spellcheck="false"
                   />
@@ -138,37 +144,37 @@
         </SettingsGroup>
 
         <SettingsGroup
-          label="Build configuration"
-          hint="How the CLI builds this application."
+          :label="copy.buildConfiguration"
+          :hint="copy.buildConfigurationHint"
           anchor="build-configuration"
         >
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Build command"
-                  description="The command that builds the application."
+                  :title="copy.buildCommand"
+                  :description="copy.buildCommandDescription"
                   stackable
                 >
                   <Input
                     v-model="build.buildCommand"
                     size="large"
                     class="w-full"
-                    aria-label="Build command"
+                    :aria-label="copy.buildCommand"
                     monospace
                     :spellcheck="false"
                   />
                 </SettingsRow>
                 <SettingsRow
-                  title="Deploy command"
-                  description="The command that deploys the build."
+                  :title="copy.deployCommand"
+                  :description="copy.deployCommandDescription"
                   stackable
                 >
                   <Input
                     v-model="build.deployCommand"
                     size="large"
                     class="w-full"
-                    aria-label="Deploy command"
+                    :aria-label="copy.deployCommand"
                     monospace
                     :spellcheck="false"
                   />
@@ -179,23 +185,23 @@
         </SettingsGroup>
 
         <SettingsGroup
-          label="Deployment"
-          hint="The personal token the workflow authenticates with, kept as a repository secret."
+          :label="copy.deployment"
+          :hint="copy.deploymentTokenHint"
           anchor="deployment"
         >
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="API token"
-                  description="Stored as the PLATFORM_TOKEN GitHub secret."
+                  :title="copy.apiToken"
+                  :description="copy.apiTokenDescription"
                   stackable
                 >
                   <div class="flex w-full items-center gap-(--spacing-xs)">
                     <div class="min-w-0 flex-1">
                       <PasswordInput
                         :model-value="buildToken"
-                        aria-label="API token"
+                        :aria-label="copy.apiToken"
                         autocomplete="off"
                         monospace
                         readonly
@@ -205,7 +211,7 @@
                       variant="outline"
                       size="large"
                       :value="buildToken"
-                      aria-label="Copy API token"
+                      :aria-label="copy.copyApiToken"
                     />
                   </div>
                 </SettingsRow>
@@ -227,12 +233,12 @@
         shortcut="meta+s"
         @save="emit('save-shortcut')"
       >
-        Build settings changed.
-        <span class="text-(--text-muted)">Saving applies them to the next build.</span>
+        {{ copy.buildSettingsChanged }}
+        <span class="text-(--text-muted)">{{ copy.buildSettingsChangedHint }}</span>
         <template #actions>
           <Button
             type="button"
-            label="Discard"
+            :label="copy.discard"
             variant="outline"
             size="medium"
             :disabled="saving"
@@ -245,7 +251,7 @@
             @click="emit('save')"
             :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
-            Save
+            {{ copy.save }}
             <Kbd
               meta
               size="small"

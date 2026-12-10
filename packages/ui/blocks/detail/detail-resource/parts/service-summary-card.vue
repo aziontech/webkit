@@ -9,23 +9,38 @@
   import Popover from '@aziontech/ui/popover'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { serviceDomains as domains } from '../sample'
   import ServiceDeploymentSettings from './service-deployment-settings.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
 
-  const environments = [{ name: 'Production' }, { name: 'Preview' }]
+  export interface ServiceSummaryCardProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), { labels: () => ({}) })
+
   const environment = defineModel<string>('environment', { required: true })
 
-  const menu = [
-    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const environments = [{ name: 'Production' }, { name: 'Preview' }]
+  const SERVICE_ID = '1020655'
+  const SERVICE_AUTHOR = 'Ethan Brooks'
+  const SERVICE_CREATED_AT = 'Sep 22'
+
+  const menu = computed(() => [
+    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
     [
-      { value: 'manage-domains', label: 'Manage domains', icon: 'az az-globe' },
-      { value: 'settings', label: 'Settings', icon: 'az az-settings' }
+      { value: 'manage-domains', label: copy.value.manageDomains, icon: 'az az-globe' },
+      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' }
     ]
-  ]
+  ])
 
   const MENU_TRIGGER_CLASS =
     'flex h-8 min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-label-sm text-(--text-default) ' +
@@ -37,11 +52,12 @@
     <template #default>
       <SummarySubjectBand
         icon="az az-globe"
-        label="service-01.example.com"
-        href="https://service-01.example.com"
-        visit="https://service-01.example.com"
-        actions-label="Service actions"
+        :label="domains[0]"
+        :href="`https://${domains[0]}`"
+        :visit="`https://${domains[0]}`"
+        :actions-label="copy.serviceActions"
         :menu="menu"
+        :labels="labels"
       >
         <template #subject-trailing>
           <Popover
@@ -55,7 +71,7 @@
                 variant="outline"
                 size="small"
                 :label="`+${domains.length - 1}`"
-                :aria-label="`Show all ${domains.length} generated hostnames`"
+                :aria-label="copy.showAllHostnames(domains.length)"
               />
             </Popover.Trigger>
 
@@ -64,7 +80,7 @@
                 class="flex flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) pb-(--spacing-xs) pt-(--spacing-sm)"
               >
                 <p class="text-label-sm text-(--text-muted)">
-                  {{ domains.length }} generated hostnames
+                  {{ copy.generatedHostnames(domains.length) }}
                 </p>
               </div>
 
@@ -90,16 +106,14 @@
               <span
                 class="sr-only"
                 role="status"
-                >{{ domains.length }} generated hostnames</span
+                >{{ copy.generatedHostnames(domains.length) }}</span
               >
             </Popover.Content>
           </Popover>
         </template>
         <template #actions>
           <div class="contents md:hidden">
-            <Tooltip
-              content="Select an environment to see its deployment and settings, or add another one"
-            >
+            <Tooltip :content="copy.environmentMenuHint">
               <DropdownMenu
                 side="bottom"
                 align="end"
@@ -123,7 +137,7 @@
                   </span>
                 </DropdownMenu.Trigger>
 
-                <DropdownMenu.Group label="Environments">
+                <DropdownMenu.Group :label="copy.environmentsGroup">
                   <DropdownMenu.Item
                     v-for="option in environments"
                     :key="option.name"
@@ -136,7 +150,7 @@
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="__add-environment__"
-                    label="Add environment"
+                    :label="copy.addEnvironment"
                   >
                     <template #leading>
                       <i
@@ -156,46 +170,50 @@
         <SummaryFact>
           <template #label>
             <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-              <span class="text-label-sm text-(--text-muted)">Custom domains</span>
-              <Tooltip content="Add a custom domain">
+              <span class="text-label-sm text-(--text-muted)">{{ copy.customDomains }}</span>
+              <Tooltip :content="copy.addCustomDomain">
                 <IconButton
                   icon="az az-circle-plus"
                   variant="ghost"
                   size="small"
-                  aria-label="Add a custom domain"
+                  :aria-label="copy.addCustomDomain"
                 />
               </Tooltip>
             </span>
           </template>
-          <span class="truncate text-body-sm text-(--text-muted)"> None </span>
+          <span class="truncate text-body-sm text-(--text-muted)"> {{ copy.none }} </span>
         </SummaryFact>
 
         <SummaryFact
-          label="Status"
+          :label="copy.status"
           value-class=""
         >
           <StatusIndicator
             severity="success"
-            label="Live"
+            :label="copy.live"
           />
         </SummaryFact>
 
-        <SummaryFact label="Service ID">
-          <span class="truncate text-body-sm tabular-nums text-(--text-default)"> 1020655 </span>
+        <SummaryFact :label="copy.serviceId">
+          <span class="truncate text-body-sm tabular-nums text-(--text-default)">
+            {{ SERVICE_ID }}
+          </span>
           <CopyButton
             variant="outline"
-            value="1020655"
-            aria-label="Copy service ID"
+            :value="SERVICE_ID"
+            :aria-label="copy.copyServiceId"
             class="shrink-0"
             size="small"
           />
         </SummaryFact>
 
-        <SummaryFact label="Created">
-          <span class="truncate text-body-sm text-(--text-default)"> Sep 22 by Ethan Brooks </span>
+        <SummaryFact :label="copy.created">
+          <span class="truncate text-body-sm text-(--text-default)">
+            {{ copy.byline(SERVICE_CREATED_AT, SERVICE_AUTHOR) }}
+          </span>
           <Avatar
-            alt="Ethan Brooks"
-            label="Ethan Brooks"
+            :alt="SERVICE_AUTHOR"
+            :label="SERVICE_AUTHOR"
             size="small"
             variant="square"
             class="shrink-0"
@@ -203,7 +221,7 @@
         </SummaryFact>
       </SummaryFacts>
 
-      <ServiceDeploymentSettings />
+      <ServiceDeploymentSettings :labels="labels" />
     </template>
   </Card>
 </template>

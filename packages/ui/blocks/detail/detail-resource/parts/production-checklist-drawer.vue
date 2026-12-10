@@ -8,21 +8,27 @@
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import ProductionProgressTag, { type ProductionStep } from './production-progress-tag.vue'
 
   export interface ProductionChecklistDrawerProps {
     /** The steps of the checklist. */
     steps: ProductionStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ProductionChecklistDrawerProps>()
+  const props = withDefaults(defineProps<ProductionChecklistDrawerProps>(), { labels: () => ({}) })
 
   const open = defineModel<boolean>('open', { required: true })
 
   const emit = defineEmits<{
     step: [event: MouseEvent, id: string]
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const STEP_MEDIA_CLASS =
     'flex size-8 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) text-(--text-default) transition-colors duration-fast-02 ' +
@@ -41,12 +47,14 @@
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs)">
           <div class="flex min-w-0 items-center gap-(--spacing-sm)">
-            <DrawerTitle>Ship to production</DrawerTitle>
-            <ProductionProgressTag :steps="steps" />
+            <DrawerTitle>{{ copy.productionTitle }}</DrawerTitle>
+            <ProductionProgressTag
+              :steps="steps"
+              :labels="labels"
+            />
           </div>
           <p class="text-body-sm text-(--text-muted)">
-            The create put this service live on a generated hostname. These are the gates between
-            that and production.
+            {{ copy.productionDescription }}
           </p>
         </div>
       </PanelHeader>
@@ -84,7 +92,7 @@
               <Tag
                 v-if="step.done"
                 icon="az az-check"
-                :label="step.doneNote || 'Done'"
+                :label="step.doneNote || copy.stepDone"
                 severity="neutral"
                 size="medium"
               />
@@ -103,7 +111,7 @@
       <PanelFooter>
         <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
           <Button
-            label="Done"
+            :label="copy.closeChecklist"
             variant="primary"
             size="medium"
             @click="open = false"

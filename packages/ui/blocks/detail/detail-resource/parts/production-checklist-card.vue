@@ -4,18 +4,23 @@
   import Item from '@aziontech/ui/item'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import ProductionProgressTag, { type ProductionStep } from './production-progress-tag.vue'
 
   export interface ProductionChecklistCardProps {
     /** The steps of the checklist. */
     steps: ProductionStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ProductionChecklistCardProps>()
+  const props = withDefaults(defineProps<ProductionChecklistCardProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     expand: [event: MouseEvent]
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const complete = computed(() => props.steps.length > 0 && props.steps.every((step) => step.done))
 </script>
@@ -27,14 +32,17 @@
   >
     <template #header>
       <div class="flex min-w-0 flex-1 items-center gap-(--spacing-sm)">
-        <h2 class="truncate text-label-md text-(--text-default)">Ship to production</h2>
+        <h2 class="truncate text-label-md text-(--text-default)">{{ copy.productionTitle }}</h2>
 
-        <ProductionProgressTag :steps="steps" />
+        <ProductionProgressTag
+          :steps="steps"
+          :labels="labels"
+        />
       </div>
 
       <IconButton
         icon="az az-app-window"
-        aria-label="Expand the production checklist"
+        :aria-label="copy.productionExpand"
         variant="outline"
         size="small"
         class="shrink-0"
@@ -77,7 +85,7 @@
                 class="az az-check text-body-sm leading-none text-(--primary)"
                 aria-hidden="true"
               />
-              <span class="sr-only">{{ step.done ? 'Done' : 'Not started' }}</span>
+              <span class="sr-only">{{ step.done ? copy.stepDone : copy.stepNotStarted }}</span>
             </Item.Actions>
           </Item>
         </div>
