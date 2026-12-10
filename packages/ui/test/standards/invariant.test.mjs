@@ -277,7 +277,12 @@ test('every shipped eslint rule is claimed by a standard (no orphan gates)', asy
     'require-header-search',
     'no-page-navigation-menu',
     'prefer-date-picker',
-    'no-raw-id-input'
+    'no-raw-id-input',
+    'no-case-in-label',
+    'no-schema-form-page',
+    'no-tabs-in-page-header',
+    'require-confirm-destructive',
+    'require-tag-severity'
   ])
   for (const name of Object.keys(rules)) {
     assert.ok(

@@ -41,10 +41,10 @@
     :load-values="loadValues"
     placeholder="Filter by Host or Created; type fail to see the error"
   >
-    <template #value="{ property, apply }">
+    <template #value="{ apply }">
       <DatePickerRoot
         size="small"
-        :placeholder="`Select ${property.label.toLowerCase()} date`"
+        placeholder="Select a date"
         :show-apply="false"
         @update:model-value="(date) => date instanceof Date && apply(isoDate(date))"
       />

@@ -9,11 +9,13 @@
   export interface SupportNotFoundProps {
     /** What the link pointed at, such as Ticket or Customer. */
     label?: string
+    /** The same noun inside a sentence, such as ticket or customer. */
+    noun?: string
     /** The id from the link that matched nothing. */
     id?: string
   }
 
-  withDefaults(defineProps<SupportNotFoundProps>(), { label: 'Ticket', id: '' })
+  withDefaults(defineProps<SupportNotFoundProps>(), { label: 'Ticket', noun: 'ticket', id: '' })
 
   const router = useRouter()
 </script>
@@ -26,11 +28,7 @@
         <EmptyState
           bordered
           icon="az az-search"
-          :title="
-            id
-              ? `No ${label.toLowerCase()} matches ${id}`
-              : `No ${label.toLowerCase()} matches this link`
-          "
+          :title="id ? `No ${noun} matches ${id}` : `No ${noun} matches this link`"
           description="It may have been deleted or merged, or the link may be out of date."
         >
           <template #actions>

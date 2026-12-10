@@ -1,5 +1,6 @@
 import consistentHeaderActionSize from './rules/consistent-header-action-size.js'
 import noBarrelImport from './rules/no-barrel-import.js'
+import noCaseInLabel from './rules/no-case-in-label.js'
 import noDeepInternalImport from './rules/no-deep-internal-import.js'
 import noDeprecatedComponent from './rules/no-deprecated-component.js'
 import noDeprecatedName from './rules/no-deprecated-name.js'
@@ -14,7 +15,9 @@ import noPhysicalDirection from './rules/no-physical-direction.js'
 import noPolymorphicAsProp from './rules/no-polymorphic-as-prop.js'
 import noRawIdInput from './rules/no-raw-id-input.js'
 import noRootRelativeAsset from './rules/no-root-relative-asset.js'
+import noSchemaFormPage from './rules/no-schema-form-page.js'
 import noStyleOverride from './rules/no-style-override.js'
+import noTabsInPageHeader from './rules/no-tabs-in-page-header.js'
 import noUnknownImport from './rules/no-unknown-import.js'
 import noUnownedElement from './rules/no-unowned-element.js'
 import noViewportHeightCalc from './rules/no-viewport-height-calc.js'
@@ -30,10 +33,12 @@ import preferValueControl from './rules/prefer-value-control.js'
 import requireAccessibleName from './rules/require-accessible-name.js'
 import requireAuthoringStandards from './rules/require-authoring-standards.js'
 import requireComposableScopeCleanup from './rules/require-composable-scope-cleanup.js'
+import requireConfirmDestructive from './rules/require-confirm-destructive.js'
 import requireContainerWidth from './rules/require-container-width.js'
 import requireHeaderSearch from './rules/require-header-search.js'
 import requireReadonlyComposableReturn from './rules/require-readonly-composable-return.js'
 import requireStableSlotForwarding from './rules/require-stable-slot-forwarding.js'
+import requireTagSeverity from './rules/require-tag-severity.js'
 
 const rules = {
   'no-unknown-import': noUnknownImport,
@@ -71,7 +76,12 @@ const rules = {
   'prefer-hint': preferHint,
   'prefer-date-picker': preferDatePicker,
   'no-raw-id-input': noRawIdInput,
-  'require-stable-slot-forwarding': requireStableSlotForwarding
+  'require-stable-slot-forwarding': requireStableSlotForwarding,
+  'no-case-in-label': noCaseInLabel,
+  'no-schema-form-page': noSchemaFormPage,
+  'no-tabs-in-page-header': noTabsInPageHeader,
+  'require-confirm-destructive': requireConfirmDestructive,
+  'require-tag-severity': requireTagSeverity
 }
 
 const FILES = [
@@ -138,7 +148,12 @@ const RECOMMENDED = {
   'prefer-hint': 'error',
   'prefer-date-picker': 'warn',
   'no-raw-id-input': 'warn',
-  'require-stable-slot-forwarding': 'error'
+  'require-stable-slot-forwarding': 'error',
+  'no-case-in-label': 'warn',
+  'no-schema-form-page': 'warn',
+  'no-tabs-in-page-header': 'warn',
+  'require-confirm-destructive': 'warn',
+  'require-tag-severity': 'warn'
 }
 
 export const HEURISTIC_RULES = Object.freeze([
@@ -146,7 +161,12 @@ export const HEURISTIC_RULES = Object.freeze([
   'no-output-in-command',
   'no-page-navigation-menu',
   'prefer-date-picker',
-  'no-raw-id-input'
+  'no-raw-id-input',
+  'no-case-in-label',
+  'no-schema-form-page',
+  'no-tabs-in-page-header',
+  'require-confirm-destructive',
+  'require-tag-severity'
 ])
 
 const STRICT = Object.fromEntries(
