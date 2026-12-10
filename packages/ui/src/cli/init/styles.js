@@ -12,6 +12,7 @@ import {
   SOURCES_IMPORT
 } from '../css-sources.js'
 import { unifiedDiff } from '../text-diff.js'
+import { patchHtmlLang } from './html-lang.js'
 import { patchNuxtConfig } from './nuxt-config.js'
 import { BUILD_OUTPUT_DIRS, firstExisting, read, VITE_CONFIG_CANDIDATES } from './project-files.js'
 
@@ -209,6 +210,22 @@ function vitePluginActions(projectDir, sourcesFile) {
   ]
 }
 
+function htmlLangActions(projectDir) {
+  const src = read(join(projectDir, 'index.html'))
+  if (!src) return []
+  const patched = patchHtmlLang(src)
+  if (patched === src) return []
+  return [
+    {
+      type: 'write',
+      path: 'index.html',
+      description:
+        'set the page language (`<html lang="en">`): `check --url` fails a page without it',
+      content: patched
+    }
+  ]
+}
+
 export function styleActions(projectDir) {
   const layout = appLayout(projectDir)
   const sources = planSources(projectDir)
@@ -217,7 +234,7 @@ export function styleActions(projectDir) {
     { type: 'write', path: sources.file, content: sources.content },
     ...(layout.framework === 'nuxt'
       ? nuxtPluginActions(projectDir, layout, sources.file)
-      : vitePluginActions(projectDir, sources.file))
+      : [...vitePluginActions(projectDir, sources.file), ...htmlLangActions(projectDir)])
   ]
 }
 
