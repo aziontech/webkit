@@ -1,7 +1,8 @@
+import { CONFIRMS, fileConfirms, localComponentFile } from '../lib/confirming-imports.js'
+import { tagName } from '../lib/imported-tags.js'
+
 const DESTRUCTIVE =
   /^(on|handle)?(Revert|Archive|Delete|Destroy|Purge)[A-Z0-9]?\w*$|^(revert|archive|delete|destroy|purge)([A-Z0-9]\w*)?$/
-
-const CONFIRMS = /^@aziontech\/ui\/confirm-dialog$|(confirm|delete)-dialog(\.vue)?$/
 
 function declaredName(node) {
   if (node.type === 'FunctionDeclaration') return node.id?.name ?? ''
@@ -12,6 +13,22 @@ function declaredName(node) {
   )
     return node.id.name
   return ''
+}
+
+function boundHandlers(element, confirming, out = new Set()) {
+  if (element?.type !== 'VElement') return out
+  if (confirming.has(tagName(element.rawName)))
+    for (const attribute of element.startTag.attributes) {
+      const expression = attribute.value?.expression
+      if (
+        attribute.directive &&
+        attribute.key.name?.name === 'on' &&
+        expression?.type === 'Identifier'
+      )
+        out.add(expression.name)
+    }
+  for (const child of element.children ?? []) boundHandlers(child, confirming, out)
+  return out
 }
 
 export default {
@@ -28,14 +45,16 @@ export default {
       confirm:
         '{{name}} looks destructive and this file imports no ConfirmDialog: ask before it runs ' +
         '(the edit/edit-delete-dialog block: a warning Alert, the consequence and, for a ' +
-        'resource, its typed name). If the confirmation lives in a parent, disable this rule on ' +
-        'the line and say where.'
+        'resource, its typed name). A handler bound to an event of a local component that asks ' +
+        'first passes; if the confirmation lives in a parent, disable this rule on the line and ' +
+        'say where.'
     }
   },
   create(context) {
     const filename = context.filename ?? context.getFilename?.() ?? ''
     if (!filename.endsWith('.vue')) return {}
     const handlers = []
+    const components = new Map()
     let confirmed = false
     const collect = (node) => {
       const name = declaredName(node)
@@ -43,13 +62,22 @@ export default {
     }
     return {
       ImportDeclaration(node) {
-        if (CONFIRMS.test(String(node.source.value))) confirmed = true
+        const source = String(node.source.value)
+        if (CONFIRMS.test(source)) confirmed = true
+        const file = localComponentFile(filename, source)
+        for (const specifier of node.specifiers)
+          if (file && specifier.type === 'ImportDefaultSpecifier')
+            components.set(specifier.local.name, file)
       },
       FunctionDeclaration: collect,
       VariableDeclarator: collect,
       'Program:exit'() {
-        if (confirmed) return
-        for (const { node, name } of handlers)
+        if (confirmed || !handlers.length) return
+        const confirming = new Set(
+          [...components].filter(([, file]) => fileConfirms(file)).map(([name]) => name)
+        )
+        const relayed = boundHandlers(context.sourceCode?.ast?.templateBody, confirming)
+        for (const { node, name } of handlers.filter((handler) => !relayed.has(handler.name)))
           context.report({ node, messageId: 'confirm', data: { name } })
       }
     }

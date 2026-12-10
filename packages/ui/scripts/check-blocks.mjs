@@ -164,14 +164,15 @@ async function consumerLinter() {
 
 const LINTED_LOCAL = /\.(vue|ts|js|mjs)$/
 
+function sourceFile(id, name, path) {
+  const real = path ? resolve(SCRIPT_DIR, '..', path) : ''
+  return real && existsSync(real) ? real : `${id.replace(/\//g, '__')}__${name}.vue`
+}
+
 export function blockSources(id, p) {
   const sources = [
-    { name: p.primary, file: `${id.replace(/\//g, '__')}__${p.primary}.vue`, sfc: p.sfc },
-    ...(p.variants || []).map((v) => ({
-      name: v.name,
-      file: `${id.replace(/\//g, '__')}__${v.name}.vue`,
-      sfc: v.sfc
-    }))
+    { name: p.primary, file: sourceFile(id, p.primary, p.source), sfc: p.sfc },
+    ...(p.variants || []).map((v) => ({ name: v.name, file: sourceFile(id, v.name, v.file), sfc: v.sfc }))
   ]
   const local = { ...(p.files || {}), ...(p.localSources || {}) }
   for (const [file, sfc] of Object.entries(local).sort(([a], [b]) => a.localeCompare(b)))
