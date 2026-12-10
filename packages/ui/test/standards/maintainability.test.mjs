@@ -199,3 +199,18 @@ test('models: 5 pass, 6 fail', async () => {
   assert.deepEqual(rules(m['src/components/action/a/a.vue']), [])
   assert.deepEqual(rules(m['src/components/action/b/b.vue']), ['models'])
 })
+
+test('a block copy catalog repeated in another block is a repeat, not shared logic', async () => {
+  const { classify } = await import('../../scripts/check-duplication.mjs')
+  assert.equal(
+    classify(
+      'blocks/ai/ai-chat/lib/ai-chat-copy.ts',
+      'blocks/ai/ai-chat-drawer/chat-drawer-copy.ts'
+    ),
+    'between-blocks'
+  )
+  assert.equal(
+    classify('blocks/ai/ai-chat/lib/a.ts', 'blocks/ai/ai-chat-drawer/b.ts'),
+    'shared-logic'
+  )
+})
