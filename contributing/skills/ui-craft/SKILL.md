@@ -37,14 +37,16 @@ block (rule `azion-ui-sections`).
 - `/ui-craft` — apply the principles below to all UI work in this conversation and route to the
   right child skill for the task at hand.
 - `/ui-craft <file>` — run the progression as a review (mandatory for a new or changed component,
-  example or block): structure (`/azion-ui-ux-heuristics` →
+  example or block): mechanics (`/azion-ui-usage`) → structure (`/azion-ui-ux-heuristics` →
   `/azion-ui-states` → `/azion-ui-form` → `/azion-ui-create-surface` → `/azion-ui-errors` →
   `/azion-ui-tables` → `/azion-ui-lists` → `/azion-ui-navigation` → `/azion-ui-layout` →
   `/azion-ui-microcopy`) →
   foundation (`/azion-ui-quick-cleanup`) →
   cross-cutting quality (`/azion-ui-theming-dark-mode`, `/azion-ui-data-viz`) → polish
   (`/azion-ui-motion-polish` → `/azion-ui-final-polish`) → verify (`/azion-ui-verify`). Output each
-  child skill's findings under its own heading.
+  child skill's findings under its own heading. On a small component that draws no screen (an
+  inline atom, a tag), skip the "Start here" block search and every child skill that cannot apply,
+  with one line each saying why, and check numbers that sit in a column for `tabular-nums`.
 
 ## The 3 principles
 

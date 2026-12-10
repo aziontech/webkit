@@ -1,6 +1,6 @@
 ---
 name: <kebab-case-name>
-category: <action|ai|chart|code|content|data|docs|feedback|input|layout|marketing|navigation|overlay|provider|section>
+category: <action|ai|chart|code|content|data|docs|feedback|input|layout|marketing|navigation|overlay|section>
 structure: <monolithic|composition>
 status: draft
 stability: preview
@@ -265,6 +265,10 @@ export default Object.assign(Root, { Part: RootPart })
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state, and the APCA targets: only documented token pairs (`rules/azion-ui-tokens.md` § Contrast)
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states
 - Touch target ≥44×44 px on a coarse pointer, through an invisible hit area (decision TT01), or a justified deviation
+- Extension points (`contributing/docs/CODE_QUALITY.md` § 3.5): `data-slot="<name>"` and the `data-testid` fallback `<name>` on the root, the exported `<Component>Props`, how a consumer `class` reaches the root, and the exported context composable of a compound
+
+<!-- A static component (not focusable, no keys) writes "Not interactive and not focusable; no keyboard map"
+     in place of the focus, keyboard and touch-target lines, and keeps the ARIA, contrast and extension lines. -->
 
 ## Internationalization
 
@@ -290,7 +294,7 @@ export default Object.assign(Root, { Part: RootPart })
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`); `<any exception and why>`
 - Icons: `<mirrored icons (arrows, chevrons) / non-mirrored icons (play, logos, code)>`
 - Keyboard: `<which arrow key moves where under rtl (ArrowLeft = next in rtl, ...)>`
-- User data: `<bdi> / dir="auto" around <domains, IDs, code, or "none">`
+- User data: `<bdi> / dir="auto" around <domains, IDs, code, a number formatted with a Latin unit (1.2 MB, 42 ms), or "none">`
 
 ## Responsive
 
@@ -318,9 +322,12 @@ Canonical layout — composite examples (`variants.vue`, `sizes.vue`) render eve
 - Sizes — composite example rendering every `size` value side-by-side. Omit when the component has only one `size`.
 - Loading — only when the component has a `loading` prop.
 - Disabled — only when the component has a `disabled` prop.
+- One example per other state the component declares in ## States (`empty.vue`, `error.vue`, `readonly.vue`, or the state's own word), named per `contributing/rules/naming.md` § 4.
 
 <!-- Rules:
      - DO NOT add LightDark, Accessibility (with play), Playground, WithSlots, WithComposition, Controlled, Uncontrolled examples unless the spec explicitly justifies them in writing here.
+     - Every bullet in this section is counted as an example by `check:complete` (examples-count): write
+       nothing here but the example list; a channel note or any other remark goes in Purpose or Best practices.
      - File names follow `contributing/rules/naming.md` § 4 (`variants.vue`, `sizes.vue`, `disabled.vue`; never `types`, `basic`, `playground`, `demo`). examples.json ships at least every example listed here (`check:complete`).
      - The harnesses (a11y, hydration, server render) and the styled visual suite cover every example automatically.
      - For each additional state example (Loading/Disabled), the prop delta is the prop being demonstrated — nothing else.
@@ -341,7 +348,7 @@ Canonical layout — composite examples (`variants.vue`, `sizes.vue`) render eve
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Variants + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
