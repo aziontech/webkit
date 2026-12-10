@@ -76,8 +76,11 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   ```
 
 - Put focus on the `h1` when a browse page opens, so the page is announced and the next `Tab`
-  starts at the top of its content. The `PageHeader` `h1` already carries `tabindex="-1"` and draws
-  no ring, so a router or the page only calls `focus()` on it (`title-id` gives it an id):
+  starts at the top of its content. Under `ConsoleLayout` the page does nothing: the layout focuses
+  the new page's first `h1` after every route change, waits for one that renders after a loading
+  state, and leaves focus alone when the page took it (a task page focusing its first field). An
+  app without `ConsoleLayout` calls `focus()` on the heading itself; the `PageHeader` `h1` already
+  carries `tabindex="-1"` and draws no ring (`title-id` gives it an id):
 
   ```vue
   <script setup>
