@@ -30,7 +30,7 @@
     "name": "Pending",
     "file": "ai-action-approval.vue"
   },
-  "files": ["sample.ts", "parts/ai-action-approval-composer.vue"],
+  "files": ["sample.ts", "parts/ai-action-approval-composer.vue", "action-approval-copy.ts"],
   "variants": [
     {
       "name": "Irreversible",

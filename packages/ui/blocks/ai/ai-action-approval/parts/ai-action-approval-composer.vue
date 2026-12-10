@@ -10,12 +10,19 @@
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import { type AiChatSendContent, contentOf } from '@aziontech/ui/utils/ai-chat'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  const props = defineProps<{
-    state: PromptInputStatus
-    attachable: boolean
-  }>()
+  import { ACTION_APPROVAL_COPY, type ActionApprovalCopy } from '../action-approval-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      state: PromptInputStatus
+      attachable: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ActionApprovalCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     send: [event: MouseEvent | KeyboardEvent, content: AiChatSendContent]
@@ -31,25 +38,39 @@
   const toolKeys = ref<string[]>([])
   const voiceActive = ref(false)
 
-  const models: PromptInputMenuOption[] = [
-    { value: 'auto', label: 'Auto', description: 'Decides how long to think' },
-    { value: 'fast', label: 'Fast', description: 'Answers right away' },
-    { value: 'thinking', label: 'Thinking', description: 'Thinks longer for harder questions' }
-  ]
-  const modes: PromptInputMenuOption[] = [
-    { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'high', label: 'High' }
-  ]
-  const contexts: PromptInputMenuOption[] = [
-    { value: 'storefront', label: 'storefront', description: 'Workload · Production' },
-    { value: 'docs-site', label: 'docs-site', description: 'Product documentation' }
-  ]
-  const tools: PromptInputMenuOption[] = [
-    { value: 'web-search', label: 'Web search', icon: 'az az-globe' },
-    { value: 'deep-research', label: 'Deep research', icon: 'az az-lightbulb' },
-    { value: 'create-image', label: 'Create image', icon: 'az az-image' }
-  ]
+  const copy = computed<ActionApprovalCopy>(() => ({ ...ACTION_APPROVAL_COPY, ...props.labels }))
+
+  const models = computed<PromptInputMenuOption[]>(() => [
+    { value: 'auto', label: copy.value.modelAuto, description: copy.value.modelAutoDescription },
+    { value: 'fast', label: copy.value.modelFast, description: copy.value.modelFastDescription },
+    {
+      value: 'thinking',
+      label: copy.value.modelThinking,
+      description: copy.value.modelThinkingDescription
+    }
+  ])
+  const modes = computed<PromptInputMenuOption[]>(() => [
+    { value: 'low', label: copy.value.effortLow },
+    { value: 'medium', label: copy.value.effortMedium },
+    { value: 'high', label: copy.value.effortHigh }
+  ])
+  const contexts = computed<PromptInputMenuOption[]>(() => [
+    {
+      value: 'storefront',
+      label: copy.value.contextStorefront,
+      description: copy.value.contextStorefrontDescription
+    },
+    {
+      value: 'docs-site',
+      label: copy.value.contextDocsSite,
+      description: copy.value.contextDocsSiteDescription
+    }
+  ])
+  const tools = computed<PromptInputMenuOption[]>(() => [
+    { value: 'web-search', label: copy.value.webSearch, icon: 'az az-globe' },
+    { value: 'deep-research', label: copy.value.deepResearch, icon: 'az az-lightbulb' },
+    { value: 'create-image', label: copy.value.createImage, icon: 'az az-image' }
+  ])
 
   async function send(event: MouseEvent | KeyboardEvent, text: string) {
     const attached = files.value
@@ -101,7 +122,7 @@
         v-model:mode="modeKey"
         :models="models"
         :modes="modes"
-        mode-label="Effort"
+        :mode-label="copy.effort"
       />
       <PromptInputDictateButton />
     </template>
@@ -109,7 +130,7 @@
       <PromptInputContextPicker
         v-model="contextKey"
         :options="contexts"
-        placeholder="Choose project"
+        :placeholder="copy.chooseProject"
       />
     </template>
   </PromptInput>
