@@ -29,7 +29,7 @@
     },
     {
       "name": "Empty",
-      "summary": "No value for the range: a dash, announced as No value, over a gray placeholder curve marked No data. The band keeps the tile as tall as its neighbours. Leave out the delta rather than showing a zero.",
+      "summary": "No value for the range: a dash, announced as No value. A tile with no `trend` stays at the height of a chartless tile; a tile given a row of nulls keeps its band, a gray placeholder curve marked No data, so it stays as tall as its charted neighbours. Leave out the delta rather than showing a zero.",
       "file": "empty.vue"
     },
     {
