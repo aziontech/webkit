@@ -809,6 +809,73 @@ describe('ConsoleLayout', () => {
     })
   })
 
+  describe('focus on route change', () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+
+    const Page = defineComponent({
+      props: { title: { type: String, required: true } },
+      setup: (props) => () => h('h1', props.title)
+    })
+
+    it('leaves focus alone on the first render and moves it to the new page h1 on a path change', async () => {
+      const router = fakeRouter('/workloads')
+      const title = ref('Workloads')
+      const { getByRole } = mount(
+        {},
+        { router },
+        { default: () => h(Page, { title: title.value }) }
+      )
+      await frame()
+      expect(document.activeElement).toBe(document.body)
+      title.value = 'Firewall'
+      router.currentRoute.value = { path: '/firewall' }
+      await waitFor(() =>
+        expect(document.activeElement).toBe(getByRole('heading', { level: 1, name: 'Firewall' }))
+      )
+      expect(document.activeElement?.getAttribute('tabindex')).toBe('-1')
+    })
+
+    it('keeps focus the page body took itself and ignores a query change', async () => {
+      const router = fakeRouter('/workloads')
+      const FieldPage = defineComponent({
+        setup() {
+          const fieldEl = ref<HTMLInputElement | null>(null)
+          onMounted(() => fieldEl.value?.focus())
+          return () => [
+            h('h1', 'Create workload'),
+            h('input', { ref: fieldEl, 'aria-label': 'Name' })
+          ]
+        }
+      })
+      const { getByRole } = mount({}, { router }, { default: () => h(FieldPage) })
+      router.currentRoute.value = { path: '/workloads/new' }
+      await nextTick()
+      await frame()
+      await frame()
+      expect(document.activeElement).toBe(getByRole('textbox', { name: 'Name' }))
+    })
+
+    it('waits for a heading that renders after the route change', async () => {
+      const router = fakeRouter('/workloads')
+      const loaded = ref(true)
+      const { getByRole } = mount(
+        {},
+        { router },
+        { default: () => (loaded.value ? h('h1', 'Workloads') : h('p', 'Loading')) }
+      )
+      loaded.value = false
+      router.currentRoute.value = { path: '/firewall' }
+      await nextTick()
+      await frame()
+      await frame()
+      expect(document.activeElement).toBe(document.body)
+      loaded.value = true
+      await waitFor(() =>
+        expect(document.activeElement).toBe(getByRole('heading', { level: 1, name: 'Workloads' }))
+      )
+    })
+  })
+
   describe('navigation rail state', () => {
     const rail = (view: ReturnType<typeof render>) => view.getByTestId('console-layout__navigation')
 
@@ -1260,6 +1327,55 @@ describe('ConsoleLayout', () => {
     it('has no axe violations', async () => {
       const { container } = wide()
       await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('one-crumb trail in development', () => {
+    const loneCrumbWarnings = (spy: ReturnType<typeof vi.spyOn>) =>
+      spy.mock.calls
+        .map((call: unknown[]) => String(call[0]))
+        .filter((message: string) => message.includes('<ConsoleLayout.Breadcrumb>'))
+
+    it('warns once when a page trail holds a single crumb', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        const items = ref([{ label: 'Workloads' }])
+        mount({}, {}, { default: () => h(ConsoleLayoutBreadcrumb, { items: items.value }) })
+        await nextTick()
+        expect(loneCrumbWarnings(warn)).toHaveLength(1)
+        expect(loneCrumbWarnings(warn)[0]).toContain('"Workloads"')
+        items.value = [{ label: 'Firewall' }]
+        await nextTick()
+        expect(loneCrumbWarnings(warn)).toHaveLength(1)
+      } finally {
+        warn.mockRestore()
+      }
+    })
+
+    it('stays silent for a trail of two crumbs or one crumb ending on a control', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        mount(
+          {},
+          {},
+          {
+            default: () => [
+              h(ConsoleLayoutBreadcrumb, {
+                items: [{ label: 'Workloads', href: '/workloads' }, { label: 'workload_01' }]
+              }),
+              h(
+                ConsoleLayoutBreadcrumb,
+                { items: [{ label: 'workload_01', href: '/workloads/1' }] },
+                { default: () => h('button', 'Production') }
+              )
+            ]
+          }
+        )
+        await nextTick()
+        expect(loneCrumbWarnings(warn)).toEqual([])
+      } finally {
+        warn.mockRestore()
+      }
     })
   })
 

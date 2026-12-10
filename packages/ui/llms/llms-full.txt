@@ -10091,7 +10091,6 @@ The application shell every signed-in page renders inside. The user browses and 
 - I. System status — `StatusIndicator` (required)
 - J. Page title — `PageHeader` (stand-in body)
 - K. Table frame — `Card` (stand-in body)
-- L. Toast region — `Toaster` (required)
 
 What each part takes: [blocks/shell/shell-console.md](blocks/shell/shell-console.md).
 
@@ -10117,10 +10116,13 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Let a detail page set its own trail, control crumb included, with `ConsoleLayout.Breadcrumb`.
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
+- Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 
 ## Don't
 
 - Don't render `AppLayout`, `Sidebar`, `AppHeader`, `SearchTrigger`, a `Command` palette or a `<main>` in a page; the layout owns them.
+- Don't render a `Toaster` in the shell or a page next to `ToastPlugin`; the app has one toast region.
+- Don't focus the page `h1` from a page's `onMounted`; the layout focuses it on every route change.
 - Don't put a page's control crumb in `App.vue`, or size a body with `calc(100dvh - …)`.
 - Don't render the rail on create, edit or deploy pages.
 - Don't add page actions to the global header; they belong to the page's header, controls row or tab row.
@@ -31896,7 +31898,7 @@ packages/ui/src/components/layout/console-layout/
 ```
 
 - `console-layout-breadcrumb/console-layout-breadcrumb.vue` — a page's own trail.
-  - Props: `items: BreadcrumbItemData[]` default `[]` — the page's crumbs, each `{ label, href? }`; without a control crumb the last one is the current page.
+  - Props: `items: BreadcrumbItemData[]` default `[]` — the page's crumbs, each `{ label, href? }`; without a control crumb the last one is the current page. In development builds, a trail of exactly one crumb and no control calls `console.warn` once per part instance with the crumb's label: a first-level page passes no trail, and a deeper page lists its parents first (skill `azion-ui-navigation`). Production builds drop the check (`import.meta.env.DEV`). Tests: `console-layout.test.ts` › one-crumb trail in development.
   - Events: _none_ (crumb clicks are followed by the layout).
   - Slots: `default` — one or more controls that end the trail (a `Select` with `variant="ghost"`, `size="small"` and an `aria-label`); each top-level element is its own crumb (environment then version: two `Select`s); they keep the page's reactivity.
 - `console-layout-tools-trigger/console-layout-tools-trigger.vue` — the page's `Info` link: a `Button` with `variant="link"` (text only, `.text-body-sm`, the link colour) that opens and closes the layout's tools region.
@@ -31920,6 +31922,7 @@ packages/ui/src/components/layout/console-layout/
 - `data-compact` and `data-navigation` come from `AppLayout` on the inner frame.
 - `data-type-set="console"` on the root selects the console type set (decision CT-1): `EmptyState`, `Dialog.Title` and `Drawer.Title` read it to take their console sizes. A dialog or drawer teleports to `body`, so an app that opens overlays sets the same attribute on `<html>`.
 - Fill: a direct child of the `<main>` with `data-layout-fill` makes the main a `flex-1 min-h-0 h-full overflow-hidden` item of `AppLayout`'s body (which turns into a fixed-height flex column while it holds a fill page), and the child `flex-1 min-h-0`; pure CSS, right in the server render. The page then never scrolls as a whole: a chat keeps its composer pinned and scrolls only its thread, at every width (styled test `src/test/layout-fill.test.ts`).
+- Page focus: after a route path change replaces the `<main>`, the layout moves focus to the page's first `h1` (see Accessibility). The first render, a change of only the query or the hash, and a page that focused something inside the `<main>` itself keep focus where it is.
 - Page entrance: the `<main>` is keyed on the current route path (the router's `currentRoute.path`, or `location.pathname` on `popstate` without a router); a path change replaces the main and remounts the page body, so `animate-page-enter` replays. The first path read after mount (no router) and a change of only the query or the hash keep the main.
 - Page trail: registered on mount, so the server render shows the layout's trail and the page trail replaces it after hydration (no mismatch); use `breadcrumbs` when the first server paint must show it.
 - Unsafe `href` on a navigation row, crumb, section or palette page (`javascript:`, `data:`, any non-web scheme, `//host`): the row renders with no link and choosing it, by pointer or keyboard, follows nothing; `navigate` still fires, so the handler decides.
@@ -31930,6 +31933,7 @@ packages/ui/src/components/layout/console-layout/
 ## Accessibility
 
 - Landmarks: the rail is the `Sidebar` `<nav>` named by `ariaLabel`; the header is `AppHeader` (`<header>`); the page body is inside the layout's single `<main>`. A page body must not render a second `<main>`.
+- Route announcement: after a route path change (the same change that remounts the `<main>`), the layout focuses the first `h1` inside the `<main>` one animation frame after the new page renders, so it lands after a closing drawer or palette has returned focus to its trigger, and a screen reader announces the new page. A heading without a `tabindex` gets `tabindex="-1"`, and no `h1` in the `<main>` draws a focus ring, since a heading is not a control (`PageHeader`'s title already has both). When the new page renders its `h1` later (a loading state first), the layout waits for it with a `MutationObserver` on the `<main>` and focuses it as soon as it appears, unless focus moved in the meantime. It never moves focus on the first render, on a query or hash change, or when the page body already holds focus (a create page that focuses its first field in `onMounted`). Pages do not focus their own `h1` from `onMounted`. Tests: `console-layout.test.ts` › focus on route change.
 - Skip link: the first `Tab` stop is the `SkipLink` `AppLayout` renders (`Skip to content`); it jumps past the rail and the header to the content region that holds the `<main>`.
 - Keyboard map: `Tab` runs skip link → rail (wordmark, `sidebar-header`, navigation) → header → page; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); on wide layouts `⌘B` / `Ctrl B` toggles the rail and writes `v-model:navigation-open` (the Sidebar's `shortcut`, off while compact and while typing in a field); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. `?` (`Shift /`) opens the layout's one `ShortcutsDialog`, which lists every shortcut the current screen registers with `useShortcuts` (`@aziontech/ui/use-shortcuts`); the layout lists `⌘K` there (`consoleLayout.searchShortcut`) without binding it a second time (`Command` owns the key). The app does not mount a second `ShortcutsDialog` under the layout. Tests: `console-layout.test.ts` › shortcuts list. The rail keyboard map is `SidebarMenu`'s; the compact drawer closes on `Escape` and returns focus to the hamburger (`AppLayout`).
 - Names: the compact hamburger (`Open navigation`), the brand link (`Azion home`), the rail account trigger (`Account menu`, an icon button) come from the locale catalog; the avatar carries the account name. The header avatar trigger shows the initials, so its name starts with them and then says whose menu it is (`JD, Jane Doe, account menu`, `consoleLayout.accountMenuFor`; the initials are the first letters of the first and last words of the name, as `Avatar` draws them) to meet WCAG 2.5.3 Label in Name (a speech user says what they see); with an account image it has no visible text and is named `Account menu`.

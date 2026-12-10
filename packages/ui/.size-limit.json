@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "97.05 KB",
+    "limit": "97.3 KB",
     "entryOnly": true
   },
   {
@@ -2289,7 +2289,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "97.65 KB",
+    "limit": "97.95 KB",
     "entryOnly": true
   },
   {

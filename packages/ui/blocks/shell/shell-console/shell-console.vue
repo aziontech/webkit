@@ -11,7 +11,6 @@
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import { Toaster } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
 
@@ -368,6 +367,5 @@
         </div>
       </div>
     </slot>
-    <Toaster position="bottom-end" />
   </ConsoleLayoutRoot>
 </template>

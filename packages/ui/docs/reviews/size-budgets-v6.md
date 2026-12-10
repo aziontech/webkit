@@ -5816,3 +5816,10 @@ Budget-raise: unpacked package 38,310,000 → 38,340,000 bytes (measured 38,294,
 Budget-raise: new entry agent-setup-card 45.75 KB (measured 45.67 KB, entry and its static imports: CodeBlock, RadioGroup, CopyPromptButton, StatusIndicator, IconButton and Tooltip, the agent list and its snippets); config-provider 15.7 KB → 16.2 KB (measured 16.16 KB), locales-pt-BR 14.05 KB → 14.6 KB (measured 14.54 KB), locales-es 14.2 KB → 14.75 KB (measured 14.68 KB): the agentSetupCard strings (headings, one setup sentence per agent, the status row and Dismiss) in the three catalogs (DECISIONS AOB-1). The package stays within its unpacked budget because the create-agent-onboarding block leaves with it. Owner approved on 2026-12-09 (R4-OD-3).
 
 Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config-provider 16.2 KB → 16.45 KB (measured 16.40 KB), locales-pt-BR 14.6 KB → 14.85 KB (measured 14.80 KB), locales-es 14.75 KB → 15 KB (measured 14.93 KB): AgentSetupCard follows the Azion docs (decision AOB-4): a personal token step with its Link, a snippet per agent with two tabs for Codex and OpenCode, and the longer how-to and token strings in the three locale catalogs. Owner approved raises for this work (R4-OD-3).
+
+## Run Fase 1-2, lane console-shell (2026-12-10)
+
+`ConsoleLayout` focuses the first `h1` of the new page after a route path change, one animation frame after render, and waits with a `MutationObserver` for a heading that renders late (F12-CS-1). `ConsoleLayout.Breadcrumb` warns in development on a one-crumb trail (F12-CS-2); production builds drop it, so its budget does not move.
+
+Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.27 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
+Budget-raise: console-layout 97.65 KB → 97.95 KB (measured 97.89 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).

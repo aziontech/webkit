@@ -34,6 +34,7 @@
   import AppLayout from '../app-layout/app-layout.vue'
   import Sidebar from '../sidebar/sidebar.vue'
   import { useConsoleLayoutNavAudit } from './composables/use-console-layout-nav-audit'
+  import { useConsoleLayoutRouteFocus } from './composables/use-console-layout-route-focus'
   import {
     ConsoleLayoutInjectionKey,
     type ConsoleLayoutTrail,
@@ -213,6 +214,8 @@
     if (previous) navDrawer.close()
   })
 
+  useConsoleLayoutRouteFocus(mainEl, pageKey)
+
   if (dev) useConsoleLayoutNavAudit(mainEl, currentPath, () => props.navigation, menuPath, hrefOf)
 
   const onMenuNavigate = (
@@ -229,7 +232,7 @@
   const MAIN_CLASS =
     'flex min-h-full min-w-0 flex-col animate-page-enter ' +
     'has-[>[data-layout-fill]]:h-full has-[>[data-layout-fill]]:min-h-0 has-[>[data-layout-fill]]:flex-1 has-[>[data-layout-fill]]:overflow-hidden ' +
-    'motion-reduce:animate-none ' +
+    'motion-reduce:animate-none [&_h1:focus]:outline-none ' +
     '[&>[data-layout-fill]]:h-auto [&>[data-layout-fill]]:min-h-0 [&>[data-layout-fill]]:flex-1'
 </script>
 
