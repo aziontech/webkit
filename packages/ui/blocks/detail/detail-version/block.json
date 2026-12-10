@@ -56,6 +56,7 @@
     "parts/revert-diff.vue",
     "parts/settings-panel.vue",
     "parts/version-load-state.vue",
+    "parts/version-phone-nav.vue",
     "parts/version-bar.vue",
     "parts/version-history.vue",
     "parts/version-switcher.vue",

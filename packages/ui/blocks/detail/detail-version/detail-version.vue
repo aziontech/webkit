@@ -4,9 +4,7 @@
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
@@ -17,6 +15,7 @@
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
   import VersionLoadState from './parts/version-load-state.vue'
+  import VersionPhoneNav from './parts/version-phone-nav.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
   import {
@@ -335,46 +334,20 @@
             @add="(event) => emit('add-version', event)"
           />
         </ConsoleLayout.Breadcrumb>
-        <nav
-          :aria-label="copy.breadcrumbLabel"
-          class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
-        >
-          <Tooltip :content="copy.backToVersions(resource.name)">
-            <IconButton
-              icon="az az-arrow-left"
-              variant="ghost"
-              size="medium"
-              :href="`${resource.href}?tab=versions`"
-              :aria-label="copy.backToVersions(resource.name)"
-            />
-          </Tooltip>
-          <div
-            v-if="environments.length"
-            class="min-w-0 flex-1"
-          >
-            <EnvironmentSwitcher
-              v-model:query="environmentQuery"
-              class="w-full"
-              :environments="environments"
-              :environment-name="environmentName"
-              :labels="labels"
-              @pick="pickEnvironment"
-              @add="(event) => emit('add-environment', event)"
-            />
-          </div>
-          <div class="min-w-0 flex-1">
-            <VersionSwitcher
-              v-model:query="query"
-              class="w-full"
-              :versions="versions"
-              :environments="environments"
-              :viewed-id="viewed.id"
-              :labels="labels"
-              @pick="pickVersion"
-              @add="(event) => emit('add-version', event)"
-            />
-          </div>
-        </nav>
+        <VersionPhoneNav
+          v-model:environment-query="environmentQuery"
+          v-model:query="query"
+          :resource="resource"
+          :versions="versions"
+          :environments="environments"
+          :environment-name="environmentName"
+          :viewed-id="viewed.id"
+          :labels="labels"
+          @pick-environment="pickEnvironment"
+          @pick-version="pickVersion"
+          @add-environment="(event) => emit('add-environment', event)"
+          @add-version="(event) => emit('add-version', event)"
+        />
         <div class="grid min-h-0 flex-1">
           <Resizable
             :orientation="phone ? 'vertical' : 'horizontal'"
