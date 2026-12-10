@@ -37,12 +37,13 @@ lint-canaries/
     import-hygiene/       # §5 — simple-import-sort/*, import/*, unused-imports/no-unused-imports
     clean-code/           # §6 — no-console, no-debugger, prefer-const
     Azion UI/               # azion-ui/* rules from the package ESLint plugin (no-physical-direction, its gradient case)
+    blocks/               # blocks/no-literal-copy, the repo rule over packages/ui/blocks (F12-LB-1)
   stylelint/              # §7 — one .css per rule
   prettier/               # §8 — files that must stay "unformatted"
   commitlint/             # §10 — one wrong commit message per .txt
 ```
 
-59 canaries: 41 ESLint · 9 Stylelint · 2 Prettier · 7 commitlint.
+61 canaries: 43 ESLint · 9 Stylelint · 2 Prettier · 7 commitlint.
 
 ## Why these files never break the normal pipeline
 

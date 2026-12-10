@@ -3,6 +3,7 @@ import vue from 'eslint-plugin-vue'
 import vuejsAccessibility from 'eslint-plugin-vuejs-accessibility'
 import vueParser from 'vue-eslint-parser'
 
+import { blockCopyConfig } from './scripts/eslint/block-copy-config.js'
 import azionUi from './src/eslint-plugin/index.js'
 
 const UNBREAKABLE_LINE = [
@@ -95,5 +96,6 @@ export default [
       'azion-ui/no-hardcoded-motion': 'error',
       'azion-ui/prefer-hint': 'error'
     }
-  }
+  },
+  blockCopyConfig('blocks')
 ]
