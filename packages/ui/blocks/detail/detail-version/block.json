@@ -35,7 +35,11 @@
     "criando versão",
     "versão não encontrada",
     "grupos de dispositivos",
-    "instâncias de função"
+    "instâncias de função",
+    "version loading",
+    "version load error",
+    "carregando versão",
+    "erro ao carregar versão"
   ],
   "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
   "primary": {
@@ -46,10 +50,12 @@
     "sample.ts",
     "detail-version-cache.ts",
     "detail-version-states.ts",
+    "azion-version.ts",
     "parts/creating-wire.vue",
     "parts/environment-switcher.vue",
     "parts/revert-diff.vue",
     "parts/settings-panel.vue",
+    "parts/version-load-state.vue",
     "parts/version-bar.vue",
     "parts/version-history.vue",
     "parts/version-switcher.vue",
@@ -86,6 +92,16 @@
       "name": "NotFound",
       "summary": "A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.",
       "file": "variants/not-found.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "The first paint of a version page (`loading` with no `versions`): the trail keeps the resource and the version id, and the workspace is drawn as the `Skeleton` wires of Creating inside a busy status region; the sample never shows.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "A version that failed to load (`error`): the same trail, then a danger `Alert` with the message and Retry, which emits `retry`.",
+      "file": "variants/error.vue"
     },
     {
       "name": "Source",

@@ -70,6 +70,7 @@
     <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-xs)">
       <div class="min-w-0 basis-full @md/files-toolbar:basis-0 @md/files-toolbar:grow">
         <Breadcrumb
+          aria-label="Folder path"
           :items="crumbs"
           class="w-full"
           @navigate="(event, href) => emit('navigate', event, href)"

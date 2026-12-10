@@ -19,19 +19,6 @@
   }
 
   const breadcrumb = [{ label: 'Cache', href: '/cache' }, { label: 'Create purge' }]
-  const layers = [
-    {
-      value: 'cache',
-      label: 'Cache',
-      description: 'Evicts the objects from the cache layer, in every location.'
-    },
-    {
-      value: 'tiered_cache',
-      label: 'Tiered Cache',
-      description:
-        'Evicts the objects from the tiered cache layer that sits between the cache and your origin.'
-    }
-  ]
   const types = [
     {
       value: 'cachekey',
@@ -58,17 +45,8 @@
       helper: 'One expression per line. An asterisk matches any sequence of characters.'
     }
   ]
-  const TIERED_CACHE_TYPES = ['cachekey']
-
   const form = reactive({ layer: 'cache', type: 'url', arguments: '' })
   const error = reactive<PurgeError>({ type: 'required', message: '' })
-
-  const tiered = computed(() => form.layer === 'tiered_cache')
-  const typeAllowed = (value: string) => !tiered.value || TIERED_CACHE_TYPES.includes(value)
-
-  watch(tiered, () => {
-    if (!typeAllowed(form.type)) form.type = TIERED_CACHE_TYPES[0]
-  })
 
   watch(
     () => [form.type, form.arguments],
@@ -126,7 +104,7 @@
   })
 
   onMounted(() =>
-    formEl.value?.querySelector<HTMLInputElement>('input[name="purge-layer"]:checked')?.focus()
+    formEl.value?.querySelector<HTMLInputElement>('input[name="purge-type"]:checked')?.focus()
   )
 </script>
 
@@ -149,32 +127,11 @@
   >
     <SettingsGroup
       label="Target"
-      hint="Where the objects are evicted from, and how this purge identifies them."
+      hint="How this purge identifies the objects it evicts from the cache."
     >
       <Card :padded="false">
         <template #default>
           <Item.List>
-            <SettingsRow
-              title="Layer"
-              description="The cache layer the objects are evicted from."
-              variant="stacked"
-            >
-              <RadioGroup
-                v-model="form.layer"
-                variant="card"
-                class="w-full"
-                name="purge-layer"
-                aria-label="Layer"
-              >
-                <RadioGroup.Item
-                  v-for="option in layers"
-                  :key="option.value"
-                  :value="option.value"
-                  :description="option.description"
-                  >{{ option.label }}</RadioGroup.Item
-                >
-              </RadioGroup>
-            </SettingsRow>
             <SettingsRow
               title="Purge type"
               description="How the arguments below identify the objects."
@@ -191,12 +148,7 @@
                   v-for="option in types"
                   :key="option.value"
                   :value="option.value"
-                  :description="
-                    typeAllowed(option.value)
-                      ? option.description
-                      : option.description + ' Tiered Cache purges by cache key only.'
-                  "
-                  :disabled="!typeAllowed(option.value)"
+                  :description="option.description"
                   >{{ option.label }}</RadioGroup.Item
                 >
               </RadioGroup>

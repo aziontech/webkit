@@ -64,11 +64,14 @@ The primary (ResourceOverview) takes the resource through a prop, owns the open 
 | ------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `resource`    | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab routes. |
 | `v-model:tab` | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the route.                                 |
+| `loading`     | `boolean`                | The resource is loading: with no `resource` passed, the summary and Get started hold skeletons in a busy region. |
+| `error`       | `string`                 | Why the resource failed to load: a danger `Alert` with Retry in place of the summary; the tabs stay.             |
 
 | Event                | Payload          | When                                                        |
 | -------------------- | ---------------- | ----------------------------------------------------------- |
 | `resource-action`    | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
 | `connect-repository` | `(event)`        | Connect Git repository under Source.                        |
+| `retry`              | `(event)`        | Retry in the load error `Alert`.                            |
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
@@ -102,6 +105,38 @@ To go live, render the block from a page that owns the request and the route:
 ```
 
 Then delete `sample.ts` and its import.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event         | API v6 (per the review)                   | Method                     |
+| -------------------- | ----------------------------------------- | -------------------------- |
+| `resource`           | the application item                      | `GET`, path not pinned yet |
+| `retry`              | the same item again                       | `GET`                      |
+| `resource-action`    | Copy URL copies; Settings opens its route | none                       |
+| `connect-repository` | opens the Build route                     | none                       |
+| `v-model:tab`        | the route                                 | none                       |
+
+An application in v6 has `id`, `name`, `modules`, `debug`, `last_editor` and `last_modified`. The
+summary card keeps every fact the pattern needs; `azion-application.ts` fills what v6 supplies
+and lists the rest in `unavailable`, so each reads Not available instead of a claim:
+
+| Block field (`ResourceDetailResource`) | v6 field (`AzionApplication`)  | When v6 has no such field                                        |
+| -------------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
+| `name`                                 | `name`                         | always present                                                   |
+| `modifiedAt`, `modifiedBy`             | `last_modified`, `last_editor` | always present; the card shows Last modified in place of Created |
+| `createdAt`, `createdBy`               | none                           | `created` unavailable: the Last modified fact takes its place    |
+| `domain`                               | none                           | the subject reads Address not available; Visit is hidden         |
+| `deploymentId`, `environment`          | none                           | Deployment reads Not available, never None                       |
+| `status`, `statusSeverity`             | none                           | Status reads Not available, never Not deployed                   |
+| `framework`, `frameworkIcon`           | none                           | the Framework fact is hidden                                     |
+
+Routes: the sample builds the tab routes from `name`; a v6 page builds them from the application
+`id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the
+version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Do
 
@@ -156,6 +191,9 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - ResourceVersions: the Versions tab, a small Versions heading with Add version over the controls row and the versions table.
 - ResourceBuild: the Build tab, the Git repository, Build configuration and Deployment bands, with a save bar once a command changes.
 - ResourceBuildConnected: the Build tab of a resource with a connected repository, its link and a danger Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, and the save bar once a value changes.
+- Loading: `loading` with no `resource` yet. The tab bar stays; the column draws the summary card and Get started as `Skeleton` wires inside a busy status region named "Loading the resource.", and the sample never shows. With a `resource` already set, `loading` keeps the page as it is.
+- Error: `error` set to the message. The tab bar stays and the column holds a danger `Alert` with the message and Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
+- NotFound: a resource link that points nowhere. The trail ends on the missing name through `ConsoleLayout.Breadcrumb` and the body is a bordered `EmptyState`, Resource not found, with View resources back to the list.
 
 ### Service
 

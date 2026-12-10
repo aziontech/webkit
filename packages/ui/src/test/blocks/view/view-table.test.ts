@@ -44,6 +44,18 @@ describe('view/view-table block', () => {
     expect(view.getByRole('button', { name: 'Download CSV' }).hasAttribute('disabled')).toBe(true)
   })
 
+  it('keeps the rows on screen while a refresh loads, and spins only the Refresh button', async () => {
+    const view = render(ViewTable, { props: { resources: sampleResources, loading: true } })
+    await waitFor(() =>
+      expect(resourceNames(view.container as HTMLElement).length).toBeGreaterThan(0)
+    )
+    expect(view.container.querySelector('table[aria-busy="true"]')).toBeNull()
+    expect(
+      view.getByRole('button', { name: 'Refresh' }).getAttribute('aria-busy') === 'true' ||
+        view.getByRole('button', { name: 'Refresh' }).hasAttribute('data-loading')
+    ).toBe(true)
+  })
+
   it('replaces the table with a danger alert whose Retry emits retry', async () => {
     const failed = render(TableViewFailed)
     expect(failed.container.textContent).toContain("Couldn't load the resources.")

@@ -61,7 +61,7 @@ While Add version copies a built version into a new draft (`creating`), the work
 
 ## Data
 
-The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert, and `unknown` (a state the app's mapping does not know) is read-only with a neutral tag and no action.
 
 | Prop / model           | Type                         | What it does                                                                                                                                                                  |
 | ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,6 +73,8 @@ The block takes its versions and settings through props and emits every action; 
 | `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                              |
 | `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                               |
 | `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
+| `loading`              | `boolean`                    | The versions are loading: with no `versions`, the trail stays and the page draws the Creating skeleton with its own label.                                                    |
+| `error`                | `string`                     | Why the version failed to load: a danger `Alert` with Retry under the trail.                                                                                                  |
 | `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                                                                                       |
 | `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                     |
 | `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
@@ -86,6 +88,7 @@ The block takes its versions and settings through props and emits every action; 
 | `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                          |
 | `redeploy`         | `(event)`                       | Redeploy on a deployed version.                                            |
 | `revert`           | `(event, version)`              | The revert dialog was confirmed.                                           |
+| `retry`            | `(event)`                       | Retry in the load error `Alert`.                                           |
 
 To go live, render the block from the version route and pass what the API returns:
 
@@ -109,6 +112,49 @@ To go live, render the block from the version route and pass what the API return
 ```
 
 Then delete `sample.ts` and its import.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event         | API v6 (per the review)                           | Method                                 |
+| -------------------- | ------------------------------------------------- | -------------------------------------- |
+| `versions`           | the resource's versions list, paged on the server | `GET`, path not pinned yet             |
+| `settings`           | the viewed version's settings                     | `GET`, path not pinned yet             |
+| `environments`       | the environments the resource deploys to          | `GET`, path not pinned yet             |
+| `save`               | the draft version, then its build or deploy       | write methods and paths not pinned yet |
+| `save-description`   | the version's description                         | not pinned yet                         |
+| `add-version`        | a new version copied from the viewed one          | `POST`, path not pinned yet            |
+| `redeploy`, `revert` | a deploy of the version                           | not pinned yet                         |
+| `revertDiff`         | No v6 source: v6 has no version diff              | see below                              |
+
+API v6 versions have ten states, none of them named `deployed`, under three lifecycle models.
+The block keeps its four states and `azion-version.ts` maps onto them:
+
+| Block state | v6 (per the review)                                                          | What the page shows                               |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------- |
+| `draft`     | a state the app lists in `states.editable`                                   | the editable page and the Save split button       |
+| `deployed`  | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy                               |
+| `ready`     | a built state the environment does not serve                                 | read-only, Revert                                 |
+| `unknown`   | any state the app has not listed                                             | read-only, a neutral Unknown state tag, no action |
+
+The ten state names and which lifecycle model a resource follows are not pinned yet, so the app
+passes them (`AzionVersionStates`, one set per lifecycle model). `deployed` is never read from a
+state: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`).
+When the app cannot tell which version is live, it passes no `liveVersionId` and every built
+version reads as `ready`; the page never calls a version deployed on a guess.
+
+| Block field (`VersionDetailVersion`)     | v6 field                                                       | When v6 has no such field               |
+| ---------------------------------------- | -------------------------------------------------------------- | --------------------------------------- |
+| `id`                                     | `id`                                                           | always present                          |
+| `state`                                  | `state`, through the adapter                                   | `unknown`                               |
+| `name`, `comment`, `author`, `createdAt` | not pinned yet; the app maps them in `toVersionDetailVersions` | empty text; the history shows no author |
+
+**No v6 source: version diff.** The revert dialog lists a diff against the deployed version, and
+v6 has none. Until it does, pass a `revertDiff` with no settings and no rules and a `rulesNote`
+that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Do
 
@@ -170,6 +216,8 @@ Then delete `sample.ts` and its import.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
 - NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
+- Loading: `loading` with no `versions` yet. The trail keeps Resources, the resource (when `resource` is set) and the version id, and the workspace is drawn as the Creating `Skeleton` wires in a busy status region named "Loading the version."; the sample never shows.
+- Error: `error` set to the message. The same trail, then a danger `Alert` with the message and Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
 - Source: `tab="source"` with its panel in the `#source` slot, the file list of the version bucket with its folder path and Open in Object Storage.
 - DeviceGroups: `tab="device-groups"` with its panel in the `#device-groups` slot, the groups table and the add or edit drawer with the User-Agent expression.
 - CacheSettings: `tab="cache-settings"` with its panel in the `#cache-settings` slot, the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.

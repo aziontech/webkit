@@ -6,6 +6,7 @@
   import { computed } from 'vue'
 
   import ResourceGetStarted from './parts/resource-get-started.vue'
+  import ResourceLoadState from './parts/resource-load-state.vue'
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
@@ -36,15 +37,30 @@
     framework: string
     /** The framework icon class, a colored icon such as az-color az-nextjs. */
     frameworkIcon: string
+    /** The facts the data source cannot supply; each reads Not available instead of a value, None or Not deployed, and an unavailable framework is hidden. */
+    unavailable?: ResourceDetailFact[]
+    /** When it last changed, as an ISO 8601 string; with created unavailable, the card shows Last modified in its place. */
+    modifiedAt?: string
+    /** Who changed it last. */
+    modifiedBy?: string
   }
+
+  /** A fact of the summary card the data source may not supply. */
+  export type ResourceDetailFact = 'deployment' | 'domains' | 'status' | 'created' | 'framework'
 
   export interface ResourceDetailProps {
     /** The resource the page shows. Left out, the sample renders. */
     resource?: ResourceDetailResource
+    /** The resource is loading; with no resource yet, the page draws its skeleton. */
+    loading?: boolean
+    /** The message the failed state shows, with Retry; empty when the load did not fail. */
+    error?: string
   }
 
   const props = withDefaults(defineProps<ResourceDetailProps>(), {
-    resource: undefined
+    resource: undefined,
+    loading: false,
+    error: ''
   })
 
   const emit = defineEmits<{
@@ -53,11 +69,16 @@
       value: DropdownMenuItemValue
     ]
     'connect-repository': [event: MouseEvent]
+    retry: [event: MouseEvent]
   }>()
 
   const activeTab = defineModel<ResourceDetailTab>('tab', { default: 'overview' })
 
+  const blocked = computed(() => props.error !== '' || (props.loading && !props.resource))
   const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
+  const heading = computed(
+    () => props.resource?.name ?? (blocked.value ? 'Resource' : resource.value.name)
+  )
 
   const { formatRelativeTime } = useLocale()
   const created = computed(
@@ -71,7 +92,7 @@
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <h1 class="sr-only">{{ resource.name }}</h1>
+    <h1 class="sr-only">{{ heading }}</h1>
     <ResourceTabBar
       v-model="activeTab"
       :tabs="resourceTabs"
@@ -82,7 +103,17 @@
       enter-active-class="animate-content-enter motion-reduce:animate-none"
     >
       <div
-        v-if="activeTab === 'overview'"
+        v-if="blocked"
+        :key="error ? 'error' : 'loading'"
+        class="relative flex min-h-0 flex-1 flex-col"
+      >
+        <ResourceLoadState
+          :error="error"
+          @retry="(event) => emit('retry', event)"
+        />
+      </div>
+      <div
+        v-else-if="activeTab === 'overview'"
         class="relative flex min-h-0 flex-1 flex-col"
       >
         <section class="min-h-0 flex-1">

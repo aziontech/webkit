@@ -185,7 +185,7 @@
             <DataTable
               ref="tableEl"
               v-bind="tableProps"
-              :loading="loading || fetching"
+              :loading="(loading || fetching) && rows.length === 0"
               sortable
               :bordered="false"
               @row-click="onRowOpen"

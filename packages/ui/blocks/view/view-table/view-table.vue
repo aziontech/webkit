@@ -269,7 +269,7 @@
                 <DataTable
                   ref="resourcesTableEl"
                   v-bind="tableProps"
-                  :loading="loading || fetching"
+                  :loading="(loading || fetching) && items.length === 0"
                   sortable
                   :bordered="false"
                   @row-click="onRowOpen"

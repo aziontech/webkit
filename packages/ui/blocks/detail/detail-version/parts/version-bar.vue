@@ -45,6 +45,7 @@
     if (props.creating) return 'Creating new version…'
     if (props.reverting) return `Reverting to ${props.viewed.name}…`
     if (isDraft.value) return 'Draft'
+    if (props.viewed.state === 'unknown') return 'Viewing a version in an unknown state'
     return props.viewed.state === 'deployed'
       ? 'Viewing a deployed version'
       : 'Viewing an earlier version'
@@ -133,7 +134,7 @@
             @click="(event: MouseEvent) => emit('add-version', event)"
           />
           <Button
-            v-if="viewed.state !== 'ready'"
+            v-if="viewed.state === 'deployed'"
             label="Redeploy"
             variant="outline"
             size="medium"
@@ -142,7 +143,7 @@
             @click="(event: MouseEvent) => emit('redeploy', event)"
           />
           <ConfirmDialog
-            v-else
+            v-else-if="viewed.state === 'ready'"
             v-model:open="confirmOpen"
             :title="`Revert to ${viewed.name}?`"
             :description="`Reverting deploys ${viewed.name} to Production in place of ${version.name}. ${version.name} stays in the version history, so you can redeploy it later.`"

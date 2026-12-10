@@ -35,6 +35,7 @@
         <div class="flex w-full items-center justify-between gap-(--spacing-xs)">
           <div class="min-w-0 flex-1">
             <Breadcrumb
+              aria-label="Folder path"
               :items="crumbs"
               class="w-full"
               @navigate="(event: MouseEvent, href: string) => emit('navigate', event, href)"

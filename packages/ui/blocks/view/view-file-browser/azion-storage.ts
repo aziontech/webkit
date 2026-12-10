@@ -12,7 +12,7 @@ export interface AzionStorageObject {
   is_folder?: boolean
 }
 
-/** The body of GET /v4/storage/buckets/{bucket}/objects. */
+/** The body of GET /v6/workspace/storage/buckets/{bucket_name}/objects: one page of the listing. */
 export interface AzionStorageObjectsResponse {
   /** Pass it back as continuation_token for the next page; null on the last page. */
   continuation_token: string | null

@@ -21,7 +21,8 @@ export interface VersionDetailStateTag {
 const STATE_TAGS: Record<VersionDetailState, VersionDetailStateTag> = {
   draft: { label: 'Draft', severity: 'warning', icon: 'az az-file-pen' },
   deployed: { label: 'Deployed', variant: 'primary', icon: '' },
-  ready: { label: 'Ready', severity: 'success', icon: '' }
+  ready: { label: 'Ready', severity: 'success', icon: '' },
+  unknown: { label: 'Unknown state', severity: 'neutral', icon: '' }
 }
 
 export const CREATING_TAG: VersionDetailStateTag = {

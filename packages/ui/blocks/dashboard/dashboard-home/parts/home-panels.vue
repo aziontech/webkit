@@ -3,6 +3,7 @@
   import Item from '@aziontech/ui/item'
   import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
   import type { HomeDashboardResource } from '../dashboard-home.vue'
 
@@ -31,17 +32,23 @@
     error: string
   }
 
-  defineProps<HomePanelsProps>()
+  const props = defineProps<HomePanelsProps>()
+
+  const columns = computed(() =>
+    props.panels.reduce((total, panel) => total + (panel.recent ? 2 : 1), 0)
+  )
 
   const CARD_GRID_CLASS =
     'mt-(--spacing-lg) grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
     'sm:grid-cols-2 lg:grid-cols-3 xl:min-h-0 xl:flex-1 xl:grid-cols-5 xl:gap-(--layout-section-gap) ' +
+    'xl:data-[columns=2]:grid-cols-2 xl:data-[columns=3]:grid-cols-3 xl:data-[columns=4]:grid-cols-4 ' +
     '[--content-enter-delay:var(--transition-duration-fast-01)]'
 </script>
 
 <template>
   <section
     :class="CARD_GRID_CLASS"
+    :data-columns="columns"
     aria-label="Resources"
   >
     <div
@@ -68,13 +75,13 @@
           enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
           <div
-            v-if="error"
+            v-if="error && !panel.recent"
             data-slot="unavailable-band"
             aria-hidden="true"
             class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
           />
           <div
-            v-else-if="loading"
+            v-else-if="loading && !panel.recent"
             key="panel-loading"
             class="flex flex-col gap-(--spacing-xs)"
           >

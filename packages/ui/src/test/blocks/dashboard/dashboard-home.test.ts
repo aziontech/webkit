@@ -62,6 +62,14 @@ describe('dashboard/dashboard-home data', () => {
     typeLabel: 'Project'
   }
 
+  it('keeps the local Recents on screen while the remote panels load or fail', () => {
+    for (const state of [{ loading: true }, { error: 'The API answered 503.' }]) {
+      const view = render(Home, { props: { ...state, recents: [project] } })
+      expect(view.getByRole('link', { name: /acme-store/ })).toBeTruthy()
+      view.unmount()
+    }
+  })
+
   it('renders the rows and figures it is given instead of the sample', () => {
     const view = render(Home, {
       props: {
@@ -80,6 +88,28 @@ describe('dashboard/dashboard-home data', () => {
     )
     expect(view.queryByRole('link', { name: /marketing-site/ })).toBeNull()
     expect(view.container.textContent).toContain('No domains yet')
+  })
+
+  it('hides a panel passed as null instead of calling it empty, and keeps the grid closed', () => {
+    const resource = { ...project, id: '42', name: 'acme-api', href: '/resources/42' }
+    const view = render(Home, {
+      props: { projects: null, resources: [resource], domains: null, recents: [] }
+    })
+    const grid = view.getByRole('region', { name: 'Resources' })
+    const headings = Array.from(grid.querySelectorAll('h2')).map((h) => h.textContent?.trim())
+    expect(headings).toEqual(expect.arrayContaining(['Resources', 'Recents']))
+    expect(headings).not.toContain('Projects')
+    expect(headings).not.toContain('Domains')
+    expect(view.container.textContent).not.toContain('No projects yet')
+    expect(view.container.textContent).not.toContain('No domains yet')
+    expect(grid.getAttribute('data-columns')).toBe('3')
+  })
+
+  it('reads first access from the lists that have a source, ignoring the null ones', () => {
+    const view = render(Home, {
+      props: { projects: null, resources: [], domains: null, recents: [] }
+    })
+    expect(view.container.textContent).toContain("Let's build something new.")
   })
 
   it('shows the first-access screen when every list is empty, and emits its actions', async () => {

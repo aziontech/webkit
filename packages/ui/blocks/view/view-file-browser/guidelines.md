@@ -38,7 +38,7 @@ The last toolbar control is `CollectionPreferences` with only its columns sectio
 
 ### E. Path and create — `Breadcrumb`, `SplitButton` (required)
 
-A `Breadcrumb` of the folder path starts at the storage name; each crumb jumps back to that depth. Beside it the primary medium Add to files `SplitButton` offers Upload file and Add folder; while the toolbar is narrower than `--container-md` the breadcrumb takes its own row above it, so the current folder is never cut to a few letters. It is the page's only primary action.
+A `Breadcrumb` of the folder path, named `aria-label="Folder path"` so its landmark never shares the name of the layout's own breadcrumb, starts at the storage name; each crumb jumps back to that depth. Beside it the primary medium Add to files `SplitButton` offers Upload file and Add folder; while the toolbar is narrower than `--container-md` the breadcrumb takes its own row above it, so the current folder is never cut to a few letters. It is the page's only primary action.
 
 ### F. Cell recipes — `TableCellTime` (optional)
 
@@ -107,7 +107,7 @@ The block takes the open folder through props and emits every action; it fetches
 | `retry-transfer`  | `(event, id?)`                      | Retry on one file, or on the whole card without an id.                   |
 | `close-transfer`  | `(event)`                           | Close on the finished card; clear `transfers`.                           |
 
-A file's object key is `path + entry.name`. To go live on Azion Object Storage, the page fetches `GET /v4/storage/buckets/{bucket}/objects` with its own client and passes the entries:
+A file's object key is `path + entry.name`. To go live on Azion Object Storage, the page fetches `GET /v6/workspace/storage/buckets/{bucket_name}/objects` with its own client and passes the entries:
 
 ```vue
 <script setup lang="ts">
@@ -161,6 +161,39 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 ```
 
 `api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then delete `sample.ts` and its import.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event       | API v6 (per the review)                                        | Method                        |
+| ------------------ | -------------------------------------------------------------- | ----------------------------- |
+| `entries`          | `/v6/workspace/storage/buckets/{bucket_name}/objects`          | `GET`, paged on the server    |
+| `refresh`, `retry` | the same listing again                                         | `GET`                         |
+| `v-model:path`     | the same listing, narrowed to the folder's key prefix          | `GET`                         |
+| `download`         | the object under the listing path                              | `GET`, path not pinned yet    |
+| `delete`           | the object under the listing path                              | `DELETE`, path not pinned yet |
+| `upload`           | the object under the listing path                              | path not pinned yet           |
+| `move`             | no move operation is named; a copy then a delete per object    | not pinned yet                |
+| `add-folder`       | a folder is a key prefix; it exists once an object is under it | none until the first upload   |
+
+`azion-storage.ts` maps one listing to entries:
+
+| Block field (`FileBrowserEntry`) | v6 field (`AzionStorageObject`)              | When v6 has no such field          |
+| -------------------------------- | -------------------------------------------- | ---------------------------------- |
+| `name`                           | `key`, less the open folder's prefix         | always present                     |
+| `kind`                           | a slash in the rest of `key`, or `is_folder` | a key with no slash is a file      |
+| `bytes`                          | `size`                                       | the Size cell stays empty          |
+| `modifiedAt`                     | `last_modified`                              | the Last modified cell stays empty |
+| `editor`                         | none                                         | the time renders without an avatar |
+
+The names inside a listing page (`results`, `continuation_token`, `key`, `size`, `last_modified`,
+`is_folder`) and the query names of the example (`prefix`, `max_object_count`) are the ones the
+adapter already used; they are not pinned yet against v6, so check them when the contract lands.
+A folder's size and editor have no source: the folder row shows neither, never a sum the page
+did not get.
 
 ## Do
 
