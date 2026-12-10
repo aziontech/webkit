@@ -455,6 +455,12 @@ as "logged out" and breaks trust.
 Wire the focused avatar into the shell itself (as `CreationShell` does), so every creation page gets
 it for free — a page must **not** have to remember to add it.
 
+**An avatar button's name starts with the initials it draws** (WCAG 2.5.3, Label in Name). A
+speech user says what they see, so a button that shows `JD` is named `JD, Jane Doe, Account menu`,
+never only `Account menu`; with a photo, which draws no text, `Account menu` is enough.
+`ConsoleLayout` and `AppHeader` already name their account buttons this way; an avatar button you
+compose yourself does the same.
+
 ## Content layout (inside `ConsoleLayout`)
 
 The layout frames the page; this is how the page body sits inside it. Every browse/list page and
@@ -1021,6 +1027,8 @@ With Vue Router, keep the rows real links and let the router do the navigation:
 - **The user is always visible.** `ConsoleLayout` takes `account` (rail footer + header avatar); a
   focused flow keeps the avatar at the end of its bar. Never ship a screen where the user looks signed
   out.
+- **An avatar button's name starts with its initials.** `JD, Jane Doe, Account menu` for a button
+  that draws `JD`; never a name that leaves out the text the button shows.
 - **Focused flows have no rail.** Route create flows outside `ConsoleLayout` (a route meta
   the `App.vue` reads); if such a page renders the rail, it is the wrong shell.
 - **Focused flows have a back way out.** The creation bar without a working back button (or a
