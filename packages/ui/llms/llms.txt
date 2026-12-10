@@ -154,6 +154,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Blocks: State
 
 - [StateAsyncSubmit (state/state-async-submit)](blocks/state/state-async-submit.md): The async-action pattern, and the standard for every build and deploy screen.
+- [StateCreateUnavailable (state/state-create-unavailable)](blocks/state/state-create-unavailable.md): What a create route shows when the resource cannot be created there: the app has no form for the kind yet, or the API has no create endpoint.
 - [StateEdgeErrorPage (state/state-edge-error-page)](blocks/state/state-edge-error-page.md): The page Azion serves to a visitor of a customer's site when the request fails: the site's application is down or slow, it answered with an error, the site's firewall blocked the request, or the visitor sent too many…
 - [StateErrorPage (state/state-error-page)](blocks/state/state-error-page.md): The page Azion's own surfaces (Console, the site, the docs) render when they cannot show what the user asked for: the address leads nowhere (404), the session ended (401), the user's role does not include the page (40…
 - [StateFirstUse (state/state-first-use)](blocks/state/state-first-use.md): What a first-level list shows before the account owns any resource of that kind.

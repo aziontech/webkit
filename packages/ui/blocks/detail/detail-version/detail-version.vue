@@ -137,6 +137,8 @@
     error?: string
     /** Why the viewed version cannot change, shown in the read-only Settings tab; empty uses a line for its state. */
     readonlyReason?: string
+    /** Why the page cannot tell which version serves traffic; set, a built version offers Deploy in place of Revert. */
+    liveUnknownReason?: string
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -150,7 +152,8 @@
     now: undefined,
     loading: false,
     error: '',
-    readonlyReason: ''
+    readonlyReason: '',
+    liveUnknownReason: ''
   })
 
   const emit = defineEmits<{
@@ -418,6 +421,7 @@
                   :revert-diff="revertDiff"
                   :creating="creating"
                   :reverting="reverting"
+                  :live-unknown-reason="liveUnknownReason"
                   @save="save"
                   @add-version="(event) => emit('add-version', event)"
                   @redeploy="(event) => emit('redeploy', event)"

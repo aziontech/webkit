@@ -20,9 +20,11 @@
     creating: boolean
     /** A revert to the viewed version is running. */
     reverting: boolean
+    /** Why the page cannot tell which version serves traffic; empty when it can. */
+    liveUnknownReason?: string
   }
 
-  const props = defineProps<VersionBarProps>()
+  const props = withDefaults(defineProps<VersionBarProps>(), { liveUnknownReason: '' })
 
   const emit = defineEmits<{
     save: [event: MouseEvent, action: string]
@@ -41,11 +43,17 @@
   const confirmOpen = ref(false)
 
   const isDraft = computed(() => props.viewed.state === 'draft')
+  const liveUnknown = computed(
+    () =>
+      props.viewed.state === 'ready' &&
+      (props.liveUnknownReason !== '' || props.version.id === props.viewed.id)
+  )
   const statusLabel = computed(() => {
     if (props.creating) return 'Creating new version…'
     if (props.reverting) return `Reverting to ${props.viewed.name}…`
     if (isDraft.value) return 'Draft'
     if (props.viewed.state === 'unknown') return 'Viewing a version in an unknown state'
+    if (liveUnknown.value) return 'Viewing a built version'
     return props.viewed.state === 'deployed'
       ? 'Viewing a deployed version'
       : 'Viewing an earlier version'
@@ -53,10 +61,16 @@
   const statusLine = computed(() => {
     if (props.creating) return `Copying ${props.viewed.name} into a new draft.`
     if (isDraft.value) return 'This version is open for editing. Deploy it when ready.'
+    if (liveUnknown.value)
+      return props.liveUnknownReason || "This page can't tell which version serves traffic."
     return props.viewed.comment
   })
 
   const save = (event: MouseEvent) => emit('save', event, saveAction.value ?? 'deploy')
+  const confirmDeploy = (event: MouseEvent) => {
+    confirmOpen.value = false
+    emit('redeploy', event)
+  }
   const confirmRevert = (event: MouseEvent) => {
     confirmOpen.value = false
     emit('revert', event)
@@ -143,6 +157,27 @@
             @click="(event: MouseEvent) => emit('redeploy', event)"
           />
           <ConfirmDialog
+            key="deploy-dialog"
+            v-else-if="liveUnknown"
+            v-model:open="confirmOpen"
+            :title="`Deploy ${viewed.name}?`"
+            :description="`Deploying makes ${viewed.name} the version that serves traffic. The version serving now stays in the version history, so you can redeploy it later.`"
+            :confirm-label="`Deploy ${viewed.name}`"
+            variant="primary"
+            size="medium"
+            @confirm="confirmDeploy"
+          >
+            <template #trigger>
+              <Button
+                :label="`Deploy ${viewed.name}`"
+                variant="primary"
+                size="medium"
+                icon="az az-cloud-upload"
+              />
+            </template>
+          </ConfirmDialog>
+          <ConfirmDialog
+            key="revert-dialog"
             v-else-if="viewed.state === 'ready'"
             v-model:open="confirmOpen"
             :title="`Revert to ${viewed.name}?`"

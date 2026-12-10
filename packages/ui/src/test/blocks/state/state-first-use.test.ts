@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import StateFirstUse from '../../../../blocks/state/state-first-use/state-first-use.vue'
+import SingleMethod from '../../../../blocks/state/state-first-use/variants/single-method.vue'
+import { expectNoA11yViolations } from '../../axe'
 
 afterEach(() => cleanup())
 describe('state/state-first-use', () => {
@@ -36,5 +38,27 @@ describe('state/state-first-use', () => {
       'true'
     )
     expect(view.queryByRole('button', { name: 'Import' })).toBeNull()
+  })
+
+  it('one way in and no promos: the lone method is the primary and no promo is drawn', async () => {
+    const view = render(SingleMethod)
+    expect(view.container.textContent).toContain("can't be imported from GitHub")
+    expect(view.queryByRole('button', { name: 'Import' })).toBeNull()
+    expect(view.queryByLabelText('Via CLI command')).toBeNull()
+    expect(view.queryByRole('link', { name: /Catalog template/ })).toBeNull()
+    expect(view.queryByRole('link', { name: /coding agent/ })).toBeNull()
+    const create = view.getByRole('button', { name: 'Create' })
+    expect(create.getAttribute('data-variant')).toBe('primary')
+    expect(view.getByRole('link', { name: /Documentation/ })).toBeTruthy()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('loading draws one placeholder row per method and no promo cards when none apply', () => {
+    const view = render(StateFirstUse, {
+      props: { loading: true, methods: ['github'], promos: [] }
+    })
+    const status = view.getByRole('status', { name: 'Loading resources' })
+    expect(status.querySelectorAll('[data-testid="item"]').length).toBe(1)
+    expect(status.querySelectorAll('[data-testid="card"]').length).toBe(1)
   })
 })

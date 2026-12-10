@@ -10,7 +10,7 @@
 
 ## Asked as
 
-empty state; empty list; first use; no resources yet; create first resource; product empty state; zero state; estado vazio; lista vazia; primeiro uso; first resource empty state
+empty state; empty list; first use; no resources yet; create first resource; product empty state; zero state; estado vazio; lista vazia; primeiro uso; first resource empty state; one way to create; single create method; no promos; um único método; primer uso; estado vacío; un solo método
 
 What a first-level list shows before the account owns any resource of that kind. The user's job is to create the first one, so the block replaces the empty table with a short explanation and every way to get started on the same screen: the methods to create one (import, CLI, from scratch), then the promotions that shortcut it (a Catalog template, a coding agent). Every list that is still empty renders this block with its own nouns, methods and promos.
 
@@ -79,14 +79,16 @@ While `loading` is set, `Skeleton`s draw the block's footprint in a busy status 
 
 The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
 
-| Prop             | Type      | What it does                                                                                        |
-| ---------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `loading`        | `boolean` | The account is still loading; `Skeleton`s draw the block's footprint.                               |
-| `title`          | `string`  | The `EmptyState` title (`Create your first resource`).                                              |
-| `description`    | `string`  | The sentence under it.                                                                              |
-| `docsHref`       | `string`  | Where Documentation goes, in a new tab.                                                             |
-| `command`        | `string`  | The command the Via CLI row shows and copies (`azion deploy`).                                      |
-| `agentSetupHref` | `string`  | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
+| Prop             | Type               | What it does                                                                                        |
+| ---------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `loading`        | `boolean`          | The account is still loading; `Skeleton`s draw the block's footprint.                               |
+| `title`          | `string`           | The `EmptyState` title (`Create your first resource`).                                              |
+| `description`    | `string`           | The sentence under it.                                                                              |
+| `docsHref`       | `string`           | Where Documentation goes, in a new tab.                                                             |
+| `command`        | `string`           | The command the Via CLI row shows and copies (`azion deploy`).                                      |
+| `agentSetupHref` | `string`           | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
+| `methods`        | `FirstUseMethod[]` | The ways in (`github`, `cli`, `scratch`); the first with a button is primary.                       |
+| `promos`         | `FirstUsePromo[]`  | `templates`, `agent`; empty hides the promo row.                                                    |
 
 | Event    | Payload   | When                     |
 | -------- | --------- | ------------------------ |
@@ -120,6 +122,7 @@ To go live, render the block while the list request is pending or returns nothin
 - Show the Catalog template promo only for resource kinds that have a template catalog.
 - Keep one primary action across the whole block, on the method most users take.
 - Keep the documentation link as the only action in the `EmptyState`.
+- List only the `methods` and `promos` that apply; with one way in, the lead names the ways the kind lacks.
 - Hold the block's own footprint while the account reloads (the empty-state band, one row per method and the promo cards, in `Skeleton`s), so it does not jump in.
 
 ## Don't
@@ -152,7 +155,8 @@ To go live, render the block while the list request is pending or returns nothin
 ## States
 
 - Default: `title` and `description`, three create methods and the two promos.
-- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, three method rows, two promo cards) in a busy status region.
+- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, one row per method, one card per promo) in a busy status region.
+- SingleMethod: `methods` `['scratch']` and `promos` `[]`; one method row, Create as the primary, no promo row.
 
 ## Related
 
@@ -166,6 +170,7 @@ To go live, render the block while the list request is pending or returns nothin
 
 - `Default` — primary (the files below)
 - `Loading` — While the account reloads, the page holds the block's own footprint in `Skeleton`s: the empty-state band, the three method rows and the two promo cards, in a busy status region.
+- `SingleMethod` — One way in and no promotion: `methods` is `['scratch']`, so Create is the primary of a one-row list, the lead names the ways in the kind lacks, and no promo row is drawn.
 
 Each variant is the same screen in another state: `get_block("state/state-first-use", { variant })`, or the file under `blocks/state/state-first-use/variants/`.
 

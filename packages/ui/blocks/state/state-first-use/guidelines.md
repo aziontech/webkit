@@ -67,14 +67,16 @@ While `loading` is set, `Skeleton`s draw the block's footprint in a busy status 
 
 The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
 
-| Prop             | Type      | What it does                                                                                        |
-| ---------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `loading`        | `boolean` | The account is still loading; `Skeleton`s draw the block's footprint.                               |
-| `title`          | `string`  | The `EmptyState` title (`Create your first resource`).                                              |
-| `description`    | `string`  | The sentence under it.                                                                              |
-| `docsHref`       | `string`  | Where Documentation goes, in a new tab.                                                             |
-| `command`        | `string`  | The command the Via CLI row shows and copies (`azion deploy`).                                      |
-| `agentSetupHref` | `string`  | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
+| Prop             | Type               | What it does                                                                                        |
+| ---------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `loading`        | `boolean`          | The account is still loading; `Skeleton`s draw the block's footprint.                               |
+| `title`          | `string`           | The `EmptyState` title (`Create your first resource`).                                              |
+| `description`    | `string`           | The sentence under it.                                                                              |
+| `docsHref`       | `string`           | Where Documentation goes, in a new tab.                                                             |
+| `command`        | `string`           | The command the Via CLI row shows and copies (`azion deploy`).                                      |
+| `agentSetupHref` | `string`           | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
+| `methods`        | `FirstUseMethod[]` | The ways in (`github`, `cli`, `scratch`); the first with a button is primary.                       |
+| `promos`         | `FirstUsePromo[]`  | `templates`, `agent`; empty hides the promo row.                                                    |
 
 | Event    | Payload   | When                     |
 | -------- | --------- | ------------------------ |
@@ -108,6 +110,7 @@ To go live, render the block while the list request is pending or returns nothin
 - Show the Catalog template promo only for resource kinds that have a template catalog.
 - Keep one primary action across the whole block, on the method most users take.
 - Keep the documentation link as the only action in the `EmptyState`.
+- List only the `methods` and `promos` that apply; with one way in, the lead names the ways the kind lacks.
 - Hold the block's own footprint while the account reloads (the empty-state band, one row per method and the promo cards, in `Skeleton`s), so it does not jump in.
 
 ## Don't
@@ -140,7 +143,8 @@ To go live, render the block while the list request is pending or returns nothin
 ## States
 
 - Default: `title` and `description`, three create methods and the two promos.
-- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, three method rows, two promo cards) in a busy status region.
+- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, one row per method, one card per promo) in a busy status region.
+- SingleMethod: `methods` `['scratch']` and `promos` `[]`; one method row, Create as the primary, no promo row.
 
 ## Related
 

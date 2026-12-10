@@ -1,4 +1,5 @@
 import {
+  type CollectionExportParams,
   type CollectionFetchParams,
   type CollectionFetchResult,
   matchesQuery,
@@ -17,20 +18,30 @@ function compare(a: TableViewResource, b: TableViewResource, id: string): number
   return String(left).localeCompare(String(right))
 }
 
+function matching(
+  records: TableViewResource[],
+  params: CollectionExportParams | CollectionFetchParams
+): TableViewResource[] {
+  const found = records.filter(
+    (record) =>
+      matchesText(record, params.filteringText, FIELDS) &&
+      matchesQuery(record, params.filter, PROPERTIES, FIELDS)
+  )
+  const [sort] = params.sort
+  return sort ? [...found].sort((a, b) => compare(a, b, sort.id) * (sort.desc ? -1 : 1)) : found
+}
+
 export function sampleFetch(records: TableViewResource[]) {
   return async (
     params: CollectionFetchParams
   ): Promise<CollectionFetchResult<TableViewResource>> => {
-    const matching = records.filter(
-      (record) =>
-        matchesText(record, params.filteringText, FIELDS) &&
-        matchesQuery(record, params.filter, PROPERTIES, FIELDS)
-    )
-    const [sort] = params.sort
-    const sorted = sort
-      ? [...matching].sort((a, b) => compare(a, b, sort.id) * (sort.desc ? -1 : 1))
-      : matching
+    const sorted = matching(records, params)
     const start = (params.page - 1) * params.pageSize
-    return { items: sorted.slice(start, start + params.pageSize), total: matching.length }
+    return { items: sorted.slice(start, start + params.pageSize), total: sorted.length }
   }
+}
+
+export function sampleExportAll(records: TableViewResource[]) {
+  return async (params: CollectionExportParams): Promise<TableViewResource[]> =>
+    matching(records, params)
 }

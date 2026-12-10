@@ -19,7 +19,14 @@
     "estado vazio",
     "lista vazia",
     "primeiro uso",
-    "first resource empty state"
+    "first resource empty state",
+    "one way to create",
+    "single create method",
+    "no promos",
+    "um único método",
+    "primer uso",
+    "estado vacío",
+    "un solo método"
   ],
   "skills": ["azion-ui-states", "azion-ui-microcopy"],
   "primary": {
@@ -36,6 +43,11 @@
       "name": "Loading",
       "summary": "While the account reloads, the page holds the block's own footprint in `Skeleton`s: the empty-state band, the three method rows and the two promo cards, in a busy status region.",
       "file": "variants/loading.vue"
+    },
+    {
+      "name": "SingleMethod",
+      "summary": "One way in and no promotion: `methods` is `['scratch']`, so Create is the primary of a one-row list, the lead names the ways in the kind lacks, and no promo row is drawn.",
+      "file": "variants/single-method.vue"
     }
   ]
 }

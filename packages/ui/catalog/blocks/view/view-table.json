@@ -30,8 +30,18 @@
   },
   {
    "name": "Server",
-   "summary": "The same page in server mode: the app passes `fetch` in place of `resources`, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.",
+   "summary": "The same page in server mode: the app passes `fetch` in place of `resources` and `exportAll` for Download CSV, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page, Download CSV writes every matching resource; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.",
    "file": "blocks/view/view-table/variants/server.vue"
+  },
+  {
+   "name": "NoExport",
+   "summary": "Server mode with no `exportAll`: the download button says Download this page as CSV and writes only the loaded page, so it never passes one page off as the whole list.",
+   "file": "blocks/view/view-table/variants/no-export.vue"
+  },
+  {
+   "name": "NoDomainFilter",
+   "summary": "Server mode with `filterableKeys` Name, Author and Status: Domain leaves the filter, its column stays, and a muted line under the controls says filtering by Domain is not available.",
+   "file": "blocks/view/view-table/variants/no-domain-filter.vue"
   }
  ],
  "sfcFile": "blocks/view/view-table/view-table.vue",
@@ -41,6 +51,7 @@
   "lib/sample-fetch.ts",
   "parts/deployments-page.vue",
   "parts/deployments-table.vue",
+  "parts/resource-delete-dialog.vue",
   "parts/resource-row-actions.vue",
   "sample.ts"
  ]

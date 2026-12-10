@@ -9,9 +9,15 @@ import TableViewDeployments from '../../../../blocks/view/view-table/variants/de
 import TableViewEmpty from '../../../../blocks/view/view-table/variants/empty.vue'
 import TableViewFailed from '../../../../blocks/view/view-table/variants/error.vue'
 import TableViewLoading from '../../../../blocks/view/view-table/variants/loading.vue'
+import TableViewNoDomainFilter from '../../../../blocks/view/view-table/variants/no-domain-filter.vue'
+import TableViewNoExport from '../../../../blocks/view/view-table/variants/no-export.vue'
 import TableViewServer from '../../../../blocks/view/view-table/variants/server.vue'
 import ViewTable from '../../../../blocks/view/view-table/view-table.vue'
-import type { CollectionFetchParams } from '../../../composables/use-collection'
+import type {
+  CollectionExportParams,
+  CollectionFetchParams
+} from '../../../composables/use-collection'
+import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -316,5 +322,55 @@ describe('view/view-table#Server', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     await waitFor(() => expect(attempts).toBe(2))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
+  })
+})
+
+describe('view/view-table server-mode reduced states', () => {
+  it('downloads every matching resource through exportAll, not the loaded page', async () => {
+    const calls: CollectionExportParams[] = []
+    const exportAll = async (params: CollectionExportParams) => {
+      calls.push(params)
+      return sampleResources
+    }
+    const view = render(ViewTable, { props: { fetch: sampleFetch(sampleResources), exportAll } })
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
+    const download = view.getByRole('button', { name: 'Download CSV' })
+    expect(download.getAttribute('aria-disabled')).not.toBe('true')
+    await fireEvent.click(download)
+    await waitFor(() => expect(calls).toHaveLength(1))
+    expect(calls[0]).toMatchObject({ scope: 'filtered' })
+  })
+
+  it('NoExport offers the loaded page only, and says so', async () => {
+    const view = render(TableViewNoExport)
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
+    expect(view.queryByRole('button', { name: 'Download CSV' })).toBeNull()
+    const download = view.getByRole('button', { name: 'Download this page as CSV' })
+    expect(download.getAttribute('aria-disabled')).not.toBe('true')
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('NoDomainFilter leaves Domain out of the filter, keeps the column and names what can filter', async () => {
+    const view = render(TableViewNoDomainFilter)
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
+    const note = view.getByTestId('collection-controls__note')
+    expect(note.textContent).toContain('Filtering by Domain is not available for this list.')
+    expect(view.getByRole('columnheader', { name: /Domains/ })).toBeTruthy()
+    const field = view.getByRole('combobox', { name: 'Filter resources' })
+    await fireEvent.focus(field)
+    await fireEvent.update(field, 'Dom')
+    await nextTick()
+    const options = Array.from(document.body.querySelectorAll('[role=option]')).map(
+      (option) => option.textContent ?? ''
+    )
+    expect(options.length).toBeGreaterThan(0)
+    expect(options.some((text) => /^\s*Domain/.test(text))).toBe(false)
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('says nothing under the controls when every property filters', async () => {
+    const view = render(TableViewServer)
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
+    expect(view.queryByTestId('collection-controls__note')).toBeNull()
   })
 })

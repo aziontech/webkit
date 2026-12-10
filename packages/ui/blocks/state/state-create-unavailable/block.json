@@ -1,0 +1,39 @@
+{
+  "id": "state/state-create-unavailable",
+  "name": "StateCreateUnavailable",
+  "title": "Blocks/State/StateCreateUnavailable",
+  "surface": "app",
+  "summary": "What a create route renders when the resource cannot be created there (no form in the app, or no create endpoint in the API): the route's PageHeader, then a flush Card with an EmptyState saying what cannot be done and why, Back to Resources and Documentation, and, when another way in exists, a Via CLI row with the command and a CopyButton. Never a form that cannot submit or an error page. A page body for ConsoleLayout.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "create not available",
+    "create unavailable",
+    "no create form",
+    "no create endpoint",
+    "cannot create resource",
+    "create route without form",
+    "read-only resource kind",
+    "criação indisponível",
+    "sem formulário de criação",
+    "não é possível criar",
+    "creación no disponible",
+    "sin formulario de creación",
+    "no se puede crear"
+  ],
+  "skills": ["azion-ui-states", "azion-ui-create-surface", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "file": "state-create-unavailable.vue"
+  },
+  "files": ["parts/create-unavailable-cli.vue"],
+  "variants": [
+    {
+      "name": "NoEndpoint",
+      "summary": "No create endpoint: Resources can't be created yet, no surface can add one, existing ones stay editable; no CLI row.",
+      "file": "variants/no-endpoint.vue"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { sampleResource } from '../../../../blocks/detail/detail-version/sample'
 import Deployed from '../../../../blocks/detail/detail-version/variants/deployed.vue'
 import DeviceGroups from '../../../../blocks/detail/detail-version/variants/device-groups.vue'
 import EnvironmentCrumb from '../../../../blocks/detail/detail-version/variants/environment-crumb.vue'
+import LiveUnknown from '../../../../blocks/detail/detail-version/variants/live-unknown.vue'
 import NotFound from '../../../../blocks/detail/detail-version/variants/not-found.vue'
 import Revert from '../../../../blocks/detail/detail-version/variants/revert.vue'
 import Source from '../../../../blocks/detail/detail-version/variants/source.vue'
@@ -278,6 +279,43 @@ describe('detail-version#Loading, Error and NotFound', () => {
   it('renders the not-found heading', () => {
     render(inConsoleLayout(NotFound))
     expect(screen.getByRole('heading', { level: 1, name: 'Version not found' })).toBeTruthy()
+  })
+})
+
+describe('detail-version#LiveUnknown', () => {
+  it('never offers Revert against a version it cannot name, and deploys after a confirmation', async () => {
+    const view = render(LiveUnknown)
+    const bar = view.getByTestId('version-detail-bar')
+    expect(bar.textContent).toContain('Viewing a built version')
+    expect(bar.textContent).toContain("The API doesn't say which version Production serves")
+    expect(bar.textContent).not.toContain('earlier version')
+    expect(view.queryByRole('button', { name: /^Revert to/ })).toBeNull()
+    expect(view.queryByText('Deployed')).toBeNull()
+    expect(view.getByTestId('version-detail-history').textContent).toContain('Selected version')
+    expect(view.getByRole('button', { name: 'Deploy AEO25I38' })).toBeTruthy()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('reads the same when no version is deployed and no reason is given, and Deploy emits redeploy', async () => {
+    const versions = [
+      {
+        id: 'B0OLD001',
+        name: 'B0OLD001',
+        state: 'ready' as const,
+        comment: 'Old',
+        author: '',
+        createdAt: ''
+      }
+    ]
+    const view = render(DetailVersion, { props: { versions, versionId: 'B0OLD001' } })
+    const bar = view.getByTestId('version-detail-bar')
+    expect(bar.textContent).toContain("This page can't tell which version serves traffic.")
+    await fireEvent.click(view.getByRole('button', { name: 'Deploy B0OLD001' }))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Deploy B0OLD001?' })
+    expect(dialog.textContent).toContain('stays in the version history')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy B0OLD001' }))
+    expect(view.emitted('redeploy')).toHaveLength(1)
+    expect(view.emitted('revert')).toBeUndefined()
   })
 })
 

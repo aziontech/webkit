@@ -1,11 +1,15 @@
 <script setup lang="ts">
-  import { sampleFetch } from '../lib/sample-fetch'
+  import { sampleExportAll, sampleFetch } from '../lib/sample-fetch'
   import { sampleResources } from '../sample'
   import ViewTable from '../view-table.vue'
 
   const fetchPage = sampleFetch(sampleResources)
+  const exportAll = sampleExportAll(sampleResources)
 </script>
 
 <template>
-  <ViewTable :fetch="fetchPage" />
+  <ViewTable
+    :fetch="fetchPage"
+    :export-all="exportAll"
+  />
 </template>

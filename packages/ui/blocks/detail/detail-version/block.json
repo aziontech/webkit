@@ -42,7 +42,12 @@
     "erro ao carregar versão",
     "read-only version",
     "read-only settings",
-    "versão somente leitura"
+    "versão somente leitura",
+    "live version unknown",
+    "which version is deployed",
+    "no deployed version",
+    "versão em produção desconhecida",
+    "versión desplegada desconocida"
   ],
   "products": ["Applications"],
   "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
@@ -139,6 +144,11 @@
       "summary": "The draft on its Functions Instances tab: the instances table with the runtime glyph and a link to each function, its arguments and status, and the add or edit `Drawer` with the Name, a function `Select` whose footer is Create function, and the arguments as a `SchemaForm` when the function declares a schema or a JSON `CodeEditor` when it does not.",
       "file": "variants/functions-instances.vue",
       "products": ["Functions"]
+    },
+    {
+      "name": "LiveUnknown",
+      "summary": "The API cannot say which version serves (`liveUnknownReason`, no deployed version): a built version reads Viewing a built version with the reason, and offers Deploy behind a ConfirmDialog, never Revert or a Deployed tag.",
+      "file": "variants/live-unknown.vue"
     }
   ]
 }
