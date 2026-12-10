@@ -17,6 +17,7 @@
   } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from './canned-responses-copy'
   import ResponseDrawer from './parts/response-drawer.vue'
   import ResponsesTable, { type CannedResponsesAction } from './parts/responses-table.vue'
   import { sampleNow, samplePlaceholders, sampleResponses } from './sample'
@@ -71,6 +72,8 @@
     status: CannedResponsesTicketStatus | null
   }
 
+  export type CannedResponsesLabels = Partial<CannedResponsesCopy>
+
   export interface CannedResponsesProps {
     /** The responses to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     responses?: CannedResponsesResponse[]
@@ -88,6 +91,8 @@
     now?: Date
     /** Filter tokens applied on mount, for a link that opens the list already filtered. */
     defaultQuery?: PropertyFilterQuery
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CannedResponsesLabels
   }
 
   const props = withDefaults(defineProps<CannedResponsesProps>(), {
@@ -98,7 +103,8 @@
     saving: false,
     saveError: '',
     now: undefined,
-    defaultQuery: undefined
+    defaultQuery: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -112,6 +118,8 @@
 
   const editorOpen = defineModel<boolean>('editorOpen', { default: false })
   const editingKey = defineModel<string | null>('editingKey', { default: null })
+
+  const copy = computed<CannedResponsesCopy>(() => ({ ...CANNED_RESPONSES_COPY, ...props.labels }))
 
   const source = computed<CannedResponsesResponse[]>(
     () => props.responses ?? (props.loading || props.error ? [] : sampleResponses)
@@ -134,34 +142,55 @@
     [...new Set(items.value.map((item) => item.folder).filter(Boolean))].sort()
   )
 
-  const visibilityLabels: Record<CannedResponsesVisibility, string> = {
-    personal: 'Personal',
-    team: 'Team',
-    everyone: 'Everyone'
-  }
+  const visibilityLabels = computed<Record<CannedResponsesVisibility, string>>(() => ({
+    personal: copy.value.visibilityPersonal,
+    team: copy.value.visibilityTeam,
+    everyone: copy.value.visibilityEveryone
+  }))
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'title', header: 'Title', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'folder', header: 'Folder', sortable: true, minWidth: 140, narrow: false },
-    { accessorKey: 'visibility', header: 'Visibility', minWidth: 120, narrow: false },
-    { accessorKey: 'lastUsedAt', header: 'Last used', sortable: true, minWidth: 130 },
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'title',
+      header: copy.value.columnTitle,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    {
+      accessorKey: 'folder',
+      header: copy.value.columnFolder,
+      sortable: true,
+      minWidth: 140,
+      narrow: false
+    },
+    {
+      accessorKey: 'visibility',
+      header: copy.value.columnVisibility,
+      minWidth: 120,
+      narrow: false
+    },
+    { accessorKey: 'lastUsedAt', header: copy.value.columnLastUsed, sortable: true, minWidth: 130 },
     {
       accessorKey: 'usageCount',
-      header: 'Uses',
+      header: copy.value.columnUses,
       sortable: true,
       align: 'end',
       minWidth: 88,
       narrow: false
     },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'folder', label: 'Folder', options: folders.value.map((value) => ({ value })) },
+    {
+      key: 'folder',
+      label: copy.value.columnFolder,
+      options: folders.value.map((value) => ({ value }))
+    },
     {
       key: 'visibility',
-      label: 'Visibility',
-      options: Object.entries(visibilityLabels).map(([value, label]) => ({ value, label }))
+      label: copy.value.columnVisibility,
+      options: Object.entries(visibilityLabels.value).map(([value, label]) => ({ value, label }))
     }
   ])
 
@@ -232,15 +261,15 @@
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader
-          title="Canned responses"
-          description="Saved replies agents insert into a ticket, with the requester's details filled in."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template
             v-if="!firstUse"
             #actions
           >
             <Button
-              label="New response"
+              :label="copy.newResponse"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -257,12 +286,12 @@
             <div class="flex min-w-0 grow basis-(--container-2xs)">
               <PropertyFilter
                 v-bind="propertyFilterProps"
-                placeholder="Search responses"
-                aria-label="Search responses"
+                :placeholder="copy.searchResponses"
+                :aria-label="copy.searchResponses"
               />
             </div>
             <Tooltip
-              content="Refresh"
+              :content="copy.refresh"
               class="shrink-0"
             >
               <IconButton
@@ -270,7 +299,7 @@
                 variant="outline"
                 size="medium"
                 :loading="refreshing"
-                aria-label="Refresh"
+                :aria-label="copy.refresh"
                 @click="emit('refresh', $event)"
               />
             </Tooltip>
@@ -280,7 +309,7 @@
             v-if="loadFailed"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
 
@@ -293,12 +322,12 @@
               <EmptyState
                 size="medium"
                 icon="az az-reply"
-                title="No canned responses yet"
-                description="Save the replies your team sends again and again. An agent inserts one into a ticket in two clicks, with the requester's name and the ticket number filled in."
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription"
               >
                 <template #actions>
                   <Button
-                    label="New response"
+                    :label="copy.newResponse"
                     icon="az az-plus"
                     variant="primary"
                     size="small"
@@ -316,6 +345,7 @@
             :pagination-props="paginationProps"
             :loading="loading"
             :visibility-labels="visibilityLabels"
+            :labels="labels"
             @action="onAction"
             @clear="clearFilters"
           />
@@ -331,14 +361,15 @@
         :saving="saving"
         :save-error="saveError"
         :visibility-labels="visibilityLabels"
+        :labels="labels"
         @save="onSave"
       />
 
       <ConfirmDialog
         v-model:open="removeOpen"
-        title="Delete response"
-        :description="`Agents can no longer insert “\u2068${pending?.title ?? ''}\u2069”. Replies already sent keep their text. You cannot undo this.`"
-        confirm-label="Delete response"
+        :title="copy.deleteDialogTitle"
+        :description="copy.deleteDialogDescription(pending?.title ?? '')"
+        :confirm-label="copy.deleteResponse"
         size="small"
         @confirm="remove"
       />

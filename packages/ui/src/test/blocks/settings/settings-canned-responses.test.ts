@@ -214,4 +214,17 @@ describe('settings/settings-canned-responses block', () => {
     expect(removed[0]).toBeInstanceOf(MouseEvent)
     expect(removed[1]).toMatchObject({ id: 'cr-refund' })
   })
+
+  it('rewords its header, columns and cells through labels', async () => {
+    const view = render(SettingsCannedResponses, {
+      props: {
+        labels: { title: 'Respostas prontas', columnUses: 'Usos', neverUsed: 'Nunca usada' }
+      }
+    })
+    await waitFor(() => expect(titles(view.container)).toHaveLength(6))
+    expect(view.getByRole('heading', { level: 1, name: 'Respostas prontas' })).toBeTruthy()
+    expect(view.getByRole('columnheader', { name: /Usos/ })).toBeTruthy()
+    expect(view.container.textContent).toContain('Nunca usada')
+    expect(view.container.textContent).toContain('No folder')
+  })
 })

@@ -37,7 +37,12 @@
     "name": "Default",
     "file": "settings-canned-responses.vue"
   },
-  "files": ["sample.ts", "parts/response-drawer.vue", "parts/responses-table.vue"],
+  "files": [
+    "sample.ts",
+    "canned-responses-copy.ts",
+    "parts/response-drawer.vue",
+    "parts/responses-table.vue"
+  ],
   "variants": [
     {
       "name": "Empty",
