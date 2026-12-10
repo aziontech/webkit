@@ -691,7 +691,9 @@ The breadcrumb is not a level; it names where the reader is (below).
 
 1. **Three or fewer resources: level 1. More: level 2.** A product with 3 or fewer resources lists
    them as rows under its name on level 1. A product with more than 3 is one row that drills into
-   level 2, where its resources are listed. There is no third rail level.
+   level 2, where its resources are listed. There is no third rail level. The count is a product's
+   resources, never the rows under a group title: a category group (Build, Secure, Store, Observe)
+   holds as many product rows as it has.
 2. **A page has only its tabs.** A resource page carries one `PageTabs` row for its own pages and
    nothing else that navigates: no `SidebarMenu`, no side column of pages, no `ToggleGroup`, `Select`
    or second tab row that switches pages.
