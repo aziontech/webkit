@@ -14,3 +14,10 @@ export function applyUpdater<T>(updater: Updater<T>, current: T): T {
 
 export const filterKey = (filter: TableAppliedFilter): string =>
   `${filter.field}|${filter.operator}|${JSON.stringify(filter.value)}`
+
+export const sameFilters = (a: TableAppliedFilter[], b: TableAppliedFilter[]): boolean =>
+  a.length === b.length &&
+  a.every((filter, index) => {
+    const other = b[index]
+    return filterKey(filter) === filterKey(other) && filter.label === other.label
+  })

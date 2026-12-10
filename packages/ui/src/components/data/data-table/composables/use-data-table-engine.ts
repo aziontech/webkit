@@ -4,6 +4,7 @@ import {
   type TableOptions,
   useTable
 } from '@tanstack/vue-table'
+import { watch } from 'vue'
 
 import type { DataTableColumnDef, DataTableEngine, DataTableRecord } from '../injection-key'
 import { dataTableFeatures } from '../lib/table-features'
@@ -57,6 +58,16 @@ const stateOf = (o: DataTableEngineOptions): Options['state'] => {
     }
   }
 }
+
+const liveOptionsOf = (o: DataTableEngineOptions): Partial<Options> => ({
+  data: o.data(),
+  columns: o.columns(),
+  manualSorting: o.manualSorting(),
+  manualFiltering: o.manualFiltering(),
+  manualPagination: o.manualPagination(),
+  rowCount: o.rowCount(),
+  state: { ...stateOf(o) }
+})
 
 const handlersOf = (
   o: DataTableEngineOptions,
@@ -117,6 +128,7 @@ export function useDataTableEngine(o: DataTableEngineOptions): DataTableEngine {
       return o.manualPagination()
     },
     autoResetPageIndex: false,
+    autoResetExpanded: false,
     get manualFiltering() {
       return o.manualFiltering()
     },
@@ -126,5 +138,10 @@ export function useDataTableEngine(o: DataTableEngineOptions): DataTableEngine {
     ...handlersOf(o, () => created)
   })
   created = table
+  watch(
+    () => liveOptionsOf(o),
+    (live) => table.setOptions((prev) => ({ ...prev, ...live })),
+    { flush: 'sync' }
+  )
   return table
 }

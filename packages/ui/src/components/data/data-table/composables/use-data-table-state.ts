@@ -8,7 +8,7 @@ import type {
 import { computed, type ComputedRef, type Ref, shallowRef, watch } from 'vue'
 
 import type { TableAppliedFilter, TableStateSnapshot } from '../../table/injection-key'
-import { keysToRecord } from '../lib/table-state'
+import { keysToRecord, sameFilters } from '../lib/table-state'
 
 export interface DataTableStateModels {
   sorting: Ref<SortingState | undefined>
@@ -43,6 +43,16 @@ const DEFAULT_PAGE_SIZE = 10
 const cell = <T>(initial: T): DataTableCell<T> & { raw: Ref<T> } => {
   const raw: Ref<T> = shallowRef(initial)
   return { raw, value: computed(() => raw.value), set: (next) => (raw.value = next) }
+}
+
+const filtersCell = (): DataTableCell<TableAppliedFilter[]> => {
+  const own = cell<TableAppliedFilter[]>([])
+  return {
+    value: own.value,
+    set: (next) => {
+      if (!sameFilters(next, own.value.value)) own.set(next)
+    }
+  }
 }
 
 const modelCell = <T>(model: Ref<T | undefined>, fallback: T): DataTableCell<T> => {
@@ -115,7 +125,7 @@ export function useDataTableState(models: DataTableStateModels): UseDataTableSta
           : { pageIndex: 0, pageSize: next.pageSize }
       ),
     columnOrder: cell<ColumnOrderState>([]),
-    filters: cell<TableAppliedFilter[]>([]),
+    filters: filtersCell(),
     expanded: keyCell<Record<string, boolean>>(models.openKeys),
     live: cell(false)
   }
