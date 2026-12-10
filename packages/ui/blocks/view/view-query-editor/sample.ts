@@ -302,3 +302,5 @@ export const sampleCsvOnStart = {
     '7,noor@example.com,team,true,next week,ads'
   ].join('\n')
 }
+
+export const sampleDatabaseName = 'orders-eu'

@@ -84,6 +84,7 @@ The block takes its records through props and emits every action; it fetches not
 
 | Prop                   | Type                        | What it does                                                                                                        |
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `name`                 | `string`                    | The database name, the page's visually hidden `h1` above the tabs (a tab heading is an `h2`).                       |
 | `tables`               | `QueryEditorTable[]`        | The tables with their columns and rows. Pass `[]` for a database with none.                                         |
 | `history`              | `QueryEditorHistoryEntry[]` | Past queries, newest first.                                                                                         |
 | `result`               | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute. |

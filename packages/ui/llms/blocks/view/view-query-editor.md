@@ -96,6 +96,7 @@ The block takes its records through props and emits every action; it fetches not
 
 | Prop                   | Type                        | What it does                                                                                                        |
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `name`                 | `string`                    | The database name, the page's visually hidden `h1` above the tabs (a tab heading is an `h2`).                       |
 | `tables`               | `QueryEditorTable[]`        | The tables with their columns and rows. Pass `[]` for a database with none.                                         |
 | `history`              | `QueryEditorHistoryEntry[]` | Past queries, newest first.                                                                                         |
 | `result`               | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute. |
@@ -301,7 +302,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   import TableDefinition from './parts/table-definition.vue'
   import TablesSidebar from './parts/tables-sidebar.vue'
   import TemplatesDrawer from './parts/templates-drawer.vue'
-  import { sampleHistory, sampleSql, sampleTables } from './sample'
+  import { sampleDatabaseName, sampleHistory, sampleSql, sampleTables } from './sample'
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
@@ -323,6 +324,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   } from './types'
 
   export interface QueryEditorProps {
+    /** The database name, the page's visually hidden h1 above the tabs. */
+    name?: string
     /** The database tables with their rows. Left out, the sample renders; pass an empty list for a database with none. */
     tables?: QueryEditorTable[]
     /** Past queries, newest first. Left out, the sample renders. */
@@ -348,6 +351,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
+    name: sampleDatabaseName,
     tables: undefined,
     history: undefined,
     result: undefined,
@@ -534,6 +538,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
+    <h1 class="sr-only">{{ name }}</h1>
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
         v-for="tab in tabs"
@@ -1016,6 +1021,8 @@ export const sampleCsvOnStart = {
     '7,noor@example.com,team,true,next week,ads'
   ].join('\n')
 }
+
+export const sampleDatabaseName = 'orders-eu'
 ```
 
 ## `lib/sidebar-frame.ts`

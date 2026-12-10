@@ -5823,3 +5823,9 @@ Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config
 
 Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.27 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
 Budget-raise: console-layout 97.65 KB → 97.95 KB (measured 97.89 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
+
+## Run phase 1-2, lane console-calls (2026-12-10)
+
+`PageHeader` takes `headingLevel` (1 or 2): the title renders through a dynamic heading tag so a tab of a tabbed resource page draws an `h2` under the page's own `h1` (F12-CC-1).
+
+Budget-raise: page-header 1.1 KB → 1.15 KB (measured 1.14 KB): the `headingLevel` prop of PageHeader, which renders the title as an h2 on a tab under the page's h1 (F12-CC-1).

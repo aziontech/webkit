@@ -9,7 +9,7 @@
     },
     {
       "name": "SettingsPage",
-      "summary": "A settings sub-page or a detail tab: small title and description, no actions.",
+      "summary": "A settings sub-page or the heading of a tab: small title and description, no actions. On a tab of a tabbed resource page the page's h1 is the resource name, so the tab's title is an h2 (`heading-level=\"2\"`).",
       "file": "settings-page.vue"
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "name": "DetailPage",
-      "summary": "A resource detail header: the `breadcrumbs` trail above, a decorative `icon` before the title, status tags in `meta` beside it, the actions on the right and the section `tabs` across the bottom.",
+      "summary": "A detail header outside `ConsoleLayout`: the `breadcrumbs` trail above, a decorative `icon` before the title, status tags in `meta` beside it, the actions on the right and the section `tabs` across the bottom. Inside the console a tabbed resource page opens on `PageTabs` instead.",
       "file": "detail-page.vue"
     },
     {

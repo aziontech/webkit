@@ -51,6 +51,8 @@ A docked `SaveBar` slides up at the bottom of the form on the first edit, with t
 
 ### F. Records heading — `PageHeader`, `Button` (required)
 
+The Records `PageHeader` is the tab's heading, an `h2` (`heading-level="2"`) under the page's only `h1`, the zone name, which is visually hidden before the tabs because the layout's breadcrumb shows it.
+
 The Records tab opens with a small `PageHeader` titled Records with a one-sentence description, and two outlined medium actions: Documentation and Add record. Inside a resource no action is primary and the create verb is Add.
 
 ### G. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
@@ -421,6 +423,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
+    <h1 class="sr-only">{{ zone.name }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
@@ -610,6 +613,7 @@ export const dnsZonePolicyLabel = (value: string) =>
         title="Records"
         description="The authoritative records this zone answers with."
         size="small"
+        :heading-level="2"
       >
         <template #actions>
           <Button

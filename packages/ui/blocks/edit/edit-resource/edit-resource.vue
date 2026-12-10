@@ -188,6 +188,7 @@
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
+    <h1 class="sr-only">{{ record.name }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
@@ -215,6 +216,7 @@
                 title="Settings"
                 description="Core configuration for this project."
                 size="small"
+                :heading-level="2"
               />
 
               <div

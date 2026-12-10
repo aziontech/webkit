@@ -321,6 +321,7 @@
             @add="(event) => emit('add-version', event)"
           />
         </ConsoleLayout.Breadcrumb>
+        <h1 class="sr-only">{{ `Version ${viewed.name}` }}</h1>
         <nav
           aria-label="Breadcrumb"
           class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
@@ -410,14 +411,14 @@
                           size="medium"
                           icon="az az-external-link"
                           :title="tabLabel"
-                          :description="`${tabLabel} opens on its own page.`"
+                          :description="`${tabLabel} loads when you open its tab.`"
                         >
                           <template #actions>
                             <Button
                               :label="`Open ${tabLabel}`"
                               variant="outline"
                               size="small"
-                              :href="`/resources/${resource.name}/${activeTab}`"
+                              :href="`?tab=${activeTab}`"
                             />
                           </template>
                         </EmptyState>

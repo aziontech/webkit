@@ -85,6 +85,7 @@
                 title="Settings"
                 description="Core configuration for this resource."
                 size="small"
+                :heading-level="2"
               />
 
               <fieldset class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0">

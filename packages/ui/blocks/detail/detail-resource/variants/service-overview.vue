@@ -46,6 +46,7 @@
     />
     <ResourceTabBar
       v-model="activeTab"
+      heading="service-01"
       :tabs="tabs"
     >
       <template #actions>
@@ -73,7 +74,7 @@
     >
       <TabRouteEmpty
         :label="tabLabel"
-        :href="`/services/service-01/${activeTab}`"
+        :href="`/services/service-01?tab=${activeTab}`"
       />
     </section>
 

@@ -34,7 +34,7 @@ The second-level page of one resource. The user arrives from a list row or a dep
 
 ### A. Tab bar — `PageTabs`, `Tabs`, `EmptyState` (required)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is its own route: a variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel lives on another route shows an `EmptyState` with an Open link to it, so no tab is dead.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a view of the same page, addressed by `?tab=` (never a path segment: a tab switch keeps the page, so the layout leaves focus on the tab instead of moving it to the `h1`): a variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its `?tab=` address, so no tab is dead.
 
 ### B. Summary subject band — `Card`, `TableCellLink`, `Button`, `DropdownMenu`, `IconButton` (required)
 
@@ -72,12 +72,12 @@ For a resource made from the CLI, the `detail/detail-get-started` section follow
 
 The primary (ResourceOverview) takes the resource through a prop, owns the open tab as a model and emits its actions; it fetches nothing. `ResourceDetailResource`, `ResourceDetailTab` and `ResourceDetailProps` are exported from `detail-resource.vue`, and `sample.ts` holds the sample resource the block renders when `resource` is left out. The other variants are whole screens of their own (a service, a policy, an application with working tabs); their records are in `sample.ts` too.
 
-| Prop / model  | Type                     | What it does                                                                                                     |
-| ------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `resource`    | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab routes. |
-| `v-model:tab` | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the route.                                 |
-| `loading`     | `boolean`                | The resource is loading: with no `resource` passed, the summary and Get started hold skeletons in a busy region. |
-| `error`       | `string`                 | Why the resource failed to load: a danger `Alert` with Retry in place of the summary; the tabs stay.             |
+| Prop / model  | Type                     | What it does                                                                                                        |
+| ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `resource`    | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab addresses. |
+| `v-model:tab` | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the `tab` query.                              |
+| `loading`     | `boolean`                | The resource is loading: with no `resource` passed, the summary and Get started hold skeletons in a busy region.    |
+| `error`       | `string`                 | Why the resource failed to load: a danger `Alert` with Retry in place of the summary; the tabs stay.                |
 
 | Event                | Payload          | When                                                        |
 | -------------------- | ---------------- | ----------------------------------------------------------- |
@@ -101,8 +101,8 @@ To go live, render the block from a page that owns the request and the route:
   const router = useRouter()
   const { data } = useResource(route.params.id)
   const tab = computed({
-    get: () => (route.params.tab ?? 'overview') as ResourceDetailTab,
-    set: (next) => router.push(`/resources/${route.params.id}/${next}`)
+    get: () => (route.query.tab ?? 'overview') as ResourceDetailTab,
+    set: (next) => router.push({ query: { ...route.query, tab: next } })
   })
 </script>
 
@@ -111,7 +111,7 @@ To go live, render the block from a page that owns the request and the route:
     v-if="data"
     v-model:tab="tab"
     :resource="data"
-    @connect-repository="router.push(`/resources/${route.params.id}/build`)"
+    @connect-repository="tab = 'build'"
   />
 </template>
 ```
@@ -129,8 +129,8 @@ API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azi
 | `resource`           | the application item                      | `GET`, path not pinned yet |
 | `retry`              | the same item again                       | `GET`                      |
 | `resource-action`    | Copy URL copies; Settings opens its route | none                       |
-| `connect-repository` | opens the Build route                     | none                       |
-| `v-model:tab`        | the route                                 | none                       |
+| `connect-repository` | opens the Build tab                       | none                       |
+| `v-model:tab`        | the `tab` query                           | none                       |
 
 An application in v6 has `id`, `name`, `modules`, `debug`, `last_editor` and `last_modified`. The
 summary card keeps every fact the pattern needs; `azion-application.ts` fills what v6 supplies
@@ -146,8 +146,8 @@ and lists the rest in `unavailable`, so each reads Not available instead of a cl
 | `status`, `statusSeverity`             | none                           | Status reads Not available, never Not deployed                   |
 | `framework`, `frameworkIcon`           | none                           | the Framework fact is hidden                                     |
 
-Routes: the sample builds the tab routes from `name`; a v6 page builds them from the application
-`id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the
+Addresses: the sample builds the tab addresses from `name`; a v6 page builds them from the
+application `id` (`/resources/1774?tab=build`), because a name can change. `modules` and `debug` belong to the
 version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Do
@@ -183,7 +183,7 @@ version Settings tab (`detail/detail-version`), not to this summary.
 ## Accessibility
 
 - The body renders no landmark of its own: the layout's single `main` holds the tab bar and the tab content, and the rail and header are the layout's.
-- The page names itself with a visually hidden `h1` of the resource name (the layout's breadcrumb shows it), so the tab panels' headings sit under it.
+- The page names itself with a visually hidden `h1` of the resource name (the layout's breadcrumb shows it), rendered by the tab bar part before the tabs, so the tab panels' headings sit under it: a tab's `PageHeader` takes `heading-level="2"` and a band inside it is a `Subheader`.
 - The tab bar is a tablist; arrow keys move between tabs and the active tab is announced.
 - Links that open a new tab add "(opens in a new tab)" in visually hidden text; decorative icons are `aria-hidden`.
 - Every icon-only button has an `aria-label` and a `Tooltip` with the same words, e.g. "Resource actions", "Add domain".
@@ -196,7 +196,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ### Resource
 
-- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its own route.
+- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its `?tab=` address.
 - Resource: the summary card alone, in its resource shape.
 - NoDeployment: the same page for a resource never deployed (`deploymentId: ''`): the summary reads Not deployed yet in place of the address, with None, None and Not deployed as muted values and no Visit.
 - FirstDeploy: the summary cards before and during the first deploy. A resource never deployed shows Not deployed yet in place of the address, None, Not deployed and Not yet as muted values, Connect Git repository and Project upload under Source, and no Visit; a service on its first deploy reads Deploying · Build with a loading `StatusIndicator`, and one that serves nothing reads Inactive.
@@ -351,9 +351,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <h1 class="sr-only">{{ heading }}</h1>
     <ResourceTabBar
       v-model="activeTab"
+      :heading="heading"
       :tabs="resourceTabs"
     />
 
@@ -419,7 +419,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
       >
         <TabRouteEmpty
           :label="tabLabel"
-          :href="`/resources/${resource.name}/${activeTab}`"
+          :href="`/resources/${resource.name}?tab=${activeTab}`"
         />
       </div>
     </Transition>
@@ -2007,6 +2007,8 @@ jobs:
   import Tabs from '@aziontech/ui/tabs'
 
   defineProps<{
+    /** The resource name, the page's visually hidden h1 above the tabs. */
+    heading: string
     /** The tabs, in order. */
     tabs: { value: string; label: string }[]
     /** The tab that holds unsaved changes; empty when none does. */
@@ -2019,6 +2021,7 @@ jobs:
 </script>
 
 <template>
+  <h1 class="sr-only">{{ heading }}</h1>
   <div class="sticky top-0 z-1 bg-(--bg-canvas)">
     <PageTabs v-model="model">
       <Tabs.Trigger
@@ -2300,7 +2303,7 @@ jobs:
   export interface TabRouteEmptyProps {
     /** The tab label. */
     label: string
-    /** The route the tab opens on. */
+    /** The address of the tab, the page with its `?tab=` query. */
     href: string
   }
 
@@ -2314,7 +2317,7 @@ jobs:
         size="medium"
         icon="az az-external-link"
         :title="label"
-        :description="`${label} opens on its own page.`"
+        :description="`${label} loads when you open its tab.`"
       >
         <template #actions>
           <Button

@@ -92,9 +92,9 @@
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <h1 class="sr-only">{{ heading }}</h1>
     <ResourceTabBar
       v-model="activeTab"
+      :heading="heading"
       :tabs="resourceTabs"
     />
 
@@ -160,7 +160,7 @@
       >
         <TabRouteEmpty
           :label="tabLabel"
-          :href="`/resources/${resource.name}/${activeTab}`"
+          :href="`/resources/${resource.name}?tab=${activeTab}`"
         />
       </div>
     </Transition>

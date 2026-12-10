@@ -589,8 +589,11 @@ opens flush on the tab bar:
 
 ```vue
 <template>
-  <!-- The tab bar opens the body, full-bleed, and stays in view while the tab
-       content scrolls under it. NO PageHeader and NO main on this page. -->
+  <!-- The page's only h1 is the resource name, visually hidden: the layout's
+       breadcrumb shows it. The tab bar opens the body, full-bleed, and stays in
+       view while the tab content scrolls under it. NO PageHeader above the tabs
+       and NO main on this page. -->
+  <h1 class="sr-only">{{ resource.name }}</h1>
   <div class="sticky top-0 z-1 bg-(--bg-canvas)">
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
@@ -633,7 +636,11 @@ opens flush on the tab bar:
   on the tab entry and its _behaviour_ in the view, reached through the mounted view's `defineExpose`
   — so the drawer, the form, and the pending flag never leave the file that renders them. A tab with
   nothing to create simply declares no action.
-- **The active tab lives in the URL (`?tab=`)**, so it survives reload and is linkable.
+- **The active tab lives in the URL (`?tab=`)**, so it survives reload and is linkable. Not a path
+  segment: a tab switch keeps the page, so `ConsoleLayout` (which moves focus to the new page's `h1`
+  when the route path changes) leaves focus on the tab, and the rail, the trail and the leave guard
+  see one page. Push the change (`router.push({ query: { ...route.query, tab } })`) so Back returns
+  to the previous tab.
 - **A centred catalog centres its tabs with the prop, not a class.** A page whose content below is
   centred (the Marketplace: Templates / Integrations over a card grid) uses
   `<Tabs.List align="center">`; a `justify-center` class or a centring wrapper is a style override.
@@ -647,11 +654,15 @@ The first-level list above: the module's create action is in the heading's `#act
 (`size="medium"`, lint `azion-ui/consistent-header-action-size`), and the controls row below it only
 narrows the table.
 
-### A tabbed page renders no `PageHeader`
+### A tabbed page renders no `PageHeader` above its tabs
 
-The tab bar is **navigation**, not a heading — each tab is its own page, so the bar carries no `<h1>`,
-and each tab's own heading (if it needs one) lives inside that tab's view. A `PageHeader` folded into
-the bar would be a heading block that renders no heading.
+The tab bar is **navigation**, not a heading. The page names itself with one `h1`, the resource
+name, placed before the tabs and visually hidden where the layout's breadcrumb already shows it
+(`class="sr-only"`); a body that shows its own name row, because the compact header hides the
+trail, makes that row's name the `h1` instead. Each tab's own heading (if it needs one) lives inside
+that tab's view, one level down: a small `PageHeader` with `heading-level="2"`, or a `Subheader` for a
+band. A tab never renders a second `h1`, and a `PageHeader` folded into the bar would be a heading
+block that renders no heading.
 
 The one page shape that shows **both** is a first-level list whose tabs sit _in content, below_ the
 heading, with no border and no full-bleed inset — that is a different element, not this bar with a

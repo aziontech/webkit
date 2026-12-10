@@ -147,6 +147,7 @@
   <SettingsTabPage
     v-model:tab="activeTab"
     :tabs="tabs"
+    :name="record.name"
     title="Main settings"
     description="How this rule set is identified, and what it inspects requests for."
     docs-href="https://example.com/docs/waf-rule-sets"

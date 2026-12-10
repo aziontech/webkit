@@ -46,6 +46,7 @@
   <SettingsTabPage
     v-model:tab="activeTab"
     :tabs="samplePolicyTabs"
+    :name="samplePolicy.name"
     title="Settings"
     description="Core configuration for this policy."
     docs-href="https://example.com/docs/security-policies"
