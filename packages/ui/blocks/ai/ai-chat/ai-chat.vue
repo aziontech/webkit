@@ -303,6 +303,7 @@
 
 <template>
   <section
+    data-block="ai/ai-chat"
     aria-labelledby="ai-chat-title"
     data-layout-fill
     class="flex min-h-0 w-full grow basis-0 [--conversation-scroll-top:--spacing(16)]"

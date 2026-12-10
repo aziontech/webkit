@@ -40,7 +40,10 @@
 </script>
 
 <template>
-  <div class="layout-column layout-boundary flex flex-col">
+  <div
+    data-block="edit/edit-variables"
+    class="layout-column layout-boundary flex flex-col"
+  >
     <PageHeader
       title="Network lists"
       description="Lists of addresses, ASNs or countries that firewall rules allow or refuse."

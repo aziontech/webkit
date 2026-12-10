@@ -34,6 +34,7 @@
 
 <template>
   <SiteLayout
+    data-block="shell/shell-site"
     :navigation="navigation"
     :footer="footer"
     search-placeholder="Search azion.com"

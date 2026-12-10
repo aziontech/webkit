@@ -199,7 +199,10 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="detail/detail-dns-zone"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger

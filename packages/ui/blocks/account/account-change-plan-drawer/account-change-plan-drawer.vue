@@ -375,6 +375,7 @@
 
 <template>
   <Button
+    data-block="account/account-change-plan-drawer"
     label="Change plan"
     variant="outline"
     size="medium"
@@ -382,6 +383,7 @@
   />
 
   <ChangePlanCompare
+    data-block="account/account-change-plan-drawer"
     v-model:open="changePlanOpen"
     v-model:period="changePlanPeriod"
     :plans="planCards"
@@ -390,6 +392,7 @@
   />
 
   <Drawer
+    data-block="account/account-change-plan-drawer"
     v-model:open="upgradeOpen"
     size="large"
     side="end"

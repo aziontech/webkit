@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 
 import { configProviderCheck, entryImportChecks, toastCheck } from './doctor/app-checks.js'
+import { blocksFileCheck } from './doctor/blocks-check.js'
 import { bundleCheck } from './doctor/bundle-check.js'
 import {
   buildOutputCheck,
@@ -37,6 +38,7 @@ import {
 
 const CHECKS = [
   catalogCheck,
+  blocksFileCheck,
   eslintConfigCheck,
   stylelintConfigCheck,
   sourceRegistrationCheck,

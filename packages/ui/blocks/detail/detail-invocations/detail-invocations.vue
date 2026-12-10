@@ -229,7 +229,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary flex min-h-0 w-full flex-1 flex-col">
+  <div
+    data-block="detail/detail-invocations"
+    class="layout-boundary flex min-h-0 w-full flex-1 flex-col"
+  >
     <div class="layout-column flex min-w-0 flex-col pb-(--layout-section-gap)">
       <PageHeader
         title="Invocation"

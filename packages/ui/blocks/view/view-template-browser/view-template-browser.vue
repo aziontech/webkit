@@ -121,7 +121,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-template-browser"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Templates"

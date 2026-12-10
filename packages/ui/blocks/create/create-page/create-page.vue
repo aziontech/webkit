@@ -157,7 +157,10 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-page"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <AppHeader aria-label="Console">
       <AppHeader.Start>
         <IconButton

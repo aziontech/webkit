@@ -74,7 +74,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="state/state-async-submit"
+    class="layout-boundary"
+  >
     <div class="layout-column-focused flex min-h-full flex-col">
       <PageHeader
         title="Deploy web-app"

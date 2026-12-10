@@ -225,6 +225,7 @@
 
 <template>
   <div
+    data-block="edit/edit-function"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >

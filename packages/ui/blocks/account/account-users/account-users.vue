@@ -298,7 +298,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-users"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col">
       <PageHeader
         title="Users"

@@ -56,6 +56,7 @@
 
 <template>
   <Dialog
+    data-block="create/create-deploy-progress-dialog"
     v-model:open="open"
     size="medium"
   >

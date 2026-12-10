@@ -214,6 +214,7 @@
 
 <template>
   <DeployDrawerFrame
+    data-block="create/create-deploy-drawer"
     v-model:open="open"
     :title="title"
     :blocked="blocked"

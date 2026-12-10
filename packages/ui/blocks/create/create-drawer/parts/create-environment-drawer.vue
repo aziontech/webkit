@@ -146,6 +146,7 @@
 
 <template>
   <CreateDrawer
+    data-block="create/create-drawer"
     v-model:open="open"
     v-model:environment-open="environmentOpen"
     :environments="environmentOptions"
@@ -175,6 +176,7 @@
   </CreateDrawer>
 
   <FormDrawer
+    data-block="create/create-drawer"
     :open="environmentOpen"
     title="Create environment"
     description="An environment is where a deployment lands. Its deployment policy decides which Deployment Settings can serve it."
@@ -373,6 +375,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="environmentGuard"
     data-testid="environment-unsaved-changes-dialog"
   />

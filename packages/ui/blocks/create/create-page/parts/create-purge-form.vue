@@ -132,6 +132,7 @@
 
 <template>
   <CreationFrame
+    data-block="create/create-page"
     back-label="Back to Cache"
     :breadcrumb="breadcrumb"
     title="Create purge"

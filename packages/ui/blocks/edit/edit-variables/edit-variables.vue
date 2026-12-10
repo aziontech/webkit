@@ -258,7 +258,10 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="edit/edit-variables"
+    :now="clock"
+  >
     <div class="layout-column layout-boundary flex flex-col">
       <PageHeader
         title="Variables"

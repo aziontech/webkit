@@ -315,6 +315,7 @@
 
 <template>
   <div
+    data-block="ai/ai-chat-drawer"
     :data-drawer-open="open || null"
     class="w-full lg:data-drawer-open:pe-[max(30vw,var(--container-md))]"
   >

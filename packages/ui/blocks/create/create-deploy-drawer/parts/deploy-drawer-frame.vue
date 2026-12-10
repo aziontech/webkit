@@ -72,6 +72,7 @@
 
 <template>
   <Drawer
+    data-block="create/create-deploy-drawer"
     v-model:open="open"
     size="large"
     side="end"

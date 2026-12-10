@@ -5,5 +5,8 @@
 </script>
 
 <template>
-  <CreateServiceForm :validated="validated" />
+  <CreateServiceForm
+    data-block="create/create-page"
+    :validated="validated"
+  />
 </template>

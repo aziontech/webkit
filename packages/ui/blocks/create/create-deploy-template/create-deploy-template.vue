@@ -92,7 +92,10 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
+  <div
+    data-block="create/create-deploy-template"
+    class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)"
+  >
     <AppHeader aria-label="Console">
       <AppHeader.Start>
         <IconButton

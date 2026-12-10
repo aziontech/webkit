@@ -9,6 +9,7 @@ import {
   SOURCES_FILE,
   writeSources
 } from './cli/css-sources.js'
+import { devSetupWarnings } from './cli/doctor/blocks-check.js'
 
 /**
  * @typedef {object} AzionUiPluginOptions
@@ -122,6 +123,9 @@ export default function azionUi(options = {}) {
     },
     configResolved(config) {
       state.root = config.root
+      if (config.command === 'serve')
+        for (const warning of devSetupWarnings(config.root))
+          config.logger?.warn(`[@aziontech/ui] ${warning}`)
       index(state)
       sync(state, true)
     },

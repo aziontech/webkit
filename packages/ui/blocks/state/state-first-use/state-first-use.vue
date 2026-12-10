@@ -39,6 +39,7 @@
 
 <template>
   <Transition
+    data-block="state/state-first-use"
     mode="out-in"
     enter-active-class="animate-content-enter motion-reduce:animate-none"
   >

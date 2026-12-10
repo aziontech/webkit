@@ -14,5 +14,8 @@
 </script>
 
 <template>
-  <SitePage v-bind="page" />
+  <SitePage
+    data-block="page/page-product"
+    v-bind="page"
+  />
 </template>

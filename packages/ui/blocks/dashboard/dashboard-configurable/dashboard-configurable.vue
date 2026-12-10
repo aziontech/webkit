@@ -70,7 +70,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="dashboard/dashboard-configurable"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Traffic overview"

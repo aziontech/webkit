@@ -145,6 +145,7 @@
 
 <template>
   <SettingsTabPage
+    data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="tabs"
     title="Main settings"

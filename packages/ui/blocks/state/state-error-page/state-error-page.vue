@@ -47,6 +47,7 @@
 
 <template>
   <div
+    data-block="state/state-error-page"
     class="flex w-full flex-1 flex-col items-center justify-center px-(--spacing-md) py-(--spacing-xl)"
   >
     <h1 class="sr-only">Error {{ code }}</h1>

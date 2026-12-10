@@ -19,7 +19,10 @@
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
+  <div
+    data-block="detail/detail-resource"
+    class="flex min-w-0 flex-col gap-(--spacing-lg)"
+  >
     <Card :padded="false">
       <template #default>
         <SummarySubjectBand

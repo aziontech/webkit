@@ -41,7 +41,10 @@
 </script>
 
 <template>
-  <div class="layout-column layout-boundary flex flex-col">
+  <div
+    data-block="edit/edit-variables"
+    class="layout-column layout-boundary flex flex-col"
+  >
     <PageHeader
       title="Variables"
       description="Configure variable names, values, and settings for use across your projects."

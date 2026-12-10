@@ -232,7 +232,10 @@
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-release-impact"
+    class="flex min-h-dvh flex-col bg-(--bg-canvas)"
+  >
     <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
       <div
         class="layout-column-focused layout-boundary flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"

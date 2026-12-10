@@ -101,6 +101,7 @@
 
 <template>
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     submit-label="Create deployment settings"
     title="Create deployment settings"
@@ -255,6 +256,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

@@ -210,6 +210,7 @@
 
 <template>
   <ViewQueryEditor
+    data-block="view/view-query-editor"
     v-model:table="selectedTableId"
     :tables="tables"
     @import-csv="onImportCsv"
@@ -218,6 +219,7 @@
   />
 
   <Drawer
+    data-block="view/view-query-editor"
     v-model:open="importOpen"
     size="large"
     side="end"

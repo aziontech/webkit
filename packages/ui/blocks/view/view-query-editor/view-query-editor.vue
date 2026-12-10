@@ -246,6 +246,7 @@
 
 <template>
   <div
+    data-block="view/view-query-editor"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >

@@ -186,6 +186,7 @@
 
 <template>
   <CreationFrame
+    data-block="create/create-page"
     back-label="Back to Edge DNS"
     :breadcrumb="breadcrumb"
     title="Create zone"

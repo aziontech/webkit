@@ -374,7 +374,10 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
+  <div
+    data-block="edit/edit-schema"
+    class="flex flex-col gap-(--spacing-md) p-(--spacing-md)"
+  >
     <SchemaColumnsTable
       :table="table"
       @add-column="openColumn"

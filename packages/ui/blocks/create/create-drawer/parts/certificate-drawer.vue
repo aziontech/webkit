@@ -167,6 +167,7 @@
 
 <template>
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     title="Create certificate"
     description="Import a TLS certificate to serve your domains or to verify client certificates."
@@ -325,6 +326,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

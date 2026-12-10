@@ -127,7 +127,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-mfa-settings"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col">
       <PageHeader
         title="Multi-factor authentication"

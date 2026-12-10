@@ -39,7 +39,10 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="detail/detail-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <ServiceEnvironmentSwitch
       v-model:environment="environment"
       service="service-01"

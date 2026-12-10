@@ -157,6 +157,7 @@
 
 <template>
   <div
+    data-block="account/account-team-permissions"
     ref="pageEl"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
