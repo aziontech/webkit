@@ -12,8 +12,16 @@
   import { computed } from 'vue'
 
   import type { SchemaEditorTable } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  const props = defineProps<{ table: SchemaEditorTable | undefined }>()
+  const props = withDefaults(
+    defineProps<{
+      table: SchemaEditorTable | undefined
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'add-column': []
@@ -22,12 +30,19 @@
     'column-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue, name: string]
   }>()
 
-  const definitionColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Column', principal: true, hideable: false },
-    { accessorKey: 'type', header: 'Type', minWidth: 120 },
-    { accessorKey: 'constraints', header: 'Constraints', grow: 2 },
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
+
+  const definitionColumns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.tableColumnHeader,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'type', header: copy.value.tableTypeHeader, minWidth: 120 },
+    { accessorKey: 'constraints', header: copy.value.tableConstraintsHeader, grow: 2 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
   const definitionRows = computed(() =>
     (props.table?.columns ?? []).map((column) => ({
       name: column.name,
@@ -52,7 +67,7 @@
         :columns="definitionColumns"
         row-key="id"
         :bordered="false"
-        :aria-label="`Columns of ${table?.name ?? ''}`"
+        :aria-label="copy.tableColumnsOf(table?.name ?? '')"
       >
         <template #toolbar>
           <div class="flex w-full flex-wrap items-center gap-(--spacing-xs)">
@@ -63,21 +78,21 @@
               />
               <span class="truncate text-heading-2xs text-(--text-default)">{{ table?.name }}</span>
               <Tag
-                :label="`${table?.rowCount ?? 0} ${table?.rowCount === 1 ? 'row' : 'rows'}`"
+                :label="copy.tableRowCount(table?.rowCount ?? 0)"
                 severity="neutral"
                 size="small"
               />
             </div>
             <div class="ms-auto flex flex-wrap items-center gap-(--spacing-xs)">
               <Button
-                label="Add column"
+                :label="copy.addColumn"
                 variant="outline"
                 size="medium"
                 icon="az az-plus"
                 @click="emit('add-column')"
               />
               <Button
-                label="Insert row"
+                :label="copy.insertRow"
                 variant="primary"
                 size="medium"
                 icon="az az-plus"
@@ -89,19 +104,19 @@
                 @select="(event, value) => emit('table-action', event, value)"
               >
                 <DropdownMenu.Trigger>
-                  <Tooltip content="Table actions">
+                  <Tooltip :content="copy.tableActions">
                     <IconButton
                       icon="az az-ellipsis"
                       variant="outline"
                       size="medium"
-                      aria-label="Table actions"
+                      :aria-label="copy.tableActions"
                     />
                   </Tooltip>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="create"
-                    label="Create table"
+                    :label="copy.createTable"
                   >
                     <template #leading
                       ><i
@@ -113,7 +128,7 @@
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="truncate"
-                    label="Truncate table"
+                    :label="copy.truncateTable"
                   >
                     <template #leading
                       ><i
@@ -133,7 +148,7 @@
           <TableCellCategory :label="value" />
         </template>
         <template #cell-constraints="{ value }">
-          <span class="text-body-sm text-(--text-muted)">{{ value || 'None' }}</span>
+          <span class="text-body-sm text-(--text-muted)">{{ value || copy.noConstraints }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -143,7 +158,7 @@
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="alter"
-                label="Change type"
+                :label="copy.changeType"
               >
                 <template #leading
                   ><i

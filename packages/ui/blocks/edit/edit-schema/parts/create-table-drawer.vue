@@ -27,19 +27,25 @@
     relationIncomplete,
     tableNameProblem
   } from '../lib/draft-table'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import CreateTableColumns from './create-table-columns.vue'
   import CreateTableRelations from './create-table-relations.vue'
   import CsvImport from './csv-import.vue'
   import DrawerFormFooter from './drawer-form-footer.vue'
 
-  const props = defineProps<{
-    database: string
-    tables: SchemaEditorTable[]
-    submitting: boolean
-    defaultDraft: { name?: string; relations?: SchemaEditorRelation[] }
-    defaultCsv: SchemaEditorCsv | undefined
-    defaultSubmitted: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      database: string
+      tables: SchemaEditorTable[]
+      submitting: boolean
+      defaultDraft: { name?: string; relations?: SchemaEditorRelation[] }
+      defaultCsv: SchemaEditorCsv | undefined
+      defaultSubmitted: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: Event, table: SchemaEditorNewTable]
@@ -48,6 +54,8 @@
   const open = defineModel<boolean>('open', { required: true })
   const serverError = defineModel<string>('serverError', { required: true })
   const typeQuery = defineModel<string>('typeQuery', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const { newColumn, newRelation, blankTable } = createDraftIds()
 
@@ -59,7 +67,7 @@
     createForm.relations = props.defaultDraft.relations.map((relation) => ({ ...relation }))
   const createSubmitted = ref(props.defaultSubmitted)
 
-  const csv = useCsvImport((file, headers, rows) => {
+  const csv = useCsvImport(copy, (file, headers, rows) => {
     createForm.columns = headers.map((header) =>
       newColumn(
         header,
@@ -75,14 +83,14 @@
   const tableNameError = computed(() => {
     if (serverError.value) return serverError.value
     if (!createSubmitted.value) return ''
-    return tableNameProblem(createForm.name)
+    return tableNameProblem(createForm.name, copy.value)
   })
   const columnError = (name: string) =>
     createSubmitted.value && duplicateNames.value.has(name.trim().toLowerCase())
-      ? `Another column is also named ${name.trim()}.`
+      ? copy.value.duplicateColumn(name.trim())
       : ''
   const columnsError = computed(() =>
-    createSubmitted.value && !namedColumns.value.length ? 'Add at least one named column.' : ''
+    createSubmitted.value && !namedColumns.value.length ? copy.value.noNamedColumns : ''
   )
   const columnErrors = computed(() =>
     createForm.columns.map((column) => {
@@ -92,7 +100,7 @@
   )
   const relationErrors = computed(() =>
     createForm.relations.map((relation) =>
-      createSubmitted.value ? relationErrorOf(relation) : undefined
+      createSubmitted.value ? relationErrorOf(relation, copy.value) : undefined
     )
   )
 
@@ -148,16 +156,15 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Create table"
+        :aria-label="copy.createTable"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Create table</DrawerTitle>
+            <DrawerTitle>{{ copy.createTable }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              Define the table name and its columns in {{ database }}, or start from a CSV file.
-              Drag a column's grip, or focus it and use the arrow keys, to reorder.
+              {{ copy.createTableDescription(database) }}
             </p>
           </div>
         </PanelHeader>
@@ -167,22 +174,22 @@
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Create table</legend>
+            <legend class="sr-only">{{ copy.createTable }}</legend>
             <SettingsGroup
-              label="General"
-              hint="Names the table inside this database."
+              :label="copy.generalGroup"
+              :hint="copy.generalGroupHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
                 <Alert
                   v-if="serverError"
                   severity="danger"
-                  :label="`The table wasn't created. ${serverError} Your columns are kept; pick another name and create it again.`"
+                  :label="copy.createFailed(serverError)"
                 />
                 <Field
                   :invalid="!!tableNameError"
                   required
                 >
-                  <Field.Label>Name</Field.Label>
+                  <Field.Label>{{ copy.nameLabel }}</Field.Label>
                   <Input
                     v-model="createForm.name"
                     size="large"
@@ -190,10 +197,7 @@
                     autocomplete="off"
                     @update:model-value="serverError = ''"
                   />
-                  <Field.Description
-                    >For example, users. Every query addresses it, so it cannot be changed later
-                    without rewriting them.</Field.Description
-                  >
+                  <Field.Description>{{ copy.tableNameDescription }}</Field.Description>
                   <Field.Error v-if="tableNameError">{{ tableNameError }}</Field.Error>
                 </Field>
               </div>
@@ -204,6 +208,7 @@
               :tokens="csv.tokens.value"
               :headers="csv.headers.value"
               :rows="csv.rows.value"
+              :labels="labels"
               @files="csv.onFiles"
               @pick="csv.pick"
               @remove="csv.clear"
@@ -216,6 +221,7 @@
               :error="columnsError"
               :disabled="submitting"
               :new-item="newColumn"
+              :labels="labels"
             />
 
             <CreateTableRelations
@@ -225,12 +231,14 @@
               :errors="relationErrors"
               :disabled="submitting"
               :new-item="newRelation"
+              :labels="labels"
             />
           </fieldset>
         </PanelBody>
 
         <DrawerFormFooter
-          submit-label="Create table"
+          :submit-label="copy.createTable"
+          :labels="labels"
           :submitting="submitting"
           @cancel="open = false"
         />

@@ -5,32 +5,41 @@
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import { computed } from 'vue'
 
   import { columnDefinition, type DraftColumn } from '../lib/draft-table'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import ColumnTypeSelect from './column-type-select.vue'
 
-  defineProps<{
-    errors: (Record<string, string> | undefined)[]
-    error: string
-    disabled: boolean
-    newItem: () => DraftColumn
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      errors: (Record<string, string> | undefined)[]
+      error: string
+      disabled: boolean
+      newItem: () => DraftColumn
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const columns = defineModel<DraftColumn[]>('columns', { required: true })
   const query = defineModel<string>('query', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Columns"
-    hint="The table's schema, created in this order. A primary key is NOT NULL."
+    :label="copy.columnsGroup"
+    :hint="copy.columnsGroupHint"
   >
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
       <div class="flex flex-wrap items-center gap-(--spacing-xs)">
         <Button
           type="button"
-          label="About data types"
-          aria-label="About data types (opens in a new tab)"
+          :label="copy.aboutDataTypes"
+          :aria-label="copy.aboutDataTypesNewTab"
           variant="outline"
           size="small"
           icon="az az-external-link"
@@ -40,23 +49,23 @@
       </div>
       <AttributeEditor
         v-model:items="columns"
-        :definition="columnDefinition"
+        :definition="columnDefinition(copy)"
         :errors="errors"
         :new-item="newItem"
         :min-items="1"
         :disabled="disabled"
         reorderable
         size="large"
-        add-button-label="Add column"
-        remove-button-label="Remove column"
-        aria-label="Columns"
+        :add-button-label="copy.addColumn"
+        :remove-button-label="copy.removeColumn"
+        :aria-label="copy.columnsLabel"
       >
         <template #cell-name="{ index, invalid }">
           <Input
             v-model="columns[index].name"
             size="large"
             class="w-full"
-            placeholder="column_name"
+            :placeholder="copy.columnNamePlaceholder"
             :invalid="invalid"
           />
         </template>
@@ -64,6 +73,7 @@
           <ColumnTypeSelect
             v-model:type="columns[index].type"
             v-model:query="query"
+            :labels="labels"
             searchable
           />
         </template>
@@ -72,7 +82,7 @@
             v-model="columns[index].defaultValue"
             size="large"
             class="w-full"
-            placeholder="NULL"
+            :placeholder="copy.nullPlaceholder"
           />
         </template>
         <template #cell-primaryKey="{ index }">

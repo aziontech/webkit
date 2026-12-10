@@ -3,16 +3,28 @@
   import Select from '@aziontech/ui/select'
   import { computed } from 'vue'
 
-  import { filterTypes, glyphOf, TYPES } from '../lib/column-types'
+  import { columnTypes, filterTypes, glyphOf } from '../lib/column-types'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  const props = withDefaults(defineProps<{ searchable?: boolean }>(), { searchable: false })
+  const props = withDefaults(
+    defineProps<{
+      searchable?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { searchable: false, labels: () => ({}) }
+  )
 
   const type = defineModel<string>('type', { required: true })
   const query = defineModel<string>('query', { default: '' })
 
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
+
   const typeName = (value: string) => value
 
-  const types = computed(() => (props.searchable ? filterTypes(query.value) : TYPES))
+  const types = computed(() =>
+    props.searchable ? filterTypes(copy.value, query.value) : columnTypes(copy.value)
+  )
 </script>
 
 <template>
@@ -40,13 +52,13 @@
           v-model="query"
           size="medium"
           class="w-full"
-          placeholder="Search types"
-          aria-label="Search types"
+          :placeholder="copy.searchTypes"
+          :aria-label="copy.searchTypes"
           @keydown.home.stop
           @keydown.end.stop
         />
       </template>
-      <Select.Group label="Data types">
+      <Select.Group :label="copy.dataTypes">
         <Select.Item
           v-for="item in types"
           :key="item.value"

@@ -7,14 +7,20 @@
   import { computed } from 'vue'
 
   import type { SchemaEditorColumn, SchemaEditorTable } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import ColumnTypeSelect from './column-type-select.vue'
 
-  const props = defineProps<{
-    table: SchemaEditorTable | undefined
-    column: string
-    current: SchemaEditorColumn | undefined
-    submitting: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      table: SchemaEditorTable | undefined
+      column: string
+      current: SchemaEditorColumn | undefined
+      submitting: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     confirm: [event: MouseEvent]
@@ -22,6 +28,8 @@
 
   const open = defineModel<boolean>('open', { required: true })
   const type = defineModel<string>('type', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const sql = computed(() => {
     if (!props.table || !props.current) return ''
@@ -45,39 +53,40 @@
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="`Change the type of ${column}`"
+    :title="copy.changeTypeTitle(column)"
     size="medium"
   >
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
         severity="warning"
-        label="Changing a type rebuilds the table and copies every row. It can't be undone, and values that don't fit the new type make it fail."
+        :label="copy.changeTypeWarning"
       />
       <Field>
-        <Field.Label>New type</Field.Label>
-        <ColumnTypeSelect v-model:type="type" />
-        <Field.Description
-          >Currently {{ current?.type }}. Review the statements that will run.</Field.Description
-        >
+        <Field.Label>{{ copy.newType }}</Field.Label>
+        <ColumnTypeSelect
+          v-model:type="type"
+          :labels="labels"
+        />
+        <Field.Description>{{ copy.currentType(current?.type ?? '') }}</Field.Description>
       </Field>
       <CodeEditor
         :model-value="sql"
         language="sql"
         readonly
         height="10rem"
-        aria-label="Statements that will run"
+        :aria-label="copy.statementsLabel"
       />
     </div>
     <template #actions="{ close }">
       <Button
-        label="Cancel"
+        :label="copy.cancel"
         variant="outline"
         size="medium"
         :disabled="submitting"
         @click="close"
       />
       <Button
-        label="Change type"
+        :label="copy.changeType"
         variant="danger"
         size="medium"
         :loading="submitting"

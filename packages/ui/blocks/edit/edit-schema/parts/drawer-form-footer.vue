@@ -7,13 +7,25 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  const props = defineProps<{ submitLabel: string; submitting: boolean }>()
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      submitLabel: string
+      submitting: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     cancel: []
   }>()
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const footerEl = ref<HTMLElement | null>(null)
@@ -36,7 +48,7 @@
     >
       <Button
         type="button"
-        label="Cancel"
+        :label="copy.cancel"
         variant="outline"
         size="medium"
         :disabled="submitting"

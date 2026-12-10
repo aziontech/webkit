@@ -1,41 +1,52 @@
+import type { SchemaCopy } from './schema-copy'
+
 interface ColumnType {
   value: string
   description: string
   glyph: string
 }
 
-export const TYPES: ColumnType[] = [
-  { value: 'int2', description: 'Signed two-byte integer', glyph: '#' },
-  { value: 'int4', description: 'Signed four-byte integer', glyph: '#' },
-  { value: 'int8', description: 'Signed eight-byte integer', glyph: '#' },
-  { value: 'float4', description: 'Single precision floating-point number', glyph: '#' },
-  { value: 'float8', description: 'Double precision floating-point number', glyph: '#' },
-  { value: 'numeric', description: 'Exact number of selectable precision', glyph: '#' },
-  { value: 'json', description: 'Textual JSON data', glyph: '{}' },
-  { value: 'jsonb', description: 'Binary JSON data, decomposed', glyph: '{}' },
-  { value: 'text', description: 'Variable-length character string', glyph: 'T' },
-  { value: 'varchar', description: 'Variable-length string with a limit', glyph: 'T' },
-  { value: 'uuid', description: 'Universally unique identifier', glyph: '#' },
-  { value: 'bool', description: 'Logical boolean, true or false', glyph: 'B' },
-  { value: 'date', description: 'Calendar date: year, month, day', glyph: '@' },
-  { value: 'timestamp', description: 'Date and time', glyph: '@' },
-  { value: 'timestamptz', description: 'Date and time, with time zone', glyph: '@' }
+type TypeKey = Exclude<
+  keyof SchemaCopy & `type${string}`,
+  'typeLabel' | 'typeChangedToast' | 'typeFailed'
+>
+
+const TYPE_ROWS: [value: string, key: TypeKey, glyph: string][] = [
+  ['int2', 'typeInt2', '#'],
+  ['int4', 'typeInt4', '#'],
+  ['int8', 'typeInt8', '#'],
+  ['float4', 'typeFloat4', '#'],
+  ['float8', 'typeFloat8', '#'],
+  ['numeric', 'typeNumeric', '#'],
+  ['json', 'typeJson', '{}'],
+  ['jsonb', 'typeJsonb', '{}'],
+  ['text', 'typeText', 'T'],
+  ['varchar', 'typeVarchar', 'T'],
+  ['uuid', 'typeUuid', '#'],
+  ['bool', 'typeBool', 'B'],
+  ['date', 'typeDate', '@'],
+  ['timestamp', 'typeTimestamp', '@'],
+  ['timestamptz', 'typeTimestamptz', '@']
 ]
+
+export const columnTypes = (copy: SchemaCopy): ColumnType[] =>
+  TYPE_ROWS.map(([value, key, glyph]) => ({ value, description: copy[key], glyph }))
 
 export const INTEGER_TYPES = ['int2', 'int4', 'int8']
 
-export const ON_DELETE = [
-  { value: 'NO ACTION', label: 'No action' },
-  { value: 'CASCADE', label: 'Cascade' },
-  { value: 'SET NULL', label: 'Set null' }
+export const onDeleteOptions = (copy: SchemaCopy) => [
+  { value: 'NO ACTION', label: copy.onDeleteNoAction },
+  { value: 'CASCADE', label: copy.onDeleteCascade },
+  { value: 'SET NULL', label: copy.onDeleteSetNull }
 ]
 
-export const glyphOf = (value: string) => TYPES.find((type) => type.value === value)?.glyph ?? '#'
+export const glyphOf = (value: string) => TYPE_ROWS.find((row) => row[0] === value)?.[2] ?? '#'
 
-export const filterTypes = (query: string) => {
+export const filterTypes = (copy: SchemaCopy, query: string) => {
+  const types = columnTypes(copy)
   const term = query.trim().toLowerCase()
-  if (!term) return TYPES
-  return TYPES.filter(
+  if (!term) return types
+  return types.filter(
     (type) => type.value.includes(term) || type.description.toLowerCase().includes(term)
   )
 }

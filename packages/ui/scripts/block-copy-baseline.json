@@ -5,7 +5,6 @@
   "auth/auth-sign-in",
   "edit/edit-function",
   "edit/edit-resource",
-  "edit/edit-schema",
   "edit/edit-variables",
   "state/state-async-submit",
   "state/state-edge-error-page",
