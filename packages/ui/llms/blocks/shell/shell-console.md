@@ -1,6 +1,6 @@
 # ShellConsole (`shell/shell-console`)
 
-> The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell mounts the app's one `Toaster`, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.
+> The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.
 
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
@@ -71,10 +71,6 @@ The list page's title and description, with Documentation and the create action 
 
 Flush (`:padded="false"`), standing in for the page body; the list page's controls row and table come from `view/view-table` (Table toolbar parts), never a hand-built row of buttons in the shell.
 
-### L. Toast region — `Toaster` (required)
-
-The app's one toast region, at `bottom-end`, mounted once by the shell because it is the app root. Pages and the other states only call `toast`; none renders a `Toaster` of its own.
-
 ## Data
 
 `navigation`, `account` and `recents` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
@@ -104,10 +100,13 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 - Let a detail page set its own trail, control crumb included, with `ConsoleLayout.Breadcrumb`.
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
+- Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 
 ## Don't
 
 - Don't render `AppLayout`, `Sidebar`, `AppHeader`, `SearchTrigger`, a `Command` palette or a `<main>` in a page; the layout owns them.
+- Don't render a `Toaster` in the shell or a page next to `ToastPlugin`; the app has one toast region.
+- Don't focus the page `h1` from a page's `onMounted`; the layout focuses it on every route change.
 - Don't put a page's control crumb in `App.vue`, or size a body with `calc(100dvh - …)`.
 - Don't render the rail on create, edit or deploy pages.
 - Don't add page actions to the global header; they belong to the page's header, controls row or tab row.
@@ -175,7 +174,6 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import { Toaster } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
 
@@ -533,7 +531,6 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
         </div>
       </div>
     </slot>
-    <Toaster position="bottom-end" />
   </ConsoleLayoutRoot>
 </template>
 ```

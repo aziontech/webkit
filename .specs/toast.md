@@ -3,15 +3,15 @@ name: toast
 category: feedback
 structure: composition
 status: implemented
-spec_version: 18
+spec_version: 19
 template: 2
 setup: "One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region."
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: a579000012d2ab6bde489d39414c638b31026f90289a30170d0556a38dfef70f
+checksum: 2efe097ac632c4fded175f9f0aa72388e55d1413101e3c51b21a233e085c1d50
 created: 2026-06-23
-last_updated: 2026-12-04
+last_updated: 2026-12-10
 ---
 
 # Toast — Component Spec
@@ -79,7 +79,7 @@ Two interchangeable usage styles drive the **same** singleton stack — use whic
 </template>
 ```
 
-**2. Service (install once in main.js)** — `app.use(ToastPlugin)` mounts the toast region automatically on a dedicated host element (no manual `<Toaster />` needed; the vnode shares the app's context, and the host is torn down on `app.unmount()`), registers `<Toaster>` as a global component, and exposes the imperative API as `this.$toast` (Options API / templates) and through `inject`; inside `setup` use `useToast()` to get the same API. Region defaults (position, duration, …) ride the plugin options. The plugin's region mounts at install, before any component, so it is the active one; a second `<Toaster />` anywhere else is inert at best, and when the app has no plugin, a page's `Toaster` that mounts before the root one takes the role and drops it on unmount, leaving the app with no region. SSR-safe: without a DOM the auto-mount is skipped, and `toast()` / `update` are no-ops on the server, so the module-scope store never holds entries or timers shared across server requests:
+**2. Service (install once in main.js)** — `app.use(ToastPlugin)` mounts the toast region automatically on a dedicated host element (no manual `<Toaster />` needed; the vnode shares the app's context, and the host is torn down on `app.unmount()`), registers `<Toaster>` as a global component, and exposes the imperative API as `this.$toast` (Options API / templates) and through `inject`; inside `setup` use `useToast()` to get the same API. Region defaults (position, duration, …) ride the plugin options. The plugin's region mounts at install, before any component, so it is the active one; a second `<Toaster />` anywhere else is inert (it renders no region and no live region, and its props, `duration` included, never reach the store, so it cannot change the plugin's defaults; test `toast.test.ts` › a second Toaster beside the plugin), and when the app has no plugin, a page's `Toaster` that mounts before the root one takes the role and drops it on unmount, leaving the app with no region. SSR-safe: without a DOM the auto-mount is skipped, and `toast()` / `update` are no-ops on the server, so the module-scope store never holds entries or timers shared across server requests:
 
 ```ts
 // main.js

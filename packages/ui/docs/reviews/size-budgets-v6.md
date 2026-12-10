@@ -5866,3 +5866,10 @@ Budget-raise: unpacked package 38,380,000 → 38,460,000 bytes (measured 38,455,
 Budget-raise: schema-form 73.5 KB → 74.5 KB (measured 74.35 KB): SchemaForm labels enum values (`x-enum-labels`, `ui[path].labels`, a `oneOf` of consts) and mounts a lazily loaded CodeEditor for JSON fields (DECISIONS F12-P0-2); the CodeEditor itself is a lazy chunk outside the entry.
 
 Budget-raise: unpacked package 38,380,000 → 38,410,000 bytes (measured 38,395,554): the console review P0 lane (F12-P0-1 to F12-P0-4) marks every block root with `data-block` (167 block files and their llms pages), adds `products` and variant `aliases` to blocks, the catalog and llms, the SchemaForm Schema mapping and ui options sections in llms, `utils/resource-definition`, two view-table parts, its Server variant and in-memory fetch, and the route checks and lint rules of the CLI and ESLint plugin.
+
+## Run Fase 1-2, lane console-shell (2026-12-10)
+
+`ConsoleLayout` focuses the first `h1` of the new page after a route path change, one animation frame after render, and waits with a `MutationObserver` for a heading that renders late (F12-CS-1). `ConsoleLayout.Breadcrumb` warns in development on a one-crumb trail (F12-CS-2); production builds drop it, so its budget does not move.
+
+Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.27 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
+Budget-raise: console-layout 97.65 KB → 97.95 KB (measured 97.89 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
