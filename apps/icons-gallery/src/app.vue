@@ -2,6 +2,7 @@
   import icons from '@aziontech/icons/catalog'
   import colorIcons from '@aziontech/icons/color-catalog'
   import { ref, watch } from 'vue'
+  import { ColorPicker } from 'vue3-colorpicker'
 
   import ColoredIcon from './components/colored-icon.vue'
   import IconCard from './components/icon-card.vue'
@@ -165,7 +166,7 @@
             class="flex items-center gap-4 bg-neutral-100/60 py-2 border border-neutral-200 rounded-lg px-2.5 dark:bg-neutral-800/60 dark:border-neutral-700"
           >
             <i class="az az-palette text-xs ms-1 text-neutral-700 dark:text-neutral-400"></i>
-            <color-picker v-model:pureColor="pureColor" />
+            <ColorPicker v-model:pureColor="pureColor" />
           </div>
           <div
             class="flex items-center gap-4 bg-neutral-100/60 py-2 border border-neutral-200 rounded-lg px-2.5 dark:bg-neutral-800/60 dark:border-neutral-700"
@@ -230,7 +231,7 @@
         class="flex items-center gap-4 bg-neutral-100/60 py-2 border border-neutral-200 rounded-lg px-2.5 dark:bg-neutral-800/60 dark:border-neutral-700"
       >
         <i class="az az-palette text-xs ms-1 text-neutral-700 dark:text-neutral-400"></i>
-        <color-picker v-model:pureColor="pureColor" />
+        <ColorPicker v-model:pureColor="pureColor" />
       </div>
       <div
         class="flex items-center gap-4 bg-neutral-100/60 py-2 border border-neutral-200 rounded-lg px-2.5 dark:bg-neutral-800/60 dark:border-neutral-700"
