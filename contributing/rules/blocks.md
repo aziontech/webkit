@@ -51,11 +51,12 @@ A block is a screen an app feeds, not a demo. The page SFC:
   the parent must control through `defineModel` (time range, open folder, active tab);
 - fakes no backend: no `setTimeout` refresh, save or upload; the parent sets `loading`.
 - keeps its copy in a typed catalog beside it (`lib/<what>-copy.ts`, or `<stem>-copy.ts` in a
-  flat block: an object of English strings, or one per locale), reads every visible string from
-  it, and takes `labels?: Partial<…Copy>` (exported as `<Name>Labels`) that replaces the defaults
-  key by key, so an app translates or rewords the screen without forking it (decision F12-PV-13;
-  `auth/auth-sign-in`, its `token-sign-in.vue` and `dashboard/dashboard-home` carry it, and every
-  other block takes it when its copy is next touched).
+  flat block: an object of English strings, a function where the string holds a value or a count,
+  or one object per locale), reads every visible string from it, and takes
+  `labels?: Partial<…Copy>` (exported as `<Name>Labels`) that replaces the defaults key by key, so
+  an app translates or rewords the screen without forking it. Each part takes the same `labels`
+  prop and the page passes it down; a helper module that builds columns, menus or messages takes
+  the copy as an argument (decisions F12-PV-13, F12-LB-1 to F12-LB-3).
 
 `sample.ts` holds every record, series and fixed clock (`Date.UTC`), typed with
 `import type { … } from './<name>.vue'` (the `validate-references` hook lets that type import
@@ -76,6 +77,8 @@ with the variant's props to assert its events.
 - Do not copy the page's template into a variant, or one variant's screen into another.
 - Do not let a page, part or variant cross the size limits of § 3.1.
 - Do not keep sample records inline in the page.
+- Do not write user-facing copy as a literal in a page, part or helper module; read it from the
+  block's catalog so `labels` can replace it.
 - Do not put anything but layout utilities on an Azion UI tag (`azion-ui/no-style-override`: no
   `gap-*` on `Field.Set`, no `text-*` on `Field.Legend`); the component owns its look.
 
@@ -90,6 +93,14 @@ with the variant's props to assert its events.
   under `src/test/blocks/` imports (`no-test`); `scripts/blocks-data-baseline.json` freezes the
   legacy findings and only shrinks. Its consumer lint runs the app ESLint rules on every block
   file, `azion-ui/no-style-override` among them.
+- **`blocks/no-literal-copy`** ([`no-literal-block-copy.js`](../../packages/ui/scripts/eslint/no-literal-block-copy.js),
+  a repo rule: apps write their own copy, so it ships in no preset) fails a literal string with a
+  letter in a block's template text, in a copy attribute or binding (`label`, `title`,
+  `aria-label`, `placeholder`, `…Label`, `…Title`, `…Description`…) and under a copy key of a script
+  object (`label`, `header`, `title`…). It runs in `lint:quality` and in the root config that
+  lint-staged uses; `variants/`, `sample*.ts` and `*-copy.ts` are out of scope, and
+  `scripts/block-copy-baseline.json` lists the blocks not converted yet (it only shrinks).
+  Canary: `lint-canaries/eslint/blocks/no-literal-copy.vue`.
 - **`check:maintainability`** fails a page, part or variant over its line limit;
   **`check:duplication`** fails code cloned inside a block.
 - Using the component contracts (options, list states, disabled reasons) is held in review

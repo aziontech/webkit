@@ -247,6 +247,7 @@ const CI_ENFORCERS = new Set([
   'check-spelling',
   'check-workflows',
   'check-package-lint',
+  'lint-quality',
   'docs-smoke'
 ])
 
