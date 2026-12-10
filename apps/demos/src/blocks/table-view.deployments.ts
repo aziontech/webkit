@@ -1,6 +1,5 @@
 import type { TableColumn } from '@aziontech/ui/data-table'
 import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
-import type { TagSeverity } from '@aziontech/ui/tag'
 import type { FilteringProperty } from '@aziontech/ui/use-collection'
 
 /** Where a deployment run stands. */
@@ -40,9 +39,6 @@ export const DEPLOYMENT_STATUS: Record<
   Queued: { severity: 'neutral', loading: false },
   Canceled: { severity: 'neutral', loading: false }
 }
-
-export const environmentSeverity = (environment: string): TagSeverity =>
-  environment === 'Production' ? 'info' : 'neutral'
 
 const authors = ['Jane Doe', 'John Smith', 'Alex Morgan', 'Sam Lee', 'Priya Patel']
 
