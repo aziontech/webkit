@@ -5828,3 +5828,5 @@ Budget-raise: unpacked package 38,410,000 → 38,750,000 bytes (measured 38,730,
 Budget-raise: new entry collection-controls 54 KB (measured 53.59 KB, entry and its static imports: PropertyFilter, CollectionPreferences with its dialog and drawer, IconButton; the tooltip is a lazy chunk): the controls row four blocks copied becomes one public part (DECISIONS F12-CO-1).
 
 Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.49 KB), locales-pt-BR 14.85 KB → 14.95 KB (measured 14.90 KB), locales-es 15 KB → 15.1 KB (measured 15.03 KB): the six `collectionControls` strings (Download CSV, its page-only and unavailable reasons, and the note naming the properties a server cannot filter) in the three catalogs (DECISIONS F12-CO-3).
+
+Budget-raise: unpacked package 38,750,000 → 38,775,000 bytes (measured 38,762,005): the CollectionControls component, its four examples, its catalog and llms pages and the six strings in three catalogs, net of the three block parts it replaces. Under the 120 KB a new part may take without review (R4-OD-3).
