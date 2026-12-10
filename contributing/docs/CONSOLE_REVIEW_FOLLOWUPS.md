@@ -370,7 +370,7 @@ Done (decisions F12-PV-1 to F12-PV-13 in `DECISIONS.md`):
   name starts a filter on that property (F12-PV-3); `useCollection` with `routerAdapter` fetches once
   per change (F12-PV-9); `StatTile` with no trend values reads as a dash, with no chart band
   (F12-PV-4); `LanguageSelect` shows search only past seven options (F12-PV-5); `TableCellStatus`
-  takes `loading` (F12-PV-6); `SettingsGroup` names its button "Copy section link", described by the
+  `loading` comes from lane console-calls (F12-CC-7), so this lane's own version is reverted (F12-PV-6); `SettingsGroup` names its button "Copy section link", described by the
   heading (F12-PV-7); `PageHeader` takes `headingLevel` (F12-PV-8).
 - P2 "blocks hard-code English copy": `auth/auth-sign-in`, its token card and
   `dashboard/dashboard-home` read every string from a typed catalog and take `labels` (F12-PV-13).
@@ -388,4 +388,4 @@ Left:
 | Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one.                                                                                                 |
 | `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                                              |
 | `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                                            |
-| Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, CellPresets, the three blocks).                                                              |
+| Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks).                                                                           |
