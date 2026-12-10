@@ -22,7 +22,7 @@
    "type": "Record<string, SchemaFormUi>",
    "default": "{}",
    "required": "false",
-   "doc": "Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options and sections."
+   "doc": "Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options, sections and rows."
   },
   {
    "name": "validateOn",
@@ -88,6 +88,7 @@
   "Keep a `when` predicate pure and cheap (it runs on every change); read the second argument (the object holding the field) inside a repeat item.",
   "An `options` loader receives the typed text (empty on first load) and resolves to `{ value, label?, description? }`; filter on the server, return a short list, and let it reject on failure (the field then says so). SchemaForm calls it; it never fetches on its own.",
   "Mark secrets `writeOnly`: the field starts empty, an empty field leaves the key out of the value, so a PATCH keeps the stored secret.",
-  "Put rarely changed keys in a collapsed section (`ui[''].sections`), not in a second form."
+  "Put rarely changed keys in a collapsed section (`ui[''].sections`), not in a second form.",
+  "Put short fields that are read together in a row (`ui[path].rows`: two or three short fields, such as host and port, or minimum and maximum); keep text areas, lists and JSON on their own line."
  ]
 }

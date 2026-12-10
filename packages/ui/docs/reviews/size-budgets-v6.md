@@ -5820,3 +5820,5 @@ Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config
 Budget-raise: schema-form 73.5 KB → 74.5 KB (measured 74.35 KB): SchemaForm labels enum values (`x-enum-labels`, `ui[path].labels`, a `oneOf` of consts) and mounts a lazily loaded CodeEditor for JSON fields (DECISIONS F12-P0-2); the CodeEditor itself is a lazy chunk outside the entry.
 
 Budget-raise: unpacked package 38,380,000 → 38,410,000 bytes (measured 38,395,554): the console review P0 lane (F12-P0-1 to F12-P0-4) marks every block root with `data-block` (167 block files and their llms pages), adds `products` and variant `aliases` to blocks, the catalog and llms, the SchemaForm Schema mapping and ui options sections in llms, `utils/resource-definition`, two view-table parts, its Server variant and in-memory fetch, and the route checks and lint rules of the CLI and ESLint plugin.
+
+Budget-raise: schema-form 74.5 KB → 74.8 KB (measured 74.70 KB): SchemaForm places related fields side by side with `ui[path].rows`, a row grid that stacks below 408 px of form width (DECISIONS F12-SL-1).
