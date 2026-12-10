@@ -22,6 +22,7 @@
     ALL_PHASES,
     matchesSearch,
     pageDescription,
+    PHASE_NOUNS,
     phaseCount,
     ruleColumns,
     type RuleListDraft
@@ -366,8 +367,8 @@
                       :heading-level="3"
                       v-else
                       size="small"
-                      :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="`Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`"
+                      :title="`No ${PHASE_NOUNS[group.value]} rules yet`"
+                      :description="`Add a rule to act on every ${PHASE_NOUNS[group.value]} this ${SUBJECT} handles.`"
                     >
                       <template #actions>
                         <Button

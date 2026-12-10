@@ -224,6 +224,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     ALL_PHASES,
     matchesSearch,
     pageDescription,
+    PHASE_NOUNS,
     phaseCount,
     ruleColumns,
     type RuleListDraft
@@ -568,8 +569,8 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
                       :heading-level="3"
                       v-else
                       size="small"
-                      :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="`Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`"
+                      :title="`No ${PHASE_NOUNS[group.value]} rules yet`"
+                      :description="`Add a rule to act on every ${PHASE_NOUNS[group.value]} this ${SUBJECT} handles.`"
                     >
                       <template #actions>
                         <Button
@@ -834,7 +835,13 @@ export const sampleBehaviorCatalog: BehaviorDefinition[] = [
     value: 'apply-policy',
     label: 'Apply Policy',
     phases: ['request', 'response'],
-    argument: { kind: 'select', field: 'policyId', source: 'policies', label: 'Policy' }
+    argument: {
+      kind: 'select',
+      field: 'policyId',
+      source: 'policies',
+      label: 'Policy',
+      placeholder: 'Select a policy'
+    }
   },
   {
     value: 'bypass-cache',
@@ -967,7 +974,13 @@ export const sampleBehaviorCatalog: BehaviorDefinition[] = [
     value: 'route-to-service',
     label: 'Route to Service',
     phases: ['request'],
-    argument: { kind: 'select', field: 'serviceId', source: 'services', label: 'Service' }
+    argument: {
+      kind: 'select',
+      field: 'serviceId',
+      source: 'services',
+      label: 'Service',
+      placeholder: 'Select a service'
+    }
   },
   {
     value: 'set-cache-policy',
@@ -977,7 +990,8 @@ export const sampleBehaviorCatalog: BehaviorDefinition[] = [
       kind: 'select',
       field: 'cacheId',
       source: 'cache-settings',
-      label: 'Cache policy'
+      label: 'Cache policy',
+      placeholder: 'Select a cache policy'
     }
   }
 ]
@@ -2118,6 +2132,11 @@ export const ALL_PHASES: RuleListPhaseOption[] = [
   { value: 'response', label: 'Response' }
 ]
 
+export const PHASE_NOUNS: Record<RuleListPhase, string> = {
+  request: 'request',
+  response: 'response'
+}
+
 export const phaseLabel = (phase: RuleListPhase) =>
   ALL_PHASES.find((item) => item.value === phase)?.label ?? phase
 
@@ -2436,7 +2455,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                       size="large"
                       class="w-full"
                       :disabled="submitting"
-                      :placeholder="`Select a ${selectArgument(behavior.type).label.toLowerCase()}`"
+                      :placeholder="selectArgument(behavior.type).placeholder"
                       required
                       :invalid="argumentMissing(behavior, selectArgument(behavior.type).field)"
                       :display-value="
@@ -3108,7 +3127,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
 
   import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
   import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
-  import type { RuleListPhaseOption } from '../lib/rule-list'
+  import { PHASE_NOUNS, type RuleListPhaseOption } from '../lib/rule-list'
   import type { RuleListRule } from '../view-rule-list.vue'
   import RuleMoveCell from './rule-move-cell.vue'
 
@@ -3249,7 +3268,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
         :heading-level="3"
         size="small"
         icon="az az-search"
-        :title="`No ${group.label.toLowerCase()} rule matches “${search.trim()}”`"
+        :title="`No ${PHASE_NOUNS[group.value]} rule matches “${search.trim()}”`"
       >
         <template #actions>
           <Button

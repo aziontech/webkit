@@ -355,14 +355,29 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const panelDefinitions: {
     key: PanelKey
     label: string
+    noun: string
     path: string
     recent: boolean
     marked: boolean
   }[] = [
-    { key: 'projects', label: 'Projects', path: '/projects', recent: false, marked: true },
-    { key: 'resources', label: 'Resources', path: '/resources', recent: false, marked: false },
-    { key: 'domains', label: 'Domains', path: '', recent: false, marked: false },
-    { key: 'recents', label: 'Recents', path: '', recent: true, marked: false }
+    {
+      key: 'projects',
+      label: 'Projects',
+      noun: 'projects',
+      path: '/projects',
+      recent: false,
+      marked: true
+    },
+    {
+      key: 'resources',
+      label: 'Resources',
+      noun: 'resources',
+      path: '/resources',
+      recent: false,
+      marked: false
+    },
+    { key: 'domains', label: 'Domains', noun: 'domains', path: '', recent: false, marked: false },
+    { key: 'recents', label: 'Recents', noun: 'recents', path: '', recent: true, marked: false }
   ]
 
   const failed = computed(() => props.error !== '')
@@ -1054,6 +1069,8 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     key: string
     /** The panel heading. */
     label: string
+    /** The heading as a noun inside a sentence, written by hand. */
+    noun: string
     /** The page the heading links to; empty shows plain text. */
     path: string
     /** The panel lists recently opened resources. */
@@ -1098,7 +1115,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
           v-if="panel.path"
           :href="panel.path"
           label="View all"
-          :aria-label="`View all ${panel.label.toLowerCase()}`"
+          :aria-label="`View all ${panel.noun}`"
           size="small"
           icon="az az-chevron-right"
         />
@@ -1183,7 +1200,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
           <EmptyState
             v-else
             size="small"
-            :title="panel.recent ? 'Nothing opened yet' : `No ${panel.label.toLowerCase()} yet`"
+            :title="panel.recent ? 'Nothing opened yet' : `No ${panel.noun} yet`"
             :description="
               panel.recent
                 ? 'Resources you open show up here.'

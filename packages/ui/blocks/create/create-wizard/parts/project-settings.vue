@@ -170,7 +170,7 @@
                     :display-value="labelFor(field.options)"
                     required
                     :invalid="!!errors['origin.' + field.name]"
-                    :placeholder="'Select a ' + field.label.toLowerCase()"
+                    :placeholder="field.placeholder"
                   >
                     <Select.Trigger
                       :id="'origin-' + field.name"

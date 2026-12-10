@@ -30,6 +30,7 @@ export interface ServiceWizardOriginSelectField {
   kind: 'select'
   name: string
   label: string
+  placeholder: string
   options: ServiceWizardOption[]
   required?: boolean
   description: string

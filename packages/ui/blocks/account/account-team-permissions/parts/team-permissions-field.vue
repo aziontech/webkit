@@ -17,6 +17,7 @@
   interface PermissionResource {
     key: string
     label: string
+    noun: string
     only?: PermissionAction
   }
 
@@ -32,31 +33,31 @@
     {
       label: 'Applications',
       resources: [
-        { key: 'applications', label: 'Applications' },
-        { key: 'domains', label: 'Domains' }
+        { key: 'applications', label: 'Applications', noun: 'applications' },
+        { key: 'domains', label: 'Domains', noun: 'domains' }
       ]
     },
     {
       label: 'Security',
       resources: [
-        { key: 'firewall', label: 'Firewall' },
-        { key: 'certificates', label: 'Certificates' }
+        { key: 'firewall', label: 'Firewall', noun: 'firewall' },
+        { key: 'certificates', label: 'Certificates', noun: 'certificates' }
       ]
     },
-    { label: 'Storage', resources: [{ key: 'storage', label: 'Storage' }] },
+    { label: 'Storage', resources: [{ key: 'storage', label: 'Storage', noun: 'storage' }] },
     {
       label: 'Observability',
       resources: [
-        { key: 'metrics', label: 'Metrics', only: 'view' },
-        { key: 'logs', label: 'Logs', only: 'view' }
+        { key: 'metrics', label: 'Metrics', noun: 'metrics', only: 'view' },
+        { key: 'logs', label: 'Logs', noun: 'logs', only: 'view' }
       ]
     },
-    { label: 'Billing', resources: [{ key: 'billing', label: 'Billing' }] },
+    { label: 'Billing', resources: [{ key: 'billing', label: 'Billing', noun: 'billing' }] },
     {
       label: 'Account',
       resources: [
-        { key: 'users', label: 'Users' },
-        { key: 'tokens', label: 'Personal tokens', only: 'edit' }
+        { key: 'users', label: 'Users', noun: 'users' },
+        { key: 'tokens', label: 'Personal tokens', noun: 'personal tokens', only: 'edit' }
       ]
     }
   ]
@@ -238,7 +239,7 @@
                   <Checkbox
                     v-if="has(resource, action)"
                     :model-value="isChecked(`${resource.key}.${action}`)"
-                    :aria-label="`${action === 'view' ? 'View' : 'Edit'} ${resource.label.toLowerCase()}`"
+                    :aria-label="`${action === 'view' ? 'View' : 'Edit'} ${resource.noun}`"
                     @update:model-value="
                       (checked) => setChecked(`${resource.key}.${action}`, checked)
                     "

@@ -811,6 +811,7 @@ export const originFieldsByType: Record<ServiceWizardOriginType, ServiceWizardOr
       kind: 'select',
       name: 'location',
       label: 'Location',
+      placeholder: 'Select a location',
       options: [
         { value: 'static-assets', label: 'static-assets' },
         { value: 'media-prod', label: 'media-prod' },
@@ -832,6 +833,7 @@ export const originFieldsByType: Record<ServiceWizardOriginType, ServiceWizardOr
       kind: 'select',
       name: 'region',
       label: 'Region',
+      placeholder: 'Select a region',
       options: [
         { value: 'br-east-1', label: 'br-east-1, South America' },
         { value: 'us-east-1', label: 'us-east-1, North America' }
@@ -1228,6 +1230,7 @@ export interface ServiceWizardOriginSelectField {
   kind: 'select'
   name: string
   label: string
+  placeholder: string
   options: ServiceWizardOption[]
   required?: boolean
   description: string

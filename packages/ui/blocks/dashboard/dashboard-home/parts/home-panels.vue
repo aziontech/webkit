@@ -12,6 +12,8 @@
     key: string
     /** The panel heading. */
     label: string
+    /** The heading as a noun inside a sentence, written by hand. */
+    noun: string
     /** The page the heading links to; empty shows plain text. */
     path: string
     /** The panel lists recently opened resources. */
@@ -56,7 +58,7 @@
           v-if="panel.path"
           :href="panel.path"
           label="View all"
-          :aria-label="`View all ${panel.label.toLowerCase()}`"
+          :aria-label="`View all ${panel.noun}`"
           size="small"
           icon="az az-chevron-right"
         />
@@ -141,7 +143,7 @@
           <EmptyState
             v-else
             size="small"
-            :title="panel.recent ? 'Nothing opened yet' : `No ${panel.label.toLowerCase()} yet`"
+            :title="panel.recent ? 'Nothing opened yet' : `No ${panel.noun} yet`"
             :description="
               panel.recent
                 ? 'Resources you open show up here.'

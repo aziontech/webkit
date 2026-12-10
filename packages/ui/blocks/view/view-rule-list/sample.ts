@@ -176,7 +176,13 @@ export const sampleBehaviorCatalog: BehaviorDefinition[] = [
     value: 'apply-policy',
     label: 'Apply Policy',
     phases: ['request', 'response'],
-    argument: { kind: 'select', field: 'policyId', source: 'policies', label: 'Policy' }
+    argument: {
+      kind: 'select',
+      field: 'policyId',
+      source: 'policies',
+      label: 'Policy',
+      placeholder: 'Select a policy'
+    }
   },
   {
     value: 'bypass-cache',
@@ -309,7 +315,13 @@ export const sampleBehaviorCatalog: BehaviorDefinition[] = [
     value: 'route-to-service',
     label: 'Route to Service',
     phases: ['request'],
-    argument: { kind: 'select', field: 'serviceId', source: 'services', label: 'Service' }
+    argument: {
+      kind: 'select',
+      field: 'serviceId',
+      source: 'services',
+      label: 'Service',
+      placeholder: 'Select a service'
+    }
   },
   {
     value: 'set-cache-policy',
@@ -319,7 +331,8 @@ export const sampleBehaviorCatalog: BehaviorDefinition[] = [
       kind: 'select',
       field: 'cacheId',
       source: 'cache-settings',
-      label: 'Cache policy'
+      label: 'Cache policy',
+      placeholder: 'Select a cache policy'
     }
   }
 ]
