@@ -130,6 +130,7 @@ Each variant is the same screen in another state: `get_block("page/page-contact"
 
 <template>
   <SitePage
+    data-block="page/page-contact"
     :hero="hero"
     :sections="page.sections"
     @submit="(event, payload) => emit('submit', event, payload)"

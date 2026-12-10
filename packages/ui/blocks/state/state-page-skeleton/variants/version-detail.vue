@@ -4,6 +4,7 @@
 
 <template>
   <div
+    data-block="state/state-page-skeleton"
     role="status"
     aria-live="polite"
     aria-busy="true"

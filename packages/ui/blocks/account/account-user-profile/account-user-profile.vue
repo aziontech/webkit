@@ -206,6 +206,7 @@
 
 <template>
   <div
+    data-block="account/account-user-profile"
     ref="rootEl"
     class="layout-column layout-boundary @container/profile flex min-w-0 flex-col"
     @focusin="onFocusin"

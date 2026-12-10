@@ -39,6 +39,7 @@
     "edit function code",
     "function arguments page"
   ],
+  "products": ["Functions"],
   "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-form"],
   "primary": {
     "name": "Code",

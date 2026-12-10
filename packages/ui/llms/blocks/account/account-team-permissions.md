@@ -373,7 +373,10 @@ Each variant is the same screen in another state: `get_block("account/account-te
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-team-permissions"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col">
       <PageHeader
         title="Teams and permissions"
@@ -816,6 +819,7 @@ export const sampleEditedTeam: EditTeamRecord = {
 
 <template>
   <div
+    data-block="account/account-team-permissions"
     ref="pageEl"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
@@ -1090,6 +1094,7 @@ export const sampleEditedTeam: EditTeamRecord = {
 
 <template>
   <div
+    data-block="account/account-team-permissions"
     ref="pageEl"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >

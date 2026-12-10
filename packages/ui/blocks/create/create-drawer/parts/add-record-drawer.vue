@@ -138,6 +138,7 @@
 
 <template>
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     title="Add record"
     description="A new record in example.com, and how the zone should answer requests for it."
@@ -313,6 +314,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

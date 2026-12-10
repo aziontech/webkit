@@ -367,7 +367,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-deployment-settings"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col">
       <PageHeader
         title="Build and deployment"

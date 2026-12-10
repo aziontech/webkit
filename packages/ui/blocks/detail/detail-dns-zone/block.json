@@ -26,6 +26,7 @@
     "importar arquivo de zona",
     "importar registros dns"
   ],
+  "products": ["Edge DNS"],
   "skills": ["azion-ui-tables", "azion-ui-form", "azion-ui-navigation"],
   "primary": {
     "name": "MainSettings",

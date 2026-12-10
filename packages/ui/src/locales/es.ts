@@ -1220,7 +1220,6 @@ export const es: Messages = {
     numberPlaceholder: 'Un número',
     numberFrom: 'Desde {min}',
     listPlaceholder: 'Un valor por línea',
-    jsonPlaceholder: 'Un valor JSON',
     email: 'Ingresa un correo electrónico válido.',
     uri: 'Ingresa una URL completa, como https://example.com.',
     date: 'Ingresa una fecha con el formato AAAA-MM-DD.',

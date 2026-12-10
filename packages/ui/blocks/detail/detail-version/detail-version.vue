@@ -276,6 +276,7 @@
 
 <template>
   <div
+    data-block="detail/detail-version"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >

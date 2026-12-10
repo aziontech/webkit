@@ -84,6 +84,7 @@
 
 <template>
   <CreateDeployTemplate
+    data-block="create/create-deploy-template"
     crumb="Upload a project"
     :template="sampleUploadedProject"
     @back="onLeave"
@@ -212,6 +213,7 @@
     </div>
   </CreateDeployTemplate>
   <DiscardDialog
+    data-block="create/create-deploy-template"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

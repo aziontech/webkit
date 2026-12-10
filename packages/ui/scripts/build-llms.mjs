@@ -24,6 +24,8 @@ export const FULL_BUDGETS = {
 const SPEC_SECTIONS = [
   'Sub-components',
   'v-model',
+  'Schema mapping',
+  'ui options',
   'States',
   'Accessibility (WCAG 2.1 AA)',
   'Right-to-left',

@@ -330,6 +330,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
 <template>
   <form
+    data-block="settings/settings-form"
     class="flex flex-1 flex-col"
     aria-labelledby="profile-title"
     novalidate

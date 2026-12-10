@@ -288,7 +288,10 @@ Each variant is the same screen in another state: `get_block("account/account-ac
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="account/account-activity-history"
+    :now="clock"
+  >
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader

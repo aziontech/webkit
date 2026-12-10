@@ -12,7 +12,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="detail/detail-resource"
+    class="layout-boundary flex min-h-0 flex-1 flex-col"
+  >
     <ConsoleLayout.Breadcrumb
       :items="[{ label: 'Resources', href: '/resources' }, { label: name }]"
     />

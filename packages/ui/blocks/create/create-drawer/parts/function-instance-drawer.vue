@@ -158,7 +158,10 @@
 </script>
 
 <template>
-  <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
+  <div
+    data-block="create/create-drawer"
+    class="flex w-full min-w-0 flex-col gap-(--spacing-md)"
+  >
     <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
       <h2 class="m-0 text-title-sm text-(--text-default)">Function instances</h2>
       <Button
@@ -198,6 +201,7 @@
   </div>
 
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     :title="title"
     description="An instance runs a function on this resource with its own arguments."
@@ -318,6 +322,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

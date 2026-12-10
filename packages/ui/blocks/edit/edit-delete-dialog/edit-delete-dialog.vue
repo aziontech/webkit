@@ -66,6 +66,7 @@
 
 <template>
   <ConfirmDialog
+    data-block="edit/edit-delete-dialog"
     v-model:open="open"
     title="Delete resource"
     size="medium"

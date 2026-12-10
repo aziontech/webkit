@@ -86,6 +86,7 @@
 
 <template>
   <Drawer
+    data-block="view/view-rule-list"
     v-model:open="open"
     size="large"
     side="end"

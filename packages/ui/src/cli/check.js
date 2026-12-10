@@ -243,7 +243,8 @@ const SOURCE_ORDER = [
   'stylelint',
   'css',
   'blocks',
-  'navigation'
+  'navigation',
+  'routes'
 ]
 
 function findingPlace(f) {

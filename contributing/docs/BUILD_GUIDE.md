@@ -359,7 +359,8 @@ A piece readers see on the docs site.
 A screen an agent copies with `azion-ui add` ([`blocks`](../rules/blocks.md)).
 
 - `packages/ui/blocks/<group>/<group>-<what>/` with `block.json` (intents in English and pt-BR,
-  skills, `stability: "preview"`), the page SFC, `sample.ts`, `variants/` and `guidelines.md`
+  skills, `stability: "preview"`, the official Azion `products` the block and each variant draw,
+  and `aliases` for a generic variant named after a product, such as `Workload` for `Service`), the page SFC, `sample.ts`, `variants/` and `guidelines.md`
   (`blocks`, `naming`).
 - The page takes its data through typed props, a left-out prop renders `sample.ts`, and it fakes
   no backend; a variant imports the page and passes props (`blocks`, `duplication`).

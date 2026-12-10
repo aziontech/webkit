@@ -222,6 +222,7 @@ Each variant is the same screen in another state: `get_block("account/account-pa
 
 <template>
   <Card
+    data-block="account/account-payment-method-card"
     title="Payment method"
     :padded="false"
     class="w-full max-w-(--layout-measure-form)"

@@ -5,6 +5,7 @@
 
 <template>
   <div
+    data-block="state/state-page-skeleton"
     class="flex h-screen flex-col overflow-hidden bg-(--bg-canvas) animate-fade-in motion-reduce:animate-none"
   >
     <SessionHeader />

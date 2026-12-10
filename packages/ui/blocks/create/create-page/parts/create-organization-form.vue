@@ -171,6 +171,7 @@
 
 <template>
   <CreationFrame
+    data-block="create/create-page"
     back-label="Back to console"
     :breadcrumb="breadcrumb"
     account-label="JD"

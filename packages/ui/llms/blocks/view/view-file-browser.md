@@ -539,7 +539,10 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-file-browser"
+    class="layout-boundary"
+  >
     <div class="flex h-full min-h-0 flex-col">
       <section
         key="section-error"

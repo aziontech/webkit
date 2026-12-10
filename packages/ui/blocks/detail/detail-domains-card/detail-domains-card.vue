@@ -71,7 +71,10 @@
 </script>
 
 <template>
-  <Card :padded="false">
+  <Card
+    data-block="detail/detail-domains-card"
+    :padded="false"
+  >
     <template #default>
       <div class="flex min-w-0 flex-col">
         <Alert

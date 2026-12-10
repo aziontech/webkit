@@ -131,7 +131,10 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="account/account-activity-history"
+    :now="clock"
+  >
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader

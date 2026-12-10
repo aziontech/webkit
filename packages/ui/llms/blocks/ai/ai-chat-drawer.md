@@ -570,9 +570,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     if (typeof props.error === 'string') return props.error
     return 'The connection was interrupted before the response finished.'
   })
-  const waiting = computed(
-    () => (props.loading || Boolean(failure.value)) && last.value?.role === 'user'
-  )
+  const waiting = computed(() => (props.loading || !!failure.value) && last.value?.role === 'user')
 
   function statusOf(turn: AiChatMessage): ChatMessageStatus {
     if (turn.role === 'user' || turn !== last.value) return 'success'
@@ -662,6 +660,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
 
 <template>
   <div
+    data-block="ai/ai-chat-drawer"
     :data-drawer-open="open || null"
     class="w-full lg:data-drawer-open:pe-[max(30vw,var(--container-md))]"
   >

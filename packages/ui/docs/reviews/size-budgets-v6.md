@@ -5862,3 +5862,7 @@ Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.46 KB): `Config
 Budget-raise: use-collection 6.65 KB → 6.75 KB (measured 6.66 KB): `useCollection` takes `propertyFiltering.showOperations` and `freeText` and passes them to the property filter, so a server list without OR or search sets them once (F12-P12-9, console-p1p2 lane; the lane did not re-measure the entry).
 
 Budget-raise: unpacked package 38,380,000 → 38,460,000 bytes (measured 38,455,707): the six merged lanes together, chiefly the console-p1p2 API v6 block modules (`azion-application.ts`, `azion-version.ts`, `azion-data-stream.ts`, `azion-rules.ts`), the detail load-state parts and their longer guidelines, which `llms/` repeats (F12-INT-3).
+
+Budget-raise: schema-form 73.5 KB → 74.5 KB (measured 74.35 KB): SchemaForm labels enum values (`x-enum-labels`, `ui[path].labels`, a `oneOf` of consts) and mounts a lazily loaded CodeEditor for JSON fields (DECISIONS F12-P0-2); the CodeEditor itself is a lazy chunk outside the entry.
+
+Budget-raise: unpacked package 38,380,000 → 38,410,000 bytes (measured 38,395,554): the console review P0 lane (F12-P0-1 to F12-P0-4) marks every block root with `data-block` (167 block files and their llms pages), adds `products` and variant `aliases` to blocks, the catalog and llms, the SchemaForm Schema mapping and ui options sections in llms, `utils/resource-definition`, two view-table parts, its Server variant and in-memory fetch, and the route checks and lint rules of the CLI and ESLint plugin.

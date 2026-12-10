@@ -531,6 +531,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
 
 <template>
   <div
+    data-block="view/view-query-editor"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >

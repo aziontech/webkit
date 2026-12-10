@@ -2,7 +2,7 @@
 name: azion-ui-azion-resources
 description: The map from each Azion console screen to the @aziontech/ui block and variant that draws it — sign in, the shell, Home, a first-level list, a create page, the Workload, Application, Firewall, WAF, Function, Variables, Network Lists, Deployments, Object Storage, SQL Database, Data Stream, Certificates, DNS, Real-Time Purge and account screens, and the whole-page states — with the products no block draws yet, the tabs of a detail page as one block each, and how a console with many similar resources (one engine, many resources) stays on the blocks. Use before writing any Azion console screen, when a request names an Azion product or an API resource, or when a plan covers several resources at once.
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-10
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-api-data, review]
 ---
@@ -41,6 +41,10 @@ Variant names are the `--variant` value of `add`. "Names the product" says wheth
 summary or guidelines name that Azion product (yes), or the block fits by shape and speaks of a
 generic service, policy or resource (by shape). A row marked by shape is still the block to start
 from; say so in the report, since the block's copy and sample data then need the product's words.
+Each block and variant lists in `block.json` the official `products` it draws, so `search`
+and `search_blocks` with a product name return the block and point at the variant; a variant
+named by shape also answers to the product (`--variant Workload` is `Service`, `Firewall` is
+`Policy`, `WorkloadSettings` is `DeployableSettings`, `FirewallSettings` is `PolicySettings`).
 
 ### Signed out, shell and Home
 
@@ -192,7 +196,11 @@ this way:
   classes stay as copied, and every lettered section and every variant of the block is still there:
   loading, first use, no match, error, the delete confirmation.
 - **The resource definition carries what the block's guidelines ask per resource**, written by a
-  person for each resource, never derived from key names:
+  person for each resource, never derived from key names. Type it with `ResourceDefinition` and
+  check it with `defineResource` (`@aziontech/ui/utils/resource-definition`), which refuses a
+  definition with a missing noun form, a first column that is not the name link or a delete
+  dialog with no consequence; `view/view-table` takes its `fetch` (the Server state) and its
+  controls row and row menu are typed parts:
   - the noun in each form the copy needs (`Network List`, `network list`, `Network Lists`); no
     code changes its case;
   - the columns, each with its cell recipe from [Tables](../azion-ui-tables/SKILL.md) (name link,

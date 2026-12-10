@@ -31,7 +31,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary flex w-full flex-col">
+  <div
+    data-block="settings/settings-form"
+    class="layout-boundary flex w-full flex-col"
+  >
     <PageHeader
       title="Preferences"
       description="Define the language and notifications of your account."

@@ -79,7 +79,10 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
 - **`search <query>`** runs the MCP queries (`search_blocks`, `search_components`, plus the
   component examples) in the terminal. **`view <id>`** prints a component's API (props, events,
   slots, parts, the first example or `--example <name>`) or a block's summary, variants, imports,
-  guidelines and SFC (`--variant <name>`). Both take `--json`.
+  guidelines and SFC (`--variant <name>`). Both take `--json`. A block names the Azion
+  `products` it draws in `block.json`, so `search workload` or `search firewall rules` finds the
+  block and the variant that draws that product; a generic variant also answers to a product
+  alias (`--variant Workload` is `Service` of `detail/detail-resource`).
 - **`add <block-id>`** takes a full id, a short name (`create-hub`) or a pre-v6 id (it resolves and
   says so). It copies the block's primary SFC from the installed Azion UI's `blocks/` to
   `<views>/<block>.vue` (kebab-case, `create-hub.vue`), and with `--variant <state>` that state as
@@ -148,13 +151,24 @@ playwright install chromium`; without it the check is an error saying so). On ea
   after both controls and the route, for rule `azion-ui-navigation-levels`: a route (path without
   query or hash) offered by two controls, a control with more than one `aria-current="page"`, or
   two controls whose current rows point at different routes, neither a parent of the other.
+- **routes** — only with `--url`, on the same routes: the runtime checks of a screen that was not
+  started from a block (rule `azion-ui-route/<check>`). Errors: no element with `data-block` (every
+  block root carries `data-block="<id>"`) unless `azion-ui.waivers.json` names the route
+  (`{ "routes": { "/callback": "<why no block fits>" } }`), `<html>` with no `lang`, focus left
+  on `BODY` after a create page (`/new`, `/create`) opens, two visible Create buttons, a JSON or
+  Name `textarea`, an option whose text is its `snake_case` value, a table cell holding a raw API
+  code (`pending_deploy`). Warnings, since they guess from the page's shape: a create route that
+  renders the rail, a one-item breadcrumb on a page the rail marks, a column named after another
+  resource that prints digits only, and an unknown path (`/__azion-ui-check-unknown-route__`) that
+  renders no `StatusCode`, or no rail when the checked routes have one.
 
 It exits 1 on any error, or when there are more warnings than `--max-warnings` (every warning
 counts: doctor `WARN`s, Stylelint warnings, a linter that did not run, block drift). `--json`
 prints `{ eslint, stylelint, errors, warnings, maxWarnings, exitCode, findings: [{ source,
 severity, file, line, rule, message }] }`; `eslint` / `stylelint` say whether the project's own
 linter ran, and `source` is one of `doctor`, `migration`, `imports`, `lint`, `style`,
-`stylelint`, `css`, `blocks`, `navigation`; with `--url` it also lists the checked `routes`.
+`stylelint`, `css`, `blocks`, `navigation`, `routes`; with `--url` it also lists the checked
+`routes`.
 
 ## `report` and `canary` — measure and verify Azion UI adoption
 
@@ -198,6 +212,7 @@ npx @aziontech/ui doctor
 
 The toolkit is fail-open by design (a missing catalog disables the lint rules rather than crashing), so a half-broken install is otherwise silent. `doctor` reads the project and reports each check as `OK` / `WARN` / `FAIL`, or `NOT CHECKED` with the reason when it has nothing it can read (in a Nuxt app with no `<src>/azion-ui.css`, see [Nuxt](#nuxt)):
 
+- **blocks file** — shown when the app has routed pages (`.vue` files under `src/pages`, `src/views`, `pages` or `app/pages`, or `path:` entries in the router): `FAIL` when `azion-ui.blocks.json` is missing, invalid or records no block, since then no screen came from a block. The Vite plugin prints the same warning, and one for a missing ESLint config, when the dev server starts;
 - **vue / tailwind version** — vue ^3.5 and Tailwind 4.1 or later installed (`WARN` when not installed, `FAIL` on another major);
 - **theme import** — `src/azion-ui.css` imports `@aziontech/theme` (`FAIL` = no tokens);
 - **lint plugin** — the ESLint config loads `@aziontech/ui/eslint-plugin`;

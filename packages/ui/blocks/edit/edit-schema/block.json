@@ -26,6 +26,7 @@
     "esvaziar tabela",
     "esquema do banco"
   ],
+  "products": ["SQL Database"],
   "skills": [
     "azion-ui-form",
     "azion-ui-create-surface",

@@ -232,6 +232,7 @@
 
 <template>
   <WizardFrame
+    data-block="create/create-wizard"
     v-model="stepIndex"
     back-label="Back to services"
     :breadcrumb="breadcrumb"

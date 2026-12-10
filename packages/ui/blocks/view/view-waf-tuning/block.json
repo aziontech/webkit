@@ -23,6 +23,7 @@
     "ajuste de waf",
     "falsos positivos waf"
   ],
+  "products": ["Web Application Firewall (WAF)"],
   "skills": ["azion-ui-tables", "azion-ui-lists", "azion-ui-form", "azion-ui-errors"],
   "primary": {
     "name": "Default",

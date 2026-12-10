@@ -168,6 +168,7 @@
 
 <template>
   <div
+    data-block="dashboard/dashboard-home"
     v-if="!firstAccess"
     data-layout-fill
     class="layout-column layout-boundary relative flex h-dvh flex-col justify-center-safe overflow-y-auto xl:justify-start"
@@ -214,6 +215,7 @@
   </div>
 
   <HomeFirstAccess
+    data-block="dashboard/dashboard-home"
     v-else
     :greeting="greeting"
     :name="name"

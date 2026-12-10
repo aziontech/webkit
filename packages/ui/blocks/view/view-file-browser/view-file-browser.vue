@@ -238,7 +238,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-file-browser"
+    class="layout-boundary"
+  >
     <div class="flex h-full min-h-0 flex-col">
       <section
         key="section-error"

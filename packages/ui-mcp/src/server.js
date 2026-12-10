@@ -297,10 +297,11 @@ async function main() {
       title: 'Search azion-ui blocks',
       description:
         'Find the reviewed block for an intent ("login", "sign up", "account settings", ' +
-        '"delete dialog", "tela de login"). Blocks are whole screens built from Azion UI ' +
-        'components: start every screen from one. Returns ranked ids with a one-line summary, the ' +
-        'first intents, components, skills, steps and `guidelinesSummary` (the job the screen ' +
-        'serves); get_block has the detail. An empty query lists every block. A block with ' +
+        '"delete dialog", "tela de login") or an Azion product ("Workloads", "Firewall rules", ' +
+        '"WAF"). Blocks are whole screens built from Azion UI components: start every screen ' +
+        'from one. Returns ranked ids with a one-line summary, the first intents, the Azion ' +
+        '`products` it draws, the `variant` a product query points to, components, skills, steps ' +
+        'and `guidelinesSummary` (the job the screen serves); get_block has the detail. An empty query lists every block. A block with ' +
         'stability: "preview" may still change in a minor release before GA.',
       inputSchema: {
         query: z
@@ -341,7 +342,9 @@ async function main() {
         variant: z
           .string()
           .optional()
-          .describe('A variant name from the block, e.g. "IncorrectCredentials".'),
+          .describe(
+            'A variant name from the block, or one of its product aliases, e.g. "IncorrectCredentials" or "Workload".'
+          ),
         sections: z
           .array(z.enum(['sfc', 'guidelines']))
           .optional()

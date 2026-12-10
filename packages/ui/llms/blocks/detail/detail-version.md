@@ -546,6 +546,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
 
 <template>
   <div
+    data-block="detail/detail-version"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >

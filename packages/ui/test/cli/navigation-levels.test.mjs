@@ -164,14 +164,15 @@ test(
   async () => {
     const { server, url } = await serveFixtures()
     try {
-      const shared = await runNavigationCheck(PKG_ROOT, [url('shared-route')])
+      const navigation = (findings) => findings.filter((f) => f.source === 'navigation')
+      const shared = navigation(await runNavigationCheck(PKG_ROOT, [url('shared-route')]))
       assert.equal(shared.length, 1, JSON.stringify(shared, null, 2))
       assert.equal(shared[0].source, 'navigation')
       assert.equal(shared[0].route, ACCESS_RULES)
       assert.match(shared[0].message, /"Console navigation" \(nav\) as "Access rules"/)
       assert.match(shared[0].message, /"Private access" \(role=navigation\) as "Access rules"/)
 
-      assert.deepEqual(await runNavigationCheck(PKG_ROOT, [url('unique-route')]), [])
+      assert.deepEqual(navigation(await runNavigationCheck(PKG_ROOT, [url('unique-route')])), [])
     } finally {
       server.close()
     }

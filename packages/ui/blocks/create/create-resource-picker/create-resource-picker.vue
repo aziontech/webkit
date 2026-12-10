@@ -96,7 +96,10 @@
 </script>
 
 <template>
-  <div class="layout-column-form">
+  <div
+    data-block="create/create-resource-picker"
+    class="layout-column-form"
+  >
     <Card
       :padded="false"
       title="Project"

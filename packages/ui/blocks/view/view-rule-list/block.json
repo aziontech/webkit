@@ -26,6 +26,7 @@
     "lista de reglas",
     "reordenar reglas"
   ],
+  "products": ["Applications"],
   "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-form", "azion-ui-errors"],
   "primary": {
     "name": "Application",
@@ -56,7 +57,8 @@
     {
       "name": "Firewall",
       "summary": "A firewall's rules: one Request phase, five rules and no locked rule, so every rule moves; the page says rules run until one refuses the request.",
-      "file": "variants/firewall.vue"
+      "file": "variants/firewall.vue",
+      "products": ["Firewall"]
     },
     {
       "name": "ReviewChanges",

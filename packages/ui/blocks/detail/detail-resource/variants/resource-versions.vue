@@ -15,6 +15,7 @@
 
 <template>
   <ConfigProvider
+    data-block="detail/detail-resource"
     :now="sampleNow"
     class="min-h-0 flex-1"
   >

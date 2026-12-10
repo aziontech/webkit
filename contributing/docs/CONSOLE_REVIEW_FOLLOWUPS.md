@@ -10,7 +10,9 @@ The documentation part of the answer is on the 6.0 branch since 2026-12-08 (the 
 the product-to-block map in `skills/azion-ui-azion-resources`, "One engine, many resources", "From
 an API schema to controls", the Nuxt sections, whole-page states, the server mode contract and the
 contradictions the repo itself settles). This file holds what that branch did not do: code, checks,
-components, block variants, and the decisions only maintainers can take. Nothing here is decided.
+components, block variants, and the decisions only maintainers can take. The four P0 groups were
+decided on 2026-12-10 (F12-P0-1 to F12-P0-4) and their Azion UI part is done; the P1 and P2 items
+are not decided.
 
 Each item says what was observed, where, and the proposed change. "Review" is the conformance
 review; "verified here" means the claim was checked against this repository while writing the
@@ -49,6 +51,15 @@ documentation.
    - a `Tag` in a table cell with no `severity`;
    - a revert, archive or delete handler with no `ConfirmDialog`.
 
+**Done 2026-12-10 (F12-P0-1, ROADMAP M2.10 row 94).** `doctor` and `check` fail when routed pages
+exist and `azion-ui.blocks.json` is missing or empty, and the Vite plugin warns at dev time about it
+and a missing lint config. Every block root carries `data-block="<id>"` (`check:blocks` fails a
+root without it). `check --url` lists routes with no block unless `azion-ui.waivers.json` names
+them, and runs the assertions above: the failing ones are errors, the heuristic ones (bare
+reference, create route with the rail, lone breadcrumb) warnings. The five lint rules ship as
+warnings in `recommended`. Left: row 100 (block findings of the new rules) and row 101 (the console
+adopts the checks).
+
 ## P0: `SchemaForm` cannot meet the form pattern
 
 - Verified here (`packages/ui/src/components/input/schema-form/lib/schema-nodes.ts`, `widgetOf`, and
@@ -69,6 +80,13 @@ date-time` is an unchecked text field; an array of objects or a free-form object
 - Small: the `RequestSchema` example summary in `packages/ui/examples/schema-form/examples.json`
   still opens with "An OpenAPI request body", which reads as the use case the spec no longer names.
 
+**Done 2026-12-10 (F12-P0-2).** `SchemaForm` stays a run-time-only component. An `enum` takes its
+option text from `x-enum-labels`, `ui[path].labels` or a `oneOf` of `{ const, title }`, and a JSON
+field is a `CodeEditor` loaded on demand. Numbers and dates keep the spec's Decisions (a
+`NumberInput` would hide a missing required number; a `DatePicker` would weigh on every form); the
+rows layout waits for a design sample (row 99). `llms/components/schema-form.md` now carries Schema
+mapping and ui options, and the `RequestSchema` summary no longer reads as a use case.
+
 ## P0: product names do not resolve to blocks
 
 - Observed: block names and variants are generic (`Service`, `Policy`, `DeployableSettings`); the
@@ -85,6 +103,13 @@ date-time` is an unchecked text field; an array of objects or a free-form object
   - done on the branch: `packages/ui/test/standards/product-map.test.mjs` fails when the map, the
     states pattern or the fragment names a block id or a variant no `block.json` has.
 
+**Done 2026-12-10 (F12-P0-3).** `block.json` and each variant carry `products` (official names,
+checked by `test/catalog/block-products.test.mjs`); `search`, `search_blocks` and the CLI score a
+product like an intent and point the card at its variant. Generic variants keep their names and
+take aliases: `Workload`, `WorkloadOverview`, `Firewall`, `WorkloadSettings`, `FirewallSettings`
+and `CreateWorkload`, read by `get_block` and `add --variant`. Left: blocks for Connectors, Custom
+Pages, CRLs and an environment's page (row 98).
+
 ## P0: a shared engine has nothing to import
 
 - Done in docs: "One engine, many resources" (the fragment and `azion-ui-azion-resources`).
@@ -95,6 +120,12 @@ date-time` is an unchecked text field; an array of objects or a free-form object
     consequence);
   - export the block parts an engine needs (the controls row of `view/view-table`, for one);
   - a `Server` variant of `view/view-table` built on `useCollection({ fetch })`.
+
+**Done 2026-12-10 (F12-P0-4).** `@aziontech/ui/utils/resource-definition` exports
+`ResourceDefinition` and `defineResource`; `view/view-table` exports its controls row and row menu
+as typed parts and takes an optional `fetch`, shown by its `Server` variant. A public
+`CollectionControls` component was not added: the row is a block part an engine copies. Left: the
+API's labels per status code (row 102).
 
 ## P1: block contracts against API v6
 

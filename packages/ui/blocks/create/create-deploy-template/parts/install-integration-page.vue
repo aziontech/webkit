@@ -98,6 +98,7 @@
 
 <template>
   <CreateDeployTemplate
+    data-block="create/create-deploy-template"
     :template="sampleIntegration"
     @back="onLeave"
   >
@@ -242,6 +243,7 @@
     </template>
   </CreateDeployTemplate>
   <DiscardDialog
+    data-block="create/create-deploy-template"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

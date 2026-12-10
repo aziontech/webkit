@@ -190,7 +190,7 @@
 </script>
 
 <template>
-  <div>
+  <div data-block="state/state-form-validation">
     <form
       ref="formEl"
       class="layout-column-form-single layout-boundary flex min-w-0 flex-col"

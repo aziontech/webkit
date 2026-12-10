@@ -650,6 +650,79 @@ describe('SchemaForm', () => {
     })
   })
 
+  describe('labelled choices and JSON', () => {
+    const choices = {
+      type: 'object' as const,
+      properties: {
+        layer: {
+          type: 'string' as const,
+          title: 'Layer',
+          enum: ['edge_cache', 'tiered_cache'],
+          'x-enum-labels': { edge_cache: 'Edge cache', tiered_cache: 'Tiered cache' }
+        },
+        mode: {
+          type: 'string' as const,
+          title: 'Mode',
+          enum: ['block_all', 'learn'],
+          'x-enum-labels': ['Block all', 'Learn']
+        },
+        action: {
+          type: 'string' as const,
+          title: 'Action',
+          oneOf: [
+            { const: 'deny_request', title: 'Deny the request' },
+            { const: 'allow_request', title: 'Allow the request' }
+          ]
+        }
+      }
+    }
+
+    it('labels enum values from x-enum-labels, ui labels and a oneOf of consts', () => {
+      const [layer, mode, action] = buildNodes(choices, { mode: { labels: { learn: 'Learning' } } })
+      expect(layer!.optionLabels).toEqual({
+        edge_cache: 'Edge cache',
+        tiered_cache: 'Tiered cache'
+      })
+      expect(mode!.optionLabels).toEqual({ block_all: 'Block all', learn: 'Learning' })
+      expect(action!.widget).toBe('select')
+      expect(action!.options).toEqual(['deny_request', 'allow_request'])
+      expect(action!.optionLabels.deny_request).toBe('Deny the request')
+      expect(validateNode(action!, 'deny_request')).toBeNull()
+      expect(validateNode(action!, 'other')).toEqual({ key: 'enum' })
+    })
+
+    it('shows the label of each choice and keeps the code in the value', async () => {
+      const { view, model } = bound({ schema: choices })
+      await nextTick()
+      await fireEvent.click(view.getByRole('combobox', { name: /Action/ }))
+      const deny = await waitFor(() => {
+        const options = Array.from(document.querySelectorAll('[role="option"]'))
+        expect(options.map((el) => el.textContent?.trim())).toContain('Deny the request')
+        expect(options.some((el) => el.textContent?.includes('_'))).toBe(false)
+        return options.find((el) => el.textContent?.includes('Deny')) as HTMLElement
+      })
+      await fireEvent.click(deny)
+      await waitFor(() => expect(model.value.action).toBe('deny_request'))
+      expect(view.getByRole('combobox', { name: /Action/ }).textContent).toContain(
+        'Deny the request'
+      )
+    })
+
+    it('edits a free-form object in the code editor and parses its JSON', async () => {
+      const { view, model } = bound({
+        schema: { type: 'object', properties: { headers: { type: 'object', title: 'Headers' } } }
+      })
+      const editor = await waitFor(() => {
+        const box = view.container.querySelector('[data-testid="code-editor"] textarea')
+        expect(box).toBeTruthy()
+        return box as HTMLTextAreaElement
+      })
+      expect(view.getByLabelText(/Headers/)).toBe(editor)
+      await fireEvent.update(editor, '{ "x-env": "prod" }')
+      await waitFor(() => expect(model.value.headers).toEqual({ 'x-env': 'prod' }))
+    })
+  })
+
   describe('sections', () => {
     const sectioned = {
       type: 'object' as const,

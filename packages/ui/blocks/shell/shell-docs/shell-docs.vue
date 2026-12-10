@@ -84,6 +84,7 @@
 
 <template>
   <DocLayout
+    data-block="shell/shell-docs"
     :navigation="navigation"
     :active-id="activeId()"
     :sections="sections"

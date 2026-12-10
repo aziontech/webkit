@@ -20,6 +20,7 @@
 
 <template>
   <SitePage
+    data-block="page/page-blog"
     v-bind="page"
     @submit="(event, payload) => emit('submit', event, payload)"
   />

@@ -131,7 +131,10 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-au
 </script>
 
 <template>
-  <div class="w-full bg-(--bg-canvas)">
+  <div
+    data-block="top-bar/top-bar-auth"
+    class="w-full bg-(--bg-canvas)"
+  >
     <AppHeader
       aria-label="Console"
       class="shrink-0"

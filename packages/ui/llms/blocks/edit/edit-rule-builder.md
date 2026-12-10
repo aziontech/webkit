@@ -357,6 +357,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
 
 <template>
   <Drawer
+    data-block="edit/edit-rule-builder"
     v-model:open="open"
     size="large"
     side="end"

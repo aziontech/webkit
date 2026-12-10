@@ -521,8 +521,6 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     clearCardErrors()
   })
 
-  const UPGRADE_TOAST = 'upgrade-result'
-
   const submitUpgrade = (event: Event) => {
     if (submitting.value) return
     cardDeclined.value = false
@@ -532,7 +530,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
       nextTick(() => document.getElementById('checkout-terms')?.focus())
       return
     }
-    toast.dismiss(UPGRADE_TOAST)
+    toast.dismiss('upgrade-result')
     emit('upgrade', event, {
       period: upgradePeriod.value,
       card: editingCard.value ? { ...cardForm } : null,
@@ -564,7 +562,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     (message) => {
       if (!message) return
       toast.error('The upgrade failed. The account is still on Free.', {
-        id: UPGRADE_TOAST,
+        id: 'upgrade-result',
         description: message,
         action: { label: 'Retry', onClick: (event: MouseEvent) => submitUpgrade(event) }
       })
@@ -581,7 +579,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
       }
       upgradeOpen.value = false
       changePlanOpen.value = false
-      toast.success('The account was upgraded to Pro.', { id: UPGRADE_TOAST })
+      toast.success('The account was upgraded to Pro.', { id: 'upgrade-result' })
     }
   )
 
@@ -597,6 +595,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
 
 <template>
   <Button
+    data-block="account/account-change-plan-drawer"
     label="Change plan"
     variant="outline"
     size="medium"
@@ -604,6 +603,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   />
 
   <ChangePlanCompare
+    data-block="account/account-change-plan-drawer"
     v-model:open="changePlanOpen"
     v-model:period="changePlanPeriod"
     :plans="planCards"
@@ -612,6 +612,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   />
 
   <Drawer
+    data-block="account/account-change-plan-drawer"
     v-model:open="upgradeOpen"
     size="large"
     side="end"

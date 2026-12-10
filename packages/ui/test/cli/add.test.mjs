@@ -226,6 +226,7 @@ test('add copies the block data files beside the SFC and points every local impo
       shipped('view-table.vue')
         .replace("'./sample'", "'./view-table.sample'")
         .replace("'./parts/collection-controls.vue'", "'./view-table-collection-controls.vue'")
+        .replace("'./parts/resource-row-actions.vue'", "'./view-table-resource-row-actions.vue'")
     )
     assert.equal(
       readFileSync(join(dir, 'src/views/view-table.sample.ts'), 'utf8'),
@@ -255,7 +256,13 @@ test('add copies the block data files beside the SFC and points every local impo
           { '../lib/deployments': './view-table.deployments' }
         ],
         ['src/views/view-table-empty.vue', 'Empty', { '../view-table.vue': './view-table.vue' }],
+        ['src/views/view-table-resource-row-actions.vue', 'Data', undefined],
         ['src/views/view-table.deployments.ts', 'Data', undefined],
+        [
+          'src/views/view-table.sample-fetch.ts',
+          'Data',
+          { '../view-table.vue': './view-table.vue' }
+        ],
         [
           'src/views/view-table.sample.ts',
           'Data',
@@ -266,6 +273,7 @@ test('add copies the block data files beside the SFC and points every local impo
           'Default',
           {
             './parts/collection-controls.vue': './view-table-collection-controls.vue',
+            './parts/resource-row-actions.vue': './view-table-resource-row-actions.vue',
             './sample': './view-table.sample'
           }
         ]
@@ -295,18 +303,21 @@ test('add renames the data files after a --dest name', () => {
       r.json.files.map((f) => f.path),
       [
         'src/screens/Resources.vue',
-        'src/screens/Resources.sample.ts',
         'src/screens/Resources.deployments.ts',
+        'src/screens/Resources.sample-fetch.ts',
         'src/screens/ResourcesCollectionControls.vue',
         'src/screens/ResourcesDeploymentsPage.vue',
-        'src/screens/ResourcesDeploymentsTable.vue'
+        'src/screens/ResourcesDeploymentsTable.vue',
+        'src/screens/ResourcesResourceRowActions.vue',
+        'src/screens/Resources.sample.ts'
       ]
     )
     assert.deepEqual(r.json.files[0].imports, {
       './parts/collection-controls.vue': './ResourcesCollectionControls.vue',
+      './parts/resource-row-actions.vue': './ResourcesResourceRowActions.vue',
       './sample': './Resources.sample'
     })
-    assert.deepEqual(r.json.files[1].imports, {
+    assert.deepEqual(r.json.files.find((f) => f.path.endsWith('Resources.sample.ts')).imports, {
       './lib/deployments': './Resources.deployments',
       './view-table.vue': './Resources.vue'
     })

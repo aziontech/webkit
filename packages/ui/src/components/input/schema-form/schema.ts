@@ -28,6 +28,8 @@ export interface SchemaFormSchema {
   discriminator?: { propertyName: string; mapping?: Record<string, string> }
   additionalProperties?: boolean | SchemaFormSchema
   'x-multiline'?: boolean
+  /** Labels of the `enum` values: a map from value to label, or an array in `enum` order. */
+  'x-enum-labels'?: Record<string, string> | string[]
   [keyword: string]: unknown
 }
 
@@ -95,6 +97,8 @@ export interface SchemaFormUi {
   options?: SchemaFormOptionsLoader
   /** For an object: groups of its keys; ungrouped keys come first. */
   sections?: SchemaFormSection[]
+  /** For a choice: the label of each value, keyed by the value; wins over `x-enum-labels`. */
+  labels?: Record<string, string>
 }
 
 /** One choice of a `oneOf` with a discriminator, and the fields it adds. */

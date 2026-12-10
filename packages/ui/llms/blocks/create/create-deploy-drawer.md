@@ -442,6 +442,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
 <template>
   <DeployDrawerFrame
+    data-block="create/create-deploy-drawer"
     v-model:open="open"
     :title="title"
     :blocked="blocked"
@@ -2594,6 +2595,7 @@ export interface DeployDrawerValues {
 
 <template>
   <Drawer
+    data-block="create/create-deploy-drawer"
     v-model:open="open"
     size="large"
     side="end"

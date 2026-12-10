@@ -273,7 +273,10 @@ jobs:
 </script>
 
 <template>
-  <div class="@container flex min-w-0 flex-col gap-(--spacing-md)">
+  <div
+    data-block="detail/detail-get-started"
+    class="@container flex min-w-0 flex-col gap-(--spacing-md)"
+  >
     <Subheader title="Get started">
       <template #description>
         Two ways to build and deploy this resource. Select one and follow the steps, or read the

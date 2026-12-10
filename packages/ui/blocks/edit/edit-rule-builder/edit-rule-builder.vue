@@ -194,6 +194,7 @@
 
 <template>
   <Drawer
+    data-block="edit/edit-rule-builder"
     v-model:open="open"
     size="large"
     side="end"

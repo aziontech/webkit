@@ -57,7 +57,7 @@
   }
   const pin = (event, item) => update(item.id, { pinned: !item.pinned })
   const lock = (event, item) => update(item.id, { locked: !item.locked })
-  const archive = (event, item) => update(item.id, { archived: !item.archived })
+  const toggleArchived = (event, item) => update(item.id, { archived: !item.archived })
   const rename = (event, { item, title }) => update(item.id, { title })
   const move = (event, { item, project }) => {
     update(item.id, { projectId: project.id })
@@ -110,7 +110,7 @@
         @item-share="(event, item) => say(`Share “${item.title}”.`)"
         @item-lock="lock"
         @item-move="move"
-        @item-archive="archive"
+        @item-archive="toggleArchived"
         @remove="remove"
         @project-pin="pinProject"
         @project-settings-open="(event, project) => say(`Settings of ${project.title}.`)"

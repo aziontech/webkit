@@ -161,6 +161,7 @@ Each variant is the same screen in another state: `get_block("state/state-page-s
 
 <template>
   <div
+    data-block="state/state-page-skeleton"
     role="status"
     aria-live="polite"
     aria-busy="true"

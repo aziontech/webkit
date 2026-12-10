@@ -114,7 +114,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="create/create-drawer"
+    class="layout-boundary flex min-h-0 flex-1 flex-col"
+  >
     <PageHeader
       title="Rules Engine"
       :description="PAGE_DESCRIPTION"

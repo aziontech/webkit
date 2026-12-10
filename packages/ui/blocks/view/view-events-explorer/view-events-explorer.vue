@@ -254,6 +254,7 @@
 
 <template>
   <div
+    data-block="view/view-events-explorer"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >

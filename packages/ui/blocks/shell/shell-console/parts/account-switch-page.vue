@@ -150,7 +150,7 @@
 </script>
 
 <template>
-  <div>
+  <div data-block="shell/shell-console">
     <ShellConsole @sign-out="(event) => emit('sign-out', event)">
       <template #sidebar-header="{ compact }">
         <Tooltip

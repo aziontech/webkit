@@ -97,7 +97,9 @@
       "preview": {
         "layout": "padded",
         "background": "dark"
-      }
+      },
+      "products": ["Workloads"],
+      "aliases": ["Workload"]
     },
     {
       "name": "Policy",
@@ -106,12 +108,15 @@
       "preview": {
         "layout": "padded",
         "background": "dark"
-      }
+      },
+      "products": ["Firewall"],
+      "aliases": ["Firewall"]
     },
     {
       "name": "ResourceVersions",
       "summary": "The Versions tab of the same resource: the small Versions heading with Add version, the controls row (Filter, search, Refresh, Download CSV, Columns) and the paginated versions table, each row with its code-set name and Latest mark, the comment, the state Tag, who built it and when, and the Open configuration or Deploy actions.",
-      "file": "variants/resource-versions.vue"
+      "file": "variants/resource-versions.vue",
+      "products": ["Applications"]
     },
     {
       "name": "ResourceBuild",
@@ -121,17 +126,21 @@
     {
       "name": "ServiceOverview",
       "summary": "A service (its environment crumb is a transparent small select the page sets with `ConsoleLayout.Breadcrumb`): the outlined Deploy action sits on the tab row, the summary carries its Deployment Settings band (its own environment menu shows only below md, where the layout hides the breadcrumb), the production checklist expands into a drawer, and the deployment topology is a `FlowDiagram` from domains to storage, whose Domains node adds a domain from its `actions` slot: Policy, Error Page and Origin are bindable slots whose changes are staged, counted beside Deploy and listed in the deploy drawer, ending in the toast with Edit and Redeploy.",
-      "file": "variants/service-overview.vue"
+      "file": "variants/service-overview.vue",
+      "products": ["Workloads"],
+      "aliases": ["WorkloadOverview"]
     },
     {
       "name": "Application",
       "summary": "An application page body with working tabs: Overview (the summary card with the live address, Visit and actions, the deployment, status, active version, framework, source and creation facts, and a band that sends settings changes to the active version), Versions and Deployments (a small `Subheader` over a `DataTable` each), and Topology, where `FlowDiagram` draws domain, workload, firewall, application and function instance. Binding or removing a firewall or function is staged: the tab row counts the changes in a warning `Tag`, Deploy opens a `Drawer` listing them, and the run reports through the state-async-submit toast with Edit (back to Topology) and Redeploy.",
-      "file": "variants/application.vue"
+      "file": "variants/application.vue",
+      "products": ["Applications"]
     },
     {
       "name": "NoDeployment",
       "summary": "The Overview of a resource that was created but never deployed: the summary reads Not deployed yet in place of the address, None for Deployment and Domains, Not deployed as its status and no Visit, the state band names the three ways to deploy (drop the project, connect Git, or the CLI), and Get started follows.",
-      "file": "variants/no-deployment.vue"
+      "file": "variants/no-deployment.vue",
+      "products": ["Applications"]
     },
     {
       "name": "FirstDeploy",
@@ -140,7 +149,8 @@
       "preview": {
         "layout": "padded",
         "background": "dark"
-      }
+      },
+      "products": ["Applications"]
     },
     {
       "name": "ResourceBuildConnected",
@@ -150,7 +160,8 @@
     {
       "name": "ApplicationBuild",
       "summary": "An application page body with the Overview, Versions, Build and Deployments tabs and no topology: the Overview summary says every push to the production branch deploys and that a project can be dropped on the page; dragging files over the page raises the dashed state-project-intake drop target, and dropping them (or Deploy on the tab row) opens a deploy `Drawer` that names the source and runs through the state-async-submit toast with Edit and Redeploy. The Build tab edits the connected repository branches and the build commands behind a save bar, and leaving it with unsaved changes asks first in a `ConfirmDialog` (`useUnsavedChanges`).",
-      "file": "variants/application-build.vue"
+      "file": "variants/application-build.vue",
+      "products": ["Applications"]
     },
     {
       "name": "Loading",

@@ -47,7 +47,10 @@
 </script>
 
 <template>
-  <Card :padded="false">
+  <Card
+    data-block="detail/detail-resource"
+    :padded="false"
+  >
     <template #default>
       <SummarySubjectBand
         icon="az az-globe"

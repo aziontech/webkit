@@ -362,7 +362,10 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-waf-tuning"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Tuning"

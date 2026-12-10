@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { checkBlockCodeNames } from './lib/block-code-names.mjs'
 import { blockTestKeys, checkDataContract } from './lib/block-data.mjs'
+import { checkBlockMarks } from './lib/block-root.mjs'
 import { readBlocks } from './lib/blocks.mjs'
 import {
   checkGuidelines,
@@ -222,7 +223,8 @@ async function main() {
     ...guidelines.errors,
     ...checkSummaryComponents(blocks),
     ...checkToastRegions(blocks),
-    ...checkBlockCodeNames(blocks)
+    ...checkBlockCodeNames(blocks),
+    ...checkBlockMarks(blocks)
   ]
   if (warnIntents) {
     for (const w of metadata.warnings) process.stdout.write(`⚠ ${w}\n`)

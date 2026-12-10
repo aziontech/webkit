@@ -142,7 +142,10 @@
 </script>
 
 <template>
-  <div class="flex min-h-dvh w-full flex-col bg-(--bg-canvas) text-(--text-default)">
+  <div
+    data-block="state/state-edge-error-page"
+    class="flex min-h-dvh w-full flex-col bg-(--bg-canvas) text-(--text-default)"
+  >
     <main
       class="animate-page-enter motion-reduce:animate-none mx-auto flex w-full max-w-(--container-4xl) flex-1 flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-2xl) md:px-(--spacing-xl)"
     >

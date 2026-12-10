@@ -430,6 +430,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
 
 <template>
   <div
+    data-block="edit/edit-function"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >

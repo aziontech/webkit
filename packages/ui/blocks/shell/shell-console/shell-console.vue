@@ -81,6 +81,7 @@
 
 <template>
   <ConsoleLayoutRoot
+    data-block="shell/shell-console"
     :navigation="navigation"
     :account="account"
     active-id="applications"

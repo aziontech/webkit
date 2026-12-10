@@ -3,11 +3,11 @@ name: schema-form
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 7d72fbbe35bc9f05da4397bf4c7f94f2b4236589cbf81c02132f5e47e935e944
+checksum: 762ae1a7db0758512d7f203259501f4b9693f3a82f7d52b16eb7029076f44774
 created: 2026-11-11
-last_updated: 2026-12-05
+last_updated: 2026-12-10
 ---
 
 # SchemaForm — Component Spec
@@ -47,8 +47,8 @@ A form rendered from a JSON schema: each property of an object schema becomes a 
 - Call `validate()` on submit and stop when it returns `valid: false`; it shows every message and focuses the first invalid field.
 - Pass server rejections in `errors` keyed by path (`origin.host`): the field turns invalid with that message until the user edits it (the form-validation rule). Put a section-level failure in an `Alert` above the form, not in `errors`.
 - Use a `field:<path>` slot for a control the schema cannot express (`RadioGroup` cards, a resource picker); the slot keeps the label, description and messages.
-- Know what it renders on its own: a number is a text `Input` with a numeric keyboard, a date is typed as `YYYY-MM-DD`, an `enum` is a `Select` whose options are the raw values, a list is one value per line in a `Textarea`, and an array of objects or a free-form object is a `Textarea` holding JSON. Where the form pattern asks for another control (`NumberInput`, `DatePicker`, a `RadioGroup` with a label per value, `CodeEditor`), give it in the `field:<path>` slot; the form pattern lists each limit and its repair ("`SchemaForm`: run-time schemas only").
-- Give every `enum` value a label the reader understands through the `field:<path>` slot or `ui[path].options`; a raw API value (`read_only`) is never the option text.
+- Know what it renders on its own: a number is a text `Input` with a numeric keyboard, a date is typed as `YYYY-MM-DD`, an `enum` is a `Select` labelled by `x-enum-labels`, `ui[path].labels` or a `oneOf` of `const` and `title` (else the raw values), a list is one value per line in a `Textarea`, and an array of objects or a free-form object is JSON in a `CodeEditor`. Where the form pattern asks for another control (`NumberInput`, `DatePicker`, a `RadioGroup`), give it in the `field:<path>` slot; the form pattern lists each limit and its repair ("`SchemaForm`: run-time schemas only").
+- Give every `enum` value a label the reader understands: `x-enum-labels` in the schema, `ui[path].labels` from the app, or a `oneOf` of `{ const, title }`; a raw API value (`read_only`) is never the option text.
 - Do not rely on unsupported keywords (`$ref`, `anyOf`, `allOf`, `if`/`then`/`else`, `uniqueItems`, `multipleOf`, `patternProperties`, a `oneOf` without a `discriminator`): they are ignored, so validate them on the server. Express an `if`/`then` as `ui[path].when`.
 - Define `ui` once in the script, not inline in the template: a new `ui` object rebuilds the fields and seeds defaults again.
 - Keep a `when` predicate pure and cheap (it runs on every change); read the second argument (the object holding the field) inside a repeat item.
@@ -125,24 +125,26 @@ const ui = {
 
 ## Schema mapping
 
-| Schema                                                        | Control                                                                                                               | Checks                                                                             |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `string`                                                      | `Input` (large)                                                                                                       | `minLength`, `maxLength` (also the input's `maxlength`), `pattern`                 |
-| `string` with `x-multiline: true` or `maxLength` over 200     | `Textarea`                                                                                                            | same as `string`                                                                   |
-| `enum` (string or number values)                              | `Select` with one option per value                                                                                    | `enum`; numbers also `minimum` / `maximum`                                         |
-| `number`, `integer`                                           | `Input` with `inputmode` decimal / numeric                                                                            | number, whole number, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` |
-| `boolean`                                                     | `Switch`                                                                                                              | none (a switch always holds a value)                                               |
-| `array` of strings or numbers                                 | `Textarea` in the code font, one value per line                                                                       | `minItems`, `maxItems`, and each item's string or number keywords                  |
-| `object` with `properties`                                    | `Field.Set` with `Field.Legend`, its fields inside                                                                    | its own `required` list                                                            |
-| `string` with `format: email`                                 | `Input` with `type="email"`                                                                                           | `email` plus the `string` checks                                                   |
-| `string` with `format: uri` (or `url`)                        | `Input` with `inputmode="url"`                                                                                        | an absolute URL                                                                    |
-| `string` with `format: date`                                  | `Input` with the `YYYY-MM-DD` placeholder                                                                             | a real calendar date as `YYYY-MM-DD`                                               |
-| `string` with `writeOnly: true` or `format: password`         | `PasswordInput` (show/hide toggle)                                                                                    | the `string` checks; empty leaves the key out                                      |
-| `object` with `oneOf` and `discriminator.propertyName`        | `Field.Set`: a `Select` of the variants, then the chosen variant's fields                                             | a variant must be chosen                                                           |
-| `object` with `additionalProperties` of type `string` (a map) | `AttributeEditor` with Key and Value columns                                                                          | unique keys; rows with an empty key are left out                                   |
-| `array` of objects with `ui[path].widget: 'repeat'`           | `AttributeEditor` of fieldsets, one per item, with Add (named after the item schema's `title`: `Add rule`) and Remove | `minItems`, `maxItems` (Add stops, Remove hides at the limits), each item's fields |
-| any field with `ui[path].options`                             | `Combobox` (searches through the loader), or `MultiSelect` for an array                                               | `required`, `minItems`, `maxItems`                                                 |
-| anything else (arrays of objects, objects without properties) | `Textarea` holding JSON                                                                                               | valid JSON                                                                         |
+| Schema                                                                  | Control                                                                                                               | Checks                                                                             |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `string`                                                                | `Input` (large)                                                                                                       | `minLength`, `maxLength` (also the input's `maxlength`), `pattern`                 |
+| `string` with `x-multiline: true` or `maxLength` over 200               | `Textarea`                                                                                                            | same as `string`                                                                   |
+| `enum` (string or number values)                                        | `Select` with one option per value                                                                                    | `enum`; numbers also `minimum` / `maximum`                                         |
+| `enum` with `x-enum-labels` (a map by value, or a list in `enum` order) | `Select` whose options show the labels; the value stays the code                                                      | `enum`                                                                             |
+| `oneOf` of `{ const, title }` (no `discriminator`)                      | `Select` of the consts, labelled by their titles                                                                      | `enum`                                                                             |
+| `number`, `integer`                                                     | `Input` with `inputmode` decimal / numeric                                                                            | number, whole number, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` |
+| `boolean`                                                               | `Switch`                                                                                                              | none (a switch always holds a value)                                               |
+| `array` of strings or numbers                                           | `Textarea` in the code font, one value per line                                                                       | `minItems`, `maxItems`, and each item's string or number keywords                  |
+| `object` with `properties`                                              | `Field.Set` with `Field.Legend`, its fields inside                                                                    | its own `required` list                                                            |
+| `string` with `format: email`                                           | `Input` with `type="email"`                                                                                           | `email` plus the `string` checks                                                   |
+| `string` with `format: uri` (or `url`)                                  | `Input` with `inputmode="url"`                                                                                        | an absolute URL                                                                    |
+| `string` with `format: date`                                            | `Input` with the `YYYY-MM-DD` placeholder                                                                             | a real calendar date as `YYYY-MM-DD`                                               |
+| `string` with `writeOnly: true` or `format: password`                   | `PasswordInput` (show/hide toggle)                                                                                    | the `string` checks; empty leaves the key out                                      |
+| `object` with `oneOf` and `discriminator.propertyName`                  | `Field.Set`: a `Select` of the variants, then the chosen variant's fields                                             | a variant must be chosen                                                           |
+| `object` with `additionalProperties` of type `string` (a map)           | `AttributeEditor` with Key and Value columns                                                                          | unique keys; rows with an empty key are left out                                   |
+| `array` of objects with `ui[path].widget: 'repeat'`                     | `AttributeEditor` of fieldsets, one per item, with Add (named after the item schema's `title`: `Add rule`) and Remove | `minItems`, `maxItems` (Add stops, Remove hides at the limits), each item's fields |
+| any field with `ui[path].options`                                       | `Combobox` (searches through the loader), or `MultiSelect` for an array                                               | `required`, `minItems`, `maxItems`                                                 |
+| anything else (arrays of objects, objects without properties)           | `CodeEditor` in JSON, loaded when the first such field mounts                                                         | valid JSON                                                                         |
 
 `required` (on the parent object) adds the Required marker and the required check; `title` is the label (else the key); `description` is the helper text, replaced by the message while invalid (a `pattern` failure on a field with a `description` restates it as `Check the format:` followed by the description, so the rule stays on screen); `default` seeds the value; `readOnly` makes that field (and a nested object's fields) read-only, never disabled: it stays focusable and readable whether or not the form is `readonly`, and `validate()` skips its own rules (an OpenAPI `readOnly` property listed in `required` does not block a create form); a server message from `errors` still shows on it. The type is read from `default`, `enum`, `properties`, `oneOf` or `items` when `type` is missing. `ui[path].widget` swaps the control (`input`, `textarea`, `select`, `number`, `switch`, `list`, `json`, `password`, `repeat`, `map`). A variant is named by its discriminator property's `const` (or first `enum` value) and labelled by its `title`; the choice is labelled by the discriminator property's `title`. A key two variants share keeps its value when the choice changes.
 
@@ -156,6 +158,7 @@ const ui = {
 | `order`       | `string[]`                                       | an object  | The keys to ask first.                                                                                                                                                                                                                                          |
 | `when`        | `(value, parent) => boolean`                     | a field    | Shows the field while it returns true. A hidden field is not validated and its key leaves the value; showing it again brings back what it held, else its `default`.                                                                                             |
 | `options`     | `(query: string) => Promise<SchemaFormOption[]>` | a field    | Choices from the app: called with `''` when the field appears and with the typed text (after 250 ms) as the user searches; a late answer to an older query is dropped.                                                                                          |
+| `labels`      | `Record<string, string>`                         | a field    | Option text per `enum` value, over `x-enum-labels`; a value without a label shows the value.                                                                                                                                                                    |
 | `sections`    | `SchemaFormSection[]`                            | an object  | Groups keys under a legend (`{ title, description, keys }`) or, with `collapsed: true`, under a closed disclosure whose trigger lines up with the fields (`--accordion-inset: 0`); a section without `title` is "Advanced settings". Ungrouped keys come first. |
 
 Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `errors`, `validate()` and the `field:<path>` slot; `ui` addresses every item with `*` (`rules.*.target`).
@@ -239,7 +242,6 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 | `schemaForm.numberPlaceholder`    | A number                                       | `ui[path].placeholder` |
 | `schemaForm.numberFrom`           | From {min}                                     | `ui[path].placeholder` |
 | `schemaForm.listPlaceholder`      | One value per line                             | `ui[path].placeholder` |
-| `schemaForm.jsonPlaceholder`      | A JSON value                                   | `ui[path].placeholder` |
 | `schemaForm.email`                | Enter a valid email address.                   | —                      |
 | `schemaForm.uri`                  | Enter a full URL, such as https://example.com. | —                      |
 | `schemaForm.date`                 | Enter a date as YYYY-MM-DD.                    | —                      |
@@ -298,6 +300,7 @@ Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows 
 - **Repeat is opt-in, maps are not.** An array of objects stays a JSON field unless `ui[path].widget` is `repeat`, so forms that relied on the JSON text keep it; a string map was an ignored keyword before, so it now opens as key/value rows (`widget: 'json'` brings the text back).
 - **Hidden values leave the value.** Stripping them as they hide (and restoring them when shown) keeps `v-model` equal to what a submit sends, so the app needs no separate "submitted value".
 - **A multiple `options` field does not search.** `MultiSelect` has no search box; it loads once with an empty query. A searchable multiple picker waits for one in `multi-select`.
+- **Choices carry labels, JSON is edited as code** (F12-P0-2). `x-enum-labels`, `ui[path].labels` and a `oneOf` of consts give each value its text, and a JSON field is a `CodeEditor`, loaded only when a form has one. Numbers and dates keep the decisions above; a rows layout waits for a design sample.
 - **Dates are typed, not picked.** `format: date` is a text field checked as `YYYY-MM-DD`; a `DatePicker` popover would add a heavy dependency to every form.
 
 ## Constraints — DO NOT

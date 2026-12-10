@@ -508,6 +508,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
   </slot>
 
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     :title="title"
     :description="description"
@@ -652,6 +653,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

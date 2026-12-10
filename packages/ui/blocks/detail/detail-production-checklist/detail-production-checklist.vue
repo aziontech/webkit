@@ -79,6 +79,7 @@
 
 <template>
   <Card
+    data-block="detail/detail-production-checklist"
     :padded="false"
     :data-complete="complete || null"
   >
@@ -156,6 +157,7 @@
   </Card>
 
   <Drawer
+    data-block="detail/detail-production-checklist"
     v-model:open="open"
     size="large"
     side="end"

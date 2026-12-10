@@ -12980,6 +12980,12 @@
    "kind": "util",
    "treeShakeableImport": "@aziontech/ui/utils/leave-link"
   },
+  "utils/resource-definition": {
+   "import": "@aziontech/ui/utils/resource-definition",
+   "target": "./src/utils/resource-definition.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/resource-definition"
+  },
   "utils/radio-list": {
    "import": "@aziontech/ui/utils/radio-list",
    "target": "./src/utils/radio-list.ts",
@@ -13913,6 +13919,9 @@
     "padrões de deploy",
     "política de deploy",
     "vincular ambiente"
+   ],
+   "products": [
+    "Deployments"
    ],
    "skills": [
     "azion-ui-form",
@@ -15657,6 +15666,9 @@
     "implantar serviço",
     "escolher versão"
    ],
+   "products": [
+    "Deployments"
+   ],
    "skills": [
     "azion-ui-create-surface",
     "azion-ui-navigation",
@@ -16195,13 +16207,19 @@
    "guidelinesSummary": "The right-side drawer that adds or edits something that only exists inside another resource: a domain, a DNS record, an environment, a variable, a rule. The user is working on the resource behind it and must keep it in view, so the form slides over the page instead of replacing it. They fill a few sections, press the one commit button and land back where they were, with the new item in the list. The drawer opens over a console page: ItemRows and NestedDrawer draw that page as a page body for `ConsoleLayout` (the layout owns the rail, the header and the `main`).",
    "variants": [
     {
-     "name": "AddEnvironment"
+     "name": "AddEnvironment",
+     "products": [
+      "Environments"
+     ]
     },
     {
      "name": "EditDomain"
     },
     {
-     "name": "AddRecord"
+     "name": "AddRecord",
+     "products": [
+      "Edge DNS"
+     ]
     },
     {
      "name": "ItemRows"
@@ -16210,16 +16228,28 @@
      "name": "NestedDrawer"
     },
     {
-     "name": "DeploymentSettings"
+     "name": "DeploymentSettings",
+     "products": [
+      "Deployments"
+     ]
     },
     {
-     "name": "Certificate"
+     "name": "Certificate",
+     "products": [
+      "Certificates"
+     ]
     },
     {
-     "name": "CreateEnvironment"
+     "name": "CreateEnvironment",
+     "products": [
+      "Environments"
+     ]
     },
     {
-     "name": "FunctionInstance"
+     "name": "FunctionInstance",
+     "products": [
+      "Functions"
+     ]
     },
     {
      "name": "SaveError"
@@ -16438,16 +16468,28 @@
    "guidelinesSummary": "The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.",
    "variants": [
     {
-     "name": "CreateZone"
+     "name": "CreateZone",
+     "products": [
+      "Edge DNS"
+     ]
     },
     {
      "name": "CreateOrganization"
     },
     {
-     "name": "CreatePurge"
+     "name": "CreatePurge",
+     "products": [
+      "Real-Time Purge"
+     ]
     },
     {
-     "name": "CreateService"
+     "name": "CreateService",
+     "products": [
+      "Workloads"
+     ],
+     "aliases": [
+      "CreateWorkload"
+     ]
     },
     {
      "name": "RequiredFields"
@@ -17014,6 +17056,9 @@
     "painel de dados",
     "painel de uso",
     "traffic and usage dashboard"
+   ],
+   "products": [
+    "Real-Time Metrics"
    ],
    "skills": [
     "azion-ui-data-viz",
@@ -18057,6 +18102,9 @@
     "página da implantação",
     "implantação na fila"
    ],
+   "products": [
+    "Deployments"
+   ],
    "skills": [
     "azion-ui-states",
     "azion-ui-errors",
@@ -18154,6 +18202,9 @@
     "import dns records",
     "importar arquivo de zona",
     "importar registros dns"
+   ],
+   "products": [
+    "Edge DNS"
    ],
    "skills": [
     "azion-ui-tables",
@@ -18294,6 +18345,9 @@
     "related resources table",
     "recursos vinculados"
    ],
+   "products": [
+    "Workloads"
+   ],
    "skills": [
     "azion-ui-tables"
    ],
@@ -18401,6 +18455,9 @@
     "invocation summary",
     "function invocation",
     "invocação de função"
+   ],
+   "products": [
+    "Functions"
    ],
    "skills": [
     "azion-ui-layout",
@@ -18684,34 +18741,67 @@
      "name": "Resource"
     },
     {
-     "name": "Service"
+     "name": "Service",
+     "products": [
+      "Workloads"
+     ],
+     "aliases": [
+      "Workload"
+     ]
     },
     {
-     "name": "Policy"
+     "name": "Policy",
+     "products": [
+      "Firewall"
+     ],
+     "aliases": [
+      "Firewall"
+     ]
     },
     {
-     "name": "ResourceVersions"
+     "name": "ResourceVersions",
+     "products": [
+      "Applications"
+     ]
     },
     {
      "name": "ResourceBuild"
     },
     {
-     "name": "ServiceOverview"
+     "name": "ServiceOverview",
+     "products": [
+      "Workloads"
+     ],
+     "aliases": [
+      "WorkloadOverview"
+     ]
     },
     {
-     "name": "Application"
+     "name": "Application",
+     "products": [
+      "Applications"
+     ]
     },
     {
-     "name": "NoDeployment"
+     "name": "NoDeployment",
+     "products": [
+      "Applications"
+     ]
     },
     {
-     "name": "FirstDeploy"
+     "name": "FirstDeploy",
+     "products": [
+      "Applications"
+     ]
     },
     {
      "name": "ResourceBuildConnected"
     },
     {
-     "name": "ApplicationBuild"
+     "name": "ApplicationBuild",
+     "products": [
+      "Applications"
+     ]
     },
     {
      "name": "Loading"
@@ -18888,6 +18978,9 @@
     "carregando versão",
     "erro ao carregar versão"
    ],
+   "products": [
+    "Applications"
+   ],
    "skills": [
     "azion-ui-layout",
     "azion-ui-navigation",
@@ -19032,13 +19125,22 @@
      "name": "Source"
     },
     {
-     "name": "DeviceGroups"
+     "name": "DeviceGroups",
+     "products": [
+      "Applications"
+     ]
     },
     {
-     "name": "CacheSettings"
+     "name": "CacheSettings",
+     "products": [
+      "Cache"
+     ]
     },
     {
-     "name": "FunctionsInstances"
+     "name": "FunctionsInstances",
+     "products": [
+      "Functions"
+     ]
     }
    ],
    "file": "catalog/blocks/detail/detail-version.json"
@@ -19147,6 +19249,9 @@
     "function code page",
     "edit function code",
     "function arguments page"
+   ],
+   "products": [
+    "Functions"
    ],
    "skills": [
     "azion-ui-layout",
@@ -19424,13 +19529,28 @@
    "guidelinesSummary": "The settings page of one existing resource. The user comes here to change how the resource is named, what it runs with and whether it is active, review the change, and commit it or throw it away. Every field sits in a labeled section of the form column, and one save band appears only once something has changed, so the page reads as the resource's current state until the user edits it. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the resource breadcrumb, the ⌘K palette and the `main`; the save band sticks to the bottom of the layout's scrolling region.",
    "variants": [
     {
-     "name": "DeployableSettings"
+     "name": "DeployableSettings",
+     "products": [
+      "Workloads"
+     ],
+     "aliases": [
+      "WorkloadSettings"
+     ]
     },
     {
-     "name": "PolicySettings"
+     "name": "PolicySettings",
+     "products": [
+      "Firewall"
+     ],
+     "aliases": [
+      "FirewallSettings"
+     ]
     },
     {
-     "name": "WafSettings"
+     "name": "WafSettings",
+     "products": [
+      "Web Application Firewall (WAF)"
+     ]
     },
     {
      "name": "ResourceSettings"
@@ -19442,10 +19562,16 @@
      "name": "Saving"
     },
     {
-     "name": "DataStream"
+     "name": "DataStream",
+     "products": [
+      "Data Stream"
+     ]
     },
     {
-     "name": "DestinationError"
+     "name": "DestinationError",
+     "products": [
+      "Data Stream"
+     ]
     },
     {
      "name": "StaleRecord"
@@ -19454,10 +19580,17 @@
      "name": "DangerZone"
     },
     {
-     "name": "CacheSettings"
+     "name": "CacheSettings",
+     "products": [
+      "Cache",
+      "Applications"
+     ]
     },
     {
-     "name": "Protocols"
+     "name": "Protocols",
+     "products": [
+      "Workloads"
+     ]
     }
    ],
    "file": "catalog/blocks/edit/edit-resource.json"
@@ -19479,6 +19612,10 @@
     "motor de regras",
     "criar regra",
     "regras condicionais"
+   ],
+   "products": [
+    "Applications",
+    "Firewall"
    ],
    "skills": [
     "azion-ui-form",
@@ -19567,6 +19704,9 @@
     "alterar coluna",
     "esvaziar tabela",
     "esquema do banco"
+   ],
+   "products": [
+    "SQL Database"
    ],
    "skills": [
     "azion-ui-form",
@@ -19713,6 +19853,9 @@
     "list of variables",
     "página de variáveis"
    ],
+   "products": [
+    "Variables"
+   ],
    "skills": [
     "azion-ui-lists",
     "azion-ui-tables",
@@ -19821,7 +19964,10 @@
      "name": "PasteEnv"
     },
     {
-     "name": "NetworkList"
+     "name": "NetworkList",
+     "products": [
+      "Network Lists"
+     ]
     }
    ],
    "file": "catalog/blocks/edit/edit-variables.json"
@@ -21456,6 +21602,9 @@
     "buscas salvas",
     "intervalo de datas"
    ],
+   "products": [
+    "Real-Time Events"
+   ],
    "skills": [
     "azion-ui-data-viz",
     "azion-ui-tables",
@@ -21599,6 +21748,9 @@
     "object preview",
     "visualizar arquivo"
    ],
+   "products": [
+    "Object Storage"
+   ],
    "skills": [
     "azion-ui-tables",
     "azion-ui-lists",
@@ -21729,6 +21881,9 @@
     "catálogo de integrações",
     "instalar integração",
     "loja de extensões"
+   ],
+   "products": [
+    "Marketplace"
    ],
    "skills": [
     "azion-ui-lists",
@@ -21870,6 +22025,9 @@
     "csv import",
     "importar csv",
     "importar dados"
+   ],
+   "products": [
+    "SQL Database"
    ],
    "skills": [
     "azion-ui-layout",
@@ -22033,6 +22191,9 @@
     "lista de reglas",
     "reordenar reglas"
    ],
+   "products": [
+    "Applications"
+   ],
    "skills": [
     "azion-ui-lists",
     "azion-ui-tables",
@@ -22123,7 +22284,10 @@
    "guidelinesSummary": "An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only). Order is behavior here, so the list is built to change the order safely: drag, keys, a typed position or Move up and Move down move a rule, every move is announced, and nothing runs in the new order until the user reviews the changes and saves. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
     {
-     "name": "Firewall"
+     "name": "Firewall",
+     "products": [
+      "Firewall"
+     ]
     },
     {
      "name": "ReviewChanges"
@@ -22280,7 +22444,13 @@
      "name": "NoMatch"
     },
     {
-     "name": "Deployments"
+     "name": "Deployments",
+     "products": [
+      "Deployments"
+     ]
+    },
+    {
+     "name": "Server"
     }
    ],
    "file": "catalog/blocks/view/view-table.json"
@@ -22506,6 +22676,9 @@
     "permitir regras",
     "ajuste de waf",
     "falsos positivos waf"
+   ],
+   "products": [
+    "Web Application Firewall (WAF)"
    ],
    "skills": [
     "azion-ui-tables",

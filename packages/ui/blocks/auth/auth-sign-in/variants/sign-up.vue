@@ -15,7 +15,7 @@
 </script>
 
 <template>
-  <SignInFrame>
+  <SignInFrame data-block="auth/auth-sign-in">
     <SignUpCard
       :default-email="defaultEmail"
       :error="error"

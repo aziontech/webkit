@@ -241,6 +241,7 @@ Each variant is the same screen in another state: `get_block("state/state-projec
 
 <template>
   <Transition
+    data-block="state/state-project-intake"
     mode="out-in"
     leave-active-class="animate-fade-out motion-reduce:animate-none"
   >

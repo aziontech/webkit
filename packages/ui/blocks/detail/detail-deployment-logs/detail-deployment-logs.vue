@@ -64,6 +64,7 @@
 
 <template>
   <LogViewer.Steps
+    data-block="detail/detail-deployment-logs"
     v-model:view="view"
     v-model:open-step="openStep"
     :steps="steps"

@@ -91,7 +91,10 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="detail/detail-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <h1 class="sr-only">{{ heading }}</h1>
     <ResourceTabBar
       v-model="activeTab"

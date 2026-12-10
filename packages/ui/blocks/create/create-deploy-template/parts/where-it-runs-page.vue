@@ -86,7 +86,10 @@
 </script>
 
 <template>
-  <CreateDeployTemplate :service="service">
+  <CreateDeployTemplate
+    data-block="create/create-deploy-template"
+    :service="service"
+  >
     <template
       v-if="phase === 'where'"
       #default

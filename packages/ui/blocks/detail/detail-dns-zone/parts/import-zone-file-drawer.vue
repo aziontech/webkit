@@ -136,6 +136,7 @@
 
 <template>
   <Drawer
+    data-block="detail/detail-dns-zone"
     v-model:open="importOpen"
     side="end"
     size="large"

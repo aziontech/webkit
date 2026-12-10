@@ -79,16 +79,17 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the part `parts/collection-controls.vue`, typed by `ViewTableCollectionControlsProps`, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
-| Prop          | Type                  | What it does                                                                                                                                |
-| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resources`   | `TableViewResource[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                |
-| `loading`     | `boolean`             | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh. |
-| `error`       | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                        |
-| `defaultText` | `string`              | Search text the filter starts with, shown as a free-text token.                                                                             |
-| `deleting`    | `boolean`             | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.             |
-| `deleteError` | `string`              | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                     |
+| Prop          | Type                                    | What it does                                                                                                                                                                                                              |
+| ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resources`   | `TableViewResource[]`                   | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                              |
+| `loading`     | `boolean`                               | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh.                                                                               |
+| `error`       | `string`                                | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                                                                                                      |
+| `defaultText` | `string`                                | Search text the filter starts with, shown as a free-text token.                                                                                                                                                           |
+| `deleting`    | `boolean`                               | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                                                                                           |
+| `deleteError` | `string`                                | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                                                                                                   |
+| `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `resources`: `useCollection` calls it with the filter, the sort, the page and an abort signal; Refresh, Retry and a finished delete call it again, and a rejected promise shows the error alert. |
 
 | Event        | Payload                        | When                                                                                                                         |
 | ------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -128,7 +129,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sampleResources` and its import (keep `sample.ts` only if you copied the Deployments state, which reads `sampleDeployments` from it). A list too large for the browser moves to `useCollection` server mode (`fetch`), which pages and filters on the server.
+Then delete `sampleResources` and its import (keep `sample.ts` only if you copied the Deployments state, which reads `sampleDeployments` from it). A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
 
 ## Live on API v6
 
@@ -225,6 +226,7 @@ Reduced states the page handles:
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
+- Server: the same page fed by `fetch` (here an in-memory answer over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, and Refresh, Retry and a finished delete fetch again.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related
@@ -245,6 +247,7 @@ Reduced states the page handles:
 - `Error` — The resources could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place, as the primary does when `useCollection` reports `error`.
 - `NoMatch` — A search that matches no resource: the filter keeps the token, the toolbar stays, and the table's empty slot says No matching resources with Clear filters.
 - `Deployments` — The deployments list, the same page with its own columns: a PropertyFilter over Version, Status, Project, Environment and Author with Refresh, Download CSV and preferences; Version with a Current `Tag`, a hidden ID, Status as a `StatusIndicator` (a spinner while Building) with the run's duration, the project as a `TableCellLink`, the environment as a neutral `Tag` and the author avatar with the relative time. Clicking a row opens the deployment; its menu holds View details, Redeploy and Promote to production (disabled unless the run is Ready and not already in Production): Redeploy queues a new run at the top and says so in a toast, and Promote to production asks in a `ConfirmDialog`, then makes the run the Current production deployment of its project. Refresh shows the table's loading state, a filter with no match shows No matching deployments, and an account with no deployments shows the flush empty card. The detail-resource Deployments tabs reuse this table without the page heading.
+- `Server` — The same page in server mode: the app passes `fetch` in place of `resources`, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.
 
 Each variant is the same screen in another state: `get_block("view/view-table", { variant })`, or the file under `blocks/view/view-table/variants/`.
 
@@ -262,19 +265,22 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type CollectionFetchParams,
+    type CollectionFetchResult,
+    type FilteringProperty,
+    useCollection
+  } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
   import CollectionControls from './parts/collection-controls.vue'
+  import ResourceRowActions from './parts/resource-row-actions.vue'
   import { sampleResources } from './sample'
 
   /** Whether a resource serves traffic. */
@@ -311,6 +317,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     deleting?: boolean
     /** Why the delete was refused, shown in a danger alert in place of the warning; the dialog stays open and the row stays. */
     deleteError?: string
+    /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejected promise shows the error alert. */
+    fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<TableViewResource>>
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
@@ -319,7 +327,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     error: '',
     defaultText: '',
     deleting: false,
-    deleteError: ''
+    deleteError: '',
+    fetch: undefined
   })
 
   const emit = defineEmits<{
@@ -334,7 +343,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   }>()
 
   const source = computed<TableViewResource[]>(
-    () => props.resources ?? (props.loading || props.error ? [] : sampleResources)
+    () => props.resources ?? (props.fetch || props.loading || props.error ? [] : sampleResources)
   )
   const items = ref<TableViewResource[]>([])
   watch(
@@ -345,15 +354,14 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     { immediate: true }
   )
 
-  const firstLoad = computed(() => props.loading && items.value.length === 0)
-  const blocked = computed(() => firstLoad.value || props.error !== '')
-
   const properties = computed<FilteringProperty[]>(() => [
     { key: 'name', label: 'Name' },
     {
       key: 'owner',
       label: 'Author',
-      options: [...new Set(items.value.map((item) => item.owner))].map((value) => ({ value }))
+      options: props.fetch
+        ? undefined
+        : [...new Set(items.value.map((item) => item.owner))].map((value) => ({ value }))
     },
     { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
     { key: 'domain', label: 'Domain' }
@@ -382,9 +390,11 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     status,
     matchingItems,
     clearFilters,
+    refresh,
+    error: fetchError,
     loading: fetching
   } = useCollection({
-    items,
+    ...(props.fetch ? { fetch: props.fetch } : { items }),
     columns,
     filtering: { fields: ['name', 'id', 'domain', 'owner', 'status'] },
     propertyFiltering: {
@@ -401,6 +411,22 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     },
     url: true
   })
+
+  const failure = computed(() =>
+    props.error || fetchError.value ? props.error || 'The resources could not load.' : ''
+  )
+  const firstLoad = computed(
+    () =>
+      (props.loading && items.value.length === 0) ||
+      (fetching.value && !tableProps.value.data.length)
+  )
+  const blocked = computed(() => firstLoad.value || failure.value !== '')
+
+  const reload = (event: MouseEvent, name: 'refresh' | 'retry') => {
+    if (props.fetch) void refresh()
+    if (name === 'refresh') emit('refresh', event)
+    else emit('retry', event)
+  }
 
   const resourcesTableEl = ref<TableExposed<TableViewResource> | null>(null)
   const exportCsv = () => resourcesTableEl.value?.exportCsv({ filename: 'resources.csv' })
@@ -429,7 +455,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     const resource = pending.value
     if (!resource || props.deleting) return
     emit('delete', event, resource)
-    if (props.resources !== undefined) return
+    if (props.resources !== undefined || props.fetch) return
     items.value = items.value.filter((item) => item.id !== resource.id)
     deleteOpen.value = false
   }
@@ -437,13 +463,18 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   watch(
     () => props.deleting,
     (now, before) => {
-      if (before && !now && !props.deleteError) deleteOpen.value = false
+      if (!before || now || props.deleteError) return
+      deleteOpen.value = false
+      if (props.fetch) void refresh()
     }
   )
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-table"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Resources"
@@ -460,7 +491,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
             target="_blank"
           />
           <Button
-            v-if="error || loading || status !== 'empty'"
+            v-if="failure || loading || status !== 'empty'"
             label="Create resource"
             icon="az az-plus"
             variant="primary"
@@ -475,19 +506,19 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
             label="Filter resources"
-            :loading="loading"
+            :loading="loading || fetching"
             :disabled="blocked"
             :download-disabled="blocked || !matchingItems.length"
-            @refresh="(event: MouseEvent) => emit('refresh', event)"
+            @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />
           <section class="flex min-h-0 flex-col">
             <Alert
-              v-if="error"
+              v-if="failure"
               severity="danger"
-              :label="error"
+              :label="failure"
               action-label="Retry"
-              @action="(event: MouseEvent) => emit('retry', event)"
+              @action="(event: MouseEvent) => reload(event, 'retry')"
             />
             <Card
               key="card-1"
@@ -566,56 +597,10 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                     />
                   </template>
                   <template #cell-actions="{ row }">
-                    <TableCellActions
+                    <ResourceRowActions
                       :name="row.name"
                       @select="(event, value) => onRowAction(event, value, row)"
-                    >
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="deploy"
-                          label="Deploy"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-cloud-upload"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          value="view"
-                          label="View details"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-eye"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          value="duplicate"
-                          label="Clone"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-copy"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="delete"
-                          label="Delete"
-                          severity="danger"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-trash"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                    </TableCellActions>
+                    />
                   </template>
                   <template #empty>
                     <EmptyState
@@ -676,142 +661,6 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     </ConfirmDialog>
   </div>
 </template>
-```
-
-## `sample.ts`
-
-```ts
-import type { Deployment } from './lib/deployments'
-import type { TableViewResource, TableViewResourceStatus } from './view-table.vue'
-
-const referenceTime = Date.UTC(2026, 10, 10, 12)
-const daysAgo = (days: number) => new Date(referenceTime - days * 86_400_000)
-
-const resource = (
-  n: number,
-  owner: string,
-  days: number,
-  status: TableViewResourceStatus = 'Live'
-): TableViewResource => {
-  const name = `resource-${String(n).padStart(2, '0')}`
-  const domain = `${name}.example.com`
-  return {
-    id: `10${20482 + n * 173}`,
-    name,
-    domain,
-    domains: [
-      domain,
-      ...Array.from({ length: n * 7 }, (_, j) => `${name}-alias-${j + 1}.example.com`)
-    ],
-    status,
-    owner,
-    modifiedAt: daysAgo(days)
-  }
-}
-
-export const sampleResources: TableViewResource[] = [
-  resource(1, 'Ethan Brooks', 0),
-  resource(2, 'Jordan Kim', 18),
-  resource(3, 'Taylor Reed', 36),
-  resource(4, 'John Smith', 54),
-  resource(5, 'Sam Lee', 72),
-  resource(6, 'Priya Patel', 90),
-  resource(7, 'Chris Taylor', 108),
-  resource(8, 'Riley Carter', 126),
-  resource(9, 'Ethan Brooks', 144, 'Inactive'),
-  resource(10, 'Jordan Kim', 162)
-]
-
-const minutesAgo = (minutes: number) => new Date(referenceTime - minutes * 60_000)
-
-export const deploymentsReferenceTime = referenceTime
-
-export const sampleDeployments: Deployment[] = [
-  {
-    id: '1048213',
-    version: 'AWPT11GA',
-    current: false,
-    status: 'Building',
-    duration: '',
-    project: 'acme-store',
-    projectId: '1020655',
-    environment: 'Preview',
-    author: 'Jane Doe',
-    deployedAt: minutesAgo(2)
-  },
-  {
-    id: '1048207',
-    version: 'AY3MQWWR',
-    current: true,
-    status: 'Ready',
-    duration: '48s',
-    project: 'acme-store',
-    projectId: '1020655',
-    environment: 'Production',
-    author: 'John Smith',
-    deployedAt: minutesAgo(95)
-  },
-  {
-    id: '1048199',
-    version: 'AZHGGSD8',
-    current: false,
-    status: 'Failed',
-    duration: '1m 12s',
-    project: 'docs-site',
-    projectId: '1020711',
-    environment: 'Staging',
-    author: 'Alex Morgan',
-    deployedAt: minutesAgo(260)
-  },
-  {
-    id: '1048184',
-    version: 'A1VA6NTP',
-    current: true,
-    status: 'Ready',
-    duration: '36s',
-    project: 'docs-site',
-    projectId: '1020711',
-    environment: 'Production',
-    author: 'Sam Lee',
-    deployedAt: minutesAgo(1_440)
-  },
-  {
-    id: '1048172',
-    version: 'A393WJA6',
-    current: false,
-    status: 'Queued',
-    duration: '',
-    project: 'site-assets',
-    projectId: '1020734',
-    environment: 'Preview',
-    author: 'Priya Patel',
-    deployedAt: minutesAgo(1_445)
-  },
-  {
-    id: '1048160',
-    version: 'ATNSEE8Y',
-    current: false,
-    status: 'Canceled',
-    duration: '9s',
-    project: 'site-assets',
-    projectId: '1020734',
-    environment: 'Staging',
-    author: 'Jane Doe',
-    deployedAt: minutesAgo(2_900)
-  },
-  {
-    id: '1048151',
-    version: 'AV1M49PF',
-    current: true,
-    status: 'Ready',
-    duration: '52s',
-    project: 'site-assets',
-    projectId: '1020734',
-    environment: 'Production',
-    author: 'John Smith',
-    deployedAt: minutesAgo(4_320)
-  }
-]
 ```
 
 ## `lib/deployments.ts`
@@ -898,6 +747,47 @@ export const deploymentColumns: TableColumn[] = [
 ]
 ```
 
+## `lib/sample-fetch.ts`
+
+```ts
+import {
+  type CollectionFetchParams,
+  type CollectionFetchResult,
+  matchesQuery,
+  matchesText
+} from '@aziontech/ui/use-collection'
+
+import type { TableViewResource } from '../view-table.vue'
+
+const FIELDS = ['name', 'id', 'domain', 'owner', 'status']
+const PROPERTIES = ['name', 'owner', 'status', 'domain'].map((key) => ({ key, label: key }))
+
+function compare(a: TableViewResource, b: TableViewResource, id: string): number {
+  const left = a[id as keyof TableViewResource]
+  const right = b[id as keyof TableViewResource]
+  if (left instanceof Date && right instanceof Date) return left.getTime() - right.getTime()
+  return String(left).localeCompare(String(right))
+}
+
+export function sampleFetch(records: TableViewResource[]) {
+  return async (
+    params: CollectionFetchParams
+  ): Promise<CollectionFetchResult<TableViewResource>> => {
+    const matching = records.filter(
+      (record) =>
+        matchesText(record, params.filteringText, FIELDS) &&
+        matchesQuery(record, params.filter, PROPERTIES, FIELDS)
+    )
+    const [sort] = params.sort
+    const sorted = sort
+      ? [...matching].sort((a, b) => compare(a, b, sort.id) * (sort.desc ? -1 : 1))
+      : matching
+    const start = (params.page - 1) * params.pageSize
+    return { items: sorted.slice(start, start + params.pageSize), total: matching.length }
+  }
+}
+```
+
 ## `parts/collection-controls.vue`
 
 ```ts
@@ -911,17 +801,26 @@ export const deploymentColumns: TableColumn[] = [
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
 
-  withDefaults(
-    defineProps<{
-      propertyFilterProps: CollectionPropertyFilterProps
-      preferencesProps: CollectionPreferencesProps
-      label: string
-      loading?: boolean
-      disabled?: boolean
-      downloadDisabled?: boolean
-    }>(),
-    { loading: false, disabled: false, downloadDisabled: false }
-  )
+  export interface ViewTableCollectionControlsProps {
+    /** The `propertyFilterProps` of `useCollection`, bound to the filter. */
+    propertyFilterProps: CollectionPropertyFilterProps
+    /** The `preferencesProps` of `useCollection`, bound to the preferences dialog. */
+    preferencesProps: CollectionPreferencesProps
+    /** The filter's placeholder and accessible name: Filter network lists. */
+    label: string
+    /** A request is in flight: Refresh spins. */
+    loading?: boolean
+    /** The list cannot be filtered yet (first load, failed load). */
+    disabled?: boolean
+    /** Nothing matches, so there is nothing to download. */
+    downloadDisabled?: boolean
+  }
+
+  withDefaults(defineProps<ViewTableCollectionControlsProps>(), {
+    loading: false,
+    disabled: false,
+    downloadDisabled: false
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -1085,7 +984,10 @@ export const deploymentColumns: TableColumn[] = [
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-table"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Deployments"
@@ -1360,4 +1262,215 @@ export const deploymentColumns: TableColumn[] = [
     </template>
   </DataTable>
 </template>
+```
+
+## `parts/resource-row-actions.vue`
+
+```ts
+<script setup lang="ts">
+  import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
+  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
+  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import TableCellActions from '@aziontech/ui/table-cell-actions'
+
+  export interface ViewTableRowActionsProps {
+    /** The resource the menu acts on, read in the menu's accessible name. */
+    name: string
+  }
+
+  defineProps<ViewTableRowActionsProps>()
+
+  const emit = defineEmits<{
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+  }>()
+</script>
+
+<template>
+  <TableCellActions
+    :name="name"
+    @select="(event, value) => emit('select', event, value)"
+  >
+    <DropdownMenuGroup>
+      <DropdownMenuItem
+        value="deploy"
+        label="Deploy"
+      >
+        <template #leading
+          ><i
+            class="az az-cloud-upload"
+            aria-hidden="true"
+        /></template>
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        value="view"
+        label="View details"
+      >
+        <template #leading
+          ><i
+            class="az az-eye"
+            aria-hidden="true"
+        /></template>
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        value="duplicate"
+        label="Clone"
+      >
+        <template #leading
+          ><i
+            class="az az-copy"
+            aria-hidden="true"
+        /></template>
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuGroup>
+      <DropdownMenuItem
+        value="delete"
+        label="Delete"
+        severity="danger"
+      >
+        <template #leading
+          ><i
+            class="az az-trash"
+            aria-hidden="true"
+        /></template>
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+  </TableCellActions>
+</template>
+```
+
+## `sample.ts`
+
+```ts
+import type { Deployment } from './lib/deployments'
+import type { TableViewResource, TableViewResourceStatus } from './view-table.vue'
+
+const referenceTime = Date.UTC(2026, 10, 10, 12)
+const daysAgo = (days: number) => new Date(referenceTime - days * 86_400_000)
+
+const resource = (
+  n: number,
+  owner: string,
+  days: number,
+  status: TableViewResourceStatus = 'Live'
+): TableViewResource => {
+  const name = `resource-${String(n).padStart(2, '0')}`
+  const domain = `${name}.example.com`
+  return {
+    id: `10${20482 + n * 173}`,
+    name,
+    domain,
+    domains: [
+      domain,
+      ...Array.from({ length: n * 7 }, (_, j) => `${name}-alias-${j + 1}.example.com`)
+    ],
+    status,
+    owner,
+    modifiedAt: daysAgo(days)
+  }
+}
+
+export const sampleResources: TableViewResource[] = [
+  resource(1, 'Ethan Brooks', 0),
+  resource(2, 'Jordan Kim', 18),
+  resource(3, 'Taylor Reed', 36),
+  resource(4, 'John Smith', 54),
+  resource(5, 'Sam Lee', 72),
+  resource(6, 'Priya Patel', 90),
+  resource(7, 'Chris Taylor', 108),
+  resource(8, 'Riley Carter', 126),
+  resource(9, 'Ethan Brooks', 144, 'Inactive'),
+  resource(10, 'Jordan Kim', 162)
+]
+
+const minutesAgo = (minutes: number) => new Date(referenceTime - minutes * 60_000)
+
+export const deploymentsReferenceTime = referenceTime
+
+export const sampleDeployments: Deployment[] = [
+  {
+    id: '1048213',
+    version: 'AWPT11GA',
+    current: false,
+    status: 'Building',
+    duration: '',
+    project: 'acme-store',
+    projectId: '1020655',
+    environment: 'Preview',
+    author: 'Jane Doe',
+    deployedAt: minutesAgo(2)
+  },
+  {
+    id: '1048207',
+    version: 'AY3MQWWR',
+    current: true,
+    status: 'Ready',
+    duration: '48s',
+    project: 'acme-store',
+    projectId: '1020655',
+    environment: 'Production',
+    author: 'John Smith',
+    deployedAt: minutesAgo(95)
+  },
+  {
+    id: '1048199',
+    version: 'AZHGGSD8',
+    current: false,
+    status: 'Failed',
+    duration: '1m 12s',
+    project: 'docs-site',
+    projectId: '1020711',
+    environment: 'Staging',
+    author: 'Alex Morgan',
+    deployedAt: minutesAgo(260)
+  },
+  {
+    id: '1048184',
+    version: 'A1VA6NTP',
+    current: true,
+    status: 'Ready',
+    duration: '36s',
+    project: 'docs-site',
+    projectId: '1020711',
+    environment: 'Production',
+    author: 'Sam Lee',
+    deployedAt: minutesAgo(1_440)
+  },
+  {
+    id: '1048172',
+    version: 'A393WJA6',
+    current: false,
+    status: 'Queued',
+    duration: '',
+    project: 'site-assets',
+    projectId: '1020734',
+    environment: 'Preview',
+    author: 'Priya Patel',
+    deployedAt: minutesAgo(1_445)
+  },
+  {
+    id: '1048160',
+    version: 'ATNSEE8Y',
+    current: false,
+    status: 'Canceled',
+    duration: '9s',
+    project: 'site-assets',
+    projectId: '1020734',
+    environment: 'Staging',
+    author: 'Jane Doe',
+    deployedAt: minutesAgo(2_900)
+  },
+  {
+    id: '1048151',
+    version: 'AV1M49PF',
+    current: true,
+    status: 'Ready',
+    duration: '52s',
+    project: 'site-assets',
+    projectId: '1020734',
+    environment: 'Production',
+    author: 'John Smith',
+    deployedAt: minutesAgo(4_320)
+  }
+]
 ```
