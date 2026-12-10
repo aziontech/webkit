@@ -3,11 +3,11 @@ name: status-code
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: aeae9d15b315c1aabc379a55fe406b158aff683114bbe0e21ef2fc115d8d0c9a
+checksum: 8b0adfc6f1bbcfdbb2765765758a960d8c724a7d436273d50b99de9c147370d4
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-10
 ---
 
 # StatusCode — Component Spec
@@ -25,7 +25,7 @@ StatusCode shows the HTTP status of a request, optionally preceded by its method
 
 ## When NOT to use
 
-- The status is a resource lifecycle (`Active`, `Pending`, `Failed`) → use `tag` or `TableCellStatus`.
+- The status is a resource lifecycle (`Active`, `Pending`, `Failed`) → use `status-indicator`, or `TableCellStatus` in a table cell.
 - The value is a security or incident level → use `severity-tag`.
 - A dot that says whether a service is up → use `status-indicator`.
 

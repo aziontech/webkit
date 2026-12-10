@@ -110,7 +110,7 @@ label and value lines, so the deciding figure never sits off-screen.
 ### M. Alert status — `TableCellStatus`, `Tag` (required)
 
 The status of an alert in the Open alerts table (`Open`, `Investigating`). It is a state,
-so it is a `TableCellStatus` (one semantic `Tag`), separate from severity. The alert type beside it stays a plain neutral `Tag`: it is a category, not a state.
+so it is a `TableCellStatus` (a severity dot and the word), separate from severity. The alert type beside it stays a plain neutral `Tag`: it is a category, not a state.
 
 ### N. Load failure — `Alert` (required)
 

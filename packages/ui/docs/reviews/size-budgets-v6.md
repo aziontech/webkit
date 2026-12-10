@@ -5829,3 +5829,7 @@ Budget-raise: console-layout 97.65 KB → 97.95 KB (measured 97.89 KB): the rout
 `PageHeader` takes `headingLevel` (1 or 2): the title renders through a dynamic heading tag so a tab of a tabbed resource page draws an `h2` under the page's own `h1` (F12-CC-1).
 
 Budget-raise: page-header 1.1 KB → 1.15 KB (measured 1.14 KB): the `headingLevel` prop of PageHeader, which renders the title as an h2 on a tab under the page's h1 (F12-CC-1).
+
+`TableCellStatus` renders a `StatusIndicator` (a severity dot and the word, a spinner while `loading`) instead of a `Tag`, so a status reads the same in a table and on a detail page (F12-CC-7). The cell now carries the indicator, its `Spinner` and its locale fallback.
+
+Budget-raise: table-cell-status 1.42 KB → 2.35 KB (measured 2.31 KB): the cell renders StatusIndicator (dot, spinner for `loading`, the locale fallback label) in place of Tag (F12-CC-7).

@@ -1542,7 +1542,7 @@
   {
     "name": "table-cell-status",
     "path": "src/components/data/table/table-cell-status/table-cell-status.vue",
-    "limit": "1.42 KB"
+    "limit": "2.35 KB"
   },
   {
     "name": "table-cell-link",
