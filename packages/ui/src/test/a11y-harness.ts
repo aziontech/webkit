@@ -67,7 +67,7 @@ function withoutAccepted(violations: axe.Result[], pass: A11yPass): axe.Result[]
 }
 
 const NOT_LABEL =
-  'svg, [role="img"], [role="group"], [role="tree"], [role="treegrid"], [role="listbox"], [role="menu"]'
+  'svg, [inert], [role="img"], [role="group"], [role="tree"], [role="treegrid"], [role="listbox"], [role="menu"]'
 
 function comparable(text: string): string {
   return text
