@@ -74,68 +74,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import ThemeSwitcher from '@aziontech/ui/theme-switcher'
-  import { ref } from 'vue'
-
-  const theme = ref('system')
-</script>
-
-<template>
-  <ThemeSwitcher v-model="theme" />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import IconButton from '@aziontech/ui/icon-button'
-  import ThemeSwitcher from '@aziontech/ui/theme-switcher'
-  import { ref } from 'vue'
-
-  const theme = ref('system')
-</script>
-
-<template>
-  <div class="flex flex-col items-start gap-(--spacing-md)">
-    <div
-      v-for="size in ['small', 'medium', 'large']"
-      :key="size"
-      class="flex items-center gap-(--spacing-xs)"
-    >
-      <ThemeSwitcher
-        v-model="theme"
-        :size="size"
-      />
-      <IconButton
-        icon="az az-github"
-        variant="outline"
-        :size="size"
-        aria-label="GitHub"
-      />
-    </div>
-  </div>
-</template>
-```
-
-### Disabled
-
-```vue
-<script setup>
-  import ThemeSwitcher from '@aziontech/ui/theme-switcher'
-  import { ref } from 'vue'
-
-  const theme = ref('system')
-</script>
-
-<template>
-  <ThemeSwitcher
-    v-model="theme"
-    disabled
-  />
-</template>
-```
+- Default: `examples/theme-switcher/default.vue`
+- Sizes: `examples/theme-switcher/sizes.vue`
+- Disabled: `examples/theme-switcher/disabled.vue`

@@ -53,34 +53,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Spinner from '@aziontech/ui/spinner'
-</script>
-
-<template>
-  <Spinner
-    aria-label="Loading"
-    class="size-4 text-(--text-default)"
-  />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Spinner from '@aziontech/ui/spinner'
-</script>
-
-<template>
-  <div class="flex items-center gap-(--spacing-md) text-(--text-default)">
-    <Spinner class="size-3" />
-    <Spinner class="size-4" />
-    <Spinner class="size-6" />
-    <Spinner class="size-8" />
-  </div>
-</template>
-```
+- Default: `examples/spinner/default.vue`
+- Sizes: `examples/spinner/sizes.vue`

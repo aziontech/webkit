@@ -97,56 +97,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import PriorityTag from '@aziontech/ui/priority-tag'
-</script>
-
-<template>
-  <PriorityTag
-    priority="high"
-    size="medium"
-  />
-</template>
-```
-
-### Priorities
-
-```vue
-<script setup>
-  import PriorityTag from '@aziontech/ui/priority-tag'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <PriorityTag priority="urgent" />
-    <PriorityTag priority="high" />
-    <PriorityTag priority="medium" />
-    <PriorityTag priority="low" />
-    <PriorityTag priority="none" />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import PriorityTag from '@aziontech/ui/priority-tag'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <PriorityTag
-      priority="urgent"
-      size="small"
-    />
-    <PriorityTag
-      priority="urgent"
-      size="medium"
-    />
-  </div>
-</template>
-```
+- Default: `examples/priority-tag/default.vue`
+- Priorities: `examples/priority-tag/priorities.vue`
+- Sizes: `examples/priority-tag/sizes.vue`

@@ -99,73 +99,8 @@ No built-in strings: the placeholder comes from the `placeholder` prop.
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Field from '@aziontech/ui/field'
-  import Textarea from '@aziontech/ui/textarea'
-  import { ref } from 'vue'
-
-  const value = ref('')
-</script>
-
-<template>
-  <Field class="w-full max-w-(--container-xs)">
-    <Field.Label>Message</Field.Label>
-    <Textarea
-      v-model="value"
-      placeholder="Write your message"
-    />
-  </Field>
-</template>
-```
-
-### Disabled
-
-```vue
-<script setup>
-  import Field from '@aziontech/ui/field'
-  import Textarea from '@aziontech/ui/textarea'
-  import { ref } from 'vue'
-
-  const value = ref('')
-</script>
-
-<template>
-  <Field
-    disabled
-    class="w-full max-w-(--container-xs)"
-  >
-    <Field.Label>Message</Field.Label>
-    <Textarea
-      v-model="value"
-      placeholder="Write your message"
-      disabled
-    />
-  </Field>
-</template>
-```
-
-### Invalid
-
-```vue
-<script setup>
-  import Field from '@aziontech/ui/field'
-  import Textarea from '@aziontech/ui/textarea'
-  import { ref } from 'vue'
-
-  const value = ref('Assets')
-</script>
-
-<template>
-  <Field
-    invalid
-    class="w-full max-w-(--container-xs)"
-  >
-    <Field.Label>Description</Field.Label>
-    <Textarea v-model="value" />
-    <Field.Error>Use at least 20 characters so your team can tell this workload apart.</Field.Error>
-  </Field>
-</template>
-```
+- Default: `examples/textarea/default.vue`
+- Disabled: `examples/textarea/disabled.vue`
+- Invalid: `examples/textarea/invalid.vue`

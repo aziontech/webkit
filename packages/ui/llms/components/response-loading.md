@@ -78,33 +78,7 @@ _None. Exports: `"./response-loading"`; type `ResponseLoadingVariant`. Composed 
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import ResponseLoading from '@aziontech/ui/response-loading'
-</script>
-
-<template>
-  <div class="w-full max-w-(--container-md)">
-    <ResponseLoading />
-  </div>
-</template>
-```
-
-### Bar
-
-```vue
-<script setup>
-  import ResponseLoading from '@aziontech/ui/response-loading'
-</script>
-
-<template>
-  <div class="w-full max-w-(--container-md)">
-    <ResponseLoading
-      variant="bar"
-      label="Generating a table of cache hits by country"
-    />
-  </div>
-</template>
-```
+- Default: `examples/response-loading/default.vue`
+- Bar: `examples/response-loading/bar.vue`

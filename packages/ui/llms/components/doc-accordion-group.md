@@ -73,77 +73,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocAccordion from '@aziontech/ui/doc-accordion'
-  import DocAccordionGroup from '@aziontech/ui/doc-accordion-group'
-</script>
-
-<template>
-  <DocAccordionGroup>
-    <DocAccordion
-      title="Why does my first request miss the cache?"
-      default-open
-    >
-      <p>Each location warms up on its own first request. Warm-up is per location, not global.</p>
-    </DocAccordion>
-    <DocAccordion title="Can I purge a single path?">
-      <p>Yes. Purge by URL for one object, or by wildcard for a folder.</p>
-    </DocAccordion>
-    <DocAccordion title="How long does a purge take to reach every location?">
-      <p>Usually a few seconds. The purge request returns once every location has confirmed it.</p>
-    </DocAccordion>
-  </DocAccordionGroup>
-</template>
-```
-
-### Multiple
-
-```vue
-<script setup>
-  import DocAccordion from '@aziontech/ui/doc-accordion'
-  import DocAccordionGroup from '@aziontech/ui/doc-accordion-group'
-</script>
-
-<template>
-  <DocAccordionGroup type="multiple">
-    <DocAccordion
-      title="Which runtimes are supported?"
-      default-open
-    >
-      <p>JavaScript and TypeScript, plus WebAssembly modules compiled from other languages.</p>
-    </DocAccordion>
-    <DocAccordion
-      title="Is there a cold start?"
-      default-open
-    >
-      <p>Isolates start in under a millisecond, so there is no warm-up to plan for.</p>
-    </DocAccordion>
-  </DocAccordionGroup>
-</template>
-```
-
-### Markdown
-
-```vue
-<script setup>
-  import DocMarkdown from '@aziontech/ui/doc-markdown'
-
-  const source = [
-    '<AccordionGroup>',
-    '  <Accordion title="Why does my first request miss the cache?">',
-    '    Each location warms up on its own first request.',
-    '  </Accordion>',
-    '  <Accordion title="Can I purge a single path?">',
-    '    Yes. Purge by URL for one object, or by wildcard for a folder.',
-    '  </Accordion>',
-    '</AccordionGroup>'
-  ].join('\n')
-</script>
-
-<template>
-  <DocMarkdown :source="source" />
-</template>
-```
+- Default: `examples/doc-accordion-group/default.vue`
+- Multiple: `examples/doc-accordion-group/multiple.vue`
+- Markdown: `examples/doc-accordion-group/markdown.vue`

@@ -62,56 +62,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import SeverityTag from '@aziontech/ui/severity-tag'
-</script>
-
-<template>
-  <SeverityTag
-    severity="info"
-    size="medium"
-  />
-</template>
-```
-
-### Severities
-
-```vue
-<script setup>
-  import SeverityTag from '@aziontech/ui/severity-tag'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <SeverityTag severity="critical" />
-    <SeverityTag severity="high" />
-    <SeverityTag severity="medium" />
-    <SeverityTag severity="low" />
-    <SeverityTag severity="info" />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import SeverityTag from '@aziontech/ui/severity-tag'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <SeverityTag
-      severity="high"
-      size="small"
-    />
-    <SeverityTag
-      severity="high"
-      size="medium"
-    />
-  </div>
-</template>
-```
+- Default: `examples/severity-tag/default.vue`
+- Severities: `examples/severity-tag/severities.vue`
+- Sizes: `examples/severity-tag/sizes.vue`

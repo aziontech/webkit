@@ -103,85 +103,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import IconButton from '@aziontech/ui/icon-button'
-</script>
-
-<template>
-  <IconButton
-    variant="primary"
-    size="large"
-    icon="az az-plus"
-    aria-label="Add"
-  />
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import IconButton from '@aziontech/ui/icon-button'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <IconButton
-      variant="primary"
-      icon="az az-plus"
-      aria-label="Add"
-    />
-    <IconButton
-      variant="secondary"
-      icon="az az-plus"
-      aria-label="Add"
-    />
-    <IconButton
-      variant="outline"
-      icon="az az-plus"
-      aria-label="Add"
-    />
-    <IconButton
-      variant="ghost"
-      icon="az az-plus"
-      aria-label="Add"
-    />
-    <IconButton
-      variant="danger"
-      icon="az az-trash"
-      aria-label="Delete"
-    />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import IconButton from '@aziontech/ui/icon-button'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <IconButton
-      size="small"
-      icon="az az-plus"
-      aria-label="Add"
-    />
-    <IconButton
-      size="medium"
-      icon="az az-plus"
-      aria-label="Add"
-    />
-    <IconButton
-      size="large"
-      icon="az az-plus"
-      aria-label="Add"
-    />
-  </div>
-</template>
-```
+- Default: `examples/icon-button/default.vue`
+- Variants: `examples/icon-button/variants.vue`
+- Sizes: `examples/icon-button/sizes.vue`

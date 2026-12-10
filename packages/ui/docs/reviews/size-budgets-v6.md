@@ -5961,3 +5961,9 @@ Budget-raise: console-layout-root 97.1 KB → 97.25 KB (measured 97.22 KB), site
 ## Run phase 1-2, lane site-parity (2026-12-10)
 
 Budget-raise: recognition-marquee-section 21.5 KB → 23.5 KB (measured 23.43 KB): a recognition item takes a `tag` and an `action` (decision F12-SP-2, from the site parity capture), so the section now bundles `Tag` and `Button`.
+
+## Run phase 1-2, lane pkg-size (2026-12-10)
+
+The package shrinks by 10.1%: the block and component pages under `llms/` name the shipped `blocks/` and `examples/` files instead of repeating their code (F12-PS-1); the docs site still serves them with the code inline. Measured with `npm pack --dry-run --ignore-scripts`: unpacked 38,609,670 → 34,721,343 bytes, packed 9,762,206 → 8,874,003 bytes.
+
+Package unpacked size 38,610,000 → 35,420,000 bytes and packed 9,815,000 → 9,050,000 bytes (measured 34,721,343 and 8,874,003): a lowered budget with about 2% of room, so a few new blocks fit without a raise (F12-PS-2).

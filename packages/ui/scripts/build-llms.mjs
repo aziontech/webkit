@@ -666,7 +666,31 @@ function componentApi(catalog, name) {
   }
 }
 
-function componentPage(catalog, name, { full = true } = {}) {
+function exampleSection(api, name, { full, inline }) {
+  const out = ['## Examples', '']
+  if (!full) {
+    out.push(`### ${api.examples[0].name}`, '', code(api.examples[0].sfc), '')
+    if (api.examples.length > 1)
+      out.push(
+        `${api.examples.length - 1} more example(s) in [components/${name}.md](components/${name}.md).`,
+        ''
+      )
+    return out
+  }
+  if (inline) {
+    for (const x of api.examples) out.push(`### ${x.name}`, '', code(x.sfc), '')
+    return out
+  }
+  out.push(
+    `Each example ships in \`@aziontech/ui\`: open its file for the code.`,
+    '',
+    bullets(api.examples.map((x) => `${x.name}: \`${x.file}\``)),
+    ''
+  )
+  return out
+}
+
+function componentPage(catalog, name, { full = true, inline = true } = {}) {
   const api = componentApi(catalog, name)
   const spec = specSections(name)
   const path = `components/${name}.md`
@@ -753,16 +777,8 @@ function componentPage(catalog, name, { full = true } = {}) {
       ''
     )
   }
-  const examples = full ? api.examples : api.examples.slice(0, 1)
-  if (examples.length) {
-    out.push('## Examples', '')
-    for (const x of examples) out.push(`### ${x.name}`, '', code(x.sfc), '')
-    if (!full && api.examples.length > 1) {
-      out.push(
-        `${api.examples.length - 1} more example(s) in [components/${name}.md](components/${name}.md).`,
-        ''
-      )
-    }
+  if (api.examples.length) {
+    out.push(...exampleSection(api, name, { full, inline }))
   } else if (spec.Usage) {
     out.push('## Usage', '', spec.Usage, '')
   }
@@ -788,7 +804,25 @@ function compactBlockGuidelines(guidelines, id) {
   )
 }
 
-function blockPage(catalog, id, { full = true } = {}) {
+function blockCode(p, id, inline) {
+  const files = Object.entries(p.files || {})
+  if (inline) {
+    const out = [`## Code (\`${p.primary}\`)`, '', code(p.sfc), '']
+    for (const [file, text] of files) out.push(`## \`${file}\``, '', code(text, 'ts'), '')
+    return out
+  }
+  const dir = p.source.slice(0, p.source.lastIndexOf('/'))
+  return [
+    '## Files',
+    '',
+    `The code ships in \`@aziontech/ui\`: open each file, or copy the block with \`npx @aziontech/ui add ${id}\`.`,
+    '',
+    bullets([`\`${p.source}\` (\`${p.primary}\`)`, ...files.map(([file]) => `\`${dir}/${file}\``)]),
+    ''
+  ]
+}
+
+function blockPage(catalog, id, { full = true, inline = true } = {}) {
   const p = catalog.block(id)
   const path = `blocks/${id}.md`
   const names = new Set(componentNames(catalog))
@@ -847,20 +881,14 @@ function blockPage(catalog, id, { full = true } = {}) {
       '## Variants',
       '',
       bullets([
-        `\`${p.primary}\` — primary (the code below)`,
+        `\`${p.primary}\` — primary (${inline ? 'the code below' : 'the files below'})`,
         ...variants.map((v) => `\`${v.name}\` — ${v.summary || ''}`.trim())
       ]),
       '',
       `Each variant is the same screen in another state: \`get_block("${id}", { variant })\`, or the file under \`blocks/${id}/variants/\`.`,
       '',
-      `## Code (\`${p.primary}\`)`,
-      '',
-      code(p.sfc),
-      ''
+      ...blockCode(p, id, inline)
     )
-    for (const [file, text] of Object.entries(p.files || {})) {
-      out.push(`## \`${file}\``, '', code(text, 'ts'), '')
-    }
   }
   return (
     out
@@ -1280,15 +1308,15 @@ function patterns() {
   return existsSync(abs) ? JSON.parse(readFileSync(abs, 'utf-8')).patterns : []
 }
 
-export function buildLlms(catalog = loadCatalog()) {
+export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
   const files = {}
   const index = [header(catalog)]
   const fullParts = [
     `${header(catalog)}\n## How this file is cut\n\n${bullets([
       'Each component appears with the first two sentences of its purpose, its first example only, its sub-component, state and accessibility notes cut to their first sentence (a note that hands work to the app stays whole), related components as names, and without its right-to-left, internationalization and responsive notes.',
-      'Each block appears with its guidelines, its first eight request phrases, its building blocks, related blocks and variants as names, its state and accessibility notes cut to their first sentence, and without its copy and API v6 notes; the code is on the block page.',
+      'Each block appears with its guidelines, its first eight request phrases, its building blocks, related blocks and variants as names, its state and accessibility notes cut to their first sentence, and without its copy and API v6 notes; the block page names its files.',
       `Classes on a component tag: ${allowedClasses({})} A component marked style seam says so on its own entry.`,
-      'Every page under `llms/` is complete: open it (the path is in the comment above each entry) for every example, part and variant.'
+      'Every page under `llms/` is complete: open it (the path is in the comment above each entry) for every example, part, variant and file.'
     ])}\n`
   ]
   const siteParts = [
@@ -1334,7 +1362,7 @@ export function buildLlms(catalog = loadCatalog()) {
     index.push(`## Blocks: ${titleOf(group)}`, '')
     for (const id of list) {
       const p = catalog.block(id)
-      files[`blocks/${id}.md`] = blockPage(catalog, id)
+      files[`blocks/${id}.md`] = blockPage(catalog, id, { inline })
       index.push(
         `- [${p.name} (${id})](blocks/${id}.md): ${p.stability === 'preview' ? 'Preview. ' : ''}${firstSentence(p.guidelinesSummary || p.summary)}`
       )
@@ -1351,7 +1379,7 @@ export function buildLlms(catalog = loadCatalog()) {
   for (const cat of Object.keys(byCategory).sort()) {
     index.push(`## Components: ${CATEGORY_TITLES[cat] ?? titleOf(cat)}`, '')
     for (const n of byCategory[cat]) {
-      files[`components/${n}.md`] = componentPage(catalog, n)
+      files[`components/${n}.md`] = componentPage(catalog, n, { inline })
       files[`components/${n}.json`] = apiJson(componentApi(catalog, n), new Set(names))
       index.push(
         `- [${binding(n)}](components/${n}.md): ${catalog.imports[n].stability === 'preview' ? 'Preview. ' : ''}${firstSentence(catalog.imports[n].purpose)}`
@@ -1380,7 +1408,7 @@ export function buildLlms(catalog = loadCatalog()) {
   index.push(
     '## Optional',
     '',
-    '- [llms-full.txt](llms-full.txt): every foundation, block and product (`app`) component page in one file: block guidelines with their parts and variants as names and without their code, and the first example of each component (the pages above hold the code, every example and every detail).',
+    '- [llms-full.txt](llms-full.txt): every foundation, block and product (`app`) component page in one file: block guidelines with their parts and variants as names and without their code, and the first example of each component (the pages above name every file and example and hold every detail).',
     '- [llms-full-site.txt](llms-full-site.txt): the same cut for the marketing and documentation site components (surface `site` and `docs`).',
     '- [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).',
     ''

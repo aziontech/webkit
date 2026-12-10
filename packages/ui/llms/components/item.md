@@ -102,77 +102,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import Item from '@aziontech/ui/item'
-</script>
-
-<template>
-  <Item>
-    <Item.Content>
-      <Item.Title>storefront-prod</Item.Title>
-      <Item.Description>Deployed from main</Item.Description>
-    </Item.Content>
-    <Item.Actions>
-      <Button
-        label="Open"
-        variant="outline"
-        size="small"
-      />
-    </Item.Actions>
-  </Item>
-</template>
-```
-
-### Outline
-
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import Item from '@aziontech/ui/item'
-</script>
-
-<template>
-  <Item variant="outline">
-    <Item.Content>
-      <Item.Title>docs-site</Item.Title>
-      <Item.Description>Deployed yesterday</Item.Description>
-    </Item.Content>
-    <Item.Actions>
-      <Button
-        label="Open"
-        variant="outline"
-        size="small"
-      />
-    </Item.Actions>
-  </Item>
-</template>
-```
-
-### Muted
-
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import Item from '@aziontech/ui/item'
-</script>
-
-<template>
-  <Item variant="muted">
-    <Item.Content>
-      <Item.Title>acme-store</Item.Title>
-      <Item.Description>Paused by Jane Doe</Item.Description>
-    </Item.Content>
-    <Item.Actions>
-      <Button
-        label="Resume"
-        variant="outline"
-        size="small"
-      />
-    </Item.Actions>
-  </Item>
-</template>
-```
+- Default: `examples/item/default.vue`
+- Outline: `examples/item/outline.vue`
+- Muted: `examples/item/muted.vue`

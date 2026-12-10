@@ -143,73 +143,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import ListState from '@aziontech/ui/list-state'
-</script>
-
-<template>
-  <ListState
-    empty-title="No regions yet"
-    empty-description="Regions appear here once your account has one."
-  />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import ListState from '@aziontech/ui/list-state'
-  import { ref } from 'vue'
-
-  const query = ref('sao')
-</script>
-
-<template>
-  <div class="flex w-full flex-col gap-(--layout-group-gap)">
-    <div
-      class="w-full max-w-(--container-xs) rounded-(--shape-control) border border-(--border-default) p-(--spacing-2xs)"
-    >
-      <ListState
-        size="small"
-        filtered
-        no-match="No regions match “sao”"
-      />
-    </div>
-    <ListState
-      :filtered="query !== ''"
-      :count="query ? 0 : 3"
-      :no-match="`No regions match “${query}”`"
-      no-match-description="Check the spelling or clear the search to see every region."
-    >
-      <template #no-match-actions>
-        <Button
-          label="Clear search"
-          variant="secondary"
-          size="small"
-          @click="query = ''"
-        />
-      </template>
-    </ListState>
-  </div>
-</template>
-```
-
-### Loading
-
-```vue
-<script setup>
-  import ListState from '@aziontech/ui/list-state'
-</script>
-
-<template>
-  <ListState
-    loading
-    loading-label="Loading regions"
-  />
-</template>
-```
+- Default: `examples/list-state/default.vue`
+- Sizes: `examples/list-state/sizes.vue`
+- Loading: `examples/list-state/loading.vue`

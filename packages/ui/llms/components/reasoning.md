@@ -103,73 +103,7 @@ _None. Exports: `"./reasoning"`. Composed DS components: `button` (Skip thinking
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Reasoning from '@aziontech/ui/reasoning'
-</script>
-
-<template>
-  <div class="w-full max-w-(--container-3xl)">
-    <Reasoning :duration="14">
-      <p>The reader asks why the cache hit ratio of storefront dropped this week.</p>
-      <p>
-        Checking the cache settings of <code>storefront</code>: query strings are part of the cache
-        key, and a campaign started on Monday adds <code>utm_source</code> to every link.
-      </p>
-      <p>Each campaign link is a new cache key, so most requests miss the cache.</p>
-    </Reasoning>
-  </div>
-</template>
-```
-
-### Streaming
-
-```vue
-<script setup>
-  import Reasoning from '@aziontech/ui/reasoning'
-  import { onBeforeUnmount, onMounted, ref } from 'vue'
-
-  const steps = [
-    'Reading the error rate of the workload over the last hour.',
-    'The 502 responses started at 14:05, when the origin certificate expired.',
-    'Checking whether a renewed certificate is already uploaded.'
-  ]
-
-  const shown = ref([])
-  const streaming = ref(true)
-  let timer
-
-  function stop() {
-    clearInterval(timer)
-    streaming.value = false
-  }
-
-  onMounted(() => {
-    timer = setInterval(() => {
-      if (shown.value.length < steps.length) shown.value = steps.slice(0, shown.value.length + 1)
-      else stop()
-    }, 1500)
-  })
-  onBeforeUnmount(() => clearInterval(timer))
-</script>
-
-<template>
-  <div class="w-full max-w-(--container-3xl)">
-    <Reasoning
-      :streaming="streaming"
-      default-open
-      skippable
-      @skip="stop"
-    >
-      <p
-        v-for="step in shown"
-        :key="step"
-      >
-        {{ step }}
-      </p>
-    </Reasoning>
-  </div>
-</template>
-```
+- Default: `examples/reasoning/default.vue`
+- Streaming: `examples/reasoning/streaming.vue`

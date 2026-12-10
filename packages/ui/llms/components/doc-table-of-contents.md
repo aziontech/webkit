@@ -64,69 +64,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
-</script>
-
-<template>
-  <DocTableOfContents
-    :items="[
-      { id: 'deploy', text: 'Deploy an application', depth: 2 },
-      { id: 'what-you-get', text: 'What you get', depth: 3 },
-      { id: 'build-command', text: 'Build command', depth: 3 },
-      { id: 'bind-a-domain', text: 'Bind a domain', depth: 2 }
-    ]"
-    active-id="what-you-get"
-    :groups="[
-      {
-        label: 'Repository',
-        links: [
-          { label: 'View source', href: 'https://github.com/aziontech', icon: 'az az-github' }
-        ]
-      }
-    ]"
-    @select="(event, item) => scrollToHeading(item.id)"
-  />
-</template>
-```
-
-### Nesting
-
-```vue
-<script setup>
-  import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
-</script>
-
-<template>
-  <div class="max-w-64">
-    <DocTableOfContents
-      :items="[
-        { id: 'overview', text: 'Overview', depth: 2 },
-        { id: 'templates', text: 'Templates', depth: 3 },
-        { id: 'presets', text: 'Framework presets', depth: 3 },
-        { id: 'domains', text: 'Domains', depth: 2 },
-        { id: 'certificates', text: 'Certificates', depth: 3 }
-      ]"
-      active-id="presets"
-      :groups="[
-        {
-          label: 'Repository',
-          links: [
-            { label: 'View source', href: 'https://github.com/aziontech', icon: 'az az-github' }
-          ]
-        },
-        {
-          label: 'Community',
-          links: [
-            { label: 'Discord', href: 'https://discord.gg', icon: 'az az-comments' },
-            { label: 'Forum', href: 'https://forum.example', icon: 'az az-users' }
-          ]
-        }
-      ]"
-    />
-  </div>
-</template>
-```
+- Default: `examples/doc-table-of-contents/default.vue`
+- Nesting: `examples/doc-table-of-contents/nesting.vue`

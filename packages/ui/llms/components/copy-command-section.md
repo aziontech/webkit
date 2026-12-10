@@ -69,29 +69,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import CopyCommandSection from '@aziontech/ui/copy-command-section'
-</script>
-
-<template>
-  <CopyCommandSection value="npm create azion@latest" />
-</template>
-```
-
-### Prompt
-
-```vue
-<script setup>
-  import CopyCommandSection from '@aziontech/ui/copy-command-section'
-</script>
-
-<template>
-  <CopyCommandSection
-    :shell="false"
-    value="Deploy this repository to Azion and give me the URL"
-  />
-</template>
-```
+- Default: `examples/copy-command-section/default.vue`
+- Prompt: `examples/copy-command-section/prompt.vue`

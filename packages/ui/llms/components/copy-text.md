@@ -98,53 +98,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import CopyText from '@aziontech/ui/copy-text'
-</script>
-
-<template>
-  <CopyText value="--spacing-2xl" />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import CopyText from '@aziontech/ui/copy-text'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <CopyText
-      value="p-(--spacing-2xl)"
-      size="small"
-    />
-    <CopyText
-      value="p-(--spacing-2xl)"
-      size="medium"
-    />
-  </div>
-</template>
-```
-
-### Long value
-
-```vue
-<script setup>
-  import CopyText from '@aziontech/ui/copy-text'
-</script>
-
-<template>
-  <div class="flex max-w-(--container-3xs) flex-col gap-(--spacing-xs)">
-    <span class="text-label-sm text-(--text-muted)">CNAME</span>
-    <CopyText
-      value="acme-store-production.example.com"
-      aria-label="Copy CNAME"
-    />
-  </div>
-</template>
-```
+- Default: `examples/copy-text/default.vue`
+- Sizes: `examples/copy-text/sizes.vue`
+- Long value: `examples/copy-text/long-value.vue`

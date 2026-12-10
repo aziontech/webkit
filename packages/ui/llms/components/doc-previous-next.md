@@ -67,39 +67,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocPreviousNext from '@aziontech/ui/doc-previous-next'
-</script>
-
-<template>
-  <DocPreviousNext
-    :previous="{ label: 'Deploy an application', href: '/docs/deploy' }"
-    :next="{ label: 'Bind a domain', href: '/docs/domains' }"
-    @navigate="(event, page) => router.push(page.href)"
-  />
-</template>
-```
-
-### Ends
-
-```vue
-<script setup>
-  import DocPreviousNext from '@aziontech/ui/doc-previous-next'
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-xl)">
-    <DocPreviousNext
-      aria-label="First page navigation"
-      :next="{ label: 'Deploy an application', href: '/docs/deploy' }"
-    />
-    <DocPreviousNext
-      aria-label="Last page navigation"
-      :previous="{ label: 'Bind a domain', href: '/docs/domains' }"
-    />
-  </div>
-</template>
-```
+- Default: `examples/doc-previous-next/default.vue`
+- Ends: `examples/doc-previous-next/ends.vue`

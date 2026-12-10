@@ -91,73 +91,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Link from '@aziontech/ui/link'
-</script>
-
-<template>
-  <Link
-    label="Learn more"
-    size="large"
-    href="https://example.com/docs"
-    target="_blank"
-  />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Link from '@aziontech/ui/link'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <Link
-      size="large"
-      label="Learn more"
-      icon="az az-external-link"
-    />
-    <Link
-      size="medium"
-      label="Learn more"
-      icon="az az-external-link"
-    />
-    <Link
-      size="small"
-      label="Learn more"
-      icon="az az-external-link"
-    />
-  </div>
-</template>
-```
-
-### Inline
-
-```vue
-<script setup>
-  import Link from '@aziontech/ui/link'
-</script>
-
-<template>
-  <p class="max-w-(--container-sm) text-body-md text-(--text-muted)">
-    Point a CNAME record at the workload before you add the domain. Read the
-    <Link
-      href="https://example.com/docs/domains"
-      target="_blank"
-      inline
-      >domains guide</Link
-    >
-    or open the
-    <Link
-      href="/domains"
-      inline
-      >domain list</Link
-    >.
-  </p>
-</template>
-```
+- Default: `examples/link/default.vue`
+- Sizes: `examples/link/sizes.vue`
+- Inline: `examples/link/inline.vue`
