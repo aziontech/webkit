@@ -76,7 +76,9 @@ export function useConversationHistoryRemovalFocus(
     { flush: 'post' }
   )
 
-  onScopeDispose(() => cancelAnimationFrame(frame))
+  onScopeDispose(() => {
+    if (frame) cancelAnimationFrame(frame)
+  })
 
   return { track, follow }
 }

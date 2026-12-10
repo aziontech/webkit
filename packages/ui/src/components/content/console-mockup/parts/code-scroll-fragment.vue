@@ -69,7 +69,9 @@
     if (scrolled.value) glide(true)
   })
 
-  onScopeDispose(() => globalThis.cancelAnimationFrame(frame))
+  onScopeDispose(() => {
+    if (frame) globalThis.cancelAnimationFrame(frame)
+  })
 
   const CODE_FRAME_CLASS =
     'overflow-hidden rounded-(--shape-control) [border:var(--illustration-rim-width,var(--border-width-2))_solid_transparent] ' +

@@ -163,7 +163,7 @@
   })
 
   onScopeDispose(() => {
-    cancelAnimationFrame(frame)
+    if (frame) cancelAnimationFrame(frame)
     nearObserver?.disconnect()
   })
   onMounted(refreshCopy)

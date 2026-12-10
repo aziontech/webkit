@@ -11,6 +11,8 @@ export function useDataTableWidth(rootEl: Ref<HTMLElement | null>): Readonly<Ref
       width.value = next
     })
   })
-  onScopeDispose(() => globalThis.cancelAnimationFrame(frame))
+  onScopeDispose(() => {
+    if (frame) globalThis.cancelAnimationFrame(frame)
+  })
   return readonly(width)
 }

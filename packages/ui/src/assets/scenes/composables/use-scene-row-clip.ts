@@ -59,7 +59,9 @@ export function useSceneRowClip(
   useEventListener(pageEl, 'transitionend', schedule)
   globalThis.document?.fonts?.ready.then(schedule)
   useEventListener(pageEl, 'scroll', schedule, { capture: true, passive: true })
-  onScopeDispose(() => globalThis.cancelAnimationFrame(frame))
+  onScopeDispose(() => {
+    if (frame) globalThis.cancelAnimationFrame(frame)
+  })
 
   return {
     clipPath: computed(() => (inset.value ? `inset(0 0 ${inset.value}px 0)` : undefined))

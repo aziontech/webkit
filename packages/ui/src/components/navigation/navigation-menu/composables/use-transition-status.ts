@@ -28,7 +28,9 @@ function watchIdleState(
     { flush: 'post' }
   )
 
-  onScopeDispose(() => globalThis.cancelAnimationFrame(idleFrame))
+  onScopeDispose(() => {
+    if (idleFrame) globalThis.cancelAnimationFrame(idleFrame)
+  })
 }
 
 export function useTransitionStatus(
@@ -79,7 +81,9 @@ export function useTransitionStatus(
     if (!value) transitionStatus.value = undefined
   }
 
-  onScopeDispose(() => globalThis.cancelAnimationFrame(clearStartingFrame))
+  onScopeDispose(() => {
+    if (clearStartingFrame) globalThis.cancelAnimationFrame(clearStartingFrame)
+  })
 
   return {
     mounted: readonly(mounted) as Readonly<Ref<boolean>>,

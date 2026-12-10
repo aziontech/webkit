@@ -98,7 +98,9 @@ export const useFlowDiagramConnectors = (
     pending = globalThis.requestAnimationFrame(measure)
   }
   onMounted(schedule)
-  onScopeDispose(() => globalThis.cancelAnimationFrame(pending))
+  onScopeDispose(() => {
+    if (pending) globalThis.cancelAnimationFrame(pending)
+  })
   watch(() => toValue(edges), schedule, { deep: true })
 
   useResizeObserver(() => containerEl.value, schedule)
