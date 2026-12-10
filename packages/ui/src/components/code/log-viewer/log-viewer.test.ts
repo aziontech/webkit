@@ -1215,20 +1215,20 @@ describe('LogViewer', () => {
       await page.viewport(414, 896)
     }
   })
-})
 
-describe('visible label inside the name', () => {
-  it('reads the level filters as their visible words, with a space before the count', async () => {
-    const { container } = render(Default)
-    const buttons = [...container.querySelectorAll<HTMLElement>('[data-testid$="__level"]')]
-    expect(buttons.length).toBeGreaterThan(0)
-    for (const button of buttons) {
-      const results = await axe.run(button, {
-        runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
-      })
-      expect(results.violations, button.outerHTML).toEqual([])
-      expect(results.passes.map((rule) => rule.id)).toContain('label-content-name-mismatch')
-    }
-    for (const button of buttons) expect(button.textContent).toMatch(/\S\s+\d+\s*$/)
+  describe('visible label inside the name', () => {
+    it('reads the level filters as their visible words, with a space before the count', async () => {
+      const { container } = render(Default)
+      const buttons = [...container.querySelectorAll<HTMLElement>('[data-testid$="__level"]')]
+      expect(buttons.length).toBeGreaterThan(0)
+      for (const button of buttons) {
+        const results = await axe.run(button, {
+          runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+        })
+        expect(results.violations, button.outerHTML).toEqual([])
+        expect(results.passes.map((rule) => rule.id)).toContain('label-content-name-mismatch')
+      }
+      for (const button of buttons) expect(button.textContent).toMatch(/\S\s+\d+\s*$/)
+    })
   })
 })

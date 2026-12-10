@@ -44,7 +44,7 @@
     ariaLabel?: string
     /** Seconds one loop of the strip takes; `0` paces it at twelve seconds per item. */
     duration?: number
-    /** The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight?, tag?, action? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme, `tag` a short label over the card and `action` `{ label, href, trailing?, target? }` a link under the attribution. */
+    /** The recognitions, in order, each a `RecognitionMarqueeSectionItem`: the quote, its report and firm, the firm marks for each theme, an optional tag and an optional link. */
     items?: RecognitionMarqueeSectionItem[]
     /** In-page id set on the band so a `#hash` link can scroll to it. */
     anchor?: string
@@ -90,7 +90,7 @@
     >
       <ul
         :data-duplicate="duplicate || null"
-        :aria-hidden="duplicate ? 'true' : undefined"
+        :inert="duplicate || undefined"
         class="m-0 flex w-max shrink-0 list-none p-0 motion-reduce:data-[duplicate]:hidden"
       >
         <li
@@ -150,7 +150,6 @@
                     :href="item.action.href"
                     :target="item.action.target"
                     :aria-label="newTabName(item.action)"
-                    :tabindex="duplicate ? -1 : undefined"
                     variant="ghost"
                     size="medium"
                     :icon="item.action.trailing ? 'az az-chevron-right' : ''"

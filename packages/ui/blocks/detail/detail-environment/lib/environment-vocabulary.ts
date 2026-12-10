@@ -84,9 +84,6 @@ export const allowlistEntries = (text: string) =>
     .map((entry) => entry.trim())
     .filter(Boolean)
 
-export const branchSummary = (tracking: EnvironmentSettings['branchTracking']) =>
-  tracking ? `${BRANCH_MODE[tracking.mode]} ${tracking.branch}` : 'Off'
-
 export interface EnvironmentSettingsErrors {
   name?: string
   ipAllowlist?: string

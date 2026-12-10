@@ -80,72 +80,78 @@ afterEach(() => {
   delete document.documentElement.dataset['theme']
 })
 
-describe('CodeEditor Monaco theme', () => {
-  for (const variant of ['light', 'dark'] as const) {
-    it(`gives every token Monaco can paint at least 4.5:1 in the ${variant} theme`, async () => {
-      const theme = themeIn(variant)
-      expect(theme.base).toBe(variant === 'light' ? 'vs' : 'vs-dark')
-      const base = (await loadBaseThemes())[theme.base as 'vs' | 'vs-dark']
-      const rules = [...base.rules, ...theme.rules]
-      const editor = theme.colors['editor.background']!
-      const grounds: [string, string][] = [
-        ['editor', editor],
-        ['current line', over(theme.colors['editor.lineHighlightBackground']!, editor)],
-        ['selection', over(theme.colors['editor.selectionBackground']!, editor)]
-      ]
-      const pairs = tokensOf(rules).flatMap((token) =>
-        grounds.map(
-          ([ground, color]) =>
-            [`"${token}" on ${ground}`, foregroundOf(token, rules), color] as [
-              string,
-              string,
-              string
-            ]
-        )
-      )
-      expect(pairs.length).toBeGreaterThan(100)
-      expect(failures(pairs, 4.5)).toEqual([])
-    })
-
-    it(`gives the editor's own text at least 4.5:1 in the ${variant} theme`, () => {
-      const { colors } = themeIn(variant)
-      const text: [string, string, string][] = [
-        [
-          'line numbers',
-          colors['editorLineNumber.foreground']!,
-          colors['editorGutter.background']!
-        ],
-        [
-          'current line number',
-          colors['editorLineNumber.activeForeground']!,
-          colors['editorGutter.background']!
-        ],
-        ['widget', colors['editorWidget.foreground']!, colors['editorWidget.background']!],
-        [
-          'suggestions',
-          colors['editorSuggestWidget.foreground']!,
-          colors['editorSuggestWidget.background']!
-        ],
-        [
-          'suggestion picked',
-          colors['editorSuggestWidget.foreground']!,
-          over(
-            colors['editorSuggestWidget.selectedBackground']!,
-            colors['editorSuggestWidget.background']!
+describe('CodeEditor', () => {
+  describe('Monaco theme', () => {
+    for (const variant of ['light', 'dark'] as const) {
+      it(`gives every token Monaco can paint at least 4.5:1 in the ${variant} theme`, async () => {
+        const theme = themeIn(variant)
+        expect(theme.base).toBe(variant === 'light' ? 'vs' : 'vs-dark')
+        const base = (await loadBaseThemes())[theme.base as 'vs' | 'vs-dark']
+        const rules = [...base.rules, ...theme.rules]
+        const editor = theme.colors['editor.background']!
+        const grounds: [string, string][] = [
+          ['editor', editor],
+          ['current line', over(theme.colors['editor.lineHighlightBackground']!, editor)],
+          ['selection', over(theme.colors['editor.selectionBackground']!, editor)]
+        ]
+        const pairs = tokensOf(rules).flatMap((token) =>
+          grounds.map(
+            ([ground, color]) =>
+              [`"${token}" on ${ground}`, foregroundOf(token, rules), color] as [
+                string,
+                string,
+                string
+              ]
           )
-        ],
-        ['hover', colors['editorHoverWidget.foreground']!, colors['editorHoverWidget.background']!],
-        ['find field', colors['input.foreground']!, colors['input.background']!]
-      ]
-      expect(failures(text, 4.5)).toEqual([])
-      const marks: [string, string, string][] = [
-        'editorError.foreground',
-        'editorWarning.foreground',
-        'editorInfo.foreground',
-        'editorCursor.foreground',
-        'focusBorder'
-      ].map((id) => [id, colors[id]!, colors['editor.background']!])
-      expect(failures(marks, 3)).toEqual([])
-    })
-  }
+        )
+        expect(pairs.length).toBeGreaterThan(100)
+        expect(failures(pairs, 4.5)).toEqual([])
+      })
+
+      it(`gives the editor's own text at least 4.5:1 in the ${variant} theme`, () => {
+        const { colors } = themeIn(variant)
+        const text: [string, string, string][] = [
+          [
+            'line numbers',
+            colors['editorLineNumber.foreground']!,
+            colors['editorGutter.background']!
+          ],
+          [
+            'current line number',
+            colors['editorLineNumber.activeForeground']!,
+            colors['editorGutter.background']!
+          ],
+          ['widget', colors['editorWidget.foreground']!, colors['editorWidget.background']!],
+          [
+            'suggestions',
+            colors['editorSuggestWidget.foreground']!,
+            colors['editorSuggestWidget.background']!
+          ],
+          [
+            'suggestion picked',
+            colors['editorSuggestWidget.foreground']!,
+            over(
+              colors['editorSuggestWidget.selectedBackground']!,
+              colors['editorSuggestWidget.background']!
+            )
+          ],
+          [
+            'hover',
+            colors['editorHoverWidget.foreground']!,
+            colors['editorHoverWidget.background']!
+          ],
+          ['find field', colors['input.foreground']!, colors['input.background']!]
+        ]
+        expect(failures(text, 4.5)).toEqual([])
+        const marks: [string, string, string][] = [
+          'editorError.foreground',
+          'editorWarning.foreground',
+          'editorInfo.foreground',
+          'editorCursor.foreground',
+          'focusBorder'
+        ].map((id) => [id, colors[id]!, colors['editor.background']!])
+        expect(failures(marks, 3)).toEqual([])
+      })
+    }
+  })
 })

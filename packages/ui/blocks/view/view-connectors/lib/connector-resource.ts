@@ -105,7 +105,7 @@ const HOST =
 const IPV4 = /^(\d{1,3})(\.\d{1,3}){3}$/
 const IPV6 = /^[0-9a-f:]+$/i
 
-export const isOriginAddress = (value: string) =>
+const isOriginAddress = (value: string) =>
   HOST.test(value) || IPV4.test(value) || (value.includes(':') && IPV6.test(value))
 
 export type ConnectorAddressErrors = Partial<Record<keyof ViewConnectorsAddress, string>>
