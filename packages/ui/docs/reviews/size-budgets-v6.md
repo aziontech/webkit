@@ -5816,3 +5816,17 @@ Budget-raise: unpacked package 38,310,000 → 38,340,000 bytes (measured 38,294,
 Budget-raise: new entry agent-setup-card 45.75 KB (measured 45.67 KB, entry and its static imports: CodeBlock, RadioGroup, CopyPromptButton, StatusIndicator, IconButton and Tooltip, the agent list and its snippets); config-provider 15.7 KB → 16.2 KB (measured 16.16 KB), locales-pt-BR 14.05 KB → 14.6 KB (measured 14.54 KB), locales-es 14.2 KB → 14.75 KB (measured 14.68 KB): the agentSetupCard strings (headings, one setup sentence per agent, the status row and Dismiss) in the three catalogs (DECISIONS AOB-1). The package stays within its unpacked budget because the create-agent-onboarding block leaves with it. Owner approved on 2026-12-09 (R4-OD-3).
 
 Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config-provider 16.2 KB → 16.45 KB (measured 16.40 KB), locales-pt-BR 14.6 KB → 14.85 KB (measured 14.80 KB), locales-es 14.75 KB → 15 KB (measured 14.93 KB): AgentSetupCard follows the Azion docs (decision AOB-4): a personal token step with its Link, a snippet per agent with two tabs for Codex and OpenCode, and the longer how-to and token strings in the three locale catalogs. Owner approved raises for this work (R4-OD-3).
+
+## Lane kit-fixes (2026-12-10)
+
+Budget-raise: brand-globe-scene 15 KB → 18.85 KB (measured 18.76 KB): SpinningGlobe is retired (F12-KF-1), so the brand globe scene draws NetworkMap projection="globe", the one globe the site keeps; its land, city and edge-location data replaces the smaller SpinningGlobe drawing.
+
+Budget-raise: site-page 10.75 KB → 10.85 KB (measured 10.80 KB): the scene registry keeps SpinningGlobe as a data alias that loads NetworkMap with projection="globe", so stored page JSON naming the retired scene still renders (F12-KF-1).
+
+Budget-raise: feature-scroll-section 28 KB → 28.1 KB (measured 28.04 KB): the same scene-registry alias for the retired SpinningGlobe scene (F12-KF-1).
+
+Budget-raise: feature-tabs-section 59.9 KB → 60 KB (measured 59.95 KB): the same scene-registry alias for the retired SpinningGlobe scene (F12-KF-1), plus the chart tooltip's scale-aware placement (F12-KF-2).
+
+Budget-raise: console-application-scene 125.85 KB → 125.9 KB (measured 125.86 KB): the chart tooltip and pointer divide their measurements by the ConsoleMockup scale, so the tooltip lands on the hovered point inside a scaled product visual (F12-KF-2).
+
+Budget-raise: chart-tooltip 3.2 KB → 3.25 KB (measured 3.21 KB): the tooltip measures its panel in the chart's layout space and keeps inside the chart on both axes (F12-KF-2).
