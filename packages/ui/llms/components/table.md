@@ -1,6 +1,6 @@
 # Table
 
-> The table's parts and its markup-only root. Compose the anatomy by hand (`Table.Header` / `Table.Body` / `Table.Row` / `Table.HeadCell` / `Table.Cell`): the component owns markup, tokens, accessibility, column sizing (an emphasized principal column), sortable headers, selectable rows and a **freeze system** for sticky columns (an actions column) and a sticky header. The root is light: it frames the scroll viewport, the toolbar band (`title` / `toolbar` slots) and the `footer`, and loads no table engine. For repeated records pass `data` + `columns` to [`data-table`](data-table.md) instead: DataTable renders through these same parts, and the context-aware toolbar parts (`TableSearch`, `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`) and the cell presets (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableCellActions`) go in its slots. Inside a hand-composed `Table` the toolbar parts have no rows to act on. **What the compound carries.** `@aziontech/ui/table` attaches only the structural parts (`Header`, `Body`, `Footer`, `Caption`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar`), so a hand-composed table costs what its parts cost. The toolbar controls and the cell presets compose `Tooltip`, `DropdownMenu`, `Popover`, `Input` and `CopyButton`; each is imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`, …) and is not attached to the compound, so a screen pays only for the ones it renders. **Cell presets.** Six presets render the cells every list repeats, each inside a cell (or a DataTable `#cell-<id>` slot): `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark on an address outside the app only (never on an in-app route), a tooltip naming the destination, underline on hover; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge; `href` and a string `to` pass the shared `safeHref` check, so an unsafe scheme (`javascript:`, `data:`, any scheme but `http`, `https`, `mailto`, `tel`) or a protocol-relative `//host` renders the label as plain text with no link, tooltip or external mark), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). **Types** (declared in `injection-key.ts`, re-exported by `./table`): the column and slot types DataTable takes (`TableColumn`, `TableCellSlotProps`, `TableHeaderSlotProps`, `TableToolbarSlotProps`, `TableStateSnapshot`, `TableExposed`, `TableAppliedFilter`, `TableFilterField`, `TableDensity`), so a page can type its columns from the compound it already imports. Their shapes are documented in [`data-table`](data-table.md).
+> The table's parts and its markup-only root. Compose the anatomy by hand (`Table.Header` / `Table.Body` / `Table.Row` / `Table.HeadCell` / `Table.Cell`): the component owns markup, tokens, accessibility, column sizing (an emphasized principal column), sortable headers, selectable rows and a **freeze system** for sticky columns (an actions column) and a sticky header. The root is light: it frames the scroll viewport, the toolbar band (`title` / `toolbar` slots) and the `footer`, and loads no table engine. For repeated records pass `data` + `columns` to [`data-table`](data-table.md) instead: DataTable renders through these same parts, and the context-aware toolbar parts (`TableSearch`, `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`) and the cell presets (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellCategory`, `TableCellTags`, `TableCellTime`, `TableCellActions`) go in its slots. Inside a hand-composed `Table` the toolbar parts have no rows to act on. **What the compound carries.** `@aziontech/ui/table` attaches only the structural parts (`Header`, `Body`, `Footer`, `Caption`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar`), so a hand-composed table costs what its parts cost. The toolbar controls and the cell presets compose `Tooltip`, `DropdownMenu`, `Popover`, `Input` and `CopyButton`; each is imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`, …) and is not attached to the compound, so a screen pays only for the ones it renders. **Cell presets.** Seven presets render the cells every list repeats, each inside a cell (or a DataTable `#cell-<id>` slot): `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark on an address outside the app only (never on an in-app route), a tooltip naming the destination, underline on hover; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge; `href` and a string `to` pass the shared `safeHref` check, so an unsafe scheme (`javascript:`, `data:`, any scheme but `http`, `https`, `mailto`, `tel`) or a protocol-relative `//host` renders the label as plain text with no link, tooltip or external mark), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellCategory` (which kind a row is, an environment, a type or a tier: one neutral `Tag` that takes no severity, so a category never competes with the row's status colour), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). **Types** (declared in `injection-key.ts`, re-exported by `./table`): the column and slot types DataTable takes (`TableColumn`, `TableCellSlotProps`, `TableHeaderSlotProps`, `TableToolbarSlotProps`, `TableStateSnapshot`, `TableExposed`, `TableAppliedFilter`, `TableFilterField`, `TableDensity`), so a page can type its columns from the compound it already imports. Their shapes are documented in [`data-table`](data-table.md).
 
 - Import: `import TableRoot from '@aziontech/ui/table-root'`
 - Compound import (dot notation, not tree-shakeable): `import Table from '@aziontech/ui/table'`
@@ -19,6 +19,7 @@
 - Compose `Table` by hand only for small, static tables; for repeated data use `data-table`, which renders through these parts.
 - Mark the row-actions cell `type="action"` with `frozen="end"` so it pins to the trailing edge, and give the principal cell `principal` (or `grow="2"`).
 - Name the table: a `Table.Caption` labels it (`aria-labelledby`), or pass `aria-label` on the root.
+- Draw a category (an environment, a type, a tier) with `TableCellCategory`, never a coloured `Tag`: one status chip per row, and the category stays neutral.
 - Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.
 - Import the root alone from `table-root`, or each part from its own entry (`table-row`), when only a few parts are used.
 
@@ -86,6 +87,7 @@
 - `@aziontech/ui/table-head-cell`
 - `@aziontech/ui/table-cell`
 - `@aziontech/ui/table-cell-status`
+- `@aziontech/ui/table-cell-category`
 - `@aziontech/ui/table-cell-link`
 - `@aziontech/ui/table-cell-id`
 - `@aziontech/ui/table-cell-time`
@@ -117,7 +119,8 @@
 - `table-live-button/table-live-button.vue` — context-aware live-tail toggle (a `Button`, outlined, label from the catalog `Live` with a leading dot that turns success-coloured and pulses while live, `motion-reduce:animate-none`). Reads and drives the table's live tail through the injected context; `v-model` (`boolean`, default `false`, emits `update:modelValue`) holds it, and `aria-pressed` mirrors it. Disabled while the table is `loading`. Prop `disabled?: boolean`. The app starts and stops its stream on `update:modelValue`; the table never fetches.
 - `table-cell-link/table-cell-link.vue` — cross-resource link preset. Props `label?: string`, `href?: string` (outside the app: an absolute address with a scheme or a leading `//` opens in a new tab with the external mark and a visually hidden `(opens in a new tab)`; a relative address is an in-app link in the same tab, with no mark), `to?: string | Record<string, unknown>` (in-app; the app's registered `RouterLink`, else a plain `href`; never the external mark), `destination?: string` (tooltip `Open <label> in <destination>`), `icon?: string` (default `''`; a glyph class drawn before the name in `var(--text-muted)`, outside the link and `aria-hidden`, naming the provider or the resource type: `az az-github` for a repository, `az az-workloads` for a workload), `copyable?: boolean` (a small copy button right after the label and its `+N` count, never pushed to the far end of a wide cell), `copyValue?: string`, `more?: OverflowCountItem[]`, `noun?: OverflowCountNoun` (default `undefined`; what the `more` values are, the same name as `TableCellTags`). `description?: string` (default `''`; a muted `text-body-xs` second line under the name, outside the link so the link's name stays the label, `__description`: the requester under a ticket subject). `wrapLines?: boolean` (default `false`, the same name as DataTable's; the name wraps onto two lines and breaks a long address where it must, instead of truncating to one, so a list of similar domains or subjects stays tell-apart on a phone; A7-265, A7-056). Clicks stop at the link so a row click does not also fire. No `href`/`to` renders plain truncating text with no mark and no tooltip.
 - `table-cell-id/table-cell-id.vue` — identifier preset: the value (`dir="ltr"`, tabular numbers, truncating) and a `CopyButton` pinned to the end edge named `Copy <resource> ID`. Props `value?: string | number`, `resource?: string`.
-- `table-cell-status/table-cell-status.vue` — status preset: one `Tag` (`size="medium"`, truncating). Props `label?: string` (empty renders a muted dash), `severity?: TagSeverity` (default `neutral`), `icon?: string`. Use it over a bare `Tag` in a cell: it is the shared empty-dash rule. Use `status-indicator` for a live dot plus text, and `severity-tag` for a log severity.
+- `table-cell-status/table-cell-status.vue` — status preset: one `Tag` (`size="medium"`, truncating, the label text `dir="auto"`). Props `label?: string` (empty renders a muted dash), `severity?: TagSeverity` (default `neutral`), `icon?: string`. Use it over a bare `Tag` in a cell: it is the shared empty-dash rule. Use `status-indicator` for a live dot plus text, and `severity-tag` for a log severity.
+- `table-cell-category/table-cell-category.vue` — category preset: renders `TableCellStatus` with `severity="neutral"` fixed, so it is one neutral `Tag` (`size="medium"`, truncating) or a muted dash, with `data-slot="table-cell-category"` and the testid fallback `table-cell-category` (passed to `TableCellStatus` as its `data-testid`, so a consumer's `data-testid` still wins). Exports `TableCellCategoryProps`. Props `label?: string` (default `''`; the category text, empty renders the dash), `icon?: string` (default `''`; a leading glyph class shared by every value of the column, or one per value from a shared map). No severity prop: a category says which kind, not how it is going, so its colour is a constant (decision F12-NP-1). Its part word `category` is a table domain part (`DOMAIN_PARTS.table` in `packages/ui/scripts/lib/naming-rules.mjs`). Use `TableCellStatus` for a status, and `TableCellTags` for several labels.
 - `table-cell-tags/table-cell-tags.vue` — tag list preset: neutral tags, as many as fit the cell (measured with a `ResizeObserver` against a hidden ruler), the rest behind an `OverflowCount`. Props `items?: string[]` (empty renders a muted dash), `icon?: string`, `noun?: OverflowCountNoun` (default `tag` / `tags` from the catalog).
 - `table-cell-time/table-cell-time.vue` — last-modified preset: the author's `Avatar` (name on its tooltip; an email reads as a name) and a `<time datetime>` with the relative time (`just now` under 45 s), the absolute time on its tooltip and in visually hidden text. One shared minute clock re-renders every mounted cell; under a `ConfigProvider` with `now` set, every cell reads that reference time instead, so an example, a test or a server render prints the same text wherever and whenever it renders. Props `value?: string | number | Date` (an epoch with 15 digits or more reads as microseconds, like `Timestamp`, with which it shares parsing and relative phrasing; empty or unparseable renders a muted dash), `author?: string`, `avatarSrc?: string`.
 - `table-cell-actions/table-cell-actions.vue` — row actions preset: a `DropdownMenu` (`side="bottom"` + `align="end"`) triggered by an outlined ellipsis `IconButton` named `Actions for <name>`. Props `name?: string`, `disabled?: boolean`. Emits `select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]`; `DropdownMenuItemValue` (`string | number`) is re-exported by `./table`. Default slot: `DropdownMenu.Group`s of `DropdownMenu.Item`s.
@@ -142,7 +145,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - Density and wrapping: `data-density="compact"` on the root shrinks the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.truncate` inside a cell) wrap, except identifiers: `code`, `kbd`, `samp`, `[dir=ltr]` and `text-label-code-*` elements, and any `.truncate` inside them, keep `white-space: nowrap`, so a token such as `p-(--spacing-2xl)` or an ID never splits at a hyphen; they truncate instead. A compact header is `Table.Header density="compact"`.
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
 - List states (`CODE_QUALITY.md` § 3.7, decision R1-TABLE-3): while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) in a second `tbody` right after its rows, so the rows' own `tbody` keeps a plain last-child rule that a virtual scroll does not restyle (A7-032) holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row, as before. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
-- Hover-free devices: a touch screen shows the sort glyph only on the sorted column, as on a pointer screen with no hover; tapping a sortable header sorts it, and keyboard focus reveals the sort button.
+- Hover-free devices: on a coarse pointer the sort button shows on every sortable column (`pointer-coarse:opacity-100`), so a touch screen has a visible control to tap; tapping it sorts. On a fine pointer it shows on hover, on keyboard focus and on the sorted column.
 
 ## Accessibility
 
@@ -152,8 +155,44 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including muted header text.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs. The pulse is an essential status signal (it shows the stream is running, and stops when the stream stops), so it takes `animate-status-pulse` (the catalog's status pulse; `animate-pulse` is the Skeleton loading placeholder's); the user stops it with the same button, and `motion-reduce:animate-none` keeps it still.
-- Touch target ≥40×40 px on the sort button and row action controls. A `TableCellLink` link keeps its text height; on a coarse pointer a hidden `data-slot="touch-target"` span inside the anchor makes its hit area 44 px tall without moving the text (TT01). A blocked or plain label has no hit area.
+- Touch target: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer. A `TableCellLink` link keeps its text height; on a coarse pointer a hidden `data-slot="touch-target"` span inside the anchor makes its hit area 44 px tall without moving the text (TT01). A blocked or plain label has no hit area.
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
+
+## Right-to-left
+
+- Layout: logical utilities only (`start-` / `end-`, `ps-` / `pe-`, `text-start`); frozen columns pin to the inline start and end edges and the scroll cue sits on the inline edges, so `frozen="end"` pins to the left under `dir="rtl"`.
+- Icons: the external mark of `TableCellLink` and the sort glyph do not mirror; a directional glyph passed as `icon` mirrors through the shared directional set, never `rtl:rotate-180`.
+- Keyboard: the sort button takes `Enter` / `Space` only; no arrow keys, so nothing changes under `rtl`.
+- User data: `TableCellId` wraps the identifier in `dir="ltr"`; `TableCellTags` gives each tag text `dir="auto"`; `TableCellTime` gives its relative time `dir="auto"`; `TableCellStatus` and `TableCellCategory` give the label text `dir="auto"`, since a category such as an environment name is often the app's data.
+
+## Internationalization
+
+| Key                                                                                          | English source                                                                         | Override prop                  |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------ |
+| `listState.loading` / `listState.loadingMore`                                               | `Loading` · `Loading more`                                                             | —                              |
+| `listState.errorTitle` / `listState.retry`                                                  | `Could not load the list` · `Try again` (the root's `error` message shows under it)   | —                              |
+| `listState.emptyTitle` / `listState.noMatch`                                                | `No items` · `No matches`                                                              | `emptyTitle`, `noMatch`        |
+| `listState.loadMore`, `listState.count`                                                     | `Load more` · `{count} result` / `{count} results` (spoken)                            | —                              |
+| `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted`              | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column`                   | —                              |
+| `tableSearch.placeholder` / `label` / `focusShortcut`                                        | `Search` · `Search the table` · `Focus search`                                         | `placeholder`, `aria-label`    |
+| `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label`               | `Export CSV` · `Refresh` · `Live`                                                      | —                              |
+| `tableCellLink.open` / `openIn` / `openInNewTab` / `copy`                                    | `Open {label}` · `Open {label} in {destination}` · `Open {label} in a new tab` · `Copy {label}` | —                     |
+| `tableCellId.copy` / `copyResource`                                                          | `Copy ID` · `Copy {resource} ID` (`resource` fills the blank)                          | —                              |
+| `tableCellTags.noun`                                                                         | `tag` / `tags` (plural)                                                                | `noun`                         |
+| `tableCellTime.justNow`                                                                      | `just now`                                                                             | —                              |
+| `common.newTab`                                                                              | `(opens in a new tab)`, after an external `TableCellLink`                              | —                              |
+| `tableCellActions.label` / `labelFor`                                                        | `Row actions` · `Actions for {name}`                                                   | `name`                         |
+
+- The list states of a hand-composed `Table` render through `ListState`, so they read the `listState` keys; the `table.*` keys (`Select all rows`, `No data yet`, `Could not load the data`, …) are read by `DataTable` and listed in [`data-table`](data-table.md).
+- The strings come from the locale catalog with the locale of the nearest `ConfigProvider`: `TableCellTime` reads them and its `Intl` formatters through `useLocale`, every other part through `useTranslate`. `TableCellStatus` and `TableCellCategory` render only the label the app passes and have no built-in strings.
+- Formatting: `TableCellTime` formats with `Intl.DateTimeFormat` and `Intl.RelativeTimeFormat`; `TableCellTags` counts its `+N` overflow with `Intl.PluralRules` through the catalog plural. No other part formats.
+
+## Responsive
+
+- Container queries: the root is `@container/table`; below `@md` of the table the `toolbar` slot moves under the title.
+- Narrow (≤ 640 px or a narrow container): the grid keeps its columns and scrolls sideways inside the viewport, with the scroll cue on the edge that hides columns; the cell presets truncate their label instead of wrapping, unless the root's `wrapLines` (or `TableCellLink`'s own) lets them wrap.
+- Touch: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer; a `TableCellLink` gets a 44 px tall hit area on a coarse pointer. The sort button shows on every sortable column on a coarse pointer, and on hover, focus and the sorted column on a fine pointer; tapping it sorts (the header cell itself is not a control).
+- Reflow: a data table is the WCAG 1.4.10 exception for two-dimensional content: the viewport scrolls horizontally inside the table, never the page.
 
 ## Examples
 
@@ -209,6 +248,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
   import DataTable from '@aziontech/ui/data-table'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
@@ -227,6 +267,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
       name: 'storefront',
       repository: 'example/storefront',
       status: 'Active',
+      environment: 'Production',
       domains: ['shop.example.com', 'www.shop.example.com', 'm.shop.example.com'],
       tags: ['production', 'checkout', 'payments', 'europe'],
       updatedAt: new Date(NOW - 2 * HOUR),
@@ -237,6 +278,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
       name: 'image-optimizer',
       repository: 'example/image-optimizer',
       status: 'Pending',
+      environment: 'Staging',
       domains: ['img.example.com'],
       tags: ['media'],
       updatedAt: new Date(NOW - 26 * HOUR),
@@ -247,6 +289,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
       name: 'docs-portal',
       repository: '',
       status: 'Failed',
+      environment: '',
       domains: ['docs.example.com', 'help.example.com'],
       tags: [],
       updatedAt: new Date(NOW - 9 * 24 * HOUR),
@@ -257,6 +300,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
   const columns = [
     { accessorKey: 'name', header: 'Name', principal: true },
     { accessorKey: 'status', header: 'Status', minWidth: 96 },
+    { accessorKey: 'environment', header: 'Environment', minWidth: 140 },
     { accessorKey: 'id', header: 'ID', minWidth: 140 },
     { accessorKey: 'repository', header: 'Repository', grow: 2 },
     { accessorKey: 'domains', header: 'Domain', grow: 2 },
@@ -281,6 +325,12 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
           :label="row.name"
           :to="`/workloads/${row.id}`"
           destination="Workloads"
+        />
+      </template>
+      <template #cell-environment="{ value }">
+        <TableCellCategory
+          :label="value"
+          icon="az az-layers"
         />
       </template>
       <template #cell-id="{ value }">

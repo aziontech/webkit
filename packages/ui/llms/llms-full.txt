@@ -2491,7 +2491,7 @@ Descriptions, groups and keywords: foundations/icons.md.
 - Surface: app
 - Source: `blocks/account/account-activity-history/account-activity-history.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-activity-history")`
-- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, CopyButton, DataTable, `DataTablePagination`, DateRangePicker, EmptyState, IconButton, PageHeader, PropertyFilter, Table, `TableCellTime`, Tag, Tooltip, `use-collection`
+- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, CopyButton, DataTable, `DataTablePagination`, DateRangePicker, EmptyState, IconButton, PageHeader, PropertyFilter, Table, `TableCellCategory`, `TableCellTime`, Tag, Tooltip, `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2814,7 +2814,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-cha
 - Surface: app
 - Source: `blocks/account/account-deployment-settings/account-deployment-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-deployment-settings")`
-- Components: Accordion, Alert, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Item, Kbd, PageHeader, Pagination, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, Table, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-shortcuts`
+- Components: Accordion, Alert, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Item, Kbd, PageHeader, Pagination, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, Table, `TableCellActions`, `TableCellCategory`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-form`, `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2924,7 +2924,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-dep
 - Surface: app
 - Source: `blocks/account/account-hierarchy/account-hierarchy.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-hierarchy")`
-- Components: Alert, Avatar, Button, Card, ConfirmDialog, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Input, Kbd, KeyValueList, Link, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, Table, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tabs, Tag, Toast, Tooltip, `use-locale`, `use-shortcuts`
+- Components: Alert, Avatar, Button, Card, ConfirmDialog, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Input, Kbd, KeyValueList, Link, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, Table, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tabs, Tag, Toast, Tooltip, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -5823,7 +5823,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-wizar
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: Alert, BarList, Button, Card, Chart, ChartCard, DataTable, `DataTablePagination`, EmptyState, Hint, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellStatus`, Tag, `use-locale`
+- Components: Alert, BarList, Button, Card, Chart, ChartCard, DataTable, `DataTablePagination`, EmptyState, Hint, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -5868,7 +5868,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - J. Empty regions — `EmptyState`, `Button` (required)
 - K. Alerts by type — `BarList` (required)
 - L. Highest risk and Open alerts — `DataTable` (required)
-- M. Alert status — `TableCellStatus`, `Tag` (required)
+- M. Alert status — `TableCellStatus`, `TableCellCategory` (required)
 - N. Load failure — `Alert` (required)
 
 What each part takes: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/dashboard-alerts.md).
@@ -6099,7 +6099,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-breakdown/dashboard-breakdown.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-breakdown")`
-- Components: Alert, Button, Chart, ChartCard, DataTable, DonutChart, DropdownMenu, EmptyState, Hint, IconButton, PageHeader, Progress, Select, StatTile, Tag, Toast, ToggleGroup, `use-locale`, `utils/csv`
+- Components: Alert, Button, Chart, ChartCard, DataTable, DonutChart, DropdownMenu, EmptyState, Hint, IconButton, PageHeader, Progress, Select, StatTile, `TableCellCategory`, Tag, Toast, ToggleGroup, `use-locale`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6142,7 +6142,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - K. Current split — `DonutChart` (required)
 - L. Top contributors — `DataTable` (required)
 - M. Empty regions — `EmptyState` (required)
-- N. Category and change — `Tag` (required)
+- N. Category and change — `TableCellCategory` and `Tag` (required)
 - O. Share of total — `Progress` (required)
 - P. Load failure — `Alert` (required)
 
@@ -7452,7 +7452,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-deplo
 - Surface: app
 - Source: `blocks/detail/detail-dns-zone/detail-dns-zone.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-dns-zone")`
-- Components: Alert, Button, Card, CollectionPreferences, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, IconButton, Input, `InputGroupRoot`, `ItemList`, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SaveBar, SettingsGroup, SettingsRow, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-file-picker`, `use-shortcuts`
+- Components: Alert, Button, Card, CollectionPreferences, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, IconButton, Input, `InputGroupRoot`, `ItemList`, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SaveBar, SettingsGroup, SettingsRow, Switch, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-form`, `azion-ui-navigation`
 
 ## Asked as
@@ -7576,12 +7576,12 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 
 # DetailDomainsCard (`detail/detail-domains-card`)
 
-> The domains card of a resource settings tab: a borderless data-driven table of the addresses the resource answers on, each with its environment as the row's one medium tag, its deployment policy as text, its certifica…
+> The domains card of a resource settings tab: a borderless data-driven table of the addresses the resource answers on, each with its environment as the row's one category chip, its deployment policy as text, its certif…
 
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `TableCellActions`, Tag
+- Components: Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `TableCellActions`, `TableCellCategory`
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -7608,7 +7608,7 @@ A short list of the things one resource is attached to, shown in place inside it
 
 - A. Container — `Card` (required)
 - B. Attached table — `DataTable` (required)
-- C. Environment chip — `Tag` (optional)
+- C. Environment chip — `TableCellCategory` (optional)
 - D. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - E. Footer — `Button` (required)
 - F. Load failure — `Alert` (optional)
@@ -7629,7 +7629,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-domai
 ## Do
 
 - Keep the card unpadded and the table borderless, so there is one border around the whole list.
-- Keep one chip per row: the Environment `Tag` (neutral, medium); every other attribute is plain text, with a glyph where it helps.
+- Keep one chip per row: the Environment `TableCellCategory`; every other attribute is plain text, with a glyph where it helps.
 - Leave a cell empty when the attribute does not apply to that record.
 - Hide the row menu on records the user cannot change, rather than showing disabled options.
 - Count the records in the footer with the right singular or plural noun.
@@ -8308,7 +8308,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Alert, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-reference-labels`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -8345,7 +8345,7 @@ What each part takes: [blocks/detail/detail-version.md](blocks/detail/detail-ver
 
 ## List tabs
 
-Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
+Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Its Function column resolves the instance's function id through `useReferenceLabels` with the loaded function options: a function that no longer exists reads `Unknown function (ID n)` as a warning `StatusIndicator`, never a link to nothing. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
 
 ## Creating and not found
 
@@ -8739,7 +8739,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-function.
 - Surface: app
 - Source: `blocks/edit/edit-resource/edit-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-resource")`
-- Components: Alert, AttributeEditor, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, ConsoleLayout, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, Tabs, Tag, Textarea, Toast, Tooltip, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, AttributeEditor, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, ConsoleLayout, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, `TableCellCategory`, Tabs, Tag, Textarea, Toast, Tooltip, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -9062,7 +9062,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 - Surface: app
 - Source: `blocks/edit/edit-schema/edit-schema.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-schema")`
-- Components: Alert, AttributeEditor, Button, Card, Checkbox, CodeEditor, ConfirmDialog, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, Field, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, SettingsGroup, Switch, `TableCellActions`, Tag, Toast, Tooltip, `use-file-picker`, `use-shortcuts`, `utils/csv`, `utils/focus-invalid`
+- Components: Alert, AttributeEditor, Button, Card, Checkbox, CodeEditor, ConfirmDialog, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, Field, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, SettingsGroup, Switch, `TableCellActions`, `TableCellCategory`, Tag, Toast, Tooltip, `use-file-picker`, `use-shortcuts`, `utils/csv`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-tables`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -12297,7 +12297,7 @@ Reduced states the page handles:
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: Alert, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, IconButton, PageHeader, PropertyFilter, StatusIndicator, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`
+- Components: Alert, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, IconButton, PageHeader, PropertyFilter, StatusIndicator, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -12388,8 +12388,10 @@ Reduced states the page handles:
   without it the collection exports the loaded page only, so name the copied action for what it
   writes (Download this page as CSV).
 - **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2
-  list endpoints), so a reference cell shows the id with `TableCellId` until the name resolves,
-  never Unknown for a lookup that has not run.
+  list endpoints), so resolve the names with `useReferenceLabels`: it batches the ids on the page
+  into one lookup, shows the id while it runs, and tells an id that does not exist
+  (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for
+  a lookup that has not run. The Environment column is a `TableCellCategory`.
 
 ## Do
 
@@ -12444,7 +12446,7 @@ Reduced states the page handles:
 - Empty: every resource was deleted on an account that is not new (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resource and Documentation replaces the table.
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
-- Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
+- Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment as a `TableCellCategory` and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related
@@ -25657,7 +25659,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 # Table
 
-> The table's parts and its markup-only root. Compose the anatomy by hand (`Table.Header` / `Table.Body` / `Table.Row` / `Table.HeadCell` / `Table.Cell`): the component owns markup, tokens, accessibility, column sizing (an emphasized principal column), sortable headers, selectable rows and a **freeze system** for sticky columns (an actions column) and a sticky header. The root is light: it frames the scroll viewport, the toolbar band (`title` / `toolbar` slots) and the `footer`, and loads no table engine. For repeated records pass `data` + `columns` to `data-table` instead: DataTable renders through these same parts, and the context-aware toolbar parts (`TableSearch`, `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`) and the cell presets (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableCellActions`) go in its slots. Inside a hand-composed `Table` the toolbar parts have no rows to act on. **What the compound carries.** `@aziontech/ui/table` attaches only the structural parts (`Header`, `Body`, `Footer`, `Caption`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar`), so a hand-composed table costs what its parts cost. The toolbar controls and the cell presets compose `Tooltip`, `DropdownMenu`, `Popover`, `Input` and `CopyButton`; each is imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`, …) and is not attached to the compound, so a screen pays only for the ones it renders. **Cell presets.** Six presets render the cells every list repeats, each inside a cell (or a DataTable `#cell-<id>` slot): `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark on an address outside the app only (never on an in-app route), a tooltip naming the destination, underline on hover; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge; `href` and a string `to` pass the shared `safeHref` check, so an unsafe scheme (`javascript:`, `data:`, any scheme but `http`, `https`, `mailto`, `tel`) or a protocol-relative `//host` renders the label as plain text with no link, tooltip or external mark), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). **Types** (declared in `injection-key.ts`, re-exported by `./table`): the column and slot types DataTable takes (`TableColumn`, `TableCellSlotProps`, `TableHeaderSlotProps`, `TableToolbarSlotProps`, `TableStateSnapshot`, `TableExposed`, `TableAppliedFilter`, `TableFilterField`, `TableDensity`), so a page can type its columns from the compound it already imports. Their shapes are documented in `data-table`.
+> The table's parts and its markup-only root. Compose the anatomy by hand (`Table.Header` / `Table.Body` / `Table.Row` / `Table.HeadCell` / `Table.Cell`): the component owns markup, tokens, accessibility, column sizing (an emphasized principal column), sortable headers, selectable rows and a **freeze system** for sticky columns (an actions column) and a sticky header. The root is light: it frames the scroll viewport, the toolbar band (`title` / `toolbar` slots) and the `footer`, and loads no table engine. For repeated records pass `data` + `columns` to `data-table` instead: DataTable renders through these same parts, and the context-aware toolbar parts (`TableSearch`, `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`) and the cell presets (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellCategory`, `TableCellTags`, `TableCellTime`, `TableCellActions`) go in its slots. Inside a hand-composed `Table` the toolbar parts have no rows to act on. **What the compound carries.** `@aziontech/ui/table` attaches only the structural parts (`Header`, `Body`, `Footer`, `Caption`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar`), so a hand-composed table costs what its parts cost. The toolbar controls and the cell presets compose `Tooltip`, `DropdownMenu`, `Popover`, `Input` and `CopyButton`; each is imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`, …) and is not attached to the compound, so a screen pays only for the ones it renders. **Cell presets.** Seven presets render the cells every list repeats, each inside a cell (or a DataTable `#cell-<id>` slot): `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark on an address outside the app only (never on an in-app route), a tooltip naming the destination, underline on hover; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge; `href` and a string `to` pass the shared `safeHref` check, so an unsafe scheme (`javascript:`, `data:`, any scheme but `http`, `https`, `mailto`, `tel`) or a protocol-relative `//host` renders the label as plain text with no link, tooltip or external mark), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellCategory` (which kind a row is, an environment, a type or a tier: one neutral `Tag` that takes no severity, so a category never competes with the row's status colour), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). **Types** (declared in `injection-key.ts`, re-exported by `./table`): the column and slot types DataTable takes (`TableColumn`, `TableCellSlotProps`, `TableHeaderSlotProps`, `TableToolbarSlotProps`, `TableStateSnapshot`, `TableExposed`, `TableAppliedFilter`, `TableFilterField`, `TableDensity`), so a page can type its columns from the compound it already imports. Their shapes are documented in `data-table`.
 
 - Import: `import TableRoot from '@aziontech/ui/table-root'`
 - Compound import (dot notation, not tree-shakeable): `import Table from '@aziontech/ui/table'`
@@ -25675,6 +25677,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Compose `Table` by hand only for small, static tables; for repeated data use `data-table`, which renders through these parts.
 - Mark the row-actions cell `type="action"` with `frozen="end"` so it pins to the trailing edge, and give the principal cell `principal` (or `grow="2"`).
 - Name the table: a `Table.Caption` labels it (`aria-labelledby`), or pass `aria-label` on the root.
+- Draw a category (an environment, a type, a tier) with `TableCellCategory`, never a coloured `Tag`: one status chip per row, and the category stays neutral.
 - Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.
 - Import the root alone from `table-root`, or each part from its own entry (`table-row`), when only a few parts are used.
 
@@ -25741,6 +25744,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `@aziontech/ui/table-head-cell`
 - `@aziontech/ui/table-cell`
 - `@aziontech/ui/table-cell-status`
+- `@aziontech/ui/table-cell-category`
 - `@aziontech/ui/table-cell-link`
 - `@aziontech/ui/table-cell-id`
 - `@aziontech/ui/table-cell-time`
@@ -25772,7 +25776,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `table-live-button/table-live-button.vue` — context-aware live-tail toggle (a `Button`, outlined, label from the catalog `Live` with a leading dot that turns success-coloured and pulses while live, `motion-reduce:anim…
 - `table-cell-link/table-cell-link.vue` — cross-resource link preset.
 - `table-cell-id/table-cell-id.vue` — identifier preset: the value (`dir="ltr"`, tabular numbers, truncating) and a `CopyButton` pinned to the end edge named `Copy <resource> ID`.
-- `table-cell-status/table-cell-status.vue` — status preset: one `Tag` (`size="medium"`, truncating).
+- `table-cell-status/table-cell-status.vue` — status preset: one `Tag` (`size="medium"`, truncating, the label text `dir="auto"`).
+- `table-cell-category/table-cell-category.vue` — category preset: renders `TableCellStatus` with `severity="neutral"` fixed, so it is one neutral `Tag` (`size="medium"`, truncating) or a muted dash, with `data-slot="ta…
 - `table-cell-tags/table-cell-tags.vue` — tag list preset: neutral tags, as many as fit the cell (measured with a `ResizeObserver` against a hidden ruler), the rest behind an `OverflowCount`.
 - `table-cell-time/table-cell-time.vue` — last-modified preset: the author's `Avatar` (name on its tooltip; an email reads as a name) and a `<time datetime>` with the relative time (`just now` under 45 s), the absolute…
 - `table-cell-actions/table-cell-actions.vue` — row actions preset: a `DropdownMenu` (`side="bottom"` + `align="end"`) triggered by an outlined ellipsis `IconButton` named `Actions for <name>`.
@@ -25797,7 +25802,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - Density and wrapping: `data-density="compact"` on the root shrinks the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.truncate` inside a cell) wrap, except identifiers: `code`, `kbd`, `samp`, `[dir=ltr]` and `text-label-code-*` elements, and any `.truncate` inside them, keep `white-space: nowrap`, so a token such as `p-(--spacing-2xl)` or an ID never splits at a hyphen; they truncate instead. A compact header is `Table.Header density="compact"`.
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
 - List states (`CODE_QUALITY.md` § 3.7, decision R1-TABLE-3): while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) in a second `tbody` right after its rows, so the rows' own `tbody` keeps a plain last-child rule that a virtual scroll does not restyle (A7-032) holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row, as before. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
-- Hover-free devices: a touch screen shows the sort glyph only on the sorted column, as on a pointer screen with no hover; tapping a sortable header sorts it, and keyboard focus reveals the sort button.
+- Hover-free devices: on a coarse pointer the sort button shows on every sortable column (`pointer-coarse:opacity-100`), so a touch screen has a visible control to tap; tapping it sorts. On a fine pointer it shows on hover, on keyboard focus and on the sorted column.
 
 ## Accessibility
 
@@ -38180,6 +38185,49 @@ function usePlacement(options: UsePlacementOptions): UsePlacementReturn
 ## Other exports
 
 `getClippingBoundary` · `computePlacement` · `Align` · `CollisionPadding` · `ComputePlacementInput` · `ComputePlacementResult` · `PhysicalSide` · `Rect` · `Side` · `Size`. Signatures and fields: [composables/use-placement.md](composables/use-placement.md).
+
+---
+
+<!-- composables/use-reference-labels.md -->
+
+# useReferenceLabels
+
+Composable `@aziontech/ui/use-reference-labels`. The signatures and option tables below are read from its typed source, [`src/composables/use-reference-labels/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-reference-labels/index.ts).
+
+```ts
+import { useReferenceLabels } from '@aziontech/ui/use-reference-labels'
+import type { UseReferenceLabelsOptions, UseReferenceLabelsReturn, ReferenceLabelId, ReferenceLabelState, ReferenceLabelOption } from '@aziontech/ui/use-reference-labels'
+```
+
+## `useReferenceLabels`
+
+```ts
+function useReferenceLabels(options: UseReferenceLabelsOptions): UseReferenceLabelsReturn
+```
+
+## `UseReferenceLabelsOptions`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `ids` | `MaybeRefOrGetter<readonly (ReferenceLabelId \| null \| undefined)[]>` | yes | The ids the screen shows now; null, undefined and empty strings are no id. |
+| `noun` | `MaybeRefOrGetter<string>` | yes | What one id points at, lower case, from the app's own translated catalog. |
+| `known` | `MaybeRefOrGetter<readonly ReferenceLabelOption[]>` | no | Names the page already holds; they answer first and are never fetched. |
+| `knownLoading` | `MaybeRefOrGetter<boolean>` | no | The known names are still loading: unanswered ids stay loading and no lookup starts. |
+| `load` | `( ids: string[], context: { signal: AbortSignal } ) => Promise<readonly ReferenceLabelOption[]>` | no | Fetches the names of every id no other source answered, in one call per batch. |
+
+## `UseReferenceLabelsReturn`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `labelOf` | `(id: ReferenceLabelId \| null \| undefined) => string` | yes | The text to show for an id: its name, the id while loading, or the unresolved text. |
+| `stateOf` | `(id: ReferenceLabelId \| null \| undefined) => ReferenceLabelState` | yes | Where the id stands: none, loading, resolved, missing or error. |
+| `loading` | `Readonly<Ref<boolean>>` | yes | Some current id is loading. |
+| `error` | `Readonly<Ref<unknown>>` | yes | What the last failed lookup threw, while a current id is in error; null otherwise. |
+| `reload` | `() => Promise<void>` | yes | Looks up every current id again in one call; never rejects. |
+
+## Other exports
+
+`ReferenceLabelId` · `ReferenceLabelState` · `ReferenceLabelOption`. Signatures and fields: [composables/use-reference-labels.md](composables/use-reference-labels.md).
 
 ---
 

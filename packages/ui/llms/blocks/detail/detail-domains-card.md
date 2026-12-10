@@ -1,11 +1,11 @@
 # DetailDomainsCard (`detail/detail-domains-card`)
 
-> The domains card of a resource settings tab: a borderless data-driven table of the addresses the resource answers on, each with its environment as the row's one medium tag, its deployment policy as text, its certificate as a verified glyph and text, and a row actions menu, over a footer that counts them and adds one. Rendered in the Domains section of a resource’s Settings tab, where an environment-less domain leaves its Environment and Policy cells empty and the count reads domain or domains. Built from `Card`, `DataTable`, `Tag`, `TableCellActions` and `Button`.
+> The domains card of a resource settings tab: a borderless data-driven table of the addresses the resource answers on, each with its environment as the row's one category chip, its deployment policy as text, its certificate as a verified glyph and text, and a row actions menu, over a footer that counts them and adds one. Rendered in the Domains section of a resource’s Settings tab, where an environment-less domain leaves its Environment and Policy cells empty and the count reads domain or domains. Built from `Card`, `DataTable`, `TableCellCategory`, `TableCellActions` and `Button`.
 
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `TableCellActions`, [Tag](../../components/tag.md)
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `TableCellActions`, `TableCellCategory`
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -38,9 +38,9 @@ A short list of the things one resource is attached to, shown in place inside it
 
 A data-driven `DataTable :bordered="false"` given `:data`, `:columns` and `row-key`, one row per attached record, each cell rendered through a `#cell-<accessorKey>` slot. The first column is `principal` and carries the record's name (the domain). The last column is `type: 'action'` with no header text. No sorting, search or paging: if the list needs them, it is a record table instead. It sets `stackable`: on a phone each domain becomes a card with its environment, policy and certificate under the name, so the environment is never cut under the actions column.
 
-### C. Environment chip — `Tag` (optional)
+### C. Environment chip — `TableCellCategory` (optional)
 
-One chip per row, following `skills/azion-ui-tables`: Environment is a `Tag` with `severity="neutral"`, `size="medium"`, `rounded` and the layers glyph. Policy is plain text and Certificate is the verified glyph beside plain text, so the row keeps one chip. A record without an environment leaves its Environment and Policy cells empty instead of printing a placeholder.
+One chip per row, following `skills/azion-ui-tables`: Environment is a `TableCellCategory` with the layers glyph (one neutral severity, so no environment reads as a status). Policy is plain text and Certificate is the verified glyph beside plain text, so the row keeps one chip. A record without an environment leaves its Environment and Policy cells empty instead of printing a placeholder.
 
 ### D. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
@@ -99,7 +99,7 @@ Then delete `sample.ts` and its import.
 ## Do
 
 - Keep the card unpadded and the table borderless, so there is one border around the whole list.
-- Keep one chip per row: the Environment `Tag` (neutral, medium); every other attribute is plain text, with a glyph where it helps.
+- Keep one chip per row: the Environment `TableCellCategory`; every other attribute is plain text, with a glyph where it helps.
 - Leave a cell empty when the attribute does not apply to that record.
 - Hide the row menu on records the user cannot change, rather than showing disabled options.
 - Count the records in the footer with the right singular or plural noun.
@@ -167,7 +167,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
   import { sampleDomains } from './sample'
@@ -250,10 +250,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
           :loading="loading"
         >
           <template #cell-environment="{ value }">
-            <Tag
-              v-if="value"
-              severity="neutral"
-              size="medium"
+            <TableCellCategory
               icon="az az-layers"
               :label="value"
             />
