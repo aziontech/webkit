@@ -107,6 +107,7 @@
 @source "../node_modules/@aziontech/ui/src/assets/scenes/console-trace/console-trace-data.ts";
 @source "../node_modules/@aziontech/ui/src/assets/scenes/console-trace/console-trace-scene.vue";
 @source "../node_modules/@aziontech/ui/src/assets/scenes/diagram-set/diagram-set-scene.vue";
+@source "../node_modules/@aziontech/ui/src/assets/scenes/recognition-seal/recognition-seal-scene.vue";
 @source "../node_modules/@aziontech/ui/src/assets/scenes/runtime-api/composables/use-scroll-progress.ts";
 @source "../node_modules/@aziontech/ui/src/assets/scenes/runtime-api/runtime-api-cloud.vue";
 @source "../node_modules/@aziontech/ui/src/assets/scenes/runtime-api/runtime-api-data.ts";
@@ -566,6 +567,7 @@
 @source "../node_modules/@aziontech/ui/src/components/content/timestamp/timestamp.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/video-player/lib/format-time.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/video-player/video-player.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/collection-controls/collection-controls.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-preferences/collection-preferences.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-preferences/lib/table-columns.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/composables/use-data-grid-cells.ts";
@@ -1324,6 +1326,7 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-pinned-row/lib/measure.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-pinned-row/use-pinned-row.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-placement/composables/use-anchoring.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-placement/composables/use-panel-style-writer.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-placement/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-placement/lib/clipping-boundary.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-placement/lib/compute-placement.ts";
@@ -1341,6 +1344,7 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-select-search/use-select-search.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-shortcuts/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-shortcuts/lib/keys.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-shortcuts/lib/pass-press.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-shortcuts/lib/typing-target.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-shortcuts/use-shortcuts-enabled.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-shortcuts/use-shortcuts.ts";

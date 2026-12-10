@@ -1506,12 +1506,6 @@
       "version": "5.13.0",
       "files": [
         {
-          "path": "src/blocks/table-view-collection-controls.vue",
-          "source": "blocks/view/view-table/parts/collection-controls.vue",
-          "variant": "Data",
-          "checksum": "sha256:3707d8f9bd902039f8ffc1227154e21e6038cef7fb843296f3a3d03f31a5b582"
-        },
-        {
           "path": "src/blocks/table-view.deployments.ts",
           "source": "blocks/view/view-table/lib/deployments.ts",
           "variant": "Data",
@@ -1532,7 +1526,6 @@
           "source": "blocks/view/view-table/view-table.vue",
           "variant": "Default",
           "imports": {
-            "./parts/collection-controls.vue": "./table-view-collection-controls.vue",
             "./sample": "./table-view.sample"
           },
           "checksum": "sha256:e4b72f7bd2f9f61bd70421b704a272bb10f3245059b8aa4a3a8033e49c269b12"

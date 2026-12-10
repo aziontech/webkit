@@ -122,6 +122,19 @@ export const DATA_TERMS = {
   'article-index-section': ['blog index', 'article index', 'resource hub', 'blog list'],
   'newsletter-section': ['newsletter', 'newsletter signup', 'subscribe to newsletter'],
   'filter-menu': ['filter menu', 'add filter', 'filter dropdown', 'faceted filter'],
+  'collection-controls': [
+    'table toolbar',
+    'table controls',
+    'list toolbar',
+    'collection toolbar',
+    'filter and refresh',
+    'refresh button',
+    'download csv',
+    'export csv',
+    'table settings',
+    'barra de ferramentas da tabela',
+    'barra de herramientas de la tabla'
+  ],
   'property-filter': [
     'query bar',
     'filter by property',

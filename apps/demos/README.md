@@ -166,7 +166,7 @@ node ../../packages/ui/src/cli/cli.js add account/account-onboarding-form --dest
 ```
 
 `add` writes kebab-case files named after the block (`table-view.vue`) with its parts and sample
-data beside it (`table-view-collection-controls.vue`, `table-view.sample.ts`); parts the demo never
+data beside it (`table-view.deployments.ts`, `table-view.sample.ts`); parts the demo never
 renders are dropped with `remove <path>`. The blocks take their data as props and report what the
 user did as events, so most copies change only their imports, re-sorted for the app's lint. The
 content changes, which `npx @aziontech/ui diff <file>` lists:
