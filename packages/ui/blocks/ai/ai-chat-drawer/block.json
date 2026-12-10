@@ -51,7 +51,8 @@
     "parts/drawer-chat-composer.vue",
     "parts/drawer-chat-header.vue",
     "parts/drawer-chat-start.vue",
-    "parts/workload-overview.vue"
+    "parts/workload-overview.vue",
+    "chat-drawer-copy.ts"
   ],
   "variants": [
     {
