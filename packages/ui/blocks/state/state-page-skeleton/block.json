@@ -21,7 +21,12 @@
     "shell skeleton"
   ],
   "skills": ["azion-ui-states"],
-  "files": ["parts/session-fields.vue", "parts/session-header.vue", "parts/session-wire.vue"],
+  "files": [
+    "parts/session-fields.vue",
+    "parts/session-header.vue",
+    "parts/session-wire.vue",
+    "page-skeleton-copy.ts"
+  ],
   "primary": {
     "name": "Overview",
     "file": "state-page-skeleton.vue"

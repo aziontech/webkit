@@ -1,10 +1,21 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import { computed } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import type { FileRow } from '../lib/file-rows'
 
-  defineProps<{ pending: FileRow | null }>()
+  const props = withDefaults(
+    defineProps<{
+      pending: FileRow | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 
   const emit = defineEmits<{
     confirm: [event: Event]
@@ -16,23 +27,19 @@
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="pending?.kind === 'folder' ? 'Delete folder' : 'Delete file'"
+    :title="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
     size="medium"
-    :confirm-label="pending?.kind === 'folder' ? 'Delete folder' : 'Delete file'"
+    :confirm-label="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
     :confirmation-phrase="pending?.name ?? ''"
     @confirm="(event: Event) => emit('confirm', event)"
   >
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
         severity="warning"
-        label="Once confirmed, this action can't be reversed."
+        :label="copy.deleteWarning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{
-          pending?.kind === 'folder'
-            ? 'The selected folder will be deleted, along with all its files.'
-            : 'The selected file will be deleted.'
-        }}
+        {{ pending?.kind === 'folder' ? copy.deleteFolderConsequence : copy.deleteFileConsequence }}
       </p>
     </div>
   </ConfirmDialog>

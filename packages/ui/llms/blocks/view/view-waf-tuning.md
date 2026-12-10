@@ -124,6 +124,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `waf-tuning-copy.ts`; pass `labels` with any key (`{ allowSelected: 'Permitir selecionadas' }`) to replace it.
 - **Header action:** "Allow selected" (disabled), then "Allow 2 selected".
 - **No match:** "No matching rules", "No rule, IP address, country or path matches “cache”.", "Clear search".
 - **Settings labels:** "Time range", "Minimum hits".
@@ -177,4 +178,5 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/view/view-waf-tuning/view-waf-tuning.vue` (`Default`)
 - `blocks/view/view-waf-tuning/sample.ts`
+- `blocks/view/view-waf-tuning/waf-tuning-copy.ts`
 - `blocks/view/view-waf-tuning/parts/allow-dialog.vue`

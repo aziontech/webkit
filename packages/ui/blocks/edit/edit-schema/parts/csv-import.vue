@@ -8,19 +8,27 @@
   import { computed } from 'vue'
 
   import type { SchemaEditorCsvFile } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  const props = defineProps<{
-    file: SchemaEditorCsvFile | null
-    tokens: { file: SchemaEditorCsvFile; error: string | undefined }[]
-    headers: readonly string[]
-    rows: readonly Readonly<Record<string, string>>[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      file: SchemaEditorCsvFile | null
+      tokens: { file: SchemaEditorCsvFile; error: string | undefined }[]
+      headers: readonly string[]
+      rows: readonly Readonly<Record<string, string>>[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     files: [files: FileList | File[] | null]
     pick: []
     remove: []
   }>()
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const previewColumns = computed(() =>
     props.headers.map((header): TableColumn => ({ accessorKey: header, header, minWidth: 120 }))
@@ -32,19 +40,19 @@
 
 <template>
   <SettingsGroup
-    label="Import data from CSV"
-    hint="Optional. The first line names the columns; the types are guessed from the values and can be changed below. Every row is inserted after the table is created."
+    :label="copy.csvGroup"
+    :hint="copy.csvGroupHint"
   >
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
       <FileDropzone
         v-if="!file"
         accept=".csv,text/csv"
-        description="One .csv file, comma-separated, up to 10 MB."
+        :description="copy.csvDropDescription"
         @drop="(_event, files) => emit('files', files)"
       >
         <Button
           type="button"
-          label="Browse files"
+          :label="copy.browseFiles"
           variant="secondary"
           size="medium"
           @click="emit('pick')"
@@ -57,16 +65,14 @@
       />
       <template v-if="rows.length">
         <p class="m-0 text-body-sm text-(--text-muted)">
-          {{ headers.length }} columns and {{ rows.length }}
-          {{ rows.length === 1 ? 'row' : 'rows' }} read. The first {{ preview.length }} below; the
-          columns were filled from the header.
+          {{ copy.csvRead(headers.length, rows.length, preview.length) }}
         </p>
         <DataTable
           :data="preview"
           :columns="previewColumns"
           row-key="__row"
           :bordered="true"
-          aria-label="CSV preview"
+          :aria-label="copy.csvPreview"
         />
       </template>
     </div>

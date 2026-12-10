@@ -6,7 +6,9 @@
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item-root'
   import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
+  import { computed } from 'vue'
 
+  import { FIRST_USE_COPY, type FirstUseCopy } from '../first-use-copy'
   import type { FirstUsePromo } from '../state-first-use.vue'
 
   export interface FirstUsePromosProps {
@@ -14,9 +16,15 @@
     agentSetupHref: string
     /** The promotions shown, in order. */
     promos: FirstUsePromo[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FirstUseCopy>
   }
 
-  defineProps<FirstUsePromosProps>()
+  const props = withDefaults(defineProps<FirstUsePromosProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
 
   const agentMarks = [
     { name: 'Claude', src: claudeMark, mono: false },
@@ -90,12 +98,10 @@
             </span>
 
             <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-heading-2xs text-(--text-default)"
-                >Start from a Catalog template</span
-              >
-              <span class="text-pretty text-body-sm text-(--text-muted)"
-                >Deploy a framework starter and the resource that serves it, in one step.</span
-              >
+              <span class="text-heading-2xs text-(--text-default)">{{ copy.catalogTitle }}</span>
+              <span class="text-pretty text-body-sm text-(--text-muted)">{{
+                copy.catalogDescription
+              }}</span>
             </span>
 
             <i
@@ -103,7 +109,7 @@
               :class="CORNER_ICON_CLASS"
               aria-hidden="true"
             />
-            <span class="sr-only">(opens in a new tab)</span>
+            <span class="sr-only">{{ copy.opensInNewTab }}</span>
           </span>
         </Item>
       </template>
@@ -141,10 +147,10 @@
             </span>
 
             <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-heading-2xs text-(--text-default)">Set up your coding agent</span>
-              <span class="text-pretty text-body-sm text-(--text-muted)"
-                >Give your editor a prompt that teaches it to build and deploy here.</span
-              >
+              <span class="text-heading-2xs text-(--text-default)">{{ copy.agentTitle }}</span>
+              <span class="text-pretty text-body-sm text-(--text-muted)">{{
+                copy.agentDescription
+              }}</span>
             </span>
 
             <i

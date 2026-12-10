@@ -188,6 +188,7 @@ here yet, never a form whose Save goes nowhere.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/resource-copy.ts`; pass `labels` with any key (`{ projectChanged: 'Configurações do projeto alteradas.' }`) to replace it.
 - **Heading:** "Settings", with one sentence ending in a period, e.g. "Core configuration for this project."
 - **Section titles:** short nouns, e.g. "General", "Modules", "Subscription modules", "Status".
 - **Row descriptions:** one sentence that says what the setting does, e.g. "When disabled, the project stops serving traffic."

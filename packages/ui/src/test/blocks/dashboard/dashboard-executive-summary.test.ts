@@ -98,4 +98,16 @@ describe('dashboard/dashboard-executive-summary', () => {
     await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
   })
+
+  it('rewords the page and its cards through labels', () => {
+    const view = render(DashboardExecutiveSummary, {
+      props: {
+        labels: { title: 'Resumo executivo', commentary: 'Comentários', export: 'Exportar' }
+      }
+    })
+    expect(view.container.textContent).toContain('Resumo executivo')
+    expect(view.container.textContent).toContain('Comentários')
+    expect(view.getByRole('button', { name: 'Exportar' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Net revenue retention')
+  })
 })

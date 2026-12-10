@@ -3,9 +3,10 @@
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { useId } from 'vue'
+  import { computed, useId } from 'vue'
 
   import type { ServiceWizardForm, ServiceWizardNames } from '../lib/service-wizard'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import { domainTypes, platformDomainSuffix } from '../sample'
 
   export interface ServiceDomainCardProps {
@@ -13,12 +14,17 @@
     errors: Record<string, string>
     /** The names the service, deployment and domain get. */
     names: ServiceWizardNames
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  defineProps<ServiceDomainCardProps>()
+  const props = withDefaults(defineProps<ServiceDomainCardProps>(), { labels: () => ({}) })
 
   /** The domain and deployment answers. */
   const form = defineModel<ServiceWizardForm>('form', { required: true })
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
+  const address = computed(() => `https://${props.names.domain}`)
 
   const suffixId = `service-domain-suffix-${useId()}`
 
@@ -30,7 +36,7 @@
 <template>
   <Card
     :padded="false"
-    title="Domain"
+    :title="copy.domainTitle"
   >
     <template #default>
       <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
@@ -39,7 +45,7 @@
           :options="domainTypes"
           size="large"
           fluid
-          aria-label="Where the domain comes from"
+          :aria-label="copy.domainTypeLabel"
         />
 
         <Field
@@ -47,11 +53,11 @@
           required
           :invalid="!!errors.domainPrefix"
         >
-          <Field.Label>Domain prefix</Field.Label>
+          <Field.Label>{{ copy.domainPrefix }}</Field.Label>
           <Input
             v-model="form.domainPrefix"
             size="large"
-            placeholder="my-first-app"
+            :placeholder="copy.appPlaceholder"
             :aria-describedby="suffixId"
           >
             <template #trailing>
@@ -66,12 +72,9 @@
           <span
             :id="suffixId"
             hidden
-            >Ends in {{ platformDomainSuffix }}</span
+            >{{ copy.domainSuffix(platformDomainSuffix) }}</span
           >
-          <Field.Description>{{
-            errors.domainPrefix ||
-            'Lowercase letters, numbers and hyphens. Anything else is folded into a hyphen. It also names the service and its deployment.'
-          }}</Field.Description>
+          <Field.Description>{{ errors.domainPrefix || copy.domainPrefixHint }}</Field.Description>
         </Field>
 
         <template v-else>
@@ -79,32 +82,26 @@
             required
             :invalid="!!errors.domainHost"
           >
-            <Field.Label>Domain</Field.Label>
+            <Field.Label>{{ copy.domainTitle }}</Field.Label>
             <Input
               v-model="form.domainHost"
               size="large"
-              placeholder="www.example.com"
+              :placeholder="copy.domainHostPlaceholder"
             />
-            <Field.Description>{{
-              errors.domainHost ||
-              'A full hostname, like www.example.com. Add its DNS record once the service exists. The run does not wait on it.'
-            }}</Field.Description>
+            <Field.Description>{{ errors.domainHost || copy.domainHostHint }}</Field.Description>
           </Field>
 
           <Field
             required
             :invalid="!!errors.name"
           >
-            <Field.Label>Name</Field.Label>
+            <Field.Label>{{ copy.nameTitle }}</Field.Label>
             <Input
               v-model="form.name"
               size="large"
-              placeholder="my-first-app"
+              :placeholder="copy.appPlaceholder"
             />
-            <Field.Description>{{
-              errors.name ||
-              'Lowercase letters, numbers and hyphens. It also names the deployment created for it.'
-            }}</Field.Description>
+            <Field.Description>{{ errors.name || copy.serviceNameHint }}</Field.Description>
           </Field>
         </template>
       </div>
@@ -112,7 +109,7 @@
       <div
         class="flex flex-col gap-(--spacing-xs) border-t border-(--border-default) p-(--spacing-md)"
       >
-        <p class="text-label-sm text-(--text-default)">Traffic arrives on</p>
+        <p class="text-label-sm text-(--text-default)">{{ copy.trafficArrivesOn }}</p>
         <div
           :data-empty="!names.domain || null"
           :class="DOMAIN_SLOT_CLASS"
@@ -125,23 +122,20 @@
             v-if="names.domain"
             class="min-w-0 truncate text-label-sm text-(--text-default)"
           >
-            https://{{ names.domain }}
+            {{ address }}
           </span>
           <span
             v-else
             class="text-label-sm text-(--text-muted)"
           >
-            {{
-              form.domainType !== 'own'
-                ? 'Type a prefix to see the domain.'
-                : 'Type a hostname to see the address.'
-            }}
+            {{ form.domainType !== 'own' ? copy.prefixPreviewEmpty : copy.hostPreviewEmpty }}
           </span>
         </div>
         <p class="text-label-sm text-(--text-muted)">
-          The service is created as
-          <span class="text-(--text-default)">{{ names.service || 'unnamed' }}</span>. Add more
-          domains to it once it exists.
+          {{ copy.serviceCreatedAs }}
+          <span class="text-(--text-default)">{{ names.service || copy.unnamed }}</span>{{
+            copy.serviceCreatedAsEnd
+          }}
         </p>
       </div>
     </template>

@@ -7,19 +7,32 @@
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
   import QrCode from '@aziontech/ui/qr-code'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
   import { useCodeCheck } from '../composables/use-code-check'
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { mfaAccount as account, mfaSetupKey as setupKey, recoveryCodes } from '../sample'
   import AuthCard from './auth-card.vue'
+
+  export interface MfaSetupCardProps {
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
+  }
+
+  const props = withDefaults(defineProps<MfaSetupCardProps>(), { labels: () => ({}) })
+
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const otpauthUri = `otpauth://totp/Azion:${encodeURIComponent(account)}?secret=${setupKey.replaceAll(' ', '')}&issuer=Azion`
 
   const recoveryText = recoveryCodes.join('\n')
   const codesSaved = ref(false)
-  const continueHint = computed(() =>
-    codesSaved.value ? '' : 'Confirm that you saved the recovery codes to continue.'
-  )
+  const continueHint = computed(() => (codesSaved.value ? '' : copy.value.confirmCodesSaved))
 
   const downloadCodes = () => {
     const url = URL.createObjectURL(new Blob([`${recoveryText}\n`], { type: 'text/plain' }))
@@ -42,12 +55,11 @@
   const codeCheck = useCodeCheck({
     code,
     length: 6,
-    messages: {
-      empty: 'Enter the 6-digit code from the app.',
-      short: 'Enter all 6 digits of the code.',
-      rejected:
-        'That code is not valid. Enter the current code; the app changes it every 30 seconds.'
-    },
+    messages: () => ({
+      empty: copy.value.appCodeEmpty,
+      short: copy.value.appCodeShort,
+      rejected: copy.value.appCodeRejected
+    }),
     focus: focusCode,
     onAccepted: () => {
       enabled.value = true
@@ -65,8 +77,8 @@
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
         size="large"
-        title="Set up multi-factor authentication"
-        description="Add a second step to sign in: a code from an authenticator app on your phone."
+        :title="copy.mfaSetupTitle"
+        :description="copy.mfaSetupDescription"
       />
 
       <Alert
@@ -74,7 +86,7 @@
         v-if="enabled"
         severity="success"
         size="small"
-        label="Multi-factor authentication is on. Save your recovery codes before you continue."
+        :label="copy.mfaEnabled"
       />
       <Alert
         key="alert-2"
@@ -82,11 +94,10 @@
         severity="warning"
         size="small"
       >
-        We could not check the code, and multi-factor authentication is still off. Try again in a
-        moment.
+        {{ copy.mfaUnreachable }}
         <template #actions>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="secondary"
             size="small"
             :loading="verifying"
@@ -99,29 +110,26 @@
         <ol
           class="flex list-decimal flex-col gap-(--spacing-xs) ps-(--spacing-lg) text-body-sm text-(--text-default)"
         >
-          <li>Install an authenticator app, such as Google Authenticator, on your phone.</li>
-          <li>In the app, add an account and choose to scan a QR code.</li>
-          <li>
-            Scan this code, or open it in the app on this phone, then enter the 6-digit code the app
-            shows.
-          </li>
+          <li>{{ copy.mfaStepInstall }}</li>
+          <li>{{ copy.mfaStepAdd }}</li>
+          <li>{{ copy.mfaStepScan }}</li>
         </ol>
 
         <div class="flex flex-col items-center gap-(--spacing-sm)">
           <QrCode
             :value="otpauthUri"
-            :aria-label="`QR code to add ${account} to an authenticator app`"
+            :aria-label="copy.qrCodeLabel(account)"
           />
           <a
             :href="otpauthUri"
             class="text-link inline-flex min-h-10 items-center text-body-sm"
-            >Open in authenticator app</a
+            >{{ copy.openInApp }}</a
           >
         </div>
 
         <div class="flex flex-col gap-(--spacing-2xs)">
-          <p class="text-label-sm text-(--text-default)">Can't scan the code?</p>
-          <p class="text-body-sm text-(--text-muted)">Enter this setup key in the app instead.</p>
+          <p class="text-label-sm text-(--text-default)">{{ copy.cantScan }}</p>
+          <p class="text-body-sm text-(--text-muted)">{{ copy.enterSetupKey }}</p>
           <div :class="SETUP_KEY_CLASS">
             <code
               class="text-label-code-sm text-(--text-default)"
@@ -130,8 +138,8 @@
             >
             <CopyButton
               :value="setupKey.replaceAll(' ', '')"
-              aria-label="Copy setup key"
-              copied-label="Setup key copied"
+              :aria-label="copy.copySetupKey"
+              :copied-label="copy.setupKeyCopied"
               size="small"
             />
           </div>
@@ -139,12 +147,12 @@
 
         <form
           class="flex flex-col gap-(--spacing-lg)"
-          aria-label="Verify the authenticator app"
+          :aria-label="copy.verifyAppForm"
           novalidate
           @submit.prevent="verify"
         >
           <Field :invalid="!!codeError">
-            <Field.Label for="mfa-setup-code">Authentication code</Field.Label>
+            <Field.Label for="mfa-setup-code">{{ copy.authenticationCode }}</Field.Label>
             <OtpInput
               id="mfa-setup-code"
               v-model="code"
@@ -153,14 +161,12 @@
               @update:model-value="codeCheck.clearError"
               @complete="verify"
             />
-            <Field.Description>{{
-              codeError || 'The 6-digit code from the app, after you scan.'
-            }}</Field.Description>
+            <Field.Description>{{ codeError || copy.setupCodeDescription }}</Field.Description>
           </Field>
 
           <Button
             type="submit"
-            label="Verify code"
+            :label="copy.verifyCode"
             variant="primary"
             size="large"
             class="w-full"
@@ -179,16 +185,15 @@
               id="mfa-setup-recovery-title"
               class="text-label-md text-(--text-default)"
             >
-              Save your recovery codes
+              {{ copy.saveRecoveryCodes }}
             </h2>
             <p class="text-body-sm text-(--text-muted)">
-              If you lose your phone, sign in with one of these codes. Each code works once. Keep
-              them somewhere safe, such as a password manager; they are not shown again.
+              {{ copy.recoveryCodesDescription }}
             </p>
           </div>
           <ul
             class="grid grid-cols-2 gap-x-(--spacing-md) gap-y-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) p-(--spacing-sm)"
-            aria-label="Recovery codes"
+            :aria-label="copy.recoveryCodes"
           >
             <li
               v-for="recoveryCode in recoveryCodes"
@@ -201,7 +206,7 @@
           </ul>
           <div class="flex flex-wrap items-center gap-(--spacing-xs)">
             <Button
-              label="Download"
+              :label="copy.download"
               variant="outline"
               size="medium"
               icon="az az-download"
@@ -209,8 +214,8 @@
             />
             <CopyButton
               :value="recoveryText"
-              aria-label="Copy recovery codes"
-              copied-label="Recovery codes copied"
+              :aria-label="copy.copyRecoveryCodes"
+              :copied-label="copy.recoveryCodesCopied"
               variant="outline"
               size="medium"
             />
@@ -224,13 +229,13 @@
             name="codesSaved"
           />
           <Field.Content>
-            <Field.Label for="mfa-setup-codes-saved">I saved these codes</Field.Label>
+            <Field.Label for="mfa-setup-codes-saved">{{ copy.codesSaved }}</Field.Label>
           </Field.Content>
         </Field>
 
         <div class="flex flex-col gap-(--spacing-2xs)">
           <Button
-            label="Continue to Console"
+            :label="copy.continueToConsole"
             variant="primary"
             size="large"
             class="w-full"

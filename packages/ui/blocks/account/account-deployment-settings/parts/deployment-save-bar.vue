@@ -6,6 +6,11 @@
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
+  import {
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
+
   export interface DeploymentSaveBarProps {
     /** The defaults differ from the saved ones. */
     dirty: boolean
@@ -15,9 +20,13 @@
     rewritten: string[]
     /** The binding policy those settings take. */
     bindingLabel: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = defineProps<DeploymentSaveBarProps>()
+  const props = withDefaults(defineProps<DeploymentSaveBarProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'save-shortcut': [event: KeyboardEvent]
@@ -25,18 +34,25 @@
     save: [event: MouseEvent]
   }>()
 
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const confirmOpen = ref(false)
   const count = computed(() => props.rewritten.length)
   const message = computed(() =>
     count.value
-      ? `Saving moves ${count.value} ${count.value === 1 ? 'setting' : 'settings'} to the ${props.bindingLabel} binding policy.`
-      : 'You have unsaved changes.'
+      ? copy.value.saveBarRewrite(count.value, props.bindingLabel)
+      : copy.value.saveBarMessage
   )
-  const confirmDescription = computed(
-    () =>
-      `${props.rewritten.join(', ')} ${count.value === 1 ? 'takes' : 'take'} the ${props.bindingLabel} binding policy. ` +
-      'Their other values and Default stay as they are.'
+  const confirmDescription = computed(() =>
+    copy.value.confirmRewriteDescription(
+      props.rewritten.join(', '),
+      count.value,
+      props.bindingLabel
+    )
   )
 
   const onSaveShortcut = (event: KeyboardEvent) => {
@@ -70,7 +86,7 @@
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -83,7 +99,7 @@
           @click="save"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"
@@ -97,9 +113,9 @@
   <ConfirmDialog
     v-model:open="confirmOpen"
     variant="primary"
-    :title="`Change ${count} Deployment ${count === 1 ? 'Setting' : 'Settings'}`"
+    :title="copy.confirmRewriteTitle(count)"
     :description="confirmDescription"
-    confirm-label="Save"
+    :confirm-label="copy.save"
     size="small"
     @confirm="confirmSave"
   />

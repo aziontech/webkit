@@ -1,5 +1,6 @@
 import type { TraceSpan } from '@aziontech/ui/trace'
 
+import type { QueryEntry, SavedQuery } from './lib/event-query'
 import type {
   EventsExplorerEvent,
   EventsExplorerEventLevel,
@@ -373,3 +374,41 @@ const seedEvents = (): EventsExplorerEvent[] => {
 }
 
 export const sampleEvents: EventsExplorerEvent[] = seedEvents()
+
+export const sampleRecentQueries = (): QueryEntry[] => [
+  {
+    text: 'status >= 500',
+    query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
+  },
+  {
+    text: 'source = security AND level = Warning',
+    query: {
+      tokens: [
+        { propertyKey: 'source', operator: '=', value: 'security' },
+        { propertyKey: 'level', operator: '=', value: 'Warning' }
+      ],
+      operation: 'and'
+    }
+  }
+]
+
+export const sampleSavedQueries = (): SavedQuery[] => [
+  {
+    id: 'q1',
+    name: 'Server errors',
+    text: 'status >= 500',
+    query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
+  },
+  {
+    id: 'q2',
+    name: 'Cache misses on the API',
+    text: 'cacheStatus = MISS AND host = api.example.com',
+    query: {
+      tokens: [
+        { propertyKey: 'cacheStatus', operator: '=', value: 'MISS' },
+        { propertyKey: 'host', operator: '=', value: 'api.example.com' }
+      ],
+      operation: 'and'
+    }
+  }
+]

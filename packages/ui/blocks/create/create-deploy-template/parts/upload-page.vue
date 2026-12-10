@@ -9,7 +9,8 @@
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onMounted, ref } from 'vue'
 
-  import CreateDeployTemplate from '../create-deploy-template.vue'
+  import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
+  import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
   import { sampleUploadedProject } from '../sample'
   import BuildPresetField from './build-preset-field.vue'
   import DeployHeading from './deploy-heading.vue'
@@ -31,6 +32,15 @@
     { path: 'images/hero.webp', bytes: 188928, glyph: 'az az-image' }
   ]
 
+  export interface UploadPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployTemplateLabels
+  }
+
+  const props = withDefaults(defineProps<UploadPageProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
+
   const FILE_LIMIT = 100
   const folderName = 'acme-landing'
 
@@ -39,9 +49,10 @@
   const countFormat = (value: number) => formatNumber(value)
 
   const totalBytes = files.reduce((sum, file) => sum + file.bytes, 0)
-  const folderSummary = `${folderName} · ${countFormat(files.length)} ${
-    files.length === 1 ? 'file' : 'files'
-  } · ${formatFileSize(totalBytes)}`
+  const folderSummary = computed(
+    () =>
+      `${folderName} · ${copy.value.fileCount(countFormat(files.length), files.length)} · ${formatFileSize(totalBytes)}`
+  )
   const shownFiles = files.slice(0, FILE_LIMIT)
   const hiddenFileCount = files.length - shownFiles.length
 
@@ -84,8 +95,9 @@
 <template>
   <CreateDeployTemplate
     data-block="create/create-deploy-template"
-    crumb="Upload a project"
+    :crumb="copy.uploadCrumb"
     :template="sampleUploadedProject"
+    :labels="labels"
     @back="onLeave"
   >
     <div
@@ -96,24 +108,28 @@
       <Card class="w-full">
         <template #default>
           <div class="flex flex-col gap-(--spacing-lg)">
-            <DeployHeading once />
+            <DeployHeading
+              once
+              :labels="labels"
+            />
 
             <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
               <Field required>
-                <Field.Label>Project name</Field.Label>
+                <Field.Label>{{ copy.projectName }}</Field.Label>
                 <Input
                   v-model="projectName"
                   size="large"
-                  placeholder="my-project"
+                  :placeholder="copy.projectNamePlaceholder"
                 />
               </Field>
               <BuildPresetField
                 v-model="preset"
                 :detected-preset="detectedPreset"
+                :labels="labels"
               />
             </div>
 
-            <h3 class="text-heading-2xs text-(--text-default)">Project files</h3>
+            <h3 class="text-heading-2xs text-(--text-default)">{{ copy.projectFiles }}</h3>
             <div class="flex w-full flex-col gap-(--spacing-lg)">
               <div
                 class="overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised)"
@@ -134,12 +150,12 @@
                 <div
                   role="region"
                   tabindex="0"
-                  :aria-label="`Files in ${folderName}`"
+                  :aria-label="copy.filesIn(folderName)"
                   :class="FILE_REGION_CLASS"
                 >
                   <ul
                     class="list-none p-0"
-                    :aria-label="`Files in ${folderName}`"
+                    :aria-label="copy.filesIn(folderName)"
                   >
                     <li
                       v-for="file in shownFiles"
@@ -166,7 +182,7 @@
                     v-if="hiddenFileCount > 0"
                     class="px-(--spacing-sm) py-(--spacing-xs) text-body-xs text-(--text-muted)"
                   >
-                    and {{ countFormat(hiddenFileCount) }} more
+                    {{ copy.moreFiles(countFormat(hiddenFileCount)) }}
                   </p>
                 </div>
               </div>
@@ -175,18 +191,18 @@
                 v-if="!preset"
                 required
               >
-                <Field.Label>Root (/)</Field.Label>
+                <Field.Label>{{ copy.rootLabel }}</Field.Label>
                 <Select
                   :options="rootOptions"
                   v-model="root"
                   size="large"
-                  placeholder="Select a file"
+                  :placeholder="copy.rootPlaceholder"
                 >
                   <Select.Trigger />
                   <Select.Content />
                 </Select>
                 <Field.Description>
-                  No index.html was found, so pick the file served at your site's root.
+                  {{ copy.rootDescription }}
                 </Field.Description>
               </Field>
             </div>
@@ -196,7 +212,7 @@
         <template #footer>
           <Button
             class="w-full"
-            label="Deploy"
+            :label="copy.deploy"
             variant="primary"
             size="large"
             :disabled="!canDeploy"
@@ -205,7 +221,7 @@
       </Card>
 
       <Button
-        label="Browse templates"
+        :label="copy.browseTemplates"
         variant="outline"
         size="medium"
       />

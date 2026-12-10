@@ -202,6 +202,15 @@ describe('detail/detail-environment block', () => {
     expect(missing.container.textContent).toContain('4417299')
   })
 
+  it('replaces its copy through labels', () => {
+    const view = render(DetailEnvironment, {
+      props: { labels: { tabOverview: 'Summary', deployments: 'Recent runs' } }
+    })
+    expect(view.getByRole('tab', { name: /Summary/ })).toBeTruthy()
+    expect(view.container.textContent).toContain('Recent runs')
+    expect(view.queryByRole('tab', { name: /Overview/ })).toBeNull()
+  })
+
   it('accepts IPv4 addresses and CIDR ranges only', () => {
     expect(isAllowlistEntry('203.0.113.0/24')).toBe(true)
     expect(isAllowlistEntry('198.51.100.24')).toBe(true)

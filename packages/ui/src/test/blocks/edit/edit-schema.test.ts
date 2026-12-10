@@ -246,3 +246,19 @@ describe('edit/edit-schema Type picker', () => {
     expect(drawer()).not.toBeNull()
   })
 })
+
+describe('edit/edit-schema labels', () => {
+  it('rewords the drawer and the table through labels', async () => {
+    const labels = {
+      createTable: 'Criar tabela',
+      generalGroup: 'Geral',
+      addColumn: 'Adicionar coluna'
+    }
+    render(EditSchema, { props: { labels } })
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    expect(drawer().textContent).toContain('Criar tabela')
+    expect(drawer().textContent).toContain('Geral')
+    expect(drawer().textContent).toContain('Foreign keys')
+    expect(document.body.textContent).toContain('Adicionar coluna')
+  })
+})

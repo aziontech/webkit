@@ -157,6 +157,7 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/deploy-drawer-copy.ts`; pass `labels` with any key (`{ projectsImpacted: 'Projetos afetados' }`) to replace it.
 - **Trigger, title, commit:** "Deploy" on all three; "Build and deployment" as the title only while a build runs first.
 - **Section hints:** one sentence on what the section decides, e.g. "The project whose domains serve the service."
 - **Version control:** "Change version", named "Change version of <resource>" for assistive technology; search placeholder and `aria-label` "Search versions"; footer "Load 10 more".
@@ -230,6 +231,8 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` (`Service`)
 - `blocks/create/create-deploy-drawer/sample.ts`
 - `blocks/create/create-deploy-drawer/lib/list-format.ts`
+- `blocks/create/create-deploy-drawer/lib/deploy-drawer-copy.ts`
+- `blocks/create/create-deploy-drawer/composables/use-project-card-copy.ts`
 - `blocks/create/create-deploy-drawer/parts/build-item.vue`
 - `blocks/create/create-deploy-drawer/parts/deploy-loading.vue`
 - `blocks/create/create-deploy-drawer/parts/deploy-resources-card.vue`

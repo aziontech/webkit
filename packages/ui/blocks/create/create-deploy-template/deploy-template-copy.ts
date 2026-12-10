@@ -1,0 +1,100 @@
+export const DEPLOY_TEMPLATE_COPY = {
+  headerLabel: 'Console',
+  back: 'Back to Creation Center',
+  home: 'Azion home',
+  account: 'Account settings',
+  crumb: 'Start from a template',
+  cloningFrom: (provider: string) => `Cloning from ${provider}`,
+  connectTitle: 'Connect a Git provider',
+  connectDescription: (template: string, service: string) =>
+    service
+      ? `${template} is cloned into a repository in your account, then deployed to ${service} on every push.`
+      : `${template} is cloned into a repository in your account, then deployed from it on every push.`,
+  connectGithub: 'Continue with GitHub',
+  skipGit: 'Continue without Git',
+  manageProviders: 'Manage connected providers',
+  browseTemplates: 'Browse templates',
+
+  headingTitle: 'Deploy your project',
+  headingOnce:
+    'These files deploy once. Connect a Git provider later to ship every push automatically.',
+  headingPush: 'This repository deploys on every push, automatically.',
+
+  presetLabel: 'Build preset',
+  presetPlaceholder: 'Select a preset',
+  presetNone:
+    'Nothing here names a framework. Pick one to build the project, or leave it empty to serve the files as they are.',
+  presetDetected: 'Detected from your project. Change it if it is wrong.',
+  presetPicked: 'The project is built with this preset.',
+
+  scopeLabel: 'Scope',
+  scopePlaceholder: 'Select a scope',
+  repoNameLabel: 'Repository name',
+  repoNamePlaceholder: 'my-repository',
+  repoNameRequired: 'Repository name is required.',
+  fieldRequired: (label: string) => `${label} is required.`,
+  publicLabel: 'Public repository',
+  publicOn: 'Anyone can see the code. Turn it off to keep the repository private.',
+  publicOff: 'Only people you give access can see the code.',
+  settingsLoading: 'Loading the template settings.',
+  templateSettings: 'Template settings',
+  buildSettings: 'Build and output settings',
+  environmentVariables: 'Environment variables',
+  variablesNote: (template: string) => `These values are passed to the build of ${template}.`,
+  deploy: 'Deploy',
+  shortcutGroup: 'Page',
+
+  variableKey: 'Key',
+  variableValue: 'Value',
+  showValue: 'Show value',
+  hideValue: 'Hide value',
+  secretLabel: 'Secret',
+  secretKept: 'The template keeps this value secret.',
+  secretPlain: 'The template stores this value as plain text.',
+
+  whereTitle: 'Where it runs',
+  whereDescription: 'Select the service that serves the project. Each deploy goes live on it.',
+  searchServices: 'Search services',
+  servicesLabel: 'Services',
+  newService: 'New service',
+  newServicePlaceholder: 'my-service',
+  backLabel: 'Back',
+  continueLabel: 'Continue',
+  moreServices: (count: number) => `${count} more. Type to narrow the list.`,
+  noServiceMatch: (query: string) => `No service matches “${query}”.`,
+  createService: 'Create service',
+  skipService: 'Continue without a service',
+
+  addsTo: 'Adds to',
+  installTitle: 'Configure origin proxy',
+  installDescription:
+    'An integration template adds records and a rule to a service you already run. Nothing is cloned and nothing builds.',
+  thisFieldRequired: 'This field is required.',
+  whatGetsAdded: 'What gets added',
+  landsOn: (service: string) =>
+    `These land on ${service}. The rule opens in its rules for you to save.`,
+  records: 'Records',
+  originRecord: 'Origin',
+  originNotSet: 'not set yet',
+  ruleName: 'Proxy every path',
+  ruleDescription: (origin: string) => `Fetches every request through the ${origin} origin.`,
+  requestPhase: 'Request phase',
+  behaviorsLabel: 'Behaviors',
+  behaviorSetOrigin: 'Set origin',
+  behaviorRequestHeader: 'Add request header',
+  behaviorDeliver: 'Deliver',
+  addTo: (service: string) => `Add to ${service}`,
+
+  uploadCrumb: 'Upload a project',
+  projectName: 'Project name',
+  projectNamePlaceholder: 'my-project',
+  projectFiles: 'Project files',
+  fileCount: (count: string, total: number) => `${count} ${total === 1 ? 'file' : 'files'}`,
+  filesIn: (folder: string) => `Files in ${folder}`,
+  moreFiles: (count: string) => `and ${count} more`,
+  rootLabel: 'Root (/)',
+  rootPlaceholder: 'Select a file',
+  rootDescription: "No index.html was found, so pick the file served at your site's root."
+}
+
+export type DeployTemplateCopy = typeof DEPLOY_TEMPLATE_COPY

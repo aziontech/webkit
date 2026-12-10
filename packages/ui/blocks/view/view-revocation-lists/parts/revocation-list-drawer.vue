@@ -27,6 +27,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { readRevocationListFile, revocationListErrors } from '../lib/revocation-list-form'
+  import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from '../lib/revocation-lists-copy'
   import type { RevocationList, RevocationListValues } from '../view-revocation-lists.vue'
   import RevocationListFacts from './revocation-list-facts.vue'
 
@@ -43,6 +44,8 @@
     now: number
     /** The list pasted when the drawer opens, for a preview. */
     defaultPem?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RevocationListsCopy>
   }
 
   const props = withDefaults(defineProps<RevocationListDrawerProps>(), {
@@ -50,7 +53,8 @@
     takenNames: () => [],
     loading: false,
     error: '',
-    defaultPem: ''
+    defaultPem: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -60,6 +64,7 @@
   const open = defineModel<boolean>('open', { default: false })
 
   const { formatDate } = useLocale()
+  const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
   const { announce } = useAnnouncer()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const picker = useFilePicker({
@@ -73,7 +78,9 @@
   const formEl = ref<HTMLFormElement | null>(null)
 
   const title = computed(() =>
-    props.replacing ? `Replace ${props.replacing.name}` : 'Create revocation list'
+    props.replacing
+      ? copy.value.replaceTitle(props.replacing.name)
+      : copy.value.createRevocationList
   )
   const parsed = computed(() => parsePemRevocationList(form.pem))
   const readable = computed(() => (parsed.value && !parsed.value.invalid ? parsed.value : null))
@@ -86,7 +93,8 @@
           replacing: props.replacing,
           takenNames: props.takenNames,
           now: props.now,
-          formatDate: dateOnly
+          formatDate: dateOnly,
+          copy: copy.value
         })
       : {}
   )
@@ -119,12 +127,14 @@
       form.pem = await readRevocationListFile(file)
       uploadError.value = ''
     } catch {
-      uploadError.value = `${file.name} could not be read. Upload a .crl, .pem or .der file, or paste the list.`
+      uploadError.value = copy.value.uploadError(file.name)
       announce(uploadError.value)
       return
     }
     const list = readable.value
-    announce(list ? `${file.name} loaded, issued by ${list.issuer}.` : `${file.name} loaded.`)
+    announce(
+      list ? copy.value.uploadedFrom(file.name, list.issuer) : copy.value.uploaded(file.name)
+    )
   }
 
   const submit = async (event: Event) => {
@@ -150,7 +160,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: () => title.value,
-    group: 'Drawer',
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !props.loading,
     handler: () => formEl.value?.requestSubmit()
@@ -179,8 +189,8 @@
             <p class="text-body-sm text-(--text-muted)">
               {{
                 replacing
-                  ? `Upload the latest list from ${replacing.issuer}. Workloads that use ${replacing.name} check client certificates against it as soon as it saves.`
-                  : 'Upload the list a certificate authority publishes, so workloads reject the client certificates it revokes.'
+                  ? copy.replaceDescription(replacing.issuer, replacing.name)
+                  : copy.createDescription
               }}
             </p>
           </div>
@@ -194,31 +204,28 @@
             <legend class="sr-only">{{ title }}</legend>
             <SettingsGroup
               v-if="!replacing"
-              label="General"
-              hint="Names the list where workloads pick it for mutual TLS."
+              :label="copy.general"
+              :hint="copy.generalHint"
             >
               <Field
                 required
                 :invalid="Boolean(errors.name)"
               >
-                <Field.Label>Name</Field.Label>
+                <Field.Label>{{ copy.name }}</Field.Label>
                 <Input
                   v-model="form.name"
                   size="large"
                   autocomplete="off"
                   :spellcheck="false"
                 />
-                <Field.Description
-                  >Lowercase words joined by hyphens read best, such as
-                  partners-crl.</Field.Description
-                >
+                <Field.Description>{{ copy.nameDescription }}</Field.Description>
                 <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
               </Field>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Revocation list"
-              hint="The certificate revocation list in PEM or DER format, as the certificate authority publishes it."
+              :label="copy.revocationList"
+              :hint="copy.revocationListHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <Field
@@ -228,10 +235,10 @@
                   <div
                     class="flex min-w-0 flex-wrap items-center justify-between gap-(--spacing-xs)"
                   >
-                    <Field.Label>Revocation list (PEM)</Field.Label>
+                    <Field.Label>{{ copy.pemLabel }}</Field.Label>
                     <Button
                       type="button"
-                      label="Upload file"
+                      :label="copy.uploadFile"
                       icon="az az-upload"
                       variant="outline"
                       size="small"
@@ -243,11 +250,9 @@
                     :rows="8"
                     monospace
                     :spellcheck="false"
-                    placeholder="-----BEGIN X509 CRL-----"
+                    :placeholder="copy.pemPlaceholder"
                   />
-                  <Field.Description
-                    >Paste the list, or upload a .crl, .pem or .der file.</Field.Description
-                  >
+                  <Field.Description>{{ copy.pemDescription }}</Field.Description>
                   <Field.Error v-if="errors.pem || uploadError">{{
                     errors.pem || uploadError
                   }}</Field.Error>
@@ -256,17 +261,18 @@
                 <section
                   v-if="readable"
                   class="flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-muted) bg-(--bg-surface) p-(--spacing-md)"
-                  aria-label="Revocation list details"
+                  :aria-label="copy.detailsAriaLabel"
                   data-testid="revocation-list-details"
                 >
                   <RevocationListFacts
-                    :issuer="readable.issuer || 'No common name'"
+                    :issuer="readable.issuer || copy.noCommonName"
                     :last-update="readable.lastUpdate"
                     :next-update="readable.nextUpdate"
                     :revoked-count="readable.revoked.length"
                     :number="readable.number"
                     :now="now"
-                    label="Revocation list details"
+                    :label="copy.detailsAriaLabel"
+                    :labels="labels"
                   />
                 </section>
               </div>
@@ -288,7 +294,7 @@
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="loading"
@@ -301,7 +307,7 @@
               :loading="loading"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              {{ replacing ? 'Replace list' : 'Create revocation list' }}
+              {{ replacing ? copy.replaceList : copy.createRevocationList }}
               <Kbd
                 meta
                 key-name="enter"

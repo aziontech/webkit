@@ -13,12 +13,13 @@
   import {
     formatScanScore,
     scanColumns,
-    scanSourceLabels,
+    scanSourceLabel,
     scanSourceOptions,
     scanStatusOptions,
-    scanVerdictOptions,
-    scanVerdicts
+    scanVerdict,
+    scanVerdictOptions
   } from '../scan-results-config'
+  import { SCAN_RESULTS_COPY, type ScanResultsCopy } from '../scan-results-copy'
   import FilterSelect from './filter-select.vue'
 
   export interface SubmissionsTableProps {
@@ -28,9 +29,17 @@
     loading: boolean
     /** The search the table opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ScanResultsCopy>
   }
 
-  const props = withDefaults(defineProps<SubmissionsTableProps>(), { defaultSearch: '' })
+  const props = withDefaults(defineProps<SubmissionsTableProps>(), {
+    defaultSearch: '',
+    labels: () => ({})
+  })
+
+  const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
+  const columns = computed(() => scanColumns(copy.value))
 
   const search = ref(props.defaultSearch)
   const status = ref('all')
@@ -58,7 +67,7 @@
       matchesText(
         row,
         search.value,
-        scanColumns.flatMap((column) => column.accessorKey ?? [])
+        columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -71,8 +80,8 @@
         <Input
           v-model="search"
           size="medium"
-          placeholder="Search by name or submitter"
-          aria-label="Search by name or submitter"
+          :placeholder="copy.search"
+          :aria-label="copy.search"
         >
           <template #leading>
             <i
@@ -84,23 +93,23 @@
       </div>
       <FilterSelect
         v-model="status"
-        label="Status"
-        :options="scanStatusOptions"
+        :label="copy.statusFilter"
+        :options="scanStatusOptions(copy)"
       />
       <FilterSelect
         v-model="verdict"
-        label="Verdict"
-        :options="scanVerdictOptions"
+        :label="copy.verdictFilter"
+        :options="scanVerdictOptions(copy)"
       />
       <FilterSelect
         v-model="source"
-        label="Source"
-        :options="scanSourceOptions"
+        :label="copy.sourceFilter"
+        :options="scanSourceOptions(copy)"
       />
     </div>
     <DataTable
       :data="matchingRows"
-      :columns="scanColumns"
+      :columns="columns"
       row-key="id"
       sortable
       density="compact"
@@ -113,12 +122,12 @@
           :heading-level="3"
           size="small"
           icon="az az-search"
-          title="No matching items"
-          description="Change the search or the filters."
+          :title="copy.noMatchTitle"
+          :description="copy.noMatchDescription"
         >
           <template #actions>
             <Button
-              label="Clear filters"
+              :label="copy.clearFilters"
               variant="outline"
               size="small"
               @click="clearFilters"
@@ -137,8 +146,8 @@
       </template>
       <template #cell-verdict="{ row }">
         <TableCellStatus
-          :label="scanVerdicts[row.verdict].label"
-          :severity="scanVerdicts[row.verdict].severity"
+          :label="scanVerdict(copy, row.verdict).label"
+          :severity="scanVerdict(copy, row.verdict).severity"
         />
       </template>
       <template #cell-score="{ row }">
@@ -148,7 +157,7 @@
         <FileSize :bytes="row.size" />
       </template>
       <template #cell-source="{ row }">
-        {{ scanSourceLabels[row.source] }}
+        {{ scanSourceLabel(copy, row.source) }}
       </template>
       <template #cell-lastSeen="{ row }">
         <time

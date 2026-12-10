@@ -14,7 +14,8 @@
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref } from 'vue'
 
-  import { buildToken, resourceTabs as tabs, sampleResource } from '../sample'
+  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
+  import { buildToken, sampleResource } from '../sample'
   import ResourceBuildRepository from './resource-build-repository.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
   import TabRouteEmpty from './tab-route-empty.vue'
@@ -22,19 +23,28 @@
   export interface ResourceBuildPageProps {
     /** A repository is connected: the Git repository band lists it with its branches instead of the connect card. */
     connected?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<ResourceBuildPageProps>(), {
-    connected: false
+  const props = withDefaults(defineProps<ResourceBuildPageProps>(), {
+    connected: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     disconnect: [event: MouseEvent]
   }>()
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const activeTab = ref('build')
-  const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
+  const tabs = computed(() => resourceTabsOf(copy.value))
+  const tabLabel = computed(
+    () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
+  )
+  const FRAMEWORK_PRESET = 'Next.js'
 
   const buildDefaults = { buildCommand: 'platform build', deployCommand: 'platform deploy --local' }
 
@@ -87,18 +97,16 @@
               class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
             >
               <PageHeader
-                title="Build"
+                :title="copy.build"
                 :description="
-                  connected
-                    ? 'How code reaches this resource, and what the CLI builds it with.'
-                    : 'This resource has no repository. Connect one here, or keep deploying from your terminal.'
+                  connected ? copy.resourceBuildDescription : copy.resourceBuildNoRepository
                 "
                 size="small"
                 :heading-level="2"
               >
                 <template #actions>
                   <Button
-                    label="Deploy"
+                    :label="copy.deploy"
                     icon="az az-cloud-upload"
                     variant="outline"
                     size="medium"
@@ -111,16 +119,17 @@
                   :settings="settings"
                   :connected="connected"
                   :saving="saving"
+                  :labels="labels"
                   @disconnect="(event: MouseEvent) => emit('disconnect', event)"
                 />
 
                 <SettingsGroup
-                  label="Build configuration"
-                  hint="How the CLI builds this resource."
+                  :label="copy.buildConfiguration"
+                  :hint="copy.resourceBuildConfigurationHint"
                   anchor="build-configuration"
                 >
                   <form
-                    aria-label="Build configuration"
+                    :aria-label="copy.buildConfiguration"
                     novalidate
                     @submit.prevent="save"
                   >
@@ -130,23 +139,23 @@
                           class="m-0 flex min-w-0 flex-col border-0 p-0"
                           :disabled="saving"
                         >
-                          <legend class="sr-only">Build configuration</legend>
+                          <legend class="sr-only">{{ copy.buildConfiguration }}</legend>
                           <Item.List>
                             <SettingsRow
-                              title="Framework preset"
-                              description="The preset the CLI builds with."
+                              :title="copy.frameworkPreset"
+                              :description="copy.frameworkPresetDescription"
                             >
                               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                                 <div class="flex flex-1">
                                   <Tooltip
-                                    content="Detected from platform.config and can't be changed here."
+                                    :content="copy.frameworkPresetLocked"
                                     class="w-full"
                                   >
                                     <Input
-                                      model-value="Next.js"
+                                      :model-value="FRAMEWORK_PRESET"
                                       size="large"
                                       readonly
-                                      aria-label="Framework preset"
+                                      :aria-label="copy.frameworkPreset"
                                     />
                                   </Tooltip>
                                 </div>
@@ -154,8 +163,8 @@
                             </SettingsRow>
 
                             <SettingsRow
-                              title="Build command"
-                              description="The command that builds the resource."
+                              :title="copy.buildCommand"
+                              :description="copy.resourceBuildCommandDescription"
                               stackable
                             >
                               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
@@ -164,7 +173,7 @@
                                   size="large"
                                   :disabled="saving"
                                   class="w-full"
-                                  aria-label="Build command"
+                                  :aria-label="copy.buildCommand"
                                   monospace
                                   :spellcheck="false"
                                 />
@@ -172,8 +181,8 @@
                             </SettingsRow>
 
                             <SettingsRow
-                              title="Deploy command"
-                              description="The command that deploys the build."
+                              :title="copy.deployCommand"
+                              :description="copy.deployCommandDescription"
                               stackable
                             >
                               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
@@ -182,7 +191,7 @@
                                   size="large"
                                   :disabled="saving"
                                   class="w-full"
-                                  aria-label="Deploy command"
+                                  :aria-label="copy.deployCommand"
                                   monospace
                                   :spellcheck="false"
                                 />
@@ -196,23 +205,23 @@
                 </SettingsGroup>
 
                 <SettingsGroup
-                  label="Deployment"
-                  hint="The personal token the workflow authenticates with, kept as a repository secret."
+                  :label="copy.deployment"
+                  :hint="copy.deploymentTokenHint"
                   anchor="deployment"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="API token"
-                          description="Stored as the PLATFORM_TOKEN GitHub secret."
+                          :title="copy.apiToken"
+                          :description="copy.apiTokenDescription"
                           stackable
                         >
                           <div class="flex w-full items-center gap-(--spacing-xs)">
                             <div class="min-w-0 flex-1">
                               <PasswordInput
                                 :model-value="buildToken"
-                                aria-label="API token"
+                                :aria-label="copy.apiToken"
                                 autocomplete="off"
                                 monospace
                                 readonly
@@ -222,7 +231,7 @@
                               variant="outline"
                               size="large"
                               :value="buildToken"
-                              aria-label="Copy API token"
+                              :aria-label="copy.copyApiToken"
                             />
                           </div>
                         </SettingsRow>
@@ -245,21 +254,19 @@
                 @save="onSaveShortcut"
               >
                 <template v-if="connected">
-                  Build settings changed.
-                  <span class="text-(--text-muted)"
-                    >Saving applies them to the next push and build of this resource.</span
-                  >
+                  {{ copy.buildSettingsChanged }}
+                  <span class="text-(--text-muted)">{{
+                    copy.resourceBuildSettingsChangedHint
+                  }}</span>
                 </template>
                 <template v-else>
-                  Build configuration changed.
-                  <span class="text-(--text-muted)"
-                    >Saving applies it to the next build of this resource.</span
-                  >
+                  {{ copy.buildConfigurationChanged }}
+                  <span class="text-(--text-muted)">{{ copy.buildConfigurationChangedHint }}</span>
                 </template>
                 <template #actions>
                   <Button
                     type="button"
-                    label="Discard"
+                    :label="copy.discard"
                     variant="outline"
                     size="medium"
                     :disabled="saving"
@@ -272,7 +279,7 @@
                     @click="save"
                     :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
                   >
-                    Save
+                    {{ copy.save }}
                     <Kbd
                       meta
                       size="small"
@@ -294,6 +301,7 @@
       <TabRouteEmpty
         :label="tabLabel"
         :href="`/resources/analytics-app?tab=${activeTab}`"
+        :labels="labels"
       />
     </div>
   </div>

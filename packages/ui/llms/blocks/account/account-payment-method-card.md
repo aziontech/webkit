@@ -115,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `payment-method-card-copy.ts`; pass `labels` with any key (`{ change: 'Alterar' }`) to replace it.
 - **Row:** `Ending in 8888`. **Actions:** `Change`, `Cancel`, `Update`.
 - **Labels:** 1 to 3 words, sentence case, no parentheses: `Cardholder name`, `Country or region`, `Card number`, `Expiration date`, `Security code`. The format goes in the description: `Month and year, as MM/YY.`, `3 or 4 digits on the back.`
 - **Field errors:** what is wrong and what to do: `This field is required.`, `Enter the month and year as MM/YY.`, `Enter the 3 or 4 digits on the back of the card.`
@@ -152,6 +153,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/account/account-payment-method-card/account-payment-method-card.vue` (`Default`)
 - `blocks/account/account-payment-method-card/sample.ts`
+- `blocks/account/account-payment-method-card/payment-method-card-copy.ts`
 - `blocks/account/account-payment-method-card/use-account-payment-method-card.ts`
 - `blocks/account/account-payment-method-card/parts/card-on-file.vue`
 - `blocks/account/account-payment-method-card/parts/payment-method-form.vue`

@@ -13,6 +13,7 @@
 
   import type { UseFunctionFieldsReturn } from '../composables/use-function-fields'
   import type { FunctionEditorField } from '../edit-function.vue'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
   import { cleanSchema, loadMonaco } from '../lib/function-editor'
   import FunctionFieldItem from './function-field-item.vue'
 
@@ -23,9 +24,13 @@
     formId: string
     /** The field list behaviour. */
     fields: UseFunctionFieldsReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionArgumentsProps>()
+  const props = withDefaults(defineProps<FunctionArgumentsProps>(), { labels: () => ({}) })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 
   const schema = defineModel<string>('schema', { required: true })
   const draftFields = defineModel<FunctionEditorField[]>('draftFields', { required: true })
@@ -69,11 +74,11 @@
       class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
     >
       <span class="text-label-sm text-(--text-muted)">
-        {{ draftFields.length }} {{ draftFields.length === 1 ? 'field' : 'fields' }}
+        {{ copy.fieldsCount(draftFields.length) }}
       </span>
       <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
         <Button
-          label="Add field"
+          :label="copy.addField"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -82,15 +87,15 @@
         />
         <ConfirmDialog
           v-model:open="removeFormOpen"
-          title="Remove form"
-          :description="`The ${draftFields.length} ${draftFields.length === 1 ? 'field' : 'fields'} of the argument form are removed. Discard brings them back until you save.`"
-          confirm-label="Remove form"
+          :title="copy.removeForm"
+          :description="copy.removeFormDescription(draftFields.length)"
+          :confirm-label="copy.removeForm"
           size="small"
           @confirm="removeForm"
         >
           <template #trigger>
             <Button
-              label="Remove form"
+              :label="copy.removeForm"
               variant="outline"
               size="medium"
               icon="az az-x"
@@ -107,7 +112,7 @@
       <ResizableRoot
         class="w-full"
         :orientation="splitStacked ? 'vertical' : 'horizontal'"
-        aria-label="Argument form"
+        :aria-label="copy.argumentForm"
       >
         <ResizablePane
           :basis="splitStacked ? schemaHeight : schemaWidth"
@@ -115,7 +120,7 @@
           collapsible
           :min="splitStacked ? 160 : 280"
           :max="schemaMax"
-          aria-label="Schema"
+          :aria-label="copy.schema"
           @update:basis="setSchemaBasis"
         >
           <div class="flex min-h-0 w-full flex-1 flex-col">
@@ -130,14 +135,14 @@
                   :bordered="false"
                   pad-line-numbers
                   :loader="loadMonaco"
-                  aria-label="Argument form schema, as JSON"
+                  :aria-label="copy.schemaEditor"
                 />
               </div>
             </div>
           </div>
         </ResizablePane>
-        <ResizableHandle aria-label="Resize the schema" />
-        <ResizablePane aria-label="Fields">
+        <ResizableHandle :aria-label="copy.resizeSchema" />
+        <ResizablePane :aria-label="copy.fields">
           <div
             v-if="draftFields.length === 0"
             class="flex min-h-0 flex-1 p-(--spacing-sm)"
@@ -146,20 +151,20 @@
               <EmptyState
                 bordered
                 icon="az az-circle-plus"
-                title="This form has no fields"
-                description="Add the first argument the service reads."
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription"
                 class="w-full"
               >
                 <template #actions>
                   <Button
-                    label="Add field"
+                    :label="copy.addField"
                     variant="secondary"
                     size="medium"
                     icon="az az-plus"
                     @click="fields.addField"
                   />
                   <Link
-                    label="Read about arguments"
+                    :label="copy.readAboutArguments"
                     size="medium"
                     href="https://example.com/docs/arguments"
                     target="_blank"
@@ -188,6 +193,7 @@
                       :count="draftFields.length"
                       :form-id="formId"
                       :fields="fields"
+                      :labels="labels"
                     />
                   </Item.List>
                 </template>

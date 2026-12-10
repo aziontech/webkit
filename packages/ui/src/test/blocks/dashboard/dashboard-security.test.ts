@@ -55,6 +55,22 @@ describe('dashboard/dashboard-security#ByActor', () => {
 })
 
 describe('dashboard/dashboard-security', () => {
+  it('rewords its title, tiles and cards through labels', () => {
+    const view = render(Security, {
+      props: {
+        labels: {
+          title: 'Segurança',
+          requestsBlocked: 'Requisições bloqueadas',
+          attentionTitle: 'Requer atenção'
+        }
+      }
+    })
+    expect(view.getByRole('heading', { level: 1, name: 'Segurança' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Requisições bloqueadas')
+    expect(view.container.textContent).toContain('Requer atenção')
+    expect(view.container.textContent).toContain('Block rate')
+  })
+
   it('renders the source IPs it is given instead of the sample', () => {
     const row: SecuritySourceIp = {
       id: '198.51.100.7',

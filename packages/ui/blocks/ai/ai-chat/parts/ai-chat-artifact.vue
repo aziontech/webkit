@@ -3,11 +3,24 @@
   import CodeBlock from '@aziontech/ui/code-block'
   import { computed, ref } from 'vue'
 
-  const props = defineProps<{ title: string; versions: string[]; downloadable: boolean }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      title: string
+      versions: string[]
+      downloadable: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ close: [] }>()
 
   const version = defineModel<number>('version', { required: true })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const canvasEl = ref<InstanceType<typeof ArtifactCanvas> | null>(null)
   const code = computed(() => props.versions[version.value] ?? '')
@@ -21,7 +34,7 @@
     ref="canvasEl"
     v-model:version="version"
     :title="title"
-    :meta="`SQL · ${lines} lines`"
+    :meta="copy.artifactMeta(lines)"
     type="code"
     :versions="versions.length"
     :copy-value="code"

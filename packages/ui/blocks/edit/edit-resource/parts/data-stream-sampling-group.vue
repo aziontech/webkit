@@ -7,17 +7,30 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { useDataStreamContext } from '../use-data-stream'
 
+  export interface DataStreamSamplingGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DataStreamSamplingGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, errors, saving, clear } = useDataStreamContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
     v-if="form.scope === 'all'"
-    label="Sampling"
-    hint="Collect a share of the records instead of all of them. Only available when the stream collects from every workload."
+    :label="copy.samplingLabel"
+    :hint="copy.samplingHint"
     anchor="sampling"
   >
     <div
@@ -26,7 +39,7 @@
     >
       <Alert
         severity="warning"
-        label="Saving a stream with sampling on turns off every other data stream in this account."
+        :label="copy.samplingWarning"
       />
     </div>
     <Card :padded="false">
@@ -35,21 +48,21 @@
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="sampling"
-              title="Sampling"
-              description="Collect a share of the records instead of all of them, to save resources."
+              :title="copy.samplingLabel"
+              :description="copy.samplingDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.sampling"
-                aria-label="Sampling"
+                :aria-label="copy.samplingLabel"
                 :readonly="saving"
               />
             </SettingsRow>
             <SettingsRow
               v-if="form.sampling"
               key="samplingRate"
-              title="Sampling rate"
-              description="Percentage of records collected, from 1 to 100. The rate is statistical, and when streams differ the lowest one applies."
+              :title="copy.samplingRateTitle"
+              :description="copy.samplingRateDescription"
             >
               <NumberInput
                 id="data-stream-samplingRate"
@@ -58,7 +71,7 @@
                 class="w-full"
                 :min="1"
                 :max="100"
-                aria-label="Sampling rate, in percent"
+                :aria-label="copy.samplingRateAria"
                 :invalid="!!errors.samplingRate"
                 :aria-describedby="
                   errors.samplingRate ? 'data-stream-samplingRate-message' : undefined

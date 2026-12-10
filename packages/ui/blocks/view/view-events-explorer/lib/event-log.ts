@@ -9,6 +9,7 @@ import type {
   EventsExplorerField,
   EventsExplorerSummary
 } from '../view-events-explorer.vue'
+import type { EventsExplorerCopy } from './events-explorer-copy'
 
 /** An event as the log shows it, with its written time and source. */
 export type EventRow = EventsExplorerEvent & { time: string; sourceLabel: string }
@@ -39,17 +40,15 @@ export interface FilterField {
   match: (event: EventRow, values: FilterMenuValue[]) => boolean
 }
 
-export const eventSources: Record<string, string> = {
-  http: 'HTTP Requests',
-  security: 'Security',
-  services: 'Services',
-  access: 'Access Control'
-}
+export const eventSourcesOf = (copy: EventsExplorerCopy): Record<string, string> => ({
+  http: copy.sourceHttp,
+  security: copy.sourceSecurity,
+  services: copy.sourceServices,
+  access: copy.sourceAccess
+})
 
-export const eventSourceOptions = Object.entries(eventSources).map(([value, label]) => ({
-  value,
-  label
-}))
+export const eventSourceOptionsOf = (copy: EventsExplorerCopy) =>
+  Object.entries(eventSourcesOf(copy)).map(([value, label]) => ({ value, label }))
 
 const eventLevels: Record<EventsExplorerEventLevel, TagSeverity> = {
   Error: 'danger',
@@ -72,12 +71,12 @@ export const levelColors: Record<EventsExplorerEventLevel, ChartColor> = {
   Debug: 'severity-info'
 }
 
-export const eventPeriods: FilterOption[] = [
-  { value: '15m', label: 'Last 15 minutes' },
-  { value: '1h', label: 'Last hour' },
-  { value: '6h', label: 'Last 6 hours' },
-  { value: '24h', label: 'Last 24 hours' },
-  { value: 'custom', label: 'Custom range', custom: true }
+export const eventPeriodsOf = (copy: EventsExplorerCopy): FilterOption[] => [
+  { value: '15m', label: copy.period15m },
+  { value: '1h', label: copy.period1h },
+  { value: '6h', label: copy.period6h },
+  { value: '24h', label: copy.period24h },
+  { value: 'custom', label: copy.periodCustom, custom: true }
 ]
 
 export const fullWindowMinutes = 1440

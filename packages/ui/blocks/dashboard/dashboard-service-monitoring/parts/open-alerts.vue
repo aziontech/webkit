@@ -4,8 +4,10 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import type { ServiceMonitoringAlert } from '../dashboard-service-monitoring.vue'
+  import { SERVICE_MONITORING_COPY, type ServiceMonitoringCopy } from '../service-monitoring-copy'
 
   export interface OpenAlertsProps {
     /** The alerts still open. */
@@ -14,12 +16,20 @@
     loading?: boolean
     /** Why the alerts could not load; the rail shows a quiet gray band. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ServiceMonitoringCopy>
   }
 
-  withDefaults(defineProps<OpenAlertsProps>(), {
+  const props = withDefaults(defineProps<OpenAlertsProps>(), {
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
+
+  const copy = computed<ServiceMonitoringCopy>(() => ({
+    ...SERVICE_MONITORING_COPY,
+    ...props.labels
+  }))
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -38,7 +48,7 @@
         id="open-alerts-title"
         class="m-0 text-label-lg text-(--text-default)"
       >
-        Open alerts
+        {{ copy.openAlerts }}
       </h2>
       <Tag
         v-if="!loading && alerts.length"
@@ -72,7 +82,7 @@
       </div>
       <Item.Group
         v-else-if="alerts.length"
-        aria-label="Open alerts"
+        :aria-label="copy.openAlerts"
       >
         <Item
           v-for="alert in alerts"
@@ -83,7 +93,7 @@
           <Item.Content>
             <Item.Title>{{ alert.title }}</Item.Title>
             <Item.Description>{{ alert.service }}</Item.Description>
-            <Item.Description>Opened {{ ago(alert.openedAt) }}</Item.Description>
+            <Item.Description>{{ copy.openedAgo(ago(alert.openedAt)) }}</Item.Description>
           </Item.Content>
           <Item.Actions>
             <Tag
@@ -99,8 +109,8 @@
         v-else
         size="small"
         icon="az az-circle-check"
-        title="No open alerts"
-        description="Alerts appear here when a service crosses a threshold."
+        :title="copy.noOpenAlertsTitle"
+        :description="copy.noOpenAlertsDescription"
       />
     </div>
   </aside>

@@ -4,6 +4,7 @@ import type {
   CreateTicketPriority,
   CreateTicketType
 } from '../create-ticket.vue'
+import type { TicketCopy } from './ticket-copy'
 
 export type TicketFormField =
   'requester' | 'contactName' | 'contactEmail' | 'cc' | 'subject' | 'description'
@@ -23,14 +24,23 @@ export interface TicketFormDraft {
   cc: string[]
 }
 
-export const channelOptions: { value: CreateTicketChannel; icon: string }[] = [
-  { value: 'Email', icon: 'az az-mail' },
-  { value: 'Chat', icon: 'az az-comment' },
-  { value: 'Web form', icon: 'az az-globe' },
-  { value: 'Phone', icon: 'az az-phone' }
+export const channelOptions: {
+  value: CreateTicketChannel
+  icon: string
+  labelKey: keyof TicketCopy
+}[] = [
+  { value: 'Email', icon: 'az az-mail', labelKey: 'channelEmail' },
+  { value: 'Chat', icon: 'az az-comment', labelKey: 'channelChat' },
+  { value: 'Web form', icon: 'az az-globe', labelKey: 'channelWebForm' },
+  { value: 'Phone', icon: 'az az-phone', labelKey: 'channelPhone' }
 ]
 
-export const typeOptions: CreateTicketType[] = ['Question', 'Incident', 'Problem', 'Task']
+export const typeOptions: { value: CreateTicketType; labelKey: keyof TicketCopy }[] = [
+  { value: 'Question', labelKey: 'typeQuestion' },
+  { value: 'Incident', labelKey: 'typeIncident' },
+  { value: 'Problem', labelKey: 'typeProblem' },
+  { value: 'Task', labelKey: 'typeTask' }
+]
 
 export const priorityOptions: CreateTicketPriority[] = ['urgent', 'high', 'medium', 'low']
 
@@ -61,24 +71,22 @@ export const emptyDraft = (): TicketFormDraft => ({
 
 export function ticketErrors(
   draft: TicketFormDraft,
-  newContact: boolean
+  newContact: boolean,
+  copy: TicketCopy
 ): Record<TicketFormField, string> {
   const badCc = draft.cc.find((address) => !isEmail(address))
   return {
-    requester:
-      !newContact && !draft.requesterEmail
-        ? 'Select the customer who asked, or add a new contact.'
-        : '',
-    contactName: newContact && !draft.contactName.trim() ? 'Enter the contact’s name.' : '',
+    requester: !newContact && !draft.requesterEmail ? copy.requesterMissing : '',
+    contactName: newContact && !draft.contactName.trim() ? copy.contactNameMissing : '',
     contactEmail: !newContact
       ? ''
       : !draft.contactEmail.trim()
-        ? 'Enter the contact’s email address.'
+        ? copy.contactEmailMissing
         : isEmail(draft.contactEmail)
           ? ''
-          : 'Enter an email address such as name@example.com.',
-    cc: badCc ? `${badCc} is not an email address. Fix it or remove it.` : '',
-    subject: draft.subject.trim() ? '' : 'Enter a subject.',
-    description: draft.description.trim() ? '' : 'Describe what the customer needs.'
+          : copy.contactEmailInvalid,
+    cc: badCc ? copy.ccInvalid(badCc) : '',
+    subject: draft.subject.trim() ? '' : copy.subjectMissing,
+    description: draft.description.trim() ? '' : copy.descriptionMissing
   }
 }

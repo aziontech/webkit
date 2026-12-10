@@ -200,6 +200,17 @@ describe('create-drawer', () => {
     expect(view.emitted('update:open')?.at(-1)).toEqual([false])
   })
 
+  it('renames its title, field and Cancel through labels', async () => {
+    render(CreateInDrawer, {
+      props: { labels: { title: 'Adicionar domínio', domain: 'Domínio', cancel: 'Cancelar' } }
+    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Adicionar domínio' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('textbox', { name: /Domínio/ })).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
+    expect(within(dialog).getAllByText('Environment').length).toBeGreaterThan(0)
+  })
+
   it('lists the environments it is given instead of the sample', async () => {
     render(CreateInDrawer, {
       props: {

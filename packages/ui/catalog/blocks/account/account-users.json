@@ -36,6 +36,7 @@
  "fileSources": [
   "sample.ts",
   "account-users-format.ts",
+  "users-copy.ts",
   "parts/invite-user-drawer.vue",
   "parts/user-profile-dialog.vue",
   "parts/user-role-dialog.vue",

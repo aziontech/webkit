@@ -6,7 +6,8 @@ import type {
 
 import { sampleEvents, sampleFields, sampleNow } from '../sample'
 import type { EventsExplorerEvent, EventsExplorerFilters } from '../view-events-explorer.vue'
-import { eventLevelOptions, eventSourceOptions } from './event-log'
+import { eventLevelOptions, eventSourceOptionsOf } from './event-log'
+import type { EventsExplorerCopy } from './events-explorer-copy'
 
 /** One applied value of a filter field. */
 export type QueryFilterValue = EventsExplorerFilters[string][number]
@@ -65,9 +66,9 @@ const valueCounts = (list: EventsExplorerEvent[], id: string) => {
 
 const valueFields = ['host', 'requestMethod', 'cacheStatus', 'country', 'ruleName', 'serviceName']
 
-export const queryProperties: FilteringProperty[] = [
-  { key: 'level', label: 'Level', options: eventLevelOptions },
-  { key: 'source', label: 'Source', options: eventSourceOptions },
+export const queryPropertiesOf = (copy: EventsExplorerCopy): FilteringProperty[] => [
+  { key: 'level', label: copy.levelField, options: eventLevelOptions },
+  { key: 'source', label: copy.sourceField, options: eventSourceOptionsOf(copy) },
   ...sampleFields
     .filter((field) => !field.core)
     .map((field): FilteringProperty => {

@@ -6,28 +6,32 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
 
+  import { useFormCopy } from '../composables/use-form-copy'
+  import type { ProfileGroupProps } from '../lib/profile-group'
   import { type ProfileAccountForm, profilePlaces as places } from '../sample'
 
-  defineProps<{ saving: boolean }>()
+  const props = withDefaults(defineProps<ProfileGroupProps>(), { labels: () => ({}) })
   const form = defineModel<ProfileAccountForm>('form', { required: true })
+
+  const copy = useFormCopy(() => props.labels)
 </script>
 
 <template>
   <SettingsGroup
-    label="Address information"
-    hint="Where the account owner is registered, for invoices and tax purposes."
+    :label="copy.addressInformation"
+    :hint="copy.addressInformationHint"
     anchor="address-information"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
-          <SettingsRow title="Postal code">
+          <SettingsRow :title="copy.postalCode">
             <Input
               v-model="form.postalCode"
               size="large"
               class="w-full"
               autocomplete="postal-code"
-              aria-label="Postal code"
+              :aria-label="copy.postalCode"
               :disabled="saving"
             />
           </SettingsRow>
@@ -51,27 +55,27 @@
               <Select.Content />
             </Select>
           </SettingsRow>
-          <SettingsRow title="Address">
+          <SettingsRow :title="copy.address">
             <Input
               v-model="form.address"
               size="large"
               class="w-full"
               autocomplete="address-line1"
-              aria-label="Address"
+              :aria-label="copy.address"
               :disabled="saving"
             />
           </SettingsRow>
           <SettingsRow
-            title="Address line 2"
-            description="Optional. Apartment, suite or floor."
+            :title="copy.addressLine2"
+            :description="copy.addressLine2Description"
           >
             <Input
               v-model="form.apartment"
               size="large"
               class="w-full"
               autocomplete="address-line2"
-              aria-label="Address line 2"
-              placeholder="1st floor"
+              :aria-label="copy.addressLine2"
+              :placeholder="copy.addressLine2Placeholder"
               :disabled="saving"
             />
           </SettingsRow>

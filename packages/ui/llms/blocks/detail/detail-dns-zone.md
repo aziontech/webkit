@@ -163,6 +163,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `dns-zone-copy.ts`; pass `labels` with any key (`{ addRecord: 'Novo registro' }`) to replace it.
 - **Tabs:** short nouns, e.g. "Main settings", "Records".
 - **Section titles:** a noun or a short instruction, e.g. "General", "Configure your nameserver".
 - **Row descriptions:** one sentence that ends with a period, e.g. "Give a unique and descriptive name to identify your zone."
@@ -227,3 +228,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-dns-zone/dns-zone-policy.ts`
 - `blocks/detail/detail-dns-zone/parts/dns-zone-records-tab.vue`
 - `blocks/detail/detail-dns-zone/parts/dns-zone-settings-tab.vue`
+- `blocks/detail/detail-dns-zone/dns-zone-copy.ts`

@@ -7,6 +7,7 @@
   import { computed } from 'vue'
 
   import type { PaymentMethodCardValues } from '../account-payment-method-card.vue'
+  import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from '../payment-method-card-copy'
   import {
     paymentCardFieldIds,
     type PaymentMethodCardErrors,
@@ -20,12 +21,15 @@
     loading?: boolean
     /** Why the card was not changed, shown in a danger alert at the top of the form. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PaymentMethodCardCopy>
   }
 
   const props = withDefaults(defineProps<PaymentMethodFormProps>(), {
     disabled: false,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -36,14 +40,19 @@
   const form = defineModel<PaymentMethodCardValues>('form', { required: true })
   const errors = defineModel<PaymentMethodCardErrors>('errors', { required: true })
 
-  const countryOptions: SelectOptionItem[] = [
-    { value: 'Brazil', label: 'Brazil' },
-    { value: 'Canada', label: 'Canada' },
-    { value: 'Germany', label: 'Germany' },
-    { value: 'Japan', label: 'Japan' },
-    { value: 'United Kingdom', label: 'United Kingdom' },
-    { value: 'United States', label: 'United States' }
-  ]
+  const copy = computed<PaymentMethodCardCopy>(() => ({
+    ...PAYMENT_METHOD_CARD_COPY,
+    ...props.labels
+  }))
+
+  const countryOptions = computed<SelectOptionItem[]>(() => [
+    { value: 'Brazil', label: copy.value.countryBrazil },
+    { value: 'Canada', label: copy.value.countryCanada },
+    { value: 'Germany', label: copy.value.countryGermany },
+    { value: 'Japan', label: copy.value.countryJapan },
+    { value: 'United Kingdom', label: copy.value.countryUnitedKingdom },
+    { value: 'United States', label: copy.value.countryUnitedStates }
+  ])
 
   const locked = computed(() => props.disabled || props.loading)
 
@@ -56,7 +65,7 @@
 <template>
   <form
     class="flex flex-col gap-(--spacing-lg)"
-    aria-label="Change payment method"
+    :aria-label="copy.formLabel"
     novalidate
     @submit.prevent="(event: Event) => emit('submit', event)"
   >
@@ -70,26 +79,26 @@
       class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
       :disabled="locked"
     >
-      <legend class="sr-only">Payment method</legend>
+      <legend class="sr-only">{{ copy.legend }}</legend>
       <Field v-bind="fieldState('holder')">
-        <Field.Label :for="paymentCardFieldIds.holder">Cardholder name</Field.Label>
+        <Field.Label :for="paymentCardFieldIds.holder">{{ copy.holder }}</Field.Label>
         <Input
           :id="paymentCardFieldIds.holder"
           v-model="form.holder"
           name="cardholderName"
           size="large"
-          placeholder="Jane A. Doe"
+          :placeholder="copy.holderPlaceholder"
           autocomplete="cc-name"
           @update:model-value="errors.holder = ''"
         />
         <Field.Description v-if="errors.holder">{{ errors.holder }}</Field.Description>
       </Field>
       <Field>
-        <Field.Label for="card-country">Country or region</Field.Label>
+        <Field.Label for="card-country">{{ copy.country }}</Field.Label>
         <Select
           :options="countryOptions"
           v-model="form.country"
-          placeholder="Select an option"
+          :placeholder="copy.countryPlaceholder"
           size="large"
         >
           <Select.Trigger id="card-country" />
@@ -97,7 +106,7 @@
         </Select>
       </Field>
       <Field v-bind="fieldState('number')">
-        <Field.Label :for="paymentCardFieldIds.number">Card number</Field.Label>
+        <Field.Label :for="paymentCardFieldIds.number">{{ copy.number }}</Field.Label>
         <Input
           :id="paymentCardFieldIds.number"
           v-model="form.number"
@@ -112,21 +121,21 @@
       </Field>
       <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
         <Field v-bind="fieldState('expiry')">
-          <Field.Label :for="paymentCardFieldIds.expiry">Expiration date</Field.Label>
+          <Field.Label :for="paymentCardFieldIds.expiry">{{ copy.expiry }}</Field.Label>
           <Input
             :id="paymentCardFieldIds.expiry"
             v-model="form.expiry"
             name="cardExpiry"
             size="large"
-            placeholder="MM / YY"
+            :placeholder="copy.expiryPlaceholder"
             autocomplete="cc-exp"
             inputmode="numeric"
             @update:model-value="errors.expiry = ''"
           />
-          <Field.Description>{{ errors.expiry || 'Month and year, as MM/YY.' }}</Field.Description>
+          <Field.Description>{{ errors.expiry || copy.expiryHint }}</Field.Description>
         </Field>
         <Field v-bind="fieldState('code')">
-          <Field.Label :for="paymentCardFieldIds.code">Security code</Field.Label>
+          <Field.Label :for="paymentCardFieldIds.code">{{ copy.code }}</Field.Label>
           <Input
             :id="paymentCardFieldIds.code"
             v-model="form.code"
@@ -137,13 +146,13 @@
             inputmode="numeric"
             @update:model-value="errors.code = ''"
           />
-          <Field.Description>{{ errors.code || '3 or 4 digits on the back.' }}</Field.Description>
+          <Field.Description>{{ errors.code || copy.codeHint }}</Field.Description>
         </Field>
       </div>
       <Alert
         severity="info"
         size="small"
-        label="Sensitive data is handled by a PCI-compliant payment partner."
+        :label="copy.pciNotice"
       />
     </fieldset>
     <div class="flex flex-col gap-(--spacing-sm) sm:flex-row sm:justify-end">
@@ -151,7 +160,7 @@
         <Button
           class="w-full"
           type="button"
-          label="Cancel"
+          :label="copy.cancel"
           variant="outline"
           size="medium"
           :disabled="locked"
@@ -162,7 +171,7 @@
         <Button
           class="w-full"
           type="submit"
-          label="Update"
+          :label="copy.update"
           variant="primary"
           size="medium"
           :disabled="disabled"

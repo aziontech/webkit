@@ -6,8 +6,10 @@
   import Subheader from '@aziontech/ui/subheader'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
+  import { computed } from 'vue'
 
   import type { EnvironmentDomain, EnvironmentDomainStatus } from '../detail-environment.vue'
+  import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
   import { DOMAIN_STATUS } from '../lib/environment-vocabulary'
 
   export interface EnvironmentDomainsProps {
@@ -17,35 +19,41 @@
     environmentName: string
     /** The domains are loading. */
     loading?: boolean
+    /** Replaces any string of the copy catalog, key by key. */
+    labels?: Partial<EnvironmentCopy>
   }
 
-  withDefaults(defineProps<EnvironmentDomainsProps>(), { loading: false })
+  const props = withDefaults(defineProps<EnvironmentDomainsProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'add-domain': [event: MouseEvent]
   }>()
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Domain', principal: true, grow: 2 },
-    { accessorKey: 'certificate', header: 'Certificate', grow: 2, narrow: false },
-    { accessorKey: 'status', header: 'Status', minWidth: 160 }
-  ]
+  const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
+  const columns = computed<TableColumn[]>(() => [
+    { accessorKey: 'name', header: copy.value.columnDomain, principal: true, grow: 2 },
+    { accessorKey: 'certificate', header: copy.value.columnCertificate, grow: 2, narrow: false },
+    { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 160 }
+  ])
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
     <Subheader
-      title="Domains"
-      :description="`The addresses that route to ${environmentName}.`"
+      :title="copy.domains"
+      :description="copy.domainsDescription(environmentName)"
     >
       <template #actions>
         <Button
-          label="Add domain"
+          :label="copy.addDomain"
           icon="az az-plus"
           variant="outline"
           size="medium"
           :disabled="loading"
-          disabled-reason="The environment is still loading."
+          :disabled-reason="copy.addDomainLoading"
           @click="(event: MouseEvent) => emit('add-domain', event)"
         />
       </template>
@@ -60,12 +68,12 @@
           size="medium"
           icon="az az-globe"
           :heading-level="3"
-          :title="`No domains route to ${environmentName}`"
-          description="Add a domain so people reach this environment at your own address."
+          :title="copy.domainsEmptyTitle(environmentName)"
+          :description="copy.domainsEmptyDescription"
         >
           <template #actions>
             <Button
-              label="Add domain"
+              :label="copy.addDomain"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -87,7 +95,7 @@
           row-key="id"
           :loading="loading"
           :bordered="false"
-          aria-label="Domains"
+          :aria-label="copy.domains"
         >
           <template #cell-name="{ value }">
             <TableCellLink

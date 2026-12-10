@@ -13,9 +13,16 @@
   import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
   import { computed, ref, useId } from 'vue'
 
+  import { BREAKDOWN_COPY, type BreakdownCopy } from './breakdown-copy'
   import ContributorsTable from './parts/contributors-table.vue'
   import SpendCard from './parts/spend-card.vue'
-  import { sampleContributors, sampleKpis, sampleLabels, sampleSeries, sampleSplit } from './sample'
+  import {
+    sampleContributors,
+    sampleKpis,
+    samplePeriods,
+    sampleSeries,
+    sampleSplit
+  } from './sample'
 
   /** A summary tile. */
   export type BreakdownDashboardMetric = 'total' | 'compute' | 'database' | 'storage'
@@ -58,11 +65,14 @@
   /** A card whose data can be exported as CSV. */
   export type BreakdownDashboardCard = 'spend-by-category' | 'current-split' | 'top-contributors'
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type BreakdownDashboardLabels = Partial<BreakdownCopy>
+
   export interface BreakdownDashboardProps {
     /** The summary tile figures. Left out, the sample renders. */
     kpis?: BreakdownDashboardKpis
-    /** The month labels of Spend by category. Left out, the sample renders. */
-    labels?: string[]
+    /** The months of Spend by category, one per point of each series. Left out, the sample renders. */
+    periods?: string[]
     /** Monthly spend, one series per category. Left out, the sample renders. */
     series?: ChartSeries[]
     /** This month's spend by category, one value per series. Left out, the sample renders. */
@@ -73,16 +83,19 @@
     loading?: boolean
     /** Why the period could not load, after the name of each card in its danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: BreakdownDashboardLabels
   }
 
   const props = withDefaults(defineProps<BreakdownDashboardProps>(), {
     kpis: undefined,
-    labels: undefined,
+    periods: undefined,
     series: undefined,
     split: undefined,
     contributors: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -92,7 +105,6 @@
 
   const period = defineModel<string>('period', { default: '12m' })
 
-  const comparison = 'vs last month'
   const kpisHeadingId = useId()
   const PLACEHOLDER_TREND: (number | null)[] = [null]
   const tileTrend = (trend?: (number | null)[]) => {
@@ -100,32 +112,20 @@
     return nothing.value ? [] : PLACEHOLDER_TREND
   }
 
-  const tiles: { metric: BreakdownDashboardMetric; label: string; description: string }[] = [
-    {
-      metric: 'total',
-      label: 'Total spend',
-      description: 'Everything billed to the organization this month.'
-    },
-    {
-      metric: 'compute',
-      label: 'Compute',
-      description: 'Spend on compute this month, the share of the total it carries.'
-    },
-    {
-      metric: 'database',
-      label: 'Database',
-      description: 'Spend on database this month, the share of the total it carries.'
-    },
-    {
-      metric: 'storage',
-      label: 'Storage',
-      description: 'Spend on storage this month, the share of the total it carries.'
-    }
-  ]
+  const copy = computed<BreakdownCopy>(() => ({ ...BREAKDOWN_COPY, ...props.labels }))
+
+  const tiles = computed<
+    { metric: BreakdownDashboardMetric; label: string; description: string }[]
+  >(() => [
+    { metric: 'total', label: copy.value.totalSpend, description: copy.value.totalSpendHint },
+    { metric: 'compute', label: copy.value.compute, description: copy.value.computeHint },
+    { metric: 'database', label: copy.value.database, description: copy.value.databaseHint },
+    { metric: 'storage', label: copy.value.storage, description: copy.value.storageHint }
+  ])
 
   const blocked = computed(() => props.loading || props.error !== '')
   const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
-  const labels = computed(() => props.labels ?? (blocked.value ? [] : sampleLabels))
+  const chartPeriods = computed(() => props.periods ?? (blocked.value ? [] : samplePeriods))
   const series = computed(() => props.series ?? (blocked.value ? [] : sampleSeries))
   const split = computed(() => props.split ?? (blocked.value ? [] : sampleSplit))
   const contributors = computed(
@@ -145,31 +145,16 @@
       (series.value.length > 0 || split.value.length > 0 || contributors.value.length > 0)
   )
 
-  const periods = [
-    {
-      label: 'Last 12 months',
-      value: '12m'
-    },
-    {
-      label: 'Last 6 months',
-      value: '6m'
-    },
-    {
-      label: 'This year',
-      value: 'ytd'
-    }
-  ]
+  const periodOptions = computed(() => [
+    { label: copy.value.last12Months, value: '12m' },
+    { label: copy.value.last6Months, value: '6m' },
+    { label: copy.value.thisYear, value: 'ytd' }
+  ])
 
-  const forms = [
-    {
-      label: 'Area',
-      value: 'area'
-    },
-    {
-      label: 'Bar',
-      value: 'bar'
-    }
-  ]
+  const forms = computed(() => [
+    { label: copy.value.area, value: 'area' },
+    { label: copy.value.bar, value: 'bar' }
+  ])
 
   const { formatNumber } = useLocale()
 
@@ -198,36 +183,39 @@
   const reports: Record<BreakdownDashboardCard, CsvReport> = {
     'spend-by-category': {
       columns: () => [
-        ...csvColumns({ month: 'Month' }),
+        ...csvColumns({ month: copy.value.csvMonth }),
         ...series.value.map((entry) => ({ id: entry.id, header: entry.name }))
       ],
       rows: () =>
-        labels.value.map((month, index) => ({
+        chartPeriods.value.map((month, index) => ({
           month,
           ...Object.fromEntries(series.value.map((entry) => [entry.id, entry.values[index] ?? '']))
         }))
     },
     'current-split': {
-      columns: () => csvColumns({ category: 'Category', amount: 'Spend (USD)' }),
+      columns: () => csvColumns({ category: copy.value.csvCategory, amount: copy.value.csvSpend }),
       rows: () =>
         split.value.map((entry) => ({ category: entry.name, amount: entry.values[0] ?? '' }))
     },
     'top-contributors': {
       columns: () =>
         csvColumns({
-          rank: 'Rank',
-          name: 'Resource',
-          category: 'Category',
-          amount: 'Spend (USD)',
-          share: 'Share (%)',
-          change: 'Change (%)'
+          rank: copy.value.csvRank,
+          name: copy.value.csvResource,
+          category: copy.value.csvCategory,
+          amount: copy.value.csvSpend,
+          share: copy.value.csvShare,
+          change: copy.value.csvChange
         }),
       rows: () => contributors.value
     }
   }
 
   const periodSlug = computed(() =>
-    (periods.find((option) => option.value === period.value)?.label ?? 'period')
+    (
+      periodOptions.value.find((option) => option.value === period.value)?.label ??
+      copy.value.periodFallback
+    )
       .toLowerCase()
       .replaceAll(' ', '-')
   )
@@ -238,9 +226,11 @@
     try {
       const report = reports[card]
       downloadCsv(filename, toCsv({ columns: report.columns(), rows: report.rows() }))
-      toast.success('CSV exported.', { description: filename })
+      toast.success(copy.value.exported, { description: filename })
     } catch {
-      toast.error('The CSV could not be exported.', { description: 'Try again in a moment.' })
+      toast.error(copy.value.exportFailed, {
+        description: copy.value.exportFailedDescription
+      })
     }
   }
 
@@ -256,26 +246,27 @@
   >
     <div class="layout-column flex flex-col gap-(--spacing-lg)">
       <PageHeader
-        title="Cost breakdown"
-        description="How the organization’s spend splits across categories and the resources that drive it."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <div class="shrink-0">
             <Select
-              :options="periods"
+              :options="periodOptions"
               variant="ghost"
               v-model="period"
               size="medium"
               :display-value="
-                (value) => periods.find((option) => option.value === value)?.label ?? String(value)
+                (value) =>
+                  periodOptions.find((option) => option.value === value)?.label ?? String(value)
               "
             >
-              <Select.Trigger aria-label="Period" />
+              <Select.Trigger :aria-label="copy.period" />
               <Select.Content />
             </Select>
           </div>
           <Button
-            label="Export CSV"
+            :label="copy.exportCsv"
             icon="az az-download"
             variant="outline"
             size="medium"
@@ -287,8 +278,8 @@
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the cost breakdown. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-breakdown__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -301,7 +292,7 @@
           :id="kpisHeadingId"
           class="text-title-sm text-(--text-default)"
         >
-          This month
+          {{ copy.thisMonth }}
         </h2>
         <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4">
           <li
@@ -314,7 +305,7 @@
               :value="kpis[tile.metric]?.value ?? null"
               :format-value="formatters.spend"
               :delta="kpis[tile.metric]?.delta ?? null"
-              :delta-label="comparison"
+              :delta-label="copy.comparison"
               inverse
               :trend="tileTrend(kpis[tile.metric]?.trend)"
               :loading="loading"
@@ -333,8 +324,8 @@
         v-if="nothing"
         bordered
         icon="az az-chart-bar"
-        title="No spend in this period"
-        description="Nothing was billed to the organization yet. Spend by category, the split and the top contributors fill in once a resource runs."
+        :title="copy.emptyTitle"
+        :description="copy.emptyDescription"
         data-testid="dashboard-breakdown__empty"
       >
         <template
@@ -342,7 +333,7 @@
           #actions
         >
           <Button
-            label="Show the last 12 months"
+            :label="copy.showLast12Months"
             variant="outline"
             size="medium"
             @click="period = '12m'"
@@ -357,19 +348,20 @@
         <SpendCard
           v-model:form="trendForm"
           :span="8"
-          title="Spend by category"
-          hint="Monthly spend stacked by category over the period picked in the header; the top edge is the total. Legend totals sum the whole range."
+          :title="copy.spendByCategory"
+          :hint="copy.spendByCategoryHint"
           :forms="forms"
+          :labels="labels"
           :exportable="exportable"
           :error="error"
           @select="(event, value) => onCardOption(event, 'spend-by-category', value)"
         >
           <Chart
             :series="series"
-            :labels="labels"
+            :labels="chartPeriods"
             :format-value="formatters.spend"
-            empty-title="No spend in this range"
-            empty-description="Nothing was billed to the organization in the selected period."
+            :empty-title="copy.noSpendInRange"
+            :empty-description="copy.noSpendInRangeDescription"
             :loading="loading"
           >
             <Chart.Grid />
@@ -391,34 +383,37 @@
 
         <SpendCard
           :span="4"
-          title="Current split"
-          hint="This month’s spend by category, with the total in the center."
+          :title="copy.currentSplit"
+          :hint="copy.currentSplitHint"
           :exportable="exportable"
+          :labels="labels"
           :error="error"
           @select="(event, value) => onCardOption(event, 'current-split', value)"
         >
           <DonutChart
             :series="split"
             :format-value="formatters.spend"
-            total-label="This month"
-            empty-title="No spend in this range"
-            empty-description="Nothing was billed to the organization in the selected period."
+            :total-label="copy.thisMonth"
+            :empty-title="copy.noSpendInRange"
+            :empty-description="copy.noSpendInRangeDescription"
             :loading="loading"
-            aria-label="Current split"
+            :aria-label="copy.currentSplit"
           />
         </SpendCard>
 
         <SpendCard
           :span="12"
-          title="Top contributors"
-          hint="The resources that cost the most this month, their share of the total and the change against last month."
+          :title="copy.topContributors"
+          :hint="copy.topContributorsHint"
           :exportable="exportable"
+          :labels="labels"
           :error="error"
           @select="(event, value) => onCardOption(event, 'top-contributors', value)"
         >
           <ContributorsTable
             :contributors="contributors"
             :loading="loading"
+            :labels="labels"
           />
         </SpendCard>
       </div>

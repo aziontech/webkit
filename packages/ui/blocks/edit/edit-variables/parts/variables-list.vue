@@ -14,6 +14,7 @@
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
   import { SECRET_MASK, type VariablesRow } from '../lib/variables-rows'
   import { scopeSummary } from '../lib/variables-scope'
 
@@ -22,9 +23,14 @@
     rows: VariablesRow[]
     /** The list is loading or refreshing. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  const props = withDefaults(defineProps<VariablesListProps>(), { loading: false })
+  const props = withDefaults(defineProps<VariablesListProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -32,32 +38,43 @@
     'row-action': [event: Event, value: DropdownMenuItemValue, row: VariablesRow]
   }>()
 
-  const columns: TableColumn[] = [
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
+
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'key',
-      header: 'Key',
+      header: copy.value.columnKey,
       sortable: true,
       principal: true,
       hideable: false,
       frozen: 'start'
     },
-    { accessorKey: 'id', header: 'ID', minWidth: 80 },
-    { accessorKey: 'value', header: 'Value', grow: 2, minWidth: 120 },
-    { accessorKey: 'scope', header: 'Scope', minWidth: 80 },
-    { accessorKey: 'lastModified', header: 'Last modified', sortable: true, minWidth: 80 },
+    { accessorKey: 'id', header: copy.value.columnId, minWidth: 80 },
+    { accessorKey: 'value', header: copy.value.columnValue, grow: 2, minWidth: 120 },
+    { accessorKey: 'scope', header: copy.value.columnScope, minWidth: 80 },
+    {
+      accessorKey: 'lastModified',
+      header: copy.value.columnLastModified,
+      sortable: true,
+      minWidth: 80
+    },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const properties = computed(() => [
-    { key: 'key', label: 'Key' },
+    { key: 'key', label: copy.value.columnKey },
     {
       key: 'lastEditor',
-      label: 'Author',
+      label: copy.value.filterAuthor,
       options: [...new Set(props.rows.map((variable) => variable.lastEditor))].map((value) => ({
         value
       }))
     },
-    { key: 'type', label: 'Type', options: [{ value: 'Plain' }, { value: 'Secret' }] }
+    {
+      key: 'type',
+      label: copy.value.filterType,
+      options: [{ value: copy.value.typePlain }, { value: copy.value.typeSecret }]
+    }
   ])
 
   const {
@@ -70,7 +87,7 @@
     loading: fetching
   } = useCollection({
     items: () => props.rows,
-    columns,
+    columns: () => columns.value,
     filtering: { fields: ['key', 'id', 'lastEditor', 'type'] },
     propertyFiltering: { properties },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
@@ -97,7 +114,7 @@
       <CollectionControls
         :property-filter-props="propertyFilterProps"
         :preferences-props="preferencesProps"
-        label="Filter variables"
+        :label="copy.filterPlaceholder"
         :loading="loading || fetching"
         @refresh="(event: MouseEvent) => emit('refresh', event)"
         @download="exportCsv"
@@ -113,21 +130,21 @@
             <EmptyState
               size="medium"
               icon="az az-key"
-              title="No variables yet"
-              description="Create a variable to store a value your services read at runtime."
+              :title="copy.emptyTitle"
+              :description="copy.emptyDescription"
             >
               <template #actions>
                 <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
                   <Button
-                    label="Create variable"
+                    :label="copy.createVariable"
                     icon="az az-plus"
                     variant="secondary"
                     size="small"
                     @click="emit('create')"
                   />
                   <Button
-                    label="Documentation"
-                    aria-label="Documentation (opens in a new tab)"
+                    :label="copy.documentation"
+                    :aria-label="copy.documentationAriaLabel"
                     icon="az az-book"
                     variant="outline"
                     size="small"
@@ -171,7 +188,7 @@
               <template #cell-id="{ value }">
                 <TableCellId
                   :value="value"
-                  resource="variable"
+                  :resource="copy.idResource"
                 />
               </template>
 
@@ -194,7 +211,7 @@
               <template #cell-scope="{ value }">
                 <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
                   <span
-                    v-for="item in scopeSummary(value)"
+                    v-for="item in scopeSummary(copy, value)"
                     :key="item.label"
                     class="truncate whitespace-nowrap"
                   >
@@ -216,7 +233,7 @@
                   <DropdownMenu.Group>
                     <DropdownMenu.Item
                       value="edit"
-                      label="Edit"
+                      :label="copy.edit"
                     >
                       <template #leading>
                         <i
@@ -227,7 +244,7 @@
                     </DropdownMenu.Item>
                     <DropdownMenu.Item
                       value="duplicate"
-                      label="Clone"
+                      :label="copy.clone"
                     >
                       <template #leading>
                         <i
@@ -241,7 +258,7 @@
                   <DropdownMenu.Group>
                     <DropdownMenu.Item
                       value="delete"
-                      label="Delete"
+                      :label="copy.delete"
                       severity="danger"
                     >
                       <template #leading>
@@ -259,12 +276,12 @@
                 <EmptyState
                   size="medium"
                   icon="az az-filter-off"
-                  title="No matching variables"
-                  description="No variable matches these filters."
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"

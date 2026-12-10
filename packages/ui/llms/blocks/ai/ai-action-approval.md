@@ -160,6 +160,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `action-approval-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
 - **Title:** a question naming the action, with the command or tool in code: ``Allow `azion deploy --env production`?``, "Delete the domain `old.example.com`?".
 - **Description:** what changes and what stays, e.g. "Deploys build `b-4821` of storefront to production. The current version stays available for rollback."
 - **Buttons:** Deny and the verb of the title (Deploy, Delete); "Approve" only for a generic tool call.
@@ -212,3 +213,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-action-approval/ai-action-approval.vue` (`Pending`)
 - `blocks/ai/ai-action-approval/sample.ts`
 - `blocks/ai/ai-action-approval/parts/ai-action-approval-composer.vue`
+- `blocks/ai/ai-action-approval/action-approval-copy.ts`

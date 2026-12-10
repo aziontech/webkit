@@ -25,7 +25,8 @@
   import { resourceCode } from '@aziontech/ui/utils/resource-definition'
   import { computed, ref, watch } from 'vue'
 
-  import { connectorLabel, connectorResource as definition } from './lib/connector-resource'
+  import { connectorLabel, connectorResourceOf } from './lib/connector-resource'
+  import { CONNECTORS_COPY, type ConnectorsCopy } from './lib/connectors-copy'
   import ConnectorRowActions from './parts/connector-row-actions.vue'
   import { sampleConnectors } from './sample'
 
@@ -55,6 +56,9 @@
     modifiedAt: Date
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type ViewConnectorsLabels = Partial<ConnectorsCopy>
+
   export interface ViewConnectorsProps {
     /** The connectors to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     connectors?: ViewConnectorsRecord[]
@@ -70,6 +74,8 @@
     deleteError?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `connectors`. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<ViewConnectorsRecord>>
+    /** Replaces any string of the page's copy, key by key. */
+    labels?: ViewConnectorsLabels
   }
 
   const props = withDefaults(defineProps<ViewConnectorsProps>(), {
@@ -79,7 +85,8 @@
     defaultText: '',
     deleting: false,
     deleteError: '',
-    fetch: undefined
+    fetch: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -93,7 +100,8 @@
     delete: [event: Event, connector: ViewConnectorsRecord]
   }>()
 
-  const { noun } = definition
+  const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
+  const definition = computed(() => connectorResourceOf(copy.value))
 
   const source = computed<ViewConnectorsRecord[]>(
     () => props.connectors ?? (props.fetch || props.loading || props.error ? [] : sampleConnectors)
@@ -101,17 +109,19 @@
   const items = ref<ViewConnectorsRecord[]>([])
   watch(source, (next) => (items.value = [...next]), { immediate: true })
 
-  const properties: FilteringProperty[] = definition.filters.map((filter) => ({
-    key: filter.key,
-    label: filter.label,
-    options: filter.options?.map((value) => ({
-      value,
-      label: resourceCode(definition, filter.key, value).label
+  const properties = computed<FilteringProperty[]>(() =>
+    definition.value.filters.map((filter) => ({
+      key: filter.key,
+      label: filter.label,
+      options: filter.options?.map((value) => ({
+        value,
+        label: resourceCode(definition.value, filter.key, value).label
+      }))
     }))
-  }))
+  )
 
-  const columns: TableColumn[] = [
-    ...definition.columns.map((column, index) => ({
+  const columns = computed<TableColumn[]>(() => [
+    ...definition.value.columns.map((column, index) => ({
       accessorKey: column.key,
       header: column.header,
       sortable: column.sortable ?? false,
@@ -120,7 +130,7 @@
       narrow: column.narrow ? undefined : false
     })),
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const {
     paginationProps,
@@ -145,9 +155,9 @@
     },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
-      storageKey: `${definition.id}-table`,
+      storageKey: `${definition.value.id}-table`,
       defaults: {
-        columns: definition.columns
+        columns: definition.value.columns
           .filter((column) => column.hidden)
           .map((column) => ({ id: column.key, visible: false }))
       }
@@ -158,9 +168,7 @@
   const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
 
   const failure = computed(() =>
-    props.error || fetchError.value
-      ? props.error || `Couldn't load the ${noun.pluralLower}. Check your connection and retry.`
-      : ''
+    props.error || fetchError.value ? props.error || copy.value.loadError : ''
   )
   const firstLoad = computed(
     () =>
@@ -176,7 +184,7 @@
   }
 
   const tableEl = ref<TableExposed<ViewConnectorsRecord> | null>(null)
-  const exportCsv = () => tableEl.value?.exportCsv({ filename: `${definition.id}.csv` })
+  const exportCsv = () => tableEl.value?.exportCsv({ filename: `${definition.value.id}.csv` })
 
   const pending = ref<ViewConnectorsRecord | null>(null)
   const deleteOpen = ref(false)
@@ -224,13 +232,13 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        :title="noun.plural"
-        :description="definition.description"
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -239,7 +247,7 @@
           />
           <Button
             v-if="failure || loading || status !== 'empty'"
-            :label="`Create ${noun.lower}`"
+            :label="copy.createConnector"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -251,7 +259,7 @@
         <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
-          :label="`Filter ${noun.pluralLower}`"
+          :label="copy.filterConnectors"
           :loading="loading || fetching"
           :disabled="blocked"
           :download-scope="downloadScope"
@@ -262,7 +270,7 @@
           v-if="failure"
           severity="danger"
           :label="failure"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => reload(event, 'retry')"
         />
         <Card
@@ -274,12 +282,12 @@
             <EmptyState
               size="medium"
               icon="az az-connectors"
-              :title="definition.empty.title"
-              :description="definition.empty.description"
+              :title="copy.emptyTitle"
+              :description="copy.emptyDescription"
             >
               <template #actions>
                 <Button
-                  :label="`Create ${noun.lower}`"
+                  :label="copy.createConnector"
                   icon="az az-plus"
                   variant="primary"
                   size="medium"
@@ -308,22 +316,22 @@
                 <TableCellLink
                   :label="row.name"
                   :to="`/${definition.id}/${row.id}`"
-                  :destination="noun.plural"
+                  :destination="copy.title"
                 />
               </template>
               <template #cell-type="{ value }">
-                {{ connectorLabel('type', value) }}
+                {{ connectorLabel(copy, 'type', value) }}
               </template>
               <template #cell-status="{ value }">
                 <TableCellStatus
-                  :label="connectorLabel('status', value)"
+                  :label="connectorLabel(copy, 'status', value)"
                   :severity="resourceCode(definition, 'status', value).severity ?? 'neutral'"
                 />
               </template>
               <template #cell-id="{ value }">
                 <TableCellId
                   :value="value"
-                  :resource="noun.lower"
+                  :resource="copy.nounLower"
                 />
               </template>
               <template #cell-target="{ row }">
@@ -332,7 +340,7 @@
                   v-if="row.type === 'storage'"
                   :label="row.target"
                   :to="`/object-storage/${row.target}`"
-                  destination="Object Storage"
+                  :destination="copy.objectStorageDestination"
                   :icon="typeIcon(row)"
                 />
                 <TableCellLink
@@ -341,7 +349,7 @@
                   :label="row.target"
                   :icon="typeIcon(row)"
                   :more="row.targets.slice(1).map((label) => ({ label }))"
-                  :noun="{ one: 'address', other: 'addresses' }"
+                  :noun="copy.addressNoun"
                   copyable
                 />
               </template>
@@ -362,12 +370,12 @@
                 <EmptyState
                   size="medium"
                   icon="az az-filter-off"
-                  :title="`No matching ${noun.pluralLower}`"
-                  :description="`No ${noun.lower} matches these filters.`"
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"
@@ -388,9 +396,9 @@
     </div>
     <ConfirmDialog
       v-model:open="deleteOpen"
-      :title="`Delete ${noun.lower}`"
+      :title="copy.deleteTitle"
       size="medium"
-      :confirm-label="`Delete ${noun.lower}`"
+      :confirm-label="copy.deleteConfirm"
       :loading="deleting"
       :confirmation-phrase="pending?.name ?? ''"
       @confirm="confirmDelete"
@@ -406,10 +414,10 @@
           v-else
           key="delete-warning"
           severity="warning"
-          label="Once confirmed, this action can't be reversed."
+          :label="copy.deleteWarning"
         />
         <p class="m-0 text-body-sm text-(--text-muted)">
-          {{ definition.deleteConsequence }}
+          {{ copy.deleteConsequence }}
         </p>
       </div>
     </ConfirmDialog>

@@ -2,7 +2,18 @@ import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
 import { toAriaKeyshortcuts, useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-import { computed, type ComputedRef, nextTick, readonly, type Ref, ref } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  readonly,
+  type Ref,
+  ref,
+  toValue
+} from 'vue'
+
+import type { PageCopy } from './lib/page-copy'
 
 /** Options of `useCreateForm`. */
 export interface UseCreateFormOptions<T> {
@@ -11,7 +22,9 @@ export interface UseCreateFormOptions<T> {
   /** The form element: the submit shortcut belongs to it and submits it. */
   formEl: Ref<HTMLFormElement | null>
   /** The name of the submit shortcut in the shortcuts list. */
-  shortcutLabel: string
+  shortcutLabel: MaybeRefOrGetter<string>
+  /** The block's copy: the shortcut group and the fallback failure message. */
+  copy: MaybeRefOrGetter<PageCopy>
   /** Checks the draft and flags its fields; false stops the submit. */
   validate: () => boolean
   /** Runs once the request succeeds, to confirm it in a toast. */
@@ -42,12 +55,12 @@ const SAVE_FAILURES = 0
 const SUBMIT_KEYS = 'meta+enter'
 const SAVE_KEYS = 'meta+s'
 
-const sendRequest = (request: { failuresLeft: number }) =>
+const sendRequest = (request: { failuresLeft: number }, message: string) =>
   new Promise<void>((resolve, reject) => {
     setTimeout(() => {
       if (request.failuresLeft > 0) {
         request.failuresLeft -= 1
-        reject(new Error('The service did not answer. Check your connection and try again.'))
+        reject(new Error(message))
         return
       }
       resolve()
@@ -70,8 +83,8 @@ export function useCreateForm<T>(options: UseCreateFormOptions<T>): UseCreateFor
   useShortcuts(
     [SUBMIT_KEYS, SAVE_KEYS].map((keys) => ({
       keys,
-      label: options.shortcutLabel,
-      group: 'Page',
+      label: () => toValue(options.shortcutLabel),
+      group: () => toValue(options.copy).shortcutGroup,
       element: options.formEl,
       when: () => !submitting.value,
       handler: () => options.formEl.value?.requestSubmit()
@@ -97,10 +110,10 @@ export function useCreateForm<T>(options: UseCreateFormOptions<T>): UseCreateFor
     submitting.value = true
     failure.value = ''
     try {
-      await sendRequest(request)
+      await sendRequest(request, toValue(options.copy).requestFailed)
       options.onCreated()
     } catch (error) {
-      failure.value = error instanceof Error ? error.message : 'Try again.'
+      failure.value = error instanceof Error ? error.message : toValue(options.copy).tryAgain
       await nextTick()
       options.formEl.value?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
     } finally {

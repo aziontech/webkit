@@ -11,6 +11,7 @@
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
+  import { DOMAINS_CARD_COPY, type DomainsCardCopy } from './domains-card-copy'
   import { sampleDomains } from './sample'
 
   /** A domain the resource answers on. */
@@ -29,6 +30,8 @@
     generated: boolean
   }
 
+  export type DomainsCardLabels = Partial<DomainsCardCopy>
+
   export interface DomainsCardProps {
     /** The domains. Pass an empty array for a resource with none. Left out, the sample renders. */
     domains?: DomainsCardDomain[]
@@ -36,12 +39,15 @@
     loading?: boolean
     /** Why the domains failed to load, shown in a danger alert with Retry in place of the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DomainsCardLabels
   }
 
   const props = withDefaults(defineProps<DomainsCardProps>(), {
     domains: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -53,21 +59,21 @@
     ]
   }>()
 
+  const copy = computed<DomainsCardCopy>(() => ({ ...DOMAINS_CARD_COPY, ...props.labels }))
+
   const domains = computed<DomainsCardDomain[]>(
     () => props.domains ?? (props.loading || props.error ? [] : sampleDomains)
   )
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'domain', header: 'Domain', principal: true, grow: 2 },
-    { accessorKey: 'environment', header: 'Environment' },
-    { accessorKey: 'policy', header: 'Policy' },
-    { accessorKey: 'certificate', header: 'Certificate' },
+  const columns = computed<TableColumn[]>(() => [
+    { accessorKey: 'domain', header: copy.value.columnDomain, principal: true, grow: 2 },
+    { accessorKey: 'environment', header: copy.value.columnEnvironment },
+    { accessorKey: 'policy', header: copy.value.columnPolicy },
+    { accessorKey: 'certificate', header: copy.value.columnCertificate },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
-  const countLabel = computed(
-    () => `${domains.value.length} ${domains.value.length === 1 ? 'domain' : 'domains'}`
-  )
+  const countLabel = computed(() => copy.value.domainsCount(domains.value.length))
 </script>
 
 <template>
@@ -81,7 +87,7 @@
           v-if="error"
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <DataTable
@@ -124,7 +130,7 @@
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   value="edit"
-                  label="Edit"
+                  :label="copy.edit"
                 >
                   <template #leading
                     ><i
@@ -136,7 +142,7 @@
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   value="delete"
-                  label="Delete"
+                  :label="copy.delete"
                   severity="danger"
                 >
                   <template #leading
@@ -152,8 +158,8 @@
             <EmptyState
               size="medium"
               icon="az az-globe"
-              title="No domains yet"
-              description="Add a domain so this resource answers on your own hostname."
+              :title="copy.emptyTitle"
+              :description="copy.emptyDescription"
             />
           </template>
         </DataTable>
@@ -168,7 +174,7 @@
           >
           <Button
             type="button"
-            label="Add domain"
+            :label="copy.addDomain"
             variant="outline"
             size="medium"
             icon="az az-plus"

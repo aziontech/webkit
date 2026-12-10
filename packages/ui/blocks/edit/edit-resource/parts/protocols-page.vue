@@ -8,8 +8,9 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleCipherSuites as cipherSuites,
     sampleHttp3Ports as http3Ports,
@@ -24,12 +25,23 @@
 
   type LabeledOption = SelectOptionItem<string | number>
 
+  export interface ProtocolsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ProtocolsPageProps>(), {
+    labels: () => ({})
+  })
+
   const labelOf = (options: LabeledOption[]) => (value: string | number) =>
     options.find((option) => option.value === value)?.label ?? String(value)
   const portsLabel = (values: unknown[] | undefined) => (values ?? []).join(', ')
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const { form, saving, dirty, errors, clear, save, discard, setHttps, setHttp3, addCa, leave } =
-    provideProtocolsSettings()
+    provideProtocolsSettings(() => copy.value)
 
   const uploadOpen = ref(false)
 </script>
@@ -41,23 +53,23 @@
   >
     <form
       class="flex min-h-0 min-w-0 flex-1 flex-col"
-      aria-label="Protocol settings"
+      :aria-label="copy.protocolsFormLabel"
       novalidate
       @submit.prevent="save"
     >
       <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
         <PageHeader
-          title="Protocols"
-          description="How clients connect to storefront: ports, TLS, and whether they must present a certificate."
+          :title="copy.protocolsTitle"
+          :description="copy.protocolsDescription"
           size="small"
         />
 
         <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
-          <legend class="sr-only">Protocol settings</legend>
+          <legend class="sr-only">{{ copy.protocolsFormLabel }}</legend>
 
           <SettingsGroup
-            label="Protocols"
-            hint="The ports and TLS settings clients connect to this workload with."
+            :label="copy.protocolsTitle"
+            :hint="copy.protocolsHint"
             anchor="protocols"
           >
             <Card :padded="false">
@@ -68,16 +80,16 @@
                   >
                     <SettingsRow
                       key="httpPorts"
-                      title="HTTP ports"
+                      :title="copy.httpPortsTitle"
                       required
-                      description="The ports this workload answers plain HTTP on."
+                      :description="copy.httpPortsDescription"
                     >
                       <MultiSelect
                         :options="httpPorts"
                         v-model="form.httpPorts"
                         size="large"
                         class="w-full"
-                        placeholder="Select an HTTP port"
+                        :placeholder="copy.httpPortsPlaceholder"
                         :display-value="portsLabel"
                         :readonly="saving"
                         required
@@ -89,7 +101,7 @@
                       >
                         <MultiSelect.Trigger
                           id="protocols-httpPorts"
-                          aria-label="HTTP ports"
+                          :aria-label="copy.httpPortsTitle"
                         />
                         <MultiSelect.Content />
                       </MultiSelect>
@@ -101,13 +113,13 @@
                     </SettingsRow>
                     <SettingsRow
                       key="useHttps"
-                      title="HTTPS support"
-                      description="Answer on HTTPS as well as HTTP. HTTP/3 and mutual authentication need it."
+                      :title="copy.httpsSupportTitle"
+                      :description="copy.httpsSupportDescription"
                       variant="compact"
                     >
                       <Switch
                         :model-value="form.useHttps"
-                        aria-label="HTTPS support"
+                        :aria-label="copy.httpsSupportTitle"
                         :readonly="saving"
                         @update:model-value="setHttps"
                       />
@@ -115,9 +127,9 @@
                     <SettingsRow
                       v-if="form.useHttps"
                       key="httpsPorts"
-                      title="HTTPS ports"
+                      :title="copy.httpsPortsTitle"
                       required
-                      description="The ports this workload answers TLS traffic on."
+                      :description="copy.httpsPortsDescription"
                       :depth="1"
                     >
                       <MultiSelect
@@ -125,7 +137,7 @@
                         v-model="form.httpsPorts"
                         size="large"
                         class="w-full"
-                        placeholder="Select an HTTPS port"
+                        :placeholder="copy.httpsPortsPlaceholder"
                         :display-value="portsLabel"
                         :readonly="saving"
                         required
@@ -137,7 +149,7 @@
                       >
                         <MultiSelect.Trigger
                           id="protocols-httpsPorts"
-                          aria-label="HTTPS ports"
+                          :aria-label="copy.httpsPortsTitle"
                         />
                         <MultiSelect.Content />
                       </MultiSelect>
@@ -149,13 +161,13 @@
                     </SettingsRow>
                     <SettingsRow
                       key="useHttp3"
-                      title="HTTP/3 support"
-                      description="Serve over HTTP/3 where the client supports it. Turns HTTPS support on with it."
+                      :title="copy.http3SupportTitle"
+                      :description="copy.http3SupportDescription"
                       variant="compact"
                     >
                       <Switch
                         :model-value="form.useHttp3"
-                        aria-label="HTTP/3 support"
+                        :aria-label="copy.http3SupportTitle"
                         :readonly="saving"
                         @update:model-value="setHttp3"
                       />
@@ -163,9 +175,9 @@
                     <SettingsRow
                       v-if="form.useHttp3"
                       key="http3Ports"
-                      title="HTTP/3 ports"
+                      :title="copy.http3PortsTitle"
                       required
-                      description="The ports QUIC is answered on."
+                      :description="copy.http3PortsDescription"
                       :depth="1"
                     >
                       <MultiSelect
@@ -173,7 +185,7 @@
                         v-model="form.http3Ports"
                         size="large"
                         class="w-full"
-                        placeholder="Select an HTTP/3 port"
+                        :placeholder="copy.http3PortsPlaceholder"
                         :display-value="portsLabel"
                         :readonly="saving"
                         required
@@ -185,7 +197,7 @@
                       >
                         <MultiSelect.Trigger
                           id="protocols-http3Ports"
-                          aria-label="HTTP/3 ports"
+                          :aria-label="copy.http3PortsTitle"
                         />
                         <MultiSelect.Content />
                       </MultiSelect>
@@ -198,8 +210,8 @@
                     <SettingsRow
                       v-if="form.useHttps"
                       key="minimumTls"
-                      title="Minimum TLS version"
-                      description="The oldest TLS version a client may negotiate."
+                      :title="copy.minimumTlsTitle"
+                      :description="copy.minimumTlsDescription"
                     >
                       <Select
                         :options="tlsVersions"
@@ -209,15 +221,15 @@
                         :display-value="labelOf(tlsVersions)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Minimum TLS version" />
+                        <Select.Trigger :aria-label="copy.minimumTlsTitle" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.useHttps"
                       key="cipherSuite"
-                      title="Cipher suite"
-                      description="The ciphers offered during the handshake."
+                      :title="copy.cipherSuiteTitle"
+                      :description="copy.cipherSuiteDescription"
                     >
                       <Select
                         :options="cipherSuites"
@@ -227,7 +239,7 @@
                         :display-value="labelOf(cipherSuites)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Cipher suite" />
+                        <Select.Trigger :aria-label="copy.cipherSuiteTitle" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
@@ -236,7 +248,10 @@
               </template>
             </Card>
           </SettingsGroup>
-          <ProtocolsMtlsGroup @upload="uploadOpen = true" />
+          <ProtocolsMtlsGroup
+            :labels="labels"
+            @upload="uploadOpen = true"
+          />
         </fieldset>
       </div>
 
@@ -244,16 +259,18 @@
         :visible="dirty || saving"
         :guard="leave"
         :saving="saving"
+        :labels="labels"
         @save="save"
         @discard="discard"
       >
-        Protocol settings changed.
-        <span class="text-(--text-muted)">Saving deploys storefront to Production.</span>
+        {{ copy.protocolsChanged }}
+        <span class="text-(--text-muted)">{{ copy.protocolsSaveDeploys }}</span>
       </SettingsSaveBar>
     </form>
 
     <ProtocolsUploadDrawer
       v-model:open="uploadOpen"
+      :labels="labels"
       @added="addCa"
     />
   </div>

@@ -17,6 +17,7 @@
 
   import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { validateTeam } from '../lib/team-form'
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
   import TeamFormHeader from './team-form-header.vue'
   import TeamLeaveDialog from './team-leave-dialog.vue'
   import TeamPermissionsField from './team-permissions-field.vue'
@@ -36,8 +37,10 @@
       saving?: boolean
       /** Why the create failed; set when the request ends, it keeps the form and its unsaved-changes guard. */
       error?: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TeamPermissionsCopy>
     }>(),
-    { saving: false, error: '' }
+    { saving: false, error: '', labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -45,6 +48,7 @@
     submit: [values: CreateTeamValues]
   }>()
 
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const form = reactive({ name: '', description: '', active: true })
   const selected = ref<string[]>(['applications.view', 'domains.view', 'metrics.view'])
@@ -59,7 +63,7 @@
 
   const submit = () => {
     if (submitting.value) return
-    if (!validateTeam(form.name, selected.value, errors)) return
+    if (!validateTeam(form.name, selected.value, errors, copy.value)) return
     emit('submit', { ...form, name: form.name.trim(), permissions: [...selected.value] })
   }
   watch(submitting, (now, before) => {
@@ -73,8 +77,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Create team',
-    group: 'Page',
+    label: copy.value.createTitle,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => !submitting.value,
     handler: () => formEl.value?.requestSubmit()
@@ -87,7 +91,10 @@
     ref="pageEl"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
-    <TeamFormHeader page="Create team" />
+    <TeamFormHeader
+      :page="copy.createTitle"
+      :labels="labels"
+    />
 
     <main
       class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"
@@ -104,8 +111,8 @@
             class="layout-column-form-single layout-boundary-inline flex flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create team"
-              description="A team is a named set of permissions. People added to it get exactly what it grants."
+              :title="copy.createTitle"
+              :description="copy.formDescription"
               size="small"
               title-id="create-team-title"
             />
@@ -114,11 +121,11 @@
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
               :disabled="submitting"
             >
-              <legend class="sr-only">Create team</legend>
+              <legend class="sr-only">{{ copy.createTitle }}</legend>
 
               <SettingsGroup
-                label="General"
-                hint="The name is the only required field."
+                :label="copy.general"
+                :hint="copy.generalHint"
               >
                 <Card>
                   <template #default>
@@ -127,21 +134,19 @@
                         required
                         :invalid="!!errors.name"
                       >
-                        <Field.Label for="team-name">Name</Field.Label>
+                        <Field.Label for="team-name">{{ copy.name }}</Field.Label>
                         <Input
                           ref="nameEl"
                           id="team-name"
                           v-model="form.name"
-                          placeholder="Developers"
+                          :placeholder="copy.namePlaceholder"
                           autocomplete="off"
                           @update:model-value="errors.name = ''"
                         />
-                        <Field.Description>{{
-                          errors.name || 'Usually the role or the area the team is responsible for.'
-                        }}</Field.Description>
+                        <Field.Description>{{ errors.name || copy.nameHint }}</Field.Description>
                       </Field>
                       <Field>
-                        <Field.Label for="team-description">Description</Field.Label>
+                        <Field.Label for="team-description">{{ copy.teamDescription }}</Field.Label>
                         <Textarea
                           id="team-description"
                           v-model="form.description"
@@ -156,9 +161,13 @@
               <TeamPermissionsField
                 v-model="selected"
                 v-model:error="errors.permissions"
+                :labels="labels"
               />
 
-              <TeamStatusGroup v-model="form.active" />
+              <TeamStatusGroup
+                v-model="form.active"
+                :labels="labels"
+              />
             </fieldset>
           </div>
 
@@ -166,7 +175,7 @@
             <template #actions>
               <Button
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 href="/account/teams"
@@ -178,7 +187,7 @@
                 :loading="submitting"
                 :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
               >
-                Create
+                {{ copy.create }}
                 <Kbd
                   meta
                   key-name="enter"

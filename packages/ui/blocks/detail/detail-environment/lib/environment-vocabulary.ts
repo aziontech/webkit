@@ -1,50 +1,11 @@
 import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
 
 import type {
-  EnvironmentBranchMode,
-  EnvironmentDeploymentPolicy,
   EnvironmentDeploymentStatus,
   EnvironmentDomainStatus,
-  EnvironmentRobotsPolicy,
   EnvironmentSettings
 } from '../detail-environment.vue'
-
-interface Term {
-  label: string
-  meaning: string
-}
-
-export const POLICY: Record<EnvironmentDeploymentPolicy, Term> = {
-  single_version: {
-    label: 'Single',
-    meaning: 'One version serves the environment. Deploying replaces what is live.'
-  },
-  versioned_urls: {
-    label: 'Versioned',
-    meaning: 'Each version keeps its own URL, so several are reachable at once.'
-  }
-}
-
-export const ROBOTS: Record<EnvironmentRobotsPolicy, Term> = {
-  preserve_origin: {
-    label: 'Preserve origin',
-    meaning: 'Serves the robots.txt the resource returns.'
-  },
-  index: {
-    label: 'Index',
-    meaning: 'The edge answers with a robots.txt that allows indexing. The origin is not reached.'
-  },
-  noindex: {
-    label: 'No index',
-    meaning: 'The edge answers with a robots.txt that blocks indexing. The origin is not reached.'
-  }
-}
-
-export const BRANCH_MODE: Record<EnvironmentBranchMode, string> = {
-  branch_is: 'Branch is',
-  branch_starts_with: 'Branch starts with',
-  branch_ends_with: 'Branch ends with'
-}
+import type { EnvironmentCopy } from './environment-copy'
 
 export const DEPLOYMENT_STATUS: Record<
   EnvironmentDeploymentStatus,
@@ -61,6 +22,11 @@ export const DOMAIN_STATUS: Record<EnvironmentDomainStatus, StatusIndicatorSever
   Active: 'success',
   'Pending validation': 'warning',
   Failed: 'danger'
+}
+
+interface Term {
+  label: string
+  meaning: string
 }
 
 export const termOptions = <K extends string>(terms: Record<K, Term>) =>
@@ -93,19 +59,18 @@ export interface EnvironmentSettingsErrors {
 export function environmentSettingsErrors(
   values: EnvironmentSettings,
   allowlistOn: boolean,
-  takenNames: string[]
+  takenNames: string[],
+  copy: EnvironmentCopy
 ): EnvironmentSettingsErrors {
   const errors: EnvironmentSettingsErrors = {}
   const name = values.name.trim()
-  if (!name) errors.name = 'Enter a name for the environment.'
+  if (!name) errors.name = copy.errorNameRequired
   else if (takenNames.some((taken) => taken.toLowerCase() === name.toLowerCase()))
-    errors.name = `The service already has an environment named ${name}.`
+    errors.name = copy.errorNameTaken(name)
   const invalid = values.ipAllowlist.filter((entry) => !isAllowlistEntry(entry))
-  if (allowlistOn && !values.ipAllowlist.length)
-    errors.ipAllowlist = 'Add at least one address, or turn the allowlist off.'
-  else if (invalid.length)
-    errors.ipAllowlist = `${invalid[0]} is not an IPv4 address or CIDR range, such as 203.0.113.0/24.`
+  if (allowlistOn && !values.ipAllowlist.length) errors.ipAllowlist = copy.errorAllowlistEmpty
+  else if (invalid.length) errors.ipAllowlist = copy.errorAllowlistInvalid(invalid[0]!)
   if (values.branchTracking && !values.branchTracking.branch.trim())
-    errors.branch = 'Enter the branch to track, such as main.'
+    errors.branch = copy.errorBranchRequired
   return errors
 }

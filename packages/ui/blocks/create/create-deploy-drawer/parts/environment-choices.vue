@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import RadioGroup from '@aziontech/ui/radio-group'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerEnvironment } from '../types'
 
   export interface EnvironmentChoicesProps {
@@ -9,12 +11,16 @@
     environments: DeployDrawerEnvironment[]
     /** The name of the radio group. */
     name: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  defineProps<EnvironmentChoicesProps>()
+  const props = withDefaults(defineProps<EnvironmentChoicesProps>(), { labels: () => ({}) })
 
   /** The environment it goes live in. */
   const environment = defineModel<string>({ required: true })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -22,7 +28,7 @@
     v-model="environment"
     variant="card"
     :name="name"
-    aria-label="Environment"
+    :aria-label="copy.environment"
   >
     <template
       v-for="entry in environments"

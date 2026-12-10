@@ -128,3 +128,48 @@ export const sampleVariables: DeployFormVariable[] = [
     secret: true
   }
 ]
+
+/** One service the project can deploy to. */
+export interface DeployTemplateService {
+  /** The key the pick is kept under. */
+  value: string
+  /** The service name. */
+  label: string
+  /** The domain it serves. */
+  description: string
+}
+
+export const sampleServices: DeployTemplateService[] = [
+  { value: 'service-01', label: 'service-01', description: 'service-01.example.com' },
+  { value: 'service-02', label: 'service-02', description: 'service-02.example.com' },
+  { value: 'service-03', label: 'service-03', description: 'service-03.example.com' },
+  { value: 'service-04', label: 'service-04', description: 'service-04.example.com' },
+  { value: 'service-05', label: 'service-05', description: 'service-05.example.com' },
+  { value: 'service-06', label: 'service-06', description: 'service-06.example.com' },
+  { value: 'service-07', label: 'service-07', description: 'service-07.example.com' },
+  { value: 'web-prod', label: 'web-prod', description: 'www.example.com' },
+  { value: 'web-eu-prod', label: 'web-eu-prod', description: 'eu.example.com' },
+  { value: 'stage-preview', label: 'stage-preview', description: '*-preview.example.com' },
+  { value: 'campaign-landing', label: 'campaign-landing', description: 'campaign.example.com' },
+  { value: 'docs-prod', label: 'docs-prod', description: 'docs.example.com' }
+]
+
+export const sampleIntegrationSettings: DeployFormSetting[] = [
+  {
+    name: 'originAddress',
+    label: 'Origin address',
+    placeholder: 'origin.example.com',
+    description: 'The host requests are forwarded to. A hostname or an IP address.',
+    required: true,
+    defaultValue: ''
+  },
+  {
+    name: 'hostHeader',
+    label: 'Host header',
+    placeholder: 'www.example.com',
+    description:
+      'Sent to the origin on every request. Leave it empty to pass the request host through.',
+    required: false,
+    defaultValue: ''
+  }
+]

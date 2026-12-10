@@ -6,22 +6,36 @@
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
-  const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create service' }]
+  import { FORM_VALIDATION_COPY, type FormValidationCopy } from '../form-validation-copy'
+
+  export interface ServiceHeaderProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormValidationCopy>
+  }
+
+  const props = withDefaults(defineProps<ServiceHeaderProps>(), { labels: () => ({}) })
+
+  const copy = computed<FormValidationCopy>(() => ({ ...FORM_VALIDATION_COPY, ...props.labels }))
+  const breadcrumb = computed(() => [
+    { label: copy.value.services, href: '/services' },
+    { label: copy.value.createService }
+  ])
 
   const account = { name: 'Amy Chen', email: 'amy.chen@example.com' }
 </script>
 
 <template>
-  <AppHeader aria-label="Console">
+  <AppHeader :aria-label="copy.headerLabel">
     <AppHeader.Start>
       <Tooltip
-        content="Back to services"
+        :content="copy.backToServices"
         side="bottom"
       >
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to services"
+          :aria-label="copy.backToServices"
           variant="outline"
           size="small"
           href="/services"
@@ -29,7 +43,7 @@
       </Tooltip>
       <AppHeader.Brand
         href="/home"
-        aria-label="Azion home"
+        :aria-label="copy.home"
       >
         <Brand
           variant="default"
@@ -47,7 +61,7 @@
         <DropdownMenu.Trigger>
           <AppHeaderAccount
             :name="account.name"
-            aria-label="Account menu"
+            :aria-label="copy.accountMenu"
           />
         </DropdownMenu.Trigger>
         <DropdownMenu.Group>
@@ -59,7 +73,7 @@
           </template>
           <DropdownMenu.Item
             value="settings"
-            label="Account settings"
+            :label="copy.accountSettings"
           >
             <template #trailing>
               <i
@@ -72,7 +86,7 @@
         <DropdownMenu.Group>
           <DropdownMenu.Item
             value="docs"
-            label="Docs"
+            :label="copy.docs"
           >
             <template #trailing>
               <i
@@ -83,7 +97,7 @@
           </DropdownMenu.Item>
           <DropdownMenu.Item
             value="logout"
-            label="Log out"
+            :label="copy.logOut"
           >
             <template #trailing>
               <i

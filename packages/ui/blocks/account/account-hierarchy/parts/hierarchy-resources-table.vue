@@ -17,7 +17,15 @@
   import { computed } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
-  import { initials, plural, type ResourceNode, statusSeverity, types } from '../hierarchy-model'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
+  import {
+    initials,
+    type ResourceNode,
+    statusLabel,
+    statusSeverity,
+    typeLabel,
+    types
+  } from '../hierarchy-model'
 
   export interface HierarchyResourcesTableProps {
     /** The tree the table shows, pruned by the search. */
@@ -28,9 +36,13 @@
     loading: boolean
     /** The id of the heading that names the table. */
     labelledby: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  const props = defineProps<HierarchyResourcesTableProps>()
+  const props = withDefaults(defineProps<HierarchyResourcesTableProps>(), {
+    labels: () => ({})
+  })
 
   const tableExpanded = defineModel<string[]>('openKeys', { required: true })
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
@@ -42,16 +54,18 @@
   const onRowAction = (value: DropdownMenuItemValue, row: AccountHierarchyResource) =>
     emit('row-action', value, row)
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', principal: true, grow: 3 },
-    { accessorKey: 'id', header: 'ID', minWidth: 128, narrow: false },
-    { accessorKey: 'type', header: 'Type', minWidth: 136 },
-    { accessorKey: 'lastAccessed', header: 'Last accessed', minWidth: 120 },
-    { accessorKey: 'status', header: 'Status', minWidth: 112 },
-    { accessorKey: 'charges', header: 'Charges', align: 'end', minWidth: 112 },
-    { accessorKey: 'labels', header: 'Labels', minWidth: 120 },
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
+
+  const columns = computed<TableColumn[]>(() => [
+    { accessorKey: 'name', header: copy.value.columnName, principal: true, grow: 3 },
+    { accessorKey: 'id', header: copy.value.columnId, minWidth: 128, narrow: false },
+    { accessorKey: 'type', header: copy.value.columnType, minWidth: 136 },
+    { accessorKey: 'lastAccessed', header: copy.value.columnLastAccessed, minWidth: 120 },
+    { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 112 },
+    { accessorKey: 'charges', header: copy.value.columnCharges, align: 'end', minWidth: 112 },
+    { accessorKey: 'labels', header: copy.value.columnLabels, minWidth: 120 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const { formatNumber } = useLocale()
 
@@ -104,11 +118,11 @@
             </span>
             <Tooltip
               v-if="row.id === currentId"
-              content="Current workspace"
+              :content="copy.currentWorkspace"
             >
               <i
                 class="az az-check shrink-0 text-body-xs text-(--text-muted)"
-                aria-label="Current workspace"
+                :aria-label="copy.currentWorkspace"
                 role="img"
               />
             </Tooltip>
@@ -128,7 +142,7 @@
         </template>
         <template #cell-type="{ value }">
           <TableCellCategory
-            :label="types[value].label"
+            :label="typeLabel(copy, value)"
             :icon="types[value].icon"
           />
         </template>
@@ -137,7 +151,7 @@
         </template>
         <template #cell-status="{ value }">
           <TableCellStatus
-            :label="value"
+            :label="statusLabel(copy, value)"
             :severity="statusSeverity(value)"
           />
         </template>
@@ -150,10 +164,10 @@
         </template>
         <template #header-charges>
           <span class="inline-flex items-center gap-(--spacing-2xs)">
-            Charges
+            {{ copy.columnCharges }}
             <Hint
-              content="Estimated month-to-date charges."
-              aria-label="About charges"
+              :content="copy.chargesHint"
+              :aria-label="copy.chargesHintLabel"
             />
           </span>
         </template>
@@ -161,11 +175,11 @@
           <TableCellTags
             :items="value ?? []"
             icon="az az-tag"
-            :noun="{ one: 'label', other: 'labels' }"
+            :noun="{ one: copy.labelNounOne, other: copy.labelNounOther }"
           />
         </template>
         <template #header-actions>
-          <span class="sr-only">Actions</span>
+          <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -175,21 +189,21 @@
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="details"
-                label="View details"
+                :label="copy.viewDetails"
               />
               <DropdownMenu.Item
                 value="move"
-                label="Move"
+                :label="copy.move"
               />
               <DropdownMenu.Item
                 value="labels"
-                label="Edit labels"
+                :label="copy.editLabels"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="delete"
-                label="Delete"
+                :label="copy.delete"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -201,7 +215,7 @@
               class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
               dir="auto"
             >
-              {{ plural(resourceCount, 'resource', 'resources') }}
+              {{ copy.resourcesCount(resourceCount) }}
             </p>
           </TableFooter>
         </template>

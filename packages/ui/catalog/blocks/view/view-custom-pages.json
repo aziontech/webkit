@@ -50,6 +50,7 @@
  "fileSources": [
   "sample.ts",
   "lib/custom-page-resource.ts",
+  "lib/custom-pages-copy.ts",
   "parts/custom-page-row-actions.vue",
   "parts/custom-page-form.vue",
   "parts/custom-page-entries-group.vue"

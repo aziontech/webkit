@@ -22,6 +22,22 @@ const button = (root: HTMLElement, label: string) =>
     (item) => labelOf(item) === label
   ) as HTMLButtonElement
 describe('account/account-users', () => {
+  it('rewords the page and the table through labels', () => {
+    const view = render(AccountUsers, {
+      props: {
+        labels: {
+          title: 'Usuários',
+          inviteUser: 'Convidar usuário',
+          lastActive: 'Última atividade'
+        }
+      }
+    })
+    expect(view.getByText('Usuários')).toBeTruthy()
+    expect(view.getAllByRole('button', { name: 'Convidar usuário' }).length).toBeGreaterThan(0)
+    expect(view.getAllByText('Última atividade').length).toBeGreaterThan(0)
+    expect(view.container.textContent).toContain('Teams')
+  })
+
   it('opens the profile on a row click as it does on Enter, but not from a control in the row', async () => {
     const view = render(AccountUsers)
     await fireEvent.click(view.getByRole('button', { name: 'Actions for Avery Stone' }))

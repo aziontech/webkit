@@ -219,6 +219,7 @@ and Create table would claim a fact the page does not know. The gap is in the AP
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/query-editor-copy.ts`; pass `labels` with any key (`{ tabEditor: 'Consultas' }`) to replace it.
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
 - **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
@@ -294,6 +295,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-query-editor/view-query-editor.vue` (`Tables`)
 - `blocks/view/view-query-editor/sample.ts`
 - `blocks/view/view-query-editor/lib/sidebar-frame.ts`
+- `blocks/view/view-query-editor/lib/query-editor-copy.ts`
 - `blocks/view/view-query-editor/parts/editor-toolbar.vue`
 - `blocks/view/view-query-editor/parts/history-sidebar.vue`
 - `blocks/view/view-query-editor/parts/query-results.vue`

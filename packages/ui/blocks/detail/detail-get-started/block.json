@@ -25,7 +25,7 @@
     "name": "Cli",
     "file": "detail-get-started.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "get-started-copy.ts"],
   "variants": [
     {
       "name": "Ci",

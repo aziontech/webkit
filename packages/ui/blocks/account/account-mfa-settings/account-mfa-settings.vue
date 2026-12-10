@@ -9,6 +9,7 @@
   import Switch from '@aziontech/ui/switch'
   import { computed, ref, watch } from 'vue'
 
+  import { MFA_SETTINGS_COPY, type MfaSettingsCopy } from './mfa-settings-copy'
   import MfaMembersPanel from './parts/mfa-members-panel.vue'
   import { sampleMembers } from './sample'
 
@@ -28,6 +29,9 @@
     since: Date | null
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type MfaSettingsLabels = Partial<MfaSettingsCopy>
+
   export interface MfaSettingsProps {
     /** The people to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     members?: MfaSettingsMember[]
@@ -35,12 +39,15 @@
     loading?: boolean
     /** Why the MFA status could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: MfaSettingsLabels
   }
 
   const props = withDefaults(defineProps<MfaSettingsProps>(), {
     members: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -51,6 +58,8 @@
   }>()
 
   const required = defineModel<boolean>('required', { default: false })
+
+  const copy = computed<MfaSettingsCopy>(() => ({ ...MFA_SETTINGS_COPY, ...props.labels }))
 
   const source = computed<MfaSettingsMember[]>(
     () => props.members ?? (props.loading || props.error ? [] : sampleMembers)
@@ -70,20 +79,16 @@
 
   const relaxDescription = computed(() => {
     const count = withoutMfa.value.length
-    const after = 'New people and anyone whose MFA is reset can then sign in with a password only.'
-    if (!count) return `Everyone keeps the MFA they set up. ${after}`
-    return `${count} ${count === 1 ? 'person' : 'people'} without MFA can sign in again. ${after}`
+    const after = copy.value.relaxAfter
+    if (!count) return `${copy.value.relaxEveryoneKeeps} ${after}`
+    return `${copy.value.relaxWithout(count)} ${after}`
   })
 
   const requireDescription = computed(() => {
     const count = withoutMfa.value.length
-    if (!count)
-      return 'Everyone in the account already uses MFA. New people set it up at their first sign-in.'
+    if (!count) return copy.value.requireEveryoneUses
     const names = withoutMfa.value.map((member) => member.name).join(', ')
-    return (
-      `${count} ${count === 1 ? 'person does' : 'people do'} not use MFA yet (${names}). ` +
-      'They are asked to set it up at their next sign-in and cannot use the account until they do.'
-    )
+    return copy.value.requireWithout(count, names)
   })
 
   const refreshing = computed(() => props.loading && items.value.length > 0)
@@ -133,13 +138,13 @@
   >
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Multi-factor authentication"
-        description="Who signs in with a second factor, and whether the account requires one."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -154,13 +159,13 @@
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Require MFA"
+                :title="copy.requireTitle"
                 variant="compact"
-                description="Everyone in the account must use a second factor to sign in. People without one set it up at their next sign-in."
+                :description="copy.requireRowDescription"
               >
                 <Switch
                   :model-value="required"
-                  aria-label="Require MFA"
+                  :aria-label="copy.requireSwitchAriaLabel"
                   :disabled="loading || loadFailed"
                   @update:model-value="onRequire"
                 />
@@ -173,8 +178,7 @@
           v-if="!required && !loading && !loadFailed && withoutMfa.length"
           severity="warning"
         >
-          {{ withoutMfa.length }} of {{ items.length }} people sign in with a password only. Require
-          MFA, or remind them to set it up.
+          {{ copy.passwordOnlyWarning(withoutMfa.length, items.length) }}
         </Alert>
 
         <MfaMembersPanel
@@ -182,6 +186,7 @@
           :loading="loading"
           :error="error"
           :refreshing="refreshing"
+          :labels="labels"
           @refresh="emit('refresh', $event)"
           @retry="emit('retry', $event)"
           @remind="onRemind"
@@ -193,9 +198,9 @@
     <ConfirmDialog
       v-model:open="requireOpen"
       variant="primary"
-      title="Require MFA"
+      :title="copy.requireDialogTitle"
       :description="requireDescription"
-      confirm-label="Require MFA"
+      :confirm-label="copy.requireConfirm"
       size="small"
       @confirm="confirmRequire"
     />
@@ -203,18 +208,18 @@
     <ConfirmDialog
       v-model:open="relaxOpen"
       variant="danger"
-      title="Stop requiring MFA"
+      :title="copy.relaxDialogTitle"
       :description="relaxDescription"
-      confirm-label="Stop requiring MFA"
+      :confirm-label="copy.relaxConfirm"
       size="small"
       @confirm="confirmRelax"
     />
 
     <ConfirmDialog
       v-model:open="resetOpen"
-      title="Reset MFA"
-      :description="`${pending?.name ?? ''} loses the second factor they set up and signs in with their password only until they set one up again. Use it when they lost their device.`"
-      confirm-label="Reset MFA"
+      :title="copy.resetDialogTitle"
+      :description="copy.resetDescription(pending?.name ?? '')"
+      :confirm-label="copy.resetConfirm"
       size="small"
       @confirm="reset"
     />

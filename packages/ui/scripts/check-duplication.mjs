@@ -13,7 +13,8 @@ const IGNORED = ['**/*.test.ts', '**/*.figma.ts', '**/*.md']
 export const blockOf = (file) =>
   file.startsWith('blocks/') ? file.split('/').slice(0, 3).join('/') : null
 
-export const isBlockLogic = (file) => file.endsWith('.ts') && !file.endsWith('/sample.ts')
+export const isBlockLogic = (file) =>
+  file.endsWith('.ts') && !file.endsWith('/sample.ts') && !file.endsWith('-copy.ts')
 
 export function classify(a, b) {
   const [blockA, blockB] = [blockOf(a), blockOf(b)]

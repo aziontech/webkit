@@ -137,4 +137,19 @@ describe('detail-dns-zone#ImportZoneFile', () => {
       expect(screen.queryByRole('dialog', { name: 'Import zone file' })).toBeNull()
     )
   })
+
+  it('rewords its tabs, settings and records through labels', () => {
+    const view = render(DetailDnsZone, {
+      props: {
+        labels: {
+          tabMainSettings: 'Configurações',
+          generalLabel: 'Geral',
+          addRecord: 'Novo registro'
+        }
+      }
+    })
+    expect(view.getByRole('tab', { name: 'Configurações' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Geral')
+    expect(view.getByRole('tab', { name: 'Records' })).toBeTruthy()
+  })
 })

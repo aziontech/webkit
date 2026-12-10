@@ -141,6 +141,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/schema-copy.ts`; pass `labels` with any key (`{ createTable: 'Criar tabela' }`) to replace it.
 - **Titles:** `Create table`, `Add column`, `Insert row`, `Change the type of <column>`, `Truncate <table>`.
 - **Buttons:** the title's verb and object: `Create table`, `Add column`, `Insert row`, `Change type`, `Truncate table`; Cancel beside each.
 - **Errors:** `This field is required.`, `Start with a letter or an underscore; use letters, numbers and underscores.`, `Another column is also named email.`, `Add at least one named column.`, `customers already has a column named email.`, `email cannot be NULL. Enter a value.`
@@ -199,6 +200,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-schema/lib/column-types.ts`
 - `blocks/edit/edit-schema/lib/csv.ts`
 - `blocks/edit/edit-schema/lib/draft-table.ts`
+- `blocks/edit/edit-schema/lib/schema-copy.ts`
 - `blocks/edit/edit-schema/parts/add-column-drawer.vue`
 - `blocks/edit/edit-schema/parts/change-type-dialog.vue`
 - `blocks/edit/edit-schema/parts/column-type-select.vue`

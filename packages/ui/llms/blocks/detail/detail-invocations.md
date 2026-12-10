@@ -115,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `invocations-copy.ts`; pass `labels` with any key (`{ replay: 'Repetir' }`) to replace it.
 - **Heading:** "Invocation", with "One run of this function, end to end: the path the request took and what each step cost."
 - **Facts:** "Started", "Completed" ("Not yet" while running), "Duration", "Location".
 - **Durations:** milliseconds under a second ("412 ms"), seconds with two decimals above ("1.24 s"); log times relative ("+16 ms").
@@ -161,3 +162,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-invocations/invocations-format.ts`
 - `blocks/detail/detail-invocations/parts/invocation-request-path.vue`
 - `blocks/detail/detail-invocations/parts/invocation-summary-card.vue`
+- `blocks/detail/detail-invocations/invocations-copy.ts`

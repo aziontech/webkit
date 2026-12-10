@@ -23,9 +23,9 @@
     blankCustomPage,
     copyCustomPage,
     customPageErrors,
-    customPageResource,
     customPageStatusLabel
   } from '../lib/custom-page-resource'
+  import { CUSTOM_PAGES_COPY, type CustomPagesCopy } from '../lib/custom-pages-copy'
   import { sampleConnectorOptions, sampleCustomPage } from '../sample'
   import CustomPageEntriesGroup from './custom-page-entries-group.vue'
 
@@ -78,6 +78,8 @@
     saving?: boolean
     /** Why the last save failed, shown under the title with Retry; the values stay. */
     saveError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomPagesCopy>
   }
 
   const props = withDefaults(defineProps<ViewCustomPagesFormProps>(), {
@@ -88,7 +90,8 @@
     loading: false,
     error: '',
     saving: false,
-    saveError: ''
+    saveError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -97,7 +100,7 @@
     retry: [event: MouseEvent]
   }>()
 
-  const { noun } = customPageResource
+  const copy = computed<CustomPagesCopy>(() => ({ ...CUSTOM_PAGES_COPY, ...props.labels }))
   const creating = computed(() => props.mode === 'create')
   const seed = () =>
     copyCustomPage(props.customPage ?? (creating.value ? blankCustomPage() : sampleCustomPage))
@@ -106,9 +109,9 @@
   const submitted = ref(false)
   const formEl = ref<HTMLFormElement | null>(null)
 
-  const errors = computed(() => (submitted.value ? customPageErrors(form.value) : {}))
+  const errors = computed(() => (submitted.value ? customPageErrors(form.value, copy.value) : {}))
   const title = computed(() =>
-    creating.value ? `Create ${noun.lower}` : props.customPage?.name || sampleCustomPage.name
+    creating.value ? copy.value.createCustomPage : props.customPage?.name || sampleCustomPage.name
   )
 
   const guard = useUnsavedChanges(() => form.value, { enabled: () => !props.saving })
@@ -133,7 +136,7 @@
   const submit = async (event: Event) => {
     if (props.saving) return
     submitted.value = true
-    const found = customPageErrors(form.value)
+    const found = customPageErrors(form.value, copy.value)
     if (Object.keys(found).length) {
       await focusFirstInvalid(formEl.value)
       return
@@ -159,11 +162,7 @@
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
         :title="title"
-        :description="
-          creating
-            ? 'Choose the page each error shows, served from one of your connectors.'
-            : `${form.pages.length} error ${form.pages.length === 1 ? 'page' : 'pages'}`
-        "
+        :description="creating ? copy.createDescription : copy.errorPageCount(form.pages.length)"
         size="small"
       >
         <template
@@ -171,11 +170,11 @@
           #meta
         >
           <Tag
-            :label="customPageStatusLabel(form.active ? 'active' : 'inactive')"
+            :label="customPageStatusLabel(copy, form.active ? 'active' : 'inactive')"
             :severity="form.active ? 'success' : 'neutral'"
             size="small"
           />
-          <span class="text-body-sm text-(--text-muted)">ID {{ customPageId }}</span>
+          <span class="text-body-sm text-(--text-muted)">{{ copy.idLabel(customPageId) }}</span>
         </template>
       </PageHeader>
       <div
@@ -183,7 +182,7 @@
         class="layout-section-start flex flex-col gap-(--layout-group-gap)"
         role="status"
         aria-busy="true"
-        :aria-label="`Loading ${noun.lower}`"
+        :aria-label="copy.loadingCustomPage"
       >
         <Skeleton
           v-for="band in 3"
@@ -198,7 +197,7 @@
         <Alert
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
       </div>
@@ -209,9 +208,9 @@
         >
           <Alert
             severity="danger"
-            :title="creating ? `The ${noun.lower} was not created` : 'Your changes were not saved'"
+            :title="creating ? copy.notCreatedTitle : copy.notSavedTitle"
             :label="saveError"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="submit"
           />
         </div>
@@ -221,24 +220,24 @@
         >
           <legend class="sr-only">{{ title }}</legend>
           <SettingsGroup
-            label="General"
-            hint="Name the set of pages; workloads pick it by name."
+            :label="copy.generalTitle"
+            :hint="copy.generalHint"
             anchor="general"
           >
             <Card :padded="false">
               <template #default>
                 <Item.List>
                   <SettingsRow
-                    title="Name"
+                    :title="copy.nameTitle"
                     required
-                    description="A unique name, shown where workloads choose their error pages."
+                    :description="copy.nameDescription"
                   >
                     <Input
                       v-model="form.name"
                       size="large"
                       class="w-full"
-                      aria-label="Name"
-                      placeholder="acme-store-errors"
+                      :aria-label="copy.nameTitle"
+                      :placeholder="copy.namePlaceholder"
                       autocomplete="off"
                       required
                       :invalid="!!errors.name"
@@ -251,13 +250,13 @@
                     >
                   </SettingsRow>
                   <SettingsRow
-                    title="Active"
+                    :title="copy.activeTitle"
                     variant="compact"
-                    description="An inactive set keeps its pages; workloads that use it show the default error pages."
+                    :description="copy.activeDescription"
                   >
                     <Switch
                       v-model="form.active"
-                      aria-label="Active"
+                      :aria-label="copy.activeTitle"
                     />
                   </SettingsRow>
                 </Item.List>
@@ -269,6 +268,7 @@
             :error="errors.pages"
             :show-row-errors="submitted"
             :connectors="connectors ?? sampleConnectorOptions"
+            :labels="labels"
           />
         </fieldset>
       </template>
@@ -281,7 +281,7 @@
       <template #actions>
         <Button
           type="button"
-          label="Cancel"
+          :label="copy.cancel"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -293,7 +293,7 @@
           size="medium"
           :loading="saving"
           :disabled="loading || !!error"
-          :label="`Create ${noun.lower}`"
+          :label="copy.createCustomPage"
         />
       </template>
     </SaveBar>
@@ -303,11 +303,11 @@
       shortcut="meta+s"
       @save="submit"
     >
-      <span>{{ saving ? 'Saving changes…' : 'You have unsaved changes.' }}</span>
+      <span>{{ saving ? copy.savingChanges : copy.unsavedChanges }}</span>
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -319,7 +319,7 @@
           size="medium"
           :loading="saving"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"

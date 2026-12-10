@@ -8,8 +8,10 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import { computed } from 'vue'
 
   import type { RuleListPhaseChanges } from '../lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListSubject } from '../view-rule-list.vue'
 
   export interface RuleReviewDialogProps {
@@ -23,15 +25,19 @@
     saveFailed: boolean
     /** Why the save failed. */
     saveError: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  defineProps<RuleReviewDialogProps>()
+  const props = withDefaults(defineProps<RuleReviewDialogProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     save: [event: MouseEvent]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -43,7 +49,7 @@
   >
     <DialogContent>
       <PanelHeader class="w-full">
-        <DialogTitle>Review changes</DialogTitle>
+        <DialogTitle>{{ copy.reviewTitle }}</DialogTitle>
       </PanelHeader>
       <PanelBody>
         <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
@@ -53,9 +59,11 @@
             :label="saveError"
           />
           <DialogDescription>
-            Rules run top to bottom within each phase. Saving applies this order to every
-            {{ subject === 'firewall' ? 'request' : 'request and response' }} the
-            {{ subject }} handles.
+            {{
+              subject === 'firewall'
+                ? copy.reviewDescriptionFirewall
+                : copy.reviewDescriptionApplication
+            }}
           </DialogDescription>
           <section
             v-for="phase in changes"
@@ -67,7 +75,7 @@
               :id="`rules-review-${phase.value}`"
               class="m-0 text-label-sm text-(--text-muted)"
             >
-              {{ phase.label }} phase
+              {{ copy.phaseTitle(phase.label) }}
             </h3>
             <ul class="m-0 flex list-none flex-col gap-(--spacing-2xs) p-0">
               <li
@@ -88,7 +96,7 @@
             <Button
               class="w-full"
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               :disabled="saving"
               @click="open = false"
@@ -98,7 +106,7 @@
             <Button
               class="w-full"
               type="button"
-              :label="saveFailed ? 'Save again' : 'Save'"
+              :label="saveFailed ? copy.saveAgain : copy.save"
               variant="primary"
               :loading="saving"
               @click="(event: MouseEvent) => emit('save', event)"

@@ -41,6 +41,7 @@
  "sfcFile": "blocks/create/create-page/create-page.vue",
  "guidelinesFile": "blocks/create/create-page/guidelines.md",
  "fileSources": [
-  "domain-validation.ts"
+  "domain-validation.ts",
+  "lib/page-copy.ts"
  ]
 }

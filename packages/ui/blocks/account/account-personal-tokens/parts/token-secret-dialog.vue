@@ -14,8 +14,19 @@
   import { computed, ref } from 'vue'
 
   import type { PersonalTokensSecret } from '../account-personal-tokens.vue'
+  import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from '../personal-tokens-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<PersonalTokensCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const secretModel = defineModel<PersonalTokensSecret | null>('secret', { required: true })
+
+  const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
 
   const revealOpen = computed(() => secretModel.value !== null)
   const revealed = computed(() => secretModel.value ?? { name: '', secret: '' })
@@ -40,20 +51,20 @@
   >
     <DialogContent>
       <PanelHeader class="w-full">
-        <DialogTitle>Copy your new token</DialogTitle>
+        <DialogTitle>{{ copy.secretTitle }}</DialogTitle>
       </PanelHeader>
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
           <DialogDescription>
-            “{{ revealed.name }}” is ready. This is the only time the token is shown.
+            {{ copy.secretReady(revealed.name) }}
           </DialogDescription>
           <Alert
             severity="warning"
             size="small"
-            label="Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost."
+            :label="copy.secretWarning"
           />
           <Field>
-            <Field.Label for="token-secret">Token</Field.Label>
+            <Field.Label for="token-secret">{{ copy.secretField }}</Field.Label>
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <div class="min-w-0 grow">
                 <PasswordInput
@@ -68,8 +79,8 @@
                 :value="revealed.secret"
                 variant="outline"
                 size="large"
-                aria-label="Copy token"
-                copied-label="Token copied"
+                :aria-label="copy.copyToken"
+                :copied-label="copy.tokenCopied"
                 @copy="onCopied"
               />
             </div>
@@ -78,7 +89,7 @@
               class="text-body-xs text-(--text-muted)"
               aria-hidden="true"
             >
-              Copied to the clipboard.
+              {{ copy.copiedToClipboard }}
             </p>
           </Field>
         </div>
@@ -86,7 +97,7 @@
       <PanelFooter>
         <div class="flex w-full justify-end">
           <Button
-            :label="copied ? 'Done' : 'I copied the token'"
+            :label="copied ? copy.done : copy.iCopiedToken"
             variant="primary"
             size="medium"
             @click="closeReveal"

@@ -97,6 +97,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deployment-logs-copy.ts`; pass `labels` with any key (`{ title: 'Logs da implantação' }`) to replace it.
 - **Header:** "Deployment logs"; inside a card, "Logs" under a card titled "Deployment" or "Provisioning".
 - **Running status:** count and step, e.g. "3/8 steps", "Build"; the card indicator a progressive word, e.g. "Cloning", "Building".
 - **Outcome tags:** a past-tense word, or the failure and its step, e.g. "Completed", "Failed: Routing rules".
@@ -158,3 +159,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` (`Running`)
 - `blocks/detail/detail-deployment-logs/sample.ts`
+- `blocks/detail/detail-deployment-logs/deployment-logs-copy.ts`

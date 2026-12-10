@@ -5,6 +5,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
   import {
     copyQuery,
     exportCsv,
@@ -18,8 +19,8 @@
     type Breakdown,
     breakdownQuery,
     type BreakdownRow,
-    periods,
-    products,
+    metricPeriods,
+    metricProducts,
     seededFigure,
     seededSeries,
     statusClasses,
@@ -31,6 +32,13 @@
   import SeriesChart from './series-chart.vue'
   import TileList from './tile-list.vue'
 
+  export interface MetricsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
+  }
+
+  const props = withDefaults(defineProps<MetricsPageProps>(), { labels: () => ({}) })
+
   const formatters = metricFormatters(useLocale().formatNumber)
 
   const activeProduct = ref<TabsValue | null>('applications')
@@ -40,12 +48,18 @@
   const period = ref('24h')
   const activeIndex = ref<number | null>(null)
 
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
+  const periods = computed(() => metricPeriods(copy.value))
+  const products = computed(() => metricProducts(copy.value))
+  const classOptions = computed(() => statusClasses(copy.value))
+  const statusFormOptions = computed(() => statusForms(copy.value))
+
   const currentPeriod = computed(
-    () => periods.find((entry) => entry.value === period.value) ?? periods[1]!
+    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]!
   )
 
   const product = computed(
-    () => products.find((entry) => entry.id === activeProduct.value) ?? products[0]!
+    () => products.value.find((entry) => entry.id === activeProduct.value) ?? products.value[0]!
   )
 
   const tiles = computed(() =>
@@ -90,9 +104,12 @@
     { immediate: true }
   )
 
-  const sectionLabel = computed(
-    () =>
-      `${product.value.label} metrics, ${currentView.value ? `${currentView.value.label}, ` : ''}${currentPeriod.value.label}`
+  const sectionLabel = computed(() =>
+    copy.value.productSection(
+      product.value.label,
+      currentView.value?.label ?? '',
+      currentPeriod.value.label
+    )
   )
 
   const breakdownRows = (breakdown: Breakdown) => {
@@ -120,19 +137,23 @@
 
   const onPanelOption = (panel: PanelCard, value: string | number) => {
     if (value === 'query') {
-      copyQuery(timeQuery(product.value.dataset, product.value.measure, currentPeriod.value))
+      copyQuery(
+        timeQuery(product.value.dataset, product.value.measure, currentPeriod.value),
+        copy.value
+      )
       return
     }
     exportCsv(
       filename(panel.id),
-      seriesColumns(panel.series),
-      seriesRows(panel.series, currentPeriod.value.labels)
+      seriesColumns(panel.series, copy.value),
+      seriesRows(panel.series, currentPeriod.value.labels),
+      copy.value
     )
   }
 
   const onBreakdownOption = (breakdown: Breakdown, value: string | number) => {
     if (value === 'query') {
-      copyQuery(breakdownQuery(product.value, breakdown, currentPeriod.value))
+      copyQuery(breakdownQuery(product.value, breakdown, currentPeriod.value), copy.value)
       return
     }
     exportCsv(
@@ -141,7 +162,8 @@
         id: column.id ?? '',
         header: String(column.header ?? '')
       })),
-      breakdownRows(breakdown)
+      breakdownRows(breakdown),
+      copy.value
     )
   }
 </script>
@@ -154,9 +176,10 @@
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PeriodHeader
         v-model:period="period"
-        title="Real-time metrics"
+        :title="copy.realTimeMetrics"
         :description="product.description"
         :options="periods"
+        :labels="labels"
       />
 
       <PageTabs
@@ -176,7 +199,7 @@
         :model-value="view"
         :options="viewOptions"
         size="medium"
-        :aria-label="`${product.label} dashboards`"
+        :aria-label="copy.productDashboards(product.label)"
         class="self-start"
         @update:model-value="selectView"
       />
@@ -205,23 +228,24 @@
             :aggregation="panel.aggregation"
             fit="sm"
             :expandable="false"
-            :forms="panel.id === 'status' ? statusForms : []"
+            :forms="panel.id === 'status' ? statusFormOptions : []"
             :form="panel.id === 'status' ? statusForm : ''"
             @update:form="(value) => panel.id === 'status' && (statusForm = value)"
+            :labels="labels"
             @select="(_event, value) => onPanelOption(panel, value)"
           >
             <SeriesChart
               v-model:active-index="activeIndex"
               v-model:hidden-series="hidden[panel.id]"
               :series="panel.series"
-              :labels="currentPeriod.labels"
+              :categories="currentPeriod.labels"
               :format-value="formatters[panel.format]"
               :bar="panel.id === 'status' ? statusForm !== 'line' : panel.form === 'stacked'"
               stacked
               :shape="panel.form === 'line' ? 'line' : 'area'"
               :total="!panel.rate"
-              empty-title="No traffic yet"
-              empty-description="Metrics appear here once this product serves requests."
+              :empty-title="copy.emptyTitle"
+              :empty-description="copy.productEmptyDescription"
             />
           </MetricCard>
 
@@ -233,6 +257,7 @@
             :hint="breakdown.hint"
             fit="sm"
             :expandable="false"
+            :labels="labels"
             @select="(_event, value) => onBreakdownOption(breakdown, value)"
           >
             <SearchTable
@@ -242,8 +267,9 @@
               :columns="breakdown.columns"
               :search-label="breakdown.search"
               :format-count="formatters.count"
-              :filters="breakdown.classes ? statusClasses : []"
-              :filter-label="`Filter ${breakdown.title.toLowerCase()} by status class`"
+              :filters="breakdown.classes ? classOptions : []"
+              :filter-label="copy.filterByStatusClass(breakdown.title)"
+              :labels="labels"
             />
           </MetricCard>
         </div>

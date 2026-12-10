@@ -1,4 +1,6 @@
 import type { VariablesScope } from '../edit-variables.vue'
+import { sampleScopeOptions } from '../sample'
+import type { VariablesCopy } from './variables-copy'
 
 /** One resource a scope can select. */
 export type VariablesScopeOption = { value: string; label: string }
@@ -16,55 +18,36 @@ export type VariablesScopeState = {
 }
 
 const SCOPE_TYPES = [
-  { type: 'global', label: 'Global', plural: '' },
-  { type: 'environment', label: 'Environment', plural: 'environments' },
-  { type: 'project', label: 'Project', plural: 'projects' },
-  { type: 'service', label: 'Service', plural: 'services' },
-  { type: 'policy', label: 'Policy', plural: 'policies' }
-]
+  { type: 'global', labelKey: 'scopeGlobal', pluralKey: '' },
+  { type: 'environment', labelKey: 'scopeEnvironment', pluralKey: 'scopeEnvironments' },
+  { type: 'project', labelKey: 'scopeProject', pluralKey: 'scopeProjects' },
+  { type: 'service', labelKey: 'scopeService', pluralKey: 'scopeServices' },
+  { type: 'policy', labelKey: 'scopePolicy', pluralKey: 'scopePolicies' }
+] as const satisfies readonly {
+  type: string
+  labelKey: keyof VariablesCopy
+  pluralKey: keyof VariablesCopy | ''
+}[]
 
-const SCOPE_OPTIONS: Record<string, VariablesScopeOption[]> = {
-  environment: [
-    { value: 'env-production', label: 'Production' },
-    { value: 'env-preview', label: 'Preview' },
-    { value: 'env-stage', label: 'Stage' }
-  ],
-  project: [
-    { value: '1020655', label: 'web-app' },
-    { value: '1020828', label: 'docs-site' },
-    { value: '1021001', label: 'api-gateway' },
-    { value: '1021174', label: 'mobile-backend' }
-  ],
-  service: [
-    { value: '4410203040', label: 'checkout' },
-    { value: '3344556677', label: 'storefront' },
-    { value: '8899001122', label: 'search' },
-    { value: '9988776655', label: 'marketing-site' }
-  ],
-  policy: [
-    { value: '5540117', label: 'production-policy' },
-    { value: '5540118', label: 'staging-policy' },
-    { value: '5540119', label: 'api-hardening' },
-    { value: '5540120', label: 'checkout-shield' }
-  ]
-}
-
-export const SCOPE_HINT =
-  'Global covers the entire account and turns off when you enable a specific scope. Each scope starts with every resource selected. Scope cannot be changed after the variable is ' +
-  'created.'
-
-export const createScopes = (): VariablesScopeState[] =>
+const scopeWords = (copy: VariablesCopy) =>
   SCOPE_TYPES.map((scope) => ({
+    type: scope.type,
+    label: copy[scope.labelKey],
+    plural: scope.pluralKey ? copy[scope.pluralKey] : ''
+  }))
+
+export const createScopes = (copy: VariablesCopy): VariablesScopeState[] =>
+  scopeWords(copy).map((scope) => ({
     ...scope,
-    placeholder: scope.plural ? `Select ${scope.plural}` : '',
+    placeholder: scope.plural ? copy.scopePlaceholder(scope.plural) : '',
     enabled: scope.type === 'global',
     ids: [],
     query: '',
-    options: SCOPE_OPTIONS[scope.type] ?? []
+    options: sampleScopeOptions[scope.type] ?? []
   }))
 
-export const scopesFor = (scope: VariablesScope[]): VariablesScopeState[] =>
-  createScopes().map((item) => {
+export const scopesFor = (copy: VariablesCopy, scope: VariablesScope[]): VariablesScopeState[] =>
+  createScopes(copy).map((item) => {
     const ids = (scope ?? []).filter((entry) => entry.type === item.type).map((entry) => entry.id)
     return item.type === 'global'
       ? { ...item, enabled: ids.length > 0 }
@@ -89,10 +72,10 @@ export const scopeMissing = (scope: VariablesScopeState): boolean =>
   scope.enabled && scope.type !== 'global' && scope.ids.length === 0
 
 export const scopeDisplay =
-  (scope: VariablesScopeState) =>
+  (copy: VariablesCopy, scope: VariablesScopeState) =>
   (ids: unknown[]): string => {
     if (!ids?.length) return ''
-    if (ids.length > 1) return `Selected ${ids.length} ${scope.plural}`
+    if (ids.length > 1) return copy.scopeSelected(ids.length, scope.plural)
     return scope.options.find((option) => option.value === ids[0])?.label ?? String(ids[0])
   }
 
@@ -113,20 +96,22 @@ export const scopePayload = (scopes: VariablesScopeState[]): VariablesScope[] =>
     }))
   })
 
-const scopeDetail = (type: string, names: string[], pluralName: string) => {
+const scopeDetail = (copy: VariablesCopy, type: string, names: string[], pluralName: string) => {
   if (type === 'global') return ''
-  return names.length === 1 ? (names[0] ?? '') : `${names.length} ${pluralName}`
+  return names.length === 1 ? (names[0] ?? '') : copy.scopeCount(names.length, pluralName)
 }
 
 export const scopeSummary = (
+  copy: VariablesCopy,
   scope: VariablesScope[] | undefined
 ): { label: string; detail: string }[] =>
-  SCOPE_TYPES.map((entry) => ({
-    ...entry,
-    names: (scope ?? []).filter((item) => item.type === entry.type).map((item) => item.name)
-  }))
+  scopeWords(copy)
+    .map((entry) => ({
+      ...entry,
+      names: (scope ?? []).filter((item) => item.type === entry.type).map((item) => item.name)
+    }))
     .filter((entry) => entry.names.length > 0)
     .map((group) => ({
       label: group.label,
-      detail: scopeDetail(group.type, group.names, group.plural)
+      detail: scopeDetail(copy, group.type, group.names, group.plural)
     }))

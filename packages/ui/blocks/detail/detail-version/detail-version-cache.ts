@@ -1,3 +1,5 @@
+import type { VersionCopy } from './version-copy'
+
 /** One cache setting of the version. */
 export type CacheSetting = {
   id: string
@@ -25,39 +27,33 @@ export type CacheSetting = {
 /** The fields the drawer edits. */
 export type CacheSettingForm = Omit<CacheSetting, 'id' | 'author' | 'modifiedAt'>
 
-export const browserBehaviors = [
-  { value: 'honor', label: 'Honor origin cache headers' },
-  { value: 'override', label: 'Override cache settings' },
-  { value: 'no-cache', label: 'No cache' }
+export const browserBehaviors = (copy: VersionCopy) => [
+  { value: 'honor', label: copy.behaviorHonor },
+  { value: 'override', label: copy.behaviorOverride },
+  { value: 'no-cache', label: copy.behaviorNoCache }
 ]
-export const edgeBehaviors = [
-  { value: 'honor', label: 'Honor origin cache headers' },
-  { value: 'override', label: 'Override cache settings' }
+export const edgeBehaviors = (copy: VersionCopy) => [
+  { value: 'honor', label: copy.behaviorHonor },
+  { value: 'override', label: copy.behaviorOverride }
 ]
-export const topologies = [
-  { value: 'nearest-region', label: 'Nearest region' },
-  { value: 'north-america', label: 'North America' },
-  { value: 'europe', label: 'Europe' }
+export const topologies = (copy: VersionCopy) => [
+  { value: 'nearest-region', label: copy.topologyNearest },
+  { value: 'north-america', label: copy.topologyNorthAmerica },
+  { value: 'europe', label: copy.topologyEurope }
 ]
-export const varyBehaviors = [
-  { value: 'ignore', label: 'Ignore all, best cache rate' },
-  { value: 'all', label: 'Vary by all' },
-  { value: 'allowlist', label: 'Vary by some (allowlist)' },
-  { value: 'denylist', label: 'Vary by all except some (denylist)' }
+export const varyBehaviors = (copy: VersionCopy) => [
+  { value: 'ignore', label: copy.varyIgnore },
+  { value: 'all', label: copy.varyAll },
+  { value: 'allowlist', label: copy.varyAllowlist },
+  { value: 'denylist', label: copy.varyDenylist }
 ]
-export const deviceBehaviors = [
-  { value: 'ignore', label: 'Ignore all, best cache rate' },
-  { value: 'allowlist', label: 'Vary by some device groups (allowlist)' }
+export const deviceBehaviors = (copy: VersionCopy) => [
+  { value: 'ignore', label: copy.varyIgnore },
+  { value: 'allowlist', label: copy.deviceAllowlist }
 ]
-export const methods = [
-  { value: 'POST', label: 'POST' },
-  { value: 'OPTIONS', label: 'OPTIONS' }
-]
-export const deviceGroupOptions = [
-  { value: 'mobile', label: 'mobile' },
-  { value: 'tablet', label: 'tablet' },
-  { value: 'crawlers', label: 'crawlers' }
-]
+const asOptions = (values: string[]) => values.map((value) => ({ value, label: value }))
+export const methods = asOptions(['POST', 'OPTIONS'])
+export const deviceGroupOptions = asOptions(['mobile', 'tablet', 'crawlers'])
 
 export const labelOf = (options: { value: string; label: string }[]) => (value: unknown) =>
   options.find((option) => option.value === value)?.label ?? String(value ?? '')
@@ -66,12 +62,12 @@ export const methodsLabel = (values: unknown[] | undefined) =>
 export const deviceGroupsLabel = (values: unknown[] | undefined) =>
   values?.length ? values.join(', ') : ''
 
-export const cacheSummary = (behavior: string, maxAge: number) => {
-  if (behavior === 'honor') return 'Origin headers'
-  if (behavior === 'no-cache') return 'No cache'
-  if (maxAge % 86400 === 0) return `${maxAge / 86400} ${maxAge === 86400 ? 'day' : 'days'}`
-  if (maxAge % 3600 === 0) return `${maxAge / 3600} ${maxAge === 3600 ? 'hour' : 'hours'}`
-  return `${maxAge} seconds`
+export const cacheSummary = (copy: VersionCopy, behavior: string, maxAge: number) => {
+  if (behavior === 'honor') return copy.cacheOriginHeaders
+  if (behavior === 'no-cache') return copy.cacheNoCache
+  if (maxAge % 86400 === 0) return copy.cacheDays(maxAge / 86400)
+  if (maxAge % 3600 === 0) return copy.cacheHours(maxAge / 3600)
+  return copy.cacheSeconds(maxAge)
 }
 
 export const blankSetting = (): CacheSettingForm => ({

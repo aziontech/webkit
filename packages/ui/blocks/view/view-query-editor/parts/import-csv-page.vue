@@ -21,6 +21,7 @@
   import { computed, ref, watch } from 'vue'
 
   import { checkRows, type ImportFile, type ImportRow, parseCsv, SKIP } from '../lib/csv-import'
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import { sampleCsvOnStart, sampleTablesWithSubscribers } from '../sample'
   import ViewQueryEditor, {
     type QueryEditorColumn,
@@ -38,13 +39,16 @@
     importing?: boolean
     /** Why the insert failed; set when it ends, the drawer stays open with the file and mapping. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<ImportCsvPageProps>(), {
     defaultOpen: false,
     tables: undefined,
     importing: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -56,6 +60,7 @@
     'delete-table': [event: Event, table: QueryEditorTable]
   }>()
 
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
   const tables = computed(() => props.tables ?? sampleTablesWithSubscribers)
   const selectedTableId = ref<string | null>('tbl-subscribers')
   const selectedTable = computed(
@@ -93,7 +98,7 @@
   const readCsv = (file: ImportFile, text: string) => {
     clearImport()
     importFile.value = file
-    const parsed = parseCsv(text)
+    const parsed = parseCsv(text, copy.value)
     if ('error' in parsed) {
       importFileError.value = parsed.error
       return
@@ -115,7 +120,7 @@
     if (!/\.csv$/i.test(file.name)) {
       clearImport()
       importFile.value = { name: file.name, size: file.size, type: file.type }
-      importFileError.value = 'Choose a .csv file.'
+      importFileError.value = copy.value.chooseCsv
       return
     }
     readCsv({ name: file.name, size: file.size, type: 'text/csv' }, await file.text())
@@ -132,7 +137,7 @@
     importFile.value ? [{ file: importFile.value, error: importFileError.value || undefined }] : []
   )
 
-  const mappingLabel = (value: string) => (value === SKIP ? 'Skip' : value)
+  const mappingLabel = (value: string) => (value === SKIP ? copy.value.skip : value)
   const columnByName = (name: string) =>
     selectedTable.value?.columns.find((column) => column.name === name) ?? null
   const mappedHeaders = computed(() =>
@@ -159,13 +164,18 @@
   })
   const mappingError = computed(() => {
     if (duplicateTargets.value.length)
-      return `Two CSV columns go to ${duplicateTargets.value.join(', ')}. Map each table column once.`
+      return copy.value.mappingDuplicate(duplicateTargets.value.join(', '))
     if (missingRequired.value.length)
-      return `Map a CSV column to ${missingRequired.value.map((column) => column.name).join(', ')}: ${missingRequired.value.length === 1 ? 'it cannot' : 'they cannot'} be empty.`
-    if (!mappedHeaders.value.length) return 'Map at least one CSV column to the table.'
+      return copy.value.mappingMissing(
+        missingRequired.value.map((column) => column.name).join(', '),
+        missingRequired.value.length
+      )
+    if (!mappedHeaders.value.length) return copy.value.mappingNone
     return ''
   })
-  const checkedRows = computed(() => checkRows(importRows.value, mappedHeaders.value, targetOf))
+  const checkedRows = computed(() =>
+    checkRows(importRows.value, mappedHeaders.value, targetOf, copy.value)
+  )
   const validRows = computed(() => checkedRows.value.filter((row) => !row.problems.length))
   const failedRows = computed(() => checkedRows.value.filter((row) => row.problems.length))
   const importPreviewColumns = computed(() =>
@@ -179,14 +189,10 @@
   )
   const importFileMissing = computed(() =>
     importSubmitted.value && !importRows.value.length && !importFileError.value
-      ? 'Choose a CSV file to import.'
+      ? copy.value.chooseCsvToImport
       : ''
   )
-  const insertLabel = computed(() =>
-    validRows.value.length
-      ? `Insert ${validRows.value.length} ${validRows.value.length === 1 ? 'row' : 'rows'}`
-      : 'Insert rows'
-  )
+  const insertLabel = computed(() => copy.value.insertRowsCount(validRows.value.length))
   const submitImport = () => {
     importSubmitted.value = true
     if (importing.value) return
@@ -205,8 +211,8 @@
   })
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Insert rows',
-    group: 'Drawer',
+    label: copy.value.insertRows,
+    group: copy.value.shortcutDrawerGroup,
     element: importFormEl,
     when: () => importOpen.value && !importing.value,
     handler: () => importFormEl.value?.requestSubmit()
@@ -219,6 +225,7 @@
     data-block="view/view-query-editor"
     v-model:table="selectedTableId"
     :tables="tables"
+    :labels="labels"
     @import-csv="onImportCsv"
     @delete-rows="onDeleteRows"
     @delete-table="onDeleteTable"
@@ -234,16 +241,15 @@
       <form
         ref="importFormEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="`Import data into ${selectedTable?.name ?? 'the table'}`"
+        :aria-label="copy.importIntoAriaLabel(selectedTable?.name)"
         novalidate
         @submit.prevent="submitImport"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Import data into {{ selectedTable?.name }}</DrawerTitle>
+            <DrawerTitle>{{ copy.importIntoTitle(selectedTable?.name ?? '') }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              Read a CSV file, choose the table column each CSV column fills, check the rows, then
-              insert them. Rows with errors are skipped.
+              {{ copy.importDescription }}
             </p>
           </div>
         </PanelHeader>
@@ -253,21 +259,21 @@
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="importing"
           >
-            <legend class="sr-only">Import data from CSV</legend>
+            <legend class="sr-only">{{ copy.importCsv }}</legend>
             <SettingsGroup
-              label="File"
-              hint="One .csv file whose first line names its columns."
+              :label="copy.file"
+              :hint="copy.fileHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
                 <FileDropzone
                   v-if="!importFile"
                   accept=".csv,text/csv"
-                  description="One .csv file, comma-separated, up to 10 MB."
+                  :description="copy.fileDropDescription"
                   @drop="(_event, files) => onImportFiles(files)"
                 >
                   <Button
                     type="button"
-                    label="Browse files"
+                    :label="copy.browseFiles"
                     variant="secondary"
                     size="medium"
                     @click="pickCsv"
@@ -289,8 +295,8 @@
 
             <template v-if="importRows.length">
               <SettingsGroup
-                label="Map columns"
-                :hint="`Choose the column of ${selectedTable?.name} each CSV column fills, or Skip it. Columns left out take NULL or their default.`"
+                :label="copy.mapColumns"
+                :hint="copy.mapColumnsHint(selectedTable?.name ?? '')"
               >
                 <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
                   <Alert
@@ -300,7 +306,7 @@
                     :label="mappingError"
                   />
                   <ul
-                    aria-label="Column mapping"
+                    :aria-label="copy.columnMappingAriaLabel"
                     class="m-0 flex list-none flex-col overflow-hidden rounded-(--shape-control) border border-(--border-muted) p-0"
                   >
                     <li
@@ -312,9 +318,9 @@
                         <span class="truncate text-label-code-sm text-(--text-default)">{{
                           header
                         }}</span>
-                        <span class="truncate text-body-xs text-(--text-muted)"
-                          >e.g. {{ importRows[0]?.cells[header] || 'empty' }}</span
-                        >
+                        <span class="truncate text-body-xs text-(--text-muted)">{{
+                          copy.example(importRows[0]?.cells[header] || copy.emptyValue)
+                        }}</span>
                       </span>
                       <i
                         class="az az-arrow-right shrink-0 text-(--text-muted) rtl:-scale-x-100"
@@ -327,10 +333,10 @@
                           size="medium"
                           class="w-full"
                         >
-                          <Select.Trigger :aria-label="`Table column for ${header}`" />
+                          <Select.Trigger :aria-label="copy.tableColumnFor(header)" />
                           <Select.Content>
-                            <Select.Item :value="SKIP">Skip</Select.Item>
-                            <Select.Group :label="`Columns of ${selectedTable?.name}`">
+                            <Select.Item :value="SKIP">{{ copy.skip }}</Select.Item>
+                            <Select.Group :label="copy.columnsOf(selectedTable?.name ?? '')">
                               <Select.Item
                                 v-for="column in selectedTable?.columns ?? []"
                                 :key="column.id"
@@ -341,7 +347,9 @@
                                   <span class="truncate text-body-xs text-(--text-muted)"
                                     >{{ column.type
                                     }}{{
-                                      column.notNull && !column.primaryKey ? ', required' : ''
+                                      column.notNull && !column.primaryKey
+                                        ? copy.requiredSuffix
+                                        : ''
                                     }}</span
                                   >
                                 </span>
@@ -363,6 +371,7 @@
                 :failed-rows="failedRows"
                 :submitted="importSubmitted"
                 :mapping-error="mappingError"
+                :labels="labels"
               />
             </template>
           </fieldset>
@@ -372,7 +381,7 @@
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="importing"

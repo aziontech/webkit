@@ -158,6 +158,7 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `customer-copy.ts`; pass `labels` with any key (`{ newTicket: 'Novo chamado' }`) to replace it.
 - **Heading:** the customer's full name, with the organization ("Acme Inc.") as the description; "Customer" while loading or failed.
 - **Actions:** "Edit", "New ticket"; the menu "More actions" with "Merge customer", "Export data", "Delete customer".
 - **Details:** "Details" over "Email", "Phone", "Local time" ("9:45 AM" then "America/New_York"), "Language" ("English (United States)"), "Organization", "Tags", "Customer since" ("March 12, 2024"); copy buttons "Copy email", "Copy phone number".
@@ -217,3 +218,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-customer/parts/customer-tickets-tab.vue`
 - `blocks/detail/detail-customer/parts/customer-activity-tab.vue`
 - `blocks/detail/detail-customer/parts/customer-notes-tab.vue`
+- `blocks/detail/detail-customer/customer-copy.ts`

@@ -176,6 +176,7 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/drawer-copy.ts`; pass `labels` with any key (`{ title: 'Adicionar domínio' }`) to replace it. Every part of the block (the record, certificate, environment, deployment settings, function instance, origins and rules drawers) takes the same `labels`.
 - **Trigger, title, commit:** one string, `Add <object>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
 - **Description:** one or two muted sentences with a period under the title, e.g. "A domain is what puts an environment on this resource. Say where it answers, and name the address."
 - **Section hints:** one sentence on what the section decides, e.g. "Where the domain answers."
@@ -247,6 +248,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-drawer/sample.ts`
 - `blocks/create/create-drawer/composables/use-drawer-guard.ts`
 - `blocks/create/create-drawer/lib/certificate-match.ts`
+- `blocks/create/create-drawer/lib/drawer-copy.ts`
 - `blocks/create/create-drawer/parts/form-drawer.vue`
 - `blocks/create/create-drawer/parts/submit-button.vue`
 - `blocks/create/create-drawer/parts/unsaved-changes-dialog.vue`

@@ -7,14 +7,27 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDataStreamScopes as scopeOptions,
     sampleDataStreamSources as sourceOptions
   } from '../sample'
   import { useDataStreamContext } from '../use-data-stream'
 
+  export interface DataStreamSourceGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DataStreamSourceGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, errors, saving, clear } = useDataStreamContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
@@ -23,8 +36,8 @@
 
 <template>
   <SettingsGroup
-    label="Source"
-    hint="Which records the stream collects, and from which workloads."
+    :label="copy.sourceLabel"
+    :hint="copy.sourceHint"
     anchor="source"
   >
     <Card :padded="false">
@@ -33,8 +46,8 @@
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="source"
-              title="Data source"
-              description="The product the records are collected from."
+              :title="copy.dataSourceTitle"
+              :description="copy.dataSourceDescription"
             >
               <Select
                 :options="sourceOptions"
@@ -45,20 +58,20 @@
                 :readonly="saving"
                 @update:model-value="clear('source')"
               >
-                <Select.Trigger aria-label="Data source" />
+                <Select.Trigger :aria-label="copy.dataSourceTitle" />
                 <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
               key="scope"
-              title="Workloads"
+              :title="copy.workloadsTitle"
               variant="stacked"
             >
               <RadioGroup
                 v-model="form.scope"
                 variant="card"
                 name="data-stream-scope"
-                aria-label="Workloads"
+                :aria-label="copy.workloadsTitle"
                 :readonly="saving"
               >
                 <RadioGroup.Item
@@ -73,9 +86,9 @@
             <SettingsRow
               v-if="form.scope === 'filtered'"
               key="workloads"
-              title="Selected workloads"
+              :title="copy.selectedWorkloadsTitle"
               required
-              description="One workload per line. Only their records are sent to the destination."
+              :description="copy.selectedWorkloadsDescription"
               variant="stacked"
             >
               <Textarea
@@ -83,8 +96,8 @@
                 v-model="form.workloads"
                 class="w-full"
                 :rows="4"
-                aria-label="Selected workloads"
-                placeholder="storefront&#10;checkout-api"
+                :aria-label="copy.selectedWorkloadsTitle"
+                :placeholder="copy.selectedWorkloadsPlaceholder"
                 required
                 :invalid="!!errors.workloads"
                 :aria-describedby="errors.workloads ? 'data-stream-workloads-message' : undefined"

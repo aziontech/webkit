@@ -5,16 +5,24 @@
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+  import type { AiChatThreadActionEmits } from '../lib/ai-chat-thread-actions'
   import type { AiChatThread } from '../sample'
 
-  const props = defineProps<{ thread: AiChatThread }>()
+  const props = withDefaults(
+    defineProps<{
+      thread: AiChatThread
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
-  const emit = defineEmits<{
-    snooze: [event: MouseEvent | KeyboardEvent, id: string]
-    settle: [event: MouseEvent | KeyboardEvent, id: string]
-    discard: [event: MouseEvent | KeyboardEvent, id: string]
-  }>()
+  const emit = defineEmits<AiChatThreadActionEmits>()
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   function onSelect(event: MouseEvent | KeyboardEvent, value: string | number) {
     if (value === 'snooze') emit('snooze', event, props.thread.id)
@@ -28,11 +36,11 @@
     <Tooltip
       v-if="thread.draft"
       key="discard"
-      content="Discard draft"
+      :content="copy.discardDraft"
     >
       <IconButton
         icon="az az-x"
-        aria-label="Discard draft"
+        :aria-label="copy.discardDraft"
         variant="ghost"
         size="small"
         @click="emit('discard', $event, thread.id)"
@@ -40,11 +48,11 @@
     </Tooltip>
     <Tooltip
       key="snooze"
-      :content="thread.snoozed ? 'Unsnooze' : 'Snooze'"
+      :content="thread.snoozed ? copy.unsnooze : copy.snooze"
     >
       <IconButton
         icon="az az-clock"
-        :aria-label="thread.snoozed ? 'Unsnooze thread' : 'Snooze thread'"
+        :aria-label="thread.snoozed ? copy.unsnoozeThread : copy.snoozeThread"
         variant="ghost"
         size="small"
         @click="emit('snooze', $event, thread.id)"
@@ -52,11 +60,11 @@
     </Tooltip>
     <Tooltip
       key="settle"
-      :content="thread.settled ? 'Reopen' : 'Settle'"
+      :content="thread.settled ? copy.reopen : copy.settle"
     >
       <IconButton
         icon="az az-check"
-        :aria-label="thread.settled ? 'Reopen thread' : 'Settle thread'"
+        :aria-label="thread.settled ? copy.reopenThread : copy.settleThread"
         variant="ghost"
         size="small"
         @click="emit('settle', $event, thread.id)"
@@ -73,7 +81,7 @@
       <DropdownMenuTrigger>
         <IconButton
           icon="az az-ellipsis"
-          aria-label="Thread actions"
+          :aria-label="copy.threadActions"
           variant="ghost"
           size="small"
         />
@@ -81,18 +89,18 @@
       <DropdownMenuGroup>
         <DropdownMenuItem
           value="snooze"
-          :label="thread.snoozed ? 'Unsnooze' : 'Snooze'"
+          :label="thread.snoozed ? copy.unsnooze : copy.snooze"
         />
         <DropdownMenuItem
           value="settle"
-          :label="thread.settled ? 'Reopen' : 'Settle'"
+          :label="thread.settled ? copy.reopen : copy.settle"
         />
       </DropdownMenuGroup>
       <DropdownMenuGroup v-if="thread.draft">
         <DropdownMenuItem
           value="discard"
           severity="danger"
-          label="Discard draft"
+          :label="copy.discardDraft"
         />
       </DropdownMenuGroup>
     </DropdownMenu>

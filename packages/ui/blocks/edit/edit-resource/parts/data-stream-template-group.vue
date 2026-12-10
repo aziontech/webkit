@@ -9,12 +9,22 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDataStreamPresets as presetTemplates,
     sampleDataStreamTemplates as templateOptions
   } from '../sample'
   import { useDataStreamContext } from '../use-data-stream'
   import DataStreamInputRow from './data-stream-input-row.vue'
+
+  export interface DataStreamTemplateGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DataStreamTemplateGroupProps>(), {
+    labels: () => ({})
+  })
 
   const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
     const [{ default: EditorWorker }, { default: JsonWorker }, { default: TsWorker }] =
@@ -35,6 +45,8 @@
 
   const { form, errors, saving, clear } = useDataStreamContext()
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
   const templateLabel = labelOf(templateOptions)
@@ -46,7 +58,7 @@
 
   const presetTabs = computed(() => [
     {
-      label: 'Data set',
+      label: copy.value.dataSetTitle,
       value: 'data-set',
       language: 'json',
       code: presetDocument.value
@@ -56,8 +68,8 @@
 
 <template>
   <SettingsGroup
-    label="Template"
-    hint="The structure of each record sent to the destination."
+    :label="copy.templateLabel"
+    :hint="copy.templateHint"
     anchor="template"
   >
     <Card :padded="false">
@@ -66,8 +78,8 @@
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="template"
-              title="Template"
-              description="A preset sends a fixed set of variables for one source. A custom template lets you choose the variables."
+              :title="copy.templateLabel"
+              :description="copy.templateDescription"
             >
               <Select
                 :options="templateOptions"
@@ -78,7 +90,7 @@
                 :readonly="saving"
                 @update:model-value="clear('template')"
               >
-                <Select.Trigger aria-label="Template" />
+                <Select.Trigger :aria-label="copy.templateLabel" />
                 <Select.Content />
               </Select>
             </SettingsRow>
@@ -86,16 +98,16 @@
               v-if="form.template === 'custom'"
               key="templateName"
               field="templateName"
-              title="Template name"
-              description="Give a unique and descriptive name to identify the custom template."
-              label="Template name"
-              placeholder="my-custom-template"
+              :title="copy.templateNameTitle"
+              :description="copy.templateNameDescription"
+              :label="copy.templateNameTitle"
+              :placeholder="copy.templateNamePlaceholder"
             />
             <SettingsRow
               v-if="form.template === 'custom'"
               key="dataSet"
-              title="Data set"
-              description="The variables sent to the destination, as a JSON object. Each value is a variable such as $host or $status."
+              :title="copy.dataSetTitle"
+              :description="copy.dataSetDescription"
               variant="stacked"
             >
               <div class="flex w-full flex-col">
@@ -106,7 +118,7 @@
                   language="json"
                   path="data-set.json"
                   height="16rem"
-                  aria-label="Data set"
+                  :aria-label="copy.dataSetTitle"
                   :invalid="!!errors.dataSet"
                   :aria-describedby="errors.dataSet ? 'data-stream-dataSet-message' : undefined"
                   :disabled="saving"
@@ -122,14 +134,14 @@
             <SettingsRow
               v-else
               key="preset"
-              title="Data set"
-              description="The variables this template sends. A preset cannot be edited; choose Custom template to pick the variables yourself."
+              :title="copy.dataSetTitle"
+              :description="copy.presetDataSetDescription"
               variant="stacked"
             >
               <div class="w-full min-w-0">
                 <CodeBlock
                   :tabs="presetTabs"
-                  copy-aria-label="Copy the data set as JSON"
+                  :copy-aria-label="copy.copyDataSet"
                 />
               </div>
             </SettingsRow>

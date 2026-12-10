@@ -6,7 +6,9 @@
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { CONFIGURABLE_COPY, type ConfigurableCopy } from '../configurable-copy'
   import type { ConfigurableDashboardCard } from '../use-dashboard-configurable'
 
   export interface DashboardCardProps {
@@ -24,25 +26,28 @@
     loading?: boolean
     /** Why the period could not load; the card shows a quiet gray band. */
     error?: string
-    /** The interval labels of a time chart. */
-    labels?: string[]
+    /** The interval names of a time chart, oldest first. */
+    periods?: string[]
     /** The series the chart draws. */
     series?: ChartSeries[]
     /** The services a bar list ranks. */
     sources?: BarListItem[]
     /** Formats a value of the card. */
     formatValue: (value: number) => string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ConfigurableCopy>
   }
 
-  withDefaults(defineProps<DashboardCardProps>(), {
+  const props = withDefaults(defineProps<DashboardCardProps>(), {
     first: false,
     last: false,
     editing: false,
     loading: false,
     error: '',
-    labels: () => [],
+    periods: () => [],
     series: () => [],
-    sources: () => []
+    sources: () => [],
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -50,13 +55,15 @@
   }>()
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
+
+  const copy = computed<ConfigurableCopy>(() => ({ ...CONFIGURABLE_COPY, ...props.labels }))
 </script>
 
 <template>
   <ChartCard>
     <ChartCard.Header>
       <span class="contents @max-3xl/dashboard-grid:hidden">
-        <ChartCard.DragHandle :aria-label="'Move ' + card.title" />
+        <ChartCard.DragHandle :aria-label="copy.moveCard(card.title)" />
       </span>
       <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
         <ChartCard.Title>{{ card.title }}</ChartCard.Title>
@@ -76,7 +83,7 @@
             icon="az az-arrow-up"
             variant="ghost"
             size="medium"
-            :aria-label="'Move ' + card.title + ' up'"
+            :aria-label="copy.moveCardUp(card.title)"
             :disabled="first"
             @click="(event: MouseEvent) => emit('move', event, -1)"
           />
@@ -84,7 +91,7 @@
             icon="az az-arrow-down"
             variant="ghost"
             size="medium"
-            :aria-label="'Move ' + card.title + ' down'"
+            :aria-label="copy.moveCardDown(card.title)"
             :disabled="last"
             @click="(event: MouseEvent) => emit('move', event, 1)"
           />
@@ -102,8 +109,8 @@
         v-else-if="card.kind === 'donut'"
         :series="series"
         :format-value="formatValue"
-        empty-title="No requests yet"
-        empty-description="Metrics appear here once a service serves requests."
+        :empty-title="copy.cardEmptyTitle"
+        :empty-description="copy.cardEmptyDescription"
         :loading="loading"
         :aria-label="card.title"
       />
@@ -112,7 +119,7 @@
         :items="sources"
         sort="descending"
         :format-value="formatValue"
-        empty-title="No requests yet"
+        :empty-title="copy.cardEmptyTitle"
         :loading="loading"
         :aria-label="card.title"
       />
@@ -120,10 +127,10 @@
         v-else
         v-model:active-index="activeIndex"
         :series="series"
-        :labels="labels"
+        :labels="periods"
         :format-value="formatValue"
-        empty-title="No requests yet"
-        empty-description="Metrics appear here once a service serves requests."
+        :empty-title="copy.cardEmptyTitle"
+        :empty-description="copy.cardEmptyDescription"
         :loading="loading"
       >
         <Chart.Grid />
@@ -143,6 +150,6 @@
         />
       </Chart>
     </ChartCard.Content>
-    <ChartCard.ResizeHandle :aria-label="'Resize ' + card.title" />
+    <ChartCard.ResizeHandle :aria-label="copy.resizeCard(card.title)" />
   </ChartCard>
 </template>

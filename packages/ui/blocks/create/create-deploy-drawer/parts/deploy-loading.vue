@@ -1,6 +1,18 @@
 <script setup lang="ts">
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
+
+  export interface DeployLoadingProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployLoadingProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -9,8 +21,8 @@
     aria-busy="true"
   >
     <SettingsGroup
-      label="Resources"
-      hint="The service version this deployment sends live, and the version of every module and integration it references."
+      :label="copy.resources"
+      :hint="copy.resourcesHint"
     >
       <div aria-hidden="true">
         <Skeleton height="var(--size-40)" />
@@ -18,8 +30,8 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Environment"
-      hint="Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project."
+      :label="copy.environment"
+      :hint="copy.environmentHint"
     >
       <div
         class="flex min-w-0 flex-col gap-(--spacing-xs)"
@@ -37,7 +49,7 @@
       class="sr-only"
       role="status"
     >
-      Loading the resources and environments for this deployment.
+      {{ copy.loadingTargets }}
     </span>
   </div>
 </template>

@@ -22,32 +22,40 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { PersonalTokensCreateValues } from '../account-personal-tokens.vue'
+  import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from '../personal-tokens-copy'
 
-  const props = defineProps<{
-    submitting: boolean
-    names: string[]
-    formatDate: (date: Date) => string
-    daysFrom: (days: number) => Date
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      submitting: boolean
+      names: string[]
+      formatDate: (date: Date) => string
+      daysFrom: (days: number) => Date
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<PersonalTokensCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ create: [event: Event, values: PersonalTokensCreateValues] }>()
 
   const open = defineModel<boolean>('open', { required: true })
 
+  const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const DAY = 86_400_000
   const CUSTOM_EXPIRY = 'custom'
-  const expiryOptions = [
-    { value: '7', label: '7 days' },
-    { value: '30', label: '30 days' },
-    { value: '60', label: '60 days' },
-    { value: '90', label: '90 days' },
-    { value: '365', label: '1 year' },
-    { value: CUSTOM_EXPIRY, label: 'Custom date and time' }
-  ]
+  const expiryOptions = computed(() => [
+    { value: '7', label: copy.value.expiry7Days },
+    { value: '30', label: copy.value.expiry30Days },
+    { value: '60', label: copy.value.expiry60Days },
+    { value: '90', label: copy.value.expiry90Days },
+    { value: '365', label: copy.value.expiry1Year },
+    { value: CUSTOM_EXPIRY, label: copy.value.expiryCustom }
+  ])
   const expiryLabel = (value: string) =>
-    expiryOptions.find((option) => option.value === value)?.label ?? ''
+    expiryOptions.value.find((option) => option.value === value)?.label ?? ''
 
   const form = reactive<{
     name: string
@@ -65,8 +73,8 @@
   )
   const expiryHint = computed(() =>
     customExpiry.value
-      ? 'Pick the date and time the token stops working.'
-      : `The token stops working on ${props.formatDate(props.daysFrom(Number(form.expiresIn)))}. Create a new one before then.`
+      ? copy.value.expiryCustomHint
+      : copy.value.expiryHint(props.formatDate(props.daysFrom(Number(form.expiresIn))))
   )
 
   watch(open, (now) => {
@@ -81,14 +89,14 @@
   const submit = (event: Event) => {
     if (props.submitting) return
     const name = form.name.trim()
-    if (!name) errors.name = 'This field is required.'
+    if (!name) errors.name = copy.value.required
     else if (props.names.some((other) => other.toLowerCase() === name.toLowerCase())) {
-      errors.name = 'A token with this name already exists. Use another name.'
+      errors.name = copy.value.nameTaken
     } else errors.name = ''
     const now = props.daysFrom(0).getTime()
     const expiresAt = expiryMoment.value
-    if (!expiresAt) errors.expiresAt = 'Pick the date and time the token expires.'
-    else if (expiresAt.getTime() <= now) errors.expiresAt = 'Pick a date and time in the future.'
+    if (!expiresAt) errors.expiresAt = copy.value.expiresAtRequired
+    else if (expiresAt.getTime() <= now) errors.expiresAt = copy.value.expiresAtPast
     else errors.expiresAt = ''
     if (errors.name) {
       focusById('token-name')
@@ -108,8 +116,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Create personal token',
-    group: 'Drawer',
+    label: () => copy.value.createToken,
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !props.submitting,
     handler: () => formEl.value?.requestSubmit()
@@ -126,15 +134,15 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Create personal token"
+        :aria-label="copy.createToken"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Create personal token</DrawerTitle>
+            <DrawerTitle>{{ copy.createToken }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              The token acts as you, with your permissions, until it expires or you revoke it.
+              {{ copy.drawerDescription }}
             </p>
           </div>
         </PanelHeader>
@@ -144,30 +152,28 @@
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Create personal token</legend>
+            <legend class="sr-only">{{ copy.createToken }}</legend>
             <SettingsGroup
-              label="General"
-              hint="How you will recognise the token in this list."
+              :label="copy.general"
+              :hint="copy.generalHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-lg)">
                 <Field
                   required
                   :invalid="!!errors.name"
                 >
-                  <Field.Label for="token-name">Name</Field.Label>
+                  <Field.Label for="token-name">{{ copy.nameField }}</Field.Label>
                   <Input
                     id="token-name"
                     v-model="form.name"
-                    placeholder="deploy-pipeline"
+                    :placeholder="copy.namePlaceholder"
                     autocomplete="off"
                     @update:model-value="errors.name = ''"
                   />
-                  <Field.Description>{{
-                    errors.name || 'Name it after where it is used, such as the job or the tool.'
-                  }}</Field.Description>
+                  <Field.Description>{{ errors.name || copy.nameHint }}</Field.Description>
                 </Field>
                 <Field>
-                  <Field.Label for="token-description">Description</Field.Label>
+                  <Field.Label for="token-description">{{ copy.descriptionField }}</Field.Label>
                   <Textarea
                     id="token-description"
                     v-model="form.description"
@@ -177,11 +183,11 @@
               </div>
             </SettingsGroup>
             <SettingsGroup
-              label="Expiration"
-              hint="Shorter is safer. A token cannot be extended."
+              :label="copy.expiration"
+              :hint="copy.expirationHint"
             >
               <Field>
-                <Field.Label for="token-expiry">Expires in</Field.Label>
+                <Field.Label for="token-expiry">{{ copy.expiresIn }}</Field.Label>
                 <Select
                   :options="expiryOptions"
                   v-model="form.expiresIn"
@@ -202,7 +208,7 @@
                 required
                 :invalid="!!errors.expiresAt"
               >
-                <Field.Label>Expires at</Field.Label>
+                <Field.Label>{{ copy.expiresAt }}</Field.Label>
                 <DatePickerRoot
                   ref="expiresAtEl"
                   v-model="form.expiresAt"
@@ -220,7 +226,7 @@
         <PanelFooter>
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               type="button"
@@ -234,7 +240,7 @@
               :loading="submitting"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Create personal token
+              {{ copy.createToken }}
               <Kbd
                 meta
                 key-name="enter"

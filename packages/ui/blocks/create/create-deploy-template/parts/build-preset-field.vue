@@ -3,34 +3,41 @@
   import Select from '@aziontech/ui/select'
   import { computed } from 'vue'
 
+  import type { DeployTemplateLabels } from '../create-deploy-template.vue'
+  import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
   import { samplePresets } from '../sample'
 
   export interface BuildPresetFieldProps {
     /** The preset found in the project; empty when nothing in it names a framework. */
     detectedPreset?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployTemplateLabels
   }
 
-  const props = withDefaults(defineProps<BuildPresetFieldProps>(), { detectedPreset: '' })
+  const props = withDefaults(defineProps<BuildPresetFieldProps>(), {
+    detectedPreset: '',
+    labels: () => ({})
+  })
+
+  const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
   const preset = defineModel<string>({ default: '' })
 
   const helper = computed(() => {
-    if (!preset.value)
-      return 'Nothing here names a framework. Pick one to build the project, or leave it empty to serve the files as they are.'
-    if (preset.value === props.detectedPreset)
-      return 'Detected from your project. Change it if it is wrong.'
-    return 'The project is built with this preset.'
+    if (!preset.value) return copy.value.presetNone
+    if (preset.value === props.detectedPreset) return copy.value.presetDetected
+    return copy.value.presetPicked
   })
 </script>
 
 <template>
   <Field>
-    <Field.Label>Build preset</Field.Label>
+    <Field.Label>{{ copy.presetLabel }}</Field.Label>
     <Select
       :options="samplePresets"
       v-model="preset"
       size="large"
-      placeholder="Select a preset"
+      :placeholder="copy.presetPlaceholder"
     >
       <Select.Trigger />
       <Select.Content />

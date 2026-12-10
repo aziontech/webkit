@@ -1,13 +1,25 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
+
+  export interface TicketLoadingBandsProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
+  }
+
+  const props = withDefaults(defineProps<TicketLoadingBandsProps>(), { labels: () => ({}) })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     class="flex flex-col gap-(--layout-section-gap)"
     role="status"
-    aria-label="Loading contacts and agents"
+    :aria-label="copy.loading"
   >
     <Card
       v-for="band in 3"

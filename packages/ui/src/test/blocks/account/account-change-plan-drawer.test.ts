@@ -23,6 +23,19 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
     (button) => labelOf(button) === text
   ) as HTMLButtonElement
 describe('account-change-plan-drawer', () => {
+  it('rewords the drawers through labels', async () => {
+    const view = render(AccountChangePlanDrawer, {
+      props: { labels: { changePlan: 'Alterar plano', currentPlan: 'Plano atual' } }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Alterar plano' }))
+    const panel = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    expect(panel.textContent).toContain('Plano atual')
+    expect(panel.textContent).toContain('Compare what each tier includes')
+  })
+
   it('lists each tier with PlanFeatureList', async () => {
     const view = render(AccountChangePlanDrawer)
     await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))

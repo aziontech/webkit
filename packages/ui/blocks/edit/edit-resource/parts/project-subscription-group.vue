@@ -6,23 +6,29 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { sampleSubscriptionModules } from '../sample'
 
-  export interface SubscriptionModulesGroupProps {
-    /** Which modules are on, by module key; the switches only show it, sales turns them on. */
-    modules?: Record<string, boolean>
+  export interface ProjectSubscriptionGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<SubscriptionModulesGroupProps>(), {
-    modules: () => ({})
+  const props = withDefaults(defineProps<ProjectSubscriptionGroupProps>(), {
+    labels: () => ({})
   })
+
+  const modules = defineModel<Record<string, boolean>>('modules', { required: true })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Subscription modules"
-    hint="Paid add-ons that are activated with sales, not from this page."
+    :label="copy.subscriptionModulesLabel"
+    :hint="copy.subscriptionModulesHint"
     anchor="subscription-modules"
   >
     <Card :padded="false">
@@ -39,11 +45,11 @@
                 <span>{{ mod.description }}</span>
                 <span class="sm:hidden">
                   <Link
-                    label="Contact sales"
+                    :label="copy.contactSales"
                     href="https://example.com/contact-sales"
                     target="_blank"
                     size="small"
-                    :aria-label="`Contact sales about ${mod.title}`"
+                    :aria-label="copy.contactSalesAbout(mod.title)"
                   />
                 </span>
               </span>
@@ -51,16 +57,16 @@
             <div class="flex items-center gap-(--spacing-sm)">
               <span class="max-sm:hidden">
                 <Link
-                  label="Contact sales"
+                  :label="copy.contactSales"
                   href="https://example.com/contact-sales"
                   target="_blank"
                   size="small"
-                  :aria-label="`Contact sales about ${mod.title}`"
+                  :aria-label="copy.contactSalesAbout(mod.title)"
                 />
               </span>
-              <Tooltip content="Contact sales to activate this module.">
+              <Tooltip :content="copy.contactSalesHint">
                 <Switch
-                  :model-value="modules[mod.key]"
+                  v-model="modules[mod.key]"
                   readonly
                   :aria-label="mod.title"
                 />

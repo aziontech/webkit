@@ -11,15 +11,27 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { UsersTeam, UsersUser } from '../account-users.vue'
   import { displayName, roleSeverity, roleVariant, teamsLabelOf } from '../account-users-format'
+  import { USERS_COPY, type UsersCopy } from '../users-copy'
 
-  defineProps<{ pending: UsersUser | null; teamOptions: UsersTeam[] }>()
+  const props = withDefaults(
+    defineProps<{
+      pending: UsersUser | null
+      teamOptions: UsersTeam[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<UsersCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ 'edit-role': [user: UsersUser] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -41,17 +53,17 @@
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
           <DialogDescription>
-            What this person can do comes from their role and their teams.
+            {{ copy.profileDescription }}
           </DialogDescription>
           <KeyValueList
             v-if="pending"
             :columns="2"
-            aria-label="Profile"
+            :aria-label="copy.profileAriaLabel"
           >
-            <KeyValueList.Item label="Email">
+            <KeyValueList.Item :label="copy.email">
               <span dir="ltr">{{ pending.email }}</span>
             </KeyValueList.Item>
-            <KeyValueList.Item label="Role">
+            <KeyValueList.Item :label="copy.role">
               <Tag
                 :label="pending.role"
                 :variant="roleVariant(pending.role)"
@@ -59,16 +71,16 @@
                 size="small"
               />
             </KeyValueList.Item>
-            <KeyValueList.Item label="Teams">{{
-              teamsLabelOf(teamOptions, pending.teams)
+            <KeyValueList.Item :label="copy.teams">{{
+              teamsLabelOf(copy, teamOptions, pending.teams)
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Status">{{ pending.status }}</KeyValueList.Item>
-            <KeyValueList.Item label="Last active">
+            <KeyValueList.Item :label="copy.status">{{ pending.status }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.lastActive">
               <TableCellTime
                 v-if="pending.lastActive"
                 :value="pending.lastActive"
               />
-              <span v-else>Not signed in yet</span>
+              <span v-else>{{ copy.notSignedIn }}</span>
             </KeyValueList.Item>
           </KeyValueList>
         </div>
@@ -76,14 +88,14 @@
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Close"
+            :label="copy.close"
             variant="outline"
             size="medium"
             @click="open = false"
           />
           <Button
             v-if="pending && !pending.owner"
-            label="Edit role"
+            :label="copy.editRole"
             variant="primary"
             size="medium"
             @click="emit('edit-role', pending)"

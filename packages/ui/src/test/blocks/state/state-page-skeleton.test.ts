@@ -22,4 +22,13 @@ describe('state/state-page-skeleton', () => {
     expect(view.container.textContent).not.toContain('Loading the overview.')
     await expectNoA11yViolations(view.container as HTMLElement)
   })
+
+  it('Overview: rewords its status through labels', () => {
+    const view = render(PageSkeleton, {
+      props: { labels: { loadingOverview: 'Carregando a visão geral.' } }
+    })
+    expect(view.getByRole('status').textContent).toContain('Carregando a visão geral.')
+    const named = render(PageSkeleton, { props: { label: 'Loading Home.' } })
+    expect(named.getAllByRole('status')[1].textContent).toContain('Loading Home.')
+  })
 })

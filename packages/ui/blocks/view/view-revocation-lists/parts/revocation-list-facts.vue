@@ -5,6 +5,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
+  import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from '../lib/revocation-lists-copy'
   import {
     countLabel,
     daysUntil,
@@ -34,16 +35,20 @@
     label: string
     /** Skeleton values while the list loads. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RevocationListsCopy>
   }
 
   const props = withDefaults(defineProps<RevocationListFactsProps>(), {
     number: '',
     usedBy: undefined,
     columns: 2,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
   const { formatDate, formatNumber } = useLocale()
+  const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
 
   const dateTime = (date: Date) =>
     formatDate(date, {
@@ -58,14 +63,15 @@
 
   const status = computed(() => revocationStatus(props.nextUpdate, props.now))
   const statusLabel = computed(() => {
-    if (!props.nextUpdate) return 'No expiry'
+    const text = copy.value
+    if (!props.nextUpdate) return text.noExpiry
     const days = daysUntil(props.nextUpdate, props.now)
-    if (days < 0) return `Expired ${countLabel(-days, 'day', 'days', formatNumber)} ago`
+    if (days < 0) return text.expiredAgo(countLabel(-days, text.dayNoun, formatNumber))
     if (status.value === 'Expiring soon')
       return days === 0
-        ? 'Expires today'
-        : `Expires in ${countLabel(days, 'day', 'days', formatNumber)}`
-    return 'Current'
+        ? text.expiresToday
+        : text.expiresIn(countLabel(days, text.dayNoun, formatNumber))
+    return text.statusCurrent
   })
 </script>
 
@@ -75,12 +81,12 @@
     :loading="loading"
     :aria-label="label"
   >
-    <KeyValueList.Item label="Issuer">{{ issuer }}</KeyValueList.Item>
-    <KeyValueList.Item label="Revoked certificates">{{
-      countLabel(revokedCount, 'certificate', 'certificates', formatNumber)
+    <KeyValueList.Item :label="copy.issuer">{{ issuer }}</KeyValueList.Item>
+    <KeyValueList.Item :label="copy.revokedCertificates">{{
+      countLabel(revokedCount, copy.certificateNoun, formatNumber)
     }}</KeyValueList.Item>
-    <KeyValueList.Item label="Last update">{{ dateTime(lastUpdate) }}</KeyValueList.Item>
-    <KeyValueList.Item label="Next update">
+    <KeyValueList.Item :label="copy.lastUpdate">{{ dateTime(lastUpdate) }}</KeyValueList.Item>
+    <KeyValueList.Item :label="copy.nextUpdate">
       <span v-if="nextUpdate">{{ dateTime(nextUpdate) }}</span>
       <StatusIndicator
         :severity="STATUS_SEVERITY[status]"
@@ -90,18 +96,18 @@
     <KeyValueList.Item
       v-if="number"
       key="number"
-      label="CRL number"
+      :label="copy.crlNumber"
       ><span class="text-body-code-sm">{{ number }}</span></KeyValueList.Item
     >
     <KeyValueList.Item
       v-if="usedBy"
       key="used-by"
-      label="Used by"
+      :label="copy.usedBy"
     >
       <span
         v-if="!usedBy.length"
         class="text-(--text-muted)"
-        >Not in use</span
+        >{{ copy.notInUse }}</span
       >
       <span
         v-else

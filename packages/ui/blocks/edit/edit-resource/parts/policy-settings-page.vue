@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { samplePolicy, samplePolicyModules, samplePolicyTabs } from '../sample'
   import { useSettingsDraft } from '../use-settings-draft'
   import PolicyGroups, { type PolicySettingsRecord } from './policy-groups.vue'
@@ -11,12 +12,17 @@
     defaultDraft?: Partial<PolicySettingsRecord>
     /** Opens with the save in flight: the fields turn read-only, Discard locks and Save spins. */
     defaultSaving?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<PolicySettingsPageProps>(), {
     defaultDraft: () => ({}),
-    defaultSaving: false
+    defaultSaving: false,
+    labels: () => ({})
   })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const activeTab = ref('main-settings')
   const nameError = ref(false)
@@ -48,12 +54,13 @@
     v-model:tab="activeTab"
     :tabs="samplePolicyTabs"
     :name="samplePolicy.name"
-    title="Settings"
-    description="Core configuration for this policy."
+    :title="copy.settingsTitle"
+    :description="copy.policyDescription"
     docs-href="https://example.com/docs/security-policies"
     :dirty="dirty"
     :saving="saving"
     :guard="leave"
+    :labels="labels"
     @save="save"
     @discard="discard"
   >
@@ -61,7 +68,7 @@
       v-if="defaultSaving"
       class="m-0 flex min-w-0 flex-col border-0 p-0"
     >
-      <legend class="sr-only">Settings</legend>
+      <legend class="sr-only">{{ copy.settingsTitle }}</legend>
       <PolicyGroups
         v-model:name="form.name"
         v-model:active="form.active"
@@ -70,6 +77,7 @@
         :modules="samplePolicyModules"
         :name-invalid="nameError"
         :readonly="saving"
+        :labels="labels"
       />
     </fieldset>
     <PolicyGroups
@@ -80,7 +88,8 @@
       v-model:selected-keys="form.modules"
       :modules="samplePolicyModules"
       :name-invalid="nameError"
+      :labels="labels"
     />
-    <template #message> You have unsaved changes. </template>
+    <template #message> {{ copy.unsavedChanges }} </template>
   </SettingsTabPage>
 </template>

@@ -333,9 +333,10 @@ export const STANDARDS = [
       { surface: 'ci', by: 'check-blocks' },
       { surface: 'ci', by: 'check-maintainability' },
       { surface: 'ci', by: 'check-duplication' },
+      { surface: 'ci', by: 'lint-quality' },
       { surface: 'review', by: 'required-approval' }
     ],
-    note: 'A block is a folder (page, parts/, logic module, sample.ts) and a variant is a state that imports the page or a part. check-blocks fails a variant that copies, forks or repeats the page or a sibling, or imports nothing from its block (standalone-variant), a page with no props and inline records; check-maintainability holds the page, part and variant line limits; check-duplication fails clones inside a block. Use of the component contracts (options, list states, disabledReason) is held in review.'
+    note: 'A block is a folder (page, parts/, logic module, sample.ts) and a variant is a state that imports the page or a part. check-blocks fails a variant that copies, forks or repeats the page or a sibling, or imports nothing from its block (standalone-variant), a page with no props and inline records; check-maintainability holds the page, part and variant line limits; check-duplication fails clones inside a block; lint-quality runs the repo rule blocks/no-literal-copy (packages/ui/scripts/eslint), which fails a literal user-facing string in a page, part or helper so every string reaches the screen through the labels catalog (baseline scripts/block-copy-baseline.json, only shrinks). Use of the component contracts (options, list states, disabledReason) is held in review.'
   },
   {
     id: 'comments',

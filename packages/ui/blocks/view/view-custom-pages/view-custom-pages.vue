@@ -26,10 +26,8 @@
   import { resourceCode } from '@aziontech/ui/utils/resource-definition'
   import { computed, ref, watch } from 'vue'
 
-  import {
-    customPageResource as definition,
-    customPageStatusLabel
-  } from './lib/custom-page-resource'
+  import { customPageResourceOf, customPageStatusLabel } from './lib/custom-page-resource'
+  import { CUSTOM_PAGES_COPY, type CustomPagesCopy } from './lib/custom-pages-copy'
   import CustomPageRowActions from './parts/custom-page-row-actions.vue'
   import { sampleCustomPages } from './sample'
 
@@ -56,6 +54,9 @@
     modifiedAt: Date
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type ViewCustomPagesLabels = Partial<CustomPagesCopy>
+
   export interface ViewCustomPagesProps {
     /** The custom pages to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     customPages?: ViewCustomPagesRecord[]
@@ -71,6 +72,8 @@
     deleteError?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `customPages`. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<ViewCustomPagesRecord>>
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ViewCustomPagesLabels
   }
 
   const props = withDefaults(defineProps<ViewCustomPagesProps>(), {
@@ -80,7 +83,8 @@
     defaultText: '',
     deleting: false,
     deleteError: '',
-    fetch: undefined
+    fetch: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -94,7 +98,8 @@
     delete: [event: Event, customPage: ViewCustomPagesRecord]
   }>()
 
-  const { noun } = definition
+  const copy = computed<CustomPagesCopy>(() => ({ ...CUSTOM_PAGES_COPY, ...props.labels }))
+  const definition = computed(() => customPageResourceOf(copy.value))
 
   const source = computed<ViewCustomPagesRecord[]>(
     () =>
@@ -103,17 +108,19 @@
   const items = ref<ViewCustomPagesRecord[]>([])
   watch(source, (next) => (items.value = [...next]), { immediate: true })
 
-  const properties: FilteringProperty[] = definition.filters.map((filter) => ({
-    key: filter.key,
-    label: filter.label,
-    options: filter.options?.map((value) => ({
-      value,
-      label: resourceCode(definition, filter.key, value).label
+  const properties = computed<FilteringProperty[]>(() =>
+    definition.value.filters.map((filter) => ({
+      key: filter.key,
+      label: filter.label,
+      options: filter.options?.map((value) => ({
+        value,
+        label: resourceCode(definition.value, filter.key, value).label
+      }))
     }))
-  }))
+  )
 
-  const columns: TableColumn[] = [
-    ...definition.columns.map((column, index) => ({
+  const columns = computed<TableColumn[]>(() => [
+    ...definition.value.columns.map((column, index) => ({
       accessorKey: column.key,
       header: column.header,
       sortable: column.sortable ?? false,
@@ -122,7 +129,7 @@
       narrow: column.narrow ? undefined : false
     })),
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const {
     paginationProps,
@@ -147,9 +154,9 @@
     },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
-      storageKey: `${definition.id}-table`,
+      storageKey: `${definition.value.id}-table`,
       defaults: {
-        columns: definition.columns
+        columns: definition.value.columns
           .filter((column) => column.hidden)
           .map((column) => ({ id: column.key, visible: false }))
       }
@@ -160,9 +167,7 @@
   const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
 
   const failure = computed(() =>
-    props.error || fetchError.value
-      ? props.error || `Couldn't load the ${noun.pluralLower}. Check your connection and retry.`
-      : ''
+    props.error || fetchError.value ? props.error || copy.value.loadError : ''
   )
   const firstLoad = computed(
     () =>
@@ -178,7 +183,7 @@
   }
 
   const tableEl = ref<TableExposed<ViewCustomPagesRecord> | null>(null)
-  const exportCsv = () => tableEl.value?.exportCsv({ filename: `${definition.id}.csv` })
+  const exportCsv = () => tableEl.value?.exportCsv({ filename: `${definition.value.id}.csv` })
 
   const pending = ref<ViewCustomPagesRecord | null>(null)
   const deleteOpen = ref(false)
@@ -224,13 +229,13 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        :title="noun.plural"
-        :description="definition.description"
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -239,7 +244,7 @@
           />
           <Button
             v-if="failure || loading || status !== 'empty'"
-            :label="`Create ${noun.lower}`"
+            :label="copy.createCustomPage"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -251,7 +256,7 @@
         <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
-          :label="`Filter ${noun.pluralLower}`"
+          :label="copy.filterCustomPages"
           :loading="loading || fetching"
           :disabled="blocked"
           :download-scope="downloadScope"
@@ -262,7 +267,7 @@
           v-if="failure"
           severity="danger"
           :label="failure"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => reload(event, 'retry')"
         />
         <Card
@@ -274,12 +279,12 @@
             <EmptyState
               size="medium"
               icon="az az-custom-pages"
-              :title="definition.empty.title"
-              :description="definition.empty.description"
+              :title="copy.emptyTitle"
+              :description="copy.emptyDescription"
             >
               <template #actions>
                 <Button
-                  :label="`Create ${noun.lower}`"
+                  :label="copy.createCustomPage"
                   icon="az az-plus"
                   variant="primary"
                   size="medium"
@@ -308,32 +313,32 @@
                 <TableCellLink
                   :label="row.name"
                   :to="`/${definition.id}/${row.id}`"
-                  :destination="noun.plural"
+                  :destination="copy.title"
                 />
               </template>
               <template #cell-status="{ value }">
                 <TableCellStatus
-                  :label="customPageStatusLabel(value)"
+                  :label="customPageStatusLabel(copy, value)"
                   :severity="resourceCode(definition, 'status', value).severity ?? 'neutral'"
                 />
               </template>
               <template #cell-id="{ value }">
                 <TableCellId
                   :value="value"
-                  :resource="noun.lower"
+                  :resource="copy.nounLower"
                 />
               </template>
               <template #cell-codes="{ row }">
                 <TableCellTags
                   :items="row.codes"
-                  :noun="{ one: 'status code', other: 'status codes' }"
+                  :noun="copy.codesNoun"
                 />
               </template>
               <template #cell-connector="{ row }">
                 <TableCellLink
                   :label="row.connector"
                   :to="`/connectors/${row.connectorId}`"
-                  destination="Connectors"
+                  :destination="copy.connectorsDestination"
                   icon="az az-connectors"
                 />
               </template>
@@ -354,12 +359,12 @@
                 <EmptyState
                   size="medium"
                   icon="az az-filter-off"
-                  :title="`No matching ${noun.pluralLower}`"
-                  :description="`No ${noun.lower} matches these filters.`"
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"
@@ -380,9 +385,9 @@
     </div>
     <ConfirmDialog
       v-model:open="deleteOpen"
-      :title="`Delete ${noun.lower}`"
+      :title="copy.deleteTitle"
       size="medium"
-      :confirm-label="`Delete ${noun.lower}`"
+      :confirm-label="copy.deleteConfirm"
       :loading="deleting"
       :confirmation-phrase="pending?.name ?? ''"
       @confirm="confirmDelete"
@@ -398,10 +403,10 @@
           v-else
           key="delete-warning"
           severity="warning"
-          label="Once confirmed, this action can't be reversed."
+          :label="copy.deleteWarning"
         />
         <p class="m-0 text-body-sm text-(--text-muted)">
-          {{ definition.deleteConsequence }}
+          {{ copy.deleteConsequence }}
         </p>
       </div>
     </ConfirmDialog>

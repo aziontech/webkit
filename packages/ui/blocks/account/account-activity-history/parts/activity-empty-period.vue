@@ -2,17 +2,26 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from '../activity-history-copy'
 
   export interface ActivityEmptyPeriodProps {
     /** The label of the button that widens the period; empty at the retention limit. */
     widenLabel: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ActivityHistoryCopy>
   }
 
-  defineProps<ActivityEmptyPeriodProps>()
+  const props = withDefaults(defineProps<ActivityEmptyPeriodProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     widen: [event: MouseEvent]
   }>()
+
+  const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -21,12 +30,8 @@
       <EmptyState
         size="medium"
         icon="az az-history"
-        title="No activity in this period"
-        :description="
-          widenLabel
-            ? 'Nothing happened in the account in the selected period. Select a longer period to see older events.'
-            : 'Nothing happened in the account in the last 90 days, the longest period events are kept.'
-        "
+        :title="copy.emptyPeriodTitle"
+        :description="widenLabel ? copy.emptyPeriodDescription : copy.emptyRetentionDescription"
       >
         <template
           v-if="widenLabel"

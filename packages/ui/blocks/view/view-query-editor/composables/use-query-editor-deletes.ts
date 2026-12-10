@@ -12,7 +12,6 @@ export interface UseQueryEditorDeletesReturn {
   tableDeleteOpen: WritableComputedRef<boolean>
   rowsDeleteOpen: WritableComputedRef<boolean>
   rowsDeleteCount: Readonly<Ref<number>>
-  rowsDeleteNoun: Readonly<Ref<string>>
   onTableAction: (event: Event, value: unknown, table: QueryEditorTable) => void
   confirmTableDelete: (event: MouseEvent) => void
   deleteRow: (event: MouseEvent, row: QueryEditorRow) => void
@@ -51,7 +50,6 @@ export function useQueryEditorDeletes(
   const rowsPendingDelete = ref<string[]>([])
   const rowsDeleteOpen = ref(false)
   const rowsDeleteCount = computed(() => rowsPendingDelete.value.length)
-  const rowsDeleteNoun = computed(() => (rowsDeleteCount.value === 1 ? 'row' : 'rows'))
   const askDeleteRows = (keys: string[]) => {
     if (!keys.length) return
     rowsPendingDelete.value = keys
@@ -77,7 +75,6 @@ export function useQueryEditorDeletes(
     tableDeleteOpen: writable(tableDeleteOpen),
     rowsDeleteOpen: writable(rowsDeleteOpen),
     rowsDeleteCount,
-    rowsDeleteNoun,
     onTableAction,
     confirmTableDelete,
     deleteRow,

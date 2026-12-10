@@ -144,6 +144,23 @@ describe('state state-async-submit and state-form-validation', () => {
     expect(view.container.textContent).not.toContain('This origin no longer exists.')
   })
 
+  it('state-form-validation rewords the form and the Section variants through labels', async () => {
+    const view = render(FormValidation, {
+      props: { labels: { title: 'Criar variável', create: 'Criar', keyLabel: 'Chave' } }
+    })
+    expect(view.getByRole('heading', { name: 'Criar variável' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Criar' })).toBeTruthy()
+    expect(view.getByRole('textbox', { name: /Chave/ })).toBeTruthy()
+    expect(view.container.textContent).toContain('Where this variable is available.')
+    view.unmount()
+    const section = render(SectionRejected, {
+      props: { labels: { reloadOrigins: 'Recarregar origens', services: 'Serviços' } }
+    })
+    expect(section.getByRole('button', { name: 'Recarregar origens' })).toBeTruthy()
+    expect(section.getByRole('link', { name: 'Serviços' })).toBeTruthy()
+    expect(section.container.textContent).toContain('This origin no longer exists.')
+  })
+
   it('page-skeleton: the status region reads the label it is given', () => {
     const view = render(PageSkeleton, { props: { label: 'Loading the workloads.' } })
     // The shared announcer region (use-announcer) stays on <body> after earlier tests; query the block itself.

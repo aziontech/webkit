@@ -10,15 +10,27 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import {
+    DEPLOY_PROGRESS_DIALOG_COPY,
+    type DeployProgressDialogCopy
+  } from '../deploy-progress-dialog-copy'
   import { sampleDroppedFiles } from '../sample'
 
   export interface DropConfirmDialogProps {
     /** How many Deployment Settings production deploys with. */
     count: number
+    /** The resource the dropped files deploy to. */
+    resourceName?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployProgressDialogCopy>
   }
 
-  defineProps<DropConfirmDialogProps>()
+  const props = withDefaults(defineProps<DropConfirmDialogProps>(), {
+    resourceName: 'web-app',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** Deploy was pressed. */
@@ -30,15 +42,21 @@
 
   const { formatFileSize } = useLocale()
 
+  const copy = computed<DeployProgressDialogCopy>(() => ({
+    ...DEPLOY_PROGRESS_DIALOG_COPY,
+    ...props.labels
+  }))
+
   const FILE_LIMIT = 100
   const shownFiles = sampleDroppedFiles.slice(0, FILE_LIMIT)
   const hiddenFileCount = sampleDroppedFiles.length - shownFiles.length
 
-  const manifest = `${sampleDroppedFiles.length} files · ${formatFileSize(
-    sampleDroppedFiles.reduce((total, file) => total + file.size, 0)
-  )}`
-
-  const noun = (count: number) => (count === 1 ? 'Deployment Setting' : 'Deployment Settings')
+  const manifest = computed(() =>
+    copy.value.dropManifest(
+      sampleDroppedFiles.length,
+      formatFileSize(sampleDroppedFiles.reduce((total, file) => total + file.size, 0))
+    )
+  )
 
   const FILE_LIST_CLASS =
     'm-0 flex max-h-64 min-w-0 list-none flex-col gap-(--spacing-2xs) overflow-auto overscroll-contain p-0 ' +
@@ -53,24 +71,23 @@
   >
     <DialogContent>
       <PanelHeader class="w-full">
-        <DialogTitle>New production deployment</DialogTitle>
+        <DialogTitle>{{ copy.dropTitle }}</DialogTitle>
       </PanelHeader>
 
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
           <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate text-body-sm text-(--text-default)">web-app</span>
+              <span class="truncate text-body-sm text-(--text-default)">{{ resourceName }}</span>
               <Tag
-                label="Production"
+                :label="copy.dropEnvironment"
                 severity="neutral"
                 size="small"
                 class="shrink-0"
               />
             </div>
             <DialogDescription>
-              These files ship as the new production version of web-app, replacing the one serving
-              now. Production deploys with {{ count }} {{ noun(count) }}.
+              {{ copy.dropDescription(resourceName, count, copy.settingsNoun(count)) }}
             </DialogDescription>
           </div>
 
@@ -83,12 +100,14 @@
                 aria-hidden="true"
               />
               <div class="flex min-w-0 flex-col">
-                <span class="truncate text-body-sm text-(--text-default)">Dropped files</span>
+                <span class="truncate text-body-sm text-(--text-default)">{{
+                  copy.droppedFiles
+                }}</span>
                 <span class="text-body-xs text-(--text-muted)">{{ manifest }}</span>
               </div>
             </div>
             <ul
-              aria-label="Dropped files"
+              :aria-label="copy.droppedFiles"
               tabindex="0"
               :class="FILE_LIST_CLASS"
             >
@@ -116,7 +135,7 @@
                 v-if="hiddenFileCount > 0"
                 class="px-(--spacing-sm) py-(--spacing-xs) text-body-xs text-(--text-muted)"
               >
-                and {{ hiddenFileCount }} more
+                {{ copy.dropMoreFiles(hiddenFileCount) }}
               </li>
             </ul>
           </div>
@@ -128,7 +147,7 @@
           <div class="w-full md:w-fit">
             <Button
               class="w-full"
-              label="Cancel"
+              :label="copy.cancel"
               variant="ghost"
               size="medium"
               @click="open = false"
@@ -137,7 +156,7 @@
           <div class="w-full md:w-fit">
             <Button
               class="w-full"
-              label="Deploy to production"
+              :label="copy.deployToProduction"
               variant="primary"
               size="medium"
               icon="az az-cloud-upload"

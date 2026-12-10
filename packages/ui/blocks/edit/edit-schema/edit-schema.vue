@@ -4,6 +4,7 @@
   import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
   import { createdDescription } from './lib/draft-table'
+  import { SCHEMA_COPY, type SchemaCopy } from './lib/schema-copy'
   import AddColumnDrawer from './parts/add-column-drawer.vue'
   import ChangeTypeDialog from './parts/change-type-dialog.vue'
   import CreateTableDrawer from './parts/create-table-drawer.vue'
@@ -118,7 +119,12 @@
     defaultAlterColumn?: string
     /** The open drawer starts as if submitted, so its validation messages show. */
     defaultSubmitted?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: SchemaEditorLabels
   }
+
+  /** The editor's own copy; any key replaces the English default. */
+  export type SchemaEditorLabels = Partial<SchemaCopy>
 
   type PendingChange = {
     kind: SchemaEditorDialog
@@ -136,7 +142,8 @@
     defaultColumn: () => ({}),
     defaultRow: undefined,
     defaultAlterColumn: '',
-    defaultSubmitted: false
+    defaultSubmitted: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -156,6 +163,7 @@
   const dialog = defineModel<SchemaEditorDialog>('dialog', { default: 'create' })
   const tableName = defineModel<string>('table', { default: '' })
 
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
   const database = computed(() => props.database || sampleDatabase)
   const source = computed<SchemaEditorTable[]>(() => props.tables ?? sampleTables)
   const items = ref<SchemaEditorTable[]>([])
@@ -229,12 +237,12 @@
         ]
         tableName.value = name
         createOpen.value = false
-        toast.success(`Table ${name} created.`, {
+        toast.success(copy.value.tableCreatedToast(name), {
           ...TOAST,
-          description: createdDescription(rows.length, relations.length),
+          description: createdDescription(copy.value, rows.length, relations.length),
           actions: [
-            { label: 'Insert row', onClick: () => openRow() },
-            { label: 'Add column', onClick: () => openColumn() }
+            { label: copy.value.insertRow, onClick: () => openRow() },
+            { label: copy.value.addColumn, onClick: () => openColumn() }
           ]
         })
       }
@@ -252,9 +260,9 @@
       apply: () => {
         target.columns = [...target.columns, column]
         columnOpen.value = false
-        toast.success(`Column ${column.name} added to ${target.name}.`, {
+        toast.success(copy.value.columnAddedToast(column.name, target.name), {
           ...TOAST,
-          actions: [{ label: 'Change type', onClick: () => openAlter(column.name) }]
+          actions: [{ label: copy.value.changeType, onClick: () => openAlter(column.name) }]
         })
       }
     }
@@ -271,9 +279,9 @@
       apply: () => {
         target.rowCount += 1
         rowOpen.value = false
-        toast.success(`Row inserted into ${target.name}.`, {
+        toast.success(copy.value.rowInsertedToast(target.name), {
           ...TOAST,
-          actions: [{ label: 'Insert another', onClick: () => openRow() }]
+          actions: [{ label: copy.value.insertAnother, onClick: () => openRow() }]
         })
       }
     }
@@ -292,9 +300,9 @@
       apply: () => {
         column.type = type
         alterOpen.value = false
-        toast.success(`${column.name} is now ${type}.`, {
+        toast.success(copy.value.typeChangedToast(column.name, type), {
           ...TOAST,
-          actions: [{ label: 'Change again', onClick: () => openAlter(column.name) }]
+          actions: [{ label: copy.value.changeAgain, onClick: () => openAlter(column.name) }]
         })
       }
     }
@@ -312,25 +320,22 @@
       apply: () => {
         target.rowCount = 0
         truncateOpen.value = false
-        toast.success(
-          `${target.name} truncated. ${removed} ${removed === 1 ? 'row' : 'rows'} removed.`,
-          {
-            ...TOAST,
-            actions: [{ label: 'Insert row', onClick: () => openRow() }]
-          }
-        )
+        toast.success(copy.value.truncatedToast(target.name, removed), {
+          ...TOAST,
+          actions: [{ label: copy.value.insertRow, onClick: () => openRow() }]
+        })
       }
     }
     toast.dismiss(SCHEMA_TOAST)
     emit('truncate', event, target)
   }
 
-  const FAILURES: Partial<Record<SchemaEditorDialog, string>> = {
-    column: "The column wasn't added.",
-    row: "The row wasn't inserted.",
-    alter: "The type wasn't changed.",
-    truncate: "The table wasn't truncated."
-  }
+  const failures = computed<Partial<Record<SchemaEditorDialog, string>>>(() => ({
+    column: copy.value.columnFailed,
+    row: copy.value.rowFailed,
+    alter: copy.value.typeFailed,
+    truncate: copy.value.truncateFailed
+  }))
   const showFailure = () => {
     const change = pending.value
     if (!change || !props.error) return
@@ -338,10 +343,10 @@
       createServerError.value = props.error
       return
     }
-    toast.error(FAILURES[change.kind] ?? '', {
+    toast.error(failures.value[change.kind] ?? '', {
       ...TOAST,
       description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => change.retry(event) }
+      action: { label: copy.value.retry, onClick: (event: MouseEvent) => change.retry(event) }
     })
   }
   watch(
@@ -380,6 +385,7 @@
   >
     <SchemaColumnsTable
       :table="table"
+      :labels="labels"
       @add-column="openColumn"
       @insert-row="openRow"
       @table-action="onTableAction"
@@ -397,6 +403,7 @@
       :default-draft="defaultDraft"
       :default-csv="defaultCsv"
       :default-submitted="defaultSubmitted && dialog === 'create'"
+      :labels="labels"
       @submit="submitCreate"
     />
 
@@ -408,6 +415,7 @@
       :submitting="submitting"
       :default-column="defaultColumn"
       :default-submitted="defaultSubmitted && dialog === 'column'"
+      :labels="labels"
       @submit="submitColumn"
     />
 
@@ -418,6 +426,7 @@
       :submitting="submitting"
       :default-row="defaultRow"
       :default-submitted="defaultSubmitted && dialog === 'row'"
+      :labels="labels"
       @submit="submitRow"
     />
 
@@ -428,6 +437,7 @@
       :column="alterColumn"
       :current="alterCurrent"
       :submitting="submitting"
+      :labels="labels"
       @confirm="confirmAlter"
     />
 
@@ -435,6 +445,7 @@
       v-model:open="truncateOpen"
       :table="table"
       :submitting="submitting"
+      :labels="labels"
       @confirm="confirmTruncate"
     />
   </div>

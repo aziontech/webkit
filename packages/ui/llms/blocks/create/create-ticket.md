@@ -147,6 +147,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-copy.ts`; pass `labels` with any key (`{ saveAndAddAnother: 'Salvar e adicionar outro' }`) to replace it.
 - **Title:** `Create ticket`; description `Log a request on behalf of a customer. They get an email with the ticket number.`
 - **Bands:** `Requester`, `Request`, `Assignment`, each with a one-sentence Hint. **Rows:** a noun title and one sentence of guidance (`The customer who asked. Search by name or email address.`).
 - **Requester:** placeholder `Search contacts`, no match `No contact matches. Add a new contact instead.`, actions `Add new contact` and `Search contacts`.
@@ -203,6 +204,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-ticket/create-ticket.vue` (`Default`)
 - `blocks/create/create-ticket/sample.ts`
 - `blocks/create/create-ticket/lib/ticket-form.ts`
+- `blocks/create/create-ticket/lib/ticket-copy.ts`
 - `blocks/create/create-ticket/parts/ticket-creation-header.vue`
 - `blocks/create/create-ticket/parts/ticket-requester-band.vue`
 - `blocks/create/create-ticket/parts/ticket-requester-field.vue`

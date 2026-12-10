@@ -13,6 +13,7 @@
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { FORM_VALIDATION_COPY, type FormValidationCopy } from '../form-validation-copy'
   import { sampleOriginError, sampleOrigins } from '../sample'
   import type { FormValidationOrigin, FormValidationService } from '../types'
   import OriginSection from './origin-section.vue'
@@ -30,13 +31,16 @@
     reloading?: boolean
     /** The save request is in flight: Save spins and the fields are disabled. */
     submitting?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormValidationCopy>
   }
 
   const props = withDefaults(defineProps<FormValidationSectionProps>(), {
     origins: undefined,
     originError: undefined,
     reloading: false,
-    submitting: false
+    submitting: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -46,6 +50,7 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const copy = computed<FormValidationCopy>(() => ({ ...FORM_VALIDATION_COPY, ...props.labels }))
   const origins = computed<FormValidationOrigin[]>(() => props.origins ?? sampleOrigins)
   const rejection = computed(() => props.originError ?? sampleOriginError)
   const form = reactive<FormValidationService>({
@@ -83,7 +88,7 @@
     rejection,
     (next) => {
       alertMessage.value = next
-      if (next) errors.originId = 'This origin no longer exists.'
+      if (next) errors.originId = copy.value.originGone
     },
     { immediate: true }
   )
@@ -93,7 +98,7 @@
     (next) => {
       if (form.originId && !next.some((origin) => origin.value === form.originId)) {
         form.originId = ''
-        errors.originId = 'Select an origin to continue.'
+        errors.originId = copy.value.originMissing
       }
     },
     { immediate: true }
@@ -118,10 +123,10 @@
   }
 
   const validate = () => {
-    errors.name = form.name.trim() ? '' : 'Name is required.'
-    errors.httpPorts = form.httpPorts.length ? '' : 'Select at least one HTTP port.'
-    errors.originId = form.originId ? '' : 'Select an origin.'
-    errors.hostHeader = form.hostHeader.trim() ? '' : 'Host header is required.'
+    errors.name = form.name.trim() ? '' : copy.value.nameRequired
+    errors.httpPorts = form.httpPorts.length ? '' : copy.value.httpPortsRequired
+    errors.originId = form.originId ? '' : copy.value.originRequired
+    errors.hostHeader = form.hostHeader.trim() ? '' : copy.value.hostHeaderRequired
     return !errors.name && !errors.httpPorts && !errors.originId && !errors.hostHeader
   }
 
@@ -138,11 +143,11 @@
     data-block="state/state-form-validation"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
-    <ServiceHeader />
+    <ServiceHeader :labels="labels" />
     <main class="animate-page-enter motion-reduce:animate-none min-h-0 flex-1 overflow-auto">
       <form
         class="flex min-h-full flex-col"
-        aria-label="Create service"
+        :aria-label="copy.createService"
         novalidate
         @submit.prevent="submit"
       >
@@ -151,17 +156,17 @@
             class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Create service</legend>
+            <legend class="sr-only">{{ copy.createService }}</legend>
 
             <section class="flex flex-col gap-(--layout-group-gap)">
-              <Subheader title="General" />
+              <Subheader :title="copy.general" />
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <SettingsRow
-                      title="Name"
+                      :title="copy.name"
                       required
-                      description="Give a unique and descriptive name to identify the service."
+                      :description="copy.nameDescription"
                     >
                       <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                         <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -169,7 +174,7 @@
                             v-model="form.name"
                             size="large"
                             class="w-full"
-                            aria-label="Name"
+                            :aria-label="copy.name"
                             required
                             :invalid="!!errors.name"
                             :aria-describedby="errors.name ? 'ev-name-error' : undefined"
@@ -193,54 +198,55 @@
               v-model:form="form"
               v-model:errors="errors"
               :submitting="submitting"
+              :labels="labels"
             />
 
             <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-              <Subheader title="Features" />
+              <Subheader :title="copy.features" />
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <SettingsRow
-                      title="Compression"
-                      description="Compress responses with gzip or Brotli before they are sent."
+                      :title="copy.compression"
+                      :description="copy.compressionDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.compression"
-                        aria-label="Compression"
+                        :aria-label="copy.compression"
                         :disabled="submitting"
                       />
                     </SettingsRow>
                     <SettingsRow
-                      title="Rate limiting"
-                      description="Limit how many requests a single client can send per minute."
+                      :title="copy.rateLimiting"
+                      :description="copy.rateLimitingDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.rateLimiting"
-                        aria-label="Rate limiting"
+                        :aria-label="copy.rateLimiting"
                         :disabled="submitting"
                       />
                     </SettingsRow>
                     <SettingsRow
-                      title="Image optimization"
-                      description="Resize, crop, and convert images on the fly through URL parameters."
+                      :title="copy.imageOptimization"
+                      :description="copy.imageOptimizationDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.imageOptimization"
-                        aria-label="Image optimization"
+                        :aria-label="copy.imageOptimization"
                         :disabled="submitting"
                       />
                     </SettingsRow>
                     <SettingsRow
-                      title="Secondary cache"
-                      description="Add a second caching layer to reduce requests to the origin."
+                      :title="copy.secondaryCache"
+                      :description="copy.secondaryCacheDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.secondaryCache"
-                        aria-label="Secondary cache"
+                        :aria-label="copy.secondaryCache"
                         :disabled="submitting"
                       />
                     </SettingsRow>
@@ -256,18 +262,19 @@
               v-model:errors="errors"
               :reloading="reloading"
               :submitting="submitting"
+              :labels="labels"
               @reload="reloadOrigins"
               @origin-change="onOriginChange"
             />
 
             <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-              <Subheader title="Cache expiration policies" />
+              <Subheader :title="copy.cachePolicies" />
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <SettingsRow
-                      title="Browser maximum TTL"
-                      description="How long browsers may keep a cached response, in seconds."
+                      :title="copy.browserMaxTtl"
+                      :description="copy.browserMaxTtlDescription"
                     >
                       <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                         <NumberInput
@@ -276,13 +283,13 @@
                           class="w-full"
                           :min="0"
                           :disabled="submitting"
-                          aria-label="Browser maximum TTL in seconds"
+                          :aria-label="copy.browserMaxTtlLabel"
                         />
                       </div>
                     </SettingsRow>
                     <SettingsRow
-                      title="Cache maximum TTL"
-                      description="How long the cache may keep a response, in seconds. A secondary cache requires a TTL of at least 3 seconds."
+                      :title="copy.cacheMaxTtl"
+                      :description="copy.cacheMaxTtlDescription"
                     >
                       <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                         <NumberInput
@@ -291,7 +298,7 @@
                           class="w-full"
                           :min="0"
                           :disabled="submitting"
-                          aria-label="Cache maximum TTL in seconds"
+                          :aria-label="copy.cacheMaxTtlLabel"
                         />
                       </div>
                     </SettingsRow>
@@ -301,18 +308,18 @@
             </section>
 
             <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-              <Subheader title="Debug rules" />
+              <Subheader :title="copy.debugRules" />
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <SettingsRow
-                      title="Active"
-                      description="Rules that were successfully executed will be listed in the request logs and in the trace of each event."
+                      :title="copy.active"
+                      :description="copy.activeDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.debugRules"
-                        aria-label="Active"
+                        :aria-label="copy.active"
                         :disabled="submitting"
                       />
                     </SettingsRow>
@@ -332,7 +339,7 @@
           <template #actions>
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="submitting"
@@ -346,7 +353,7 @@
               type="submit"
               :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
-              Save
+              {{ copy.save }}
               <Kbd
                 meta
                 size="small"

@@ -2,6 +2,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
   import {
     chartForms,
     hiddenForStatusForm,
@@ -12,9 +13,9 @@
     statusForms
   } from '../analytics-report'
   import {
+    metricPeriods,
     overviewHighlights,
     overviewSummary,
-    periods,
     seededFigure,
     seededSeries,
     timeQuery
@@ -28,37 +29,46 @@
   export interface OverviewPageProps {
     /** The figures are reloading after a Refresh; every chart holds its previous render at reduced opacity. */
     refetching?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
   }
 
-  withDefaults(defineProps<OverviewPageProps>(), { refetching: false })
+  const props = withDefaults(defineProps<OverviewPageProps>(), {
+    refetching: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
 
   const formatters = metricFormatters(useLocale().formatNumber)
 
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
+  const periods = computed(() => metricPeriods(copy.value))
+  const highlights = computed(() => overviewHighlights(copy.value))
+
   const period = ref('24h')
   const activeIndex = ref<number | null>(null)
   const forms = ref<Record<string, string>>(
     Object.fromEntries(
-      overviewHighlights.map((highlight) => [
+      highlights.value.map((highlight) => [
         highlight.id,
         highlight.form === 'stacked' ? 'bar' : 'line'
       ])
     )
   )
   const hidden = ref<Record<string, string[]>>(
-    Object.fromEntries(overviewHighlights.map((highlight) => [highlight.id, []]))
+    Object.fromEntries(highlights.value.map((highlight) => [highlight.id, []]))
   )
-  const formsOf = (id: string) => (id === 'status' ? statusForms : chartForms)
+  const formsOf = (id: string) => (id === 'status' ? statusForms : chartForms)(copy.value)
   const expanded = ref(false)
-  const expandedId = ref(overviewHighlights[0]?.id ?? '')
+  const expandedId = ref(highlights.value[0]?.id ?? '')
 
   const currentPeriod = computed(
-    () => periods.find((entry) => entry.value === period.value) ?? periods[1]!
+    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]!
   )
 
   const tiles = computed(() =>
-    overviewSummary.map((tile) => ({
+    overviewSummary(copy.value).map((tile) => ({
       ...tile,
       ...seededFigure(
         `overview:${tile.id}:${currentPeriod.value.value}`,
@@ -71,7 +81,7 @@
   )
 
   const cards = computed(() =>
-    overviewHighlights.map((highlight) => ({
+    highlights.value.map((highlight) => ({
       ...highlight,
       series: seededSeries('overview', highlight.series, currentPeriod.value)
     }))
@@ -80,7 +90,7 @@
   watch(
     () => forms.value['status'],
     (form) => {
-      const status = overviewHighlights.find((highlight) => highlight.id === 'status')
+      const status = highlights.value.find((highlight) => highlight.id === 'status')
       if (status) hidden.value['status'] = hiddenForStatusForm(form ?? '', status.series)
     },
     { immediate: true }
@@ -98,12 +108,16 @@
   }
 
   const onCardOption = (card: HighlightCard, value: string | number) =>
-    runCardOption(value, {
-      query: timeQuery(card.dataset, card.measure, currentPeriod.value),
-      filename: `${card.id}-${currentPeriod.value.value}.csv`,
-      columns: seriesColumns(card.series),
-      rows: () => seriesRows(card.series, currentPeriod.value.labels)
-    })
+    runCardOption(
+      value,
+      {
+        query: timeQuery(card.dataset, card.measure, currentPeriod.value),
+        filename: `${card.id}-${currentPeriod.value.value}.csv`,
+        columns: seriesColumns(card.series, copy.value),
+        rows: () => seriesRows(card.series, currentPeriod.value.labels)
+      },
+      copy.value
+    )
 </script>
 
 <template>
@@ -114,16 +128,17 @@
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PeriodHeader
         v-model:period="period"
-        title="Real-time metrics"
-        description="Operational metrics from every product, in near real time."
+        :title="copy.realTimeMetrics"
+        :description="copy.overviewDescription"
         :options="periods"
         refreshable
         :refetching="refetching"
+        :labels="labels"
         @refresh="(event: MouseEvent) => emit('refresh', event)"
       />
 
       <section
-        :aria-label="`Metrics overview, ${currentPeriod.label}`"
+        :aria-label="copy.overviewSection(currentPeriod.label)"
         class="flex min-w-0 flex-col gap-(--layout-group-gap)"
       >
         <TileList
@@ -145,8 +160,9 @@
             :hint="card.hint"
             :forms="formsOf(card.id)"
             fit="xl"
-            :footer-label="`Open ${card.product} dashboard`"
+            :footer-label="copy.openDashboard(card.product)"
             :footer-href="card.href"
+            :labels="labels"
             @expand="openExpanded(card.id)"
             @select="(_event, value) => onCardOption(card, value)"
           >
@@ -154,14 +170,14 @@
               v-model:active-index="activeIndex"
               v-model:hidden-series="hidden[card.id]"
               :series="card.series"
-              :labels="currentPeriod.labels"
+              :categories="currentPeriod.labels"
               :format-value="formatters[card.format]"
               :bar="forms[card.id] !== 'line'"
               :stacked="card.series.length > 1"
               :shape="card.form === 'area' ? 'area' : 'line'"
               :refetching="refetching"
-              empty-title="No traffic yet"
-              empty-description="Metrics appear here once a product serves requests."
+              :empty-title="copy.emptyTitle"
+              :empty-description="copy.overviewEmptyDescription"
             />
           </MetricCard>
         </div>
@@ -174,19 +190,20 @@
       :title="expandedCard.title"
       :description="expandedCard.hint"
       :forms="formsOf(expandedCard.id)"
+      :labels="labels"
     >
       <SeriesChart
         v-model:hidden-series="hidden[expandedCard.id]"
         :series="expandedCard.series"
-        :labels="currentPeriod.labels"
+        :categories="currentPeriod.labels"
         :format-value="formatters[expandedCard.format]"
         :bar="forms[expandedCard.id] !== 'line'"
         :stacked="expandedCard.series.length > 1"
         :shape="expandedCard.form === 'area' ? 'area' : 'line'"
         :height="420"
         :aria-label="expandedCard.title"
-        empty-title="No traffic yet"
-        empty-description="Metrics appear here once a product serves requests."
+        :empty-title="copy.emptyTitle"
+        :empty-description="copy.overviewEmptyDescription"
       />
     </ExpandedDialog>
   </div>

@@ -1,6 +1,7 @@
 import type { CodeEditorMonacoModule } from '@aziontech/ui/code-editor'
 
 import type { FunctionEditorField, FunctionEditorService } from '../edit-function.vue'
+import type { FunctionCopy } from './function-copy'
 
 export const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
   const [{ default: EditorWorker }, { default: JsonWorker }, { default: TsWorker }] =
@@ -19,29 +20,28 @@ export const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
   return await import('monaco-editor')
 }
 
-export const tabs = [
-  { value: 'code', label: 'Code' },
-  { value: 'settings', label: 'Settings' }
+export const tabs = (copy: FunctionCopy) => [
+  { value: 'code', label: copy.tabCode },
+  { value: 'settings', label: copy.tabSettings }
 ]
-export const documents = [
-  { label: 'Source', value: 'code' },
-  { label: 'Arguments', value: 'arguments' }
+export const documents = (copy: FunctionCopy) => [
+  { label: copy.documentSource, value: 'code' },
+  { label: copy.documentArguments, value: 'arguments' }
 ]
-export const fieldTypes = [
-  { value: 'string', label: 'Text' },
-  { value: 'integer', label: 'Integer' },
-  { value: 'number', label: 'Number' },
-  { value: 'boolean', label: 'True / false' },
-  { value: 'select', label: 'Choice' },
-  { value: 'array', label: 'List' }
+export const fieldTypes = (copy: FunctionCopy) => [
+  { value: 'string', label: copy.fieldTypeText },
+  { value: 'integer', label: copy.fieldTypeInteger },
+  { value: 'number', label: copy.fieldTypeNumber },
+  { value: 'boolean', label: copy.fieldTypeBoolean },
+  { value: 'select', label: copy.fieldTypeChoice },
+  { value: 'array', label: copy.fieldTypeList }
 ]
-export const itemTypes = [
-  { value: 'string', label: 'Text' },
-  { value: 'integer', label: 'Integer' },
-  { value: 'number', label: 'Number' }
+export const itemTypes = (copy: FunctionCopy) => [
+  { value: 'string', label: copy.fieldTypeText },
+  { value: 'integer', label: copy.fieldTypeInteger },
+  { value: 'number', label: copy.fieldTypeNumber }
 ]
 
-export const runtimeLabel = 'JavaScript'
 export const cleanSchema = JSON.stringify({ type: 'object', properties: {} }, null, 2)
 export const emptyService: FunctionEditorService = {
   name: '',
@@ -51,13 +51,16 @@ export const emptyService: FunctionEditorService = {
   schema: cleanSchema
 }
 
-export const fieldTypeLabel = (type: string) =>
-  fieldTypes.find((option) => option.value === type)?.label ?? type
-export const itemTypeLabel = (type: string) =>
-  itemTypes.find((option) => option.value === type)?.label ?? type
-export const summary = (field: FunctionEditorField) =>
-  field.type === 'array' ? 'List of ' + itemTypeLabel(field.itemType) : fieldTypeLabel(field.type)
-export const fieldName = (field: FunctionEditorField) => field.key || 'this field'
+export const fieldTypeLabel = (copy: FunctionCopy, type: string) =>
+  fieldTypes(copy).find((option) => option.value === type)?.label ?? type
+export const itemTypeLabel = (copy: FunctionCopy, type: string) =>
+  itemTypes(copy).find((option) => option.value === type)?.label ?? type
+export const summary = (copy: FunctionCopy, field: FunctionEditorField) =>
+  field.type === 'array'
+    ? copy.listOfType(itemTypeLabel(copy, field.itemType))
+    : fieldTypeLabel(copy, field.type)
+export const fieldName = (copy: FunctionCopy, field: FunctionEditorField) =>
+  field.key || copy.thisField
 
 export const linesToList = (text: string) =>
   text

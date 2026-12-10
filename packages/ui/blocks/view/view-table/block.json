@@ -76,7 +76,9 @@
   },
   "files": [
     "lib/deployments.ts",
+    "lib/resource-table.ts",
     "lib/sample-fetch.ts",
+    "lib/table-copy.ts",
     "parts/deployments-page.vue",
     "parts/deployments-table.vue",
     "parts/resource-delete-dialog.vue",

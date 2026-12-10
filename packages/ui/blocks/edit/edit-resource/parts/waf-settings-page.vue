@@ -10,6 +10,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, nextTick, ref, watch } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { useSettingsDraft } from '../use-settings-draft'
   import SettingsTabPage from './settings-tab-page.vue'
 
@@ -17,12 +18,20 @@
   type Sensitivity = 'highest' | 'high' | 'medium' | 'low' | 'lowest'
 
   interface Threat {
-    id: string
-    label: string
-    hint: string
+    id: ThreatId
     enabled: boolean
     sensitivity: Sensitivity
   }
+
+  type ThreatId =
+    | 'sql-injection'
+    | 'remote-file-inclusion'
+    | 'directory-traversal'
+    | 'cross-site-scripting'
+    | 'file-upload'
+    | 'evading-tricks'
+    | 'unwanted-access'
+    | 'identified-attack'
 
   interface RuleSet {
     name: string
@@ -31,90 +40,73 @@
     threats: Threat[]
   }
 
-  const tabs = [
-    { value: 'main-settings', label: 'Main settings' },
-    { value: 'tuning', label: 'Tuning' },
-    { value: 'allowed-rules', label: 'Allowed rules' }
-  ]
+  export interface WafSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<WafSettingsPageProps>(), {
+    labels: () => ({})
+  })
+
+  const THREAT_KEYS = {
+    'sql-injection': ['wafThreatSqlInjection', 'wafThreatSqlInjectionHint'],
+    'remote-file-inclusion': ['wafThreatRemoteFileInclusion', 'wafThreatRemoteFileInclusionHint'],
+    'directory-traversal': ['wafThreatDirectoryTraversal', 'wafThreatDirectoryTraversalHint'],
+    'cross-site-scripting': ['wafThreatCrossSiteScripting', 'wafThreatCrossSiteScriptingHint'],
+    'file-upload': ['wafThreatFileUpload', 'wafThreatFileUploadHint'],
+    'evading-tricks': ['wafThreatEvadingTricks', 'wafThreatEvadingTricksHint'],
+    'unwanted-access': ['wafThreatUnwantedAccess', 'wafThreatUnwantedAccessHint'],
+    'identified-attack': ['wafThreatIdentifiedAttack', 'wafThreatIdentifiedAttackHint']
+  } as const satisfies Record<ThreatId, readonly [keyof ResourceCopy, keyof ResourceCopy]>
+
   const activeTab = ref('main-settings')
 
-  const MODES: { value: WafMode; label: string }[] = [
-    { value: 'blocking', label: 'Blocking' },
-    { value: 'learning', label: 'Learning' }
-  ]
-  const SENSITIVITIES: { value: Sensitivity; label: string }[] = [
-    { value: 'highest', label: 'Highest' },
-    { value: 'high', label: 'High' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'low', label: 'Low' },
-    { value: 'lowest', label: 'Lowest' }
-  ]
-  const modeLabel = (value: string) => MODES.find((mode) => mode.value === value)?.label ?? ''
-  const sensitivityLabel = (value: string) =>
-    SENSITIVITIES.find((level) => level.value === value)?.label ?? ''
-
-  const threat = (
-    id: string,
-    label: string,
-    hint: string,
-    enabled: boolean,
-    sensitivity: Sensitivity = 'medium'
-  ): Threat => ({ id, label, hint, enabled, sensitivity })
+  const threat = (id: ThreatId, enabled: boolean, sensitivity: Sensitivity = 'medium'): Threat => ({
+    id,
+    enabled,
+    sensitivity
+  })
 
   const record: RuleSet = {
     name: 'Core protection',
     active: true,
     mode: 'blocking',
     threats: [
-      threat(
-        'sql-injection',
-        'SQL injection',
-        'Detects attempts to inject SQL statements through the request to read or change the database behind it.',
-        true,
-        'high'
-      ),
-      threat(
-        'remote-file-inclusion',
-        'Remote file inclusion',
-        'Detects attempts to make the application load and run a file hosted somewhere else.',
-        true,
-        'high'
-      ),
-      threat(
-        'directory-traversal',
-        'Directory traversal',
-        'Detects attempts to reach files outside the intended directory by walking the path.',
-        true,
-        'high'
-      ),
-      threat(
-        'cross-site-scripting',
-        'Cross-site scripting',
-        'Stops client-side scripts from being injected into the pages visitors see.',
-        true,
-        'high'
-      ),
-      threat('file-upload', 'File upload', 'Detects attempts to upload files.', false),
-      threat(
-        'evading-tricks',
-        'Evading tricks',
-        'Stops encoding tricks meant to slip past the other checks.',
-        false
-      ),
-      threat(
-        'unwanted-access',
-        'Unwanted access',
-        'Detects requests aimed at administrative pages, vulnerable files or applications that are not meant to be public.',
-        false
-      ),
-      threat(
-        'identified-attack',
-        'Identified attack',
-        'Detects requests that carry the signature of known attacks and exploit kits.',
-        true,
-        'high'
-      )
+      threat('sql-injection', true, 'high'),
+      threat('remote-file-inclusion', true, 'high'),
+      threat('directory-traversal', true, 'high'),
+      threat('cross-site-scripting', true, 'high'),
+      threat('file-upload', false),
+      threat('evading-tricks', false),
+      threat('unwanted-access', false),
+      threat('identified-attack', true, 'high')
     ]
+  }
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const tabs = computed(() => [
+    { value: 'main-settings', label: copy.value.wafTabMainSettings },
+    { value: 'tuning', label: copy.value.wafTabTuning },
+    { value: 'allowed-rules', label: copy.value.wafTabAllowedRules }
+  ])
+  const modes = computed<{ value: WafMode; label: string }[]>(() => [
+    { value: 'blocking', label: copy.value.wafModeBlocking },
+    { value: 'learning', label: copy.value.wafModeLearning }
+  ])
+  const sensitivities = computed<{ value: Sensitivity; label: string }[]>(() => [
+    { value: 'highest', label: copy.value.wafSensitivityHighest },
+    { value: 'high', label: copy.value.wafSensitivityHigh },
+    { value: 'medium', label: copy.value.wafSensitivityMedium },
+    { value: 'low', label: copy.value.wafSensitivityLow },
+    { value: 'lowest', label: copy.value.wafSensitivityLowest }
+  ])
+  const modeLabel = (value: string) => modes.value.find((mode) => mode.value === value)?.label ?? ''
+  const sensitivityLabel = (value: string) =>
+    sensitivities.value.find((level) => level.value === value)?.label ?? ''
+  const threatCopy = (id: ThreatId) => {
+    const [label, hint] = THREAT_KEYS[id]
+    return { label: copy.value[label] as string, hint: copy.value[hint] as string }
   }
 
   const nameError = ref(false)
@@ -129,8 +121,8 @@
   const { form, saving, dirty, save, discard, leave } = useSettingsDraft(record, {
     validate,
     onSaved: () =>
-      toast.success('Rule set saved.', {
-        description: 'The new posture applies to traffic on the next deployment.'
+      toast.success(copy.value.wafSavedTitle, {
+        description: copy.value.wafSavedDescription
       })
   })
   const enabledCount = computed(() => form.threats.filter((item) => item.enabled).length)
@@ -149,26 +141,27 @@
     v-model:tab="activeTab"
     :tabs="tabs"
     :name="record.name"
-    title="Main settings"
-    description="How this rule set is identified, and what it inspects requests for."
+    :title="copy.wafTabMainSettings"
+    :description="copy.wafDescription"
     docs-href="https://example.com/docs/waf-rule-sets"
     :dirty="dirty"
     :saving="saving"
     :guard="leave"
+    :labels="labels"
     @save="save"
     @discard="discard"
   >
     <SettingsGroup
-      label="General"
-      hint="How this rule set is identified across the console."
+      :label="copy.generalLabel"
+      :hint="copy.wafGeneralHint"
     >
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="Name"
+              :title="copy.nameTitle"
               required
-              description="A unique and descriptive name to identify the rule set."
+              :description="copy.wafNameDescription"
             >
               <div class="flex w-full flex-col gap-(--spacing-xs)">
                 <Input
@@ -176,7 +169,7 @@
                   v-model="form.name"
                   size="large"
                   class="w-full"
-                  aria-label="Name"
+                  :aria-label="copy.nameTitle"
                   autocomplete="off"
                   :readonly="saving"
                   required
@@ -186,7 +179,7 @@
                 <FieldError
                   v-if="nameError"
                   id="waf-name-message"
-                  >This field is required.</FieldError
+                  >{{ copy.requiredError }}</FieldError
                 >
               </div>
             </SettingsRow>
@@ -196,37 +189,37 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Status"
-      hint="Whether the rule set inspects traffic, and what it does with what it matches."
+      :label="copy.statusLabel"
+      :hint="copy.wafStatusHint"
     >
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="Active"
-              description="When off, the rule set stops inspecting requests entirely."
+              :title="copy.activeTitle"
+              :description="copy.wafActiveDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.active"
-                aria-label="Active"
+                :aria-label="copy.activeTitle"
                 :readonly="saving"
               />
             </SettingsRow>
             <SettingsRow
-              title="Mode"
-              description="Blocking rejects a matched request. Learning lets it through and records the match on the Tuning tab."
+              :title="copy.wafModeTitle"
+              :description="copy.wafModeDescription"
             >
               <Select
-                :options="MODES"
+                :options="modes"
                 v-model="form.mode"
                 size="large"
                 class="w-full"
-                placeholder="Select a mode"
+                :placeholder="copy.wafModePlaceholder"
                 :readonly="saving"
                 :display-value="modeLabel"
               >
-                <Select.Trigger aria-label="Mode" />
+                <Select.Trigger :aria-label="copy.wafModeTitle" />
                 <Select.Content />
               </Select>
             </SettingsRow>
@@ -236,22 +229,22 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Threats"
-      hint="The threat families this rule set inspects for, and how strictly each one is applied. Higher sensitivity catches more attacks and more legitimate requests."
+      :label="copy.wafThreatsLabel"
+      :hint="copy.wafThreatsHint"
     >
       <Card :padded="false">
         <template #default>
-          <Item.List :aria-label="`Threats, ${enabledCount} of ${form.threats.length} on`">
+          <Item.List :aria-label="copy.wafThreatsListLabel(enabledCount, form.threats.length)">
             <SettingsRow
               v-for="item in form.threats"
               :key="item.id"
-              :title="item.label"
-              :description="item.hint"
+              :title="threatCopy(item.id).label"
+              :description="threatCopy(item.id).hint"
               :data-threat="item.id"
             >
               <div class="flex w-full min-w-0 items-center justify-end gap-(--spacing-sm)">
                 <Select
-                  :options="SENSITIVITIES"
+                  :options="sensitivities"
                   v-model="item.sensitivity"
                   size="medium"
                   class="w-full max-w-(--container-3xs)"
@@ -259,12 +252,14 @@
                   :disabled="!item.enabled"
                   :display-value="sensitivityLabel"
                 >
-                  <Select.Trigger :aria-label="`${item.label} sensitivity`" />
+                  <Select.Trigger
+                    :aria-label="copy.wafThreatSensitivity(threatCopy(item.id).label)"
+                  />
                   <Select.Content />
                 </Select>
                 <Switch
                   v-model="item.enabled"
-                  :aria-label="item.label"
+                  :aria-label="threatCopy(item.id).label"
                   :readonly="saving"
                 />
               </div>
@@ -273,6 +268,6 @@
         </template>
       </Card>
     </SettingsGroup>
-    <template #message> Rule set changed. Saving applies it on the next deployment. </template>
+    <template #message> {{ copy.wafChanged }} </template>
   </SettingsTabPage>
 </template>

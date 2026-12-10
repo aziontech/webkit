@@ -5,6 +5,7 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import { computed } from 'vue'
 
+  import { ALERTS_COPY, type AlertsCopy } from '../alerts-copy'
   import type { AlertsDashboardLevelCount } from '../dashboard-alerts.vue'
 
   export interface OpenBySeverityProps {
@@ -14,16 +15,24 @@
     loading?: boolean
     /** Why the period could not load. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AlertsCopy>
   }
 
-  const props = withDefaults(defineProps<OpenBySeverityProps>(), { loading: false, error: '' })
+  const props = withDefaults(defineProps<OpenBySeverityProps>(), {
+    loading: false,
+    error: '',
+    labels: () => ({})
+  })
+
+  const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
 
   const openTotal = computed(() => props.levels.reduce((sum, level) => sum + level.count, 0))
 </script>
 
 <template>
   <div class="lg:col-span-4">
-    <Card title="Open by severity">
+    <Card :title="copy.openBySeverity">
       <template #default>
         <div
           v-if="error"
@@ -73,8 +82,8 @@
           v-else
           size="small"
           icon="az az-circle-check"
-          title="No open alerts"
-          description="Every alert raised in the period has been closed."
+          :title="copy.noOpenAlertsTitle"
+          :description="copy.allClosedDescription"
         />
       </template>
     </Card>

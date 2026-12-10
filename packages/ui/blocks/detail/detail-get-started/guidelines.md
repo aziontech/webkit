@@ -82,6 +82,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `get-started-copy.ts`; pass `labels` with any key (`{ installTitle: 'Instale a CLI' }`) to replace it.
 - **Section title:** "Get started".
 - **Description:** one sentence that names the choice, then the docs link, e.g. "Two ways to build and deploy this resource. Select one and follow the steps, or read the CLI docs."
 - **Path options:** the tool names as their makers write them, e.g. "CLI", "GitHub Actions".

@@ -8,8 +8,9 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
   import SubmitButton from './submit-button.vue'
 
   export interface FormDrawerProps {
@@ -29,6 +30,8 @@
     size?: 'medium' | 'large'
     /** Spaces the sections of the fieldset by the section gap. */
     spaced?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DrawerCopy>
     /** Why the form has nothing to submit yet, such as its record still loading; set, submit is off. */
     submitDisabledReason?: string
   }
@@ -39,6 +42,7 @@
     busy: false,
     size: 'large',
     spaced: false,
+    labels: () => ({}),
     submitDisabledReason: ''
   })
 
@@ -56,6 +60,8 @@
     alert(): unknown
   }>()
 
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+
   const FIELDS_CLASS = 'flex min-w-0 flex-col'
   const SPACED_FIELDS_CLASS = 'flex min-w-0 flex-col gap-(--layout-section-gap)'
 
@@ -70,7 +76,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: () => props.shortcutLabel,
-    group: 'Drawer',
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => props.open && !props.busy && !props.submitDisabledReason,
     handler: () => formEl.value?.requestSubmit()
@@ -118,7 +124,7 @@
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="busy"

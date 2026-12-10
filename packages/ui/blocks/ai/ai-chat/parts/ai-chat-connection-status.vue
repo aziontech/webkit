@@ -4,12 +4,21 @@
   import type { AiChatConnection } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref, watch } from 'vue'
 
-  const props = defineProps<{
-    connection: AiChatConnection
-    resuming: boolean
-    sessionGenerating: boolean
-    loading: boolean
-  }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      connection: AiChatConnection
+      resuming: boolean
+      sessionGenerating: boolean
+      loading: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const wasConnected = ref(props.connection === 'connected')
   watch(
@@ -33,7 +42,7 @@
     v-if="reconnecting"
     key="reconnecting"
     severity="warning"
-    label="Reconnecting"
+    :label="copy.reconnecting"
     loading
   />
   <Alert
@@ -41,15 +50,15 @@
     key="offline"
     severity="danger"
     size="small"
-    title="Connection lost"
+    :title="copy.connectionLost"
   >
-    Your messages send when the connection returns.
+    {{ copy.connectionLostDescription }}
   </Alert>
   <StatusIndicator
     v-else-if="sessionGenerating && !loading"
     key="elsewhere"
     severity="info"
-    label="Responding in another tab"
+    :label="copy.respondingElsewhere"
     loading
   />
 </template>

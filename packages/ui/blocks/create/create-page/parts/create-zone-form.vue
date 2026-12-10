@@ -14,6 +14,7 @@
   import { computed, onMounted, reactive, ref } from 'vue'
 
   import { type CreatePageDomainErrors, validateDomainForm } from '../domain-validation'
+  import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
   import { useCreateForm } from '../use-create-form'
   import CreationFrame from './creation-frame.vue'
 
@@ -29,7 +30,18 @@
     records: ZoneRecord[]
   }
 
-  const breadcrumb = [{ label: 'Edge DNS', href: '/edge-dns' }, { label: 'Create zone' }]
+  export interface CreateZoneFormProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageCopy>
+  }
+
+  const props = withDefaults(defineProps<CreateZoneFormProps>(), { labels: () => ({}) })
+
+  const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
+  const breadcrumb = computed(() => [
+    { label: copy.value.edgeDns, href: '/edge-dns' },
+    { label: copy.value.createZone }
+  ])
 
   const form = reactive({ name: 'example.com', domain: 'example.com', dnssec: false, active: true })
   const errors = reactive<CreatePageDomainErrors>({
@@ -48,7 +60,7 @@
     { name: '@', type: 'MX', value: '10 mail.example.com.', ttl: 3600 },
     { name: '@', type: 'TXT', value: '"v=spf1 include:_spf.example.com ~all"', ttl: 3600 }
   ])
-  const importedFrom = ref('“example.com.zone”')
+  const importedFrom = ref(copy.value.quotedFile('example.com.zone'))
 
   const RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA', 'PTR', 'NS', 'SOA']
   const KEPT_BY_PROVIDER = ['SOA', 'NS']
@@ -117,10 +129,8 @@
     importedFrom.value = source
     const count = fresh.length
     toast.success(
-      count === 1
-        ? `Imported 1 record from ${source}.`
-        : `Imported ${count} records from ${source}.`,
-      parsed.origin ? { description: `Zone origin ${parsed.origin}.` } : undefined
+      copy.value.importedFromSource(count, source),
+      parsed.origin ? { description: copy.value.zoneOrigin(parsed.origin) } : undefined
     )
   }
 
@@ -129,19 +139,19 @@
     if (!file) return
     const parsed = parseZoneFile(await file.text())
     if (!parsed.records.length) {
-      toast.error(`No records found in “${file.name}”.`, {
-        description: 'Expected a zone file in the BIND form, like www IN CNAME example.com.'
+      toast.error(copy.value.noRecordsFound(file.name), {
+        description: copy.value.noRecordsDescription
       })
       return
     }
-    applyParsed(parsed, `“${file.name}”`)
+    applyParsed(parsed, copy.value.quotedFile(file.name))
   }
 
   const onDomainPaste = (event: ClipboardEvent) => {
     const parsed = parseZoneFile(event.clipboardData?.getData('text/plain') ?? '')
     if (!parsed.records.length) return
     event.preventDefault()
-    applyParsed(parsed, 'the pasted zone file')
+    applyParsed(parsed, copy.value.pastedZoneFile)
   }
 
   const restoreRecords = (snapshot: ZoneRecord[], source: string) => {
@@ -155,8 +165,8 @@
     const [record] = records.value.splice(index, 1)
     if (!records.value.length) importedFrom.value = ''
     if (!record) return
-    toast.info(`${record.type} record ${record.name} removed.`, {
-      action: { label: 'Undo', onClick: () => restoreRecords(snapshot, source) }
+    toast.info(copy.value.recordRemoved(record.type, record.name), {
+      action: { label: copy.value.undo, onClick: () => restoreRecords(snapshot, source) }
     })
   }
 
@@ -166,10 +176,9 @@
     const count = snapshot.length
     records.value = []
     importedFrom.value = ''
-    toast.info(
-      count === 1 ? '1 imported record discarded.' : `${count} imported records discarded.`,
-      { action: { label: 'Undo', onClick: () => restoreRecords(snapshot, source) } }
-    )
+    toast.info(copy.value.recordsDiscarded(count), {
+      action: { label: copy.value.undo, onClick: () => restoreRecords(snapshot, source) }
+    })
   }
 
   const nameEl = ref<InstanceType<typeof Input> | null>(null)
@@ -179,29 +188,28 @@
   const { guard, failure, submitting, submitButton, leave, submit } = useCreateForm({
     source: () => ({ form, records: records.value }),
     formEl,
-    shortcutLabel: 'Create zone',
-    validate: () => validateDomainForm(form, errors),
-    onCreated: () => toast.success(`${form.domain.trim()} zone created.`)
+    shortcutLabel: () => copy.value.createZone,
+    copy,
+    validate: () => validateDomainForm(form, errors, copy.value),
+    onCreated: () => toast.success(copy.value.zoneCreated(form.domain.trim()))
   })
 
   onMounted(() => nameEl.value?.focus())
-
-  const DNSSEC_DESCRIPTION =
-    "Signs this zone's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider."
 </script>
 
 <template>
   <CreationFrame
     data-block="create/create-page"
-    back-label="Back to Edge DNS"
+    :back-label="copy.backToEdgeDns"
     :breadcrumb="breadcrumb"
-    title="Create zone"
-    description="A zone holds the DNS records that answer authoritatively for a domain."
+    :title="copy.createZone"
+    :description="copy.zoneDescription"
     title-id="create-zone-title"
-    submit-label="Save"
+    :submit-label="copy.save"
     :submitting="submitting"
     :failure="failure"
-    failure-title="Could not create the zone."
+    :failure-title="copy.zoneError"
+    :labels="labels"
     :submit-button="submitButton"
     :guard="guard"
     :bind-form="(element) => (formEl = element)"
@@ -209,8 +217,8 @@
     @submit="submit"
   >
     <SettingsGroup
-      label="General"
-      hint="The two fields a zone requires: what the zone is called here, and the domain it answers for."
+      :label="copy.general"
+      :hint="copy.zoneGeneralHint"
     >
       <Card :padded="false">
         <template #default>
@@ -218,8 +226,8 @@
             <SettingsRow
               required
               stackable
-              title="Name"
-              description="Identifies the zone in this list. It is not the domain."
+              :title="copy.nameTitle"
+              :description="copy.zoneNameDescription"
             >
               <Field :invalid="!!errors.name">
                 <Input
@@ -227,8 +235,8 @@
                   v-model="form.name"
                   size="large"
                   class="w-full"
-                  aria-label="Name"
-                  placeholder="My zone"
+                  :aria-label="copy.nameTitle"
+                  :placeholder="copy.zoneNamePlaceholder"
                   autocomplete="off"
                   required
                   @update:model-value="errors.name = ''"
@@ -239,16 +247,16 @@
             <SettingsRow
               required
               stackable
-              title="Domain name"
-              description="The root domain, without a subdomain. Paste a zone file to import it."
+              :title="copy.domainName"
+              :description="copy.zoneDomainDescription"
             >
               <Field :invalid="!!errors.domain">
                 <Input
                   v-model="form.domain"
                   size="large"
                   class="w-full"
-                  aria-label="Domain name"
-                  placeholder="example.com"
+                  :aria-label="copy.domainName"
+                  :placeholder="copy.domainPlaceholder"
                   autocomplete="off"
                   required
                   @update:model-value="errors.domain = ''"
@@ -264,12 +272,12 @@
 
     <SettingsGroup
       v-if="records.length"
-      label="Records"
-      :hint="`Read from ${importedFrom} and created with the zone, except the SOA and the nameservers, which the provider keeps.`"
+      :label="copy.records"
+      :hint="copy.recordsHint(importedFrom)"
     >
       <Card :padded="false">
         <template #default>
-          <Item.List aria-label="Imported records">
+          <Item.List :aria-label="copy.importedRecords">
             <Item
               v-for="(record, index) in shownRecords"
               :key="`${index}-${recordKey(record)}`"
@@ -285,8 +293,8 @@
                   />
                 </Item.Title>
                 <Item.Description>
-                  <span class="text-label-code-sm">{{ record.value }}</span> · TTL
-                  {{ record.ttl }}
+                  <span class="text-label-code-sm">{{ record.value }}</span>
+                  {{ copy.recordTtl(record.ttl) }}
                 </Item.Description>
               </Item.Content>
               <Item.Actions>
@@ -294,7 +302,7 @@
                   icon="az az-x"
                   variant="ghost"
                   size="medium"
-                  :aria-label="`Remove ${record.type} record ${record.name}`"
+                  :aria-label="copy.removeRecord(record.type, record.name)"
                   @click="removeRecord(index)"
                 />
               </Item.Actions>
@@ -304,17 +312,17 @@
             v-if="hiddenRecordCount > 0"
             class="m-0 px-(--spacing-md) py-(--spacing-sm) text-body-sm text-(--text-muted)"
           >
-            and {{ hiddenRecordCount }} more
+            {{ copy.moreRecords(hiddenRecordCount) }}
           </p>
         </template>
         <template #footer>
           <div class="flex min-w-0 flex-wrap items-center justify-between gap-(--spacing-sm)">
             <p class="m-0 text-body-sm text-(--text-muted)">
-              {{ records.length }} {{ records.length === 1 ? 'record' : 'records' }} to create
+              {{ copy.recordsToCreate(records.length) }}
             </p>
             <Button
               type="button"
-              label="Discard import"
+              :label="copy.discardImport"
               variant="ghost"
               size="medium"
               @click="discardImport"
@@ -325,7 +333,7 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Advanced"
+      :label="copy.advanced"
       v-model:open="advancedOpen"
       icon="az az-settings"
       collapsible
@@ -334,23 +342,23 @@
         <template #default>
           <Item.List>
             <SettingsRow
-              title="DNSSEC"
-              :description="DNSSEC_DESCRIPTION"
+              :title="copy.dnssec"
+              :description="copy.zoneDnssecDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.dnssec"
-                aria-label="Enable DNSSEC"
+                :aria-label="copy.enableDnssec"
               />
             </SettingsRow>
             <SettingsRow
-              title="Active"
-              description="When active, the zone answers authoritative DNS queries for the domain."
+              :title="copy.active"
+              :description="copy.zoneActiveDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.active"
-                aria-label="Active"
+                :aria-label="copy.active"
               />
             </SettingsRow>
           </Item.List>
@@ -361,7 +369,7 @@
       <div class="flex min-w-0 items-center gap-(--spacing-sm)">
         <Button
           type="button"
-          label="Import"
+          :label="copy.importLabel"
           variant="outline"
           size="medium"
           icon="az az-upload"
@@ -369,7 +377,7 @@
           @click="openImport"
         />
         <p class="min-w-0 text-body-sm text-(--text-muted) max-sm:hidden">
-          or paste zone file contents in Domain name
+          {{ copy.pasteHint }}
         </p>
       </div>
     </template>

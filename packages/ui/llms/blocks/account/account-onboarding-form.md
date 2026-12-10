@@ -154,6 +154,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `onboarding-form-copy.ts`; pass `labels` with any key (`{ createOrganization: 'Criar organização' }`) to replace it.
 - **Step line:** `Step 1 of 3`. **Heading:** the task: `Create your organization`.
 - **Field descriptions:** why it is asked: `How the app will greet you.`, `Usually your company. Everyone you invite will see it.`
 - **Required:** `This field is required.`
@@ -201,6 +202,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/account/account-onboarding-form/account-onboarding-form.vue` (`Organization`)
 - `blocks/account/account-onboarding-form/sample.ts`
+- `blocks/account/account-onboarding-form/onboarding-form-copy.ts`
 - `blocks/account/account-onboarding-form/onboarding-form-data.ts`
 - `blocks/account/account-onboarding-form/parts/organization-preview.vue`
 - `blocks/account/account-onboarding-form/parts/organization-step.vue`

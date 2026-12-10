@@ -6,15 +6,23 @@
   import RadioGroup from '@aziontech/ui/radio-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
+  import { computed } from 'vue'
 
+  import { FORM_VALIDATION_COPY, type FormValidationCopy } from '../form-validation-copy'
   import type { FormValidationService } from '../types'
 
   export interface ProtocolSectionProps {
     /** The save is in flight: the fields are disabled. */
     submitting?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormValidationCopy>
   }
 
-  withDefaults(defineProps<ProtocolSectionProps>(), { submitting: false })
+  const props = withDefaults(defineProps<ProtocolSectionProps>(), {
+    submitting: false,
+    labels: () => ({})
+  })
+  const copy = computed<FormValidationCopy>(() => ({ ...FORM_VALIDATION_COPY, ...props.labels }))
 
   /** The messages of the fields a save flagged; typing clears them. */
   const errors = defineModel<{ httpPorts: string }>('errors', { required: true })
@@ -22,45 +30,45 @@
   /** The entries of the form. */
   const form = defineModel<FormValidationService>('form', { required: true })
 
-  const protocolUsageOptions = [
+  const protocolUsageOptions = computed(() => [
     {
       value: 'http',
-      label: 'HTTP support',
-      description: 'Use only the HTTP protocol. Select from the available HTTP ports.'
+      label: copy.value.httpSupport,
+      description: copy.value.httpSupportDescription
     },
     {
       value: 'https',
-      label: 'HTTP and HTTPS support',
-      description:
-        'Use both HTTP and HTTPS protocols. Select from the available HTTP and HTTPS ports.'
+      label: copy.value.httpsSupport,
+      description: copy.value.httpsSupportDescription
     },
     {
       value: 'http3',
-      label: 'HTTP/3 support',
-      description:
-        'Use both HTTP and HTTPS protocols and enable HTTP/3 support. Only available for HTTP port 80 and HTTPS port 443.'
+      label: copy.value.http3Support,
+      description: copy.value.http3SupportDescription
     }
-  ]
-  const httpPortOptions = [
-    { label: '80 (default)', value: '80' },
+  ])
+  const httpPortOptions = computed(() => [
+    { label: copy.value.defaultPort('80'), value: '80' },
     { label: '8080', value: '8080' },
     { label: '8008', value: '8008' }
-  ]
+  ])
 
   const portsLabel = (values: unknown[]) =>
     (values ?? [])
-      .map((value) => httpPortOptions.find((option) => option.value === value)?.label ?? value)
+      .map(
+        (value) => httpPortOptions.value.find((option) => option.value === value)?.label ?? value
+      )
       .join(', ')
 </script>
 
 <template>
   <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-    <Subheader title="Delivery settings" />
+    <Subheader :title="copy.deliverySettings" />
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Protocol usage"
+            :title="copy.protocolUsage"
             variant="stacked"
           >
             <div class="flex w-full min-w-0">
@@ -68,7 +76,7 @@
                 v-model="form.protocolUsage"
                 variant="card"
                 name="protocolUsage"
-                aria-label="Protocol usage"
+                :aria-label="copy.protocolUsage"
                 :disabled="submitting"
               >
                 <RadioGroup.Item
@@ -82,9 +90,9 @@
             </div>
           </SettingsRow>
           <SettingsRow
-            title="HTTP ports"
+            :title="copy.httpPorts"
             required
-            description="The ports the service listens on for HTTP traffic."
+            :description="copy.httpPortsDescription"
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -93,7 +101,7 @@
                   v-model="form.httpPorts"
                   size="large"
                   class="w-full"
-                  placeholder="Select ports"
+                  :placeholder="copy.httpPortsPlaceholder"
                   required
                   :invalid="!!errors.httpPorts"
                   :display-value="portsLabel"
@@ -102,7 +110,7 @@
                 >
                   <MultiSelect.Trigger
                     id="ev-httpPorts"
-                    aria-label="HTTP ports"
+                    :aria-label="copy.httpPorts"
                     :aria-describedby="errors.httpPorts ? 'ev-httpPorts-error' : undefined"
                   />
                   <MultiSelect.Content />

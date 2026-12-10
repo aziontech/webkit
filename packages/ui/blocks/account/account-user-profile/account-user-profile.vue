@@ -25,6 +25,7 @@
     sampleSecurityPolicy,
     sampleYears
   } from './sample'
+  import { USER_PROFILE_COPY, type UserProfileCopy } from './user-profile-copy'
   import type {
     UserProfileData,
     UserProfileNotificationSettings,
@@ -37,6 +38,9 @@
     UserProfileYearActivity
   } from './user-profile-model'
   import { profileFieldErrors } from './user-profile-model'
+
+  /** The profile page's own copy; any key replaces the English default. */
+  export type UserProfileLabels = Partial<UserProfileCopy>
 
   export interface UserProfileProps {
     /** Identity, contact and visibility data. Left out, the sample profile renders. */
@@ -53,6 +57,8 @@
     loading?: boolean
     /** Load failure; replaces the page with a danger Alert and Retry. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: UserProfileLabels
   }
 
   const props = withDefaults(defineProps<UserProfileProps>(), {
@@ -62,7 +68,8 @@
     notifications: () => sampleNotifications,
     preferences: () => samplePreferences,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -80,6 +87,8 @@
   const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
@@ -152,7 +161,9 @@
 
   const rootEl = ref<HTMLElement | null>(null)
   const saveTried = ref(false)
-  const fieldErrors = computed(() => (saveTried.value ? profileFieldErrors(profileForm.value) : {}))
+  const fieldErrors = computed(() =>
+    saveTried.value ? profileFieldErrors(profileForm.value, copy.value) : {}
+  )
 
   const panelLabel = ref<string | undefined>(undefined)
   const lastFieldEl = ref<HTMLElement | null>(null)
@@ -190,7 +201,7 @@
   }
 
   async function save() {
-    if (Object.keys(profileFieldErrors(profileForm.value)).length) {
+    if (Object.keys(profileFieldErrors(profileForm.value, copy.value)).length) {
       saveTried.value = true
       activeTab.value = 'profile'
       await nextTick()
@@ -214,9 +225,9 @@
     <Alert
       v-if="error && !loading"
       severity="danger"
-      title="Your profile didn't load"
+      :title="copy.loadErrorTitle"
       :label="error"
-      action-label="Retry"
+      :action-label="copy.retry"
       @action="emit('retry', $event)"
     />
     <div
@@ -224,10 +235,11 @@
       class="grid min-w-0 grid-cols-1 gap-(--layout-group-gap) @5xl/profile:grid-cols-[var(--container-3xs)_minmax(0,1fr)] @5xl/profile:gap-x-(--layout-section-gap)"
     >
       <aside
-        aria-label="Profile summary"
+        :aria-label="copy.summaryLabel"
         class="flex min-w-0 flex-col gap-(--spacing-lg) @5xl/profile:sticky @5xl/profile:top-(--spacing-lg) @5xl/profile:col-start-1 @5xl/profile:row-start-2 @5xl/profile:self-start"
       >
         <ProfileHeader
+          :labels="labels"
           :profile="profile"
           :loading="loading"
         />
@@ -236,6 +248,7 @@
           class="hidden @5xl/profile:block"
         >
           <ProfileAbout
+            :labels="labels"
             :profile="profile"
             :policy="securityPolicy"
             :loading="loading"
@@ -248,23 +261,23 @@
         <PageTabs v-model="activeTab">
           <Tabs.Trigger
             value="overview"
-            label="Overview"
+            :label="copy.tabOverview"
           />
           <Tabs.Trigger
             value="profile"
-            label="Profile and bio"
+            :label="copy.tabProfile"
           />
           <Tabs.Trigger
             value="security"
-            label="Security and access"
+            :label="copy.tabSecurity"
           />
           <Tabs.Trigger
             value="notifications"
-            label="Notifications"
+            :label="copy.tabNotifications"
           />
           <Tabs.Trigger
             value="preferences"
-            label="Preferences"
+            :label="copy.tabPreferences"
           />
         </PageTabs>
       </div>
@@ -291,12 +304,14 @@
             <ProfileOverview
               v-else-if="activeTab === 'overview'"
               v-model:selected-year="selectedYear"
+              :labels="labels"
               :years="years"
               :loading="loading"
             />
             <ProfileBioTab
               v-else-if="activeTab === 'profile'"
               v-model:form="profileForm"
+              :labels="labels"
               :errors="fieldErrors"
               @upload-avatar="emit('upload-avatar', $event)"
               @remove-avatar="emit('remove-avatar', $event)"
@@ -304,6 +319,7 @@
             <ProfileSecurityTab
               v-else-if="activeTab === 'security'"
               v-model:form="securityForm"
+              :labels="labels"
               :policy="securityPolicy"
               @manage-tokens="emit('manage-tokens', $event)"
               @change-password="(event, change) => emit('change-password', event, change)"
@@ -312,12 +328,14 @@
             <ProfileNotificationsTab
               v-else-if="activeTab === 'notifications'"
               v-model:form="notificationForm"
+              :labels="labels"
               :emails="profile.alternateEmails"
               @view-watched="emit('view-watched', $event)"
             />
             <ProfilePreferencesTab
               v-else
               v-model:form="preferencesForm"
+              :labels="labels"
             />
           </Transition>
         </div>
@@ -328,11 +346,11 @@
           :shortcut="preferencesForm.keyboardShortcuts ? 'meta+s' : ''"
           @save="save"
         >
-          You have unsaved changes.
+          {{ copy.unsavedChanges }}
           <template #actions>
             <Button
               type="button"
-              label="Discard"
+              :label="copy.discard"
               variant="outline"
               size="medium"
               @click="discard"
@@ -348,7 +366,7 @@
               "
               @click="save"
             >
-              Save changes
+              {{ copy.saveChanges }}
               <span
                 v-if="preferencesForm.keyboardShortcuts && shortcutsEnabled"
                 class="inline-flex pointer-coarse:hidden"

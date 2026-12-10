@@ -4,7 +4,6 @@
   import Card from '@aziontech/ui/card'
   import DataTable, {
     type DropdownMenuItemValue,
-    type TableColumn,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -14,25 +13,22 @@
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import {
-    type CollectionFetchParams,
-    type CollectionFetchResult,
-    useCollection
-  } from '@aziontech/ui/use-collection'
+  import type { CollectionFetchParams, CollectionFetchResult } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
   import { useCloseOnSuccess } from './composables/use-close-on-success'
   import { useRevocationClock } from './composables/use-revocation-clock'
+  import { useRevocationCollection } from './composables/use-revocation-collection'
   import { useRowMenuFocus } from './composables/use-row-menu-focus'
-  import { countLabel, revocationStatus, STATUS_SEVERITY } from './lib/revocation-status'
+  import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from './lib/revocation-lists-copy'
   import {
-    REVOCATION_LIST_COLUMNS,
-    revocationListComparators,
-    revocationListProperties,
-    type RevocationListRow,
-    sampleRowFrom
-  } from './lib/revocation-table'
+    countLabel,
+    revocationStatus,
+    STATUS_SEVERITY,
+    statusLabel
+  } from './lib/revocation-status'
+  import { type RevocationListRow, sampleRowFrom } from './lib/revocation-table'
   import DeleteRevocationListDialog from './parts/delete-revocation-list-dialog.vue'
   import RevocationListControls from './parts/revocation-list-controls.vue'
   import RevocationListDrawer from './parts/revocation-list-drawer.vue'
@@ -109,6 +105,8 @@
     revokedCount: number
   }
 
+  export type ViewRevocationListsLabels = Partial<RevocationListsCopy>
+
   export interface ViewRevocationListsProps {
     /** The lists; filtered, sorted and paged in the browser. Left out, the sample renders. */
     revocationLists?: RevocationList[]
@@ -132,6 +130,8 @@
     defaultPem?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `revocationLists`. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<RevocationList>>
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ViewRevocationListsLabels
   }
 
   const props = withDefaults(defineProps<ViewRevocationListsProps>(), {
@@ -145,7 +145,8 @@
     deleting: false,
     deleteError: '',
     defaultPem: '',
-    fetch: undefined
+    fetch: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -161,6 +162,7 @@
   const replaceKey = defineModel<string | null>('replaceKey', { default: null })
 
   const { formatNumber } = useLocale()
+  const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
   const clock = useRevocationClock(
     () => props.now,
     () => Boolean(props.revocationLists || props.fetch)
@@ -179,37 +181,18 @@
     ).map(withStatus)
   )
 
-  const fetchRows = props.fetch
-    ? (params: CollectionFetchParams) =>
-        props.fetch!(params).then((page) => ({ ...page, items: page.items.map(withStatus) }))
-    : undefined
-
-  const properties = computed(() => revocationListProperties(Boolean(props.fetch)))
-
-  const collection = useCollection<RevocationListRow, TableColumn>({
-    ...(fetchRows ? { fetch: fetchRows } : { items }),
-    columns: REVOCATION_LIST_COLUMNS,
-    filtering: { fields: ['name', 'issuer', 'status', 'id'] },
-    propertyFiltering: {
-      properties,
-      defaultQuery: {
-        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
-        operation: 'and'
-      }
-    },
-    sorting: { comparators: revocationListComparators },
-    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
-    preferences: {
-      storageKey: 'revocation-lists-table',
-      defaults: { columns: [{ id: 'id', visible: false }] }
-    },
-    url: true
+  const collection = useRevocationCollection({
+    items,
+    fetch: props.fetch,
+    withStatus,
+    copy,
+    defaultText: props.defaultText
   })
   const { paginationProps, tableProps, propertyFilterProps, preferencesProps, status } = collection
   const { matchingItems, clearFilters, refresh, error: fetchError, loading: fetching } = collection
 
   const failure = computed(() =>
-    props.error || fetchError.value ? props.error || "Couldn't load the revocation lists." : ''
+    props.error || fetchError.value ? props.error || copy.value.loadError : ''
   )
   const firstLoad = computed(
     () =>
@@ -307,13 +290,13 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Certificate Revocation Lists"
-        description="Lists of revoked client certificates that workloads reject during mutual TLS."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -322,7 +305,7 @@
           />
           <Button
             v-if="failure || loading || status !== 'empty'"
-            label="Create revocation list"
+            :label="copy.createRevocationList"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -334,7 +317,8 @@
         <RevocationListControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
-          label="Filter revocation lists"
+          :label="copy.filterRevocationLists"
+          :labels="labels"
           :loading="loading || fetching"
           :disabled="blocked"
           :download-disabled="blocked || !matchingItems.length"
@@ -345,12 +329,13 @@
           v-if="failure"
           severity="danger"
           :label="failure"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => reload(event, 'retry')"
         />
         <RevocationListsEmpty
           v-else-if="status === 'empty' && !loading"
           key="lists-empty"
+          :labels="labels"
           @create="createOpen = true"
         />
         <Card
@@ -372,12 +357,12 @@
                 <TableCellLink
                   :label="row.name"
                   :to="`/certificate-revocation-lists/${row.id}`"
-                  destination="Certificate Revocation Lists"
+                  :destination="copy.listDestination"
                 />
               </template>
               <template #cell-status="{ row }">
                 <TableCellStatus
-                  :label="statusOf(row)"
+                  :label="statusLabel(copy, statusOf(row))"
                   :severity="STATUS_SEVERITY[statusOf(row)]"
                 />
               </template>
@@ -386,12 +371,12 @@
               </template>
               <template #cell-usedBy="{ row }">
                 <span v-if="row.usedBy.length">{{
-                  countLabel(row.usedBy.length, 'workload', 'workloads', formatNumber)
+                  countLabel(row.usedBy.length, copy.workloadNoun, formatNumber)
                 }}</span>
                 <span
                   v-else
                   class="text-(--text-muted)"
-                  >Not in use</span
+                  >{{ copy.notInUse }}</span
                 >
               </template>
               <template #cell-nextUpdate="{ value }">
@@ -400,12 +385,13 @@
               <template #cell-id="{ value }">
                 <TableCellId
                   :value="value"
-                  resource="revocation list"
+                  :resource="copy.resourceNoun"
                 />
               </template>
               <template #cell-actions="{ row }">
                 <RevocationListRowActions
                   :name="row.name"
+                  :labels="labels"
                   @select="(event, value) => onRowAction(event, value, row)"
                 />
               </template>
@@ -413,12 +399,12 @@
                 <EmptyState
                   size="medium"
                   icon="az az-filter-off"
-                  title="No matching revocation lists"
-                  description="No revocation list matches these filters."
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"
@@ -445,6 +431,7 @@
       :error="saveError"
       :now="clock"
       :default-pem="defaultPem"
+      :labels="labels"
       @submit="onSubmit"
     />
     <DeleteRevocationListDialog
@@ -452,6 +439,7 @@
       :list="pending"
       :deleting="deleting"
       :error="deleteError"
+      :labels="labels"
       @confirm="confirmDelete"
     />
   </div>

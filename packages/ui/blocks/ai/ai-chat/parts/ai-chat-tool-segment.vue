@@ -18,15 +18,23 @@
     toolContentOf,
     toolStatusOf
   } from '@aziontech/ui/utils/ai-chat'
+  import { computed } from 'vue'
 
-  defineProps<{
-    call: AiChatToolCallPart
-    result?: AiChatToolResultPart
-    tool: AiChatTool
-    ask: AiChatQuestion
-    edit: string
-    busy: boolean
-  }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      call: AiChatToolCallPart
+      result?: AiChatToolResultPart
+      tool: AiChatTool
+      ask: AiChatQuestion
+      edit: string
+      busy: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { result: undefined, labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     answer: [event: Event, value: string]
@@ -41,6 +49,8 @@
     /** Your own view of the tool's result, under its row. */
     tool?(props: Omit<AiChatToolView, 'tool'>): unknown
   }>()
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -56,7 +66,7 @@
   <template v-else>
     <ToolApproval
       v-if="needsApproval(call)"
-      :title="tool.question || tool.title || `Run ${call.name}?`"
+      :title="tool.question || tool.title || copy.runTool(call.name)"
       :description="tool.description"
       :approve-label="tool.approveLabel"
       :variant="tool.variant"

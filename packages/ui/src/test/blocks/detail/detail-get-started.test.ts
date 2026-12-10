@@ -28,4 +28,16 @@ describe('detail/detail-get-started', () => {
     expect(view.container.textContent).toContain('Push to deploy')
     expect(view.container.textContent).not.toContain('Install the CLI')
   })
+
+  it('rewords its steps and path switch through labels', () => {
+    const view = render(DetailGetStarted, {
+      props: {
+        labels: { title: 'Primeiros passos', installTitle: 'Instale a CLI', pathActions: 'Ações' }
+      }
+    })
+    expect(view.container.textContent).toContain('Primeiros passos')
+    expect(view.container.textContent).toContain('Instale a CLI')
+    expect(view.getByRole('radio', { name: 'Ações' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Link your project')
+  })
 })

@@ -5,8 +5,10 @@
   import Item from '@aziontech/ui/item-root'
   import Popover from '@aziontech/ui/popover'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { SavedQuery } from '../lib/event-query'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 
   export interface SavedQueriesProps {
     /** The saved queries, in order. */
@@ -15,9 +17,11 @@
     status: string
     /** A name is typed and a query is applied. */
     canSave: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<SavedQueriesProps>()
+  const props = withDefaults(defineProps<SavedQueriesProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     apply: [entry: SavedQuery]
@@ -26,7 +30,10 @@
   }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
   const name = defineModel<string>('name', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -37,12 +44,12 @@
     size="small"
   >
     <Popover.Trigger>
-      <Tooltip content="Saved queries">
+      <Tooltip :content="copy.savedQueries">
         <IconButton
           icon="az az-bookmark"
           variant="outline"
           size="medium"
-          aria-label="Saved queries"
+          :aria-label="copy.savedQueries"
           data-testid="saved-queries__trigger"
         />
       </Tooltip>
@@ -53,12 +60,12 @@
         data-testid="saved-queries"
       >
         <h2 class="px-(--spacing-xs) pt-(--spacing-2xs) text-label-sm text-(--text-muted)">
-          Saved queries
+          {{ copy.savedQueries }}
         </h2>
         <ul
           v-if="entries.length"
           class="flex flex-col"
-          aria-label="Saved queries"
+          :aria-label="copy.savedQueries"
         >
           <li
             v-for="entry in entries"
@@ -81,12 +88,12 @@
                 </span>
               </span>
             </Item>
-            <Tooltip content="Delete">
+            <Tooltip :content="copy.deleteSaved">
               <IconButton
                 icon="az az-trash"
                 variant="ghost"
                 size="small"
-                :aria-label="`Delete ${entry.name}`"
+                :aria-label="copy.deleteSavedAriaLabel(entry.name)"
                 data-testid="saved-queries__delete"
                 @click="emit('delete', entry)"
               />
@@ -97,7 +104,7 @@
           v-else
           class="px-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          No saved queries yet. Name the current query to keep it.
+          {{ copy.savedEmpty }}
         </p>
         <div
           class="flex items-center gap-(--spacing-xs) border-t border-(--border-default) px-(--spacing-2xs) pt-(--spacing-xs)"
@@ -106,15 +113,15 @@
             <Input
               v-model="name"
               size="small"
-              placeholder="Name the current query"
-              aria-label="Name for the current query"
+              :placeholder="copy.saveNamePlaceholder"
+              :aria-label="copy.saveNameAriaLabel"
               class="w-full"
               data-testid="saved-queries__name"
               @keydown.enter.prevent="emit('save')"
             />
           </div>
           <Button
-            label="Save"
+            :label="copy.save"
             variant="secondary"
             size="small"
             :disabled="!canSave"

@@ -170,6 +170,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/function-copy.ts`; pass `labels` with any key (`{ addField: 'Adicionar campo' }`) to replace it.
 - **Tabs and documents:** single nouns, e.g. the tabs "Code" and "Settings", the documents "Source" and "Arguments"; a document never repeats its tab's name.
 - **Field count:** a number and the noun, e.g. "1 field", "2 fields".
 - **Buttons:** verb first, three words or fewer, e.g. "Add field", "Remove form", "Discard", "Save".
@@ -233,6 +234,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-function/edit-function.vue` (`Code`)
 - `blocks/edit/edit-function/sample.ts`
 - `blocks/edit/edit-function/lib/function-editor.ts`
+- `blocks/edit/edit-function/lib/function-copy.ts`
 - `blocks/edit/edit-function/composables/use-function-fields.ts`
 - `blocks/edit/edit-function/composables/use-function-test-run.ts`
 - `blocks/edit/edit-function/parts/function-arguments.vue`

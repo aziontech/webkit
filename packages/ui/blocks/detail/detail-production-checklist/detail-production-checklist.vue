@@ -13,6 +13,10 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import {
+    PRODUCTION_CHECKLIST_COPY,
+    type ProductionChecklistCopy
+  } from './production-checklist-copy'
   import { sampleSteps } from './sample'
 
   /** One gate between the generated hostname and production. */
@@ -33,16 +37,21 @@
     doneNote: string
   }
 
+  export type ProductionChecklistLabels = Partial<ProductionChecklistCopy>
+
   export interface ProductionChecklistProps {
     /** The gates, in order. Left out, the sample renders. */
     steps?: ProductionChecklistStep[]
     /** Opens the drawer on mount. */
     defaultOpen?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ProductionChecklistLabels
   }
 
   const props = withDefaults(defineProps<ProductionChecklistProps>(), {
     steps: undefined,
-    defaultOpen: false
+    defaultOpen: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -51,6 +60,11 @@
     /** The drawer Done button was pressed. */
     done: [event: MouseEvent]
   }>()
+
+  const copy = computed<ProductionChecklistCopy>(() => ({
+    ...PRODUCTION_CHECKLIST_COPY,
+    ...props.labels
+  }))
 
   const open = ref(props.defaultOpen)
 
@@ -69,6 +83,15 @@
   const doneCount = computed(() => steps.value.filter((step) => step.done).length)
   const nextId = computed(() => steps.value.find((step) => !step.done)?.id ?? '')
   const complete = computed(() => steps.value.length > 0 && doneCount.value === steps.value.length)
+  const progressLabel = computed(() =>
+    complete.value ? copy.value.ready : copy.value.progress(doneCount.value, steps.value.length)
+  )
+  const stepStatus = (step: ProductionChecklistStep) =>
+    step.done
+      ? copy.value.stepDone
+      : step.id === nextId.value
+        ? copy.value.stepNext
+        : copy.value.stepNotStarted
 
   const STEP_MEDIA_CLASS =
     'flex size-8 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) text-(--text-default) transition-colors duration-fast-02 ' +
@@ -85,10 +108,10 @@
   >
     <template #header>
       <div class="flex min-w-0 flex-1 items-center gap-(--spacing-sm)">
-        <h2 class="truncate text-label-md text-(--text-default)">Ship to production</h2>
+        <h2 class="truncate text-label-md text-(--text-default)">{{ copy.title }}</h2>
 
         <Tag
-          :label="complete ? 'Ready for production' : `${doneCount} of ${steps.length}`"
+          :label="progressLabel"
           :severity="complete ? 'success' : 'neutral'"
           size="small"
           class="shrink-0"
@@ -96,12 +119,12 @@
       </div>
 
       <Tooltip
-        content="Expand"
+        :content="copy.expand"
         class="shrink-0"
       >
         <IconButton
           icon="az az-app-window"
-          aria-label="Expand the production checklist"
+          :aria-label="copy.expandLabel"
           variant="outline"
           size="small"
           @click="open = true"
@@ -146,9 +169,7 @@
                 class="az az-check text-body-sm leading-none text-(--success-mark)"
                 aria-hidden="true"
               />
-              <span class="sr-only">{{
-                step.done ? 'Done' : step.id === nextId ? 'Next step' : 'Not started'
-              }}</span>
+              <span class="sr-only">{{ stepStatus(step) }}</span>
             </Item.Actions>
           </Item>
         </div>
@@ -166,16 +187,16 @@
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs)">
           <div class="flex min-w-0 items-center gap-(--spacing-sm)">
-            <DrawerTitle>Ship to production</DrawerTitle>
+            <DrawerTitle>{{ copy.title }}</DrawerTitle>
             <Tag
-              :label="complete ? 'Ready for production' : `${doneCount} of ${steps.length}`"
+              :label="progressLabel"
               :severity="complete ? 'success' : 'neutral'"
               size="small"
               class="shrink-0"
             />
           </div>
           <p class="text-body-sm text-(--text-muted)">
-            This service is live on a generated hostname. These steps take it to production.
+            {{ copy.drawerDescription }}
           </p>
         </div>
       </PanelHeader>
@@ -216,7 +237,7 @@
               >
                 <Tag
                   icon="az az-check"
-                  label="Done"
+                  :label="copy.doneTag"
                   severity="neutral"
                   size="medium"
                 />
@@ -241,7 +262,7 @@
       <PanelFooter>
         <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
           <Button
-            label="Done"
+            :label="copy.done"
             variant="primary"
             size="medium"
             @click="onDone"

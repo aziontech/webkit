@@ -3,6 +3,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { productionSteps, serviceEdges, serviceTargets, serviceTopology } from '../sample'
   import type { UseTopologyStagingReturn } from '../use-topology-staging'
   import ProductionChecklistCard from './production-checklist-card.vue'
@@ -13,11 +14,15 @@
   export interface ServiceOverviewTabProps {
     /** The staged topology of the service. */
     staging: UseTopologyStagingReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ServiceOverviewTabProps>()
+  const props = withDefaults(defineProps<ServiceOverviewTabProps>(), { labels: () => ({}) })
 
   const environment = defineModel<string>('environment', { required: true })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const detailOpen = ref(false)
   const expanded = ref<string[]>([])
@@ -52,14 +57,19 @@
   <div>
     <div class="layout-column layout-boundary flex min-w-0 flex-col">
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <ServiceSummaryCard v-model:environment="environment" />
+        <ServiceSummaryCard
+          v-model:environment="environment"
+          :labels="labels"
+        />
         <ProductionChecklistCard
           :steps="productionSteps"
+          :labels="labels"
           @expand="detailOpen = true"
         />
         <ProductionChecklistDrawer
           v-model:open="detailOpen"
           :steps="productionSteps"
+          :labels="labels"
           @step="showStep"
         />
         <TopologyPanel
@@ -67,11 +77,12 @@
           v-model:open-keys="expanded"
           tag="div"
           class="flex scroll-mt-(--spacing-lg) flex-col gap-(--layout-group-gap)"
-          description="How a request reaches this service in Production. Bind, change or remove a policy, an error page or the origin here; the change is staged until you deploy."
+          :description="copy.serviceTopologyDescription"
           :nodes="topologyNodes"
           :edges="serviceEdges"
           :staged-count="staging.stagedCount.value"
           :staged-note="staging.stagedNote.value"
+          :labels="labels"
           @bind="staging.bind"
           @remove="staging.unbind"
           @create="staging.createTarget"
@@ -79,13 +90,13 @@
           <template #node-actions="{ node }">
             <Tooltip
               v-if="node.id === 'domains'"
-              content="Add domain"
+              :content="copy.addDomain"
             >
               <IconButton
                 icon="az az-plus"
                 variant="outline"
                 size="small"
-                aria-label="Add domain"
+                :aria-label="copy.addDomain"
                 href="/domains/create"
               />
             </Tooltip>

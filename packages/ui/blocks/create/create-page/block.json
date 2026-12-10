@@ -47,7 +47,7 @@
     "name": "Default",
     "file": "create-page.vue"
   },
-  "files": ["domain-validation.ts"],
+  "files": ["domain-validation.ts", "lib/page-copy.ts"],
   "variants": [
     {
       "name": "CreateZone",

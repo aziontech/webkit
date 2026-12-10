@@ -1,42 +1,36 @@
-export const PATHS = [
-  { label: 'CLI', value: 'cli' },
-  { label: 'GitHub Actions', value: 'actions' }
+import type { DeploySuccessCopy } from './deploy-success-copy'
+
+const WORKFLOW_FILE = 'deploy.yml'
+
+const packageTab = (manager: string, code: string) => ({
+  label: manager,
+  value: manager,
+  language: 'bash',
+  code
+})
+
+export const connectPaths = (copy: DeploySuccessCopy) => [
+  { label: copy.pathCli, value: 'cli' },
+  { label: copy.pathActions, value: 'actions' }
 ]
 
-export const cliSteps = (name: string) => [
+export const cliSteps = (copy: DeploySuccessCopy, name: string) => [
   {
-    title: 'Install the CLI',
-    description:
-      'Install it globally. It builds with your framework preset and ships the build in one step.',
+    title: copy.installTitle,
+    description: copy.installDescription,
     tabs: [
-      {
-        label: 'npm',
-        value: 'npm',
-        language: 'bash',
-        code: 'npm install -g platform-cli'
-      },
-      {
-        label: 'yarn',
-        value: 'yarn',
-        language: 'bash',
-        code: 'yarn global add platform-cli'
-      },
-      { label: 'pnpm', value: 'pnpm', language: 'bash', code: 'pnpm add -g platform-cli' },
-      {
-        label: 'brew',
-        value: 'brew',
-        language: 'bash',
-        code: 'brew install platform-cli'
-      }
+      packageTab('npm', 'npm install -g platform-cli'),
+      packageTab('yarn', 'yarn global add platform-cli'),
+      packageTab('pnpm', 'pnpm add -g platform-cli'),
+      packageTab('brew', 'brew install platform-cli')
     ]
   },
   {
-    title: 'Link your project',
-    description:
-      'Authenticate, then link the local project to this resource so every deploy lands on it.',
+    title: copy.linkTitle,
+    description: copy.linkDescription,
     tabs: [
       {
-        label: 'Link',
+        label: copy.linkTab,
         value: 'link',
         language: 'bash',
         code: `platform login
@@ -46,12 +40,11 @@ platform link \\
     ]
   },
   {
-    title: 'Deploy and visit your site',
-    description:
-      'Build and ship. The CLI prints the domain when it finishes, and sync reconciles platform.json with what the console shows.',
+    title: copy.deployTitle,
+    description: copy.deployDescription,
     tabs: [
       {
-        label: 'Deploy',
+        label: copy.deployTab,
         value: 'deploy',
         language: 'bash',
         code: `platform deploy --auto --local
@@ -61,14 +54,13 @@ platform sync`
   }
 ]
 
-export const ACTIONS_STEPS = [
+export const actionsSteps = (copy: DeploySuccessCopy) => [
   {
-    title: 'Store your personal token',
-    description:
-      'Create a personal token in Account settings and keep it as the repository secret the workflow authenticates with.',
+    title: copy.tokenTitle,
+    description: copy.tokenDescription,
     tabs: [
       {
-        label: 'Secret',
+        label: copy.tokenTab,
         value: 'secret',
         language: 'bash',
         code: `gh secret set \\
@@ -77,14 +69,13 @@ export const ACTIONS_STEPS = [
     ]
   },
   {
-    title: 'Add the deploy workflow',
-    description:
-      'One job that installs the CLI and deploys the build. Every push to the production branch runs it.',
+    title: copy.workflowTitle,
+    description: copy.workflowDescription,
     tabs: [
       {
-        label: 'deploy.yml',
+        label: WORKFLOW_FILE,
         value: 'workflow',
-        fileName: '.github/workflows/deploy.yml',
+        fileName: `.github/workflows/${WORKFLOW_FILE}`,
         language: 'yaml',
         code: `on:
   push:
@@ -102,9 +93,8 @@ jobs:
     ]
   },
   {
-    title: 'Push to deploy',
-    description:
-      'Every push to the production branch builds and ships. The deployment lands on the Overview tab as it runs.',
-    tabs: [{ label: 'Push', value: 'push', language: 'bash', code: 'git push origin main' }]
+    title: copy.pushTitle,
+    description: copy.pushDescription,
+    tabs: [{ label: copy.pushTab, value: 'push', language: 'bash', code: 'git push origin main' }]
   }
 ]

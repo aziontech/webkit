@@ -15,7 +15,7 @@ export const sampleKpis: AlertsDashboardKpis = {
   'false-positives': { value: 6, delta: -14.3 }
 }
 
-export const sampleLabels: string[] = [
+export const samplePeriods: string[] = [
   'Oct 12',
   'Oct 13',
   'Oct 14',

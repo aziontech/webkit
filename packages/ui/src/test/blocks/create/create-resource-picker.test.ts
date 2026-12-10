@@ -99,4 +99,13 @@ describe('create-resource-picker#OptionalBinding', () => {
     const name = screen.getByRole('textbox', { name: /Firewall name/ })
     expect(name.closest('[inert]')).not.toBeNull()
   })
+
+  it('renames its toggle and search through labels', () => {
+    render(CreateResourcePicker, {
+      props: { labels: { existingProject: 'Projeto existente', searchProjects: 'Buscar projetos' } }
+    })
+    expect(screen.getByRole('radio', { name: 'Projeto existente' })).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Buscar projetos' })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'New project' })).toBeTruthy()
+  })
 })

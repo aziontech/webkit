@@ -9,6 +9,7 @@
  "sfcFile": "blocks/edit/edit-rule-builder/edit-rule-builder.vue",
  "guidelinesFile": "blocks/edit/edit-rule-builder/guidelines.md",
  "fileSources": [
+  "lib/rule-builder-copy.ts",
   "sample.ts",
   "lib/rule-behavior-data.ts",
   "lib/rule-catalog.ts",

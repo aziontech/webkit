@@ -149,6 +149,7 @@ The gaps (no environment path, no environment filter on deployments and domains)
 - **Errors:** "Enter a name for the environment.", "The service already has an environment named production.", "192.0.2.300 is not an IPv4 address or CIDR range, such as 203.0.113.0/24.", "Enter the branch to track, such as main."
 - **Not found:** "Environment not found", "No environment has the ID 4417299. It may have been deleted, or it belongs to another account."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+- **Translate or reword through `labels`:** every string lives in `lib/environment-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Summary' }`) to replace it.
 
 ## Accessibility
 
@@ -197,6 +198,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/detail/detail-environment/detail-environment.vue` (`Default`)
 - `blocks/detail/detail-environment/composables/use-environment-draft.ts`
+- `blocks/detail/detail-environment/lib/environment-copy.ts`
 - `blocks/detail/detail-environment/lib/environment-vocabulary.ts`
 - `blocks/detail/detail-environment/parts/environment-danger-zone.vue`
 - `blocks/detail/detail-environment/parts/environment-deployments.vue`

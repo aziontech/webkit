@@ -1,3 +1,5 @@
+import type { DnsZoneCopy } from './dns-zone-copy'
+
 interface ZoneLineBase {
   line: number
   name?: string
@@ -13,6 +15,7 @@ export type ZoneLine =
   | (ZoneLineBase & { status: 'ready'; name: string; type: string; ttl: number; value: string })
 
 interface ZoneParseState {
+  copy: DnsZoneCopy
   origin: string
   defaultTtl: number
   lastName: string
@@ -49,11 +52,11 @@ const readTtl = (token: string) => {
   return factor === undefined ? null : Number(amount) * factor
 }
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/
-const checkValue = (type: string, value: string) => {
-  if (!value) return 'The record has no value.'
-  if (type === 'A' && !IPV4.test(value)) return `${value} is not an IPv4 address.`
-  if (type === 'AAAA' && !value.includes(':')) return `${value} is not an IPv6 address.`
-  if (type === 'MX' && !/^\d+\s+\S+$/.test(value)) return 'MX needs a priority and a host.'
+const checkValue = (copy: DnsZoneCopy, type: string, value: string) => {
+  if (!value) return copy.reasonNoValue
+  if (type === 'A' && !IPV4.test(value)) return copy.reasonNotIpv4(value)
+  if (type === 'AAAA' && !value.includes(':')) return copy.reasonNotIpv6(value)
+  if (type === 'MX' && !/^\d+\s+\S+$/.test(value)) return copy.reasonMx
   return ''
 }
 const parenDepth = (line: string) =>
@@ -71,7 +74,7 @@ const applyDirective = (tokens: string[], line: number, state: ZoneParseState): 
     state.defaultTtl = ttl
     return null
   }
-  return { line, status: 'error', reason: `$TTL ${tokens[1] ?? ''} is not a time.` }
+  return { line, status: 'error', reason: state.copy.reasonTtl(tokens[1] ?? '') }
 }
 
 const readOwner = (line: string, tokens: string[], state: ZoneParseState) => {
@@ -110,16 +113,18 @@ const readValue = (type: string, rest: string[]) =>
         .join('')
     : rest.map(unroot).join(' ')
 
-const skippedRecord = ({ line, name, type }: ZoneRecordLine): ZoneLine | null => {
-  if (type === 'SOA')
-    return { line, name, type, status: 'skipped', reason: 'The zone keeps its own SOA.' }
+const skippedRecord = (
+  copy: DnsZoneCopy,
+  { line, name, type }: ZoneRecordLine
+): ZoneLine | null => {
+  if (type === 'SOA') return { line, name, type, status: 'skipped', reason: copy.reasonSoa }
   if (!SUPPORTED.includes(type))
     return {
       line,
       name,
       type: type || '—',
       status: type ? 'skipped' : 'error',
-      reason: type ? `${type} records are not supported.` : 'No record type on this line.'
+      reason: type ? copy.reasonUnsupported(type) : copy.reasonNoType
     }
   if (type === 'NS' && name === '@')
     return {
@@ -127,17 +132,17 @@ const skippedRecord = ({ line, name, type }: ZoneRecordLine): ZoneLine | null =>
       name,
       type,
       status: 'skipped',
-      reason: 'The zone answers with its own nameservers.'
+      reason: copy.reasonOwnNameservers
     }
   return null
 }
 
-const readRecord = (record: ZoneRecordLine): ZoneLine => {
-  const skipped = skippedRecord(record)
+const readRecord = (copy: DnsZoneCopy, record: ZoneRecordLine): ZoneLine => {
+  const skipped = skippedRecord(copy, record)
   if (skipped) return skipped
   const { line, name, type, ttl, rest } = record
   const value = readValue(type, rest)
-  const problem = checkValue(type, value)
+  const problem = checkValue(copy, type, value)
   return { line, name, type, ttl, value, status: problem ? 'error' : 'ready', reason: problem }
 }
 
@@ -154,11 +159,20 @@ const parseLine = (rawLine: string, number: number, state: ZoneParseState): Zone
   const type = (tokens[index] ?? '').toUpperCase()
   const rest = tokens.slice(index + 1)
   if (type === 'SOA') state.skipping = parenDepth(line)
-  return readRecord({ line: number, name: relativeName(name, state.origin), type, ttl, rest })
+  return readRecord(state.copy, {
+    line: number,
+    name: relativeName(name, state.origin),
+    type,
+    ttl,
+    rest
+  })
 }
 
-export const parseZoneFile = (text: string): { origin: string; lines: ZoneLine[] } => {
-  const state: ZoneParseState = { origin: '', defaultTtl: 3600, lastName: '@', skipping: 0 }
+export const parseZoneFile = (
+  text: string,
+  copy: DnsZoneCopy
+): { origin: string; lines: ZoneLine[] } => {
+  const state: ZoneParseState = { copy, origin: '', defaultTtl: 3600, lastName: '@', skipping: 0 }
   const lines: ZoneLine[] = []
   text.split(/\r?\n/).forEach((rawLine, position) => {
     const entry = parseLine(rawLine, position + 1, state)

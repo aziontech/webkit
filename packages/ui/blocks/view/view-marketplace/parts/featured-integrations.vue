@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import IntegrationCard from '@aziontech/ui/integration-card'
+  import { computed } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
   import type { MarketplaceContext, MarketplaceIntegration } from '../view-marketplace.vue'
 
   export interface FeaturedIntegrationsProps {
@@ -9,13 +11,19 @@
     items: MarketplaceIntegration[]
     /** Display text of each context, shown as the tile badge. */
     contextLabels: Record<MarketplaceContext, string>
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<MarketplaceCopy>
   }
 
-  defineProps<FeaturedIntegrationsProps>()
+  const props = withDefaults(defineProps<FeaturedIntegrationsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     select: [event: MouseEvent, integration: MarketplaceIntegration]
   }>()
+
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
 
   const FEATURED_LIST_CLASS =
     '-m-(--spacing-2xs) flex list-none snap-x snap-mandatory scroll-px-(--spacing-2xs) gap-(--spacing-md) ' +
@@ -31,7 +39,7 @@
       id="marketplace-featured"
       class="text-title-sm text-(--text-default)"
     >
-      Featured
+      {{ copy.featured }}
     </h2>
     <ul
       data-testid="marketplace-featured-list"
@@ -55,8 +63,13 @@
         >
           <template #actions>
             <Button
-              :label="item.installedOn.length ? 'Configure' : 'Install'"
-              :aria-label="`${item.installedOn.length ? 'Configure' : 'Install'} ${item.name}`"
+              :label="item.installedOn.length ? copy.configure : copy.install"
+              :aria-label="
+                copy.tileActionAriaLabel(
+                  item.installedOn.length ? copy.configure : copy.install,
+                  item.name
+                )
+              "
               variant="outline"
               size="small"
               @click="(event: MouseEvent) => emit('select', event, item)"

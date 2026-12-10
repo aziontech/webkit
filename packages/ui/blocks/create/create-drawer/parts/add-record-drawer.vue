@@ -13,6 +13,7 @@
   import { computed, nextTick, reactive, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
@@ -31,8 +32,10 @@
     defineProps<{
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       loading?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<DrawerCopy>
     }>(),
-    { loading: false }
+    { loading: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -40,51 +43,55 @@
     submit: [values: AddRecordValues]
   }>()
 
-  const defaultRecordType = {
-    value: 'A',
-    label: 'A - IPv4 address',
-    placeholder: '192.0.2.1',
-    valueHelper: 'Accepts an IPv4 address.'
-  }
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
 
-  const recordTypes = [
-    defaultRecordType,
+  const zoneSuffix = '.example.com'
+
+  const defaultRecordType = computed(() => ({
+    value: 'A',
+    label: copy.value.recordA,
+    placeholder: copy.value.recordAPlaceholder,
+    valueHelper: copy.value.recordAHelper
+  }))
+
+  const recordTypes = computed(() => [
+    defaultRecordType.value,
     {
       value: 'AAAA',
-      label: 'AAAA - IPv6 address',
-      placeholder: '2001:db8::1',
-      valueHelper: 'Accepts an IPv6 address.'
+      label: copy.value.recordAaaa,
+      placeholder: copy.value.recordAaaaPlaceholder,
+      valueHelper: copy.value.recordAaaaHelper
     },
     {
       value: 'CNAME',
-      label: 'CNAME - Canonical name',
-      placeholder: 'example.com',
-      valueHelper: 'Accepts a single hostname.'
+      label: copy.value.recordCname,
+      placeholder: copy.value.recordCnamePlaceholder,
+      valueHelper: copy.value.recordCnameHelper
     },
     {
       value: 'MX',
-      label: 'MX - Mail exchange',
-      placeholder: '10 mail.example.com',
-      valueHelper: 'Accepts a priority and a mail server, e.g. 10 mail.example.com.'
+      label: copy.value.recordMx,
+      placeholder: copy.value.recordMxPlaceholder,
+      valueHelper: copy.value.recordMxHelper
     },
     {
       value: 'TXT',
-      label: 'TXT - Text',
-      placeholder: 'v=spf1 include:example.com ~all',
-      valueHelper: 'Accepts free-form text.'
+      label: copy.value.recordTxt,
+      placeholder: copy.value.recordTxtPlaceholder,
+      valueHelper: copy.value.recordTxtHelper
     },
     {
       value: 'NS',
-      label: 'NS - Nameserver',
-      placeholder: 'ns1.example.com',
-      valueHelper: 'Accepts a nameserver hostname.'
+      label: copy.value.recordNs,
+      placeholder: copy.value.recordNsPlaceholder,
+      valueHelper: copy.value.recordNsHelper
     }
-  ]
+  ])
 
-  const policyTypes = [
-    { value: 'simple', label: 'Simple' },
-    { value: 'weighted', label: 'Weighted' }
-  ]
+  const policyTypes = computed(() => [
+    { value: 'simple', label: copy.value.policySimple },
+    { value: 'weighted', label: copy.value.policyWeighted }
+  ])
 
   const blankForm = () => ({
     name: '',
@@ -102,13 +109,14 @@
   const submitting = computed(() => props.loading)
 
   const selectedType = computed(
-    () => recordTypes.find((type) => type.value === form.type) ?? defaultRecordType
+    () => recordTypes.value.find((type) => type.value === form.type) ?? defaultRecordType.value
   )
   const isWeighted = computed(() => form.policy === 'weighted')
 
-  const typeLabel = (value: string) => recordTypes.find((type) => type.value === value)?.label ?? ''
+  const typeLabel = (value: string) =>
+    recordTypes.value.find((type) => type.value === value)?.label ?? ''
   const policyLabelOf = (value: string) =>
-    policyTypes.find((policy) => policy.value === value)?.label ?? ''
+    policyTypes.value.find((policy) => policy.value === value)?.label ?? ''
 
   watch(open, (isOpen) => {
     if (!isOpen) return
@@ -119,8 +127,8 @@
   })
 
   const validate = () => {
-    errors.name = form.name.trim() ? '' : 'This field is required.'
-    errors.value = form.value.trim() ? '' : 'This field is required.'
+    errors.name = form.name.trim() ? '' : copy.value.required
+    errors.value = form.value.trim() ? '' : copy.value.required
     return !errors.name && !errors.value
   }
 
@@ -142,9 +150,10 @@
   <FormDrawer
     data-block="create/create-drawer"
     :open="open"
-    title="Add record"
-    description="A new record in example.com, and how the zone should answer requests for it."
-    shortcut-label="Add record"
+    :title="copy.addRecord"
+    :description="copy.addRecordDescription"
+    :shortcut-label="copy.addRecord"
+    :labels="labels"
     :busy="submitting"
     @update:open="onOpenChange"
     @submit="submit"
@@ -153,7 +162,7 @@
       <DrawerTrigger>
         <div class="w-full md:w-fit">
           <Button
-            label="Add record"
+            :label="copy.addRecord"
             icon="az az-plus"
             variant="outline"
             size="medium"
@@ -164,8 +173,8 @@
     </template>
 
     <SettingsGroup
-      label="Settings"
-      hint="Which addresses are associated with the domain and how the zone should handle requests."
+      :label="copy.settings"
+      :hint="copy.recordSettingsHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field
@@ -173,24 +182,24 @@
           required
           :invalid="!!errors.name"
         >
-          <Field.Label>Name</Field.Label>
+          <Field.Label>{{ copy.nameTitle }}</Field.Label>
           <InputGroup>
             <InputGroup.Input
               v-model="form.name"
-              placeholder="subdomain"
+              :placeholder="copy.recordNamePlaceholder"
               @update:model-value="errors.name = ''"
             />
-            <InputGroup.Addon>.example.com</InputGroup.Addon>
+            <InputGroup.Addon>{{ zoneSuffix }}</InputGroup.Addon>
           </InputGroup>
           <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
           <Field.Description v-else>
-            Use @ to create a record for the root domain.
+            {{ copy.recordNameHint }}
           </Field.Description>
         </Field>
 
         <Field>
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-            <Field.Label for="record-type">Record type</Field.Label>
+            <Field.Label for="record-type">{{ copy.recordType }}</Field.Label>
           </div>
           <Select
             :options="recordTypes"
@@ -202,13 +211,13 @@
           >
             <Select.Trigger
               id="record-type"
-              aria-label="Record type"
+              :aria-label="copy.recordType"
             />
             <Select.Content />
           </Select>
           <FieldDescription id="record-type-helper">
             <Link
-              label="Read more about record types"
+              :label="copy.recordTypesLink"
               size="medium"
               href="https://example.com/docs/dns-records"
               target="_blank"
@@ -218,7 +227,7 @@
 
         <Field>
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-            <Field.Label for="record-ttl">TTL in seconds</Field.Label>
+            <Field.Label for="record-ttl">{{ copy.ttlSeconds }}</Field.Label>
           </div>
           <NumberInput
             id="record-ttl"
@@ -227,11 +236,9 @@
             class="w-full"
             :min="0"
             :disabled="submitting"
-            aria-label="TTL in seconds"
+            :aria-label="copy.ttlSeconds"
           />
-          <FieldDescription id="record-ttl-helper"
-            >Time-to-live a response can be cached for on a resolver server.</FieldDescription
-          >
+          <FieldDescription id="record-ttl-helper">{{ copy.ttlHint }}</FieldDescription>
         </Field>
 
         <Field
@@ -239,7 +246,7 @@
           required
           :invalid="!!errors.value"
         >
-          <Field.Label>Value</Field.Label>
+          <Field.Label>{{ copy.value }}</Field.Label>
           <Textarea
             v-model="form.value"
             :placeholder="selectedType.placeholder"
@@ -252,25 +259,25 @@
         </Field>
 
         <Field :disabled="submitting">
-          <Field.Label>Description</Field.Label>
+          <Field.Label>{{ copy.description }}</Field.Label>
           <Input
             v-model="form.description"
             size="large"
-            placeholder="Optional description"
+            :placeholder="copy.descriptionPlaceholder"
           />
-          <Field.Description>An optional note to help identify this record.</Field.Description>
+          <Field.Description>{{ copy.recordDescriptionHint }}</Field.Description>
         </Field>
       </div>
     </SettingsGroup>
 
     <SettingsGroup
-      label="Policy"
-      hint="How the zone should deal with requests answered by this record."
+      :label="copy.policy"
+      :hint="copy.policyHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field>
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-            <Field.Label for="record-policy">Policy type</Field.Label>
+            <Field.Label for="record-policy">{{ copy.policyType }}</Field.Label>
           </div>
           <Select
             :options="policyTypes"
@@ -282,19 +289,16 @@
           >
             <Select.Trigger
               id="record-policy"
-              aria-label="Policy type"
+              :aria-label="copy.policyType"
             />
             <Select.Content />
           </Select>
-          <FieldDescription id="record-policy-helper"
-            >Simple is standard resolution. Weighted distributes answers across records by
-            weight.</FieldDescription
-          >
+          <FieldDescription id="record-policy-helper">{{ copy.policyTypeHint }}</FieldDescription>
         </Field>
 
         <Field v-if="isWeighted">
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-            <Field.Label for="record-weight">Weight</Field.Label>
+            <Field.Label for="record-weight">{{ copy.weight }}</Field.Label>
           </div>
           <NumberInput
             id="record-weight"
@@ -304,12 +308,9 @@
             :min="0"
             :max="255"
             :disabled="submitting"
-            aria-label="Weight"
+            :aria-label="copy.weight"
           />
-          <FieldDescription id="record-weight-helper"
-            >Relative weight for this record within the weighted set, from 0 to
-            255.</FieldDescription
-          >
+          <FieldDescription id="record-weight-helper">{{ copy.weightHint }}</FieldDescription>
         </Field>
       </div>
     </SettingsGroup>

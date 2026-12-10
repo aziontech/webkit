@@ -9,8 +9,9 @@
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
   import Wizard from '@aziontech/ui/wizard-root'
-  import { type ComponentPublicInstance, onMounted, ref } from 'vue'
+  import { type ComponentPublicInstance, computed, onMounted, ref } from 'vue'
 
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import DiscardDialog from './discard-dialog.vue'
 
   export interface WizardFrameProps {
@@ -33,9 +34,14 @@
       UseUnsavedChangesReturn<unknown>,
       'confirmLeave' | 'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
     >
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  const props = withDefaults(defineProps<WizardFrameProps>(), { loading: false })
+  const props = withDefaults(defineProps<WizardFrameProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     next: [event: MouseEvent, position: number]
@@ -50,6 +56,8 @@
     /** The steps of the wizard. */
     default(): unknown
   }>()
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
 
   const onCancel = async (event: MouseEvent | KeyboardEvent) => {
     if (await props.guard.confirmLeave()) emit('cancel', event)
@@ -77,7 +85,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: () => props.shortcutLabel,
-    group: 'Page',
+    group: () => copy.value.shortcutGroup,
     element: wizardRoot,
     when: () => !props.loading,
     handler: () =>
@@ -89,7 +97,7 @@
 
 <template>
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.console">
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
@@ -100,7 +108,7 @@
         />
         <AppHeader.Brand
           href="/home"
-          aria-label="Azion home"
+          :aria-label="copy.home"
         >
           <Brand
             variant="default"
@@ -113,7 +121,7 @@
       <AppHeader.End>
         <AppHeaderAccount
           name="name@example.com"
-          aria-label="Account settings"
+          :aria-label="copy.accountSettings"
         />
       </AppHeader.End>
     </AppHeader>

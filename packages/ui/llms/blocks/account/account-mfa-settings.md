@@ -115,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `mfa-settings-copy.ts`; pass `labels` with any key (`{ requireTitle: 'Exigir MFA' }`) to replace it.
 - **Title:** `Multi-factor authentication`. **Setting:** `Require MFA`.
 - **Statuses:** `Enabled`, `Not set up`. **Actions:** `Reset MFA`, `Send setup reminder`.
 - **No match:** `No matching people`, `No person matches these filters.`, `Clear filters`.
@@ -157,3 +158,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-mfa-settings/account-mfa-settings.vue` (`Default`)
 - `blocks/account/account-mfa-settings/parts/mfa-members-panel.vue`
 - `blocks/account/account-mfa-settings/sample.ts`
+- `blocks/account/account-mfa-settings/mfa-settings-copy.ts`

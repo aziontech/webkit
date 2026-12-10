@@ -13,12 +13,13 @@
     CollectionPaginationProps,
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type {
     ActivityHistoryCategory,
     ActivityHistoryEvent
   } from '../account-activity-history.vue'
+  import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from '../activity-history-copy'
 
   export interface ActivityTableProps {
     /** The table bindings from the collection. */
@@ -27,13 +28,19 @@
     paginationProps: CollectionPaginationProps
     /** A request is in flight; the table shows its loading rows. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ActivityHistoryCopy>
   }
 
-  defineProps<ActivityTableProps>()
+  const props = withDefaults(defineProps<ActivityTableProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     clear: [event: MouseEvent]
   }>()
+
+  const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 
   const categoryIcons: Record<ActivityHistoryCategory, string> = {
     'Sign-in': 'az az-log-in',
@@ -60,7 +67,7 @@
         :loading="loading"
         sortable
         :bordered="false"
-        aria-label="Activity history"
+        :aria-label="copy.tableAriaLabel"
       >
         <template #cell-category="{ value }">
           <TableCellCategory
@@ -114,7 +121,7 @@
             <CopyButton
               variant="outline"
               :value="value"
-              aria-label="Copy IP address"
+              :aria-label="copy.copyIp"
               size="small"
             />
           </div>
@@ -126,12 +133,12 @@
           <EmptyState
             size="small"
             icon="az az-search"
-            title="No matching events"
-            description="No event in this period matches these filters."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="emit('clear', $event)"

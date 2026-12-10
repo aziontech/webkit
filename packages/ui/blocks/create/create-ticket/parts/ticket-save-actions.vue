@@ -2,6 +2,9 @@
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
+
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
 
   export interface TicketSaveActionsProps {
     /** The pickers' data is still arriving; neither create button works yet. */
@@ -10,12 +13,15 @@
     submitting?: boolean
     /** The request in flight came from Save and add another. */
     addAnother?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  withDefaults(defineProps<TicketSaveActionsProps>(), {
+  const props = withDefaults(defineProps<TicketSaveActionsProps>(), {
     loading: false,
     submitting: false,
-    addAnother: false
+    addAnother: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -23,6 +29,8 @@
     'add-another': [event: MouseEvent]
   }>()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -31,7 +39,7 @@
   >
     <Button
       type="button"
-      label="Cancel"
+      :label="copy.cancel"
       variant="outline"
       size="medium"
       :disabled="submitting"
@@ -40,7 +48,7 @@
     <span class="contents max-sm:hidden">
       <Button
         type="button"
-        label="Save and add another"
+        :label="copy.saveAndAddAnother"
         variant="secondary"
         size="medium"
         :disabled="loading || (submitting && !addAnother)"
@@ -56,7 +64,7 @@
       :loading="submitting && !addAnother"
       :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
     >
-      Save
+      {{ copy.save }}
       <span
         v-if="shortcutsEnabled"
         class="contents max-sm:hidden"

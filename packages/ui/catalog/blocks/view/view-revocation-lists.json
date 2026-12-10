@@ -66,8 +66,10 @@
  "fileSources": [
   "composables/use-close-on-success.ts",
   "composables/use-revocation-clock.ts",
+  "composables/use-revocation-collection.ts",
   "composables/use-row-menu-focus.ts",
   "lib/revocation-list-form.ts",
+  "lib/revocation-lists-copy.ts",
   "lib/revocation-status.ts",
   "lib/revocation-table.ts",
   "parts/delete-revocation-list-dialog.vue",

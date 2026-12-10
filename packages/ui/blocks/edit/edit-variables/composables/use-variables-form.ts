@@ -16,6 +16,7 @@ import {
 } from 'vue'
 
 import type { VariablesDraft } from '../edit-variables.vue'
+import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
 import {
   formatKey,
   parseEnvFile,
@@ -55,6 +56,8 @@ export interface UseVariablesFormOptions {
   existingKeys: MaybeRefOrGetter<string[]>
   /** True while the edited variable is a saved secret: its value may stay empty. */
   lockedSecret?: MaybeRefOrGetter<boolean>
+  /** The block copy the validation messages and scope rows read; English by default. */
+  copy?: MaybeRefOrGetter<VariablesCopy>
 }
 
 export interface UseVariablesFormReturn {
@@ -124,16 +127,16 @@ function useEntryChecks(
   const duplicatedKeys = computed(() =>
     [...keyCounts.value].filter(([, count]) => count > 1).map(([key]) => key)
   )
+  const copy = () => toValue(options.copy) ?? VARIABLES_COPY
   const keyError = (entry: VariablesEntry): VariablesEntryProblem | null => {
     if (!submitted.value || isEmptyEntry(entry)) return null
     const key = entry.key.trim()
-    if (!key) return { type: 'required', message: 'Key is required.' }
-    if (!/^[A-Z0-9_]+$/.test(key))
-      return { type: 'invalid', message: 'Use only uppercase letters, numbers, and underscores.' }
+    if (!key) return { type: 'required', message: copy().keyRequired }
+    if (!/^[A-Z0-9_]+$/.test(key)) return { type: 'invalid', message: copy().keyFormat }
     if ((keyCounts.value.get(key) ?? 0) > 1)
-      return { type: 'invalid', message: `Duplicated key: ${duplicatedKeys.value.join(', ')}` }
+      return { type: 'invalid', message: copy().keyDuplicated(duplicatedKeys.value.join(', ')) }
     if (toValue(options.existingKeys).includes(key))
-      return { type: 'invalid', message: `${key} already exists in this list.` }
+      return { type: 'invalid', message: copy().keyExists(key) }
     return null
   }
   const keepsSecret = (entry: VariablesEntry) =>
@@ -141,7 +144,7 @@ function useEntryChecks(
   const valueError = (entry: VariablesEntry): VariablesEntryProblem | null => {
     if (!submitted.value || isEmptyEntry(entry) || entry.value.trim() || keepsSecret(entry))
       return null
-    return { type: 'required', message: 'Value is required.' }
+    return { type: 'required', message: copy().valueRequired }
   }
   const noVariables = computed(() => filledEntries.value.length === 0)
   const isValid = computed(
@@ -160,7 +163,8 @@ function useJsonView(
   entries: Ref<VariablesEntry[]>,
   filledEntries: ComputedRef<VariablesEntry[]>,
   toEntries: (pairs: VariablesPair[], secrets?: Set<string>) => VariablesEntry[],
-  createEntry: () => VariablesEntry
+  createEntry: () => VariablesEntry,
+  copy: () => VariablesCopy
 ) {
   const view = ref('Form')
   const jsonText = ref('{}')
@@ -185,11 +189,9 @@ function useJsonView(
   watch(jsonText, (text) => {
     if (view.value !== 'JSON') return
     try {
-      jsonError.value = parseJsonObject(text)
-        ? ''
-        : 'Variables must be a JSON object with key/value pairs.'
+      jsonError.value = parseJsonObject(text) ? '' : copy().jsonNotObject
     } catch {
-      jsonError.value = 'Variables must be valid JSON.'
+      jsonError.value = copy().jsonInvalid
     }
   })
   return { view, jsonText, jsonError }
@@ -276,16 +278,17 @@ export function useVariablesForm(options: UseVariablesFormOptions): UseVariables
   const submitted = ref(false)
   const entries = ref<VariablesEntry[]>([createEntry()])
   const checks = useEntryChecks(entries, submitted, options)
-  const json = useJsonView(entries, checks.filledEntries, toEntries, createEntry)
+  const copy = () => toValue(options.copy) ?? VARIABLES_COPY
+  const json = useJsonView(entries, checks.filledEntries, toEntries, createEntry, copy)
   const imports = useEntryImport(entries, checks.filledEntries, toEntries, createEntry)
-  const scopes = reactive(createScopes())
+  const scopes = reactive(createScopes(copy()))
   const check = useFormSubmit(
     json.view,
     json.jsonError,
     submitted,
     () => checks.isValid.value && !scopes.some(scopeMissing)
   )
-  const reset = (seed: VariablesEntry[], nextScopes = createScopes()) => {
+  const reset = (seed: VariablesEntry[], nextScopes = createScopes(copy())) => {
     entries.value = seed
     json.view.value = 'Form'
     json.jsonText.value = '{}'

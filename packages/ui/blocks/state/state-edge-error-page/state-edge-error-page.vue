@@ -13,6 +13,11 @@
   import Timestamp from '@aziontech/ui/timestamp'
   import { computed, useId } from 'vue'
 
+  import { EDGE_ERROR_PAGE_COPY, type EdgeErrorPageCopy } from './edge-error-page-copy'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type StateEdgeErrorPageLabels = Partial<EdgeErrorPageCopy>
+
   /** The way back the primary button offers: reload the address, or open the site's home page. */
   export type StateEdgeErrorPageRecovery = 'retry' | 'home'
 
@@ -57,26 +62,23 @@
     path?: StateEdgeErrorPagePath
     /** The primary way back: Try again reloads the address, Go to home page opens the site's root. */
     recovery?: StateEdgeErrorPageRecovery
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: StateEdgeErrorPageLabels
   }
 
   const props = withDefaults(defineProps<StateEdgeErrorPageProps>(), {
     code: 502,
-    reason: 'Bad gateway',
-    title: "The site's application could not be reached",
-    cause:
-      'Azion received your request, but the application that serves this site did not accept the connection.',
-    advice:
-      'Try again in a few minutes. If it keeps happening, let the site owner know and quote the request ID below.',
+    reason: '',
+    title: '',
+    cause: '',
+    advice: '',
     host: 'www.example.com',
     requestId: '8f3c91ab2e4d7a10',
     time: '2026-11-18T14:02:11Z',
     location: 'Ashburn, US (IAD)',
-    path: () => ({
-      visitor: { status: 'Working', severity: 'success' },
-      azion: { status: 'Working', severity: 'success' },
-      application: { status: 'Error', severity: 'danger' }
-    }),
-    recovery: 'retry'
+    path: undefined,
+    recovery: 'retry',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -86,31 +88,41 @@
 
   const pathId = useId()
 
+  const copy = computed<EdgeErrorPageCopy>(() => ({ ...EDGE_ERROR_PAGE_COPY, ...props.labels }))
+
+  const path = computed<StateEdgeErrorPagePath>(
+    () =>
+      props.path ?? {
+        visitor: { status: copy.value.working, severity: 'success' },
+        azion: { status: copy.value.working, severity: 'success' },
+        application: { status: copy.value.error, severity: 'danger' }
+      }
+  )
+
   const hops = computed(() => [
     {
       key: 'visitor',
-      type: 'You',
+      type: copy.value.visitorType,
       icon: 'az az-user',
-      name: 'Browser',
-      message: 'Your browser, where the request started.',
-      ...props.path.visitor
+      name: copy.value.visitorName,
+      message: copy.value.visitorMessage,
+      ...path.value.visitor
     },
     {
       key: 'azion',
-      type: 'Azion',
+      type: copy.value.azionType,
       icon: 'az az-azion',
       name: props.location,
-      message: 'The Azion data center that received your request and answered with this page.',
-      ...props.path.azion
+      message: copy.value.azionMessage,
+      ...path.value.azion
     },
     {
       key: 'application',
-      type: 'Application',
+      type: copy.value.applicationType,
       icon: 'az az-applications',
       name: props.host,
-      message:
-        "The application that serves this site, on Azion's infrastructure or on the site's own servers.",
-      ...props.path.application
+      message: copy.value.applicationMessage,
+      ...path.value.application
     }
   ])
 
@@ -152,9 +164,9 @@
       <header class="flex flex-col items-start gap-(--spacing-sm)">
         <p class="m-0 flex flex-wrap items-center gap-(--spacing-xs)">
           <StatusCode :code="code" />
-          <span class="text-label-md text-(--text-muted)">{{ reason }}</span>
+          <span class="text-label-md text-(--text-muted)">{{ reason || copy.reason }}</span>
         </p>
-        <h1 class="m-0 text-heading-lg text-(--text-default)">{{ title }}</h1>
+        <h1 class="m-0 text-heading-lg text-(--text-default)">{{ title || copy.title }}</h1>
       </header>
 
       <div class="flex flex-col gap-(--spacing-sm)">
@@ -162,7 +174,7 @@
           :id="pathId"
           class="m-0 text-label-md text-(--text-muted)"
         >
-          Request path
+          {{ copy.requestPath }}
         </h2>
         <div class="-mx-(--spacing-md)">
           <FlowDiagram
@@ -179,12 +191,12 @@
 
       <div class="grid gap-(--spacing-lg) md:grid-cols-2">
         <section class="flex flex-col gap-(--spacing-xs)">
-          <h2 class="m-0 text-heading-2xs text-(--text-default)">What happened?</h2>
-          <p class="m-0 text-body-sm text-(--text-muted)">{{ cause }}</p>
+          <h2 class="m-0 text-heading-2xs text-(--text-default)">{{ copy.whatHappened }}</h2>
+          <p class="m-0 text-body-sm text-(--text-muted)">{{ cause || copy.cause }}</p>
         </section>
         <section class="flex flex-col gap-(--spacing-xs)">
-          <h2 class="m-0 text-heading-2xs text-(--text-default)">What can I do?</h2>
-          <p class="m-0 text-body-sm text-(--text-muted)">{{ advice }}</p>
+          <h2 class="m-0 text-heading-2xs text-(--text-default)">{{ copy.whatCanIDo }}</h2>
+          <p class="m-0 text-body-sm text-(--text-muted)">{{ advice || copy.advice }}</p>
         </section>
       </div>
 
@@ -192,7 +204,7 @@
         <Button
           key="retry"
           v-if="recovery === 'retry'"
-          label="Try again"
+          :label="copy.tryAgain"
           variant="secondary"
           size="medium"
           icon="az az-refresh"
@@ -201,14 +213,14 @@
         <Button
           key="home"
           v-else
-          label="Go to home page"
+          :label="copy.goHomePage"
           variant="secondary"
           size="medium"
           icon="az az-home"
           :href="homeHref"
         />
         <Button
-          label="Go back"
+          :label="copy.goBack"
           variant="outline"
           size="medium"
           icon="az az-arrow-left"
@@ -219,25 +231,25 @@
       <div class="border-t border-(--border-default) pt-(--spacing-lg)">
         <KeyValueList
           :columns="2"
-          aria-label="Request details"
+          :aria-label="copy.requestDetails"
         >
-          <KeyValueList.Item label="Request ID">
+          <KeyValueList.Item :label="copy.requestId">
             <bdi class="text-label-code-sm text-(--text-default)">{{ requestId }}</bdi>
             <CopyButton
               :value="requestId"
-              aria-label="Copy the request ID"
-              copied-label="Request ID copied"
+              :aria-label="copy.copyRequestId"
+              :copied-label="copy.requestIdCopied"
               size="small"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item label="Time">
+          <KeyValueList.Item :label="copy.time">
             <Timestamp
               :value="time"
               format="utc"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item label="Data center">{{ location }}</KeyValueList.Item>
-          <KeyValueList.Item label="Host">
+          <KeyValueList.Item :label="copy.dataCenter">{{ location }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.host">
             <bdi>{{ host }}</bdi>
           </KeyValueList.Item>
         </KeyValueList>
@@ -246,7 +258,7 @@
     <footer
       class="flex items-center justify-center gap-(--spacing-xs) border-t border-(--border-default) px-(--spacing-md) py-(--spacing-md) text-body-xs text-(--text-muted)"
     >
-      Served by
+      {{ copy.servedBy }}
       <Brand size="small" />
     </footer>
   </div>

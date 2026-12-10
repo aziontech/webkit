@@ -59,6 +59,7 @@
   "composables/use-simulated-refresh.ts",
   "lib/event-log.ts",
   "lib/event-query.ts",
+  "lib/events-explorer-copy.ts",
   "parts/document-field-search.vue",
   "parts/event-document.vue",
   "parts/events-table.vue",

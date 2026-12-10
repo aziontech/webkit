@@ -111,7 +111,7 @@ The block takes its figures and records through props and emits every action; it
 | Prop             | Type                          | What it does                                                                                                                                   |
 | ---------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kpis`           | `AlertsDashboardKpis`         | The value and delta of each summary tile, by metric (`open`, `critical-high`, `raised`, `false-positives`). A metric left out reads as a dash. |
-| `labels`         | `string[]`                    | The day labels of Alerts per day.                                                                                                              |
+| `periods`        | `string[]`                    | The days of Alerts per day, one per point of each series.                                                                                      |
 | `series`         | `ChartSeries[]`               | Alerts per day, one series per severity level, colored from the severity ramp. `[]` shows the chart's empty state.                             |
 | `openByLevel`    | `AlertsDashboardLevelCount[]` | Open alerts per severity level; the shares are computed from their sum. `[]` shows No open alerts.                                             |
 | `types`          | `BarListItem[]`               | Alerts raised in the period, by type.                                                                                                          |
@@ -119,6 +119,7 @@ The block takes its figures and records through props and emits every action; it
 | `alerts`         | `AlertsDashboardAlert[]`      | The Open alerts rows. `[]` shows No open alerts.                                                                                               |
 | `loading`        | `boolean`                     | The period is loading; every region shows its skeleton.                                                                                        |
 | `error`          | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                |
+| `labels`         | `AlertsDashboardLabels`       | Copy that replaces the English defaults, key by key.                                                                                           |
 | `v-model:period` | `string`                      | The selected period (`7d`, `30d`, `90d`); default `30d`. Refetch when it changes.                                                              |
 
 | Event           | Payload   | When                              |
@@ -140,7 +141,7 @@ To go live, render the block from a page that owns the request and pass what it 
   <DashboardAlerts
     v-model:period="period"
     :kpis="data?.kpis ?? {}"
-    :labels="data?.labels ?? []"
+    :periods="data?.periods ?? []"
     :series="data?.series ?? []"
     :open-by-level="data?.openByLevel ?? []"
     :types="data?.types ?? []"
@@ -171,6 +172,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `alerts-copy.ts`; pass `labels` with any key (`{ openBySeverity: 'Abertos por severidade' }`) to replace it.
 - **Title:** `Alerts`.
 - **Description:** one sentence on the page's job. `What is open, how severe it is, what kind it is and who is involved.`
 - **Tile labels:** sentence case, no parentheses. `Critical or high open`, `False positives`.

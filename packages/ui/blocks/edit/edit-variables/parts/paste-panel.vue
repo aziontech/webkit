@@ -2,6 +2,9 @@
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import Textarea from '@aziontech/ui/textarea'
+  import { computed } from 'vue'
+
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
 
   export interface PastePanelProps {
     /** The id of the text field; the panel and its report derive theirs from it. */
@@ -20,12 +23,15 @@
     invalid?: boolean
     /** Writes the text in the code font through the Textarea monospace look. */
     monospace?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  withDefaults(defineProps<PastePanelProps>(), {
+  const props = withDefaults(defineProps<PastePanelProps>(), {
     applyDisabled: false,
     invalid: false,
-    monospace: false
+    monospace: false,
+    labels: () => ({})
   })
 
   const text = defineModel<string>({ default: '' })
@@ -39,6 +45,8 @@
     /** What the text holds, read with the field. */
     report(): unknown
   }>()
+
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -74,7 +82,7 @@
         @click="(event) => emit('apply', event)"
       />
       <Button
-        label="Cancel"
+        :label="copy.cancel"
         variant="ghost"
         size="medium"
         @click="(event) => emit('cancel', event)"

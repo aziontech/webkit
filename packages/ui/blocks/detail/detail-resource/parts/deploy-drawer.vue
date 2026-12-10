@@ -7,13 +7,18 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   export interface DeployDrawerProps {
     /** The drawer title. */
     title: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<DeployDrawerProps>()
+  const props = withDefaults(defineProps<DeployDrawerProps>(), { labels: () => ({}) })
 
   const open = defineModel<boolean>('open', { required: true })
 
@@ -25,6 +30,8 @@
     description(): unknown
     default(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -48,12 +55,12 @@
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             @click="open = false"
           />
           <Button
-            label="Deploy"
+            :label="copy.deploy"
             variant="primary"
             icon="az az-cloud-upload"
             @click="(event: MouseEvent) => emit('deploy', event)"

@@ -160,6 +160,7 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/page-copy.ts`; pass `labels` with any key (`{ createDomain: 'Criar domínio' }`) to replace it. The CreateZone, CreateOrganization, CreatePurge and CreateService forms take the same `labels`.
 - **Title and breadcrumb:** the create label, verb first in sentence case, e.g. "Create domain". Identical to the button that opened the page.
 - **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
 - **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
@@ -216,3 +217,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/create/create-page/create-page.vue` (`Default`)
 - `blocks/create/create-page/domain-validation.ts`
+- `blocks/create/create-page/lib/page-copy.ts`

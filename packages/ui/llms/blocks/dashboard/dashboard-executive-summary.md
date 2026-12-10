@@ -117,11 +117,12 @@ The block takes its figures and records through props and emits every action; it
 | ----------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kpis`            | `ExecutiveSummaryDashboardKpis`   | The value and delta of each scorecard tile, by metric (`revenue`, `active-users`, `retention`, `nps`, `uptime`, `cost-per-request`). A metric left out reads as a dash. |
 | `goals`           | `ExecutiveSummaryDashboardGoal[]` | The quarter goals with their current figure, target and status. `[]` shows No goal results.                                                                             |
-| `labels`          | `string[]`                        | The month labels of the trend charts.                                                                                                                                   |
+| `periods`         | `string[]`                        | The month periods on the x axis of the trend charts.                                                                                                                    |
 | `trends`          | `ExecutiveSummaryDashboardTrends` | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state.                                                             |
 | `notes`           | `ExecutiveSummaryDashboardNote[]` | The notes from the leads, newest first. `[]` shows No notes.                                                                                                            |
 | `loading`         | `boolean`                         | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables.                                                 |
 | `error`           | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                                         |
+| `labels`          | `ExecutiveSummaryDashboardLabels` | Copy that replaces the English defaults, key by key (see Copy).                                                                                                         |
 | `v-model:quarter` | `string`                          | The selected quarter (`Q3 2026` down to `Q3 2025`); default `Q3 2026`. Refetch when it changes.                                                                         |
 
 | Event            | Payload   | When                                                                      |
@@ -145,7 +146,7 @@ To go live, render the block from a page that owns the request and pass what it 
     v-model:quarter="quarter"
     :kpis="data?.kpis ?? {}"
     :goals="data?.goals ?? []"
-    :labels="data?.labels ?? []"
+    :periods="data?.periods ?? []"
     :trends="data?.trends ?? {}"
     :notes="data?.notes ?? []"
     :loading="pending"
@@ -173,6 +174,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `executive-summary-copy.ts`; pass `labels` with any key (`{ commentary: 'Comentários' }`) to replace it.
 - **Title:** `Executive summary`.
 - **Description:** `Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads.`
 - **Tile labels:** spelled-out metric, acronyms uppercase. `Net revenue retention`, `NPS`.
@@ -213,6 +215,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue` (`Default`)
 - `blocks/dashboard/dashboard-executive-summary/sample.ts`
+- `blocks/dashboard/dashboard-executive-summary/executive-summary-copy.ts`
 - `blocks/dashboard/dashboard-executive-summary/executive-summary-metrics.ts`
 - `blocks/dashboard/dashboard-executive-summary/parts/commentary-card.vue`
 - `blocks/dashboard/dashboard-executive-summary/parts/goals-card.vue`

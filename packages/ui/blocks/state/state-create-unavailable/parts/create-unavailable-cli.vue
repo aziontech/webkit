@@ -3,13 +3,25 @@
   import Input from '@aziontech/ui/input'
   import InputGroupRoot from '@aziontech/ui/input-group-root'
   import Item from '@aziontech/ui/item'
+  import { computed } from 'vue'
+
+  import { CREATE_UNAVAILABLE_COPY, type CreateUnavailableCopy } from '../create-unavailable-copy'
 
   export interface CreateUnavailableCliProps {
     /** The command the row shows and copies. */
     command: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CreateUnavailableCopy>
   }
 
-  defineProps<CreateUnavailableCliProps>()
+  const props = withDefaults(defineProps<CreateUnavailableCliProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<CreateUnavailableCopy>(() => ({
+    ...CREATE_UNAVAILABLE_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
@@ -23,10 +35,8 @@
           />
         </Item.Media>
         <Item.Content>
-          <Item.Title>Via CLI</Item.Title>
-          <Item.Description
-            >Run the command in your project to create it from a terminal.</Item.Description
-          >
+          <Item.Title>{{ copy.cliTitle }}</Item.Title>
+          <Item.Description>{{ copy.cliDescription }}</Item.Description>
         </Item.Content>
         <div class="flex basis-full justify-end md:max-w-(--container-3xs) md:flex-1 md:basis-auto">
           <Item.Actions class="w-full">
@@ -34,15 +44,15 @@
               <Input
                 :model-value="command"
                 class="min-w-0 flex-1"
-                aria-label="Via CLI command"
+                :aria-label="copy.cliCommand"
                 readonly
                 monospace
                 :spellcheck="false"
               />
               <CopyButton
                 :value="command"
-                aria-label="Copy the Via CLI command"
-                copied-label="Command copied"
+                :aria-label="copy.copyCliCommand"
+                :copied-label="copy.commandCopied"
                 size="small"
               />
             </InputGroupRoot>

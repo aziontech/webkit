@@ -11,6 +11,8 @@
   import { computed, nextTick, reactive, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
+  import { deploymentPolicies } from '../lib/environment-options'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
@@ -28,8 +30,10 @@
     defineProps<{
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       loading?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<DrawerCopy>
     }>(),
-    { loading: false }
+    { loading: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -37,31 +41,22 @@
     submit: [values: DeploymentSettingsValues]
   }>()
 
-  const bindingPolicies = [
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+
+  const bindingPolicies = computed(() => [
     {
       value: 'STRICT',
-      label: 'Strict',
-      description: 'Lock resource IDs to each version. Promoted versions stay Strict.'
+      label: copy.value.bindingStrict,
+      description: copy.value.bindingStrictDescription
     },
     {
       value: 'FLEXIBLE',
-      label: 'Flexible',
-      description: 'Allow resource IDs to change across versions.'
+      label: copy.value.bindingFlexible,
+      description: copy.value.bindingFlexibleDescription
     }
-  ]
+  ])
 
-  const deploymentPolicies = [
-    {
-      value: 'single_version',
-      label: 'Single',
-      description: 'One version serves the environment. Deploying replaces what is live.'
-    },
-    {
-      value: 'versioned_urls',
-      label: 'Versioned',
-      description: 'Each version keeps its own URL, so several are reachable at once.'
-    }
-  ]
+  const versionPolicies = computed(() => deploymentPolicies(copy.value))
 
   const blankForm = () => ({
     name: '',
@@ -86,7 +81,7 @@
 
   const submit = () => {
     if (submitting.value) return
-    errors.name = form.name.trim() ? '' : 'This field is required.'
+    errors.name = form.name.trim() ? '' : copy.value.required
     if (errors.name) return
     emit('submit', { ...form, name: form.name.trim() })
   }
@@ -103,10 +98,11 @@
   <FormDrawer
     data-block="create/create-drawer"
     :open="open"
-    submit-label="Create deployment settings"
-    title="Create deployment settings"
-    description="A Deployment Setting says how a deploy routes: whether versions lock the resource IDs they shipped with, and how many of them take traffic. An environment publishes with exactly one."
-    shortcut-label="Create deployment settings"
+    :submit-label="copy.createDeploymentSettings"
+    :title="copy.createDeploymentSettings"
+    :description="copy.deploymentSettingsDescription"
+    :shortcut-label="copy.createDeploymentSettings"
+    :labels="labels"
     :busy="submitting"
     @update:open="onOpenChange"
     @submit="submit"
@@ -115,7 +111,7 @@
       <DrawerTrigger>
         <div class="w-full md:w-fit">
           <Button
-            label="Create deployment settings"
+            :label="copy.createDeploymentSettings"
             icon="az az-plus"
             variant="outline"
             size="medium"
@@ -126,8 +122,8 @@
     </template>
 
     <SettingsGroup
-      label="General"
-      hint="How this strategy is identified in the Deployment Settings list and in the field that applies it."
+      :label="copy.general"
+      :hint="copy.deploymentGeneralHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field
@@ -135,27 +131,27 @@
           required
           :invalid="Boolean(errors.name)"
         >
-          <Field.Label for="deployment-settings-name"> Name </Field.Label>
+          <Field.Label for="deployment-settings-name">{{ copy.nameTitle }}</Field.Label>
           <Input
             v-model="form.name"
             size="large"
-            placeholder="production-hardened"
+            :placeholder="copy.deploymentNamePlaceholder"
             @update:model-value="errors.name = ''"
             id="deployment-settings-name"
           />
           <Field.Description>
-            {{ errors.name || 'How this strategy reads in the Deployment Settings field.' }}
+            {{ errors.name || copy.deploymentNameHint }}
           </Field.Description>
         </Field>
 
         <Field :disabled="submitting">
-          <Field.Label for="deployment-settings-description"> Description </Field.Label>
+          <Field.Label for="deployment-settings-description">{{ copy.description }}</Field.Label>
           <Textarea
             v-model="form.description"
-            placeholder="Storefront traffic for production"
+            :placeholder="copy.deploymentDescriptionPlaceholder"
             id="deployment-settings-description"
           />
-          <Field.Description> Optional. Used for internal identification. </Field.Description>
+          <Field.Description>{{ copy.deploymentDescriptionHint }}</Field.Description>
         </Field>
 
         <Field.Label>
@@ -165,10 +161,8 @@
           >
             <Switch v-model="form.active" />
             <Field.Content>
-              <Field.Title> Active </Field.Title>
-              <Field.Description>
-                When disabled, the strategy stays in the list but no deployment can apply it.
-              </Field.Description>
+              <Field.Title>{{ copy.active }}</Field.Title>
+              <Field.Description>{{ copy.deploymentActiveHint }}</Field.Description>
             </Field.Content>
           </Field>
         </Field.Label>
@@ -176,8 +170,8 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Routing and policy"
-      hint="How versions bind to the resources they ship with, and how traffic reaches them."
+      :label="copy.routingPolicy"
+      :hint="copy.routingPolicyHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <fieldset
@@ -187,14 +181,14 @@
           <Field.Legend
             id="binding-policy-label"
             type="label"
-            hint="Defines whether each version locks its resource IDs or allows them to change."
+            :hint="copy.bindingPolicyHint"
           >
-            Binding policy
+            {{ copy.bindingPolicy }}
           </Field.Legend>
           <RadioGroup
             v-model="form.bindingPolicy"
             name="binding-policy"
-            aria-label="Binding policy"
+            :aria-label="copy.bindingPolicy"
             :disabled="submitting"
           >
             <RadioGroup.Item
@@ -214,25 +208,25 @@
           <Field.Legend
             id="version-policy-label"
             type="label"
-            hint="Defines how many versions can receive traffic."
+            :hint="copy.versionPolicyHint"
           >
-            Deployment version policy
+            {{ copy.versionPolicy }}
           </Field.Legend>
           <RadioGroup
             v-model="form.deploymentPolicy"
             name="version-policy"
-            aria-label="Deployment version policy"
+            :aria-label="copy.versionPolicy"
             :disabled="submitting"
           >
             <RadioGroup.Item
-              v-for="policy in deploymentPolicies"
+              v-for="policy in versionPolicies"
               :key="policy.value"
               :value="policy.value"
               :description="policy.description"
               >{{ policy.label }}</RadioGroup.Item
             >
           </RadioGroup>
-          <FieldDescription>Cannot be changed after the deployment is created.</FieldDescription>
+          <FieldDescription>{{ copy.versionPolicyNote }}</FieldDescription>
         </fieldset>
 
         <Field.Label>
@@ -242,12 +236,8 @@
           >
             <Switch v-model="form.shared" />
             <Field.Content>
-              <Field.Title> Share across services </Field.Title>
-              <Field.Description>
-                Let more than one service publish with this configuration, so a single deploy
-                reaches every environment bound to it. Turn it off to keep the setting to one
-                service.
-              </Field.Description>
+              <Field.Title>{{ copy.shareServices }}</Field.Title>
+              <Field.Description>{{ copy.shareServicesDescription }}</Field.Description>
             </Field.Content>
           </Field>
         </Field.Label>

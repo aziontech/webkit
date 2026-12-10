@@ -5,6 +5,9 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+  import { computed } from 'vue'
+
+  import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
 
   export interface EnvironmentSaveBarProps {
     /** The form holds edits, or a save is in flight. */
@@ -16,11 +19,14 @@
       UseUnsavedChangesReturn<unknown>,
       'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
     >
+    /** Replaces any string of the copy catalog, key by key. */
+    labels?: Partial<EnvironmentCopy>
   }
 
   const props = withDefaults(defineProps<EnvironmentSaveBarProps>(), {
     visible: false,
-    saving: false
+    saving: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -29,6 +35,7 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
   const onShortcut = (event: KeyboardEvent) => {
     if (!props.saving) emit('save', event)
   }
@@ -65,12 +72,12 @@
       shortcut="meta+s"
       @save="onShortcut"
     >
-      <span v-if="saving">Saving changes…</span>
-      <span v-else>You have unsaved changes.</span>
+      <span v-if="saving">{{ copy.saving }}</span>
+      <span v-else>{{ copy.unsaved }}</span>
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -84,7 +91,7 @@
           @click="(event: MouseEvent) => emit('save', event)"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"

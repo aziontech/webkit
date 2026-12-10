@@ -90,6 +90,7 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `project-intake-copy.ts`; pass `labels` with any key (`{ chooseFiles: 'Escolher arquivos' }`) to replace it.
 - **Drop heading:** what the drop does, one line: `Drop your project to deploy it`. On a project page: `We build a new version of web-app, then you choose where it goes live.`
 - **Drop lead:** what is accepted, full sentences: `A project folder, or the files inside one. We detect what it is built with.`
 - **Overlay heading:** one word for the phase: `Initializing`; `Upload paused` while a file has failed, with the danger `Alert` as the only summary of the failure. The `UploadProgress` header is the one place that counts the files; while paused it follows the heading: `Paused: 2 of 5 uploaded, 1 failed`.

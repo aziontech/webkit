@@ -9,6 +9,9 @@
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
+
+  import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from '../activity-history-copy'
 
   export interface ActivityControlsProps {
     /** The filter bindings from the collection. */
@@ -21,9 +24,13 @@
     loading: boolean
     /** No event matches; Download CSV is disabled. */
     exportDisabled: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ActivityHistoryCopy>
   }
 
-  defineProps<ActivityControlsProps>()
+  const props = withDefaults(defineProps<ActivityControlsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -31,6 +38,8 @@
   }>()
 
   const range = defineModel<DateRangeValue>('range', { required: true })
+
+  const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -39,20 +48,20 @@
       <PropertyFilter
         v-bind="propertyFilterProps"
         :show-clear="loading || propertyFilterProps.totalCount > 0"
-        placeholder="Filter activity"
-        aria-label="Filter activity"
+        :placeholder="copy.filterPlaceholder"
+        :aria-label="copy.filterAriaLabel"
       />
     </div>
     <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
       <DateRangePicker
         v-model="range"
         :relative-options="relativeOptions"
-        aria-label="Activity period"
+        :aria-label="copy.periodAriaLabel"
         :show-time-zone="false"
         :show-refresh="false"
       />
       <Tooltip
-        content="Refresh"
+        :content="copy.refresh"
         class="shrink-0"
       >
         <IconButton
@@ -60,12 +69,12 @@
           variant="outline"
           size="medium"
           :loading="loading"
-          aria-label="Refresh"
+          :aria-label="copy.refresh"
           @click="emit('refresh', $event)"
         />
       </Tooltip>
       <Tooltip
-        content="Download CSV"
+        :content="copy.downloadCsv"
         class="shrink-0"
       >
         <IconButton
@@ -73,13 +82,13 @@
           variant="outline"
           size="medium"
           :disabled="exportDisabled"
-          aria-label="Download CSV"
+          :aria-label="copy.downloadCsv"
           @click="emit('export', $event)"
         />
       </Tooltip>
       <CollectionPreferences
         v-bind="preferencesProps"
-        title="Table preferences"
+        :title="copy.tablePreferences"
       />
     </div>
   </header>

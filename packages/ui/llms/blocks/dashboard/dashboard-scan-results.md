@@ -168,6 +168,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `scan-results-copy.ts`; pass `labels` with any key (`{ title: 'Resultados da análise' }`) to replace it.
 - **Title:** `Scan results`.
 - **Tile labels:** short noun phrases. `Held for a verdict`, `In analysis`.
 - **Verdicts:** one word. `Clean`, `Suspicious`, `Flagged`, `Pending`.
@@ -216,3 +217,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/dashboard/dashboard-scan-results/parts/held-flagged-card.vue`
 - `blocks/dashboard/dashboard-scan-results/parts/submissions-table.vue`
 - `blocks/dashboard/dashboard-scan-results/scan-results-config.ts`
+- `blocks/dashboard/dashboard-scan-results/scan-results-copy.ts`

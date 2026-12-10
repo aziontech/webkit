@@ -8,6 +8,7 @@
   import { computed } from 'vue'
 
   import type { HealthScoreHourlyRow } from '../dashboard-health-score.vue'
+  import { HEALTH_SCORE_COPY, type HealthScoreCopy } from '../health-score-copy'
 
   export interface HourlyScoreCardProps {
     /** One tracker row per application. */
@@ -18,9 +19,15 @@
     error: string
     /** The period in words, for the empty state. */
     phrase: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HealthScoreCopy>
   }
 
-  const props = defineProps<HourlyScoreCardProps>()
+  const props = withDefaults(defineProps<HourlyScoreCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HealthScoreCopy>(() => ({ ...HEALTH_SCORE_COPY, ...props.labels }))
 
   const hourOf = (label: string | undefined) => (label ?? '').split(' · ')[0] ?? ''
   const firstHour = computed(() => hourOf(props.hourly[0]?.blocks[0]?.label))
@@ -31,8 +38,8 @@
   <ChartCard :span="12">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>Hourly score</ChartCard.Title>
-        <Hint content="One block per hour for each application, colored by its band." />
+        <ChartCard.Title>{{ copy.hourlyScore }}</ChartCard.Title>
+        <Hint :content="copy.hourlyScoreHint" />
       </span>
     </ChartCard.Header>
     <ChartCard.Content>
@@ -78,7 +85,7 @@
           <span class="truncate text-label-md text-(--text-default)">{{ application.name }}</span>
           <Tracker
             :items="application.blocks"
-            :aria-label="application.name + ', score per hour'"
+            :aria-label="copy.scorePerHour(application.name)"
           />
           <span class="flex md:justify-end">
             <Tag
@@ -105,8 +112,8 @@
         v-else
         size="small"
         icon="az az-chart-bar"
-        :title="'No samples in ' + phrase"
-        description="Each application gets a row once its first sample arrives. Select a longer period."
+        :title="copy.noSamples(phrase)"
+        :description="copy.hourlyEmptyDescription"
       />
     </ChartCard.Content>
   </ChartCard>

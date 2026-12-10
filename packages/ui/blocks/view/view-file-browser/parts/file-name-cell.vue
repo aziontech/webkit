@@ -2,15 +2,27 @@
   import Button from '@aziontech/ui/button'
   import FileSize from '@aziontech/ui/file-size'
   import TableCellTime from '@aziontech/ui/table-cell-time'
+  import { computed } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import type { FileRow } from '../lib/file-rows'
 
-  defineProps<{ item: FileRow; value: string }>()
+  const props = withDefaults(
+    defineProps<{
+      item: FileRow
+      value: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'go-up': [event: MouseEvent]
     open: [event: MouseEvent, item: FileRow]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -36,7 +48,7 @@
       v-if="item.kind === 'parent'"
       variant="link"
       label=".."
-      aria-label="Go up to the parent folder"
+      :aria-label="copy.goUp"
       @click.stop="(event: MouseEvent) => emit('go-up', event)"
     />
     <Button

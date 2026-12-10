@@ -163,6 +163,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/variables-copy.ts`; pass `labels` with any key (`{ createVariable: 'Criar variável' }`) to replace it.
 - **Title and create action:** "Variables" and "Create variable"; the drawer title repeats "Create variable", or reads "Edit variable" from a row.
 - **Empty states:** "No variables yet" / "Create a variable to store a value your services read at runtime."; "No matching variables" / "No variable matches these filters."
 - **Delete dialog:** title and danger button "Delete variable"; the prompt reads "Type API_BASE_URL to confirm."
@@ -229,6 +230,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-variables/lib/variables-rows.ts`
 - `blocks/edit/edit-variables/lib/variables-scope.ts`
 - `blocks/edit/edit-variables/lib/network-list.ts`
+- `blocks/edit/edit-variables/lib/variables-copy.ts`
 - `blocks/edit/edit-variables/composables/use-variables-form.ts`
 - `blocks/edit/edit-variables/composables/use-network-list-form.ts`
 - `blocks/edit/edit-variables/parts/variables-list.vue`

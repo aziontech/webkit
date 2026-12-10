@@ -9,6 +9,8 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
+  import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
+
   export interface EnvironmentDangerZoneProps {
     /** The environment name, the typed confirmation phrase. */
     name: string
@@ -20,13 +22,16 @@
     deleting?: boolean
     /** Why the delete was refused. */
     error?: string
+    /** Replaces any string of the copy catalog, key by key. */
+    labels?: Partial<EnvironmentCopy>
   }
 
   const props = withDefaults(defineProps<EnvironmentDangerZoneProps>(), {
     domainNames: () => [],
     disabledReason: '',
     deleting: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -36,25 +41,27 @@
   const open = defineModel<boolean>('open', { default: false })
 
   const { formatList } = useLocale()
+  const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
   const consequence = computed(() =>
-    props.domainNames.length
-      ? `Deployments to ${props.name} stop, and ${formatList(props.domainNames)} stop resolving.`
-      : `Deployments to ${props.name} stop, and its version history goes with it.`
+    copy.value.deleteConsequence(
+      props.name,
+      props.domainNames.length ? formatList(props.domainNames) : ''
+    )
   )
 </script>
 
 <template>
-  <SettingsGroup label="Danger zone">
+  <SettingsGroup :label="copy.dangerZone">
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Delete environment"
-            :description="`Removes ${name} from its service. Domains that route to it stop resolving.`"
+            :title="copy.deleteEnvironment"
+            :description="copy.deleteDescription(name)"
             variant="compact"
           >
             <Button
-              label="Delete environment"
+              :label="copy.deleteEnvironment"
               variant="danger"
               size="medium"
               :disabled="Boolean(disabledReason)"
@@ -70,8 +77,8 @@
     v-model:open="open"
     data-block="detail/detail-environment"
     size="medium"
-    title="Delete environment"
-    confirm-label="Delete environment"
+    :title="copy.deleteEnvironment"
+    :confirm-label="copy.deleteEnvironment"
     :loading="deleting"
     :confirmation-phrase="name"
     @confirm="(event: Event) => emit('confirm', event)"
@@ -87,7 +94,7 @@
         v-else
         key="delete-warning"
         severity="warning"
-        label="Once confirmed, this action can't be reversed."
+        :label="copy.deleteWarning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">{{ consequence }}</p>
     </div>

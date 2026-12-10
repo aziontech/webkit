@@ -4,6 +4,7 @@
   import { computed } from 'vue'
 
   import type { DetailTicketActivity } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import { activityDays } from '../lib/ticket-fields'
 
   export interface TicketActivityProps {
@@ -11,19 +12,26 @@
     activity: DetailTicketActivity[]
     /** The ticket is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = withDefaults(defineProps<TicketActivityProps>(), { loading: false })
+  const props = withDefaults(defineProps<TicketActivityProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const days = computed(() => activityDays(props.activity))
 </script>
 
 <template>
-  <Card title="Activity">
+  <Card :title="copy.activityTitle">
     <Timeline
       size="small"
       time-format="relative"
-      aria-label="Ticket activity"
+      :aria-label="copy.activityLabel"
       :heading-level="3"
       :loading="loading"
     >

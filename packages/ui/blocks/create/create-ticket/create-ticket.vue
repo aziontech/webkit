@@ -11,6 +11,7 @@
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { TICKET_COPY, type TicketCopy } from './lib/ticket-copy'
   import {
     contactOf,
     emptyDraft,
@@ -108,6 +109,9 @@
     subject: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type CreateTicketLabels = Partial<TicketCopy>
+
   export interface CreateTicketProps {
     /** The contacts the requester search offers. Left out, the sample contacts render. */
     contacts?: CreateTicketContact[]
@@ -129,6 +133,8 @@
     error?: string
     /** The ticket the request created: the success toast names it and the form clears for the next one. */
     created?: CreateTicketCreated
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateTicketLabels
   }
 
   const props = withDefaults(defineProps<CreateTicketProps>(), {
@@ -141,7 +147,8 @@
     loading: false,
     submitting: false,
     error: '',
-    created: undefined
+    created: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -151,6 +158,8 @@
   }>()
 
   const RESULT_TOAST = 'create-ticket-result'
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const contacts = computed(() => props.contacts ?? (props.loading ? [] : sampleContacts))
   const groups = computed(() => props.groups ?? (props.loading ? [] : sampleGroups))
@@ -174,7 +183,7 @@
 
   const tagOptions = computed(() => props.tagOptions ?? sampleTagOptions)
 
-  const errors = computed(() => ticketErrors(draft, newContact.value))
+  const errors = computed(() => ticketErrors(draft, newContact.value, copy.value))
   const message = (field: TicketFormField) => (submitted.value ? errors.value[field] : '')
   const locked = computed(() => props.submitting || props.loading)
 
@@ -210,8 +219,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save',
-    group: 'Page',
+    label: () => copy.value.shortcutSave,
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => !locked.value,
     handler: () => formEl.value?.requestSubmit()
@@ -241,11 +250,11 @@
     attachments.value = []
     submitted.value = false
     guard.commit()
-    toast.success(`Ticket #${ticket.id} was created.`, {
+    toast.success(copy.value.createdToast(ticket.id), {
       id: RESULT_TOAST,
       description: ticket.subject,
       action: {
-        label: 'Open ticket',
+        label: copy.value.openTicket,
         onClick: (event: MouseEvent) => emit('open', event, ticket.id)
       }
     })
@@ -285,7 +294,10 @@
     data-block="create/create-ticket"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
-    <TicketCreationHeader @back="onCancel" />
+    <TicketCreationHeader
+      :labels="labels"
+      @back="onCancel"
+    />
 
     <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
       <form
@@ -301,8 +313,8 @@
             class="layout-column-form-single layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create ticket"
-              description="Log a request on behalf of a customer. They get an email with the ticket number."
+              :title="copy.title"
+              :description="copy.description"
               size="small"
               title-id="create-ticket-title"
             />
@@ -312,9 +324,9 @@
               :key="attempt"
               class="mt-(--layout-section-gap)"
               severity="danger"
-              title="The ticket wasn't created."
+              :title="copy.errorTitle"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => submit(event, addAnother)"
             />
             <Transition
@@ -324,6 +336,7 @@
               <TicketLoadingBands
                 v-if="loading"
                 class="mt-(--layout-section-gap)"
+                :labels="labels"
               />
 
               <fieldset
@@ -331,7 +344,7 @@
                 :disabled="submitting"
                 class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
               >
-                <legend class="sr-only">Create ticket</legend>
+                <legend class="sr-only">{{ copy.title }}</legend>
 
                 <TicketRequesterBand
                   ref="requesterEl"
@@ -342,6 +355,7 @@
                   v-model:cc="draft.cc"
                   :contacts="contacts"
                   :disabled="submitting"
+                  :labels="labels"
                   :errors="{
                     requester: message('requester'),
                     contactName: message('contactName'),
@@ -358,6 +372,7 @@
                   v-model:priority="draft.priority"
                   :mentions="mentions"
                   :disabled="submitting"
+                  :labels="labels"
                   :errors="{ subject: message('subject'), description: message('description') }"
                 />
                 <TicketAssignmentBand
@@ -368,6 +383,7 @@
                   :agents="agents"
                   :tag-options="tagOptions"
                   :disabled="submitting"
+                  :labels="labels"
                 />
               </fieldset>
             </Transition>
@@ -378,6 +394,7 @@
                 :loading="loading"
                 :submitting="submitting"
                 :add-another="addAnother"
+                :labels="labels"
                 @cancel="onCancel"
                 @add-another="(event: MouseEvent) => submit(event, true)"
               />

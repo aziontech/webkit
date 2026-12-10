@@ -148,6 +148,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/wizard-copy.ts`; pass `labels` with any key (`{ title: 'Criar lista de acesso' }`) to replace it. `ServiceWizard` (the CreateAndDeploy variant) takes the same `labels`.
 - **Title, breadcrumb and last submit:** the create label in sentence case, e.g. "Create access list"; "Create and deploy" when the last step also deploys.
 - **Step titles:** short nouns, e.g. "Where it runs", "General", "List settings", "Project", "Domain and deployment".
 - **Step descriptions:** one sentence with a period, e.g. "Select the policy whose rules match it. It needs IP filtering on."
@@ -222,6 +223,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-wizard/sample.ts`
 - `blocks/create/create-wizard/lib/access-list.ts`
 - `blocks/create/create-wizard/lib/service-wizard.ts`
+- `blocks/create/create-wizard/lib/wizard-copy.ts`
 - `blocks/create/create-wizard/parts/discard-dialog.vue`
 - `blocks/create/create-wizard/parts/policy-picker-step.vue`
 - `blocks/create/create-wizard/parts/review-step.vue`

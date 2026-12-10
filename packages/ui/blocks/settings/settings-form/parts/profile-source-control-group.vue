@@ -4,8 +4,20 @@
   import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { FORM_COPY, type FormCopy } from '../form-copy'
   import { profileSourceControls as sourceControls } from '../sample'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
 
   const MEDIA_TILE_CLASS =
     'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised)'
@@ -13,8 +25,8 @@
 
 <template>
   <SettingsGroup
-    label="Source control"
-    hint="The Git providers this account builds applications from, connected at the provider and outside Save."
+    :label="copy.sourceControl"
+    :hint="copy.sourceControlHint"
     anchor="source-control"
   >
     <Card :padded="false">
@@ -50,8 +62,8 @@
                 :label="provider.action"
                 :aria-label="
                   provider.href.startsWith('http')
-                    ? `${provider.action} ${provider.name} (opens in a new tab)`
-                    : `${provider.action} ${provider.name}`
+                    ? copy.providerActionNewTab(provider.action, provider.name)
+                    : copy.providerAction(provider.action, provider.name)
                 "
                 variant="outline"
                 size="medium"

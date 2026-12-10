@@ -10,7 +10,9 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { ttlDuration } from '../lib/ttl-duration'
   import {
     sampleCacheBrowserBehaviors as browserBehaviors,
@@ -21,10 +23,23 @@
   import CacheKeyGroup from './cache-key-group.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
+  export interface CacheSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<CacheSettingsPageProps>(), {
+    labels: () => ({})
+  })
+
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? value
 
-  const { form, saving, dirty, errors, clear, save, discard, leave } = provideCacheSettings()
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const { form, saving, dirty, errors, clear, save, discard, leave } = provideCacheSettings(
+    () => copy.value
+  )
 
   const { formatNumber } = useLocale()
   const duration = (seconds: number | null | undefined) => ttlDuration(seconds, formatNumber)
@@ -37,23 +52,23 @@
   >
     <form
       class="flex min-h-0 min-w-0 flex-1 flex-col"
-      aria-label="Cache settings"
+      :aria-label="copy.cacheFormLabel"
       novalidate
       @submit.prevent="save"
     >
       <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
         <PageHeader
-          title="Cache settings"
-          description="How static-assets is cached at the edge and in browsers. Rules of storefront-app pick it with the Set cache policy behavior."
+          :title="copy.cacheFormLabel"
+          :description="copy.cacheDescription"
           size="small"
         />
 
         <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
-          <legend class="sr-only">Cache settings</legend>
+          <legend class="sr-only">{{ copy.cacheFormLabel }}</legend>
 
           <SettingsGroup
-            label="General"
-            hint="Names the cache setting in the rules that reference it."
+            :label="copy.generalLabel"
+            :hint="copy.cacheGeneralHint"
             anchor="general"
           >
             <Card :padded="false">
@@ -64,17 +79,17 @@
                   >
                     <SettingsRow
                       key="name"
-                      title="Name"
+                      :title="copy.nameTitle"
                       required
-                      description="What the Set cache policy behavior of a rule picks from its list."
+                      :description="copy.cacheNameDescription"
                     >
                       <Input
                         id="cache-name"
                         v-model="form.name"
                         size="large"
                         class="w-full"
-                        aria-label="Name"
-                        placeholder="static-assets"
+                        :aria-label="copy.nameTitle"
+                        :placeholder="copy.cacheNamePlaceholder"
                         autocomplete="off"
                         required
                         :invalid="!!errors.name"
@@ -94,8 +109,8 @@
             </Card>
           </SettingsGroup>
           <SettingsGroup
-            label="Browser cache"
-            hint="How long the visitor's browser may reuse a response before asking again."
+            :label="copy.browserCacheLabel"
+            :hint="copy.browserCacheHint"
             anchor="browser-cache"
           >
             <Card :padded="false">
@@ -106,8 +121,8 @@
                   >
                     <SettingsRow
                       key="browserBehavior"
-                      title="Behavior"
-                      description="Honoring the origin passes its Cache-Control through. Overriding replaces it with the time set here."
+                      :title="copy.cacheBehaviorTitle"
+                      :description="copy.browserBehaviorDescription"
                     >
                       <Select
                         :options="browserBehaviors"
@@ -117,15 +132,15 @@
                         :display-value="labelOf(browserBehaviors)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Browser cache behavior" />
+                        <Select.Trigger :aria-label="copy.browserBehaviorAria" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.browserBehavior === 'override'"
                       key="browserMaxAge"
-                      title="Maximum TTL in seconds"
-                      description="Up to 1 year (31,536,000 seconds)."
+                      :title="copy.maxTtlTitle"
+                      :description="copy.browserMaxAgeDescription"
                       :depth="1"
                     >
                       <NumberInput
@@ -135,7 +150,7 @@
                         class="w-full"
                         :min="0"
                         :max="31536000"
-                        aria-label="Browser maximum TTL in seconds"
+                        :aria-label="copy.browserMaxAgeAria"
                         aria-describedby="cache-browserMaxAge-duration"
                         :readonly="saving"
                       />
@@ -153,8 +168,8 @@
             </Card>
           </SettingsGroup>
           <SettingsGroup
-            label="Edge cache"
-            hint="How long the edge may serve a stored response before it asks the origin again."
+            :label="copy.edgeCacheLabel"
+            :hint="copy.edgeCacheHint"
             anchor="edge-cache"
           >
             <Card :padded="false">
@@ -165,8 +180,8 @@
                   >
                     <SettingsRow
                       key="edgeBehavior"
-                      title="Behavior"
-                      description="Overriding sets the time the edge keeps each object, from 60 seconds up."
+                      :title="copy.cacheBehaviorTitle"
+                      :description="copy.edgeBehaviorDescription"
                     >
                       <Select
                         :options="edgeBehaviors"
@@ -176,15 +191,15 @@
                         :display-value="labelOf(edgeBehaviors)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Edge cache behavior" />
+                        <Select.Trigger :aria-label="copy.edgeBehaviorAria" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.edgeBehavior === 'override'"
                       key="edgeMaxAge"
-                      title="Maximum TTL in seconds"
-                      description="From 1 minute (60 seconds) to 1 year (31,536,000 seconds)."
+                      :title="copy.maxTtlTitle"
+                      :description="copy.edgeMaxAgeDescription"
                       :depth="1"
                     >
                       <NumberInput
@@ -194,7 +209,7 @@
                         class="w-full"
                         :min="0"
                         :max="31536000"
-                        aria-label="Edge maximum TTL in seconds"
+                        :aria-label="copy.edgeMaxAgeAria"
                         :readonly="saving"
                         :invalid="Boolean(errors.edgeMaxAge)"
                         :aria-describedby="
@@ -219,33 +234,33 @@
                     </SettingsRow>
                     <SettingsRow
                       key="staleCache"
-                      title="Stale cache"
-                      description="Keep serving the expired object while the origin is unreachable, instead of answering with an error."
+                      :title="copy.staleCacheTitle"
+                      :description="copy.staleCacheDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.staleCache"
-                        aria-label="Stale cache"
+                        :aria-label="copy.staleCacheTitle"
                         :readonly="saving"
                       />
                     </SettingsRow>
                     <SettingsRow
                       key="largeFileCache"
-                      title="Large file optimization"
-                      description="Fetch and cache large objects in fragments, so a partial request does not wait for the whole file."
+                      :title="copy.largeFileTitle"
+                      :description="copy.largeFileDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.largeFileCache"
-                        aria-label="Large file optimization"
+                        :aria-label="copy.largeFileTitle"
                         :readonly="saving"
                       />
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.largeFileCache"
                       key="largeFileOffset"
-                      title="Fragment size in kB"
-                      description="Each fragment requested from the origin. 1024 kB is the default."
+                      :title="copy.fragmentSizeTitle"
+                      :description="copy.fragmentSizeDescription"
                       :depth="1"
                     >
                       <NumberInput
@@ -254,27 +269,27 @@
                         size="large"
                         class="w-full"
                         :min="1"
-                        aria-label="Fragment size in kilobytes"
+                        :aria-label="copy.fragmentSizeAria"
                         :readonly="saving"
                       />
                     </SettingsRow>
                     <SettingsRow
                       key="tieredCache"
-                      title="Tiered cache"
-                      description="Add a second cache layer between the edge and your origin, so an edge miss can still be answered without reaching it."
+                      :title="copy.tieredCacheTitle"
+                      :description="copy.tieredCacheDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.tieredCache"
-                        aria-label="Tiered cache"
+                        :aria-label="copy.tieredCacheTitle"
                         :readonly="saving"
                       />
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.tieredCache"
                       key="tieredTopology"
-                      title="Topology"
-                      description="Where the second layer sits. Pin a region only when the origin is fixed to one."
+                      :title="copy.topologyTitle"
+                      :description="copy.topologyDescription"
                       :depth="1"
                     >
                       <Select
@@ -285,7 +300,7 @@
                         :display-value="labelOf(topologies)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Tiered cache topology" />
+                        <Select.Trigger :aria-label="copy.topologyAria" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
@@ -294,7 +309,7 @@
               </template>
             </Card>
           </SettingsGroup>
-          <CacheKeyGroup />
+          <CacheKeyGroup :labels="labels" />
         </fieldset>
       </div>
 
@@ -302,11 +317,12 @@
         :visible="dirty || saving"
         :guard="leave"
         :saving="saving"
+        :labels="labels"
         @save="save"
         @discard="discard"
       >
-        Cache settings changed.
-        <span class="text-(--text-muted)">Saving deploys storefront-app to Production.</span>
+        {{ copy.cacheChanged }}
+        <span class="text-(--text-muted)">{{ copy.cacheSaveDeploys }}</span>
       </SettingsSaveBar>
     </form>
   </div>

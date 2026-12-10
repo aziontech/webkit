@@ -207,6 +207,7 @@ and Create table would claim a fact the page does not know. The gap is in the AP
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/query-editor-copy.ts`; pass `labels` with any key (`{ tabEditor: 'Consultas' }`) to replace it.
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
 - **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".

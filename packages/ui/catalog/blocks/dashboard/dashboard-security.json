@@ -35,6 +35,7 @@
   "parts/security-card.vue",
   "parts/security-dialog.vue",
   "parts/source-ip-search.vue",
-  "security-cards.ts"
+  "security-cards.ts",
+  "security-copy.ts"
  ]
 }

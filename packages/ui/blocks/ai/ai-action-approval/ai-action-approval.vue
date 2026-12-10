@@ -41,8 +41,12 @@
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref } from 'vue'
 
+  import { ACTION_APPROVAL_COPY, type ActionApprovalCopy } from './action-approval-copy'
   import AiActionApprovalComposer from './parts/ai-action-approval-composer.vue'
   import { sampleMessages, sampleTools } from './sample'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type AiActionApprovalLabels = Partial<ActionApprovalCopy>
 
   export interface AiActionApprovalProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Left out, the sample deployment renders. */
@@ -59,6 +63,8 @@
     interruptErrors?: ReadonlyArray<AiChatInterruptError>
     /** The reader may attach images and PDFs (up to 4, 10 MB each) from the Attach control at the start of the composer; `send` then hands over the multimodal content `sendMessage` takes. */
     attachable?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AiActionApprovalLabels
   }
 
   const props = withDefaults(defineProps<AiActionApprovalProps>(), {
@@ -68,7 +74,8 @@
     tools: undefined,
     interrupts: () => [],
     interruptErrors: () => [],
-    attachable: true
+    attachable: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -82,6 +89,8 @@
   }>()
 
   const { formatDate } = useLocale()
+
+  const copy = computed<ActionApprovalCopy>(() => ({ ...ACTION_APPROVAL_COPY, ...props.labels }))
 
   const edits = ref<Record<string, string>>({})
   const answers = ref<Record<string, string>>({})
@@ -98,7 +107,7 @@
   const failure = computed(() => {
     if (!props.error) return ''
     if (typeof props.error === 'string') return props.error
-    return 'The connection was interrupted before the response finished.'
+    return copy.value.connectionInterrupted
   })
 
   function statusOf(turn: AiChatMessage): ChatMessageStatus {
@@ -132,7 +141,7 @@
   function retryLabelOf(turn: AiChatMessage): string {
     const call = failedCall(turn)
     const verb = call ? toolOf(call).approveLabel : ''
-    return verb ? `${verb} again` : 'Retry'
+    return verb ? copy.value.actionAgain(verb) : copy.value.retry
   }
 
   const state = computed<PromptInputStatus>(() => {
@@ -212,10 +221,10 @@
         id="ai-approval-title"
         class="text-label-md text-(--text-default)"
       >
-        AI assistant
+        {{ copy.heading }}
       </h1>
     </header>
-    <Conversation aria-label="Conversation with the AI assistant">
+    <Conversation :aria-label="copy.conversation">
       <ChatMessage
         v-for="turn in turns"
         :key="turn.id"
@@ -242,7 +251,7 @@
                 :title="
                   toolOf(segment.call).question ||
                   toolOf(segment.call).title ||
-                  `Run ${segment.call.name}?`
+                  copy.runTool(segment.call.name)
                 "
                 :description="toolOf(segment.call).description"
                 :approve-label="toolOf(segment.call).approveLabel"
@@ -323,9 +332,9 @@
                 v-if="segment.part.status === 'error'"
                 severity="danger"
                 size="small"
-                title="The structured answer failed"
+                :title="copy.structuredFailed"
               >
-                {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
+                {{ segment.part.errorMessage || copy.structuredMismatch }}
               </Alert>
               <CodeBlock
                 v-else-if="structuredOf(segment.part)"
@@ -386,8 +395,8 @@
           v-if="interruptErrors.length"
           severity="danger"
           size="small"
-          title="Your decision was not sent"
-          :action-label="retryable ? 'Retry' : ''"
+          :title="copy.decisionNotSent"
+          :action-label="retryable ? copy.retry : ''"
           @action="emit('retry-interrupts', $event)"
         >
           {{ interruptErrorText(interruptErrors) }}
@@ -395,6 +404,7 @@
         <AiActionApprovalComposer
           :state="state"
           :attachable="attachable"
+          :labels="labels"
           @send="(event, content) => emit('send', event, content)"
           @stop="emit('stop', $event)"
         />

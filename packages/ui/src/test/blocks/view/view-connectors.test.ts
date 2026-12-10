@@ -126,6 +126,21 @@ describe('view/view-connectors block', () => {
     expect(failed.container.textContent).toContain('was not created')
   })
 
+  it('replaces its copy through labels, in the list and the form', async () => {
+    const view = render(ViewConnectors, {
+      props: { connectors: [], labels: { title: 'Origens', createConnector: 'Criar conector' } }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('Origens'))
+    expect(view.getByRole('button', { name: 'Criar conector' })).toBeTruthy()
+    view.unmount()
+    const form = render(ConnectorForm, {
+      props: { mode: 'create', labels: { nameTitle: 'Nome', errorName: 'Informe um nome.' } }
+    })
+    await fireEvent.submit(form.container.querySelector('form')!)
+    await waitFor(() => expect(form.container.textContent).toContain('Informe um nome.'))
+    expect(form.getByRole('textbox', { name: 'Nome' })).toBeTruthy()
+  })
+
   it('shows the save bar once a setting changes, and Discard restores it', async () => {
     const view = render(ConnectorForm)
     const name = view.getByRole('textbox', { name: 'Name' }) as HTMLInputElement

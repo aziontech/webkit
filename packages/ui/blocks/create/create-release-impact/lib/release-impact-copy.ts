@@ -1,0 +1,103 @@
+export const RELEASE_IMPACT_COPY = {
+  title: 'Review and deploy',
+  description:
+    'Check the resources this release deploys and everything it reaches, then deploy it.',
+  deployFailed: (error: string) =>
+    `The release wasn't deployed. ${error} Nothing changed in traffic.`,
+  deploySucceeded: (release: string, projects: string) =>
+    `Release deployed. ${release} serve ${projects} now.`,
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  resources: 'Resources',
+  deployHint: 'Deploying puts every included resource into traffic at the version shown.',
+  cancel: 'Cancel',
+  confirmTitle: 'Deploy this release?',
+  confirmBody: (release: string, projects: string, environments: string) =>
+    `${release} go into traffic on ${projects} in ${environments}. Resources left out keep the version they serve now.`,
+  deployRelease: 'Deploy release',
+  deploying: 'Deploying…',
+  shortcutGroup: 'Page',
+  runToastTitle: 'Deploying release…',
+  runToastDescription: (release: string) => `${release}. It keeps running if you leave.`,
+  impactSummary: (projects: string, environments: string, settings: string) =>
+    `This release reaches ${projects} in ${environments} through ${settings}.`,
+  missingVersion: (name: string) =>
+    `${name} has no Ready version, so the release cannot be deployed.`,
+  truncated:
+    'The projects list was truncated, so these numbers may be incomplete. You can still deploy.',
+  listJoin: ' and ',
+  projectsCount: (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`,
+  environmentsCount: (count: number) => `${count} ${count === 1 ? 'environment' : 'environments'}`,
+  settingsCount: (count: number) =>
+    `${count} ${count === 1 ? 'Deployment Setting' : 'Deployment Settings'}`,
+  domainsCount: (count: number) => `${count} ${count === 1 ? 'domain' : 'domains'}`,
+
+  impact: 'Impact',
+  impactView: 'Impact view',
+  viewTree: 'Tree',
+  viewFlow: 'Flow',
+  computingImpact: 'Computing impact…',
+  computingImpactStatus: 'Computing impact',
+  settingsSelected: (settings: string) => `${settings} selected`,
+  retry: 'Retry',
+  settingsReached: 'Deployment Settings this release reaches',
+  noProjectsDeploy: 'No projects deploy with these settings yet.',
+  noProjectsYet: 'No projects yet',
+  environmentsOf: (name: string) => `Environments of ${name}`,
+
+  typeService: 'Service',
+  typePolicy: 'Policy',
+  typeStorage: 'Storage',
+  typeErrorPage: 'Error page',
+  typeModule: 'Modules',
+  typeIntegration: 'Integrations',
+  readOnly: 'Read-only',
+  required: 'Required',
+  leaveOut: (name: string) => `Leave ${name} out of this release`,
+  include: (name: string) => `Include ${name} in this release`,
+  keptFromActive: 'Kept from the active release.',
+  releaseOf: (name: string) => `${name} release`,
+  resourceOf: (name: string) => `${name} resource`,
+  resource: 'Resource',
+  version: 'Version',
+  selectVersion: 'Select a version',
+  trackLatest: 'Track latest Ready',
+  resolvesAtDeploy: 'resolves at deploy',
+  pinVersion: 'Pin a ready version',
+  current: 'Current',
+  noReadyVersion: (name: string) => `${name} has no Ready version, so it cannot be deployed.`,
+  resolvesTo: (version: string) => `Resolves to ${version} when the release deploys.`,
+  buildVersion: 'Build a version',
+  dependencies: 'Dependencies',
+  sharedDependency:
+    'A shared dependency deploys at one version. Changing it here changes it under every resource in this release that references it.',
+  alsoReferencedBy: (names: string) => `Also referenced by ${names}.`,
+  shared: 'Shared',
+  versionOf: (name: string) => `Version of ${name}`,
+
+  chooseTitle: 'Select deployment settings',
+  chooseDescription:
+    'A Deployment Setting binds a service, and optionally a firewall and an error page. Selecting one deploys into every environment and workload that uses it.',
+  settingsHeading: 'Deployment Settings',
+  searchSettingsPlaceholder: (total: number) => `Search ${total} Deployment Settings`,
+  searchSettings: 'Search deployment settings',
+  selectedCount: (count: number) => `${count} selected`,
+  selectAll: 'Select all',
+  clear: 'Clear',
+  noSettingsMatch: 'No Deployment Settings match',
+  noMatchDescription: (query: string) => `Nothing is named like “${query}”.`,
+  clearSearch: 'Clear search',
+  managed: 'Managed',
+  environmentOne: 'environment',
+  environmentOther: 'environments',
+  loadingWorkloads: 'Loading the workloads it affects',
+  workloadsAffected: (count: number) =>
+    `${count} ${count === 1 ? 'workload' : 'workloads'} affected`,
+  noWorkloads: 'No workloads deploy with it yet',
+  inactive: 'Inactive',
+  continueHint: 'Next, review the resources and everything this release reaches.',
+  selectHint: 'Select at least one Deployment Setting to continue.',
+  continue: 'Continue'
+}
+
+export type ReleaseImpactCopy = typeof RELEASE_IMPACT_COPY

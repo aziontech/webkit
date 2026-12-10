@@ -4,6 +4,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onMounted, ref } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from '../customer-copy'
   import type { DetailCustomerEvent, DetailCustomerEventType } from '../detail-customer.vue'
 
   export interface CustomerActivityTabProps {
@@ -15,13 +16,18 @@
     loading?: boolean
     /** A fixed reference time; while set, the day headings read in UTC. */
     now?: string | number | Date
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomerCopy>
   }
 
   const props = withDefaults(defineProps<CustomerActivityTabProps>(), {
     name: '',
     loading: false,
-    now: undefined
+    now: undefined,
+    labels: () => ({})
   })
+
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
 
   const markers: Record<DetailCustomerEventType, { icon: string; severity: TimelineItemSeverity }> =
     {
@@ -56,14 +62,14 @@
     v-if="!loading && !activity.length"
     size="small"
     icon="az az-history"
-    title="No activity yet"
-    description="Tickets, replies and ratings show here as they happen."
+    :title="copy.activityEmptyTitle"
+    :description="copy.activityEmptyDescription"
   />
   <Timeline
     v-else
     :loading="loading"
     time-format="relative"
-    :aria-label="name ? `Activity of ${name}` : 'Activity'"
+    :aria-label="copy.activityOf(name)"
   >
     <Timeline.Group
       v-for="day in days"

@@ -30,6 +30,7 @@
  "guidelinesFile": "blocks/shell/shell-docs/guidelines.md",
  "fileSources": [
   "injection-key.ts",
-  "sample.ts"
+  "sample.ts",
+  "docs-copy.ts"
  ]
 }

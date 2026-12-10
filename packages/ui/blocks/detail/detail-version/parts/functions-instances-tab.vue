@@ -25,30 +25,46 @@
     sampleFunctionInstances,
     sampleFunctionOptions as functionOptions
   } from '../sample'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
   import ModifiedBy from './modified-by.vue'
   import RecordDrawer from './record-drawer.vue'
   import TableEmpty from './table-empty.vue'
 
+  export interface FunctionsInstancesTabProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
+  }
+
+  const props = withDefaults(defineProps<FunctionsInstancesTabProps>(), { labels: () => ({}) })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+
   const CREATE_FUNCTION = '__create-function__'
   const functionLabel = (value: unknown) =>
     functionOptions.find((option) => option.value === value)?.label ?? ''
 
-  const instanceColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', principal: true, hideable: false, sortable: true },
-    { accessorKey: 'functionId', header: 'Function', minWidth: 160 },
-    { accessorKey: 'args', header: 'Arguments', grow: 2 },
-    { accessorKey: 'active', header: 'Status', minWidth: 104 },
-    { accessorKey: 'modifiedAt', header: 'Last modified', minWidth: 160 }
-  ]
+  const instanceColumns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.columnName,
+      principal: true,
+      hideable: false,
+      sortable: true
+    },
+    { accessorKey: 'functionId', header: copy.value.columnFunction, minWidth: 160 },
+    { accessorKey: 'args', header: copy.value.columnArguments, grow: 2 },
+    { accessorKey: 'active', header: copy.value.columnStatus, minWidth: 104 },
+    { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
+  ])
   const instances = ref<FunctionInstance[]>(
     sampleFunctionInstances.map((instance) => ({ ...instance, args: { ...instance.args } }))
   )
 
   const functionNames = useReferenceLabels({
     ids: () => instances.value.map((instance) => instance.functionId),
-    noun: 'function',
+    noun: copy.value.functionNoun,
     known: () => functionOptions.map((option) => ({ id: option.value, label: option.label }))
   })
 
@@ -66,7 +82,7 @@
   })
   const errors = reactive({ name: '', functionId: '', args: '' })
   const drawerTitle = computed(() =>
-    editingId.value ? 'Edit function instance' : 'Add function instance'
+    editingId.value ? copy.value.editFunctionInstance : copy.value.addFunctionInstance
   )
   const selectedSchema = computed(
     () => functionOptions.find((option) => option.value === form.functionId)?.schema ?? null
@@ -85,9 +101,7 @@
   const onFunction = (value: string) => {
     if (value === CREATE_FUNCTION) {
       functionSelectOpen.value = false
-      toast.info('Create function', {
-        description: 'The function editor opens, then brings you back here with it selected.'
-      })
+      toast.info(copy.value.createFunction, { description: copy.value.createFunctionNote })
       return
     }
     form.functionId = value
@@ -115,9 +129,9 @@
   }
 
   const validate = () => {
-    errors.name = form.name.trim() ? '' : 'Enter a name for the instance.'
-    errors.functionId = form.functionId ? '' : 'Select a function.'
-    errors.args = parsedArgs() ? '' : 'Write the arguments as a JSON object.'
+    errors.name = form.name.trim() ? '' : copy.value.instanceNameError
+    errors.functionId = form.functionId ? '' : copy.value.functionError
+    errors.args = parsedArgs() ? '' : copy.value.argumentsError
     return !errors.name && !errors.functionId && !errors.args
   }
 
@@ -143,8 +157,8 @@
       ]
     drawerOpen.value = false
     toast.success(
-      existing ? `Instance "${record.name}" saved.` : `Instance "${record.name}" added.`,
-      { description: 'The change is part of this draft until you deploy it.' }
+      existing ? copy.value.instanceSaved(record.name) : copy.value.instanceAdded(record.name),
+      { description: copy.value.draftChangeNote }
     )
   }
   const matchingInstances = computed(() =>
@@ -152,7 +166,7 @@
       matchesText(
         row,
         search.value,
-        instanceColumns.flatMap((column) => column.accessorKey ?? [])
+        instanceColumns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -160,7 +174,7 @@
 
 <template>
   <ScrollArea
-    aria-label="Version settings"
+    :aria-label="copy.settingsPaneLabel"
     fade
   >
     <div class="flex min-h-full flex-col">
@@ -168,9 +182,9 @@
         class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
       >
         <ListTabHeader
-          title="Functions Instances"
-          description="Functions instantiated on this resource with their own arguments. A rule runs an instance."
-          action-label="Add function instance"
+          :title="copy.functionsTitle"
+          :description="copy.functionsDescription"
+          :action-label="copy.addFunctionInstance"
           action-icon="az az-plus"
           @action="openInstance()"
         />
@@ -178,9 +192,10 @@
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
           <ListControls
             v-model:search="search"
-            search-label="Search functions instances"
+            :search-label="copy.searchFunctionsInstances"
             :table="tableEl"
             csv-filename="web-app-functions-instances.csv"
+            :labels="labels"
           />
           <Card :padded="false">
             <template #default>
@@ -191,7 +206,7 @@
                 row-key="id"
                 sortable
                 :bordered="false"
-                aria-label="Functions instances"
+                :aria-label="copy.functionsTableLabel"
               >
                 <template #cell-name="{ row }">
                   <Button
@@ -213,11 +228,11 @@
                     v-else
                     class="flex min-w-0 items-center gap-(--spacing-xs)"
                   >
-                    <Tooltip content="JavaScript">
+                    <Tooltip :content="copy.javascript">
                       <i
                         class="az-color az-javascript shrink-0 text-body-lg"
                         role="img"
-                        aria-label="JavaScript"
+                        :aria-label="copy.javascript"
                       />
                     </Tooltip>
                     <TableCellLink
@@ -233,7 +248,7 @@
                 </template>
                 <template #cell-active="{ value }">
                   <Tag
-                    :label="value ? 'Active' : 'Inactive'"
+                    :label="value ? copy.active : copy.inactive"
                     :severity="value ? 'success' : 'neutral'"
                     size="medium"
                   />
@@ -247,10 +262,11 @@
                 <template #empty>
                   <TableEmpty
                     :search="search"
-                    no-match="No matching functions instances"
-                    empty-title="No functions instances yet"
+                    :no-match="copy.noMatchingFunctionsInstances"
+                    :empty-title="copy.noFunctionsInstances"
                     icon="az az-functions"
-                    empty-action-label="Add function instance"
+                    :empty-action-label="copy.addFunctionInstance"
+                    :labels="labels"
                     @clear="search = ''"
                     @add="openInstance()"
                   />
@@ -267,39 +283,40 @@
       <RecordDrawer
         v-model:open="drawerOpen"
         :title="drawerTitle"
-        description="Pick a function and the arguments it runs with on this resource."
-        :submit-label="editingId ? 'Save' : 'Add function instance'"
+        :description="copy.functionDrawerDescription"
+        :submit-label="editingId ? copy.save : copy.addFunctionInstance"
+        :labels="labels"
         @submit="submit"
       >
         <SettingsGroup
-          label="General"
-          hint="A function can run more than once with different arguments; the name tells the instances apart in the rules."
+          :label="copy.generalGroup"
+          :hint="copy.functionGeneralHint"
         >
           <Field :invalid="!!errors.name">
-            <Field.Label>Name</Field.Label>
+            <Field.Label>{{ copy.nameTitle }}</Field.Label>
             <Input
               v-model="form.name"
               size="large"
               class="w-full"
-              placeholder="product-images"
+              :placeholder="copy.instanceNamePlaceholder"
               autocomplete="off"
             />
             <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
           </Field>
         </SettingsGroup>
         <SettingsGroup
-          label="Function"
-          hint="Select an existing function and set the arguments it runs with."
+          :label="copy.functionGroup"
+          :hint="copy.functionGroupHint"
         >
           <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
             <Field :invalid="!!errors.functionId">
-              <Field.Label>Function</Field.Label>
+              <Field.Label>{{ copy.functionLabel }}</Field.Label>
               <Select
                 v-model:open="functionSelectOpen"
                 :model-value="form.functionId"
                 size="large"
                 class="w-full"
-                placeholder="Select a function"
+                :placeholder="copy.functionPlaceholder"
                 :invalid="!!errors.functionId"
                 :display-value="functionLabel"
                 @update:model-value="onFunction"
@@ -323,14 +340,14 @@
                           class="az az-circle-plus"
                           aria-hidden="true"
                         />
-                        Create function
+                        {{ copy.createFunction }}
                       </span>
                     </Select.Item>
                   </template>
                 </Select.Content>
               </Select>
               <Field.Description>
-                Only functions written for this resource are listed.
+                {{ copy.functionHint }}
               </Field.Description>
               <Field.Error v-if="errors.functionId">{{ errors.functionId }}</Field.Error>
             </Field>
@@ -344,17 +361,17 @@
               v-else-if="form.functionId"
               :invalid="!!errors.args"
             >
-              <Field.Label>Arguments</Field.Label>
+              <Field.Label>{{ copy.argumentsLabel }}</Field.Label>
               <CodeEditor
                 v-model="form.argsJson"
                 language="json"
                 path="function-instance.args.json"
                 height="12rem"
                 :invalid="!!errors.args"
-                aria-label="Arguments"
+                :aria-label="copy.argumentsLabel"
               />
               <Field.Description>
-                A JSON object, read in the function as event.args.
+                {{ copy.argumentsHint }}
               </Field.Description>
               <Field.Error v-if="errors.args">{{ errors.args }}</Field.Error>
             </Field>

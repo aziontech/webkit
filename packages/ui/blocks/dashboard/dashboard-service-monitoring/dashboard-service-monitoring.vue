@@ -6,10 +6,12 @@
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import type { TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
   import MetricChartCard from './parts/metric-chart-card.vue'
   import OpenAlerts from './parts/open-alerts.vue'
   import ServiceTiles from './parts/service-tiles.vue'
+  import { SERVICE_MONITORING_COPY, type ServiceMonitoringCopy } from './service-monitoring-copy'
   import { useDashboardServiceMonitoring } from './use-dashboard-service-monitoring'
 
   /** The window every tile and chart reads. */
@@ -55,6 +57,9 @@
     openedAt: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ServiceMonitoringDashboardLabels = Partial<ServiceMonitoringCopy>
+
   export interface ServiceMonitoringDashboardProps {
     /** One tile per service. Left out, the sample renders. */
     services?: ServiceMonitoringService[]
@@ -68,6 +73,8 @@
     loading?: boolean
     /** Why the metrics could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ServiceMonitoringDashboardLabels
   }
 
   const props = withDefaults(defineProps<ServiceMonitoringDashboardProps>(), {
@@ -76,7 +83,8 @@
     errorRate: undefined,
     alerts: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -85,14 +93,23 @@
 
   const timeWindow = defineModel<ServiceMonitoringWindow>('window', { default: '24h' })
 
-  const { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate } =
-    useDashboardServiceMonitoring(() => props, timeWindow)
+  const copy = computed<ServiceMonitoringCopy>(() => ({
+    ...SERVICE_MONITORING_COPY,
+    ...props.labels
+  }))
 
-  const windows = [
-    { label: '1h', value: '1h' },
-    { label: '6h', value: '6h' },
-    { label: '24h', value: '24h' }
-  ]
+  const { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate } =
+    useDashboardServiceMonitoring(
+      () => props,
+      timeWindow,
+      () => copy.value
+    )
+
+  const windows = computed(() => [
+    { label: copy.value.window1h, value: '1h' },
+    { label: copy.value.window6h, value: '6h' },
+    { label: copy.value.window24h, value: '24h' }
+  ])
 </script>
 
 <template>
@@ -104,23 +121,23 @@
     <div class="layout-boundary flex min-w-0 flex-1 flex-col xl:overflow-y-auto">
       <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
         <PageHeader
-          title="Service monitoring"
-          description="Latency and error rate of every service, with the alerts still open."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template #actions>
             <ToggleGroup
               v-model="timeWindow"
               :options="windows"
               size="medium"
-              aria-label="Window"
+              :aria-label="copy.window"
             />
           </template>
         </PageHeader>
         <Alert
           v-if="error"
           severity="danger"
-          :label="`Couldn't load service monitoring. ${error}`"
-          action-label="Retry"
+          :label="copy.loadError(error)"
+          :action-label="copy.retry"
           data-testid="dashboard-service-monitoring__error"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
@@ -132,7 +149,7 @@
             href="#open-alerts"
             icon="az az-arrow-down"
             size="medium"
-            :label="`${alerts.length} open ${alerts.length === 1 ? 'alert' : 'alerts'}`"
+            :label="copy.openAlertsLink(alerts.length)"
           />
         </div>
         <ServiceTiles
@@ -144,21 +161,23 @@
 
         <div class="grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1]">
           <MetricChartCard
-            title="Latency"
-            hint="Time to the first byte, by percentile, across every service."
+            :title="copy.latencyTitle"
+            :hint="copy.latencyHint"
             :data="latency"
             :format-value="formatLatency"
-            empty-description="Latency appears here once a service serves requests."
+            :empty-description="copy.latencyEmpty"
+            :labels="labels"
             :loading="loading"
             :error="error"
           />
 
           <MetricChartCard
-            title="Error rate"
-            hint="Share of responses with a 4xx or 5xx status, across every service."
+            :title="copy.errorRateTitle"
+            :hint="copy.errorRateHint"
             :data="errorRate"
             :format-value="formatRate"
-            empty-description="Error rates appear here once a service serves requests."
+            :empty-description="copy.errorRateEmpty"
+            :labels="labels"
             :loading="loading"
             :error="error"
           />
@@ -170,6 +189,7 @@
       :alerts="alerts"
       :loading="loading"
       :error="error"
+      :labels="labels"
     />
   </div>
 </template>

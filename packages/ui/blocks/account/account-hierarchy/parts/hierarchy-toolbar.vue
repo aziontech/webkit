@@ -2,6 +2,9 @@
   import Button from '@aziontech/ui/button'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
 
   export interface HierarchyToolbarProps {
     /** The prefix of the ids the toolbar points at. */
@@ -12,9 +15,13 @@
     refreshing: boolean
     /** The details panel has something to show; false hides its toggle (a failed load). */
     detailsAvailable: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyToolbarProps>()
+  const props = withDefaults(defineProps<HierarchyToolbarProps>(), {
+    labels: () => ({})
+  })
 
   const detailsOpen = defineModel<boolean>('detailsOpen', { required: true })
 
@@ -24,16 +31,18 @@
     delete: []
     refresh: [event: MouseEvent]
   }>()
+
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     role="group"
-    aria-label="Resource actions"
+    :aria-label="copy.toolbarLabel"
     class="layout-section-start flex flex-wrap items-center gap-(--spacing-xs)"
   >
     <Button
-      label="Create group"
+      :label="copy.createGroup"
       icon="az az-folder"
       variant="outline"
       size="medium"
@@ -50,7 +59,7 @@
       :disabled="!selectedCount"
       @click="emit('move')"
     >
-      <span class="max-sm:sr-only">Move</span>
+      <span class="max-sm:sr-only">{{ copy.move }}</span>
     </Button>
     <Button
       icon="az az-tag"
@@ -59,7 +68,7 @@
       :disabled="!selectedCount"
       @click="emit('labels')"
     >
-      <span class="max-sm:sr-only">Labels</span>
+      <span class="max-sm:sr-only">{{ copy.labels }}</span>
     </Button>
     <Button
       icon="az az-trash"
@@ -68,22 +77,22 @@
       :disabled="!selectedCount"
       @click="emit('delete')"
     >
-      <span class="max-sm:sr-only">Delete</span>
+      <span class="max-sm:sr-only">{{ copy.delete }}</span>
     </Button>
     <div class="ms-auto flex items-center gap-(--spacing-xs)">
-      <Tooltip content="Refresh">
+      <Tooltip :content="copy.refresh">
         <IconButton
           icon="az az-refresh"
           variant="outline"
           size="medium"
           :loading="refreshing"
-          aria-label="Refresh resources"
+          :aria-label="copy.refreshResources"
           @click="emit('refresh', $event)"
         />
       </Tooltip>
       <Button
         v-if="detailsAvailable"
-        :label="detailsOpen ? 'Hide details' : 'Show details'"
+        :label="detailsOpen ? copy.hideDetails : copy.showDetails"
         :icon="detailsOpen ? 'az az-eye-off' : 'az az-eye'"
         variant="ghost"
         size="medium"

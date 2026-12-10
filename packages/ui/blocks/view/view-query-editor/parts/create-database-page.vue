@@ -22,6 +22,8 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
+
   /** The values Create database sends. */
   export interface CreateDatabaseValues {
     name: string
@@ -36,8 +38,10 @@
       nameError?: string
       /** Why the create failed otherwise; set when the request ends, the entries stay unsaved for a retry. */
       error?: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<QueryEditorCopy>
     }>(),
-    { saving: false, nameError: '', error: '' }
+    { saving: false, nameError: '', error: '', labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -46,7 +50,11 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const breadcrumb = [{ label: 'Databases', href: '/databases' }, { label: 'Create database' }]
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+  const breadcrumb = computed(() => [
+    { label: copy.value.databases, href: '/databases' },
+    { label: copy.value.createDatabase }
+  ])
 
   const blank = () => ({ name: '', active: true })
   const form = reactive(blank())
@@ -66,10 +74,10 @@
     const name = form.name.trim()
     if (!name) {
       errors.nameKind = 'required'
-      errors.name = 'This field is required.'
+      errors.name = copy.value.nameRequired
     } else if (!NAME_PATTERN.test(name)) {
       errors.nameKind = 'invalid'
-      errors.name = 'Use 6 to 50 characters: letters, numbers and hyphens only.'
+      errors.name = copy.value.nameInvalid
     } else {
       errors.name = ''
     }
@@ -110,8 +118,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Create database',
-    group: 'Page',
+    label: copy.value.createDatabase,
+    group: copy.value.shortcutPageGroup,
     element: formEl,
     when: () => !submitting.value,
     handler: () => formEl.value?.requestSubmit()
@@ -123,17 +131,17 @@
     data-block="view/view-query-editor"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.consoleAriaLabel">
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to databases"
+          :aria-label="copy.backToDatabases"
           variant="outline"
           size="small"
         />
         <AppHeader.Brand
           href="/home"
-          aria-label="Azion home"
+          :aria-label="copy.homeAriaLabel"
         >
           <Brand
             variant="default"
@@ -146,7 +154,7 @@
       <AppHeader.End>
         <AppHeaderAccount
           name="name@example.com"
-          aria-label="Account settings"
+          :aria-label="copy.accountAriaLabel"
         />
       </AppHeader.End>
     </AppHeader>
@@ -164,8 +172,8 @@
             class="layout-column-form-single layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create database"
-              description="A SQL database that applications, functions and APIs can query at the edge."
+              :title="copy.createDatabase"
+              :description="copy.createDatabaseDescription"
               size="small"
               title-id="create-database-title"
             />
@@ -174,28 +182,28 @@
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
               :disabled="submitting"
             >
-              <legend class="sr-only">Create database</legend>
+              <legend class="sr-only">{{ copy.createDatabase }}</legend>
 
               <SettingsGroup
-                label="General"
-                hint="The only field this endpoint requires."
+                :label="copy.general"
+                :hint="copy.generalHint"
               >
                 <Card :padded="false">
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="Name"
+                        :title="copy.name"
                         required
                         stackable
-                        description="Identifies the database wherever it is queried from. It cannot be changed later. Between 6 and 50 characters: letters, numbers and hyphens."
+                        :description="copy.nameDescription"
                       >
                         <Input
                           ref="nameInputEl"
                           v-model="form.name"
                           size="large"
                           class="w-full"
-                          aria-label="Name"
-                          placeholder="my-new-database"
+                          :aria-label="copy.name"
+                          :placeholder="copy.namePlaceholder"
                           autocomplete="off"
                           required
                           :invalid="!!errors.name"
@@ -217,7 +225,7 @@
 
               <SettingsGroup
                 v-model:open="advancedOpen"
-                label="Advanced"
+                :label="copy.advanced"
                 icon="az az-settings"
                 collapsible
               >
@@ -225,13 +233,13 @@
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="Active"
-                        description="An inactive database keeps its data and refuses connections."
+                        :title="copy.active"
+                        :description="copy.activeDescription"
                         variant="compact"
                       >
                         <Switch
                           v-model="form.active"
-                          aria-label="Active"
+                          :aria-label="copy.active"
                         />
                       </SettingsRow>
                     </Item.List>
@@ -246,12 +254,12 @@
               v-if="dirty"
               #leading
             >
-              <p class="min-w-0 text-body-sm text-(--text-muted)">Unsaved changes</p>
+              <p class="min-w-0 text-body-sm text-(--text-muted)">{{ copy.unsavedChanges }}</p>
             </template>
             <template #actions>
               <Button
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 :disabled="submitting"
@@ -264,7 +272,7 @@
                 :loading="submitting"
                 :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
               >
-                Create database
+                {{ copy.createDatabase }}
                 <span
                   v-if="shortcutsEnabled"
                   class="pointer-coarse:hidden"

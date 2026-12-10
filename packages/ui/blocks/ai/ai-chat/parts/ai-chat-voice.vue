@@ -1,16 +1,28 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
+
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     send: [event: MouseEvent, text: string]
   }>()
 
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
+
   const spoken = ref('')
 
   function simulateSpeak(event: MouseEvent) {
-    spoken.value = 'Why is storefront answering with 502 errors?'
+    spoken.value = copy.value.sampleQuestion
     emit('send', event, spoken.value)
   }
 
@@ -22,7 +34,7 @@
 <template>
   <div
     role="region"
-    aria-label="Live voice conversation"
+    :aria-label="copy.liveVoice"
     data-testid="ai-chat-voice"
     :class="VOICE_CLASS"
   >
@@ -33,7 +45,7 @@
       />
       <StatusIndicator
         severity="info"
-        label="Listening"
+        :label="copy.listening"
         live
       />
       <span
@@ -43,7 +55,7 @@
       >
     </div>
     <Button
-      label="Try sample question"
+      :label="copy.trySampleQuestion"
       icon="az az-sparkles"
       variant="outline"
       size="small"

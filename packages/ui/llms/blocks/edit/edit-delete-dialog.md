@@ -104,6 +104,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `delete-dialog-copy.ts`; pass `labels` with any key (`{ title: 'Excluir recurso' }`) to replace it.
 - **Title:** Delete plus the resource kind, in sentence case, e.g. "Delete workload"; the visible trigger and the confirm button repeat it.
 - **Trigger:** verb and object, e.g. "Delete resource" on a visible button; "Delete" in a row menu.
 - **Alert:** one fact, e.g. "Once confirmed, this action can't be reversed."
@@ -149,3 +150,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/edit/edit-delete-dialog/edit-delete-dialog.vue` (`Default`)
 - `blocks/edit/edit-delete-dialog/sample.ts`
+- `blocks/edit/edit-delete-dialog/delete-dialog-copy.ts`

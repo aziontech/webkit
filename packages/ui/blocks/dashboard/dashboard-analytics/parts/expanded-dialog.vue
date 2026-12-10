@@ -6,6 +6,9 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
+
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
 
   export interface ExpandedDialogProps {
     /** Title of the expanded card. */
@@ -14,14 +17,21 @@
     description: string
     /** The chart forms of the toggle; empty hides it. */
     forms?: ToggleGroupOption[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
   }
 
-  withDefaults(defineProps<ExpandedDialogProps>(), { forms: () => [] })
+  const props = withDefaults(defineProps<ExpandedDialogProps>(), {
+    forms: () => [],
+    labels: () => ({})
+  })
 
   const open = defineModel<boolean>('open', { default: false })
   const form = defineModel<string>('form', { default: '' })
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -43,7 +53,7 @@
               v-model="form"
               :options="forms"
               size="small"
-              :aria-label="`Chart form for ${title}`"
+              :aria-label="copy.chartFormFor(title)"
             />
           </div>
           <slot />

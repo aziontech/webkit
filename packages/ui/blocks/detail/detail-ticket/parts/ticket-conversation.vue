@@ -4,6 +4,7 @@
   import { computed } from 'vue'
 
   import type { DetailTicketMessage } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import TicketMessage from './ticket-message.vue'
 
   export interface TicketConversationProps {
@@ -13,9 +14,16 @@
     ticketId: string
     /** The conversation is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = withDefaults(defineProps<TicketConversationProps>(), { loading: false })
+  const props = withDefaults(defineProps<TicketConversationProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const COLLAPSE_AFTER = 8
   const KEEP_FIRST = 2
@@ -29,14 +37,12 @@
     collapsed.value ? props.messages.slice(KEEP_FIRST, -KEEP_LAST) : []
   )
   const latest = computed(() => (collapsed.value ? props.messages.slice(-KEEP_LAST) : []))
-  const label = computed(() =>
-    props.ticketId ? `Ticket ${props.ticketId} conversation` : 'Conversation'
-  )
+  const label = computed(() => copy.value.conversationOf(props.ticketId))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-    <Subheader title="Conversation" />
+    <Subheader :title="copy.conversationTitle" />
     <MessageThread
       :aria-label="label"
       timestamp-format="relative"

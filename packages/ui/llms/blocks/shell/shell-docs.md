@@ -102,6 +102,7 @@ The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColum
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string of the shell lives in `docs-copy.ts`; pass `labels` with any key (`{ ctaTitle: 'Pronto para construir?' }`) to replace it.
 - **Article headings:** verb-led tasks in sentence case: `Create the function`, `Verify the response`.
 - **Navigation rows:** page titles exactly as the `h1` reads.
 - **Step titles:** imperative, ending with a period when the step is a sentence: `Open Azion Console.`
@@ -147,3 +148,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/shell/shell-docs/shell-docs.vue` (`Default`)
 - `blocks/shell/shell-docs/injection-key.ts`
 - `blocks/shell/shell-docs/sample.ts`
+- `blocks/shell/shell-docs/docs-copy.ts`

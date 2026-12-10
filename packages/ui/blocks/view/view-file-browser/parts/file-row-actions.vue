@@ -3,14 +3,26 @@
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import { computed } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import type { FileRow } from '../lib/file-rows'
 
-  defineProps<{ item: FileRow; movable: boolean }>()
+  const props = withDefaults(
+    defineProps<{
+      item: FileRow
+      movable: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     select: [event: Event, payload: { value: DropdownMenuItemValue; item: FileRow }]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -24,7 +36,7 @@
         v-if="item.kind === 'folder'"
         key="open"
         value="open"
-        label="Open"
+        :label="copy.open"
       >
         <template #leading
           ><i
@@ -36,7 +48,7 @@
         v-else
         key="download"
         value="download"
-        label="Download"
+        :label="copy.download"
       >
         <template #leading
           ><i
@@ -48,7 +60,7 @@
         v-if="movable && item.kind === 'file'"
         key="move"
         value="move"
-        label="Move"
+        :label="copy.move"
       >
         <template #leading
           ><i
@@ -60,7 +72,7 @@
     <DropdownMenuGroup>
       <DropdownMenuItem
         value="delete"
-        label="Delete"
+        :label="copy.delete"
         severity="danger"
       >
         <template #leading

@@ -9,6 +9,7 @@ import {
   sampleVariables
 } from '../sample'
 import type { RuleListPhase, RuleListRule } from '../view-rule-list.vue'
+import type { RuleListCopy } from './rule-list-copy'
 
 export type OptionSource = 'policies' | 'cache-settings' | 'services'
 export type ArgumentField =
@@ -34,6 +35,7 @@ export interface SelectArgument {
   source: OptionSource
   placeholder: string
   label: string
+  placeholder: string
 }
 
 export interface GroupField {
@@ -109,10 +111,10 @@ export interface DragState {
 
 export { BUILDER_PHASES, OPERATORS }
 
-export const criteriaColumns = [
-  { key: 'variable', label: 'Variable', required: true },
-  { key: 'operator', label: 'Operator' },
-  { key: 'argument', label: 'Argument' }
+export const criteriaColumns = (copy: RuleListCopy) => [
+  { key: 'variable', label: copy.criteriaVariable, required: true },
+  { key: 'operator', label: copy.criteriaOperator },
+  { key: 'argument', label: copy.criteriaArgument }
 ]
 
 const byValue = Object.fromEntries(
@@ -142,10 +144,11 @@ export const behaviorOptions = (source: OptionSource, phase: RuleListPhase) => {
   }
   return sampleOptionSources[source] ?? []
 }
-export const behaviorArgumentNote = (source: OptionSource, phase: RuleListPhase) =>
-  source === 'policies' && phase === 'response'
-    ? 'Only policies scoped to any phase run in the response phase.'
-    : ''
+export const behaviorArgumentNote = (
+  source: OptionSource,
+  phase: RuleListPhase,
+  copy: RuleListCopy
+) => (source === 'policies' && phase === 'response' ? copy.policiesResponseNote : '')
 export const variablesFor = (phase: RuleListPhase) =>
   [...sampleVariables, ...samplePhaseVariables[phase]]
     .sort((a, b) => a.localeCompare(b))

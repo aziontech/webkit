@@ -44,6 +44,7 @@
     "lib/column-types.ts",
     "lib/csv.ts",
     "lib/draft-table.ts",
+    "lib/schema-copy.ts",
     "parts/add-column-drawer.vue",
     "parts/change-type-dialog.vue",
     "parts/column-type-select.vue",

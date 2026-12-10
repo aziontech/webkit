@@ -19,6 +19,7 @@
   import { computed, ref } from 'vue'
 
   import type { MfaSettingsMember } from '../account-mfa-settings.vue'
+  import { MFA_SETTINGS_COPY, type MfaSettingsCopy } from '../mfa-settings-copy'
 
   export interface MfaMembersPanelProps {
     /** The people the table lists. */
@@ -29,9 +30,13 @@
     error: string
     /** A refresh is in flight over people already listed. */
     refreshing: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<MfaSettingsCopy>
   }
 
-  const props = defineProps<MfaMembersPanelProps>()
+  const props = withDefaults(defineProps<MfaMembersPanelProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -42,31 +47,39 @@
 
   type MemberRow = MfaSettingsMember & { status: string }
 
+  const copy = computed<MfaSettingsCopy>(() => ({ ...MFA_SETTINGS_COPY, ...props.labels }))
+
   const loadFailed = computed(() => props.error !== '')
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'status', header: 'MFA', minWidth: 120, narrow: false },
-    { accessorKey: 'method', header: 'Method', minWidth: 160, narrow: false },
-    { accessorKey: 'since', header: 'Set up', minWidth: 160, narrow: false },
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.name,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'status', header: copy.value.mfa, minWidth: 120, narrow: false },
+    { accessorKey: 'method', header: copy.value.method, minWidth: 160, narrow: false },
+    { accessorKey: 'since', header: copy.value.setUp, minWidth: 160, narrow: false },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
   const rows = computed(() =>
     props.items.map((member) => ({
       ...member,
-      status: member.enabled ? 'Enabled' : 'Not set up'
+      status: member.enabled ? copy.value.enabled : copy.value.notSetUp
     }))
   )
-  const properties: FilteringProperty[] = [
-    { key: 'name', label: 'Name' },
-    { key: 'email', label: 'Email' },
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: copy.value.name },
+    { key: 'email', label: copy.value.email },
     {
       key: 'status',
-      label: 'MFA',
-      options: [{ value: 'Enabled' }, { value: 'Not set up' }]
+      label: copy.value.mfa,
+      options: [{ value: copy.value.enabled }, { value: copy.value.notSetUp }]
     },
-    { key: 'method', label: 'Method', options: [{ value: 'Authenticator app' }] }
-  ]
+    { key: 'method', label: copy.value.method, options: [{ value: 'Authenticator app' }] }
+  ])
 
   const {
     paginationProps,
@@ -102,13 +115,13 @@
       <div class="flex min-w-0 grow basis-(--container-2xs)">
         <PropertyFilter
           v-bind="propertyFilterProps"
-          placeholder="Filter people"
-          aria-label="Filter people"
+          :placeholder="copy.filterPlaceholder"
+          :aria-label="copy.filterAriaLabel"
         />
       </div>
       <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -116,12 +129,12 @@
             variant="outline"
             size="medium"
             :loading="refreshing"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="emit('refresh', $event)"
           />
         </Tooltip>
         <Tooltip
-          content="Download CSV"
+          :content="copy.downloadCsv"
           class="shrink-0"
         >
           <IconButton
@@ -129,13 +142,13 @@
             variant="outline"
             size="medium"
             :disabled="!matchingItems.length"
-            aria-label="Download CSV"
+            :aria-label="copy.downloadCsv"
             @click="exportCsv"
           />
         </Tooltip>
         <CollectionPreferences
           v-bind="preferencesProps"
-          title="Table preferences"
+          :title="copy.tablePreferences"
         />
       </div>
     </header>
@@ -147,7 +160,7 @@
       {{ error }}
       <template #actions>
         <Button
-          label="Retry"
+          :label="copy.retry"
           variant="secondary"
           size="small"
           @click="emit('retry', $event)"
@@ -166,7 +179,7 @@
           :loading="loading"
           sortable
           :bordered="false"
-          aria-label="People and their MFA status"
+          :aria-label="copy.tableAriaLabel"
         >
           <template #cell-name="{ row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
@@ -212,7 +225,7 @@
             >
           </template>
           <template #header-actions>
-            <span class="sr-only">Actions</span>
+            <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
             <TableCellActions
@@ -224,13 +237,13 @@
                   key="dropdown-menu.option-1"
                   v-if="row.enabled"
                   value="reset"
-                  label="Reset MFA"
+                  :label="copy.resetMfa"
                 />
                 <DropdownMenu.Item
                   key="dropdown-menu.option-2"
                   v-else
                   value="remind"
-                  label="Send setup reminder"
+                  :label="copy.sendReminder"
                 />
               </DropdownMenu.Group>
             </TableCellActions>
@@ -239,12 +252,12 @@
             <EmptyState
               size="small"
               icon="az az-search"
-              title="No matching people"
-              description="No person matches these filters."
+              :title="copy.noMatchTitle"
+              :description="copy.noMatchDescription"
             >
               <template #actions>
                 <Button
-                  label="Clear filters"
+                  :label="copy.clearFilters"
                   variant="outline"
                   size="small"
                   @click="clearFilters"

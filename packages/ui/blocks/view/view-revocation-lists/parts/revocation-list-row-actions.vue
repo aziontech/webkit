@@ -3,23 +3,32 @@
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import { computed } from 'vue'
+
+  import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from '../lib/revocation-lists-copy'
 
   export interface RevocationListRowActionsProps {
     /** The list the menu acts on, read in the menu's accessible name. */
     name: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RevocationListsCopy>
   }
 
-  defineProps<RevocationListRowActionsProps>()
+  const props = withDefaults(defineProps<RevocationListRowActionsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
-  const everyday = [
-    { value: 'view', label: 'View details', icon: 'az az-eye' },
-    { value: 'replace', label: 'Replace', icon: 'az az-refresh' },
-    { value: 'download', label: 'Download', icon: 'az az-download' }
-  ]
+  const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
+
+  const everyday = computed(() => [
+    { value: 'view', label: copy.value.viewDetails, icon: 'az az-eye' },
+    { value: 'replace', label: copy.value.replace, icon: 'az az-refresh' },
+    { value: 'download', label: copy.value.download, icon: 'az az-download' }
+  ])
 </script>
 
 <template>
@@ -44,7 +53,7 @@
     <DropdownMenuGroup>
       <DropdownMenuItem
         value="delete"
-        label="Delete"
+        :label="copy.delete"
         severity="danger"
       >
         <template #leading

@@ -161,6 +161,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `marketplace-copy.ts`; pass `labels` with any key (`{ searchPlaceholder: 'Buscar integrações' }`) to replace it.
 - **Title:** "Marketplace". Description: "Find integrations that run on your applications."
 - **Sections:** "Featured", "More integrations" ("All integrations" while a filter is set).
 - **Filter:** placeholder and `aria-label` "Search integrations".

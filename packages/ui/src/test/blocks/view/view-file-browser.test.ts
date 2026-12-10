@@ -88,6 +88,22 @@ describe('view/view-file-browser azion-storage adapter', () => {
 })
 
 describe('view/view-file-browser block', () => {
+  it('renames its toolbar and columns through labels', () => {
+    const view = render(ViewFileBrowser, {
+      props: {
+        labels: {
+          addToFiles: 'Adicionar arquivos',
+          columnName: 'Nome',
+          folderPath: 'Caminho da pasta'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Adicionar arquivos')
+    expect(view.container.textContent).toContain('Nome')
+    expect(view.getByRole('navigation', { name: 'Caminho da pasta' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Last modified')
+  })
+
   it('sorts Size on bytes and keeps the parent row and the folders first', async () => {
     const view = render(InsideAFolder)
     const head = Array.from(view.container.querySelectorAll('th')).find((th) =>

@@ -1,34 +1,42 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   export interface DeployActionProps {
     /** How many topology changes wait for the next deploy; a warning tag counts them. */
     stagedCount?: number
     /** A deployment is in flight. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<DeployActionProps>(), {
+  const props = withDefaults(defineProps<DeployActionProps>(), {
     stagedCount: 0,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     deploy: [event: MouseEvent]
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="flex items-center gap-(--spacing-xs)">
     <Tag
       v-if="stagedCount"
-      :label="`${stagedCount} ${stagedCount === 1 ? 'change' : 'changes'}`"
+      :label="copy.stagedChanges(stagedCount)"
       severity="warning"
       size="small"
     />
     <Button
-      label="Deploy"
+      :label="copy.deploy"
       variant="outline"
       size="medium"
       icon="az az-cloud-upload"

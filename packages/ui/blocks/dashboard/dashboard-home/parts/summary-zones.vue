@@ -10,28 +10,51 @@
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
+  import { computed } from 'vue'
 
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import { sampleSummaryZones, type SummaryZone } from '../sample'
+
+  export interface SummaryZonesProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
+  }
+
+  const props = withDefaults(defineProps<SummaryZonesProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const zones = sampleSummaryZones
 
-  const zoneColumns: TableColumn[] = [
-    { id: 'name', accessorKey: 'name', header: 'Zone name', principal: true, hideable: false },
-    { id: 'domain', accessorKey: 'domain', header: 'Domain', grow: 2 },
-    { id: 'status', accessorKey: 'status', header: 'Status', minWidth: 112 },
-    { id: 'lastModified', accessorKey: 'modifiedAt', header: 'Last modified', minWidth: 184 },
+  const zoneColumns = computed<TableColumn[]>(() => [
+    {
+      id: 'name',
+      accessorKey: 'name',
+      header: copy.value.zoneName,
+      principal: true,
+      hideable: false
+    },
+    { id: 'domain', accessorKey: 'domain', header: copy.value.zoneDomain, grow: 2 },
+    { id: 'status', accessorKey: 'status', header: copy.value.zoneStatus, minWidth: 112 },
+    {
+      id: 'lastModified',
+      accessorKey: 'modifiedAt',
+      header: copy.value.zoneLastModified,
+      minWidth: 184
+    },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const onZoneAction = (value: string | number, row: SummaryZone) => {
-    const labels: Record<string, string> = {
-      view: 'Opening',
-      edit: 'Editing',
-      delete: 'Deleting'
+    const messages: Record<string, (name: string) => string> = {
+      view: copy.value.zoneOpening,
+      edit: copy.value.zoneEditing,
+      delete: copy.value.zoneDeleting
     }
-    toast.info(`${labels[String(value)] ?? 'Opening'} ${row.name}.`, {
-      description: `Zone ID ${row.id}`
-    })
+    const message = messages[String(value)] ?? copy.value.zoneOpening
+    toast.info(message(row.name), { description: copy.value.zoneIdDescription(row.id) })
   }
 </script>
 
@@ -45,9 +68,9 @@
         id="summary-resources"
         class="text-title-sm text-(--text-default)"
       >
-        Resources
+        {{ copy.summaryResources }}
       </h2>
-      <Hint content="The DNS zones you changed most recently." />
+      <Hint :content="copy.summaryResourcesHint" />
     </div>
 
     <Card :padded="false">
@@ -88,17 +111,17 @@
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   value="view"
-                  label="View details"
+                  :label="copy.viewDetails"
                 />
                 <DropdownMenuItem
                   value="edit"
-                  label="Edit"
+                  :label="copy.edit"
                 />
               </DropdownMenuGroup>
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   value="delete"
-                  label="Delete"
+                  :label="copy.delete"
                   severity="danger"
                 />
               </DropdownMenuGroup>
@@ -108,7 +131,7 @@
       </template>
       <template #footer>
         <Link
-          label="View all DNS zones"
+          :label="copy.viewAllZones"
           size="medium"
           href="/dns-zones"
         />

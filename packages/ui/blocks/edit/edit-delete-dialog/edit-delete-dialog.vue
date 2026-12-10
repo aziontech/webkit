@@ -6,6 +6,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, watch } from 'vue'
 
+  import { DELETE_DIALOG_COPY, type DeleteDialogCopy } from './delete-dialog-copy'
   import { sampleResourceName } from './sample'
 
   export interface DeleteDialogProps {
@@ -19,7 +20,12 @@
     defaultOpen?: boolean
     /** What still uses the resource when the delete is refused; set, the alert links there and Delete stays disabled until it is free. */
     usedBy?: DeleteDialogUsage
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeleteDialogLabels
   }
+
+  /** The dialog's own copy; any key replaces the English default. */
+  export type DeleteDialogLabels = Partial<DeleteDialogCopy>
 
   /** A place that still uses the resource. */
   export interface DeleteDialogUsage {
@@ -34,7 +40,8 @@
     loading: false,
     error: '',
     defaultOpen: false,
-    usedBy: undefined
+    usedBy: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -44,6 +51,7 @@
   const open = defineModel<boolean>('open', { default: false })
   if (props.defaultOpen) open.value = true
 
+  const copy = computed<DeleteDialogCopy>(() => ({ ...DELETE_DIALOG_COPY, ...props.labels }))
   const name = computed(() => props.name || sampleResourceName)
   const deleting = computed(() => props.loading)
   const deleteError = computed(() => props.error)
@@ -54,7 +62,7 @@
     (now, before) => {
       if (!before || now || props.error || !open.value) return
       open.value = false
-      toast.success(`${name.value} was deleted.`, { id: 'delete-resource-result' })
+      toast.success(copy.value.deletedToast(name.value), { id: 'delete-resource-result' })
     }
   )
 
@@ -68,10 +76,10 @@
   <ConfirmDialog
     data-block="edit/edit-delete-dialog"
     v-model:open="open"
-    title="Delete resource"
+    :title="copy.title"
     size="medium"
-    confirm-label="Delete resource"
-    cancel-label="Cancel"
+    :confirm-label="copy.confirmLabel"
+    :cancel-label="copy.cancelLabel"
     :loading="deleting"
     :disabled="inUse"
     :confirmation-phrase="inUse ? '' : name"
@@ -79,7 +87,7 @@
   >
     <template #trigger>
       <Button
-        label="Delete resource"
+        :label="copy.triggerLabel"
         variant="danger"
         size="medium"
       />
@@ -107,17 +115,16 @@
         v-else
         key="delete-warning"
         severity="warning"
-        label="Once confirmed, this action can't be reversed."
+        :label="copy.warning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        The selected resource will be deleted, along with all associated settings or instances.
-        Check the
+        {{ copy.consequence }}
         <Link
           href="https://example.com/docs"
           inline
-          >Help Center</Link
+          >{{ copy.helpCenter }}</Link
         >
-        for more details.
+        {{ copy.moreDetails }}
       </p>
     </div>
   </ConfirmDialog>

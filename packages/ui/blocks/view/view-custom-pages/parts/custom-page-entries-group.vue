@@ -11,6 +11,7 @@
   import { computed } from 'vue'
 
   import { codeLabel, ERROR_CODES, pageErrors } from '../lib/custom-page-resource'
+  import { CUSTOM_PAGES_COPY, type CustomPagesCopy } from '../lib/custom-pages-copy'
   import type {
     ViewCustomPagesConnectorOption,
     ViewCustomPagesEntry,
@@ -24,27 +25,37 @@
     showRowErrors?: boolean
     /** The connectors a page can be served from. */
     connectors: ViewCustomPagesConnectorOption[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomPagesCopy>
   }
 
   const props = withDefaults(defineProps<ViewCustomPagesEntriesGroupProps>(), {
     error: '',
-    showRowErrors: false
+    showRowErrors: false,
+    labels: () => ({})
   })
 
   const values = defineModel<ViewCustomPagesFormValues>('values', { required: true })
 
-  const COLUMNS = [
-    { key: 'code', label: 'Status code', required: true },
-    { key: 'connector', label: 'Connector', required: true },
-    { key: 'path', label: 'Path', placeholder: '/404.html', required: true },
-    { key: 'ttl', label: 'Cache TTL (seconds)' },
-    { key: 'responseCode', label: 'Response code' }
-  ]
+  const copy = computed<CustomPagesCopy>(() => ({ ...CUSTOM_PAGES_COPY, ...props.labels }))
 
-  const codeOptions = [...ERROR_CODES, 'default'].map((value) => ({
-    value,
-    label: codeLabel(value)
-  }))
+  const columns = computed(() => [
+    { key: 'code', label: copy.value.entryCode, required: true },
+    { key: 'connector', label: copy.value.entryConnector, required: true },
+    {
+      key: 'path',
+      label: copy.value.entryPath,
+      placeholder: copy.value.pathPlaceholder,
+      required: true
+    },
+    { key: 'ttl', label: copy.value.entryTtl },
+    { key: 'responseCode', label: copy.value.entryResponseCode }
+  ])
+
+  const codeOptions = computed(() =>
+    [...ERROR_CODES, 'default'].map((value) => ({ value, label: codeLabel(copy.value, value) }))
+  )
+  const displayCode = (code: string) => codeLabel(copy.value, code)
   const connectorOptions = computed(() =>
     props.connectors.map((option) => ({ value: option.id, label: option.name }))
   )
@@ -61,47 +72,49 @@
     responseCode: null
   })
 
-  const rowErrors = computed(() => (props.showRowErrors ? pageErrors(values.value.pages) : []))
+  const rowErrors = computed(() =>
+    props.showRowErrors ? pageErrors(values.value.pages, copy.value) : []
+  )
   const connectorName = (id: string) =>
     props.connectors.find((option) => option.id === id)?.name ?? ''
 </script>
 
 <template>
   <SettingsGroup
-    label="Pages"
-    hint="The page each status code shows. A page is a file the connector serves; Any other error covers the codes you do not list."
+    :label="copy.pagesTitle"
+    :hint="copy.pagesHint"
     anchor="pages"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Error pages"
+            :title="copy.errorPagesTitle"
             required
             variant="stacked"
-            description="Pick a status code, the connector and the path of the file. Cache TTL keeps the page at the edge; Response code replaces the code the visitor receives."
+            :description="copy.errorPagesDescription"
           >
             <AttributeEditor
               id="custom-page-entries"
               v-model:items="values.pages"
-              :definition="COLUMNS"
+              :definition="columns"
               :new-item="newEntry"
               :min-items="1"
               :limit="ERROR_CODES.length + 1"
               :errors="rowErrors"
-              add-button-label="Add page"
-              remove-button-label="Remove page"
-              aria-label="Error pages"
+              :add-button-label="copy.addPage"
+              :remove-button-label="copy.removePage"
+              :aria-label="copy.errorPagesTitle"
             >
               <template #cell-code="{ value, update, invalid }">
                 <Select
                   :model-value="value"
                   :options="codeOptions"
-                  :display-value="codeLabel"
+                  :display-value="displayCode"
                   :invalid="invalid"
                   @update:model-value="update"
                 >
-                  <Select.Trigger aria-label="Status code" />
+                  <Select.Trigger :aria-label="copy.entryCode" />
                   <Select.Content />
                 </Select>
               </template>
@@ -110,19 +123,19 @@
                   :model-value="value"
                   :options="connectorOptions"
                   :display-value="connectorName"
-                  placeholder="Select a connector"
+                  :placeholder="copy.connectorPlaceholder"
                   :invalid="invalid"
                   @update:model-value="update"
                 >
-                  <Select.Trigger aria-label="Connector" />
+                  <Select.Trigger :aria-label="copy.entryConnector" />
                   <Select.Content />
                 </Select>
               </template>
               <template #cell-path="{ value, update, invalid }">
                 <Input
                   :model-value="value"
-                  aria-label="Path"
-                  placeholder="/404.html"
+                  :aria-label="copy.entryPath"
+                  :placeholder="copy.pathPlaceholder"
                   autocomplete="off"
                   :spellcheck="false"
                   :invalid="invalid"
@@ -136,7 +149,7 @@
                   :max="31536000"
                   :show-buttons="false"
                   nullable
-                  aria-label="Cache TTL in seconds"
+                  :aria-label="copy.entryTtlAriaLabel"
                   :invalid="invalid"
                   @update:model-value="update"
                 />
@@ -148,8 +161,8 @@
                   :max="599"
                   :show-buttons="false"
                   nullable
-                  placeholder="Original"
-                  aria-label="Response code"
+                  :placeholder="copy.responseCodePlaceholder"
+                  :aria-label="copy.entryResponseCode"
                   :invalid="invalid"
                   @update:model-value="update"
                 />

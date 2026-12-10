@@ -1,5 +1,6 @@
 import { computed, type ComputedRef, type Ref, ref, type WritableComputedRef } from 'vue'
 
+import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
 /** One investigation tab: its own filters and search. */
@@ -39,7 +40,6 @@ export interface UseInvestigationSessionsReturn {
 }
 
 const sessionLimit = 5
-const limitNotice = `Up to ${sessionLimit} investigations stay open. Close one to start another.`
 
 const allTrafficSession: InvestigationSession = {
   id: 's1',
@@ -68,9 +68,10 @@ interface SessionState {
   sessions: Ref<InvestigationSession[]>
   active: Ref<string>
   notice: Ref<string>
+  copy: () => EventsExplorerCopy
 }
 
-const sessionActions = ({ sessions, active, notice }: SessionState) => {
+const sessionActions = ({ sessions, active, notice, copy }: SessionState) => {
   let sessionSeed = 3
 
   const nextId = () => {
@@ -80,7 +81,7 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
 
   const full = () => {
     if (sessions.value.length < sessionLimit) return false
-    notice.value = limitNotice
+    notice.value = copy().sessionLimit(sessionLimit)
     return true
   }
 
@@ -100,7 +101,7 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
     const seed = nextId()
     const session = {
       id: `s${seed}`,
-      name: `Investigation ${seed}`,
+      name: copy().newSessionName(seed),
       filters: { period: ['24h'] },
       search: ''
     }
@@ -110,10 +111,10 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
   const duplicate = (id: string) => {
     const source = sessions.value.find((session) => session.id === id)
     if (!source || full()) return
-    const copy = { ...source, id: `s${nextId()}`, name: `${source.name} copy` }
+    const twin = { ...source, id: `s${nextId()}`, name: copy().sessionCopyName(source.name) }
     insertAfter(
       sessions.value.findIndex((session) => session.id === id),
-      copy
+      twin
     )
   }
 
@@ -130,11 +131,18 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
   return { create, duplicate, close }
 }
 
-export function useInvestigationSessions(): UseInvestigationSessionsReturn {
+export function useInvestigationSessions(
+  copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
+): UseInvestigationSessionsReturn {
   const sessions = ref<InvestigationSession[]>(initialSessions())
   const active = ref('s2')
   const notice = ref('')
-  const { create, duplicate, close } = sessionActions({ sessions, active, notice })
+  const { create, duplicate, close } = sessionActions({
+    sessions,
+    active,
+    notice,
+    copy
+  })
 
   const currentSession = computed(
     () =>

@@ -136,6 +136,26 @@ describe('view/view-events-explorer block', () => {
     await waitFor(() => expect(empty.container.textContent).toContain('No events yet'))
   })
 
+  it('translates the toolbar, the summary and the empty state through labels', async () => {
+    const view = render(ViewEventsExplorer, {
+      props: {
+        now,
+        events: [],
+        labels: {
+          timesIn: (timeZone: string) => `Horários em ${timeZone}`,
+          searchAriaLabel: 'Buscar eventos',
+          summaryEvents: 'Eventos',
+          noTrafficTitle: 'Nenhum evento ainda'
+        }
+      }
+    })
+    expect(view.getByTestId('events-time-zone').textContent?.trim()).toBe('Horários em UTC')
+    expect(view.getByRole('textbox', { name: 'Buscar eventos' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Eventos')
+    await waitFor(() => expect(view.container.textContent).toContain('Nenhum evento ainda'))
+    expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
+  })
+
   it('builds the columns from the fields it is given', async () => {
     const fields: EventsExplorerField[] = [
       { id: 'time', label: 'Time', core: true },

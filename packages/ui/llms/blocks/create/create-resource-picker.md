@@ -123,6 +123,7 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `resource-picker-copy.ts`; pass `labels` with any key (`{ newProject: 'Novo projeto' }`) to replace it.
 - **Card title:** the bound noun, singular, e.g. "Project".
 - **Lead:** one sentence on what the binding does, e.g. "What this service serves on each environment, so one service can serve different projects on Production and Preview."
 - **Toggle options:** `Existing <noun>` and `New <noun>`, e.g. "Existing project", "New project".
@@ -179,3 +180,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-resource-picker/create-resource-picker.vue` (`Existing`)
 - `blocks/create/create-resource-picker/sample.ts`
 - `blocks/create/create-resource-picker/composables/use-paged-list.ts`
+- `blocks/create/create-resource-picker/resource-picker-copy.ts`

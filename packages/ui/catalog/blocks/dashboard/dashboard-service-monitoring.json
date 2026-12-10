@@ -20,6 +20,7 @@
  "guidelinesFile": "blocks/dashboard/dashboard-service-monitoring/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "service-monitoring-copy.ts",
   "use-dashboard-service-monitoring.ts",
   "parts/service-tiles.vue",
   "parts/metric-chart-card.vue",

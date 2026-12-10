@@ -462,3 +462,14 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     createdAt: at('14:12')
   }
 ]
+
+export const sampleWorkload = {
+  name: 'storefront',
+  description: 'Workload · Production',
+  status: 'Errors above 30%',
+  domains: 'www.example.com, shop.example.com',
+  origin: 'api.example.com',
+  cacheHitRatio: '91%',
+  lastDeployment: 'Today, 13:58',
+  region: 'US East (Washington)'
+}

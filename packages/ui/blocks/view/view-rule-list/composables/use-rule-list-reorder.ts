@@ -1,6 +1,7 @@
-import { type ComputedRef, nextTick, type Ref } from 'vue'
+import { type ComputedRef, type MaybeRefOrGetter, nextTick, type Ref, toValue } from 'vue'
 
 import { phaseLabel, pinnedCount, type RuleListControl, type RuleListDraft } from '../lib/rule-list'
+import type { RuleListCopy } from '../lib/rule-list-copy'
 import type { RuleListPhase, RuleListRule } from '../view-rule-list.vue'
 
 /** Moving rules within their phase, and what each move says. */
@@ -23,13 +24,6 @@ export interface UseRuleListReorderReturn {
   reorderable: (phase: RuleListPhase) => (row: RuleListRule) => boolean
 }
 
-const lockText = {
-  locked: 'The default rule runs first and stays first.',
-  searching: 'Clear the search to change the order rules run in.',
-  saving: 'Wait for the save to finish.',
-  alone: 'There is no other rule in this phase to move it past.'
-}
-
 const focusControl = (listEl: Ref<HTMLElement | null>, id: string, control: RuleListControl) =>
   nextTick(() => {
     const row = listEl.value?.querySelector(`[data-rule-id="${id}"]`)
@@ -47,7 +41,8 @@ export function useRuleListReorder(
   searching: ComputedRef<boolean>,
   saving: ComputedRef<boolean>,
   listEl: Ref<HTMLElement | null>,
-  announce: (text: string) => void
+  announce: (text: string) => void,
+  copy: MaybeRefOrGetter<RuleListCopy>
 ): UseRuleListReorderReturn {
   const pinned = (phase: RuleListPhase) => pinnedCount(draft[phase])
   const canReorder = (phase: RuleListPhase) =>
@@ -58,10 +53,11 @@ export function useRuleListReorder(
     return to >= pinned(phase) && to < draft[phase].length
   }
   const lockReason = (phase: RuleListPhase, item: RuleListRule) => {
-    if (item.locked) return lockText.locked
-    if (searching.value) return lockText.searching
-    if (saving.value) return lockText.saving
-    if (!canReorder(phase)) return lockText.alone
+    const text = toValue(copy)
+    if (item.locked) return text.lockLocked
+    if (searching.value) return text.lockSearching
+    if (saving.value) return text.lockSaving
+    if (!canReorder(phase)) return text.lockAlone
     return ''
   }
 
@@ -73,9 +69,8 @@ export function useRuleListReorder(
     const [moved] = list.splice(from, 1)
     if (!moved) return
     list.splice(target, 0, moved)
-    announce(
-      `${moved.name} moved to position ${target + 1} of ${list.length} in the ${phaseLabel(phase)} phase.`
-    )
+    const text = toValue(copy)
+    announce(text.movedAnnouncement(moved.name, target + 1, list.length, phaseLabel(phase, text)))
     if (control) focusControl(listEl, moved.id, control)
   }
   const step = (

@@ -4,16 +4,24 @@
   import PriorityTag from '@aziontech/ui/priority-tag'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
+  import { computed } from 'vue'
 
   import { slaPaused, statusSeverity } from '../lib/ticket-fields'
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from '../lib/ticket-inbox-copy'
   import type { TicketInboxTicket } from '../view-ticket-inbox.vue'
 
   export interface TicketSubjectCellProps {
     /** The ticket the row shows. */
     ticket: TicketInboxTicket
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketInboxCopy>
   }
 
-  defineProps<TicketSubjectCellProps>()
+  const props = withDefaults(defineProps<TicketSubjectCellProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -28,12 +36,12 @@
         <span
           v-if="ticket.unread"
           class="sr-only"
-          >Unread:</span
+          >{{ copy.unread }}</span
         >
         <TableCellLink
           :label="ticket.subject"
           :to="`/tickets/${ticket.id}`"
-          destination="Tickets"
+          :destination="copy.ticketDestination"
           wrap-lines
         />
       </div>

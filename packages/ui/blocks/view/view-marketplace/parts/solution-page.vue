@@ -12,6 +12,7 @@
   import Tag from '@aziontech/ui/tag'
   import { computed, reactive, ref, watch } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
   import {
     sampleSolution,
     sampleSolutionApplications,
@@ -31,14 +32,18 @@
       installs?: SolutionInstall[]
       /** The application an install or update is running on; empty when none runs. */
       running?: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<MarketplaceCopy>
     }>(),
-    { installs: undefined, running: '' }
+    { installs: undefined, running: '', labels: () => ({}) }
   )
 
   const emit = defineEmits<{
     /** Install, or Update on an outdated row: run it, set `running`, then pass the new `installs`. */
     install: [application: string, updating: boolean]
   }>()
+
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
 
   const integration = sampleSolution
   const changelog = sampleSolutionChangelog
@@ -79,12 +84,17 @@
     runOn(form.application)
   }
 
-  const columns = [
-    { accessorKey: 'application', header: 'Application', principal: true, hideable: false },
-    { accessorKey: 'version', header: 'Version', minWidth: 100 },
-    { id: 'state', header: 'Status', minWidth: 150 },
+  const columns = computed(() => [
+    {
+      accessorKey: 'application',
+      header: copy.value.columnApplication,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'version', header: copy.value.columnVersion, minWidth: 100 },
+    { id: 'state', header: copy.value.columnStatus, minWidth: 150 },
     { id: 'update', header: '', minWidth: 120, hideable: false }
-  ]
+  ])
 
   const HEADING_CLASS = 'm-0 text-title-sm text-(--text-default)'
   const TEXT_CLASS = 'm-0 text-body-sm text-(--text-default)'
@@ -98,12 +108,12 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <nav
-        aria-label="Breadcrumb"
+        :aria-label="copy.breadcrumb"
         class="pt-(--layout-group-gap)"
       >
         <Link
           href="/marketplace"
-          label="Back to Marketplace"
+          :label="copy.backToMarketplace"
           size="medium"
         />
       </nav>
@@ -113,8 +123,8 @@
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -131,34 +141,30 @@
           <Tabs.List>
             <Tabs.Trigger
               value="overview"
-              label="Overview"
+              :label="copy.tabOverview"
             />
             <Tabs.Trigger
               value="usage"
-              label="Usage"
+              :label="copy.tabUsage"
             />
             <Tabs.Trigger
               value="changelog"
-              label="Changelog"
+              :label="copy.tabChangelog"
             />
             <Tabs.Trigger
               value="applications"
-              label="Applications"
+              :label="copy.tabApplications"
             />
           </Tabs.List>
           <div class="relative isolate w-full">
             <Tabs.Content value="overview">
               <div class="flex max-w-(--container-md) flex-col gap-(--spacing-md)">
-                <p :class="TEXT_CLASS">
-                  When the requests per second pass the capacity you set, new visitors see a queue
-                  page with their place and the estimated wait. Visitors already inside are never
-                  queued.
-                </p>
+                <p :class="TEXT_CLASS">{{ copy.solutionOverview }}</p>
                 <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">What it needs</h2>
+                  <h2 :class="HEADING_CLASS">{{ copy.whatItNeeds }}</h2>
                   <ul class="m-0 flex list-disc flex-col gap-(--spacing-2xs) ps-(--spacing-lg)">
-                    <li :class="TEXT_CLASS">Read the visitor's session cookie.</li>
-                    <li :class="TEXT_CLASS">Answer requests with the queue page.</li>
+                    <li :class="TEXT_CLASS">{{ copy.needsCookie }}</li>
+                    <li :class="TEXT_CLASS">{{ copy.needsQueuePage }}</li>
                   </ul>
                 </section>
               </div>
@@ -166,33 +172,31 @@
             <Tabs.Content value="usage">
               <div class="flex max-w-(--container-md) flex-col gap-(--spacing-md)">
                 <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">Set the capacity</h2>
+                  <h2 :class="HEADING_CLASS">{{ copy.setCapacity }}</h2>
                   <p :class="TEXT_CLASS">
-                    Open Configure on the application and set
-                    <code :class="CODE_CLASS">capacity</code> to the requests per second your origin
-                    serves comfortably. Start at 80 percent of your measured peak.
+                    {{ copy.setCapacityBefore }}
+                    <code :class="CODE_CLASS">capacity</code>
+                    {{ copy.setCapacityAfter }}
                   </p>
                 </section>
                 <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">Let people in faster</h2>
+                  <h2 :class="HEADING_CLASS">{{ copy.fasterTitle }}</h2>
                   <p :class="TEXT_CLASS">
-                    Lower <code :class="CODE_CLASS">session_minutes</code> so visitors who left free
-                    their place sooner.
+                    {{ copy.fasterBefore }}
+                    <code :class="CODE_CLASS">session_minutes</code>
+                    {{ copy.fasterAfter }}
                   </p>
                 </section>
                 <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">Test it</h2>
-                  <p :class="TEXT_CLASS">
-                    Set the capacity to 1 on a preview environment and open the application in two
-                    browsers; the second one sees the queue page.
-                  </p>
+                  <h2 :class="HEADING_CLASS">{{ copy.testIt }}</h2>
+                  <p :class="TEXT_CLASS">{{ copy.testItBody }}</p>
                 </section>
               </div>
             </Tabs.Content>
             <Tabs.Content value="changelog">
               <ol
                 class="m-0 flex list-none flex-col gap-(--layout-group-gap) p-0"
-                aria-label="Version history"
+                :aria-label="copy.versionHistory"
               >
                 <li
                   v-for="(entry, index) in changelog"
@@ -205,7 +209,7 @@
                     </h2>
                     <Tag
                       v-if="index === 0"
-                      label="Latest"
+                      :label="copy.latest"
                       severity="info"
                       size="small"
                     />
@@ -232,21 +236,21 @@
                       :columns="columns"
                       row-key="application"
                       :bordered="false"
-                      aria-label="Applications running this integration"
+                      :aria-label="copy.runningApplications"
                     >
                       <template #cell-state="{ row }">
                         <TableCellStatus
-                          :label="outdated(row.application) ? 'Update available' : 'Up to date'"
+                          :label="outdated(row.application) ? copy.updateAvailable : copy.upToDate"
                           :severity="outdated(row.application) ? 'warning' : 'success'"
                         />
                       </template>
                       <template #header-update>
-                        <span class="sr-only">Update</span>
+                        <span class="sr-only">{{ copy.update }}</span>
                       </template>
                       <template #cell-update="{ row }">
                         <Button
                           v-if="outdated(row.application)"
-                          :label="`Update to ${integration.version}`"
+                          :label="copy.updateTo(integration.version)"
                           variant="outline"
                           size="small"
                           :loading="running === row.application"
@@ -264,25 +268,25 @@
 
         <aside
           class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-          aria-label="Install"
+          :aria-label="copy.installAside"
         >
           <Card>
             <template #default>
               <form
                 class="flex flex-col gap-(--spacing-md)"
                 novalidate
-                aria-label="Install or update"
+                :aria-label="copy.installOrUpdate"
                 @submit.prevent="submit"
               >
                 <Field
                   required
                   :invalid="applicationInvalid"
                 >
-                  <Field.Label>Application</Field.Label>
+                  <Field.Label>{{ copy.application }}</Field.Label>
                   <Select
                     v-model="form.application"
                     size="medium"
-                    placeholder="Select an application"
+                    :placeholder="copy.selectApplication"
                   >
                     <Select.Trigger class="w-full" />
                     <Select.Content>
@@ -298,7 +302,7 @@
                           #tag
                         >
                           <Tag
-                            :label="option.outdated ? 'Update available' : 'Installed'"
+                            :label="option.outdated ? copy.updateAvailable : copy.statusInstalled"
                             :severity="option.outdated ? 'warning' : 'success'"
                             size="small"
                           />
@@ -307,29 +311,39 @@
                     </Select.Content>
                   </Select>
                   <Field.Error v-if="applicationInvalid">
-                    Select the application to install {{ integration.name }} on.
+                    {{ copy.applicationRequired(integration.name) }}
                   </Field.Error>
                   <Field.Description v-else>
-                    Applications on an older version show Update available.
+                    {{ copy.outdatedDescription }}
                   </Field.Description>
                 </Field>
                 <Button
                   type="submit"
-                  :label="form.application && outdated(form.application) ? 'Update' : 'Install'"
+                  :label="
+                    form.application && outdated(form.application) ? copy.update : copy.install
+                  "
                   variant="primary"
                   :loading="Boolean(running)"
                 />
               </form>
             </template>
           </Card>
-          <KeyValueList aria-label="Integration details">
-            <KeyValueList.Item label="Publisher"
+          <KeyValueList :aria-label="copy.detailsAriaLabel">
+            <KeyValueList.Item :label="copy.detailPublisher"
               ><bdi>{{ integration.vendor }}</bdi></KeyValueList.Item
             >
-            <KeyValueList.Item label="Category">{{ integration.category }}</KeyValueList.Item>
-            <KeyValueList.Item label="Context">{{ integration.context }}</KeyValueList.Item>
-            <KeyValueList.Item label="Latest version">{{ integration.version }}</KeyValueList.Item>
-            <KeyValueList.Item label="Updated">{{ integration.updated }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailCategory">{{
+              integration.category
+            }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailContext">{{
+              integration.context
+            }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailLatestVersion">{{
+              integration.version
+            }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailUpdated">{{
+              integration.updated
+            }}</KeyValueList.Item>
           </KeyValueList>
         </aside>
       </div>

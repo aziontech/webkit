@@ -20,6 +20,7 @@
   import CreateTokenDrawer from './parts/create-token-drawer.vue'
   import TokenSecretDialog from './parts/token-secret-dialog.vue'
   import TokensTable, { type PersonalTokensRow } from './parts/tokens-table.vue'
+  import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from './personal-tokens-copy'
   import { sampleNow, sampleTokens } from './sample'
 
   /** One personal token of the signed-in person. */
@@ -62,6 +63,9 @@
     secret: string
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type PersonalTokensLabels = Partial<PersonalTokensCopy>
+
   export interface PersonalTokensProps {
     /** The tokens to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     tokens?: PersonalTokensToken[]
@@ -75,6 +79,8 @@
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: PersonalTokensLabels
   }
 
   const props = withDefaults(defineProps<PersonalTokensProps>(), {
@@ -83,7 +89,8 @@
     error: '',
     creating: false,
     now: undefined,
-    defaultText: ''
+    defaultText: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -100,6 +107,8 @@
     label: string
     severity: TagSeverity
   }
+
+  const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
 
   const DAY = 86_400_000
   const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
@@ -131,12 +140,11 @@
   )
 
   const statusOf = (token: PersonalTokensToken): TokenStatus => {
-    if (token.revoked) return { label: 'Revoked', severity: 'neutral' }
+    if (token.revoked) return { label: copy.value.statusRevoked, severity: 'neutral' }
     const left = Math.ceil((token.expiresAt.getTime() - referenceTime.value) / DAY)
-    if (left <= 0) return { label: 'Expired', severity: 'danger' }
-    if (left <= 7)
-      return { label: `Expires in ${left} ${left === 1 ? 'day' : 'days'}`, severity: 'warning' }
-    return { label: 'Active', severity: 'success' }
+    if (left <= 0) return { label: copy.value.statusExpired, severity: 'danger' }
+    if (left <= 7) return { label: copy.value.statusExpiresIn(left), severity: 'warning' }
+    return { label: copy.value.statusActive, severity: 'success' }
   }
 
   const rows = computed<PersonalTokensRow[]>(() =>
@@ -147,22 +155,34 @@
     }))
   )
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'description', header: 'Description', grow: 2, minWidth: 200 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 160, narrow: false },
-    { accessorKey: 'expires', header: 'Expires', minWidth: 130 },
-    { accessorKey: 'lastUsedAt', header: 'Last used', minWidth: 140 },
-    { accessorKey: 'createdAt', header: 'Created', sortable: true, minWidth: 160 },
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.name,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'description', header: copy.value.descriptionColumn, grow: 2, minWidth: 200 },
+    {
+      accessorKey: 'status',
+      header: copy.value.status,
+      sortable: true,
+      minWidth: 160,
+      narrow: false
+    },
+    { accessorKey: 'expires', header: copy.value.expires, minWidth: 130 },
+    { accessorKey: 'lastUsedAt', header: copy.value.lastUsed, minWidth: 140 },
+    { accessorKey: 'createdAt', header: copy.value.created, sortable: true, minWidth: 160 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    { key: 'description', label: 'Description' },
+    { key: 'name', label: copy.value.name },
+    { key: 'description', label: copy.value.descriptionColumn },
     {
       key: 'status',
-      label: 'Status',
+      label: copy.value.status,
       options: [...new Set(rows.value.map((row) => row.status))].sort().map((value) => ({ value }))
     }
   ])
@@ -244,13 +264,13 @@
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader
-          title="Personal tokens"
-          description="Tokens let scripts and tools call the API as you. Each one is shown only once, right after you create it."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template #actions>
             <Button
-              label="Documentation"
-              aria-label="Documentation (opens in a new tab)"
+              :label="copy.documentation"
+              :aria-label="copy.documentationAriaLabel"
               icon="az az-book"
               variant="outline"
               size="medium"
@@ -258,7 +278,7 @@
               target="_blank"
             />
             <Button
-              label="Create personal token"
+              :label="copy.createToken"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -275,13 +295,13 @@
             <div class="flex min-w-0 grow basis-(--container-2xs)">
               <PropertyFilter
                 v-bind="propertyFilterProps"
-                placeholder="Filter tokens"
-                aria-label="Filter tokens"
+                :placeholder="copy.filterPlaceholder"
+                :aria-label="copy.filterAriaLabel"
               />
             </div>
             <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
               <Tooltip
-                content="Refresh"
+                :content="copy.refresh"
                 class="shrink-0"
               >
                 <IconButton
@@ -289,12 +309,12 @@
                   variant="outline"
                   size="medium"
                   :loading="refreshing"
-                  aria-label="Refresh"
+                  :aria-label="copy.refresh"
                   @click="emit('refresh', $event)"
                 />
               </Tooltip>
               <Tooltip
-                content="Download CSV"
+                :content="copy.downloadCsv"
                 class="shrink-0"
               >
                 <IconButton
@@ -302,13 +322,13 @@
                   variant="outline"
                   size="medium"
                   :disabled="!matchingItems.length"
-                  aria-label="Download CSV"
+                  :aria-label="copy.downloadCsv"
                   @click="exportCsv"
                 />
               </Tooltip>
               <CollectionPreferences
                 v-bind="preferencesProps"
-                title="Table preferences"
+                :title="copy.tablePreferences"
               />
             </div>
           </header>
@@ -320,7 +340,7 @@
             {{ error }}
             <template #actions>
               <Button
-                label="Retry"
+                :label="copy.retry"
                 variant="secondary"
                 size="small"
                 @click="emit('retry', $event)"
@@ -337,12 +357,12 @@
               <EmptyState
                 size="medium"
                 icon="az az-key"
-                title="No personal tokens yet"
-                description="Create a token to call the API from a script, a CI job or the CLI."
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription"
               >
                 <template #actions>
                   <Button
-                    label="Create personal token"
+                    :label="copy.createToken"
                     icon="az az-plus"
                     variant="secondary"
                     size="small"
@@ -361,6 +381,7 @@
             :pagination-props="paginationProps"
             :loading="loading"
             :status-of="statusOf"
+            :labels="labels"
             @action="onAction"
             @clear="clearFilters"
           />
@@ -373,25 +394,29 @@
         :names="items.map((token) => token.name)"
         :format-date="formatDate"
         :days-from="daysFrom"
+        :labels="labels"
         @create="(event, values) => emit('create', event, values)"
       />
 
-      <TokenSecretDialog v-model:secret="secretModel" />
+      <TokenSecretDialog
+        v-model:secret="secretModel"
+        :labels="labels"
+      />
 
       <ConfirmDialog
         v-model:open="revokeOpen"
-        title="Revoke token"
-        :description="`Scripts and tools that use “${pending?.name ?? ''}” stop working right away. You cannot undo this.`"
-        confirm-label="Revoke token"
+        :title="copy.revokeTitle"
+        :description="copy.revokeDescription(pending?.name ?? '')"
+        :confirm-label="copy.revokeConfirm"
         size="small"
         @confirm="revoke"
       />
 
       <ConfirmDialog
         v-model:open="deleteOpen"
-        title="Delete token"
-        :description="`“${pending?.name ?? ''}” no longer works; deleting removes it from this list.`"
-        confirm-label="Delete token"
+        :title="copy.deleteTitle"
+        :description="copy.deleteDescription(pending?.name ?? '')"
+        :confirm-label="copy.deleteConfirm"
         size="small"
         @confirm="remove"
       />

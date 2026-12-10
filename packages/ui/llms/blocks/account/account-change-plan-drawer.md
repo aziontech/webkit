@@ -182,6 +182,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `change-plan-drawer-copy.ts`; pass `labels` with any key (`{ changePlan: 'Alterar plano' }`) to replace it.
 - **Plan actions:** a verb and the destination: `Continue with Pro`, `Contact sales`, `Current plan`.
 - **Feature list title:** what the tier adds: `All Pro features, plus:`.
 - **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Expiration date` with `Month and year, as MM/YY.`, `Security code` with `3 or 4 digits on the back.`, `Address line 2` with `Optional. Apartment, suite or floor.`
@@ -224,9 +225,11 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` (`Default`)
 - `blocks/account/account-change-plan-drawer/sample.ts`
 - `blocks/account/account-change-plan-drawer/change-plan-card.ts`
+- `blocks/account/account-change-plan-drawer/change-plan-drawer-copy.ts`
 - `blocks/account/account-change-plan-drawer/parts/change-plan-compare.vue`
 - `blocks/account/account-change-plan-drawer/parts/upgrade-address-card.vue`
 - `blocks/account/account-change-plan-drawer/parts/upgrade-charge-card.vue`
+- `blocks/account/account-change-plan-drawer/parts/upgrade-footer.vue`
 - `blocks/account/account-change-plan-drawer/parts/upgrade-included.vue`
 - `blocks/account/account-change-plan-drawer/parts/upgrade-payment-card.vue`
 - `blocks/account/account-change-plan-drawer/parts/upgrade-terms-field.vue`

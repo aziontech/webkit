@@ -35,8 +35,11 @@
     interruptErrorText,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
-  import { computed, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
+  import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
+  import { useDrawerWide } from './composables/use-drawer-wide'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
   import DrawerChatComposer from './parts/drawer-chat-composer.vue'
@@ -50,6 +53,9 @@
     sampleSuggestions,
     sampleTools
   } from './sample'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type AiChatDrawerLabels = Partial<ChatDrawerCopy>
 
   export interface AiChatDrawerProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
@@ -102,6 +108,8 @@
     contexts?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AiChatDrawerLabels
   }
 
   const props = withDefaults(defineProps<AiChatDrawerProps>(), {
@@ -129,7 +137,8 @@
     models: undefined,
     modes: undefined,
     contexts: undefined,
-    toolOptions: undefined
+    toolOptions: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -180,18 +189,10 @@
   }>()
 
   const { formatDate } = useLocale()
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
   const versions = useAiChatVersions(() => props.messages)
 
-  const wide = ref(true)
-  const wideQuery = globalThis.matchMedia?.('(min-width: 64rem)') ?? null
-  const onWideChange = (event: MediaQueryListEvent) => {
-    wide.value = event.matches
-  }
-  onMounted(() => {
-    wide.value = wideQuery?.matches ?? true
-    wideQuery?.addEventListener('change', onWideChange)
-  })
-  onScopeDispose(() => wideQuery?.removeEventListener('change', onWideChange))
+  const wide = useDrawerWide()
 
   const prompt = ref('')
   const files = ref<PromptInputFile[]>([])
@@ -221,7 +222,7 @@
   const failure = computed(() => {
     if (!props.error) return ''
     if (typeof props.error === 'string') return props.error
-    return 'The connection was interrupted before the response finished.'
+    return copy.value.connectionInterrupted
   })
   const waiting = computed(() => (props.loading || !!failure.value) && last.value?.role === 'user')
 
@@ -256,22 +257,7 @@
     return turn.createdAt ? formatDate(turn.createdAt, { hour: '2-digit', minute: '2-digit' }) : ''
   }
 
-  watch(
-    () => props.loading,
-    (now, before) => {
-      if (before && !now) composerEl.value?.focus()
-    }
-  )
-
-  watch(
-    open,
-    async (isOpen) => {
-      if (!isOpen) return
-      await nextTick()
-      composerEl.value?.focus()
-    },
-    { flush: 'post' }
-  )
+  useDrawerComposerFocus(composerEl, () => props.loading, open)
 
   async function send(event: MouseEvent | KeyboardEvent, text: string) {
     const attached = files.value
@@ -319,6 +305,7 @@
   >
     <WorkloadOverview
       :open="open"
+      :labels="labels"
       @open="open = true"
     />
 
@@ -332,13 +319,14 @@
         <div class="flex min-h-0 flex-1 flex-col">
           <DrawerChatHeader
             :empty="!turns.length"
+            :labels="labels"
             @new-chat="newChat"
           />
           <div
             class="flex min-h-0 flex-1 flex-col [--conversation-composer-fade:var(--bg-surface)]"
           >
             <Conversation
-              aria-label="Conversation with the AI assistant"
+              :aria-label="copy.conversation"
               :more-messages="moreMessages"
               :loading-more="loadingMore"
               @load-more="emit('load-more', $event)"
@@ -347,6 +335,7 @@
                 v-if="!turns.length"
                 :hydrating="hydrating"
                 :starters="starters"
+                :labels="labels"
                 @select="(event, item) => send(event, item.label)"
               />
               <AiChatTurn
@@ -365,6 +354,7 @@
                 :chat-tools="chatTools"
                 :resolve-app-url="resolveAppUrl"
                 :versions="versions"
+                :labels="labels"
                 @retry="emit('retry', $event, turn)"
                 @rate="(value, reason) => emit('feedback', value, turn, reason)"
                 @share="(event) => emit('share', event, turn)"
@@ -395,7 +385,7 @@
               <SuggestionGroup
                 v-if="lastAnswer && followUps?.length"
                 :items="followUps"
-                aria-label="Follow-up questions"
+                :aria-label="copy.followUps"
                 @select="(event, item) => send(event, item.label)"
               />
               <template #composer>
@@ -404,13 +394,14 @@
                   :resuming="resuming"
                   :session-generating="sessionGenerating"
                   :loading="loading"
+                  :labels="labels"
                 />
                 <Alert
                   v-if="interruptErrors.length"
                   severity="danger"
                   size="small"
-                  title="Your answer was not sent"
-                  :action-label="retryable ? 'Retry' : ''"
+                  :title="copy.answerNotSent"
+                  :action-label="retryable ? copy.retry : ''"
                   @action="emit('retry-interrupts', $event)"
                 >
                   {{ interruptErrorText(interruptErrors) }}
@@ -441,6 +432,7 @@
                   :modes="modeOptions"
                   :contexts="contextOptions"
                   :tools="composerTools"
+                  :labels="labels"
                   @submit="send"
                   @stop="stop"
                   @voice-start="emit('voice-start', $event)"

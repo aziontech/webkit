@@ -7,6 +7,7 @@
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from './marketplace-copy'
   import FeaturedIntegrations from './parts/featured-integrations.vue'
   import IntegrationDrawer from './parts/integration-drawer.vue'
   import IntegrationTilesLoading from './parts/integration-tiles-loading.vue'
@@ -50,6 +51,9 @@
     application: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type MarketplaceLabels = Partial<MarketplaceCopy>
+
   export interface MarketplaceProps {
     /** The catalog; filtered in the browser. Left out, the sample renders. */
     integrations?: MarketplaceIntegration[]
@@ -69,6 +73,8 @@
     defaultIntegration?: string
     /** Application the install field starts with. */
     defaultApplication?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: MarketplaceLabels
   }
 
   const props = withDefaults(defineProps<MarketplaceProps>(), {
@@ -80,7 +86,8 @@
     installedApplication: '',
     defaultText: '',
     defaultIntegration: '',
-    defaultApplication: ''
+    defaultApplication: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -88,10 +95,12 @@
     install: [event: Event, payload: MarketplaceInstall]
   }>()
 
-  const CONTEXTS: Record<MarketplaceContext, string> = {
-    application: 'Application',
-    firewall: 'Firewall'
-  }
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
+
+  const contexts = computed<Record<MarketplaceContext, string>>(() => ({
+    application: copy.value.contextApplication,
+    firewall: copy.value.contextFirewall
+  }))
 
   const source = computed<MarketplaceIntegration[]>(
     () => props.integrations ?? (props.loading ? [] : sampleIntegrations)
@@ -115,28 +124,28 @@
     [...new Set(catalog.value.map((item) => item[key]))].sort()
 
   const properties = computed(() => [
-    { key: 'name', label: 'Name' },
+    { key: 'name', label: copy.value.propertyName },
     {
       key: 'vendor',
-      label: 'Publisher',
+      label: copy.value.propertyPublisher,
       options: unique('vendor').map((value) => ({ value }))
     },
     {
       key: 'category',
-      label: 'Category',
+      label: copy.value.propertyCategory,
       options: unique('category').map((value) => ({ value }))
     },
     {
       key: 'context',
-      label: 'Context',
-      options: Object.entries(CONTEXTS).map(([value, label]) => ({ value, label }))
+      label: copy.value.propertyContext,
+      options: Object.entries(contexts.value).map(([value, label]) => ({ value, label }))
     },
     {
       key: 'status',
-      label: 'Status',
+      label: copy.value.propertyStatus,
       options: [
-        { value: 'installed', label: 'Installed' },
-        { value: 'available', label: 'Available' }
+        { value: 'installed', label: copy.value.statusInstalled },
+        { value: 'available', label: copy.value.statusAvailable }
       ]
     }
   ])
@@ -171,7 +180,8 @@
     installing: () => props.installing,
     error: () => props.error,
     installedApplication: () => props.installedApplication,
-    onInstall: (event, payload) => emit('install', event, payload)
+    onInstall: (event, payload) => emit('install', event, payload),
+    copy
   })
 
   const onSelect = (event: MouseEvent, item: MarketplaceIntegration) => {
@@ -187,13 +197,13 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Marketplace"
-        description="Find integrations that run on your applications."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -212,12 +222,12 @@
             v-if="loading"
             class="flex min-w-0 flex-col gap-(--layout-group-gap) pt-(--layout-group-gap)"
             aria-busy="true"
-            aria-label="Loading integrations"
+            :aria-label="copy.loadingAriaLabel"
           >
             <PropertyFilter
               v-bind="propertyFilterProps"
-              placeholder="Search integrations"
-              aria-label="Search integrations"
+              :placeholder="copy.searchPlaceholder"
+              :aria-label="copy.searchAriaLabel"
               disabled
             />
             <IntegrationTilesLoading />
@@ -229,7 +239,8 @@
             <FeaturedIntegrations
               v-if="!filtersActive"
               :items="featured"
-              :context-labels="CONTEXTS"
+              :context-labels="contexts"
+              :labels="labels"
               @select="onSelect"
             />
 
@@ -241,12 +252,12 @@
                 id="marketplace-all"
                 class="text-title-sm text-(--text-default)"
               >
-                {{ filtersActive ? 'All integrations' : 'More integrations' }}
+                {{ filtersActive ? copy.allIntegrations : copy.moreIntegrations }}
               </h2>
               <PropertyFilter
                 v-bind="propertyFilterProps"
-                placeholder="Search integrations"
-                aria-label="Search integrations"
+                :placeholder="copy.searchPlaceholder"
+                :aria-label="copy.searchAriaLabel"
               />
 
               <EmptyState
@@ -254,12 +265,12 @@
                 v-if="status === 'no-match'"
                 size="medium"
                 icon="az az-filter-off"
-                title="No matching integrations"
-                description="No integration matches this search. Remove a filter to widen the results."
+                :title="copy.noMatchTitle"
+                :description="copy.noMatchDescription"
               >
                 <template #actions>
                   <Button
-                    label="Clear filters"
+                    :label="copy.clearFilters"
                     variant="outline"
                     size="small"
                     @click="clearFilters"
@@ -288,8 +299,13 @@
                   >
                     <template #actions>
                       <Button
-                        :label="item.status === 'installed' ? 'Configure' : 'Install'"
-                        :aria-label="`${item.status === 'installed' ? 'Configure' : 'Install'} ${item.name}`"
+                        :label="item.status === 'installed' ? copy.configure : copy.install"
+                        :aria-label="
+                          copy.tileActionAriaLabel(
+                            item.status === 'installed' ? copy.configure : copy.install,
+                            item.name
+                          )
+                        "
                         variant="outline"
                         size="small"
                         @click="(event: MouseEvent) => onSelect(event, item)"
@@ -309,7 +325,8 @@
       v-model:open="detailOpen"
       v-model:application="application"
       :integration="selected"
-      :context-label="CONTEXTS[selected.context]"
+      :context-label="contexts[selected.context]"
+      :labels="labels"
       :available="available"
       :installing="installing"
       :invalid="applicationInvalid"

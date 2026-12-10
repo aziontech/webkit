@@ -31,6 +31,7 @@
  "fileSources": [
   "sample.ts",
   "lib/release-impact.ts",
+  "lib/release-impact-copy.ts",
   "parts/release-impact-panel.vue",
   "parts/release-resource-card.vue",
   "types.ts",

@@ -14,6 +14,15 @@ const button = (root: HTMLElement, label: string) =>
     (item) => item.textContent?.trim() === label
   ) as HTMLButtonElement
 describe('account/account-mfa-settings', () => {
+  it('rewords the page and the table through labels', () => {
+    const view = render(MfaManagement, {
+      props: { labels: { title: 'Autenticação multifator', enabled: 'Ativado', retry: 'Tentar' } }
+    })
+    expect(view.getByText('Autenticação multifator')).toBeTruthy()
+    expect(view.getAllByText('Ativado').length).toBeGreaterThan(0)
+    expect(view.getAllByText('Not set up').length).toBeGreaterThan(0)
+  })
+
   it('warns about password-only people and confirms before requiring MFA', async () => {
     const view = render(MfaManagement)
     expect(view.container.textContent).toMatch(/2 of 5 people sign in with a password only/)

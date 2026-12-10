@@ -177,6 +177,7 @@ For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same ev
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `api-key-copy.ts`; pass `labels` with any key (`{ saveKey: 'Salvar chave' }`) to replace it.
 - **Title:** `Integration keys`; description: `Connect external services and integrations with your own API keys.` (Override per integration or surface.)
 - **Card heading:** `Connection`. **Rows:** `Provider` — `The integration or service the key belongs to.`; `API key` — the storage note, by default `Encrypted and stored for your workspace; sent only with requests to the selected provider.`; `Status` — `Whether a key is saved for this provider and if it works.`
 - **Status:** `No key saved`, `Saved`, `Testing`, `Connected`, `Connection failed`; the masked tail as given, e.g. `••••3f9a`.
@@ -232,5 +233,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/settings/settings-api-key/settings-api-key.vue` (`Saved`)
 - `blocks/settings/settings-api-key/sample.ts`
+- `blocks/settings/settings-api-key/api-key-copy.ts`
 - `blocks/settings/settings-api-key/parts/api-key-actions.vue`
 - `blocks/settings/settings-api-key/parts/api-key-status-row.vue`

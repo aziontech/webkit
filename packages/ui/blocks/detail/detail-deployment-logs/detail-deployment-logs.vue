@@ -3,6 +3,7 @@
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from './deployment-logs-copy'
   import { sampleSteps } from './sample'
 
   /** One step of the run with its own log lines; a step with status error is where the run failed. */
@@ -11,20 +12,27 @@
   /** Phased shows one log per step; complete shows every line as one log. */
   export type DeploymentLogsView = LogViewerStepsView
 
+  export type DeploymentLogsLabels = Partial<DeploymentLogsCopy>
+
   export interface DeploymentLogsProps {
     /** The steps of the run, in order. Left out, the sample run renders. */
     steps?: DeploymentLogsStep[]
     /** How long the settled run took, shown beside its outcome. */
     duration?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeploymentLogsLabels
   }
 
   const props = withDefaults(defineProps<DeploymentLogsProps>(), {
     steps: undefined,
-    duration: ''
+    duration: '',
+    labels: () => ({})
   })
 
   const view = defineModel<DeploymentLogsView>('view', { default: 'phased' })
   const openStepModel = defineModel<string | undefined>('openStep', { default: undefined })
+
+  const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 
   const steps = computed<DeploymentLogsStep[]>(() => props.steps ?? sampleSteps)
 
@@ -54,12 +62,12 @@
       steps.value.find((step) => step.status === 'running' || step.status === 'error')?.title ?? ''
   )
 
-  const stepTags: Partial<
-    Record<DeploymentLogsStep['status'], { label: string; severity: TagSeverity }>
-  > = {
-    error: { label: 'Failed', severity: 'danger' },
-    skipped: { label: 'Skipped', severity: 'neutral' }
-  }
+  const stepTags = computed<
+    Partial<Record<DeploymentLogsStep['status'], { label: string; severity: TagSeverity }>>
+  >(() => ({
+    error: { label: copy.value.stepFailed, severity: 'danger' },
+    skipped: { label: copy.value.stepSkipped, severity: 'neutral' }
+  }))
 </script>
 
 <template>
@@ -73,7 +81,7 @@
     :progress="!settled"
   >
     <template #header>
-      <h2 class="m-0 shrink-0 text-title-sm text-(--text-default)">Deployment logs</h2>
+      <h2 class="m-0 shrink-0 text-title-sm text-(--text-default)">{{ copy.title }}</h2>
       <div
         role="status"
         class="ms-auto flex min-w-0 items-center"
@@ -82,9 +90,9 @@
           v-if="!settled"
           class="flex min-w-0 items-center gap-(--spacing-sm)"
         >
-          <span class="shrink-0 text-label-sm text-(--text-default)"
-            >{{ doneCount }}/{{ steps.length }} steps</span
-          >
+          <span class="shrink-0 text-label-sm text-(--text-default)">{{
+            copy.stepsProgress(doneCount, steps.length)
+          }}</span>
           <span class="truncate text-label-sm text-(--text-muted)">{{ currentStep }}</span>
         </div>
         <div
@@ -93,14 +101,14 @@
         >
           <span class="flex shrink-0 whitespace-nowrap">
             <Tag
-              :label="failedStep ? `Failed: ${failedStep.title}` : 'Completed'"
+              :label="failedStep ? copy.failedAt(failedStep.title) : copy.completed"
               :severity="failedStep ? 'danger' : 'success'"
             />
           </span>
           <span
             v-if="duration"
             class="whitespace-nowrap text-label-sm text-(--text-muted)"
-            >{{ failedStep ? `Failed after ${duration}` : `Deployed in ${duration}` }}</span
+            >{{ failedStep ? copy.failedAfter(duration) : copy.deployedIn(duration) }}</span
           >
         </div>
       </div>
@@ -116,11 +124,7 @@
       v-if="failedStep"
       #step-empty="{ step }"
     >
-      {{
-        step.status === 'skipped'
-          ? `Never ran. The deployment stopped at ${failedStep.title}.`
-          : 'No log lines yet.'
-      }}
+      {{ step.status === 'skipped' ? copy.neverRan(failedStep.title) : copy.noLines }}
     </template>
   </LogViewer.Steps>
 </template>

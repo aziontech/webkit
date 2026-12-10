@@ -4,15 +4,19 @@
   import Item from '@aziontech/ui/item-root'
   import Popover from '@aziontech/ui/popover'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { QueryEntry } from '../lib/event-query'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 
   export interface RecentQueriesProps {
     /** The last queries run, newest first. */
     entries: QueryEntry[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<RecentQueriesProps>()
+  const props = withDefaults(defineProps<RecentQueriesProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     apply: [entry: QueryEntry]
@@ -20,6 +24,8 @@
   }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -30,12 +36,12 @@
     size="small"
   >
     <Popover.Trigger>
-      <Tooltip content="Recent queries">
+      <Tooltip :content="copy.recentQueries">
         <IconButton
           icon="az az-history"
           variant="outline"
           size="medium"
-          aria-label="Recent queries"
+          :aria-label="copy.recentQueries"
           data-testid="recent-queries__trigger"
         />
       </Tooltip>
@@ -46,12 +52,12 @@
         data-testid="recent-queries"
       >
         <h2 class="px-(--spacing-xs) pt-(--spacing-2xs) text-label-sm text-(--text-muted)">
-          Recent queries
+          {{ copy.recentQueries }}
         </h2>
         <ul
           v-if="entries.length"
           class="flex flex-col"
-          aria-label="Recent queries"
+          :aria-label="copy.recentQueries"
         >
           <li
             v-for="entry in entries"
@@ -79,14 +85,14 @@
           v-else
           class="px-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          Queries you run appear here.
+          {{ copy.recentEmpty }}
         </p>
         <div
           v-if="entries.length"
           class="border-t border-(--border-default) pt-(--spacing-2xs)"
         >
           <Button
-            label="Clear history"
+            :label="copy.clearHistory"
             variant="ghost"
             size="small"
             data-testid="recent-queries__clear"

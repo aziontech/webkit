@@ -14,7 +14,8 @@
   import Wizard from '@aziontech/ui/wizard'
   import { computed, reactive, ref, watch } from 'vue'
 
-  import { listFields, types } from './lib/access-list'
+  import { listFieldsFor, typeOptions } from './lib/access-list'
+  import { WIZARD_COPY, type WizardCopy } from './lib/wizard-copy'
   import PolicyPickerStep from './parts/policy-picker-step.vue'
   import ReviewStep from './parts/review-step.vue'
   import WizardFrame from './parts/wizard-frame.vue'
@@ -34,6 +35,9 @@
     CreateWizardValues
   } from './types'
 
+  /** The wizard's own copy; any key replaces the English default. */
+  export type CreateWizardLabels = Partial<WizardCopy>
+
   export interface CreateWizardProps {
     /** The policies to pick from. Left out, the sample renders. */
     policies?: CreateWizardPolicy[]
@@ -47,6 +51,8 @@
     loading?: boolean
     /** Why the create request failed, shown in an error toast with Retry. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateWizardLabels
   }
 
   type FieldName = 'name' | 'type' | 'items'
@@ -69,7 +75,8 @@
     defaultPolicy: '',
     defaultValues: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -77,10 +84,12 @@
     cancel: [event: MouseEvent | KeyboardEvent]
   }>()
 
-  const breadcrumb = [
-    { label: 'Access Lists', href: '/access-lists' },
-    { label: 'Create access list' }
-  ]
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
+  const types = computed(() => typeOptions(copy.value))
+  const breadcrumb = computed(() => [
+    { label: copy.value.accessLists, href: '/access-lists' },
+    { label: copy.value.title }
+  ])
   const policies = computed<CreateWizardPolicy[]>(() => props.policies ?? samplePolicies)
 
   const current = ref<string>(props.defaultStep)
@@ -103,38 +112,36 @@
   const definitions = computed((): StepDefinition[] => [
     {
       value: 'where-it-runs',
-      title: 'Where it runs',
-      description: 'Select the policy whose rules match it. It needs IP filtering on.',
+      title: copy.value.whereTitle,
+      description: copy.value.whereDescription,
       fields: []
     },
     ...(moduleMissing.value
       ? [
           {
             value: 'module',
-            title: 'IP filtering',
-            description: 'Off on ' + choice.value + '.',
+            title: copy.value.moduleTitle,
+            description: copy.value.moduleDescription(choice.value),
             fields: []
           }
         ]
       : []),
     {
       value: 'general',
-      title: 'General',
-      description:
-        'Build allowlists, blocklists and greylists from IP addresses, countries or ASNs, and use them in policy rules.',
+      title: copy.value.generalTitle,
+      description: copy.value.generalDescription,
       fields: ['name']
     },
     {
       value: 'settings',
-      title: 'List settings',
-      description:
-        'The kind of entry the list holds, and the entries themselves. The type cannot be changed after the list is created, because every entry is validated against it.',
+      title: copy.value.settingsTitle,
+      description: copy.value.settingsDescription,
       fields: ['type', 'items']
     },
     {
       value: 'review',
-      title: 'Review',
-      description: 'Check what is created and where it runs. Edit any part, then create the list.',
+      title: copy.value.reviewTitle,
+      description: copy.value.reviewDescription,
       fields: []
     }
   ])
@@ -156,15 +163,15 @@
   const byValue = (value: string) =>
     definitions.value.find((entry) => entry.value === value) ?? definitions.value[0]
 
-  const listField = computed(() => listFields[form.type])
+  const listField = computed(() => listFieldsFor(copy.value)[form.type])
 
   const validate = (fields: FieldName[]) => {
     for (const field of fields) delete errors[field]
     if (fields.includes('name') && !form.name.trim()) {
-      errors.name = { type: 'required', message: 'This field is required.' }
+      errors.name = { type: 'required', message: copy.value.required }
     }
     if (fields.includes('items') && !form.items.trim()) {
-      errors.items = { type: 'required', message: 'This field is required.' }
+      errors.items = { type: 'required', message: copy.value.required }
     }
     return fields.every((field) => !errors[field])
   }
@@ -187,7 +194,7 @@
       )
     )
   )
-  const typeLabel = computed(() => types.find((option) => option.value === form.type)?.label)
+  const typeLabel = computed(() => types.value.find((option) => option.value === form.type)?.label)
   const editStep = (value: string) => {
     current.value = value
   }
@@ -229,9 +236,9 @@
     () => props.error,
     (message) => {
       if (!message) return
-      toast.error(`Could not create ${form.name.trim() || 'the access list'}.`, {
+      toast.error(copy.value.createError(form.name.trim()), {
         description: message,
-        action: { label: 'Retry', onClick: (event: MouseEvent) => commit(event) }
+        action: { label: copy.value.retry, onClick: (event: MouseEvent) => commit(event) }
       })
     },
     { immediate: true }
@@ -242,12 +249,13 @@
   <WizardFrame
     data-block="create/create-wizard"
     v-model="stepIndex"
-    back-label="Back to access lists"
+    :back-label="copy.backLabel"
     :breadcrumb="breadcrumb"
-    title="Create access list"
-    description="An access list groups IP addresses, countries or ASNs that policy rules match on. Answer each step, review, then create it."
-    submit-label="Create access list"
-    :shortcut-label="stepIndex === definitions.length - 1 ? 'Create access list' : 'Next step'"
+    :title="copy.title"
+    :description="copy.description"
+    :submit-label="copy.title"
+    :shortcut-label="stepIndex === definitions.length - 1 ? copy.title : copy.nextStep"
+    :labels="labels"
     :loading="loading"
     :guard="guard"
     @next="onNext"
@@ -255,20 +263,21 @@
     @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"
   >
     <Wizard.Step
-      title="Where it runs"
+      :title="copy.whereTitle"
       :description="byValue('where-it-runs').description"
     >
       <PolicyPickerStep
         :policies="policies"
         :choice="choice"
         :missing="whereMissing"
+        :labels="labels"
         @answer="answer"
       />
     </Wizard.Step>
     <Wizard.Step
       v-if="moduleMissing"
-      title="IP filtering"
-      :description="'Off on ' + choice + '.'"
+      :title="copy.moduleTitle"
+      :description="copy.moduleDescription(choice)"
     >
       <Card :padded="false">
         <template #default>
@@ -276,37 +285,30 @@
             <Alert
               severity="warning"
               size="small"
-              :label="
-                'An access list is only read by policy rules, and ' +
-                choice +
-                ' has IP filtering off, so nothing reads this one until the module is on.'
-              "
+              :label="copy.moduleAlert(choice)"
             />
 
             <Field.Label>
               <Field orientation="horizontal">
                 <Switch v-model="enableModule" />
                 <Field.Content>
-                  <Field.Title> Turn on IP filtering </Field.Title>
+                  <Field.Title>{{ copy.moduleSwitchTitle }}</Field.Title>
                   <Field.Description>
-                    {{
-                      'Turns on IP filtering for ' + choice + ' when this access list is created.'
-                    }}
+                    {{ copy.moduleSwitchDescription(choice) }}
                   </Field.Description>
                 </Field.Content>
               </Field>
             </Field.Label>
 
             <p class="text-body-sm text-(--text-muted)">
-              Leaving it off still creates the access list. It is not read until someone turns IP
-              filtering on.
+              {{ copy.moduleNote }}
             </p>
           </div>
         </template>
       </Card>
     </Wizard.Step>
     <Wizard.Step
-      title="General"
+      :title="copy.generalTitle"
       :description="byValue('general').description"
     >
       <section
@@ -318,15 +320,15 @@
               <Item.List>
                 <SettingsRow
                   required
-                  title="Name"
-                  description="Give a unique and descriptive name to identify the access list."
+                  :title="copy.nameTitle"
+                  :description="copy.nameDescription"
                 >
                   <Input
                     v-model="form.name"
                     size="large"
                     class="w-full"
-                    aria-label="Name"
-                    placeholder="office-ranges"
+                    :aria-label="copy.nameTitle"
+                    :placeholder="copy.namePlaceholder"
                     autocomplete="off"
                     required
                     :invalid="errors.name?.type === 'required'"
@@ -346,7 +348,7 @@
       </section>
     </Wizard.Step>
     <Wizard.Step
-      title="List settings"
+      :title="copy.settingsTitle"
       :description="byValue('settings').description"
     >
       <section
@@ -357,7 +359,7 @@
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Type"
+                  :title="copy.typeTitle"
                   variant="stacked"
                 >
                   <RadioGroup
@@ -365,7 +367,7 @@
                     variant="card"
                     class="w-full"
                     name="access-lists-type"
-                    aria-label="Type"
+                    :aria-label="copy.typeTitle"
                   >
                     <RadioGroup.Item
                       v-for="option in types"
@@ -408,7 +410,7 @@
       </section>
     </Wizard.Step>
     <Wizard.Step
-      title="Review"
+      :title="copy.reviewTitle"
       :description="byValue('review').description"
     >
       <ReviewStep
@@ -419,6 +421,7 @@
         :choice="choice"
         :module-missing="moduleMissing"
         :enable-module="enableModule"
+        :labels="labels"
         @edit="editStep"
       />
     </Wizard.Step>

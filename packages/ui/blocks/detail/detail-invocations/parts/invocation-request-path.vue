@@ -4,6 +4,9 @@
   import Subheader from '@aziontech/ui/subheader'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { INVOCATIONS_COPY, type InvocationsCopy } from '../invocations-copy'
 
   /** One resource on the request path. */
   export interface InvocationPathNode {
@@ -28,13 +31,19 @@
   export interface InvocationRequestPathProps {
     /** The resources the request travelled, in order. */
     path: InvocationPathNode[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<InvocationsCopy>
   }
 
-  defineProps<InvocationRequestPathProps>()
+  const props = withDefaults(defineProps<InvocationRequestPathProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'show-span': [spanId: string]
   }>()
+
+  const copy = computed<InvocationsCopy>(() => ({ ...INVOCATIONS_COPY, ...props.labels }))
 
   const FLOW_NODE_CARD_CLASS =
     'flex w-full min-w-0 flex-col ' +
@@ -45,19 +54,19 @@
 
 <template>
   <section
-    aria-label="Request path"
+    :aria-label="copy.pathTitle"
     class="flex min-w-0 flex-col gap-(--layout-group-gap)"
   >
     <Subheader
-      title="Request path"
-      description="The resources this invocation travelled, and the time it spent in each one."
+      :title="copy.pathTitle"
+      :description="copy.pathDescription"
       size="small"
     />
     <div class="rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised)">
       <FlowDiagram
         align="start"
         :show-ports="false"
-        aria-label="Request path"
+        :aria-label="copy.pathTitle"
       >
         <FlowDiagram.Node
           v-for="node in path"
@@ -95,12 +104,12 @@
                 v-if="node.spanId"
                 class="ms-auto flex shrink-0 items-center"
               >
-                <Tooltip :content="`Show ${node.title} in the trace`">
+                <Tooltip :content="copy.showInTrace(node.title)">
                   <IconButton
                     icon="az az-align-left"
                     variant="outline"
                     size="small"
-                    :aria-label="`Show ${node.title} in the trace`"
+                    :aria-label="copy.showInTrace(node.title)"
                     @click="emit('show-span', node.spanId)"
                   />
                 </Tooltip>

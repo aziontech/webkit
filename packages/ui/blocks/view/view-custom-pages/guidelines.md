@@ -140,6 +140,7 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 - **Statuses:** Active, Inactive.
 - **Empty:** No custom pages yet, then one sentence on what a custom page does.
 - **Errors:** say what to enter: Enter a name., Select a connector., Start the path with a slash, such as /404.html.
+- **Translate or reword through `labels`:** every string lives in `lib/custom-pages-copy.ts`; pass `labels` with any key (`{ title: 'Error pages' }`) to replace it. The page passes them to its parts, and `customPageResourceOf(copy)` builds the definition from the same catalog.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility

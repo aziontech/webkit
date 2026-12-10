@@ -29,6 +29,7 @@
   },
   "files": [
     "sample.ts",
+    "breakdown-copy.ts",
     "parts/contributors-table.vue",
     "parts/spend-card.vue",
     "composables/use-narrow-viewport.ts"

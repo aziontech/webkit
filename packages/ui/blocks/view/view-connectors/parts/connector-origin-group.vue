@@ -12,6 +12,7 @@
   import { computed } from 'vue'
 
   import { addressErrors, type ConnectorFieldErrors } from '../lib/connector-resource'
+  import { CONNECTORS_COPY, type ConnectorsCopy } from '../lib/connectors-copy'
   import type { ViewConnectorsAddress, ViewConnectorsFormValues } from './connector-form.vue'
 
   export interface ViewConnectorsOriginGroupProps {
@@ -21,32 +22,42 @@
     showAddressErrors?: boolean
     /** The buckets of the account, offered for an Object Storage connector. */
     buckets?: string[]
+    /** Replaces any string of the band's copy, key by key. */
+    labels?: Partial<ConnectorsCopy>
   }
 
   const props = withDefaults(defineProps<ViewConnectorsOriginGroupProps>(), {
     showAddressErrors: false,
-    buckets: () => []
+    buckets: () => [],
+    labels: () => ({})
   })
 
   const values = defineModel<ViewConnectorsFormValues>('values', { required: true })
 
-  const ADDRESS_COLUMNS = [
-    { key: 'address', label: 'Address', placeholder: 'origin.example.com', required: true },
-    { key: 'port', label: 'Port', required: true },
-    { key: 'role', label: 'Role' },
-    { key: 'weight', label: 'Weight' }
-  ]
+  const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
 
-  const ROLE_OPTIONS = [
-    { value: 'primary', label: 'Primary' },
-    { value: 'backup', label: 'Backup' }
-  ]
+  const addressColumns = computed(() => [
+    {
+      key: 'address',
+      label: copy.value.addressColumn,
+      placeholder: copy.value.addressPlaceholder,
+      required: true
+    },
+    { key: 'port', label: copy.value.portColumn, required: true },
+    { key: 'role', label: copy.value.roleColumn },
+    { key: 'weight', label: copy.value.weightColumn }
+  ])
 
-  const METHOD_OPTIONS = [
-    { value: 'round_robin', label: 'Round robin' },
-    { value: 'least_connections', label: 'Least connections' },
-    { value: 'ip_hash', label: 'IP hash' }
-  ]
+  const roleOptions = computed(() => [
+    { value: 'primary', label: copy.value.rolePrimary },
+    { value: 'backup', label: copy.value.roleBackup }
+  ])
+
+  const methodOptions = computed(() => [
+    { value: 'round_robin', label: copy.value.methodRoundRobin },
+    { value: 'least_connections', label: copy.value.methodLeastConnections },
+    { value: 'ip_hash', label: copy.value.methodIpHash }
+  ])
 
   const newAddress = (): ViewConnectorsAddress => ({
     address: '',
@@ -57,21 +68,23 @@
 
   const bucketOptions = computed(() => props.buckets.map((value) => ({ value, label: value })))
   const rowErrors = computed(() =>
-    props.showAddressErrors ? values.value.addresses.map((row) => addressErrors(row)) : []
+    props.showAddressErrors
+      ? values.value.addresses.map((row) => addressErrors(row, copy.value))
+      : []
   )
   const methodLabel = (value: string) =>
-    METHOD_OPTIONS.find((option) => option.value === value)?.label ?? ''
+    methodOptions.value.find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
   <SettingsGroup
-    label="Origin"
+    :label="copy.originTitle"
     :hint="
       values.type === 'http'
-        ? 'The servers that answer the requests. Backups take traffic only when every primary fails.'
+        ? copy.originHttpHint
         : values.type === 'storage'
-          ? 'The bucket the files are read from, and the folder inside it.'
-          : 'The endpoint the stream is pulled from.'
+          ? copy.originStorageHint
+          : copy.originLiveIngestHint
     "
     anchor="origin"
   >
@@ -80,22 +93,22 @@
         <Item.List>
           <template v-if="values.type === 'http'">
             <SettingsRow
-              title="Addresses"
+              :title="copy.addressesTitle"
               required
               variant="stacked"
-              description="Hostnames or IP addresses, each with its port. A higher weight gets more of the traffic."
+              :description="copy.addressesDescription"
             >
               <AttributeEditor
                 id="connector-addresses"
                 v-model:items="values.addresses"
-                :definition="ADDRESS_COLUMNS"
+                :definition="addressColumns"
                 :new-item="newAddress"
                 :min-items="1"
                 :limit="20"
                 :errors="rowErrors"
-                add-button-label="Add address"
-                remove-button-label="Remove address"
-                aria-label="Addresses"
+                :add-button-label="copy.addAddress"
+                :remove-button-label="copy.removeAddress"
+                :aria-label="copy.addressesTitle"
               >
                 <template #cell-port="{ value, update, invalid }">
                   <NumberInput
@@ -104,7 +117,7 @@
                     :max="65535"
                     :show-buttons="false"
                     nullable
-                    aria-label="Port"
+                    :aria-label="copy.portColumn"
                     :invalid="invalid"
                     @update:model-value="update"
                   />
@@ -112,10 +125,10 @@
                 <template #cell-role="{ value, update }">
                   <Select
                     :model-value="value"
-                    :options="ROLE_OPTIONS"
+                    :options="roleOptions"
                     @update:model-value="update"
                   >
-                    <Select.Trigger aria-label="Role" />
+                    <Select.Trigger :aria-label="copy.roleColumn" />
                     <Select.Content />
                   </Select>
                 </template>
@@ -125,7 +138,7 @@
                     :min="1"
                     :max="10"
                     nullable
-                    aria-label="Weight"
+                    :aria-label="copy.weightColumn"
                     :invalid="invalid"
                     @update:model-value="update"
                   />
@@ -138,64 +151,64 @@
               >
             </SettingsRow>
             <SettingsRow
-              title="Load balancer"
+              :title="copy.loadBalancerTitle"
               variant="compact"
-              description="Spread the requests across the primary addresses instead of sending them all to the first."
+              :description="copy.loadBalancerDescription"
             >
               <Switch
                 v-model="values.loadBalancer"
-                aria-label="Load balancer"
+                :aria-label="copy.loadBalancerTitle"
               />
             </SettingsRow>
             <template v-if="values.loadBalancer">
               <SettingsRow
-                title="Method"
+                :title="copy.methodTitle"
                 :depth="1"
-                description="How the next address is picked."
+                :description="copy.methodDescription"
               >
                 <Select
                   v-model="values.balanceMethod"
-                  :options="METHOD_OPTIONS"
+                  :options="methodOptions"
                   :display-value="methodLabel"
                   size="large"
                   class="w-full"
                 >
-                  <Select.Trigger aria-label="Method" />
+                  <Select.Trigger :aria-label="copy.methodTitle" />
                   <Select.Content />
                 </Select>
               </SettingsRow>
               <SettingsRow
-                title="Retries"
+                :title="copy.retriesTitle"
                 :depth="1"
-                description="How many other addresses a failed request tries before it returns an error."
+                :description="copy.retriesDescription"
               >
                 <NumberInput
                   v-model="values.maxRetries"
                   :min="0"
                   :max="5"
                   size="large"
-                  aria-label="Retries"
+                  :aria-label="copy.retriesTitle"
                 />
               </SettingsRow>
             </template>
           </template>
           <template v-else-if="values.type === 'storage'">
             <SettingsRow
-              title="Bucket"
+              :title="copy.bucketTitle"
               required
-              description="An Object Storage bucket of this account."
+              :description="copy.bucketDescription"
             >
               <Select
                 v-model="values.bucket"
                 :options="bucketOptions"
-                placeholder="Select a bucket"
+                :placeholder="copy.bucketPlaceholder"
                 size="large"
                 class="w-full"
                 required
                 :invalid="!!errors.bucket"
               >
                 <Select.Trigger
-                  aria-label="Bucket"
+                  :aria-label="copy.bucketTitle"
                   :aria-describedby="errors.bucket ? 'connector-bucket-message' : undefined"
                 />
                 <Select.Content />
@@ -207,31 +220,31 @@
               >
             </SettingsRow>
             <SettingsRow
-              title="Prefix"
-              description="The folder the files are read from. Leave it empty to read from the root of the bucket."
+              :title="copy.prefixTitle"
+              :description="copy.prefixDescription"
             >
               <Input
                 v-model="values.prefix"
                 size="large"
                 class="w-full"
-                aria-label="Prefix"
-                placeholder="/public"
+                :aria-label="copy.prefixTitle"
+                :placeholder="copy.prefixPlaceholder"
                 autocomplete="off"
               />
             </SettingsRow>
           </template>
           <SettingsRow
             v-else
-            title="Endpoint"
+            :title="copy.endpointTitle"
             required
-            description="The hostname the live stream is ingested on."
+            :description="copy.endpointDescription"
           >
             <Input
               v-model="values.endpoint"
               size="large"
               class="w-full"
-              aria-label="Endpoint"
-              placeholder="ingest.example.com"
+              :aria-label="copy.endpointTitle"
+              :placeholder="copy.endpointPlaceholder"
               autocomplete="off"
               required
               :invalid="!!errors.endpoint"

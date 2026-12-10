@@ -37,6 +37,7 @@
   "parts/team-permissions-field.vue",
   "parts/team-status-group.vue",
   "composables/use-team-leave-guard.ts",
-  "lib/team-form.ts"
+  "lib/team-form.ts",
+  "lib/team-permissions-copy.ts"
  ]
 }

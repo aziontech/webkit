@@ -126,4 +126,20 @@ describe('create-deploy-progress-dialog', () => {
     await fireEvent.click(within(progress).getByRole('button', { name: 'Hide' }))
     expect(await screen.findByText(/It keeps running if you leave/, visible, wait)).toBeTruthy()
   })
+
+  it('renames its actions and filter through labels', async () => {
+    render(CreateDeployProgressDialog, {
+      props: {
+        labels: {
+          hide: 'Ocultar',
+          filterLabel: 'Filtrar por status',
+          showProgress: 'Ver progresso'
+        }
+      }
+    })
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('button', { name: 'Ocultar' })).toBeTruthy()
+    expect(within(dialog).getByLabelText('Filtrar por status')).toBeTruthy()
+    expect(within(dialog).getByRole('list', { name: 'Deployment Settings' })).toBeTruthy()
+  })
 })

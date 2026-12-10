@@ -7,8 +7,10 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import { optionLabel } from '../lib/option-label'
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDeployableCipherSuites as cipherSuiteOptions,
     sampleDeployableHttp3Ports as http3PortOptions,
@@ -18,7 +20,18 @@
   } from '../sample'
   import { useDeployableSettingsContext } from '../use-deployable-settings'
 
+  export interface DeployableProtocolGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableProtocolGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, saving, secure, setHttps, setHttp3 } = useDeployableSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const portsLabel = (values: number[]) =>
     values.map((value) => optionLabel([...httpPortOptions, ...httpsPortOptions])(value)).join(', ')
@@ -28,43 +41,43 @@
 
 <template>
   <SettingsGroup
-    label="Protocol settings"
-    hint="Which protocols and ports this resource answers on, and the TLS floor it accepts."
+    :label="copy.protocolSettingsLabel"
+    :hint="copy.deployableProtocolHint"
     anchor="protocol-settings"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="HTTP ports"
-            description="The ports this resource answers plain HTTP on."
+            :title="copy.httpPortsTitle"
+            :description="copy.deployableHttpPortsDescription"
           >
             <MultiSelect
               :options="httpPortOptions"
               v-model="form.protocols.httpPorts"
               size="large"
               class="w-full"
-              placeholder="Select an HTTP port"
+              :placeholder="copy.httpPortsPlaceholder"
               :readonly="saving"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger aria-label="HTTP ports" />
+              <MultiSelect.Trigger :aria-label="copy.httpPortsTitle" />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.httpPorts.length"
               id="http-ports-message"
-              >{{ 'Select at least one HTTP port.' }}</FieldError
+              >{{ copy.httpPortsRequired }}</FieldError
             >
           </SettingsRow>
           <SettingsRow
-            title="HTTPS support"
-            description="Answer on both HTTP and HTTPS. Required by HTTP/3 and by mutual authentication."
+            :title="copy.httpsSupportTitle"
+            :description="copy.deployableHttpsSupportDescription"
             variant="compact"
           >
             <Switch
               :model-value="form.protocols.useHttps"
-              aria-label="HTTPS support"
+              :aria-label="copy.httpsSupportTitle"
               :readonly="saving"
               @update:model-value="setHttps"
             />
@@ -72,35 +85,35 @@
           <SettingsRow
             v-if="form.protocols.useHttps"
             key="https-ports"
-            title="HTTPS ports"
-            description="The ports this resource answers TLS traffic on."
+            :title="copy.httpsPortsTitle"
+            :description="copy.deployableHttpsPortsDescription"
           >
             <MultiSelect
               :options="httpsPortOptions"
               v-model="form.protocols.httpsPorts"
               size="large"
               class="w-full"
-              placeholder="Select an HTTPS port"
+              :placeholder="copy.httpsPortsPlaceholder"
               :readonly="saving"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger aria-label="HTTPS ports" />
+              <MultiSelect.Trigger :aria-label="copy.httpsPortsTitle" />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.httpsPorts.length"
               id="https-ports-message"
-              >{{ 'Select at least one HTTPS port.' }}</FieldError
+              >{{ copy.httpsPortsRequired }}</FieldError
             >
           </SettingsRow>
           <SettingsRow
-            title="HTTP/3 support"
-            description="Serve over HTTP/3 (QUIC) where the client supports it. Turns HTTPS support on with it."
+            :title="copy.http3SupportTitle"
+            :description="copy.deployableHttp3SupportDescription"
             variant="compact"
           >
             <Switch
               :model-value="form.protocols.useHttp3"
-              aria-label="HTTP/3 support"
+              :aria-label="copy.http3SupportTitle"
               :readonly="saving"
               @update:model-value="setHttp3"
             />
@@ -108,32 +121,32 @@
           <SettingsRow
             v-if="form.protocols.useHttp3"
             key="http3-ports"
-            title="HTTP/3 ports"
-            description="The ports QUIC is answered on."
+            :title="copy.http3PortsTitle"
+            :description="copy.http3PortsDescription"
           >
             <MultiSelect
               :options="http3PortOptions"
               v-model="form.protocols.http3Ports"
               size="large"
               class="w-full"
-              placeholder="Select an HTTP/3 port"
+              :placeholder="copy.http3PortsPlaceholder"
               :readonly="saving"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger aria-label="HTTP/3 ports" />
+              <MultiSelect.Trigger :aria-label="copy.http3PortsTitle" />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.http3Ports.length"
               id="http3-ports-message"
-              >{{ 'Select at least one HTTP/3 port.' }}</FieldError
+              >{{ copy.http3PortsRequired }}</FieldError
             >
           </SettingsRow>
           <SettingsRow
             v-if="secure"
             key="tls-version"
-            title="Minimum TLS version"
-            description="The oldest TLS version a client may negotiate with."
+            :title="copy.minimumTlsTitle"
+            :description="copy.deployableMinimumTlsDescription"
           >
             <Select
               :options="tlsVersionOptions"
@@ -145,7 +158,7 @@
             >
               <Select.Trigger
                 class="w-full"
-                aria-label="Minimum TLS version"
+                :aria-label="copy.minimumTlsTitle"
               />
               <Select.Content />
             </Select>
@@ -153,8 +166,8 @@
           <SettingsRow
             v-if="secure"
             key="cipher-suite"
-            title="Cipher suite"
-            description="The set of ciphers offered during the handshake."
+            :title="copy.cipherSuiteTitle"
+            :description="copy.deployableCipherSuiteDescription"
           >
             <Select
               :options="cipherSuiteOptions"
@@ -166,7 +179,7 @@
             >
               <Select.Trigger
                 class="w-full"
-                aria-label="Cipher suite"
+                :aria-label="copy.cipherSuiteTitle"
               />
               <Select.Content />
             </Select>

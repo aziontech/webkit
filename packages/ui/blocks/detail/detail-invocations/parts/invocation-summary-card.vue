@@ -8,8 +8,14 @@
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import type { InvocationsFunction, InvocationsInvocation } from '../detail-invocations.vue'
+  import {
+    INVOCATIONS_COPY,
+    type InvocationsCopy,
+    invocationStatusLabel
+  } from '../invocations-copy'
   import { formatInvocationTime } from '../invocations-format'
 
   export interface InvocationSummaryCardProps {
@@ -25,9 +31,13 @@
     running: boolean
     /** The started, completed, duration and location facts. */
     facts: { label: string; value: string }[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<InvocationsCopy>
   }
 
-  defineProps<InvocationSummaryCardProps>()
+  const props = withDefaults(defineProps<InvocationSummaryCardProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     replay: [event: MouseEvent]
@@ -37,6 +47,8 @@
       value: DropdownMenuItemValue
     ]
   }>()
+
+  const copy = computed<InvocationsCopy>(() => ({ ...INVOCATIONS_COPY, ...props.labels }))
 
   const { formatDate } = useLocale()
   const formatTime = (value: Date) => formatInvocationTime(formatDate, value)
@@ -61,7 +73,7 @@
           />
           <div class="flex min-w-0 max-w-1/2 shrink-0">
             <Tooltip
-              :content="`Open ${fn.name} in Functions`"
+              :content="copy.openFunction(fn.name)"
               class="w-full"
             >
               <Link
@@ -80,21 +92,21 @@
           <CopyButton
             variant="outline"
             :value="run.id"
-            aria-label="Copy invocation ID"
+            :aria-label="copy.copyInvocationId"
             class="shrink-0"
             size="small"
           />
           <StatusIndicator
             :severity="severity"
             :loading="running"
-            :label="run.status"
+            :label="invocationStatusLabel(copy, run.status)"
             class="shrink-0"
           />
         </div>
 
         <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
           <Button
-            label="Replay"
+            :label="copy.replay"
             variant="secondary"
             size="medium"
             icon="az az-replay"
@@ -108,9 +120,9 @@
             @select="(_event, value) => emit('pick', String(value))"
           >
             <DropdownMenu.Trigger>
-              <Tooltip content="Pick another invocation of this function">
+              <Tooltip :content="copy.recentTooltip">
                 <Button
-                  label="Recent"
+                  :label="copy.recent"
                   variant="outline"
                   size="medium"
                   icon="az az-history"
@@ -118,7 +130,7 @@
               </Tooltip>
             </DropdownMenu.Trigger>
 
-            <DropdownMenu.Group label="Recent invocations">
+            <DropdownMenu.Group :label="copy.recentGroup">
               <DropdownMenu.Item
                 v-for="option in runs"
                 :key="option.id"
@@ -128,7 +140,8 @@
               >
                 <template #trailing>
                   <span class="text-label-sm text-(--text-muted)">
-                    {{ option.status }} · {{ formatTime(option.startedAt) }}
+                    {{ invocationStatusLabel(copy, option.status) }} ·
+                    {{ formatTime(option.startedAt) }}
                   </span>
                 </template>
               </DropdownMenu.Item>
@@ -141,12 +154,12 @@
             @select="(event, value) => emit('invocation-action', event, value)"
           >
             <DropdownMenu.Trigger>
-              <Tooltip content="Invocation actions">
+              <Tooltip :content="copy.actions">
                 <IconButton
                   icon="az az-ellipsis"
                   variant="outline"
                   size="medium"
-                  aria-label="Invocation actions"
+                  :aria-label="copy.actions"
                 />
               </Tooltip>
             </DropdownMenu.Trigger>
@@ -154,7 +167,7 @@
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="events"
-                label="Open in Real-Time Events"
+                :label="copy.openEvents"
               >
                 <template #leading>
                   <i
@@ -165,7 +178,7 @@
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 value="settings"
-                label="Function settings"
+                :label="copy.functionSettings"
               >
                 <template #leading>
                   <i
@@ -207,7 +220,7 @@
           <CopyButton
             variant="outline"
             :value="run.trigger"
-            aria-label="Copy the request that triggered this invocation"
+            :aria-label="copy.copyTrigger"
             class="shrink-0"
             size="small"
           />

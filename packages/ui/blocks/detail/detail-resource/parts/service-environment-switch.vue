@@ -5,16 +5,21 @@
   import Tag from '@aziontech/ui/tag'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { serviceEnvironments as environments } from '../sample'
 
   export interface ServiceEnvironmentSwitchProps {
     /** The service name, the last crumb before the environment. */
     service: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ServiceEnvironmentSwitchProps>()
+  const props = withDefaults(defineProps<ServiceEnvironmentSwitchProps>(), { labels: () => ({}) })
 
   const environment = defineModel<string>('environment', { required: true })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const environmentQuery = ref('')
   const environmentMatches = computed(() => {
@@ -27,7 +32,7 @@
 <template>
   <ConsoleLayout.Breadcrumb
     :items="[
-      { label: 'Services', href: '/services' },
+      { label: copy.breadcrumbServices, href: '/services' },
       { label: service, href: '/services/1020655' }
     ]"
   >
@@ -47,14 +52,14 @@
         }
       "
     >
-      <Select.Trigger aria-label="Switch environment" />
-      <Select.Content :no-match="`No environments match “${environmentQuery}”.`">
+      <Select.Trigger :aria-label="copy.switchEnvironment" />
+      <Select.Content :no-match="copy.environmentNoMatch(environmentQuery)">
         <template #search>
           <Input
             v-model="environmentQuery"
             size="small"
-            placeholder="Search environments"
-            aria-label="Search environments"
+            :placeholder="copy.searchEnvironments"
+            :aria-label="copy.searchEnvironments"
             @keydown.home.stop
             @keydown.end.stop
           >
@@ -68,7 +73,7 @@
         </template>
         <Select.Group
           v-if="environmentMatches.length"
-          label="Environments"
+          :label="copy.environmentsGroup"
         >
           <Select.Item
             v-for="option in environmentMatches"
@@ -95,7 +100,7 @@
                 class="az az-circle-plus"
                 aria-hidden="true"
               />
-              Add environment
+              {{ copy.addEnvironment }}
             </span>
           </Select.Item>
         </template>

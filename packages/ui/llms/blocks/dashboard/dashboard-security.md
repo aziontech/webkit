@@ -221,6 +221,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `security-copy.ts`; pass `labels` with any key (`{ requestsBlocked: 'Requisições bloqueadas' }`) to replace it.
 - **Title:** `Security`. **Description:** `Requests your rules blocked and inspected, and the settings that need a decision.`
 - **Attention title:** the problem as a statement. `Service without a rule set`.
 - **Attention description:** one sentence of evidence with a figure. `SQL injection against the API rose 64% in the last hour.`
@@ -276,3 +277,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/dashboard/dashboard-security/parts/security-dialog.vue`
 - `blocks/dashboard/dashboard-security/parts/source-ip-search.vue`
 - `blocks/dashboard/dashboard-security/security-cards.ts`
+- `blocks/dashboard/dashboard-security/security-copy.ts`

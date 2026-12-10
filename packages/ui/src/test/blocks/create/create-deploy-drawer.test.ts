@@ -195,4 +195,14 @@ describe('create-deploy-drawer#Dependencies', () => {
     ).toBeTruthy()
     expect(panel.getByText('web-app-config references no other resources.')).toBeTruthy()
   })
+
+  it('renames its sections and footer through labels', async () => {
+    render(CreateDeployDrawer, {
+      props: { open: true, labels: { cancel: 'Cancelar', project: 'Projeto' } }
+    })
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
+    expect(dialog.textContent).toContain('Projeto')
+    expect(dialog.textContent).toContain('Resources')
+  })
 })

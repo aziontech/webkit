@@ -59,7 +59,9 @@
   "files": [
     "sample.ts",
     "lib/ai-chat-failure.ts",
+    "lib/ai-chat-thread-actions.ts",
     "composables/use-composer-focus.ts",
+    "composables/use-turn-status.ts",
     "composables/use-wide-screen.ts",
     "parts/ai-chat-artifact.vue",
     "parts/ai-chat-artifact-pane.vue",
@@ -78,7 +80,8 @@
     "parts/ai-chat-voice.vue",
     "parts/ai-chat-history-actions.vue",
     "parts/ai-chat-history-row.vue",
-    "parts/ai-chat-project-filter.vue"
+    "parts/ai-chat-project-filter.vue",
+    "lib/ai-chat-copy.ts"
   ],
   "variants": [
     {

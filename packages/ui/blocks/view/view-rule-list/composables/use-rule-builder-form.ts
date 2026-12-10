@@ -1,4 +1,13 @@
-import { computed, type ComputedRef, nextTick, type Ref, ref, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  type Ref,
+  ref,
+  toValue,
+  watch
+} from 'vue'
 
 import {
   type ArgumentField,
@@ -7,6 +16,7 @@ import {
   type RuleForm,
   type RuleSeed
 } from '../lib/rule-builder'
+import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 import type { RuleListPhase } from '../view-rule-list.vue'
 
 /** The rule builder form's validation and submit. */
@@ -42,7 +52,8 @@ export function useRuleBuilderForm(
   form: RuleForm,
   { open, seed, newPhase, formFor }: RuleBuilderSeed,
   formEl: Ref<HTMLElement | null>,
-  onDone: () => void
+  onDone: () => void,
+  copy: MaybeRefOrGetter<RuleListCopy> = RULE_LIST_COPY
 ): UseRuleBuilderFormReturn {
   const submitted = ref(false)
   const submitting = ref(false)
@@ -80,7 +91,7 @@ export function useRuleBuilderForm(
       submitted.value
         ? form.criteria.map((group) =>
             group.map((condition): Record<string, string> =>
-              condition.variable.trim() ? {} : { variable: 'Enter the variable to compare.' }
+              condition.variable.trim() ? {} : { variable: toValue(copy).variableRequired }
             )
           )
         : []

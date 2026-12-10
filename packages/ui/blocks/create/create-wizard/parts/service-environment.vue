@@ -4,17 +4,28 @@
   import FieldDescription from '@aziontech/ui/field-description'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Select from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
   import { labelFor, type ServiceWizardForm } from '../lib/service-wizard'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import { certificates, environments } from '../sample'
+
+  export interface ServiceEnvironmentProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
+  }
+
+  const props = withDefaults(defineProps<ServiceEnvironmentProps>(), { labels: () => ({}) })
 
   /** The domain and deployment answers. */
   const form = defineModel<ServiceWizardForm>('form', { required: true })
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="mt-(--layout-section-gap)">
-    <Card title="Environment and certificate">
+    <Card :title="copy.environmentCertificate">
       <template #default>
         <div class="flex flex-col gap-(--spacing-lg)">
           <fieldset
@@ -24,9 +35,9 @@
             <Field.Legend
               id="environment-label"
               type="label"
-              hint="Which environment this binding lands on."
+              :hint="copy.environmentHint"
             >
-              Environment
+              {{ copy.environment }}
             </Field.Legend>
             <RadioGroup
               v-model="form.environment"
@@ -37,7 +48,7 @@
               aria-describedby="environment-helper"
             />
             <FieldDescription id="environment-helper">
-              The domain answers on the environment it is bound to.
+              {{ copy.environmentHelper }}
             </FieldDescription>
           </fieldset>
 
@@ -46,8 +57,8 @@
               <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
                 <Field.Label
                   for="certificate"
-                  hint="One certificate per service, not per domain on it."
-                  >Certificate</Field.Label
+                  :hint="copy.certificateHint"
+                  >{{ copy.certificate }}</Field.Label
                 >
               </div>
               <Select
@@ -59,7 +70,7 @@
               >
                 <Select.Trigger
                   id="certificate"
-                  aria-label="Certificate"
+                  :aria-label="copy.certificate"
                 />
                 <Select.Content />
               </Select>

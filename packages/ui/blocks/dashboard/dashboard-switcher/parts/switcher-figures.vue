@@ -1,11 +1,13 @@
 <script setup lang="ts">
   import Hint from '@aziontech/ui/hint'
   import StatTile from '@aziontech/ui/stat-tile'
+  import { computed } from 'vue'
 
   import type {
     DashboardSwitcherFigure,
     DashboardSwitcherFigureValue
   } from '../dashboard-switcher.vue'
+  import { SWITCHER_COPY, type SwitcherCopy } from '../switcher-copy'
   import type { DashboardSwitcherFormatters } from '../use-dashboard-switcher'
 
   export interface SwitcherFiguresProps {
@@ -21,9 +23,15 @@
     loading: boolean
     /** Why the dashboard could not load; each tile shows a dash over a Couldn't load band. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SwitcherCopy>
   }
 
-  const props = defineProps<SwitcherFiguresProps>()
+  const props = withDefaults(defineProps<SwitcherFiguresProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
 
   const PLACEHOLDER_TREND: (number | null)[] = [null]
   const figureValue = (id: string) => props.values?.[id]
@@ -32,7 +40,7 @@
 
 <template>
   <ul
-    aria-label="Key figures"
+    :aria-label="copy.keyFigures"
     class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4"
   >
     <li

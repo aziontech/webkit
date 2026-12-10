@@ -6,6 +6,7 @@
 
   import type { VersionDetailEnvironment, VersionDetailVersion } from '../detail-version.vue'
   import { ADD_VERSION, tagFor } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface VersionSwitcherProps {
     /** Every version, newest first. */
@@ -14,9 +15,11 @@
     environments: VersionDetailEnvironment[]
     /** Id of the version the page is on. */
     viewedId: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = defineProps<VersionSwitcherProps>()
+  const props = withDefaults(defineProps<VersionSwitcherProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     pick: [value: unknown]
@@ -24,6 +27,8 @@
   }>()
 
   const query = defineModel<string>('query', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const matches = computed(() =>
     props.versions.filter((entry) =>
@@ -45,14 +50,14 @@
       }
     "
   >
-    <Select.Trigger aria-label="Switch version" />
-    <Select.Content :no-match="`No versions match “${query}”.`">
+    <Select.Trigger :aria-label="copy.switchVersion" />
+    <Select.Content :no-match="copy.noVersionsMatch(query)">
       <template #search>
         <Input
           v-model="query"
           size="small"
-          placeholder="Search versions"
-          aria-label="Search versions"
+          :placeholder="copy.searchVersions"
+          :aria-label="copy.searchVersions"
           @keydown.home.stop
           @keydown.end.stop
         >
@@ -66,7 +71,7 @@
       </template>
       <Select.Group
         v-if="matches.length"
-        label="Versions"
+        :label="copy.versionsGroup"
       >
         <Select.Item
           v-for="entry in matches"
@@ -77,14 +82,14 @@
           <span
             v-if="servedIn(entry.id).length"
             class="text-body-xs text-(--text-muted)"
-            >Live in {{ servedIn(entry.id).join(', ') }}</span
+            >{{ copy.liveIn(servedIn(entry.id).join(', ')) }}</span
           >
           <template #tag>
             <Tag
-              :label="tagFor(entry).label"
-              :variant="tagFor(entry).variant"
-              :severity="tagFor(entry).severity"
-              :icon="tagFor(entry).icon"
+              :label="tagFor(entry, copy).label"
+              :variant="tagFor(entry, copy).variant"
+              :severity="tagFor(entry, copy).severity"
+              :icon="tagFor(entry, copy).icon"
               size="small"
             />
           </template>
@@ -102,7 +107,7 @@
               class="az az-circle-plus"
               aria-hidden="true"
             />
-            Add version
+            {{ copy.addVersion }}
           </span>
         </Select.Item>
       </template>

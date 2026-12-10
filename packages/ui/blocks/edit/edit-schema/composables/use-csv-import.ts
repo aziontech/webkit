@@ -1,8 +1,18 @@
 import { useFilePicker } from '@aziontech/ui/use-file-picker'
-import { computed, type ComputedRef, type DeepReadonly, readonly, type Ref, ref } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type DeepReadonly,
+  type MaybeRefOrGetter,
+  readonly,
+  type Ref,
+  ref,
+  toValue
+} from 'vue'
 
 import type { SchemaEditorCsvFile } from '../edit-schema.vue'
 import { type CsvRow, parseCsv } from '../lib/csv'
+import type { SchemaCopy } from '../lib/schema-copy'
 
 /** A CSV file picked or dropped, parsed into headers and rows. */
 export interface UseCsvImportReturn {
@@ -27,6 +37,7 @@ export interface UseCsvImportReturn {
 }
 
 export function useCsvImport(
+  copy: MaybeRefOrGetter<SchemaCopy>,
   onRead: (file: SchemaEditorCsvFile, headers: string[], rows: CsvRow[]) => void
 ): UseCsvImportReturn {
   const picker = useFilePicker({ accept: '.csv,text/csv' })
@@ -45,7 +56,7 @@ export function useCsvImport(
     const parsed = parseCsv(text)
     file.value = next
     if (!parsed) {
-      error.value = 'The first line must name every column.'
+      error.value = toValue(copy).csvNoHeader
       return
     }
     headers.value = parsed.headers
@@ -58,7 +69,7 @@ export function useCsvImport(
     if (!/\.csv$/i.test(picked.name)) {
       clear()
       file.value = { name: picked.name, size: picked.size, type: picked.type }
-      error.value = 'Choose a .csv file.'
+      error.value = toValue(copy).csvWrongType
       return
     }
     apply({ name: picked.name, size: picked.size, type: 'text/csv' }, await picked.text())

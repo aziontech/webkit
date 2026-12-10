@@ -7,28 +7,20 @@
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
   import { computed, nextTick, ref } from 'vue'
 
-  import CreateDeployTemplate from '../create-deploy-template.vue'
+  import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
+  import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
+  import { sampleServices } from '../sample'
 
-  interface ServiceOption {
-    value: string
-    label: string
-    description: string
+  export interface WhereItRunsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployTemplateLabels
   }
 
-  const services: ServiceOption[] = [
-    { value: 'service-01', label: 'service-01', description: 'service-01.example.com' },
-    { value: 'service-02', label: 'service-02', description: 'service-02.example.com' },
-    { value: 'service-03', label: 'service-03', description: 'service-03.example.com' },
-    { value: 'service-04', label: 'service-04', description: 'service-04.example.com' },
-    { value: 'service-05', label: 'service-05', description: 'service-05.example.com' },
-    { value: 'service-06', label: 'service-06', description: 'service-06.example.com' },
-    { value: 'service-07', label: 'service-07', description: 'service-07.example.com' },
-    { value: 'web-prod', label: 'web-prod', description: 'www.example.com' },
-    { value: 'web-eu-prod', label: 'web-eu-prod', description: 'eu.example.com' },
-    { value: 'stage-preview', label: 'stage-preview', description: '*-preview.example.com' },
-    { value: 'campaign-landing', label: 'campaign-landing', description: 'campaign.example.com' },
-    { value: 'docs-prod', label: 'docs-prod', description: 'docs.example.com' }
-  ]
+  const props = withDefaults(defineProps<WhereItRunsPageProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
+
+  const services = sampleServices
   const VISIBLE = 6
 
   const phase = ref<'where' | 'connect'>('where')
@@ -90,6 +82,7 @@
   <CreateDeployTemplate
     data-block="create/create-deploy-template"
     :service="service"
+    :labels="labels"
   >
     <template
       v-if="phase === 'where'"
@@ -108,10 +101,10 @@
                   id="deploy-template-where-title"
                   class="text-title-nested text-(--text-default)"
                 >
-                  Where it runs
+                  {{ copy.whereTitle }}
                 </h1>
                 <p class="text-body-sm text-pretty text-(--text-muted)">
-                  Select the service that serves the project. Each deploy goes live on it.
+                  {{ copy.whereDescription }}
                 </p>
               </div>
 
@@ -120,8 +113,8 @@
                   v-model="query"
                   size="large"
                   class="w-full"
-                  placeholder="Search services"
-                  aria-label="Search services"
+                  :placeholder="copy.searchServices"
+                  :aria-label="copy.searchServices"
                   autocomplete="off"
                   @keydown.enter.prevent="onSearchEnter"
                 />
@@ -131,26 +124,26 @@
                   class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
                 >
                   <Field>
-                    <Field.Label>New service</Field.Label>
+                    <Field.Label>{{ copy.newService }}</Field.Label>
                     <Input
                       ref="nameFieldEl"
                       v-model="newName"
                       size="large"
-                      placeholder="my-service"
+                      :placeholder="copy.newServicePlaceholder"
                       @keydown.enter.prevent="confirmCreating"
                     />
                   </Field>
                   <div class="flex items-center justify-end gap-(--spacing-sm)">
                     <Button
                       type="button"
-                      label="Back"
+                      :label="copy.backLabel"
                       variant="ghost"
                       size="medium"
                       @click="cancelCreating"
                     />
                     <Button
                       type="button"
-                      label="Continue"
+                      :label="copy.continueLabel"
                       variant="primary"
                       size="medium"
                       :disabled="!newName.trim()"
@@ -163,7 +156,7 @@
                   v-else
                   class="flex flex-col"
                   role="radiogroup"
-                  aria-label="Services"
+                  :aria-label="copy.servicesLabel"
                 >
                   <Item
                     v-for="option in visible"
@@ -210,13 +203,13 @@
                     v-if="hidden"
                     class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
                   >
-                    {{ hidden }} more. Type to narrow the list.
+                    {{ copy.moreServices(hidden) }}
                   </p>
                   <p
                     v-else-if="!matches.length"
                     class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
                   >
-                    No service matches “{{ query.trim() }}”.
+                    {{ copy.noServiceMatch(query.trim()) }}
                   </p>
 
                   <Item
@@ -231,7 +224,7 @@
                       />
                     </Item.Media>
                     <Item.Content>
-                      <Item.Title>Create service</Item.Title>
+                      <Item.Title>{{ copy.createService }}</Item.Title>
                     </Item.Content>
                   </Item>
                 </div>
@@ -243,7 +236,7 @@
         <div class="flex justify-center">
           <Button
             type="button"
-            label="Continue without a service"
+            :label="copy.skipService"
             variant="ghost"
             size="small"
             @click="choose('')"

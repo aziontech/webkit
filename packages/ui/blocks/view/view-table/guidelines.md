@@ -188,6 +188,7 @@ Reduced states the page handles:
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/table-copy.ts`; pass `labels` with any key (`{ createResource: 'Criar recurso' }`) to replace it.
 - **Title:** the module name as the sidebar shows it, e.g. "Resources". Description: one sentence with a period, e.g. "View and manage your resources."
 - **Create action:** `Create <object>` in sentence case, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".

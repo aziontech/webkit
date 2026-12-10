@@ -11,6 +11,7 @@
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import {
     dependencyCount,
@@ -19,6 +20,7 @@
     resourceTypes,
     versionLabel
   } from '../lib/release-impact'
+  import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
   import type { ReleaseImpactResource } from '../types'
 
   export interface ReleaseResourceCardProps {
@@ -26,21 +28,32 @@
     deploying?: boolean
     /** Why the last run refused this resource, shown under its Version field; empty for none. */
     failure?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ReleaseImpactCopy>
   }
 
-  withDefaults(defineProps<ReleaseResourceCardProps>(), { deploying: false, failure: '' })
+  const props = withDefaults(defineProps<ReleaseResourceCardProps>(), {
+    deploying: false,
+    failure: '',
+    labels: () => ({})
+  })
 
   /** The resource, its inclusion and the version it deploys at. */
   const card = defineModel<ReleaseImpactResource>('card', { required: true })
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+
+  const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
+
+  const typeLabel = (type: ReleaseImpactResource['type']) =>
+    String(copy.value[resourceTypes[type].labelKey])
 </script>
 
 <template>
   <Card
     :padded="false"
-    :aria-label="`${resourceTypes[card.type].label} ${card.name}`"
+    :aria-label="`${typeLabel(card.type)} ${card.name}`"
     :data-included="card.enabled || null"
     :data-failed="failure ? '' : null"
   >
@@ -53,14 +66,14 @@
             aria-hidden="true"
           />
           <span class="truncate text-label-md text-(--text-default)">
-            {{ resourceTypes[card.type].label }}
+            {{ typeLabel(card.type) }}
           </span>
         </span>
         <span class="flex shrink-0 items-center gap-(--spacing-xs)">
           <Tag
             key="tag-1"
             v-if="card.readonly"
-            label="Read-only"
+            :label="copy.readOnly"
             severity="neutral"
             icon="az az-lock"
             size="small"
@@ -68,22 +81,18 @@
           <Tag
             key="tag-2"
             v-else-if="card.required"
-            label="Required"
+            :label="copy.required"
             severity="warning"
             size="small"
           />
           <Tooltip
             v-if="card.canToggle"
-            :content="
-              card.enabled
-                ? `Leave ${card.name} out of this release`
-                : `Include ${card.name} in this release`
-            "
+            :content="card.enabled ? copy.leaveOut(card.name) : copy.include(card.name)"
           >
             <Switch
               v-model="card.enabled"
               :disabled="deploying"
-              :aria-label="`Include ${card.name} in this release`"
+              :aria-label="copy.include(card.name)"
             />
           </Tooltip>
         </span>
@@ -105,20 +114,20 @@
           v-if="card.readonly"
           class="text-body-sm text-(--text-muted)"
         >
-          Kept from the active release.
+          {{ copy.keptFromActive }}
         </p>
 
         <KeyValueList
           v-if="card.readonly"
           :columns="2"
-          :aria-label="`${card.name} release`"
+          :aria-label="copy.releaseOf(card.name)"
           data-testid="release-resource-card__kept"
         >
-          <KeyValueList.Item label="Resource">
+          <KeyValueList.Item :label="copy.resource">
             <bdi>{{ card.name }}</bdi>
           </KeyValueList.Item>
-          <KeyValueList.Item label="Version">
-            <bdi>{{ versionLabel(card, card.versionId) }}</bdi>
+          <KeyValueList.Item :label="copy.version">
+            <bdi>{{ versionLabel(card, card.versionId, copy.trackLatest) }}</bdi>
           </KeyValueList.Item>
         </KeyValueList>
 
@@ -127,23 +136,23 @@
           class="grid min-w-0 gap-(--spacing-sm) sm:grid-cols-2"
         >
           <KeyValueList
-            :aria-label="`${card.name} resource`"
+            :aria-label="copy.resourceOf(card.name)"
             data-testid="release-resource-card__resource"
           >
-            <KeyValueList.Item label="Resource">
+            <KeyValueList.Item :label="copy.resource">
               <bdi>{{ card.name }}</bdi>
             </KeyValueList.Item>
           </KeyValueList>
 
           <Field :invalid="!card.versions.length || !!failure">
-            <Field.Label>Version</Field.Label>
+            <Field.Label>{{ copy.version }}</Field.Label>
             <Select
               v-model="card.versionId"
               size="medium"
-              placeholder="Select a version"
+              :placeholder="copy.selectVersion"
               :disabled="deploying || !card.versions.length"
               :invalid="!card.versions.length || !!failure"
-              :display-value="(value) => versionLabel(card, value)"
+              :display-value="(value) => versionLabel(card, value, copy.trackLatest)"
             >
               <Select.Trigger class="w-full" />
               <Select.Content>
@@ -151,14 +160,14 @@
                   :value="LATEST"
                   icon="az az-sync"
                 >
-                  Track latest Ready
+                  {{ copy.trackLatest }}
                   <template #tag>
                     <span class="shrink-0 text-body-xs text-(--text-muted)">
-                      resolves at deploy
+                      {{ copy.resolvesAtDeploy }}
                     </span>
                   </template>
                 </Select.Item>
-                <Select.Group label="Pin a ready version">
+                <Select.Group :label="copy.pinVersion">
                   <Select.Item
                     v-for="version in card.versions"
                     :key="version.id"
@@ -169,7 +178,7 @@
                       <span class="flex shrink-0 items-center gap-(--spacing-xs)">
                         <Tag
                           v-if="version.current"
-                          label="Current"
+                          :label="copy.current"
                           severity="success"
                           size="small"
                         />
@@ -186,7 +195,7 @@
               key="field.error-1"
               v-if="!card.versions.length"
             >
-              {{ card.name }} has no Ready version, so it cannot be deployed.
+              {{ copy.noReadyVersion(card.name) }}
             </Field.Error>
             <Field.Error
               key="field.error-2"
@@ -194,7 +203,7 @@
               >{{ failure }}</Field.Error
             >
             <Field.Description v-else-if="card.versionId === LATEST">
-              Resolves to {{ resolvedVersion(card) }} when the release deploys.
+              {{ copy.resolvesTo(resolvedVersion(card)) }}
             </Field.Description>
           </Field>
         </div>
@@ -202,7 +211,7 @@
         <Button
           v-if="!card.versions.length"
           class="self-start"
-          label="Build a version"
+          :label="copy.buildVersion"
           variant="ghost"
           size="small"
           icon="az az-external-link"
@@ -216,7 +225,7 @@
           <div
             class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
           >
-            <h3 class="truncate text-label-md text-(--text-default)">Dependencies</h3>
+            <h3 class="truncate text-label-md text-(--text-default)">{{ copy.dependencies }}</h3>
             <Badge
               :label="String(dependencyCount(card))"
               variant="secondary"
@@ -241,7 +250,7 @@
                     aria-hidden="true"
                   />
                   <span class="truncate text-label-md text-(--text-default)">
-                    {{ resourceTypes[group.type].label }}
+                    {{ typeLabel(group.type) }}
                   </span>
                   <Badge
                     :label="String(group.rows.length)"
@@ -256,7 +265,7 @@
                     v-if="group.rows.some((row) => row.sharedWith?.length)"
                     severity="info"
                     size="small"
-                    label="A shared dependency deploys at one version. Changing it here changes it under every resource in this release that references it."
+                    :label="copy.sharedDependency"
                   />
                   <div
                     v-for="row in group.rows"
@@ -269,14 +278,14 @@
                       </span>
                       <Tooltip
                         v-if="row.sharedWith?.length"
-                        :content="`Also referenced by ${row.sharedWith.join(' and ')}.`"
+                        :content="copy.alsoReferencedBy(row.sharedWith.join(copy.listJoin))"
                       >
                         <span
                           tabindex="0"
                           class="inline-flex shrink-0 rounded-(--shape-control) focus-ring"
                         >
                           <Tag
-                            label="Shared"
+                            :label="copy.shared"
                             severity="info"
                             icon="az az-link"
                             size="small"
@@ -288,20 +297,20 @@
                       v-model="row.versionId"
                       size="medium"
                       :disabled="deploying"
-                      :display-value="(value) => versionLabel(row, value)"
+                      :display-value="(value) => versionLabel(row, value, copy.trackLatest)"
                     >
                       <Select.Trigger
                         class="w-full"
-                        :aria-label="`Version of ${row.name}`"
+                        :aria-label="copy.versionOf(row.name)"
                       />
                       <Select.Content>
                         <Select.Item
                           :value="LATEST"
                           icon="az az-sync"
                         >
-                          Track latest Ready
+                          {{ copy.trackLatest }}
                         </Select.Item>
-                        <Select.Group label="Pin a ready version">
+                        <Select.Group :label="copy.pinVersion">
                           <Select.Item
                             v-for="version in row.versions"
                             :key="version.id"
@@ -312,7 +321,7 @@
                               <span class="flex shrink-0 items-center gap-(--spacing-xs)">
                                 <Tag
                                   v-if="version.current"
-                                  label="Current"
+                                  :label="copy.current"
                                   severity="success"
                                   size="small"
                                 />

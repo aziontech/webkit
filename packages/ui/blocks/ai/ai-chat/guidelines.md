@@ -301,6 +301,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ai-chat-copy.ts`; pass `labels` with any key (`{ startTitle: 'Como posso ajudar?' }`) to replace it.
 - **Title of the page:** `AI assistant`, with the chosen model after it on desktop.
 - **Empty state:** "What can I help with?".
 - **Support prompts and follow-ups:** written as the reader would ask, under 72 characters, e.g. "How do I purge the cache of one URL?".

@@ -1,6 +1,15 @@
 import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, onBeforeUnmount, onMounted, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  onBeforeUnmount,
+  onMounted,
+  toValue,
+  watch
+} from 'vue'
 
+import type { AsyncSubmitCopy } from './async-submit-copy'
 import type {
   AsyncSubmitDeployment,
   AsyncSubmitProps,
@@ -31,23 +40,28 @@ export interface UseStateAsyncSubmitReturn {
   redeploy: (event: MouseEvent) => void
 }
 
+const runStatusOf = (props: AsyncSubmitRunProps): AsyncSubmitStatus => {
+  if (props.loading) return 'running'
+  if (props.error) return 'error'
+  if (props.deployment) return 'success'
+  return 'idle'
+}
+
+const runStatusTag = (text: AsyncSubmitCopy, status: AsyncSubmitStatus): AsyncSubmitTag => {
+  if (status === 'running') return { label: text.statusDeploying, severity: 'info' }
+  if (status === 'error') return { label: text.statusFailed, severity: 'danger' }
+  if (status === 'success') return { label: text.statusDeployed, severity: 'success' }
+  return { label: text.statusIdle, severity: 'neutral' }
+}
+
 export function useStateAsyncSubmit(
   props: AsyncSubmitRunProps,
+  copy: MaybeRefOrGetter<AsyncSubmitCopy>,
   actions: AsyncSubmitRunActions
 ): UseStateAsyncSubmitReturn {
-  const status = computed<AsyncSubmitStatus>(() => {
-    if (props.loading) return 'running'
-    if (props.error) return 'error'
-    if (props.deployment) return 'success'
-    return 'idle'
-  })
+  const status = computed<AsyncSubmitStatus>(() => runStatusOf(props))
 
-  const statusTag = computed<AsyncSubmitTag>(() => {
-    if (status.value === 'running') return { label: 'Deploying', severity: 'info' }
-    if (status.value === 'error') return { label: 'Failed', severity: 'danger' }
-    if (status.value === 'success') return { label: 'Deployed', severity: 'success' }
-    return { label: 'Idle', severity: 'neutral' }
-  })
+  const statusTag = computed<AsyncSubmitTag>(() => runStatusTag(toValue(copy), status.value))
 
   const edit = (event: MouseEvent) => {
     toast.dismiss(RUN_TOAST)
@@ -56,34 +70,36 @@ export function useStateAsyncSubmit(
 
   const redeploy = (event: MouseEvent) => actions.redeploy(event)
 
-  const outcomeActions = [
-    { label: 'Edit', onClick: edit },
-    { label: 'Redeploy', onClick: redeploy }
+  const outcomeActions = () => [
+    { label: toValue(copy).edit, onClick: edit },
+    { label: toValue(copy).redeploy, onClick: redeploy }
   ]
 
   const reportRunning = () =>
-    toast.loading(`Deploying ${REPO.name}…`, {
-      description: `${REPO.scope}/${REPO.name}. It keeps running if you leave.`,
+    toast.loading(toValue(copy).toastRunning(REPO.name), {
+      description: toValue(copy).toastRunningDescription(`${REPO.scope}/${REPO.name}`),
       id: RUN_TOAST
     })
 
   const reportFailure = () => {
+    const text = toValue(copy)
     const failed = props.steps.find((step) => step.status === 'error')
-    toast.error(`${REPO.name} wasn't deployed.`, {
-      description: props.errorSummary || `${failed?.title ?? 'The deploy'} failed.`,
+    toast.error(text.toastFailed(REPO.name), {
+      description:
+        props.errorSummary || text.toastFailedDescription(failed?.title ?? text.theDeploy),
       id: RUN_TOAST,
       duration: 0,
       closable: true,
-      actions: outcomeActions
+      actions: outcomeActions()
     })
   }
 
   const reportSuccess = (deployment: AsyncSubmitDeployment) =>
-    toast.success(`${REPO.name} is live.`, {
-      description: `It is available at ${deployment.domain}.`,
+    toast.success(toValue(copy).toastLive(REPO.name), {
+      description: toValue(copy).toastLiveDescription(deployment.domain),
       id: RUN_TOAST,
       closable: true,
-      actions: outcomeActions
+      actions: outcomeActions()
     })
 
   const pageInView = () => globalThis.document?.visibilityState !== 'hidden'

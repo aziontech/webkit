@@ -6,12 +6,12 @@
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
   import {
     buildApplication as APP,
     buildApplicationDeployments as deployments,
     buildApplicationVersions as versions,
-    buildDeploymentSeverity as deploymentSeverity,
-    resourceTabs as tabs
+    buildDeploymentSeverity as deploymentSeverity
   } from '../sample'
   import ApplicationBuildForm from './application-build-form.vue'
   import ApplicationBuildOverview from './application-build-overview.vue'
@@ -21,10 +21,20 @@
   import ProjectDropTarget from './project-drop-target.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
 
+  export interface ApplicationBuildPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ApplicationBuildPageProps>(), { labels: () => ({}) })
+
   const emit = defineEmits<{
     disconnect: [event: MouseEvent]
   }>()
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const tabs = computed(() => resourceTabsOf(copy.value))
   const currentTab = ref('overview')
 
   const build = reactive({
@@ -41,7 +51,7 @@
       setTimeout(() => {
         guard.commit()
         saving.value = false
-        toast.success('Build settings saved.')
+        toast.success(copy.value.buildSettingsSaved)
         resolve()
       }, 800)
     })
@@ -99,7 +109,7 @@
     dragDepth.value = 0
     const [first] = Array.from(event.dataTransfer?.files ?? [])
     const path = (first as (File & { webkitRelativePath?: string }) | undefined)?.webkitRelativePath
-    dropped.value = path?.split('/')[0] || first?.name || 'dropped files'
+    dropped.value = path?.split('/')[0] || first?.name || copy.value.droppedFiles
     deployOpen.value = true
   }
 
@@ -122,7 +132,9 @@
     deployOpen.value = true
   }
 
-  const deploySource = computed(() => dropped.value || `the ${build.productionBranch} branch`)
+  const deploySource = computed(
+    () => dropped.value || copy.value.branchSource(build.productionBranch)
+  )
 
   const RUN_TOAST = 'application-build-deploy'
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -130,21 +142,21 @@
   const runDeploy = () => {
     deployOpen.value = false
     deploying.value = true
-    toast.loading(`Deploying ${APP.name}…`, {
+    toast.loading(copy.value.deployingToast(APP.name), {
       id: RUN_TOAST,
-      description: 'It keeps running if you leave this page.'
+      description: copy.value.deployingToastDescription
     })
     clearTimeout(timer)
     timer = setTimeout(() => {
       deploying.value = false
-      toast.success(`${APP.name} is live.`, {
+      toast.success(copy.value.liveToast(APP.name), {
         id: RUN_TOAST,
-        description: `A new version built from ${deploySource.value} serves Production.`,
+        description: copy.value.liveToastBuilt(deploySource.value),
         duration: 0,
         closable: true,
         actions: [
-          { label: 'Edit', onClick: () => (currentTab.value = 'build') },
-          { label: 'Redeploy', onClick: runDeploy }
+          { label: copy.value.edit, onClick: () => (currentTab.value = 'build') },
+          { label: copy.value.redeploy, onClick: runDeploy }
         ]
       })
     }, 1500)
@@ -170,7 +182,7 @@
     >
       <template #actions>
         <Button
-          label="Deploy"
+          :label="copy.deploy"
           variant="outline"
           size="medium"
           icon="az az-cloud-upload"
@@ -184,6 +196,7 @@
       <ProjectDropTarget
         :name="APP.name"
         :dragging="dragging"
+        :labels="labels"
       />
 
       <ApplicationBuildForm
@@ -195,6 +208,7 @@
         @save="commitSave"
         @save-shortcut="onSaveShortcut"
         @discard="guard.discard()"
+        :labels="labels"
         @disconnect="(event: MouseEvent) => emit('disconnect', event)"
       />
 
@@ -205,38 +219,41 @@
         <ApplicationBuildOverview
           v-if="activeTab === 'overview'"
           :branch="build.productionBranch"
+          :labels="labels"
         />
 
         <ApplicationVersionsTab
           v-else-if="activeTab === 'versions'"
           :versions="versions"
           :latest="APP.version"
+          :labels="labels"
         />
 
         <ApplicationDeploymentsTab
           v-else
           :deployments="deployments"
           :severity="deploymentSeverity"
+          :labels="labels"
         />
       </div>
     </section>
 
     <DeployDrawer
       v-model:open="deployOpen"
-      :title="`Deploy ${APP.name}`"
+      :title="copy.deployTitle(APP.name)"
+      :labels="labels"
       @deploy="runDeploy"
     >
       <template #description>
-        We build a new version of {{ APP.name }} from {{ deploySource }}, then it goes live in
-        Production. The deployment that is live keeps serving until the new one is ready.
+        {{ copy.deployDrawerDescription(APP.name, deploySource) }}
       </template>
       <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-(--spacing-md) gap-y-(--spacing-xs)">
-        <dt class="text-label-sm text-(--text-muted)">Source</dt>
+        <dt class="text-label-sm text-(--text-muted)">{{ copy.source }}</dt>
         <dd class="m-0 truncate text-body-sm text-(--text-default)">{{ deploySource }}</dd>
-        <dt class="text-label-sm text-(--text-muted)">Environment</dt>
+        <dt class="text-label-sm text-(--text-muted)">{{ copy.environment }}</dt>
         <dd class="m-0">
           <Tag
-            label="Production"
+            :label="copy.production"
             severity="neutral"
             size="small"
           />

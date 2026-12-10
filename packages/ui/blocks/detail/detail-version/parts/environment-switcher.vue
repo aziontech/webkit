@@ -6,15 +6,18 @@
 
   import type { VersionDetailEnvironment } from '../detail-version.vue'
   import { ADD_ENVIRONMENT } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface EnvironmentSwitcherProps {
     /** Every environment of the resource. */
     environments: VersionDetailEnvironment[]
     /** The environment the page is on. */
     environmentName: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = defineProps<EnvironmentSwitcherProps>()
+  const props = withDefaults(defineProps<EnvironmentSwitcherProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     pick: [value: unknown]
@@ -22,6 +25,8 @@
   }>()
 
   const environmentQuery = defineModel<string>('query', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const environmentMatches = computed(() => {
     const needle = environmentQuery.value.trim().toLowerCase()
@@ -41,14 +46,14 @@
       }
     "
   >
-    <Select.Trigger aria-label="Switch environment" />
-    <Select.Content :no-match="`No environments match “${environmentQuery}”.`">
+    <Select.Trigger :aria-label="copy.switchEnvironment" />
+    <Select.Content :no-match="copy.noEnvironmentsMatch(environmentQuery)">
       <template #search>
         <Input
           v-model="environmentQuery"
           size="small"
-          placeholder="Search environments"
-          aria-label="Search environments"
+          :placeholder="copy.searchEnvironments"
+          :aria-label="copy.searchEnvironments"
           @keydown.home.stop
           @keydown.end.stop
         >
@@ -62,7 +67,7 @@
       </template>
       <Select.Group
         v-if="environmentMatches.length"
-        label="Environments"
+        :label="copy.environmentsGroup"
       >
         <Select.Item
           v-for="entry in environmentMatches"
@@ -91,7 +96,7 @@
               class="az az-circle-plus"
               aria-hidden="true"
             />
-            Add environment
+            {{ copy.addEnvironment }}
           </span>
         </Select.Item>
       </template>

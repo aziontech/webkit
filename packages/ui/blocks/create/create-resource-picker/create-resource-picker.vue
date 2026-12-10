@@ -11,6 +11,7 @@
   import { computed, reactive } from 'vue'
 
   import { usePagedList } from './composables/use-paged-list'
+  import { RESOURCE_PICKER_COPY, type ResourcePickerCopy } from './resource-picker-copy'
   import { sampleProjects, sampleSelected } from './sample'
 
   /** One resource the user can bind. */
@@ -26,6 +27,9 @@
   /** Where the bound resource comes from. */
   export type ResourcePickerMode = 'existing' | 'new'
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ResourcePickerLabels = Partial<ResourcePickerCopy>
+
   export interface ResourcePickerProps {
     /** The resources that can be bound; searched and paged in the browser. Left out, the sample renders. */
     projects?: ResourcePickerOption[]
@@ -33,12 +37,15 @@
     loading?: boolean
     /** The required message shown above the list, or under the Name field in New. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ResourcePickerLabels
   }
 
   const props = withDefaults(defineProps<ResourcePickerProps>(), {
     projects: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -53,10 +60,12 @@
   /** The name of the resource to create in New. */
   const name = defineModel<string>('name', { default: '' })
 
-  const projectModes = [
-    { label: 'Existing project', value: 'existing' },
-    { label: 'New project', value: 'new' }
-  ]
+  const copy = computed<ResourcePickerCopy>(() => ({ ...RESOURCE_PICKER_COPY, ...props.labels }))
+
+  const projectModes = computed(() => [
+    { label: copy.value.existingProject, value: 'existing' },
+    { label: copy.value.newProject, value: 'new' }
+  ])
   const wireWidths = ['62%', '48%', '70%', '54%', '44%']
   const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 
@@ -78,10 +87,16 @@
     }
   })
 
-  const usePicker = (noun: string) => {
+  const usePicker = () => {
     const loading = computed(() => props.loading)
     const message = computed(() => props.error)
-    const { showMore, ...list } = usePagedList(projects, noun, loading, chosen)
+    const summary = computed(() => ({
+      loading: copy.value.projectsLoading,
+      noMatch: copy.value.projectStatusNoMatch,
+      shown: copy.value.projectsShown,
+      count: copy.value.projectsCount
+    }))
+    const { showMore, ...list } = usePagedList(projects, summary, loading, chosen)
 
     const loadMore = (event: MouseEvent) => {
       if (loading.value || !list.remaining.value) return
@@ -92,7 +107,7 @@
     return reactive({ ...list, chosen, message, loading, loadMore })
   }
 
-  const projectPicker = usePicker('project')
+  const projectPicker = usePicker()
 </script>
 
 <template>
@@ -102,13 +117,12 @@
   >
     <Card
       :padded="false"
-      title="Project"
+      :title="copy.projectTitle"
     >
       <template #default>
         <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md) pb-0">
           <p class="text-body-sm text-(--text-muted)">
-            What this service serves on each environment, so one service can serve different
-            projects on Production and Preview.
+            {{ copy.projectIntro }}
           </p>
           <ToggleGroup
             v-if="projects.length"
@@ -116,21 +130,20 @@
             :options="projectModes"
             size="large"
             fluid
-            aria-label="Where the project comes from"
+            :aria-label="copy.projectSourceLabel"
           />
           <p
             v-else
             class="text-body-sm text-(--text-muted)"
           >
-            There is no project to bind yet, so a new one is created with this service.
+            {{ copy.noProjectYet }}
           </p>
 
           <p
             v-if="mode === 'existing'"
             class="text-body-sm text-(--text-muted)"
           >
-            The release serves the latest ready version of the selected project, and an older one
-            can be pinned from the deployment.
+            {{ copy.existingProjectHint }}
           </p>
 
           <div
@@ -141,15 +154,13 @@
               required
               :invalid="!!projectPicker.message"
             >
-              <Field.Label>Name</Field.Label>
+              <Field.Label>{{ copy.nameLabel }}</Field.Label>
               <Input
                 v-model="name"
                 size="large"
-                placeholder="my-project"
+                :placeholder="copy.namePlaceholder"
               />
-              <Field.Description>{{
-                projectPicker.message || 'Lowercase letters, numbers, and hyphens.'
-              }}</Field.Description>
+              <Field.Description>{{ projectPicker.message || copy.nameHint }}</Field.Description>
             </Field>
           </div>
         </div>
@@ -168,8 +179,8 @@
               v-model="projectPicker.query"
               size="large"
               class="w-full"
-              placeholder="Search projects"
-              aria-label="Search projects"
+              :placeholder="copy.searchProjects"
+              :aria-label="copy.searchProjects"
             >
               <template #leading>
                 <i
@@ -185,7 +196,7 @@
           <div
             class="border-t border-(--border-default)"
             role="radiogroup"
-            aria-label="Projects"
+            :aria-label="copy.projectsLabel"
           >
             <Item.List>
               <Item
@@ -269,7 +280,7 @@
             >
               <Button
                 type="button"
-                :label="'Load ' + projectPicker.nextBatch + ' more'"
+                :label="copy.loadMore(projectPicker.nextBatch)"
                 variant="ghost"
                 size="small"
                 class="w-full"
@@ -282,8 +293,7 @@
               v-if="!projectPicker.matches.length"
               class="px-(--spacing-md) py-(--spacing-md) text-body-sm text-(--text-muted)"
             >
-              No project matches “{{ projectPicker.query }}”. Create one instead, or clear the
-              search.
+              {{ copy.projectNoMatch(projectPicker.query) }}
             </p>
 
             <span

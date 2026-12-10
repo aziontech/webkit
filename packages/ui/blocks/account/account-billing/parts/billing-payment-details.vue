@@ -4,31 +4,38 @@
   import KeyValueList from '@aziontech/ui/key-value-list'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
+  import { computed } from 'vue'
 
   import type { BillingPaymentInformation } from '../account-billing.vue'
+  import { BILLING_COPY, type BillingCopy } from '../billing-copy'
 
   export interface BillingPaymentDetailsProps {
     /** Where invoices go; left out while loading or after an error. */
     paymentInformation?: BillingPaymentInformation
     /** A request is in flight. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BillingCopy>
   }
 
-  withDefaults(defineProps<BillingPaymentDetailsProps>(), {
-    paymentInformation: undefined
+  const props = withDefaults(defineProps<BillingPaymentDetailsProps>(), {
+    paymentInformation: undefined,
+    labels: () => ({})
   })
+
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
     <Subheader
-      title="Payment information"
-      description="Where invoices are sent, and whether the plan renews on its own."
+      :title="copy.paymentInformation"
+      :description="copy.paymentInformationDescription"
       size="small"
     >
       <template #actions>
         <Button
-          label="Update"
+          :label="copy.update"
           variant="outline"
           size="medium"
           href="/account/account-billing/payment-information"
@@ -41,26 +48,26 @@
         <KeyValueList
           :columns="4"
           :loading="loading"
-          aria-label="Payment information"
+          :aria-label="copy.paymentInformation"
         >
-          <KeyValueList.Item label="Billing email">
+          <KeyValueList.Item :label="copy.billingEmail">
             <span
               v-if="paymentInformation?.email"
               dir="ltr"
               >{{ paymentInformation.email }}</span
             >
           </KeyValueList.Item>
-          <KeyValueList.Item label="Auto-renewal">
+          <KeyValueList.Item :label="copy.autoRenewal">
             <StatusIndicator
               v-if="paymentInformation"
               :severity="paymentInformation.autoRenewal ? 'success' : 'neutral'"
-              :label="paymentInformation.autoRenewal ? 'On' : 'Off'"
+              :label="paymentInformation.autoRenewal ? copy.on : copy.off"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item label="Billing address">
+          <KeyValueList.Item :label="copy.billingAddress">
             <template v-if="paymentInformation?.address">{{ paymentInformation.address }}</template>
           </KeyValueList.Item>
-          <KeyValueList.Item label="Tax ID">
+          <KeyValueList.Item :label="copy.taxId">
             <template v-if="paymentInformation?.taxId">{{ paymentInformation.taxId }}</template>
           </KeyValueList.Item>
         </KeyValueList>

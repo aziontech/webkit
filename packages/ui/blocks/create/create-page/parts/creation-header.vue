@@ -4,6 +4,9 @@
   import Brand from '@aziontech/ui/brand'
   import Breadcrumb, { type BreadcrumbItemData } from '@aziontech/ui/breadcrumb-root'
   import IconButton from '@aziontech/ui/icon-button'
+  import { computed } from 'vue'
+
+  import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
 
   export interface CreationHeaderProps {
     /** Name of the back control, read by screen readers. */
@@ -12,19 +15,24 @@
     breadcrumb: BreadcrumbItemData[]
     /** The signed-in account, the avatar label. */
     accountLabel?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageCopy>
   }
 
-  withDefaults(defineProps<CreationHeaderProps>(), {
-    accountLabel: 'name@example.com'
+  const props = withDefaults(defineProps<CreationHeaderProps>(), {
+    accountLabel: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     back: [event: MouseEvent]
   }>()
+
+  const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
 </script>
 
 <template>
-  <AppHeader aria-label="Console">
+  <AppHeader :aria-label="copy.console">
     <AppHeader.Start>
       <IconButton
         icon="az az-chevron-left"
@@ -35,7 +43,7 @@
       />
       <AppHeader.Brand
         href="/home"
-        aria-label="Azion home"
+        :aria-label="copy.home"
       >
         <Brand
           variant="default"
@@ -47,8 +55,8 @@
     <AppHeader.Center />
     <AppHeader.End>
       <AppHeaderAccount
-        :name="accountLabel"
-        aria-label="Account settings"
+        :name="accountLabel || copy.account"
+        :aria-label="copy.accountSettings"
       />
     </AppHeader.End>
   </AppHeader>

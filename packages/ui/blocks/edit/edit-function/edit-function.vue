@@ -12,14 +12,8 @@
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { useFunctionFields } from './composables/use-function-fields'
-  import {
-    documents,
-    emptyService,
-    loadMonaco,
-    plainCopy,
-    runtimeLabel,
-    tabs
-  } from './lib/function-editor'
+  import { FUNCTION_COPY, type FunctionCopy } from './lib/function-copy'
+  import { documents, emptyService, loadMonaco, plainCopy, tabs } from './lib/function-editor'
   import FunctionArguments from './parts/function-arguments.vue'
   import FunctionLeaveDialog from './parts/function-leave-dialog.vue'
   import FunctionLoadState from './parts/function-load-state.vue'
@@ -113,7 +107,12 @@
     saving?: boolean
     /** Why the save failed, shown in a danger alert in the save bar; the edits are kept. */
     saveError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: FunctionEditorLabels
   }
+
+  /** The editor's own copy; any key replaces the English default. */
+  export type FunctionEditorLabels = Partial<FunctionCopy>
 
   const props = withDefaults(defineProps<FunctionEditorProps>(), {
     service: undefined,
@@ -123,7 +122,8 @@
     loading: false,
     error: '',
     saving: false,
-    saveError: ''
+    saveError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -145,6 +145,8 @@
 
   type SchemaField = FunctionEditorField
 
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
+
   const pending = computed(() => props.loading || props.error !== '')
   const savedService = computed<FunctionEditorService>(
     () => props.service ?? (pending.value ? emptyService : sampleService)
@@ -164,7 +166,7 @@
   const formId = useId()
   const nameMessageId = useId()
   const groupName = useId()
-  const fieldList = useFunctionFields(draftFields, formId, props.defaultOpenKeys)
+  const fieldList = useFunctionFields(draftFields, formId, props.defaultOpenKeys, copy)
   const { moveStatus } = fieldList
 
   const guard = useUnsavedChanges(() => ({ form: { ...form }, fields: draftFields.value }), {
@@ -192,7 +194,7 @@
     (now, before) => {
       if (!before || now || props.saveError) return
       guard.commit()
-      toast.success(`${form.name} saved.`)
+      toast.success(copy.value.savedToast(form.name))
     }
   )
 
@@ -204,8 +206,8 @@
   }
   const save = (event: Event) => {
     if (saving.value) return
-    nameError.value = form.name.trim() ? '' : 'This field is required.'
-    codeError.value = form.code.trim() ? '' : 'This field is required.'
+    nameError.value = form.name.trim() ? '' : copy.value.required
+    codeError.value = form.code.trim() ? '' : copy.value.required
     if (codeError.value) {
       activeTab.value = 'code'
       activeDocument.value = 'code'
@@ -239,10 +241,10 @@
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
-    <h1 class="sr-only">{{ pending ? 'Function' : form.name }}</h1>
+    <h1 class="sr-only">{{ pending ? copy.functionHeading : form.name }}</h1>
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
-        v-for="tab in tabs"
+        v-for="tab in tabs(copy)"
         :key="tab.value"
         :value="tab.value"
         :label="tab.label"
@@ -252,6 +254,7 @@
       v-if="pending"
       :tab="activeTab"
       :error="error"
+      :labels="labels"
       @retry="(event: MouseEvent) => emit('retry', event)"
     />
     <section
@@ -261,7 +264,7 @@
     >
       <div class="flex min-h-0 flex-1 flex-col">
         <fieldset class="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
-          <legend class="sr-only">{{ form.name }} settings</legend>
+          <legend class="sr-only">{{ copy.settingsLegend(form.name) }}</legend>
           <p
             class="sr-only"
             aria-live="polite"
@@ -282,14 +285,12 @@
                 >
                   <ToggleGroup
                     v-model="activeDocument"
-                    :options="documents"
-                    aria-label="Editor document"
+                    :options="documents(copy)"
+                    :aria-label="copy.documentSwitch"
                   />
                   <p class="min-w-0 truncate text-body-xs text-(--text-muted)">
                     {{
-                      activeDocument === 'code'
-                        ? runtimeLabel + ', running on request'
-                        : 'The fields an instance is asked for, and their defaults.'
+                      activeDocument === 'code' ? copy.codeHint(copy.runtime) : copy.argumentsHint
                     }}
                   </p>
                   <slot name="editor-actions" />
@@ -302,12 +303,12 @@
                     <component
                       :is="split() ? ResizableRoot : 'div'"
                       :orientation="split() ? 'vertical' : undefined"
-                      :aria-label="split() ? 'Code and test run' : undefined"
+                      :aria-label="split() ? copy.codeAndTestRun : undefined"
                       :class="split() ? SPLIT_CLASS : 'flex min-h-0 w-full flex-1 flex-col'"
                     >
                       <component
                         :is="split() ? ResizablePane : 'div'"
-                        :aria-label="split() ? 'Source code' : undefined"
+                        :aria-label="split() ? copy.sourceCode : undefined"
                         class="flex min-h-0 w-full flex-1 flex-col"
                       >
                         <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -323,7 +324,7 @@
                               pad-line-numbers
                               :loader="loadMonaco"
                               :invalid="!!codeError"
-                              aria-label="Source code"
+                              :aria-label="copy.sourceCode"
                               @ready="(editor: unknown) => emit('editor-ready', editor)"
                               @update:model-value="codeError = ''"
                             />
@@ -349,6 +350,7 @@
                       :saving="saving"
                       :form-id="formId"
                       :fields="fieldList"
+                      :labels="labels"
                     />
                   </div>
                 </div>
@@ -366,6 +368,7 @@
               :saving="saving"
               :name-message-id="nameMessageId"
               :group-name="groupName"
+              :labels="labels"
             />
           </Transition>
         </fieldset>
@@ -375,6 +378,7 @@
       :open="!pending && (dirty || saving)"
       :saving="saving"
       :error="saveError"
+      :labels="labels"
       @shortcut="onSaveShortcut"
       @discard="discard"
       @save="save"

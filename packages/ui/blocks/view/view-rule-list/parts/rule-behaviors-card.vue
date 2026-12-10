@@ -6,7 +6,7 @@
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import type { UseBehaviorDragReturn } from '../composables/use-behavior-drag'
   import type { UseRuleBehaviorsReturn } from '../composables/use-rule-behaviors'
@@ -23,6 +23,7 @@
     selectArgument,
     textArgument
   } from '../lib/rule-builder'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 
   export interface RuleBehaviorsCardProps {
     /** The rule form. */
@@ -35,9 +36,13 @@
     list: UseRuleBehaviorsReturn
     /** Dragging behaviors into a new order. */
     drag: UseBehaviorDragReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  const props = defineProps<RuleBehaviorsCardProps>()
+  const props = withDefaults(defineProps<RuleBehaviorsCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 
   const {
     behaviorQuery,
@@ -87,7 +92,7 @@
       >
         <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
           <div class="flex items-center gap-(--spacing-xs)">
-            <span class="text-overline-sm text-(--text-muted)">Then</span>
+            <span class="text-overline-sm text-(--text-muted)">{{ copy.then }}</span>
             <span class="h-px flex-1 bg-(--border-default)" />
           </div>
 
@@ -114,15 +119,15 @@
                   @update:model-value="setBehaviorType(bIdx, $event)"
                   @update:open="onBehaviorPanel(behavior.id, $event)"
                 >
-                  <Select.Trigger aria-label="Behavior" />
+                  <Select.Trigger :aria-label="copy.behavior" />
                   <Select.Content>
                     <template #search>
                       <Input
                         v-model="behaviorQuery[behavior.id]"
                         size="medium"
                         class="w-full"
-                        placeholder="Search behaviors"
-                        aria-label="Search behaviors"
+                        :placeholder="copy.searchBehaviors"
+                        :aria-label="copy.searchBehaviors"
                       >
                         <template #leading>
                           <i
@@ -143,7 +148,7 @@
                       v-if="!behaviorMatches(behavior.id).length"
                       class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
                     >
-                      No behavior matches “{{ behaviorQuery[behavior.id] }}”.
+                      {{ copy.noBehaviorMatch(behaviorQuery[behavior.id] ?? '') }}
                     </p>
                   </Select.Content>
                 </Select>
@@ -182,9 +187,13 @@
                       <Select.Content />
                     </Select>
                     <FieldDescription
-                      v-if="behaviorArgumentNote(selectArgument(behavior.type).source, form.phase)"
+                      v-if="
+                        behaviorArgumentNote(selectArgument(behavior.type).source, form.phase, copy)
+                      "
                     >
-                      {{ behaviorArgumentNote(selectArgument(behavior.type).source, form.phase) }}
+                      {{
+                        behaviorArgumentNote(selectArgument(behavior.type).source, form.phase, copy)
+                      }}
                     </FieldDescription>
                   </div>
                 </template>
@@ -212,7 +221,7 @@
                   v-if="form.behaviors.length > 1"
                   role="button"
                   tabindex="0"
-                  aria-label="Drag to reorder behavior, or use arrow keys"
+                  :aria-label="copy.dragBehavior"
                   draggable="true"
                   :class="DRAG_HANDLE_CLASS"
                   @dragstart="onDragstart('behavior', bIdx, $event)"
@@ -225,32 +234,32 @@
                     aria-hidden="true"
                   />
                 </span>
-                <Tooltip content="Move behavior up">
+                <Tooltip :content="copy.moveBehaviorUp">
                   <IconButton
                     icon="az az-chevron-up"
                     variant="outline"
                     size="large"
-                    aria-label="Move behavior up"
+                    :aria-label="copy.moveBehaviorUp"
                     :disabled="submitting || bIdx === 0"
                     @click="moveBehavior(bIdx, -1)"
                   />
                 </Tooltip>
-                <Tooltip content="Move behavior down">
+                <Tooltip :content="copy.moveBehaviorDown">
                   <IconButton
                     icon="az az-chevron-down"
                     variant="outline"
                     size="large"
-                    aria-label="Move behavior down"
+                    :aria-label="copy.moveBehaviorDown"
                     :disabled="submitting || bIdx === form.behaviors.length - 1"
                     @click="moveBehavior(bIdx, 1)"
                   />
                 </Tooltip>
-                <Tooltip content="Remove behavior">
+                <Tooltip :content="copy.removeBehavior">
                   <IconButton
                     icon="az az-trash"
                     variant="outline"
                     size="large"
-                    aria-label="Remove behavior"
+                    :aria-label="copy.removeBehavior"
                     :disabled="submitting || form.behaviors.length <= 1"
                     @click="removeBehavior(bIdx)"
                   />
@@ -262,7 +271,7 @@
           <div class="flex flex-wrap items-center gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Add behavior"
+              :label="copy.addBehavior"
               variant="outline"
               size="medium"
               icon="az az-circle-plus"
@@ -275,8 +284,8 @@
             >
               {{
                 form.behaviors.length >= 10
-                  ? 'A rule holds up to 10 behaviors.'
-                  : `${behaviorLabel(form.behaviors.at(-1)?.type ?? '')} ends the rule. Nothing after it runs.`
+                  ? copy.behaviorLimit
+                  : copy.behaviorEndsRule(behaviorLabel(form.behaviors.at(-1)?.type ?? ''))
               }}
             </span>
           </div>

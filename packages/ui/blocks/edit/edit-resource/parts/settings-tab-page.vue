@@ -5,6 +5,7 @@
   import Tabs from '@aziontech/ui/tabs'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import type { SettingsLeaveDialogProps } from './settings-leave-dialog.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
@@ -27,13 +28,16 @@
     dirtyTab?: string
     /** The leave guard; set, a tab change while dirty asks first and the leave dialog renders. */
     guard?: SettingsLeaveDialogProps['guard'] & { confirmLeave: () => Promise<boolean> }
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<SettingsTabPageProps>(), {
     dirty: false,
     saving: false,
     dirtyTab: '',
-    guard: undefined
+    guard: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -51,6 +55,8 @@
     /** Dialogs the page opens, after the save bar. */
     dialogs(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const shownTab = computed({
     get: () => activeTab.value,
@@ -92,8 +98,8 @@
             >
               <template #actions>
                 <Button
-                  label="Documentation"
-                  aria-label="Documentation (opens in a new tab)"
+                  :label="copy.documentation"
+                  :aria-label="copy.documentationNewTab"
                   icon="az az-book"
                   variant="outline"
                   :href="docsHref"
@@ -114,6 +120,7 @@
             :visible="dirty || saving"
             :guard="guard"
             :saving="saving"
+            :labels="labels"
             @save="(event) => emit('save', event)"
             @discard="(event) => emit('discard', event)"
           >

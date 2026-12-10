@@ -28,6 +28,7 @@
   "lib/variables-rows.ts",
   "lib/variables-scope.ts",
   "lib/network-list.ts",
+  "lib/variables-copy.ts",
   "composables/use-variables-form.ts",
   "composables/use-network-list-form.ts",
   "parts/variables-list.vue",

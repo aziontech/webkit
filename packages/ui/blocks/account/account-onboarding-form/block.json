@@ -35,6 +35,7 @@
   },
   "files": [
     "sample.ts",
+    "onboarding-form-copy.ts",
     "onboarding-form-data.ts",
     "parts/organization-preview.vue",
     "parts/organization-step.vue",

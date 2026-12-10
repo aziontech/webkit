@@ -6,30 +6,39 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { computed } from 'vue'
 
-  import { type Condition, OPERATORS } from '../lib/rule-behavior-data'
-  import { operatorLabel, takesArgument, variablesFor } from '../lib/rule-catalog'
+  import type { Condition } from '../lib/rule-behavior-data'
+  import { RULE_BUILDER_COPY, type RuleBuilderCopy } from '../lib/rule-builder-copy'
+  import { operatorLabel, operatorOptions, takesArgument, variablesFor } from '../lib/rule-catalog'
   import { criteriaColumns } from '../lib/rule-form'
 
-  const props = defineProps<{
-    phase: string
-    disabled: boolean
-    errors: Record<string, string | undefined>[][]
-    newItem: () => Condition
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      phase: string
+      disabled: boolean
+      errors: Record<string, string | undefined>[][]
+      newItem: () => Condition
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<RuleBuilderCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const criteria = defineModel<Condition[][]>('criteria', { required: true })
 
+  const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
+  const operators = computed(() => operatorOptions(copy.value))
+  const columns = computed(() => criteriaColumns(copy.value))
   const variablesForPhase = computed(() => variablesFor(props.phase))
 </script>
 
 <template>
   <SettingsGroup
-    label="Criteria"
-    hint="The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough. A variable reads a request value, for example ${uri}."
+    :label="copy.criteriaLabel"
+    :hint="copy.criteriaHint"
   >
     <AttributeEditor
       v-model:groups="criteria"
-      :definition="criteriaColumns"
+      :definition="columns"
       :new-item="newItem"
       :errors="errors"
       :limit="10"
@@ -38,10 +47,10 @@
       :disabled="disabled"
       reorderable
       size="large"
-      add-button-label="Add condition"
-      add-group-label="Add OR group"
-      remove-button-label="Remove condition"
-      aria-label="Criteria"
+      :add-button-label="copy.addCondition"
+      :add-group-label="copy.addOrGroup"
+      :remove-button-label="copy.removeCondition"
+      :aria-label="copy.criteriaLabel"
     >
       <template #cell-variable="{ value, update, invalid }">
         <div class="contents">
@@ -49,8 +58,8 @@
             :model-value="value"
             :options="variablesForPhase"
             size="large"
-            placeholder="Search variables"
-            no-match="No variable matches. Type the one you need."
+            :placeholder="copy.variablePlaceholder"
+            :no-match="copy.variableNoMatch"
             required
             :invalid="invalid"
             :disabled="disabled"
@@ -60,12 +69,12 @@
       </template>
       <template #cell-operator="{ value, update }">
         <Select
-          :options="OPERATORS"
+          :options="operators"
           :model-value="value"
           size="large"
           class="w-full"
           :disabled="disabled"
-          :display-value="operatorLabel"
+          :display-value="(value) => operatorLabel(copy, String(value))"
           @update:model-value="update"
         >
           <Select.Trigger />
@@ -90,7 +99,7 @@
           model-value=""
           size="large"
           class="w-full"
-          placeholder="No argument"
+          :placeholder="copy.noArgument"
           disabled
         />
       </template>

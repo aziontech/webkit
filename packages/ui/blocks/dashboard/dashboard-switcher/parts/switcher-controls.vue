@@ -4,8 +4,10 @@
   import Select from '@aziontech/ui/select'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { DashboardSwitcherQuarter, DashboardSwitcherView } from '../dashboard-switcher.vue'
+  import { SWITCHER_COPY, type SwitcherCopy } from '../switcher-copy'
 
   /** One group of dashboards in the switcher. */
   export interface SwitcherControlsGroup {
@@ -26,9 +28,13 @@
     quarters: ToggleGroupOption[]
     /** A refresh is in flight; the Refresh button spins. */
     refetching: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SwitcherCopy>
   }
 
-  const props = defineProps<SwitcherControlsProps>()
+  const props = withDefaults(defineProps<SwitcherControlsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -38,13 +44,15 @@
   const quarter = defineModel<DashboardSwitcherQuarter>('quarter', { required: true })
   const filters = defineModel<FilterMenuModel>('filters', { required: true })
 
+  const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
+
   const viewLabel = (value: string) =>
     props.groups.flatMap((group) => group.views).find((entry) => entry.value === value)?.label ?? ''
 </script>
 
 <template>
   <section
-    aria-label="Dashboard controls"
+    :aria-label="copy.controls"
     class="flex min-w-0 flex-col gap-(--spacing-xs)"
   >
     <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
@@ -54,7 +62,7 @@
           size="medium"
           :display-value="viewLabel"
         >
-          <Select.Trigger aria-label="Dashboard">
+          <Select.Trigger :aria-label="copy.dashboard">
             <template #leading>
               <i
                 class="az az-chart-bar text-(--text-muted)"
@@ -93,16 +101,16 @@
         v-model="quarter"
         :options="quarters"
         size="medium"
-        aria-label="Quarter"
+        :aria-label="copy.quarter"
       />
 
       <div class="ms-auto flex shrink-0 items-center">
-        <Tooltip content="Refresh">
+        <Tooltip :content="copy.refresh">
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             :loading="refetching"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />

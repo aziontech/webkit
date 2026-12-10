@@ -2,11 +2,13 @@
   import Card from '@aziontech/ui/card'
   import Separator from '@aziontech/ui/separator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
   import type {
     ChangePlanDrawerCharges,
     ChangePlanDrawerPeriod
   } from '../account-change-plan-drawer.vue'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradeChargeCardProps {
     /** The charge card per billing period. */
@@ -15,21 +17,30 @@
     billingPeriods: { value: ChangePlanDrawerPeriod; label: string }[]
     /** Checkout step: the card adds Due today. */
     terms: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradeChargeCardProps>()
+  const props = withDefaults(defineProps<UpgradeChargeCardProps>(), {
+    labels: () => ({})
+  })
 
   const upgradePeriod = defineModel<ChangePlanDrawerPeriod>('period', { required: true })
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="text-label-lg text-(--text-default)">Summary</p>
+      <p class="text-label-lg text-(--text-default)">{{ copy.summary }}</p>
       <ToggleGroup
         v-model="upgradePeriod"
         :options="billingPeriods"
-        aria-label="Billing period"
+        :aria-label="copy.billingPeriod"
       />
     </template>
     <template #default>
@@ -37,15 +48,13 @@
         <template v-if="terms">
           <div class="flex flex-col gap-(--spacing-2xs) px-(--spacing-lg) py-(--spacing-md)">
             <div class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm)">
-              <span class="text-label-md text-(--text-default)">Due today</span>
+              <span class="text-label-md text-(--text-default)">{{ copy.dueToday }}</span>
               <span class="text-label-md text-(--text-default)">{{
                 chargeCards[upgradePeriod].dueToday
               }}</span>
             </div>
             <p class="text-body-xs text-(--text-muted)">
-              Taxes are calculated from the address below and shown on the invoice. The plan renews
-              {{ upgradePeriod === 'yearly' ? 'every year' : 'every month' }}
-              on the day you upgrade; cancel any time from Billing.
+              {{ copy.renewalNote(upgradePeriod === 'yearly') }}
             </p>
           </div>
           <Separator />
@@ -71,7 +80,7 @@
         <div
           class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm) px-(--spacing-lg) py-(--spacing-lg)"
         >
-          <span class="text-title-sm text-(--text-default)">Total</span>
+          <span class="text-title-sm text-(--text-default)">{{ copy.total }}</span>
           <span class="flex items-baseline gap-(--spacing-xs)">
             <span class="text-heading-xs text-(--text-default)">{{
               chargeCards[upgradePeriod].total.value

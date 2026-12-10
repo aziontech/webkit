@@ -482,4 +482,13 @@ describe('ai', () => {
     await fireEvent.click(card.getByRole('button', { name: 'Submit' }))
     expect(view.emitted<unknown[]>('answer-interrupt')?.[0]?.slice(1)).toEqual([workflow, 'Yes'])
   })
+
+  it('ai-action-approval rewords its heading and composer through labels', () => {
+    const view = render(AiActionApproval, {
+      props: { labels: { heading: 'Assistente de IA', contextStorefront: 'loja-virtual' } }
+    })
+    expect(view.getByRole('heading', { name: 'Assistente de IA' })).toBeTruthy()
+    expect(view.container.innerHTML).toContain('loja-virtual')
+    expect(view.getByRole('log', { name: 'Conversation with the AI assistant' })).toBeTruthy()
+  })
 })

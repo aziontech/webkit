@@ -10,6 +10,7 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import unusedImports from 'eslint-plugin-unused-imports'
 import vuejsAccessibility from 'eslint-plugin-vuejs-accessibility'
 
+import { blockCopyConfig } from './packages/ui/scripts/eslint/block-copy-config.js'
 import azionUiPlugin from './packages/ui/src/eslint-plugin/index.js'
 
 export default [
@@ -148,5 +149,7 @@ export default [
       'azion-ui/require-stable-slot-forwarding': 'error',
       'vue/no-undef-components': ['error', { ignorePatterns: ['^Router(Link|View)$'] }]
     }
-  }
+  },
+  blockCopyConfig('packages/ui/blocks'),
+  blockCopyConfig('lint-canaries/eslint/blocks')
 ]

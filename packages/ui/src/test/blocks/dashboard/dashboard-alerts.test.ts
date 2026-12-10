@@ -36,6 +36,27 @@ describe('dashboard/dashboard-alerts', () => {
     expect(view.container.textContent).not.toContain('ava.wilson')
   })
 
+  it('rewords the page through labels', () => {
+    const view = render(DashboardAlerts, {
+      props: {
+        labels: {
+          title: 'Alertas',
+          openBySeverity: 'Abertos por severidade',
+          highestRisk: 'Maior risco'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Alertas')
+    expect(view.container.textContent).toContain('Abertos por severidade')
+    expect(view.getByRole('table', { name: /Maior risco/ })).toBeTruthy()
+    expect(view.container.textContent).toContain('Alerts per day')
+  })
+
+  it('takes the chart days as periods', () => {
+    const view = render(DashboardAlerts, { props: { periods: [], series: [] } })
+    expect(view.container.textContent).toContain('No alerts in this period')
+  })
+
   it('shows one page-level empty state with a next step, and zeros in the tiles', async () => {
     const view = render(AlertsDashboardEmpty)
     const empty = view.container.querySelector('[data-testid="dashboard-alerts__empty"]')!

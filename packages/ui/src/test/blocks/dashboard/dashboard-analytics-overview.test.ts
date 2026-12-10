@@ -40,4 +40,19 @@ describe('dashboard/dashboard-analytics MetricsOverview', () => {
       within(forms).getByRole('radio', { name: 'Bar', hidden: true }).getAttribute('aria-checked')
     ).toBe('true')
   })
+
+  it('renames its titles, menus and load error through labels', () => {
+    const labels = {
+      title: 'Análises',
+      requestsOverTime: 'Requisições ao longo do tempo',
+      retry: 'Tentar de novo'
+    }
+    const view = render(DashboardAnalytics, { props: { labels } })
+    expect(view.container.textContent).toContain('Análises')
+    expect(view.container.textContent).toContain('Requisições ao longo do tempo')
+    expect(view.container.textContent).toContain('Top hosts')
+    cleanup()
+    const failed = render(DashboardAnalytics, { props: { labels, error: 'Timed out.' } })
+    expect(failed.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy()
+  })
 })

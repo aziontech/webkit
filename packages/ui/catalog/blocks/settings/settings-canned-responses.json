@@ -40,6 +40,7 @@
  "guidelinesFile": "blocks/settings/settings-canned-responses/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "canned-responses-copy.ts",
   "parts/response-drawer.vue",
   "parts/responses-table.vue"
  ]

@@ -6,6 +6,7 @@
   import Item from '@aziontech/ui/item'
   import { computed } from 'vue'
 
+  import { FIRST_USE_COPY, type FirstUseCopy } from '../first-use-copy'
   import type { FirstUseMethod } from '../state-first-use.vue'
 
   export interface FirstUseMethodsProps {
@@ -13,9 +14,13 @@
     command: string
     /** The ways to create the first resource, in order; the first one that has a button takes the primary. */
     methods: FirstUseMethod[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FirstUseCopy>
   }
 
-  const props = defineProps<FirstUseMethodsProps>()
+  const props = withDefaults(defineProps<FirstUseMethodsProps>(), {
+    labels: () => ({})
+  })
 
   const primary = computed(() => props.methods.find((method) => method !== 'cli'))
 
@@ -23,6 +28,8 @@
     import: [event: MouseEvent]
     create: [event: MouseEvent]
   }>()
+
+  const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -36,12 +43,12 @@
           />
         </Item.Media>
         <Item.Content>
-          <Item.Title>From GitHub</Item.Title>
-          <Item.Description>Import a repository and deploy it on every push.</Item.Description>
+          <Item.Title>{{ copy.githubTitle }}</Item.Title>
+          <Item.Description>{{ copy.githubDescription }}</Item.Description>
         </Item.Content>
         <Item.Actions>
           <Button
-            label="Import"
+            :label="copy.import"
             :variant="primary === 'github' ? 'primary' : 'outline'"
             size="medium"
             @click="(event: MouseEvent) => emit('import', event)"
@@ -59,8 +66,8 @@
           />
         </Item.Media>
         <Item.Content>
-          <Item.Title>Via CLI</Item.Title>
-          <Item.Description>Run azion deploy and ship the branch you are on.</Item.Description>
+          <Item.Title>{{ copy.cliTitle }}</Item.Title>
+          <Item.Description>{{ copy.cliDescription }}</Item.Description>
         </Item.Content>
         <div class="flex basis-full md:basis-auto md:max-w-(--container-3xs) md:flex-1 justify-end">
           <Item.Actions class="w-full">
@@ -68,15 +75,15 @@
               <Input
                 :model-value="command"
                 class="min-w-0 flex-1"
-                aria-label="Via CLI command"
+                :aria-label="copy.cliCommand"
                 readonly
                 monospace
                 :spellcheck="false"
               />
               <CopyButton
                 :value="command"
-                aria-label="Copy the Via CLI command"
-                copied-label="Command copied"
+                :aria-label="copy.copyCliCommand"
+                :copied-label="copy.commandCopied"
                 size="small"
               />
             </InputGroupRoot>
@@ -94,12 +101,12 @@
           />
         </Item.Media>
         <Item.Content>
-          <Item.Title>From scratch</Item.Title>
-          <Item.Description>Point a domain at a service you already run.</Item.Description>
+          <Item.Title>{{ copy.scratchTitle }}</Item.Title>
+          <Item.Description>{{ copy.scratchDescription }}</Item.Description>
         </Item.Content>
         <Item.Actions>
           <Button
-            label="Create"
+            :label="copy.create"
             :variant="primary === 'scratch' ? 'primary' : 'outline'"
             size="medium"
             @click="(event: MouseEvent) => emit('create', event)"

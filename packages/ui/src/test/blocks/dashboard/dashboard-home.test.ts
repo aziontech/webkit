@@ -42,11 +42,15 @@ describe('dashboard/dashboard-home', () => {
     const labels = {
       dataTransferred: 'Dados transferidos',
       projects: 'Projetos',
+      viewAll: 'Ver tudo',
+      greeting: 'Bom dia',
       retry: 'Tentar de novo'
     }
     const view = render(Home, { props: { labels } })
     expect(view.container.textContent).toContain('Dados transferidos')
     expect(view.container.textContent).toContain('Projetos')
+    expect(view.container.textContent).toContain('Bom dia')
+    expect(view.container.textContent).toContain('Ver tudo')
     expect(view.container.textContent).toContain('Requests per second')
     cleanup()
     const failed = render(Home, { props: { labels, error: 'Timed out.' } })

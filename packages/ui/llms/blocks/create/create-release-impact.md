@@ -144,6 +144,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/release-impact-copy.ts`; pass `labels` with any key (`{ deployRelease: 'Implantar release' }`) to replace it.
 - **Title:** "Review and deploy". **Commit:** "Deploy release"; in progress "Deploying…".
 - **Confirmation:** "Deploy this release?" and one sentence with the resources, versions and reach.
 - **Selecting settings:** title "Select deployment settings"; search "Search 6 Deployment Settings"; "2 selected", "Select all", "Clear"; workloads "4 workloads affected" or "No workloads deploy with it yet"; no match "No Deployment Settings match" with "Clear search"; footer "Select at least one Deployment Setting to continue."
@@ -197,6 +198,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-release-impact/create-release-impact.vue` (`Ready`)
 - `blocks/create/create-release-impact/sample.ts`
 - `blocks/create/create-release-impact/lib/release-impact.ts`
+- `blocks/create/create-release-impact/lib/release-impact-copy.ts`
 - `blocks/create/create-release-impact/parts/release-impact-panel.vue`
 - `blocks/create/create-release-impact/parts/release-resource-card.vue`
 - `blocks/create/create-release-impact/types.ts`

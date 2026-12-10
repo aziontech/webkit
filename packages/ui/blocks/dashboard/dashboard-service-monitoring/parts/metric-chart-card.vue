@@ -2,8 +2,10 @@
   import Chart from '@aziontech/ui/chart'
   import ChartCard from '@aziontech/ui/chart-card'
   import Hint from '@aziontech/ui/hint'
+  import { computed } from 'vue'
 
   import type { ServiceMonitoringSeriesData } from '../dashboard-service-monitoring.vue'
+  import { SERVICE_MONITORING_COPY, type ServiceMonitoringCopy } from '../service-monitoring-copy'
 
   export interface MetricChartCardProps {
     /** Card title. */
@@ -20,12 +22,20 @@
     loading?: boolean
     /** Why the metrics could not load; the card shows a quiet gray band. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ServiceMonitoringCopy>
   }
 
-  withDefaults(defineProps<MetricChartCardProps>(), {
+  const props = withDefaults(defineProps<MetricChartCardProps>(), {
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
+
+  const copy = computed<ServiceMonitoringCopy>(() => ({
+    ...SERVICE_MONITORING_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
@@ -48,7 +58,7 @@
         :series="data.series"
         :labels="data.labels"
         :format-value="formatValue"
-        empty-title="No traffic yet"
+        :empty-title="copy.chartEmptyTitle"
         :empty-description="emptyDescription"
         :loading="loading"
       >

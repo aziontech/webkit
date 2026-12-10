@@ -30,6 +30,7 @@
  "guidelinesFile": "blocks/ai/ai-action-approval/guidelines.md",
  "fileSources": [
   "sample.ts",
-  "parts/ai-action-approval-composer.vue"
+  "parts/ai-action-approval-composer.vue",
+  "action-approval-copy.ts"
  ]
 }

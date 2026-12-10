@@ -130,7 +130,9 @@ const ESLINT_CANARIES = [
   {
     file: 'eslint/azion-ui/prefer-table-cell-category.vue',
     rule: 'azion-ui/prefer-table-cell-category'
-  }
+  },
+  // ESLint — repo rules for blocks
+  { file: 'eslint/blocks/no-literal-copy.vue', rule: 'blocks/no-literal-copy' }
 ]
 
 /**

@@ -43,6 +43,19 @@ describe('view/view-custom-pages block', () => {
     await expectNoA11yViolations(empty.container as HTMLElement)
   })
 
+  it('replaces copy through labels on the page and the form', async () => {
+    const view = render(ViewCustomPages, {
+      props: { labels: { title: 'Error pages', createCustomPage: 'New error page' } }
+    })
+    await waitFor(() => expect(view.getByRole('heading', { name: 'Error pages' })).toBeTruthy())
+    expect(view.getByRole('button', { name: 'New error page' })).toBeTruthy()
+    view.unmount()
+    const form = render(CustomPageForm, {
+      props: { mode: 'create', labels: { addPage: 'Add error page' } }
+    })
+    expect(form.getByRole('button', { name: 'Add error page' })).toBeTruthy()
+  })
+
   it('emits row-action with the record for Edit', async () => {
     const view = render(ViewCustomPages)
     await waitFor(() => expect(view.container.textContent).toContain('maintenance'))

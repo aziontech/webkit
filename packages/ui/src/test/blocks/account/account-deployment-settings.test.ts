@@ -29,6 +29,23 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find((button) => visibleText(button) === text) as
     HTMLButtonElement | undefined
 describe('account/account-deployment-settings', () => {
+  it('rewords the page through labels', () => {
+    const view = render(BuildDeployment, {
+      props: {
+        labels: {
+          title: 'Build e implantação',
+          servicesLabel: 'Todos os serviços',
+          bindingStrict: 'Estrita'
+        }
+      }
+    })
+    const text = view.container.textContent
+    expect(text).toContain('Build e implantação')
+    expect(text).toContain('Todos os serviços')
+    expect(text).toContain('Estrita')
+    expect(text).toContain('Create deployment setting')
+  })
+
   it('isolates every service count, so right-to-left keeps the number before the word', () => {
     const view = render(BuildDeployment)
     const counts = [...view.container.querySelectorAll<HTMLElement>('span')].filter(

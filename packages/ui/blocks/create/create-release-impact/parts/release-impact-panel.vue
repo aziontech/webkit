@@ -6,8 +6,9 @@
   import Spinner from '@aziontech/ui/spinner'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
-  import { plural } from '../lib/release-impact'
+  import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
   import type { ReleaseImpactProject, ReleaseImpactSettings } from '../types'
 
   export interface ReleaseImpactPanelProps {
@@ -23,9 +24,11 @@
     environments: string[]
     /** Why the impact is incomplete or unavailable. */
     unavailableMessage: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ReleaseImpactCopy>
   }
 
-  defineProps<ReleaseImpactPanelProps>()
+  const props = withDefaults(defineProps<ReleaseImpactPanelProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
@@ -34,10 +37,12 @@
   /** Tree or Flow. */
   const view = defineModel<string>('view', { required: true })
 
-  const impactViews = [
-    { label: 'Tree', value: 'tree' },
-    { label: 'Flow', value: 'flow' }
-  ]
+  const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
+
+  const impactViews = computed(() => [
+    { label: copy.value.viewTree, value: 'tree' },
+    { label: copy.value.viewFlow, value: 'flow' }
+  ])
 
   const ENVIRONMENT_BRANCH_CLASS =
     'relative flex min-w-0 flex-col before:absolute before:top-0 before:-start-(--tree-rail) before:h-4 before:w-(--tree-rail) before:rounded-es-(--shape-control) before:border-b ' +
@@ -63,13 +68,13 @@
             class="az az-bullseye shrink-0 text-(--text-muted)"
             aria-hidden="true"
           />
-          <span class="truncate text-label-md text-(--text-default)">Impact</span>
+          <span class="truncate text-label-md text-(--text-default)">{{ copy.impact }}</span>
         </h2>
         <ToggleGroup
           v-if="state === 'ready' || state === 'partial'"
           v-model="view"
           :options="impactViews"
-          aria-label="Impact view"
+          :aria-label="copy.impactView"
           size="small"
           class="shrink-0"
         />
@@ -88,7 +93,7 @@
             <span class="flex size-4 shrink-0 text-(--text-muted)">
               <Spinner class="w-full" />
             </span>
-            <span class="text-body-sm text-(--text-muted)">Computing impact…</span>
+            <span class="text-body-sm text-(--text-muted)">{{ copy.computingImpact }}</span>
           </span>
           <Skeleton height="var(--size-4)" />
           <Skeleton
@@ -111,11 +116,10 @@
             :label="unavailableMessage"
           />
           <span class="text-body-xs text-(--text-muted)">
-            {{ plural(tree.length, 'Deployment Setting', 'Deployment Settings') }}
-            selected
+            {{ copy.settingsSelected(copy.settingsCount(tree.length)) }}
           </span>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="outline"
             size="small"
             icon="az az-refresh"
@@ -133,7 +137,7 @@
 
           <ul
             v-if="view === 'tree'"
-            aria-label="Deployment Settings this release reaches"
+            :aria-label="copy.settingsReached"
             class="m-0 flex min-w-0 list-none flex-col p-0 [--tree-indent:calc(var(--spacing-sm)*2)] [--tree-rail:var(--spacing-sm)]"
           >
             <li
@@ -152,14 +156,14 @@
                   </span>
                 </span>
                 <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                  {{ plural(settings.domainsCount, 'domain', 'domains') }}
+                  {{ copy.domainsCount(settings.domainsCount) }}
                 </span>
               </span>
               <p
                 v-if="!settings.environments.length"
                 class="ps-(--tree-indent) text-body-xs text-(--text-muted)"
               >
-                No projects deploy with these settings yet.
+                {{ copy.noProjectsDeploy }}
               </p>
               <ul
                 v-else
@@ -183,7 +187,7 @@
                       </span>
                     </span>
                     <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                      {{ plural(environment.projects.length, 'project', 'projects') }}
+                      {{ copy.projectsCount(environment.projects.length) }}
                     </span>
                   </span>
                   <ul class="m-0 flex min-w-0 list-none flex-col p-0 ps-(--tree-indent)">
@@ -205,7 +209,7 @@
                           </span>
                         </span>
                         <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                          {{ plural(project.domainsCount, 'domain', 'domains') }}
+                          {{ copy.domainsCount(project.domainsCount) }}
                         </span>
                       </span>
                     </li>
@@ -217,7 +221,7 @@
 
           <ul
             v-else
-            aria-label="Deployment Settings this release reaches"
+            :aria-label="copy.settingsReached"
             class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-md) p-0"
           >
             <li
@@ -236,7 +240,7 @@
                   </span>
                 </span>
                 <span class="text-body-xs tabular-nums text-(--text-muted)">
-                  {{ plural(settings.domainsCount, 'domain', 'domains') }}
+                  {{ copy.domainsCount(settings.domainsCount) }}
                 </span>
               </span>
               <i
@@ -247,11 +251,11 @@
                 v-if="!settings.environments.length"
                 class="flex rounded-(--shape-card) border border-dashed border-(--border-muted) px-(--spacing-sm) py-(--spacing-xs) text-body-xs text-(--text-muted)"
               >
-                No projects yet
+                {{ copy.noProjectsYet }}
               </span>
               <ul
                 v-else
-                :aria-label="`Environments of ${settings.name}`"
+                :aria-label="copy.environmentsOf(settings.name)"
                 class="m-0 flex min-w-0 flex-1 list-none flex-col gap-(--spacing-xs) p-0"
               >
                 <li
@@ -268,7 +272,7 @@
                       {{ environment.name }}
                     </span>
                     <Tag
-                      :label="plural(environment.projects.length, 'project', 'projects')"
+                      :label="copy.projectsCount(environment.projects.length)"
                       severity="neutral"
                       size="small"
                     />
@@ -295,7 +299,7 @@
           class="sr-only"
           role="status"
         >
-          {{ state === 'loading' ? 'Computing impact' : '' }}
+          {{ state === 'loading' ? copy.computingImpactStatus : '' }}
         </span>
       </div>
     </template>

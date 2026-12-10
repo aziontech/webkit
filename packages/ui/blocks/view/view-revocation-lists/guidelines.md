@@ -84,6 +84,7 @@ The block takes its records through props and emits every action; it calls no AP
 | `deleteError`     | `string`                                | Why the delete was refused.                                                                                                                                               |
 | `defaultPem`      | `string`                                | The PEM the drawer opens with.                                                                                                                                            |
 | `fetch`           | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Retry and a finished delete call it again.                                                                           |
+| `labels`          | `ViewRevocationListsLabels`             | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop.                                               |
 
 | Model                | Type             | What it holds                                    |
 | -------------------- | ---------------- | ------------------------------------------------ |
@@ -135,6 +136,7 @@ The drawer checks the name only against the rows it has loaded, and the issuer b
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/revocation-lists-copy.ts`; pass `labels` with any key (`{ createRevocationList: 'Criar lista' }`) to replace it.
 - **Title:** "Certificate Revocation Lists", the product name. Description: "Lists of revoked client certificates that workloads reject during mutual TLS."
 - **Actions:** "Create revocation list", "Replace list", "Download", "Delete revocation list".
 - **Statuses:** "Current", "Expiring soon", "Expired"; on the detail page "Expires in 5 days", "Expired 3 days ago".

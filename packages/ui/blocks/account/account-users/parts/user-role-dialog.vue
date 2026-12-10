@@ -18,26 +18,34 @@
   import { computed, ref } from 'vue'
 
   import type { UsersRole, UsersUser } from '../account-users.vue'
-  import { displayName, USERS_ROLES } from '../account-users-format'
+  import { displayName, roleHintOf, USERS_ROLES } from '../account-users-format'
+  import { USERS_COPY, type UsersCopy } from '../users-copy'
 
-  defineProps<{ pending: UsersUser | null }>()
+  const props = withDefaults(
+    defineProps<{
+      pending: UsersUser | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<UsersCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ save: [event: Event] }>()
 
   const open = defineModel<boolean>('open', { required: true })
   const nextRole = defineModel<UsersRole>('role', { required: true })
 
-  const roleHint = computed(
-    () => USERS_ROLES.find((role) => role.value === nextRole.value)?.hint ?? ''
-  )
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
+
+  const roleHint = computed(() => roleHintOf(copy.value, nextRole.value))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save role',
-    group: 'Dialog',
+    label: () => copy.value.saveRole,
+    group: () => copy.value.dialogShortcutGroup,
     element: formEl,
     when: () => open.value,
     handler: () => formEl.value?.requestSubmit()
@@ -53,21 +61,20 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Edit role"
+        :aria-label="copy.editRole"
         novalidate
         @submit.prevent="emit('save', $event)"
       >
         <PanelHeader class="w-full">
-          <DialogTitle>Edit role</DialogTitle>
+          <DialogTitle>{{ copy.editRole }}</DialogTitle>
         </PanelHeader>
         <PanelBody>
           <div class="flex flex-col gap-(--spacing-md)">
             <DialogDescription>
-              Choose what {{ pending ? displayName(pending) : '' }} can do on the account. Their
-              teams still decide which resources they reach.
+              {{ copy.editRoleDescription(pending ? displayName(pending) : '') }}
             </DialogDescription>
             <Field>
-              <Field.Label for="user-role">Role</Field.Label>
+              <Field.Label for="user-role">{{ copy.role }}</Field.Label>
               <Select
                 v-model="nextRole"
                 size="large"
@@ -92,7 +99,7 @@
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               @click="open = false"
@@ -103,7 +110,7 @@
               size="medium"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Save role
+              {{ copy.saveRole }}
               <Kbd
                 meta
                 key-name="enter"

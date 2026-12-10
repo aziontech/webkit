@@ -145,6 +145,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `personal-tokens-copy.ts`; pass `labels` with any key (`{ createToken: 'Criar token pessoal' }`) to replace it.
 - **Title:** `Personal tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
 - **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
 - **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
@@ -194,6 +195,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/account/account-personal-tokens/account-personal-tokens.vue` (`Default`)
 - `blocks/account/account-personal-tokens/sample.ts`
+- `blocks/account/account-personal-tokens/personal-tokens-copy.ts`
 - `blocks/account/account-personal-tokens/parts/create-token-drawer.vue`
 - `blocks/account/account-personal-tokens/parts/token-secret-dialog.vue`
 - `blocks/account/account-personal-tokens/parts/tokens-table.vue`

@@ -89,6 +89,7 @@ The block fetches nothing: Azion fills the props from the request it failed to s
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `edge-error-page-copy.ts`; pass `labels` with any key (`{ tryAgain: 'Tentar de novo' }`) to replace it.
 - **Title:** what happened, from the visitor's side, no code: `The site's application could not be reached`, `This site's firewall blocked your request`, `Too many requests from your connection`.
 - **What happened?:** one or two sentences naming the hop: `Azion received your request, but the application that serves this site did not accept the connection.`
 - **What can I do?:** what the visitor can do now: `Try again in a few minutes. If it keeps happening, let the site owner know and quote the request ID below.`

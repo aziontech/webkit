@@ -2,16 +2,17 @@ import type { PropertyFilterQuery, PropertyFilterSubmit } from '@aziontech/ui/pr
 import { matchesQuery } from '@aziontech/ui/use-collection'
 import { computed, type ComputedRef, type Ref, ref, type WritableComputedRef } from 'vue'
 
-import { eventSources } from '../lib/event-log'
+import { eventSourcesOf } from '../lib/event-log'
 import {
   filtersFromQuery,
   type QueryEntry,
-  queryProperties,
+  queryPropertiesOf,
   queryToText,
   searchableFields,
   tokensForFilters
 } from '../lib/event-query'
-import { sampleEvents } from '../sample'
+import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
+import { sampleEvents, sampleRecentQueries } from '../sample'
 import type { EventsExplorerEvent, EventsExplorerFilters } from '../view-events-explorer.vue'
 import type { UseEventQueryRangeReturn } from './use-event-query-range'
 
@@ -51,23 +52,6 @@ const initialQuery: PropertyFilterQuery = {
   operation: 'and'
 }
 
-const initialRecent = (): QueryEntry[] => [
-  {
-    text: 'status >= 500',
-    query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
-  },
-  {
-    text: 'source = security AND level = Warning',
-    query: {
-      tokens: [
-        { propertyKey: 'source', operator: '=', value: 'security' },
-        { propertyKey: 'level', operator: '=', value: 'Warning' }
-      ],
-      operation: 'and'
-    }
-  }
-]
-
 const writable = <T>(source: { value: T }) =>
   computed({
     get: () => source.value,
@@ -82,14 +66,14 @@ interface QueryState {
   appliedText: Ref<string>
   page: Ref<number>
   recentQueries: Ref<QueryEntry[]>
+  copy: () => EventsExplorerCopy
 }
 
 const queryApplier =
   (state: QueryState) =>
   ({ text, query }: PropertyFilterSubmit) => {
     if (!query) {
-      state.queryNotice.value =
-        'This query mixes AND and OR. Use one of them throughout, then press Enter again.'
+      state.queryNotice.value = state.copy().queryMixedOperators
       return
     }
     state.queryNotice.value = ''
@@ -104,25 +88,39 @@ const queryApplier =
     ].slice(0, recentLimit)
   }
 
-export function useEventQuery(timeRange: UseEventQueryRangeReturn): UseEventQueryReturn {
+const appliedMatcher =
+  (appliedQuery: Ref<PropertyFilterQuery>, copy: () => EventsExplorerCopy) =>
+  (event: EventsExplorerEvent) =>
+    matchesQuery(
+      { ...event, sourceLabel: eventSourcesOf(copy())[event.source] ?? event.source },
+      appliedQuery.value,
+      queryPropertiesOf(copy()),
+      searchableFields
+    )
+
+export function useEventQuery(
+  timeRange: UseEventQueryRangeReturn,
+  copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
+): UseEventQueryReturn {
   const queryText = ref(queryToText(initialQuery))
   const appliedQuery = ref<PropertyFilterQuery>(initialQuery)
   const appliedText = ref(queryText.value)
   const queryNotice = ref('')
   const page = ref(1)
-  const recentQueries = ref<QueryEntry[]>(initialRecent())
+  const recentQueries = ref<QueryEntry[]>(sampleRecentQueries())
 
-  const applyQuery = queryApplier({ queryNotice, appliedQuery, appliedText, page, recentQueries })
+  const applyQuery = queryApplier({
+    queryNotice,
+    appliedQuery,
+    appliedText,
+    page,
+    recentQueries,
+    copy
+  })
 
   const submitQuery = (_event: KeyboardEvent, payload: PropertyFilterSubmit) => applyQuery(payload)
 
-  const matchesAppliedQuery = (event: EventsExplorerEvent) =>
-    matchesQuery(
-      { ...event, sourceLabel: eventSources[event.source] ?? event.source },
-      appliedQuery.value,
-      queryProperties,
-      searchableFields
-    )
+  const matchesAppliedQuery = appliedMatcher(appliedQuery, copy)
 
   const runQuery = (entry: QueryEntry) => {
     queryText.value = entry.text

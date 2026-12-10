@@ -8,6 +8,8 @@
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed } from 'vue'
 
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
+
   export interface SearchTableProps {
     /** The rows; each has an id and a requests count. */
     rows: object[]
@@ -27,6 +29,8 @@
     filters?: ToggleGroupOption[]
     /** Accessible name of the filter toggle. */
     filterLabel?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
   }
 
   const props = withDefaults(defineProps<SearchTableProps>(), {
@@ -34,18 +38,21 @@
     emptyTitle: '',
     emptyDescription: '',
     filters: () => [],
-    filterLabel: ''
+    filterLabel: '',
+    labels: () => ({})
   })
 
   const search = defineModel<string>('search', { default: '' })
   const filter = defineModel<string>('filter', { default: 'all' })
+
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 
   const onFilter = (value: string | number | undefined) => {
     filter.value = value === undefined ? 'all' : String(value)
   }
 
   const noMatch = () =>
-    props.filters.length ? 'Change the search or the status class.' : 'Change the search.'
+    props.filters.length ? copy.value.noMatchSearchOrClass : copy.value.noMatchSearch
   const matchingRows = computed(() =>
     props.rows.filter((row) =>
       matchesText(
@@ -110,7 +117,7 @@
             v-else
             size="small"
             icon="az az-search"
-            title="No matching rows"
+            :title="copy.noMatchingRows"
             :description="noMatch()"
           >
             <template
@@ -118,7 +125,7 @@
               #actions
             >
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="search = ''"

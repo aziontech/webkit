@@ -7,6 +7,9 @@
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
+
+  import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from '../lib/revocation-lists-copy'
 
   export interface RevocationListControlsProps {
     /** The `propertyFilterProps` of `useCollection`, bound to the filter. */
@@ -23,20 +26,25 @@
     disabled?: boolean
     /** Nothing matches, so there is nothing to download. */
     downloadDisabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RevocationListsCopy>
   }
 
-  withDefaults(defineProps<RevocationListControlsProps>(), {
+  const props = withDefaults(defineProps<RevocationListControlsProps>(), {
     preferencesProps: undefined,
     refreshable: true,
     loading: false,
     disabled: false,
-    downloadDisabled: false
+    downloadDisabled: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -53,7 +61,7 @@
     <div class="flex shrink-0 items-center gap-(--spacing-xs)">
       <Tooltip
         v-if="refreshable"
-        content="Refresh"
+        :content="copy.refresh"
         class="shrink-0"
       >
         <IconButton
@@ -61,12 +69,12 @@
           variant="outline"
           size="medium"
           :loading="loading"
-          aria-label="Refresh"
+          :aria-label="copy.refresh"
           @click="(event: MouseEvent) => emit('refresh', event)"
         />
       </Tooltip>
       <Tooltip
-        content="Download CSV"
+        :content="copy.downloadCsv"
         class="shrink-0"
       >
         <IconButton
@@ -74,14 +82,14 @@
           variant="outline"
           size="medium"
           :disabled="downloadDisabled"
-          aria-label="Download CSV"
+          :aria-label="copy.downloadCsv"
           @click="(event: MouseEvent) => emit('download', event)"
         />
       </Tooltip>
       <CollectionPreferences
         v-if="preferencesProps"
         v-bind="preferencesProps"
-        title="Table preferences"
+        :title="copy.preferencesTitle"
         :disabled="disabled"
       />
     </div>

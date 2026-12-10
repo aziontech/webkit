@@ -28,6 +28,6 @@
     "name": "Default",
     "file": "shell-site.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "site-copy.ts"],
   "variants": []
 }

@@ -80,6 +80,7 @@ A row of headline figures inside a `RegistrationFrame`.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `site-copy.ts`; pass `labels` with any key (`{ startForFree: 'Comece grátis' }`) to replace it.
 - **Hero title:** the outcome in sentence case, under ten words. **Eyebrow:** the product name: `Functions`.
 - **Hero actions:** match the bar's wording and capitalization (`Start for free`, `Talk to sales`).
 - **Figures:** a number and a short noun phrase.
@@ -114,3 +115,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/shell/shell-site/shell-site.vue` (`Default`)
 - `blocks/shell/shell-site/sample.ts`
+- `blocks/shell/shell-site/site-copy.ts`

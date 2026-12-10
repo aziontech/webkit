@@ -4,9 +4,20 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { FORM_COPY, type FormCopy } from '../form-copy'
   import { profileAppearances as appearances, profileFonts as fonts } from '../sample'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
 
   const font = ref('rubik')
   const theme = ref('system')
@@ -14,16 +25,16 @@
 
 <template>
   <SettingsGroup
-    label="Appearance"
-    hint="Preferences for this browser, applied the moment you change them and not part of Save."
+    :label="copy.appearance"
+    :hint="copy.appearanceHint"
     anchor="appearance"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Font family"
-            description="The primary sans typeface across the console."
+            :title="copy.fontFamily"
+            :description="copy.fontFamilyDescription"
           >
             <Select
               :options="fonts"
@@ -35,14 +46,14 @@
             >
               <Select.Trigger
                 class="w-full"
-                aria-label="Font family"
+                :aria-label="copy.fontFamily"
               />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
-            title="System appearance"
-            description="Follow the operating system, or force a light or dark theme."
+            :title="copy.systemAppearance"
+            :description="copy.systemAppearanceDescription"
           >
             <Select
               :options="appearances"
@@ -54,7 +65,7 @@
             >
               <Select.Trigger
                 class="w-full"
-                aria-label="System appearance"
+                :aria-label="copy.systemAppearance"
               />
               <Select.Content />
             </Select>

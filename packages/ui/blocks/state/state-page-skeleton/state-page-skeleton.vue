@@ -2,15 +2,26 @@
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { PAGE_SKELETON_COPY, type PageSkeletonCopy } from './page-skeleton-copy'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type PageSkeletonLabels = Partial<PageSkeletonCopy>
 
   export interface PageSkeletonProps {
     /** What is loading, read by screen readers from the status region. */
     label?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: PageSkeletonLabels
   }
 
-  withDefaults(defineProps<PageSkeletonProps>(), {
-    label: 'Loading the overview.'
+  const props = withDefaults(defineProps<PageSkeletonProps>(), {
+    label: '',
+    labels: () => ({})
   })
+
+  const copy = computed<PageSkeletonCopy>(() => ({ ...PAGE_SKELETON_COPY, ...props.labels }))
 
   const panels = [1, 2, 3, 4]
 
@@ -27,7 +38,7 @@
     aria-busy="true"
     class="layout-column layout-boundary relative flex min-h-full flex-col justify-center xl:h-full xl:min-h-0 xl:justify-start"
   >
-    <span class="sr-only">{{ label }}</span>
+    <span class="sr-only">{{ label || copy.loadingOverview }}</span>
     <div
       class="flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1"
       aria-hidden="true"

@@ -4,7 +4,9 @@
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
+  import { BREAKDOWN_COPY, type BreakdownCopy } from '../breakdown-copy'
   import { useNarrowViewport } from '../composables/use-narrow-viewport'
 
   export interface SpendCardProps {
@@ -20,9 +22,14 @@
     exportable: boolean
     /** Why the period could not load; shows a danger alert with Retry. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BreakdownCopy>
   }
 
-  const props = withDefaults(defineProps<SpendCardProps>(), { forms: () => [] })
+  const props = withDefaults(defineProps<SpendCardProps>(), {
+    forms: () => [],
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -31,6 +38,8 @@
   const form = defineModel<string>('form', { default: '' })
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<BreakdownCopy>(() => ({ ...BREAKDOWN_COPY, ...props.labels }))
 
   const narrow = useNarrowViewport('(width < 40rem)')
 
@@ -62,7 +71,7 @@
             v-model="form"
             :options="forms"
             size="small"
-            :aria-label="`Chart form for ${title}`"
+            :aria-label="copy.chartFormFor(title)"
           />
         </div>
         <DropdownMenu
@@ -75,12 +84,12 @@
               icon="az az-ellipsis"
               variant="ghost"
               size="small"
-              :aria-label="`More options for ${title}`"
+              :aria-label="copy.moreOptionsFor(title)"
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Group
             v-if="narrow && forms.length"
-            label="Chart form"
+            :label="copy.chartForm"
           >
             <DropdownMenu.Item
               v-for="option in forms"
@@ -94,7 +103,7 @@
           <DropdownMenu.Group>
             <DropdownMenu.Item
               value="export"
-              label="Export CSV"
+              :label="copy.exportCsv"
               :disabled="!exportable"
             />
           </DropdownMenu.Group>

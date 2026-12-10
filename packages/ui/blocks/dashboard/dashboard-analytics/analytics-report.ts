@@ -3,6 +3,8 @@ import { toast } from '@aziontech/ui/toast'
 import { copyText } from '@aziontech/ui/utils/clipboard'
 import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
 
+import type { AnalyticsCopy } from './analytics-copy'
+
 /** The unit a figure is written in. */
 export type MetricFormat = 'count' | 'bytes' | 'percentage' | 'ms' | 'seconds'
 
@@ -55,27 +57,34 @@ export const metricQuery = (query: MetricQuery): string =>
     '}'
   ].join('\n')
 
-export const copyQuery = async (query: string): Promise<void> => {
+export const copyQuery = async (query: string, copy: AnalyticsCopy): Promise<void> => {
   if (!(await copyText(query))) {
-    toast.error('The query could not be copied.')
+    toast.error(copy.queryCopyFailed)
     return
   }
-  toast.success('Query copied.', {
-    description: 'Paste it into any GraphQL client that sends your token.'
-  })
+  toast.success(copy.queryCopied, { description: copy.queryCopiedHint })
 }
 
-export const exportCsv = (filename: string, columns: CsvColumn[], rows: object[]): void => {
+export const exportCsv = (
+  filename: string,
+  columns: CsvColumn[],
+  rows: object[],
+  copy: AnalyticsCopy
+): void => {
   downloadCsv(filename, toCsv({ columns, rows }))
-  toast.success('CSV exported.', { description: filename })
+  toast.success(copy.csvExported, { description: filename })
 }
 
-export const runCardOption = (value: string | number, card: CardExport): void => {
+export const runCardOption = (
+  value: string | number,
+  card: CardExport,
+  copy: AnalyticsCopy
+): void => {
   if (value === 'query') {
-    copyQuery(card.query)
+    copyQuery(card.query, copy)
     return
   }
-  exportCsv(card.filename, card.columns, card.rows())
+  exportCsv(card.filename, card.columns, card.rows(), copy)
 }
 
 export const seriesRows = (
@@ -87,8 +96,8 @@ export const seriesRows = (
     ...Object.fromEntries(series.map((entry) => [entry.id, entry.values[index] ?? '']))
   }))
 
-export const seriesColumns = (series: readonly ChartSeries[]): CsvColumn[] => [
-  { id: 'ts', header: 'Time' },
+export const seriesColumns = (series: readonly ChartSeries[], copy: AnalyticsCopy): CsvColumn[] => [
+  { id: 'ts', header: copy.time },
   ...series.map((entry) => ({ id: entry.id, header: entry.name }))
 ]
 
@@ -140,25 +149,28 @@ export interface ComparedPeriod {
   comparison: string
 }
 
-export const comparedPeriods: ComparedPeriod[] = [
-  { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
-  { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
-  { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
-  { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
+export const comparedPeriods = (copy: AnalyticsCopy): ComparedPeriod[] => [
+  { value: '1h', label: copy.lastHour, comparison: copy.previousHour },
+  { value: '24h', label: copy.last24Hours, comparison: copy.previous24Hours },
+  { value: '7d', label: copy.last7Days, comparison: copy.previous7Days },
+  { value: '30d', label: copy.last30Days, comparison: copy.previous30Days }
 ]
 
-export const comparedPeriod = (value: string): ComparedPeriod =>
-  comparedPeriods.find((entry) => entry.value === value) ?? comparedPeriods[1]!
+export const comparedPeriod = (periods: ComparedPeriod[], value: string): ComparedPeriod =>
+  periods.find((entry) => entry.value === value) ?? periods[1]!
 
 export const periodSlug = (period: ComparedPeriod): string =>
   period.label.toLowerCase().replaceAll(' ', '-')
 
-export const chartForms = [
-  { label: 'Line', value: 'line' },
-  { label: 'Bar', value: 'bar' }
+export const chartForms = (copy: AnalyticsCopy) => [
+  { label: copy.line, value: 'line' },
+  { label: copy.bar, value: 'bar' }
 ]
 
-export const statusForms = [...chartForms, { label: 'Errors', value: 'errors' }]
+export const statusForms = (copy: AnalyticsCopy) => [
+  ...chartForms(copy),
+  { label: copy.errors, value: 'errors' }
+]
 
 export const hiddenForStatusForm = (form: string, series: { id: string }[]): string[] =>
   form === 'errors'

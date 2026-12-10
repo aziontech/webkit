@@ -1,21 +1,31 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
 
   defineOptions({ name: 'NoTablesState' })
 
   export interface NoTablesStateProps {
     /** Why the tables cannot be listed; set, the pane says the tables are not available instead of claiming none exist. */
     unavailableReason?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
-  withDefaults(defineProps<NoTablesStateProps>(), { unavailableReason: '' })
+  const props = withDefaults(defineProps<NoTablesStateProps>(), {
+    unavailableReason: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'create-table': [event: MouseEvent]
     'open-editor': [event: MouseEvent]
     'refresh-tables': [event: MouseEvent]
   }>()
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -24,8 +34,8 @@
       bordered
       size="medium"
       :icon="unavailableReason ? 'az az-database' : 'az az-table'"
-      :title="unavailableReason ? 'Tables not available' : 'No tables yet'"
-      :description="unavailableReason || 'Create your first table to store your data.'"
+      :title="unavailableReason ? copy.tablesUnavailableTitle : copy.noTablesTitle"
+      :description="unavailableReason || copy.noTablesDescription"
       class="w-full max-w-(--container-2xl)"
     >
       <template #actions>
@@ -34,7 +44,7 @@
           class="flex w-full flex-col gap-(--spacing-xs) md:w-fit md:flex-row"
         >
           <Button
-            label="Open editor"
+            :label="copy.openEditor"
             icon="az az-code"
             variant="secondary"
             size="medium"
@@ -42,7 +52,7 @@
             @click="(event: MouseEvent) => emit('open-editor', event)"
           />
           <Button
-            label="Retry"
+            :label="copy.retry"
             icon="az az-refresh"
             variant="outline"
             size="medium"
@@ -55,7 +65,7 @@
           class="w-full md:w-fit"
         >
           <Button
-            label="Create table"
+            :label="copy.createTable"
             icon="az az-plus"
             variant="secondary"
             size="medium"

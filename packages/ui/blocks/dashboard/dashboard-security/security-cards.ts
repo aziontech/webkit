@@ -4,6 +4,7 @@ import { copyText } from '@aziontech/ui/utils/clipboard'
 import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
 
 import type { SecurityCardId, SecurityPeriodRange } from './dashboard-security.vue'
+import type { SecurityCopy } from './security-copy'
 
 /** The fixed part of one card: its title, its query and its CSV columns. */
 export interface SecurityCardSpec {
@@ -42,55 +43,56 @@ const ipColumn = (id: string, header: string): TableColumn => ({
   principal: id === 'remoteAddress'
 })
 
-export const ipColumns: TableColumn[] = [
-  ipColumn('remoteAddress', 'IP address'),
-  ipColumn('asn', 'Network'),
-  ipColumn('country', 'Country'),
-  ipColumn('category', 'Main attack'),
-  ipColumn('requests', 'Blocked requests')
+export const ipColumns = (copy: SecurityCopy): TableColumn[] => [
+  ipColumn('remoteAddress', copy.columnIpAddress),
+  ipColumn('asn', copy.columnNetwork),
+  ipColumn('country', copy.columnCountry),
+  ipColumn('category', copy.columnMainAttack),
+  ipColumn('requests', copy.columnBlockedRequests)
 ]
 
-const blockedColumn: CsvColumn = { header: 'Blocked requests', id: 'value' }
-
-export const securityCards: Record<SecurityCardId, SecurityCardSpec> = {
-  matched: {
-    label: 'Matched requests over time',
-    description: 'Requests that matched a rule: blocked, or logged and allowed through.',
-    subject: 'matched requests over time',
-    fields: ['ts', 'action', 'requests'],
-    orderBy: 'ts_ASC',
-    columns: [
-      { header: 'Time', id: 'ts' },
-      { header: 'Blocked', id: 'blocked' },
-      { header: 'Logged', id: 'logged' }
-    ]
-  },
-  categories: {
-    label: 'Blocked requests by attack category',
-    description: 'Blocked requests, broken down by the attack category of the rule they matched.',
-    subject: 'blocked requests by attack category',
-    fields: ['attackCategory', 'requests'],
-    orderBy: 'requests_DESC',
-    columns: [{ header: 'Attack category', id: 'name' }, blockedColumn]
-  },
-  countries: {
-    label: 'Blocked requests by country',
-    description: 'Blocked requests, broken down by the country they came from.',
-    subject: 'blocked requests by country',
-    fields: ['country', 'requests'],
-    orderBy: 'requests_DESC',
-    columns: [{ header: 'Country', id: 'name' }, blockedColumn]
-  },
-  ips: {
-    label: 'Top source IPs by blocked requests',
-    description: 'The addresses blocked most often, with their network and main attack.',
-    subject: 'top source IPs by blocked requests',
-    fields: ['remoteAddress', 'asn', 'country', 'attackCategory', 'requests'],
-    orderBy: 'requests_DESC',
-    columns: ipColumns.map((column) => ({
-      header: String(column.header),
-      id: column.id ?? ''
-    }))
+export const securityCards = (copy: SecurityCopy): Record<SecurityCardId, SecurityCardSpec> => {
+  const blockedColumn: CsvColumn = { header: copy.columnBlockedRequests, id: 'value' }
+  return {
+    matched: {
+      label: copy.matchedTitle,
+      description: copy.matchedDescription,
+      subject: copy.matchedSubject,
+      fields: ['ts', 'action', 'requests'],
+      orderBy: 'ts_ASC',
+      columns: [
+        { header: copy.columnTime, id: 'ts' },
+        { header: copy.columnBlocked, id: 'blocked' },
+        { header: copy.columnLogged, id: 'logged' }
+      ]
+    },
+    categories: {
+      label: copy.categoriesTitle,
+      description: copy.categoriesDescription,
+      subject: copy.categoriesSubject,
+      fields: ['attackCategory', 'requests'],
+      orderBy: 'requests_DESC',
+      columns: [{ header: copy.columnAttackCategory, id: 'name' }, blockedColumn]
+    },
+    countries: {
+      label: copy.countriesTitle,
+      description: copy.countriesDescription,
+      subject: copy.countriesSubject,
+      fields: ['country', 'requests'],
+      orderBy: 'requests_DESC',
+      columns: [{ header: copy.columnCountry, id: 'name' }, blockedColumn]
+    },
+    ips: {
+      label: copy.ipsTitle,
+      description: copy.ipsDescription,
+      subject: copy.ipsSubject,
+      fields: ['remoteAddress', 'asn', 'country', 'attackCategory', 'requests'],
+      orderBy: 'requests_DESC',
+      columns: ipColumns(copy).map((column) => ({
+        header: String(column.header),
+        id: column.id ?? ''
+      }))
+    }
   }
 }
 
@@ -110,18 +112,17 @@ export const securityQuery = (card: SecurityCardSpec, range: SecurityPeriodRange
 
 export const runSecurityOption = async (
   value: string | number,
-  option: SecurityOption
+  option: SecurityOption,
+  copy: SecurityCopy
 ): Promise<void> => {
   if (value !== 'query') {
     downloadCsv(option.filename, toCsv({ columns: option.columns, rows: option.rows() }))
-    toast.success('CSV exported.', { description: option.filename })
+    toast.success(copy.csvExported, { description: option.filename })
     return
   }
   if (await copyText(option.query)) {
-    toast.success('Query copied.', {
-      description: 'Paste it into any GraphQL client that sends your token.'
-    })
+    toast.success(copy.queryCopied, { description: copy.queryCopiedDescription })
   } else {
-    toast.error('The query could not be copied.')
+    toast.error(copy.queryCopyFailed)
   }
 }

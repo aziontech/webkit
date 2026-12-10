@@ -133,6 +133,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `card-copy.ts`; pass `labels` with any key (`{ createApplication: 'Criar aplicação' }`) to replace it.
 - **Title:** the module name as the sidebar shows it, e.g. "Applications". Description: one sentence with a period.
 - **Create action:** `Create <object>` in sentence case, e.g. "Create application"; never "New" or a bare noun. The empty state uses the same label and is the only Create while the list is empty.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter applications".
@@ -189,6 +190,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/view/view-card/view-card.vue` (`Default`)
 - `blocks/view/view-card/sample.ts`
+- `blocks/view/view-card/card-copy.ts`
 - `blocks/view/view-card/use-view-card.ts`
 - `blocks/view/view-card/parts/delete-applications-dialog.vue`
 - `blocks/view/view-card/parts/application-fields.vue`

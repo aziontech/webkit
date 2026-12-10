@@ -133,6 +133,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `form-copy.ts`; pass `labels` with any key (`{ fullName: 'Nome completo' }`) to replace it.
 - **Page title:** the page's name, e.g. "Profile"; description: one sentence with a period, e.g. "Define and manage personal account preferences."
 - **Breadcrumb** (the route meta `ConsoleLayout` reads): the parent, then the page title exactly, e.g. "Account settings" › "Profile".
 - **Choices:** sentence case and no parentheses, e.g. "Team default", "Standard protection".
@@ -197,3 +198,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/settings/settings-form/settings-form.vue` (`SaveAll`)
 - `blocks/settings/settings-form/sample.ts`
+- `blocks/settings/settings-form/form-copy.ts`
+- `blocks/settings/settings-form/composables/use-form-copy.ts`
+- `blocks/settings/settings-form/lib/profile-group.ts`

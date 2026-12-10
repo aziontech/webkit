@@ -29,6 +29,7 @@
   },
   "files": [
     "sample.ts",
+    "activity-history-copy.ts",
     "use-account-activity-history.ts",
     "parts/activity-controls.vue",
     "parts/activity-empty-period.vue",

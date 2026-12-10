@@ -15,6 +15,7 @@
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
   import { sampleWaitingRoomSettings } from '../sample'
 
   /** The Waiting Room settings the form edits, and the values Save sends. */
@@ -33,8 +34,10 @@
       settings?: WaitingRoomSettings
       /** The save is in flight: Discard locks and Save spins. */
       loading?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<MarketplaceCopy>
     }>(),
-    { settings: undefined, loading: false }
+    { settings: undefined, loading: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -47,13 +50,15 @@
     title?: string
   }
 
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const SESSION_OPTIONS = [
-    { value: '5', label: '5 minutes' },
-    { value: '15', label: '15 minutes' },
-    { value: '30', label: '30 minutes' },
-    { value: '60', label: '1 hour' }
-  ]
+  const sessionOptions = computed(() => [
+    { value: '5', label: copy.value.session5 },
+    { value: '15', label: copy.value.session15 },
+    { value: '30', label: copy.value.session30 },
+    { value: '60', label: copy.value.session60 }
+  ])
 
   const saved = computed(() => props.settings ?? sampleWaitingRoomSettings)
   const form = reactive({ ...saved.value })
@@ -66,10 +71,9 @@
     if (!submitted.value) return {}
     const out: FormErrors = {}
     const capacity = Number(form.capacity)
-    if (!form.capacity.trim()) out.capacity = 'Enter the requests per second to let in.'
-    else if (!Number.isInteger(capacity) || capacity < 1)
-      out.capacity = 'Enter a whole number of 1 or more.'
-    if (!form.title.trim()) out.title = 'Enter the title visitors see while they wait.'
+    if (!form.capacity.trim()) out.capacity = copy.value.capacityRequired
+    else if (!Number.isInteger(capacity) || capacity < 1) out.capacity = copy.value.capacityWhole
+    if (!form.title.trim()) out.title = copy.value.queueTitleRequired
     return out
   })
 
@@ -106,47 +110,47 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <nav
-        aria-label="Breadcrumb"
+        :aria-label="copy.breadcrumb"
         class="pt-(--layout-group-gap)"
       >
         <Link
           href="/marketplace/waiting-room"
-          label="Back to Waiting Room"
+          :label="copy.backToWaitingRoom"
           size="medium"
         />
       </nav>
       <PageHeader
-        title="Configure Waiting Room"
-        description="Settings of Waiting Room 1.4.0 on storefront. They apply from the next request."
+        :title="copy.configureTitle"
+        :description="copy.configureDescription"
       />
 
       <form
         ref="formEl"
         class="layout-section-start flex min-w-0 flex-col pb-(--layout-boundary-end)"
         novalidate
-        aria-label="Waiting Room settings"
+        :aria-label="copy.settingsAriaLabel"
         @submit.prevent="save"
       >
         <Alert
           v-if="Object.keys(errors).length"
           severity="danger"
-          label="Some settings need a fix before they can be saved."
+          :label="copy.settingsInvalid"
         />
 
         <SettingsGroup
-          label="Queue"
-          hint="When the queue starts and what visitors see while they wait."
+          :label="copy.queue"
+          :hint="copy.queueHint"
         >
           <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
             <Item.List>
               <SettingsRow
-                title="Queue visitors"
-                description="Off lets every visitor in and keeps the settings below."
+                :title="copy.queueVisitors"
+                :description="copy.queueVisitorsDescription"
                 variant="compact"
               >
                 <Switch
                   v-model="form.enabled"
-                  aria-label="Queue visitors"
+                  :aria-label="copy.queueVisitors"
                   :disabled="saving"
                 />
               </SettingsRow>
@@ -156,7 +160,7 @@
               :invalid="Boolean(errors.capacity)"
               :disabled="saving || !form.enabled"
             >
-              <Field.Label>Capacity</Field.Label>
+              <Field.Label>{{ copy.capacity }}</Field.Label>
               <Input
                 v-model="form.capacity"
                 size="large"
@@ -164,17 +168,14 @@
                 autocomplete="off"
               />
               <Field.Error v-if="errors.capacity">{{ errors.capacity }}</Field.Error>
-              <Field.Description v-else
-                >Requests per second let through. Above it, new visitors wait in
-                line.</Field.Description
-              >
+              <Field.Description v-else>{{ copy.capacityDescription }}</Field.Description>
             </Field>
             <Field
               required
               :invalid="Boolean(errors.title)"
               :disabled="saving || !form.enabled"
             >
-              <Field.Label>Queue page title</Field.Label>
+              <Field.Label>{{ copy.queueTitle }}</Field.Label>
               <Input
                 v-model="form.title"
                 size="large"
@@ -186,11 +187,11 @@
         </SettingsGroup>
 
         <SettingsGroup
-          label="Sessions"
-          hint="How long a visitor who got in keeps their place."
+          :label="copy.sessions"
+          :hint="copy.sessionsHint"
         >
           <Field :disabled="saving || !form.enabled">
-            <Field.Label>Session length</Field.Label>
+            <Field.Label>{{ copy.sessionLength }}</Field.Label>
             <Select
               v-model="form.session"
               size="large"
@@ -198,16 +199,14 @@
               <Select.Trigger class="w-full" />
               <Select.Content>
                 <Select.Item
-                  v-for="option in SESSION_OPTIONS"
+                  v-for="option in sessionOptions"
                   :key="option.value"
                   :value="option.value"
                   >{{ option.label }}</Select.Item
                 >
               </Select.Content>
             </Select>
-            <Field.Description
-              >Shorter sessions free places sooner when visitors leave.</Field.Description
-            >
+            <Field.Description>{{ copy.sessionLengthDescription }}</Field.Description>
           </Field>
         </SettingsGroup>
       </form>
@@ -217,11 +216,11 @@
         shortcut="meta+s"
         @save="onSaveShortcut"
       >
-        Waiting Room settings changed, not saved yet.
+        {{ copy.unsavedChanges }}
         <template #actions>
           <Button
             type="button"
-            label="Discard"
+            :label="copy.discard"
             variant="outline"
             size="medium"
             :disabled="saving"
@@ -235,7 +234,7 @@
             @click="save"
             :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
-            Save
+            {{ copy.save }}
             <span
               v-if="shortcutsEnabled"
               class="pointer-coarse:hidden"

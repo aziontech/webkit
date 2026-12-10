@@ -108,6 +108,7 @@ Then delete `sample.ts` and its import. A queue too large for the browser moves 
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-inbox-copy.ts`; pass `labels` with any key (`{ createTicket: 'Criar ticket' }`) to replace it.
 - **Title:** `Tickets`. **Create:** `Create ticket`. **View select:** `View`. **Filter:** `Filter tickets`.
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **Unassigned:** `Unassigned`.
 - **Bulk:** `3 selected`, `Select all 12 tickets`, `Clear selection`, `Assign (3)`, `Change status (3)`, `Merge (3)`, `Close (3)`; Merge's reason `Select two or more tickets to merge them.`; the confirmations `Merge 3 tickets` (with Ticket to keep) and `Close 3 tickets`.

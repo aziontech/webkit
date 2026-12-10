@@ -11,7 +11,7 @@
     v-model:quarter="quarter"
     :kpis="{}"
     :goals="[]"
-    :labels="[]"
+    :periods="[]"
     :trends="{}"
     :notes="[]"
   />

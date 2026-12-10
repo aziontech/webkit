@@ -1,7 +1,9 @@
-export const DNS_ZONE_POLICY_TYPES = [
-  { value: 'simple', label: 'Simple' },
-  { value: 'weighted', label: 'Weighted' }
+import type { DnsZoneCopy } from './dns-zone-copy'
+
+export const dnsZonePolicyTypes = (copy: DnsZoneCopy) => [
+  { value: 'simple', label: copy.policySimple },
+  { value: 'weighted', label: copy.policyWeighted }
 ]
 
-export const dnsZonePolicyLabel = (value: string) =>
-  DNS_ZONE_POLICY_TYPES.find((policy) => policy.value === value)?.label ?? ''
+export const dnsZonePolicyLabel = (copy: DnsZoneCopy, value: string) =>
+  dnsZonePolicyTypes(copy).find((policy) => policy.value === value)?.label ?? ''

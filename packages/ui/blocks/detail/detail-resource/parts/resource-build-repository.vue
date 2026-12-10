@@ -7,6 +7,9 @@
   import Link from '@aziontech/ui/link'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   /** The branches a push deploys. */
   export interface ResourceBuildBranches {
@@ -21,9 +24,11 @@
     connected: boolean
     /** A save is in flight. */
     saving: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ResourceBuildRepositoryProps>()
+  const props = withDefaults(defineProps<ResourceBuildRepositoryProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     disconnect: [event: MouseEvent]
@@ -31,17 +36,15 @@
 
   const settings = defineModel<ResourceBuildBranches>('settings', { required: true })
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const repository = 'acme/analytics-app'
 </script>
 
 <template>
   <SettingsGroup
-    label="Git repository"
-    :hint="
-      connected
-        ? 'The repository this resource builds from, and the branches a push deploys.'
-        : 'Connect a provider to build this resource from a repository.'
-    "
+    :label="copy.gitRepository"
+    :hint="connected ? copy.gitRepositoryHint : copy.gitRepositoryConnectHint"
     anchor="git-repository"
   >
     <Card
@@ -54,10 +57,10 @@
           class="m-0 flex min-w-0 flex-col border-0 p-0"
           :disabled="saving"
         >
-          <legend class="sr-only">Git repository</legend>
+          <legend class="sr-only">{{ copy.gitRepository }}</legend>
           <Item.List>
             <SettingsRow
-              title="Connected repository"
+              :title="copy.connectedRepository"
               variant="compact"
             >
               <template #description>
@@ -76,7 +79,7 @@
               </template>
               <Button
                 type="button"
-                label="Disconnect"
+                :label="copy.disconnect"
                 variant="danger"
                 size="small"
                 @click="(event: MouseEvent) => emit('disconnect', event)"
@@ -84,8 +87,8 @@
             </SettingsRow>
 
             <SettingsRow
-              title="Production branch"
-              description="Pushes to this branch build and deploy to Production."
+              :title="copy.productionBranch"
+              :description="copy.productionBranchDescription"
               stackable
             >
               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
@@ -94,7 +97,7 @@
                   size="large"
                   :disabled="saving"
                   class="w-full"
-                  aria-label="Production branch"
+                  :aria-label="copy.productionBranch"
                   monospace
                   :spellcheck="false"
                 />
@@ -102,8 +105,8 @@
             </SettingsRow>
 
             <SettingsRow
-              title="Preview branch"
-              description="Pushes to this branch deploy a preview with its own URL. Production is untouched."
+              :title="copy.previewBranch"
+              :description="copy.previewBranchDescription"
               stackable
             >
               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
@@ -112,7 +115,7 @@
                   size="large"
                   :disabled="saving"
                   class="w-full"
-                  aria-label="Preview branch"
+                  :aria-label="copy.previewBranch"
                   monospace
                   :spellcheck="false"
                 />
@@ -133,8 +136,8 @@
           <EmptyState
             :heading-level="3"
             size="medium"
-            title="Connect Git repository"
-            description="Select a Git provider, then select the repository this resource builds from. Until then, new code reaches it from the CLI only."
+            :title="copy.connectRepository"
+            :description="copy.connectRepositoryDescription"
             class="w-full"
           >
             <template #icon>
@@ -159,13 +162,13 @@
             </template>
             <template #actions>
               <Button
-                label="Continue with GitHub"
+                :label="copy.continueWithGithub"
                 icon="az az-github"
                 variant="secondary"
                 size="large"
               />
               <Link
-                label="Manage connected providers"
+                :label="copy.manageProviders"
                 href="https://example.com/settings/integrations"
                 size="large"
               />

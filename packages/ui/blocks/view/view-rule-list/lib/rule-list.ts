@@ -1,6 +1,7 @@
 import type { TableColumn } from '@aziontech/ui/data-table'
 
 import type { RuleListEdit, RuleListPhase, RuleListRule } from '../view-rule-list.vue'
+import { RULE_LIST_COPY, type RuleListCopy } from './rule-list-copy'
 
 /** A phase and its label. */
 export interface RuleListPhaseOption {
@@ -40,18 +41,18 @@ export type RuleListDraft = Record<RuleListPhase, RuleListRule[]>
 /** The control that moved a rule, to focus it again. */
 export type RuleListControl = 'up' | 'down' | 'position' | 'menu'
 
-export const ALL_PHASES: RuleListPhaseOption[] = [
-  { value: 'request', label: 'Request' },
-  { value: 'response', label: 'Response' }
+export const phaseOptions = (copy: RuleListCopy = RULE_LIST_COPY): RuleListPhaseOption[] => [
+  { value: 'request', label: copy.phaseRequest },
+  { value: 'response', label: copy.phaseResponse }
 ]
 
-export const PHASE_NOUNS: Record<RuleListPhase, string> = {
-  request: 'request',
-  response: 'response'
-}
+export const ALL_PHASES: RuleListPhaseOption[] = phaseOptions()
 
-export const phaseLabel = (phase: RuleListPhase) =>
-  ALL_PHASES.find((item) => item.value === phase)?.label ?? phase
+export const phaseLabel = (phase: RuleListPhase, copy: RuleListCopy = RULE_LIST_COPY) =>
+  phaseOptions(copy).find((item) => item.value === phase)?.label ?? phase
+
+export const phaseNoun = (phase: RuleListPhase, copy: RuleListCopy) =>
+  phase === 'request' ? copy.phaseRequestNoun : copy.phaseResponseNoun
 
 export const snapshotOf = (
   draft: RuleListDraft,
@@ -104,7 +105,8 @@ const changeLines = (
   item: RuleListRule,
   index: number,
   phase: RuleListPhase,
-  saved: RuleListSnapshot
+  saved: RuleListSnapshot,
+  copy: RuleListCopy
 ) => {
   const lines: RuleListChangeLine[] = []
   const before = (saved.order[phase] ?? []).indexOf(item.id)
@@ -112,14 +114,14 @@ const changeLines = (
     lines.push({
       key: `${item.id}-order`,
       name: item.name,
-      text: `moves from position ${before + 1} to ${index + 1}`
+      text: copy.changeMoves(before + 1, index + 1)
     })
   }
   if (saved.active[item.id] !== item.active) {
     lines.push({
       key: `${item.id}-status`,
       name: item.name,
-      text: item.active ? 'is turned on' : 'is turned off'
+      text: item.active ? copy.changeTurnedOn : copy.changeTurnedOff
     })
   }
   return lines
@@ -128,13 +130,14 @@ const changeLines = (
 export const changesOf = (
   draft: RuleListDraft,
   saved: RuleListSnapshot,
-  phases: RuleListPhaseOption[]
+  phases: RuleListPhaseOption[],
+  copy: RuleListCopy
 ): RuleListPhaseChanges[] =>
   phases
     .map((phase) => ({
       ...phase,
       items: draft[phase.value].flatMap((item, index) =>
-        changeLines(item, index, phase.value, saved)
+        changeLines(item, index, phase.value, saved, copy)
       )
     }))
     .filter((phase) => phase.items.length)
@@ -153,50 +156,62 @@ export const matchesSearch = (item: RuleListRule, search: string) => {
   )
 }
 
-const nameColumn: TableColumn = {
-  accessorKey: 'name',
-  header: 'Name',
-  principal: true,
-  hideable: false
+const editableColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => {
+  const nameColumn: TableColumn = {
+    accessorKey: 'name',
+    header: copy.columnName,
+    principal: true,
+    hideable: false
+  }
+  const statusColumn: TableColumn = { id: 'status', header: copy.columnStatus }
+  const moveColumn: TableColumn = { id: 'move', header: copy.columnPosition, hideable: false }
+  if (narrow)
+    return [
+      nameColumn,
+      { ...statusColumn, width: 64, frozen: 'end' },
+      { ...moveColumn, header: copy.columnMove, width: 56, align: 'center', frozen: 'end' }
+    ]
+  return [
+    { ...moveColumn, width: 168 },
+    nameColumn,
+    { accessorKey: 'description', header: copy.columnDescription, grow: 3 },
+    { ...statusColumn, width: 152 },
+    { accessorKey: 'modified', header: copy.columnModified, grow: 2 }
+  ]
 }
-const descriptionColumn: TableColumn = {
-  accessorKey: 'description',
-  header: 'Description',
-  grow: 3
-}
-const modifiedColumn: TableColumn = { accessorKey: 'modified', header: 'Last modified', grow: 2 }
-const statusColumn: TableColumn = { id: 'status', header: 'Status' }
-const moveColumn: TableColumn = { id: 'move', header: 'Position', hideable: false }
 
-const readonlyColumns = (narrow: boolean): TableColumn[] =>
-  narrow
+const readonlyColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => {
+  const [, nameColumn, descriptionColumn, statusColumn, modifiedColumn] = editableColumns(
+    false,
+    copy
+  ) as [TableColumn, TableColumn, TableColumn, TableColumn, TableColumn]
+  return narrow
     ? [nameColumn, { ...statusColumn, width: 112, frozen: 'end' }]
-    : [nameColumn, descriptionColumn, { ...statusColumn, width: 152 }, modifiedColumn]
-
-export const ruleColumns = (narrow: boolean, readonly = false): TableColumn[] =>
-  readonly
-    ? readonlyColumns(narrow)
-    : narrow
-      ? [
-          nameColumn,
-          { ...statusColumn, width: 64, frozen: 'end' },
-          { ...moveColumn, header: 'Move', width: 56, align: 'center', frozen: 'end' }
-        ]
-      : [
-          { ...moveColumn, width: 168 },
-          nameColumn,
-          descriptionColumn,
-          { ...statusColumn, width: 152 },
-          modifiedColumn
-        ]
-
-export const pageDescription = (subject: string, readonly = false) => {
-  const order =
-    subject === 'firewall'
-      ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it.'
-      : 'Rules run top to bottom within each phase, so their order is their behavior.'
-  return readonly ? order : `${order} Turn a rule off to skip it without losing its place.`
+    : [nameColumn, descriptionColumn, statusColumn, modifiedColumn]
 }
 
-export const phaseCount = (shown: number, total: number, searching: boolean) =>
-  searching ? `${shown} of ${total}` : `${total} ${total === 1 ? 'rule' : 'rules'}`
+export const ruleColumns = (narrow: boolean, copy: RuleListCopy, readonly = false) =>
+  readonly ? readonlyColumns(narrow, copy) : editableColumns(narrow, copy)
+
+export const pageDescription = (subject: string, copy: RuleListCopy, readonly = false) => {
+  if (subject === 'firewall')
+    return readonly ? copy.descriptionFirewallReadonly : copy.descriptionFirewall
+  return readonly ? copy.descriptionApplicationReadonly : copy.descriptionApplication
+}
+
+export const phaseCount = (
+  shown: number,
+  total: number,
+  searching: boolean,
+  copy: RuleListCopy,
+  loading = false
+) => {
+  if (loading) return copy.loading
+  return searching ? copy.phaseCountShown(shown, total) : copy.phaseCount(total)
+}
+
+export const subjectNameOf = (subject: string, copy: RuleListCopy) =>
+  subject === 'firewall' ? copy.subjectFirewall : copy.subjectApplication
+
+export const phasesFor = (subject: string, copy: RuleListCopy) =>
+  subject === 'firewall' ? phaseOptions(copy).slice(0, 1) : phaseOptions(copy)

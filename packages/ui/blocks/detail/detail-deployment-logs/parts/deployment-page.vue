@@ -3,7 +3,9 @@
   import Button from '@aziontech/ui/button'
   import type { LogViewerStep } from '@aziontech/ui/log-viewer'
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
+  import { computed } from 'vue'
 
+  import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
   import DeploymentDetailsCard from './deployment-details-card.vue'
   import DeploymentLogsCard from './deployment-logs-card.vue'
 
@@ -34,14 +36,19 @@
     storagePrefix: string
     /** The steps of the run; left empty, the logs card reads not started. */
     steps?: LogViewerStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentLogsCopy>
   }
 
-  withDefaults(defineProps<DeploymentPageProps>(), {
+  const props = withDefaults(defineProps<DeploymentPageProps>(), {
     redeployable: false,
     live: false,
     duration: '',
-    steps: () => []
+    steps: () => [],
+    labels: () => ({})
   })
+
+  const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -61,7 +68,7 @@
             #actions
           >
             <Button
-              label="Redeploy"
+              :label="copy.redeploy"
               variant="secondary"
               size="medium"
               icon="az az-refresh"
@@ -80,12 +87,14 @@
         :environment="environment"
         :trigger="trigger"
         :storage-prefix="storagePrefix"
+        :labels="labels"
       />
 
       <DeploymentLogsCard
         :status="status"
         :duration="duration"
         :steps="steps"
+        :labels="labels"
       />
     </section>
   </div>

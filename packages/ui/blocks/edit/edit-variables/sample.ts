@@ -1,4 +1,5 @@
 import type { VariablesVariable } from './edit-variables.vue'
+import type { VariablesScopeOption } from './lib/variables-scope'
 
 export const sampleNow = new Date(Date.UTC(2026, 10, 10, 12))
 
@@ -75,3 +76,29 @@ export const sampleNetworkList = [
   '192.0.2.0/33',
   '192.0.2.128/25  # staging'
 ].join('\n')
+
+export const sampleScopeOptions: Record<string, VariablesScopeOption[]> = {
+  environment: [
+    { value: 'env-production', label: 'Production' },
+    { value: 'env-preview', label: 'Preview' },
+    { value: 'env-stage', label: 'Stage' }
+  ],
+  project: [
+    { value: '1020655', label: 'web-app' },
+    { value: '1020828', label: 'docs-site' },
+    { value: '1021001', label: 'api-gateway' },
+    { value: '1021174', label: 'mobile-backend' }
+  ],
+  service: [
+    { value: '4410203040', label: 'checkout' },
+    { value: '3344556677', label: 'storefront' },
+    { value: '8899001122', label: 'search' },
+    { value: '9988776655', label: 'marketing-site' }
+  ],
+  policy: [
+    { value: '5540117', label: 'production-policy' },
+    { value: '5540118', label: 'staging-policy' },
+    { value: '5540119', label: 'api-hardening' },
+    { value: '5540120', label: 'checkout-shield' }
+  ]
+}

@@ -3,9 +3,10 @@ import type {
   ReleaseImpactResourceType,
   ReleaseImpactVersion
 } from '../types'
+import type { ReleaseImpactCopy } from './release-impact-copy'
 
 export interface ResourceTypeMeta {
-  label: string
+  labelKey: keyof ReleaseImpactCopy
   icon: string
 }
 
@@ -17,12 +18,12 @@ export interface VersionedResource {
 export const LATEST = 'latest'
 
 export const resourceTypes: Record<ReleaseImpactResourceType, ResourceTypeMeta> = {
-  service: { label: 'Service', icon: 'az az-server' },
-  policy: { label: 'Policy', icon: 'az az-shield' },
-  storage: { label: 'Storage', icon: 'az az-inbox' },
-  errorPage: { label: 'Error page', icon: 'az az-file' },
-  module: { label: 'Modules', icon: 'az az-code' },
-  integration: { label: 'Integrations', icon: 'az az-link' }
+  service: { labelKey: 'typeService', icon: 'az az-server' },
+  policy: { labelKey: 'typePolicy', icon: 'az az-shield' },
+  storage: { labelKey: 'typeStorage', icon: 'az az-inbox' },
+  errorPage: { labelKey: 'typeErrorPage', icon: 'az az-file' },
+  module: { labelKey: 'typeModule', icon: 'az az-code' },
+  integration: { labelKey: 'typeIntegration', icon: 'az az-link' }
 }
 
 export const cloneResource = (card: ReleaseImpactResource): ReleaseImpactResource => ({
@@ -37,11 +38,8 @@ export const cloneResource = (card: ReleaseImpactResource): ReleaseImpactResourc
   }))
 })
 
-export const plural = (count: number, one: string, other: string) =>
-  `${count} ${count === 1 ? one : other}`
-
-export const versionLabel = (card: VersionedResource, id: unknown) => {
-  if (id === LATEST) return 'Track latest Ready'
+export const versionLabel = (card: VersionedResource, id: unknown, latest: string) => {
+  if (id === LATEST) return latest
   return card.versions.find((version) => version.id === id)?.id ?? String(id)
 }
 

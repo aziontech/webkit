@@ -6,6 +6,9 @@
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   /** The change tag beside the Sum tag. */
   export interface SecurityCardChange {
@@ -36,9 +39,15 @@
     blocked: boolean
     /** Why the period could not load; shows a danger alert with Retry. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  withDefaults(defineProps<SecurityCardProps>(), { forms: () => [], wide: false })
+  const props = withDefaults(defineProps<SecurityCardProps>(), {
+    forms: () => [],
+    wide: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     expand: [event: MouseEvent]
@@ -49,10 +58,12 @@
 
   defineSlots<{ default(): unknown }>()
 
-  const menuOptions = [
-    { value: 'query', label: 'Copy query' },
-    { value: 'export', label: 'Export CSV' }
-  ]
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
+
+  const menuOptions = computed(() => [
+    { value: 'query', label: copy.value.copyQuery },
+    { value: 'export', label: copy.value.exportCsv }
+  ])
 </script>
 
 <template>
@@ -67,7 +78,7 @@
           :data-wide="wide ? '' : undefined"
           class="hidden items-center gap-(--spacing-xs) sm:flex lg:hidden xl:flex data-wide:lg:flex"
         >
-          <span class="text-label-sm text-(--text-muted)">Sum</span>
+          <span class="text-label-sm text-(--text-muted)">{{ copy.sum }}</span>
           <Tag
             v-if="change"
             :label="change.label"
@@ -80,15 +91,15 @@
             v-model="form"
             :options="forms"
             size="small"
-            :aria-label="`Chart form for ${title}`"
+            :aria-label="copy.chartForm(title)"
           />
         </span>
-        <Tooltip content="Expand">
+        <Tooltip :content="copy.expand">
           <IconButton
             icon="az az-app-window"
             variant="ghost"
             size="small"
-            :aria-label="`Expand ${title}`"
+            :aria-label="copy.expandCard(title)"
             :disabled="blocked"
             @click="(event: MouseEvent) => emit('expand', event)"
           />
@@ -103,7 +114,7 @@
               icon="az az-ellipsis"
               variant="ghost"
               size="small"
-              :aria-label="`More options for ${title}`"
+              :aria-label="copy.moreOptions(title)"
               :disabled="blocked"
             />
           </DropdownMenu.Trigger>

@@ -8,39 +8,51 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import type { ConnectorFieldErrors } from '../lib/connector-resource'
+  import { CONNECTORS_COPY, type ConnectorsCopy } from '../lib/connectors-copy'
   import type { ViewConnectorsFormValues } from './connector-form.vue'
 
   export interface ViewConnectorsConnectionGroupProps {
     /** The messages of the fields that failed the last check. */
     errors: ConnectorFieldErrors
+    /** Replaces any string of the band's copy, key by key. */
+    labels?: Partial<ConnectorsCopy>
   }
 
-  defineProps<ViewConnectorsConnectionGroupProps>()
+  const props = withDefaults(defineProps<ViewConnectorsConnectionGroupProps>(), {
+    labels: () => ({})
+  })
 
   const values = defineModel<ViewConnectorsFormValues>('values', { required: true })
   const open = defineModel<boolean>('open', { default: false })
 
-  const TRANSPORT_OPTIONS = [
+  const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
+
+  const transportOptions = computed(() => [
     {
       value: 'preserve',
-      label: 'Preserve',
-      description: 'Reach the origin over the protocol the visitor used.'
+      label: copy.value.transportPreserve,
+      description: copy.value.transportPreserveDescription
     },
     {
       value: 'force_https',
-      label: 'HTTPS only',
-      description: 'Always reach the origin over HTTPS.'
+      label: copy.value.transportHttps,
+      description: copy.value.transportHttpsDescription
     },
-    { value: 'force_http', label: 'HTTP only', description: 'Always reach the origin over HTTP.' }
-  ]
+    {
+      value: 'force_http',
+      label: copy.value.transportHttp,
+      description: copy.value.transportHttpDescription
+    }
+  ])
 </script>
 
 <template>
   <SettingsGroup
-    label="Connection"
-    hint="How requests reach the origin. The defaults suit most origins."
+    :label="copy.connectionTitle"
+    :hint="copy.connectionHint"
     v-model:open="open"
     anchor="connection"
     collapsible
@@ -50,41 +62,41 @@
         <Item.List>
           <SettingsRow
             v-if="values.type === 'http'"
-            title="Transport policy"
+            :title="copy.transportTitle"
             variant="stacked"
           >
             <RadioGroup
               v-model="values.transport"
-              :options="TRANSPORT_OPTIONS"
+              :options="transportOptions"
               name="connector-transport"
-              aria-label="Transport policy"
+              :aria-label="copy.transportTitle"
             />
           </SettingsRow>
           <SettingsRow
             key="host-header"
             v-if="values.type === 'http'"
-            title="Host header"
-            description="The Host the origin receives. Leave it empty to send the visitor's host."
+            :title="copy.hostHeaderTitle"
+            :description="copy.hostHeaderDescription"
           >
             <Input
               v-model="values.hostHeader"
               size="large"
               class="w-full"
-              aria-label="Host header"
-              placeholder="origin.example.com"
+              :aria-label="copy.hostHeaderTitle"
+              :placeholder="copy.hostHeaderPlaceholder"
               autocomplete="off"
             />
           </SettingsRow>
           <SettingsRow
-            title="Path prefix"
-            description="Added before every request path, such as /static."
+            :title="copy.pathPrefixTitle"
+            :description="copy.pathPrefixDescription"
           >
             <Input
               v-model="values.pathPrefix"
               size="large"
               class="w-full"
-              aria-label="Path prefix"
-              placeholder="/static"
+              :aria-label="copy.pathPrefixTitle"
+              :placeholder="copy.pathPrefixPlaceholder"
               autocomplete="off"
               :invalid="!!errors.pathPrefix"
               :aria-describedby="errors.pathPrefix ? 'connector-path-prefix-message' : undefined"
@@ -96,8 +108,8 @@
             >
           </SettingsRow>
           <SettingsRow
-            title="Connection timeout"
-            description="Seconds to wait for the origin to accept the connection, from 1 to 300."
+            :title="copy.connectionTimeoutTitle"
+            :description="copy.connectionTimeoutDescription"
           >
             <NumberInput
               v-model="values.connectionTimeout"
@@ -105,7 +117,7 @@
               :max="300"
               nullable
               size="large"
-              aria-label="Connection timeout in seconds"
+              :aria-label="copy.connectionTimeoutAriaLabel"
               :invalid="!!errors.connectionTimeout"
               :aria-describedby="
                 errors.connectionTimeout ? 'connector-connection-timeout-message' : undefined
@@ -118,8 +130,8 @@
             >
           </SettingsRow>
           <SettingsRow
-            title="Read timeout"
-            description="Seconds to wait for the origin's answer, from 1 to 300."
+            :title="copy.readTimeoutTitle"
+            :description="copy.readTimeoutDescription"
           >
             <NumberInput
               v-model="values.readTimeout"
@@ -127,7 +139,7 @@
               :max="300"
               nullable
               size="large"
-              aria-label="Read timeout in seconds"
+              :aria-label="copy.readTimeoutAriaLabel"
               :invalid="!!errors.readTimeout"
               :aria-describedby="errors.readTimeout ? 'connector-read-timeout-message' : undefined"
             />
@@ -140,13 +152,13 @@
           <SettingsRow
             key="follow-redirects"
             v-if="values.type === 'http'"
-            title="Follow redirects"
+            :title="copy.followRedirectsTitle"
             variant="compact"
-            description="Follow a redirect from the origin instead of passing it to the visitor."
+            :description="copy.followRedirectsDescription"
           >
             <Switch
               v-model="values.followRedirects"
-              aria-label="Follow redirects"
+              :aria-label="copy.followRedirectsTitle"
             />
           </SettingsRow>
         </Item.List>

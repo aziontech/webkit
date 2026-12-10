@@ -39,6 +39,21 @@ describe('state/state-create-unavailable', () => {
     expect(view.emitted<unknown[]>('back')?.[0][0]).toBeInstanceOf(MouseEvent)
   })
 
+  it('rewords its documentation link and CLI row through labels', () => {
+    const view = render(StateCreateUnavailable, {
+      props: {
+        labels: {
+          documentationNewTab: 'Read the guide (opens in a new tab)',
+          cliTitle: 'From a terminal',
+          cliCommand: 'Terminal command'
+        }
+      }
+    })
+    expect(view.getByRole('link', { name: 'Read the guide (opens in a new tab)' })).toBeTruthy()
+    expect(view.container.textContent).toContain('From a terminal')
+    expect((view.getByLabelText('Terminal command') as HTMLInputElement).value).toBe('azion deploy')
+  })
+
   it('NoEndpoint says no surface can create it and draws no CLI row', async () => {
     const view = render(NoEndpoint)
     expect(view.getByRole('heading', { name: "Resources can't be created yet" })).toBeTruthy()

@@ -98,6 +98,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/deploy-success-copy.ts`; pass `labels` with any key (`{ manageService: 'Gerenciar serviço' }`) to replace it.
 - **Heading:** the object and the past-tense result in sentence case, e.g. "Resource deployed", or "Resource created" when nothing serves it.
 - **Lead:** one sentence with a period, e.g. "You deployed a new resource." followed by "Source:" and the source tag. Never a dangling fragment after the period.
 - **Status tag:** one word, e.g. "Live"; resource tags "Created" or "Bound".

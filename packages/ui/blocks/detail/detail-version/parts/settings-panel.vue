@@ -16,6 +16,7 @@
 
   import type { VersionDetailSettings, VersionDetailState } from '../detail-version.vue'
   import { readonlyNotice } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface SettingsPanelProps {
     /** Resource name, read in the fieldset legend. */
@@ -26,44 +27,49 @@
     state: VersionDetailState
     /** Why the version cannot change, shown in the read-only notice; empty uses a line for its state. */
     readonlyReason?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = withDefaults(defineProps<SettingsPanelProps>(), { readonlyReason: '' })
+  const props = withDefaults(defineProps<SettingsPanelProps>(), {
+    readonlyReason: '',
+    labels: () => ({})
+  })
 
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
   const isDraft = computed(() => props.state === 'draft')
-  const notice = computed(() => readonlyNotice(props.state, props.readonlyReason))
+  const notice = computed(() => readonlyNotice(props.state, props.readonlyReason, copy.value))
 
   const form = defineModel<VersionDetailSettings>('form', { required: true })
 
-  const defaultModules = [
+  const defaultModules = computed(() => [
     {
       key: 'protocol_optimization',
-      title: 'Protocol Optimization',
-      description: 'Optimize protocols and manage dynamic content delivery.'
+      title: copy.value.moduleProtocolOptimization,
+      description: copy.value.moduleProtocolOptimizationDescription
     },
-    { key: 'cache', title: 'Cache', description: 'Customize advanced cache settings.' },
+    { key: 'cache', title: copy.value.moduleCache, description: copy.value.moduleCacheDescription },
     {
       key: 'device_detection',
-      title: 'Device Detection',
-      description: 'Detect device types to configure responsive rules.'
+      title: copy.value.moduleDeviceDetection,
+      description: copy.value.moduleDeviceDetectionDescription
     },
     {
       key: 'custom_code',
-      title: 'Custom Code',
-      description: 'Run your own code on every request.'
+      title: copy.value.moduleCustomCode,
+      description: copy.value.moduleCustomCodeDescription
     },
     {
       key: 'image_optimization',
-      title: 'Image Optimization',
-      description: 'Enable dynamic image editing options.'
+      title: copy.value.moduleImageOptimization,
+      description: copy.value.moduleImageOptimizationDescription
     },
     {
       key: 'load_balancing',
-      title: 'Load Balancing',
-      description:
-        'Balance traffic to your origins ensuring reliability and network congestion control.'
+      title: copy.value.moduleLoadBalancing,
+      description: copy.value.moduleLoadBalancingDescription
     }
-  ]
+  ])
 </script>
 
 <template>
@@ -71,14 +77,14 @@
     class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] transition-opacity duration-moderate-01 ease-productive-entrance data-processing:opacity-32 motion-reduce:transition-none"
   >
     <ScrollArea
-      aria-label="Version settings"
+      :aria-label="copy.settingsPaneLabel"
       fade
     >
       <div class="flex min-h-full flex-col">
         <component
           :is="isDraft ? 'form' : 'div'"
           class="flex min-h-full flex-col"
-          :aria-label="isDraft ? 'Main settings' : undefined"
+          :aria-label="isDraft ? copy.mainSettings : undefined"
           :novalidate="isDraft || undefined"
           :data-readonly="isDraft ? null : ''"
           @submit.prevent
@@ -87,12 +93,8 @@
             class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Settings"
-              :description="
-                isDraft
-                  ? 'Core configuration for this resource.'
-                  : 'Core configuration this version runs with.'
-              "
+              :title="copy.settingsTitle"
+              :description="isDraft ? copy.settingsDescription : copy.settingsDescriptionReadonly"
               size="small"
               :heading-level="2"
             >
@@ -101,7 +103,7 @@
                 #meta
               >
                 <Tag
-                  label="Read-only"
+                  :label="copy.readOnly"
                   icon="az az-lock"
                   severity="neutral"
                   size="small"
@@ -125,20 +127,20 @@
                 v-if="isDraft"
                 class="sr-only"
               >
-                {{ resourceName }} {{ versionName }} main settings
+                {{ copy.mainSettingsLegend(resourceName, versionName) }}
               </legend>
 
               <SettingsGroup
-                label="General"
-                hint="How this resource is identified across the console, and whether it is serving traffic."
+                :label="copy.generalGroup"
+                :hint="copy.generalHint"
                 anchor="general"
               >
                 <Card :padded="false">
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="Name"
-                        description="A unique and descriptive name to identify the resource."
+                        :title="copy.nameTitle"
+                        :description="copy.nameDescription"
                       >
                         <span
                           v-if="!isDraft"
@@ -150,23 +152,23 @@
                           v-model="form.name"
                           size="large"
                           class="w-full"
-                          aria-label="Name"
+                          :aria-label="copy.nameTitle"
                         />
                       </SettingsRow>
                       <SettingsRow
-                        title="Active"
-                        description="When disabled, the resource stops serving traffic."
+                        :title="copy.activeTitle"
+                        :description="copy.activeDescription"
                         variant="compact"
                       >
                         <StatusIndicator
                           v-if="!isDraft"
                           :severity="form.active ? 'success' : 'neutral'"
-                          :label="form.active ? 'Active' : 'Inactive'"
+                          :label="form.active ? copy.active : copy.inactive"
                         />
                         <Switch
                           v-else
                           v-model="form.active"
-                          aria-label="Active"
+                          :aria-label="copy.activeTitle"
                         />
                       </SettingsRow>
                     </Item.List>
@@ -175,8 +177,8 @@
               </SettingsGroup>
 
               <SettingsGroup
-                label="Modules"
-                hint="The capabilities this resource runs with, each of which can be toggled here."
+                :label="copy.modulesGroup"
+                :hint="copy.modulesHint"
                 anchor="modules"
               >
                 <Card :padded="false">
@@ -192,7 +194,7 @@
                         <StatusIndicator
                           v-if="!isDraft"
                           :severity="form.modules[mod.key] ? 'success' : 'neutral'"
-                          :label="form.modules[mod.key] ? 'On' : 'Off'"
+                          :label="form.modules[mod.key] ? copy.moduleOn : copy.moduleOff"
                         />
                         <Switch
                           v-else
@@ -206,40 +208,39 @@
               </SettingsGroup>
 
               <SettingsGroup
-                label="Subscription modules"
-                hint="Paid add-ons that are activated with sales, not from this page."
+                :label="copy.subscriptionGroup"
+                :hint="copy.subscriptionHint"
                 anchor="subscription-modules"
               >
                 <Card :padded="false">
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="WebSocket Proxy"
+                        :title="copy.webSocketProxy"
                         variant="compact"
                       >
                         <template #description>
-                          Enhance real-time data exchange between your resource and backend services
-                          using the WebSocket protocol.
+                          {{ copy.webSocketProxyDescription }}
                           <Link
                             href="https://example.com/contact-sales"
                             target="_blank"
                             inline
-                            >Contact sales</Link
+                            >{{ copy.contactSales }}</Link
                           >
                         </template>
                         <StatusIndicator
                           v-if="!isDraft"
                           :severity="form.modules.web_socket_proxy ? 'success' : 'neutral'"
-                          :label="form.modules.web_socket_proxy ? 'On' : 'Off'"
+                          :label="form.modules.web_socket_proxy ? copy.moduleOn : copy.moduleOff"
                         />
                         <Tooltip
                           v-else
-                          content="Contact sales to activate this module."
+                          :content="copy.contactSalesHint"
                         >
                           <Switch
                             v-model="form.modules.web_socket_proxy"
                             readonly
-                            aria-label="WebSocket Proxy"
+                            :aria-label="copy.webSocketProxy"
                           />
                         </Tooltip>
                       </SettingsRow>

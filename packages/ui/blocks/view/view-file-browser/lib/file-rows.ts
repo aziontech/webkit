@@ -1,6 +1,7 @@
 import type { TableColumn } from '@aziontech/ui/data-table'
 
 import type { FileBrowserEntry, FileBrowserEntryKind } from '../view-file-browser.vue'
+import type { FileBrowserCopy } from './file-browser-copy'
 
 /** What a row of the listing is: an entry, or the parent folder link. */
 export type FileRowKind = FileBrowserEntryKind | 'parent'
@@ -39,19 +40,19 @@ const GLYPHS: Record<string, string> = {
   txt: 'az az-file'
 }
 
-export const fileColumns: TableColumn[] = [
+export const fileColumnsOf = (copy: FileBrowserCopy): TableColumn[] => [
   {
     accessorKey: 'name',
-    header: 'Name',
+    header: copy.columnName,
     sortable: true,
     principal: true,
     hideable: false,
     grow: 3
   },
-  { accessorKey: 'bytes', header: 'Size', sortable: true, width: 96, narrow: false },
+  { accessorKey: 'bytes', header: copy.columnSize, sortable: true, width: 96, narrow: false },
   {
     accessorKey: 'modifiedAt',
-    header: 'Last modified',
+    header: copy.columnModified,
     sortable: true,
     width: 176,
     narrow: false
@@ -59,10 +60,10 @@ export const fileColumns: TableColumn[] = [
   { id: 'actions', type: 'action', hideable: false }
 ]
 
-export const addToFilesActions = [
-  { label: 'Upload file', value: 'upload', icon: 'az az-upload' },
-  { label: 'Upload folder', value: 'upload-folder', icon: 'az az-folder-open' },
-  { label: 'Add folder', value: 'folder', icon: 'az az-folder-plus' }
+export const addToFilesActionsOf = (copy: FileBrowserCopy) => [
+  { label: copy.uploadFile, value: 'upload', icon: 'az az-upload' },
+  { label: copy.uploadFolder, value: 'upload-folder', icon: 'az az-folder-open' },
+  { label: copy.addFolder, value: 'folder', icon: 'az az-folder-plus' }
 ]
 
 export const UPLOAD_LIMIT = 300 * 1024 * 1024
@@ -133,19 +134,18 @@ export const normalizeDestination = (raw: string) => {
   return target && !target.endsWith('/') ? `${target}/` : target
 }
 
-export const destinationProblem = (raw: string, path: string) => {
+export const destinationProblem = (raw: string, path: string, copy: FileBrowserCopy) => {
   const target = normalizeDestination(raw)
-  if (/[^ -~]/.test(raw.trim())) return 'Use letters, numbers, dots, hyphens and slashes only.'
-  if (target.split('/').includes('..'))
-    return 'A destination cannot go up with "..". Type the full path.'
-  if (target === path) return 'The files are already in this folder. Pick another one.'
+  if (/[^ -~]/.test(raw.trim())) return copy.destinationInvalidCharacters
+  if (target.split('/').includes('..')) return copy.destinationGoesUp
+  if (target === path) return copy.destinationSameFolder
   return ''
 }
 
 export const folderPathsIn = (entries: FileBrowserEntry[], path: string): string[] =>
   entries.filter((entry) => entry.kind === 'folder').map((entry) => path + folderName(entry.name))
 
-export const destinationOptionsOf = (paths: string[]) => [
-  { value: '/', label: '/', description: 'Storage root' },
+export const destinationOptionsOf = (paths: string[], copy: FileBrowserCopy) => [
+  { value: '/', label: '/', description: copy.storageRoot },
   ...paths.map((value) => ({ value }))
 ]

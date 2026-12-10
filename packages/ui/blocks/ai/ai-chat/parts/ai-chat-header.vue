@@ -7,17 +7,23 @@
   import IconButton from '@aziontech/ui/icon-button'
   import { computed, ref } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import { sampleThreads } from '../sample'
   import AiChatRemoveDialog from './ai-chat-remove-dialog.vue'
 
   export type AiChatHeaderAction = 'share' | 'rename' | 'archive' | 'remove'
 
-  const props = defineProps<{
-    empty: boolean
-    /** Whether the history panel is open; null when the chat has no history, which drops both toggles. */
-    historyOpen: boolean | null
-    conversationKey: string | null
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      empty: boolean
+      /** Whether the history panel is open; null when the chat has no history, which drops both toggles. */
+      historyOpen: boolean | null
+      conversationKey: string | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'new-chat': [event: MouseEvent]
@@ -26,17 +32,22 @@
     action: [event: MouseEvent | KeyboardEvent, action: AiChatHeaderAction]
   }>()
 
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
+
   const title = computed(
     () =>
-      sampleThreads.find((thread) => thread.id === props.conversationKey)?.title ?? 'AI assistant'
+      sampleThreads.find((thread) => thread.id === props.conversationKey)?.title ??
+      copy.value.heading
   )
 
-  const actions: { value: AiChatHeaderAction; label: string; severity?: 'danger' }[] = [
-    { value: 'share', label: 'Share' },
-    { value: 'rename', label: 'Rename' },
-    { value: 'archive', label: 'Archive' },
-    { value: 'remove', label: 'Delete', severity: 'danger' }
-  ]
+  const actions = computed<{ value: AiChatHeaderAction; label: string; severity?: 'danger' }[]>(
+    () => [
+      { value: 'share', label: copy.value.share },
+      { value: 'rename', label: copy.value.rename },
+      { value: 'archive', label: copy.value.archive },
+      { value: 'remove', label: copy.value.delete, severity: 'danger' }
+    ]
+  )
 
   const removeOpen = ref(false)
 
@@ -63,7 +74,7 @@
       >
         <IconButton
           icon="az az-menu"
-          aria-label="Open conversation history"
+          :aria-label="copy.openHistory"
           variant="ghost"
           @click="emit('open-history', $event)"
         />
@@ -74,7 +85,7 @@
       >
         <IconButton
           icon="az az-history"
-          :aria-label="historyOpen ? 'Hide conversation history' : 'Show conversation history'"
+          :aria-label="historyOpen ? copy.hideHistory : copy.showHistory"
           :aria-expanded="Boolean(historyOpen)"
           aria-controls="ai-chat-history"
           variant="ghost"
@@ -92,7 +103,7 @@
     <div class="flex items-center gap-(--spacing-2xs)">
       <span class="pointer-events-auto inline-flex max-md:hidden">
         <Button
-          label="Share"
+          :label="copy.share"
           variant="ghost"
           size="small"
           icon="az az-share"
@@ -103,7 +114,7 @@
       <span :class="FLOATING_CLASS">
         <IconButton
           icon="az az-square-pen"
-          aria-label="New chat"
+          :aria-label="copy.newChat"
           variant="ghost"
           :disabled="empty"
           @click="emit('new-chat', $event)"
@@ -117,7 +128,7 @@
           <DropdownMenuTrigger>
             <IconButton
               icon="az az-ellipsis"
-              aria-label="More conversation actions"
+              :aria-label="copy.moreActions"
               variant="ghost"
               :disabled="empty"
             />
@@ -139,7 +150,7 @@
       >
         <IconButton
           icon="az az-square-pen"
-          aria-label="New chat"
+          :aria-label="copy.newChat"
           variant="ghost"
           size="medium"
           :disabled="empty"
@@ -156,7 +167,7 @@
           <DropdownMenuTrigger>
             <IconButton
               icon="az az-ellipsis"
-              aria-label="More conversation actions"
+              :aria-label="copy.moreActions"
               variant="ghost"
               size="medium"
               :disabled="empty"
@@ -178,6 +189,7 @@
   <AiChatRemoveDialog
     v-model:open="removeOpen"
     :conversation-key="conversationKey"
+    :labels="labels"
     @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
   />
 </template>

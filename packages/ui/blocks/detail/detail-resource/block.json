@@ -78,7 +78,8 @@
     "parts/service-overview-tab.vue",
     "parts/service-summary-card.vue",
     "parts/service-deployment-settings.vue",
-    "parts/topology-panel.vue"
+    "parts/topology-panel.vue",
+    "resource-copy.ts"
   ],
   "variants": [
     {

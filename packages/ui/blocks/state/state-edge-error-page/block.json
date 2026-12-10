@@ -32,6 +32,7 @@
     "name": "Default",
     "file": "state-edge-error-page.vue"
   },
+  "files": ["edge-error-page-copy.ts"],
   "variants": [
     {
       "name": "ApplicationTimeout",

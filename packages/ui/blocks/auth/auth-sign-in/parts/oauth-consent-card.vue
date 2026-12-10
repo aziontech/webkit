@@ -4,12 +4,27 @@
   import Button from '@aziontech/ui/button'
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onScopeDispose, ref } from 'vue'
 
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { oauthClient as client, oauthScopes as scopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
   import ScopeList from './scope-list.vue'
   import SignedInAs from './signed-in-as.vue'
+
+  export interface OauthConsentCardProps {
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
+  }
+
+  const props = withDefaults(defineProps<OauthConsentCardProps>(), { labels: () => ({}) })
+
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const pending = ref<'' | 'allow' | 'deny'>('')
   const outcome = ref<'' | 'allowed' | 'denied'>('')
@@ -46,8 +61,8 @@
           size="large"
           class="w-full"
           title-id="oauth-consent-title"
-          :title="`Authorize ${client.name}`"
-          :description="`${client.name} by ${client.publisher} (${client.site}) wants to access your account.`"
+          :title="copy.authorizeTitle(client.name)"
+          :description="copy.authorizeDescription(client.name, client.publisher, client.site)"
         />
       </div>
 
@@ -56,42 +71,45 @@
         v-if="outcome === 'allowed'"
         severity="success"
         size="small"
-        :label="`Access granted. Returning to ${client.name}.`"
+        :label="copy.accessGranted(client.name)"
       />
       <Alert
         key="alert-2"
         v-else-if="outcome === 'denied'"
         severity="info"
         size="small"
-        :label="`Access denied. Returning to ${client.name} with no access to your account.`"
+        :label="copy.accessDenied(client.name)"
       />
 
       <SignedInAs
         :account="signedInAccount"
+        :copy="copy"
         :disabled="!!pending || settled"
       />
 
       <ScopeList
         heading-id="oauth-consent-scopes"
         :client="client.name"
+        :copy="copy"
         :scopes="scopes"
       />
 
       <p class="text-body-sm text-(--text-muted)">
-        Allowing sends you back to
+        {{ copy.redirectStart }}
         <span class="text-body-code-sm break-words text-(--text-default)">{{
           client.redirect
-        }}</span>. You can revoke access at any time in
+        }}</span
+        >. {{ copy.revokeStart }}
         <Link
           inline
           href="/account/authorized-apps"
-          >Authorized apps</Link
+          >{{ copy.authorizedApps }}</Link
         >.
       </p>
 
       <div class="grid grid-cols-2 gap-(--spacing-sm)">
         <Button
-          label="Deny"
+          :label="copy.deny"
           variant="secondary"
           size="large"
           class="w-full"
@@ -100,7 +118,7 @@
           @click="respond('deny')"
         />
         <Button
-          label="Allow"
+          :label="copy.allow"
           variant="primary"
           size="large"
           class="w-full"

@@ -3,8 +3,13 @@
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
+  import { computed } from 'vue'
 
+  import { CREATE_UNAVAILABLE_COPY, type CreateUnavailableCopy } from './create-unavailable-copy'
   import CreateUnavailableCli from './parts/create-unavailable-cli.vue'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type CreateUnavailableLabels = Partial<CreateUnavailableCopy>
 
   export interface CreateUnavailableProps {
     /** The page heading, the create route's own name. */
@@ -21,9 +26,11 @@
     backLabel?: string
     /** Where Documentation goes; it opens in a new tab. */
     docsHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateUnavailableLabels
   }
 
-  withDefaults(defineProps<CreateUnavailableProps>(), {
+  const props = withDefaults(defineProps<CreateUnavailableProps>(), {
     title: 'Create resource',
     emptyTitle: "Resources can't be created here yet",
     emptyDescription:
@@ -31,12 +38,18 @@
     command: 'azion deploy',
     backHref: '/resources',
     backLabel: 'Back to Resources',
-    docsHref: 'https://example.com/docs/resources'
+    docsHref: 'https://example.com/docs/resources',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     back: [event: MouseEvent]
   }>()
+
+  const copy = computed<CreateUnavailableCopy>(() => ({
+    ...CREATE_UNAVAILABLE_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
@@ -66,8 +79,8 @@
                     @click="(event: MouseEvent) => emit('back', event)"
                   />
                   <Button
-                    label="Documentation"
-                    aria-label="Documentation (opens in a new tab)"
+                    :label="copy.documentation"
+                    :aria-label="copy.documentationNewTab"
                     icon="az az-book"
                     variant="outline"
                     size="medium"
@@ -81,6 +94,7 @@
             <CreateUnavailableCli
               v-if="command"
               :command="command"
+              :labels="labels"
             />
           </template>
         </Card>

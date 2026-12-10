@@ -7,22 +7,27 @@
   import MultiSelect from '@aziontech/ui/multi-select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import { useVariablesFormContext } from '../composables/use-variables-form'
-  import {
-    SCOPE_HINT,
-    scopeDisplay,
-    setScopeEnabled,
-    visibleScopeOptions
-  } from '../lib/variables-scope'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
+  import { scopeDisplay, setScopeEnabled, visibleScopeOptions } from '../lib/variables-scope'
+
+  export interface VariablesScopeGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
+  }
+
+  const props = withDefaults(defineProps<VariablesScopeGroupProps>(), { labels: () => ({}) })
 
   const { formId, scopes, scopeError } = useVariablesFormContext()
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Scope"
-    :hint="SCOPE_HINT"
+    :label="copy.scopeSection"
+    :hint="copy.scopeHint"
   >
     <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
       <div
@@ -42,7 +47,7 @@
             v-if="scope.type === 'global'"
             class="flex h-full min-w-0 flex-1 items-center bg-(--bg-canvas) px-(--spacing-md) text-label-sm text-(--text-default)"
           >
-            The entire account
+            {{ copy.scopeEntireAccount }}
           </span>
           <div
             v-else
@@ -52,7 +57,7 @@
               v-model="scope.ids"
               size="large"
               :placeholder="scope.placeholder"
-              :display-value="scopeDisplay(scope)"
+              :display-value="scopeDisplay(copy, scope)"
               :disabled="!scope.enabled"
               :required="scope.enabled && scope.type !== 'global'"
               :invalid="scopeError(scope)"
@@ -66,8 +71,8 @@
                   <Input
                     v-model="scope.query"
                     size="small"
-                    placeholder="Search"
-                    aria-label="Search"
+                    :placeholder="copy.scopeSearch"
+                    :aria-label="copy.scopeSearch"
                   >
                     <template #leading>
                       <i
@@ -91,18 +96,18 @@
             <Switch
               :model-value="scope.enabled"
               :disabled="scope.type === 'global'"
-              :aria-label="'Enable ' + scope.label + ' scope'"
+              :aria-label="copy.scopeEnable(scope.label)"
               @update:model-value="(value) => setScopeEnabled(scopes, scope, value)"
             />
           </InputGroupAddon>
         </InputGroupRoot>
-        <FieldDescription v-if="scope.type === 'global'"
-          >Turns off by itself when another scope is on.</FieldDescription
-        >
+        <FieldDescription v-if="scope.type === 'global'">{{
+          copy.scopeGlobalHint
+        }}</FieldDescription>
         <FieldError
           v-if="scopeError(scope)"
           :id="formId + '-scope-' + scope.type"
-          >Select at least one resource for this scope.</FieldError
+          >{{ copy.scopeMissing }}</FieldError
         >
       </div>
     </div>

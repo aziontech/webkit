@@ -1,14 +1,22 @@
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
+  import { computed } from 'vue'
 
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from '../lib/ticket-inbox-copy'
   import type { TicketInboxTicket } from '../view-ticket-inbox.vue'
 
   export interface TicketAssigneeCellProps {
     /** The ticket the row shows. */
     ticket: TicketInboxTicket
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketInboxCopy>
   }
 
-  defineProps<TicketAssigneeCellProps>()
+  const props = withDefaults(defineProps<TicketAssigneeCellProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -32,6 +40,6 @@
   <span
     v-else
     class="text-(--text-muted)"
-    >Unassigned</span
+    >{{ copy.unassigned }}</span
   >
 </template>

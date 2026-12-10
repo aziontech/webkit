@@ -15,16 +15,26 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref, watch } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import { type AiChatProject, type AiChatThread, sampleProjects, sampleThreads } from '../sample'
   import AiChatHistoryList from './ai-chat-history-list.vue'
   import AiChatProjectFilter from './ai-chat-project-filter.vue'
 
-  defineProps<{ panelOpen: boolean }>()
+  const props = withDefaults(
+    defineProps<{
+      panelOpen: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ create: [event: MouseEvent] }>()
 
   const active = defineModel<string | null>({ required: true })
   const drawerOpen = defineModel<boolean>('drawerOpen', { required: true })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const projects = ref<AiChatProject[]>(sampleProjects.map((item) => ({ ...item })))
   const threads = ref<AiChatThread[]>(sampleThreads.map((item) => ({ ...item })))
@@ -34,25 +44,25 @@
   const addProjectOpen = ref(false)
   const settledOpen = ref(false)
 
-  const projectTemplates: Omit<AiChatProject, 'id'>[] = [
-    { code: 'WL', title: 'New workload', kind: 'workload', icon: 'az az-workloads' },
-    { code: 'DN', title: 'New Edge DNS', kind: 'dns', icon: 'az az-edge-dns' },
-    { code: 'FW', title: 'New firewall', kind: 'firewall', icon: 'az az-firewall' },
+  const projectTemplates = computed<Omit<AiChatProject, 'id'>[]>(() => [
+    { code: 'WL', title: copy.value.newWorkload, kind: 'workload', icon: 'az az-workloads' },
+    { code: 'DN', title: copy.value.newEdgeDns, kind: 'dns', icon: 'az az-edge-dns' },
+    { code: 'FW', title: copy.value.newFirewall, kind: 'firewall', icon: 'az az-firewall' },
     {
       code: 'FN',
-      title: 'New function',
+      title: copy.value.newFunction,
       kind: 'function',
       icon: 'az az-functions',
       inCloud: true
     },
     {
       code: 'OS',
-      title: 'New Object Storage',
+      title: copy.value.newObjectStorage,
       kind: 'storage',
       icon: 'az az-object-storage',
       inCloud: true
     }
-  ]
+  ])
 
   const projectMap = computed(() => new Map(projects.value.map((item) => [item.id, item])))
   const threadMap = computed(() => new Map(threads.value.map((item) => [item.id, item])))
@@ -127,9 +137,9 @@
     const wasActive = active.value === id
     threads.value = threads.value.filter((item) => item.id !== id)
     if (wasActive) active.value = null
-    toast('Draft discarded', {
+    toast(copy.value.draftDiscarded, {
       action: {
-        label: 'Undo',
+        label: copy.value.undo,
         onClick: () => {
           const next = [...threads.value]
           next.splice(index, 0, thread)
@@ -153,7 +163,7 @@
 <template>
   <aside
     id="ai-chat-history"
-    aria-label="Conversation history"
+    :aria-label="copy.history"
     :data-state="panelOpen ? 'open' : 'closed'"
     :inert="!panelOpen"
     :class="PANEL_CLASS"
@@ -165,8 +175,8 @@
         <Input
           v-model="search"
           size="small"
-          placeholder="Search"
-          aria-label="Search conversations"
+          :placeholder="copy.search"
+          :aria-label="copy.searchConversations"
           role="searchbox"
           autocomplete="off"
           class="min-w-0 flex-1"
@@ -181,6 +191,7 @@
         <AiChatProjectFilter
           v-model="selectedProject"
           :projects="projects"
+          :labels="labels"
           @toggle-pin="togglePinProject"
         />
         <Popover
@@ -192,7 +203,7 @@
           <PopoverTrigger>
             <IconButton
               icon="az az-folder-plus"
-              aria-label="Add project"
+              :aria-label="copy.addProject"
               variant="ghost"
               size="small"
             />
@@ -200,7 +211,7 @@
           <PopoverContent>
             <div class="flex flex-col gap-0.5 p-(--spacing-xs)">
               <span class="px-(--spacing-sm) py-(--spacing-2xs) text-label-xs text-(--text-muted)">
-                Add Azion resource
+                {{ copy.addResource }}
               </span>
               <Button
                 v-for="template in projectTemplates"
@@ -215,10 +226,10 @@
             </div>
           </PopoverContent>
         </Popover>
-        <Tooltip content="New thread">
+        <Tooltip :content="copy.newThread">
           <IconButton
             icon="az az-square-pen"
-            aria-label="New thread"
+            :aria-label="copy.newThread"
             variant="ghost"
             size="small"
             @click="create"
@@ -228,18 +239,12 @@
 
       <div class="flex items-center justify-between px-(--spacing-xs)">
         <span class="text-label-xs text-(--text-muted)">
-          {{ selectedProject ? projectMap.get(selectedProject)?.title : 'Threads' }}
+          {{ selectedProject ? projectMap.get(selectedProject)?.title : copy.threads }}
         </span>
-        <Tooltip
-          :content="
-            viewMode === 'detailed' ? 'Switch to single-line view' : 'Switch to detailed view'
-          "
-        >
+        <Tooltip :content="viewMode === 'detailed' ? copy.singleLineView : copy.detailedView">
           <IconButton
             :icon="viewMode === 'detailed' ? 'az az-list' : 'az az-layout-grid'"
-            :aria-label="
-              viewMode === 'detailed' ? 'Switch to single-line view' : 'Switch to detailed view'
-            "
+            :aria-label="viewMode === 'detailed' ? copy.singleLineView : copy.detailedView"
             variant="ghost"
             size="small"
             @click="viewMode = viewMode === 'detailed' ? 'compact' : 'detailed'"
@@ -253,6 +258,7 @@
         :thread-map="threadMap"
         :project-map="projectMap"
         :view-mode="viewMode"
+        :labels="labels"
         @snooze="toggleSnooze"
         @settle="toggleSettle"
         @discard="discardDraft"
@@ -263,15 +269,16 @@
         class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
       >
         <span class="px-(--spacing-xs) text-label-xs text-(--text-muted)">
-          Snoozed ({{ snoozedItems.length }})
+          {{ copy.snoozedCount(snoozedItems.length) }}
         </span>
         <AiChatHistoryList
           v-model="active"
           :items="snoozedItems"
-          aria-label="Snoozed conversations"
+          :aria-label="copy.snoozedConversations"
           :thread-map="threadMap"
           :project-map="projectMap"
           :view-mode="viewMode"
+          :labels="labels"
           @snooze="toggleSnooze"
           @settle="toggleSettle"
           @discard="discardDraft"
@@ -283,7 +290,7 @@
         class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
       >
         <Button
-          :label="`Settled (${settledItems.length})`"
+          :label="copy.settledCount(settledItems.length)"
           :icon="settledOpen ? 'az az-chevron-down' : 'az az-chevron-right'"
           icon-position="trailing"
           variant="ghost"
@@ -295,10 +302,11 @@
           v-if="settledOpen"
           v-model="active"
           :items="settledItems"
-          aria-label="Settled conversations"
+          :aria-label="copy.settledConversations"
           :thread-map="threadMap"
           :project-map="projectMap"
           :view-mode="viewMode"
+          :labels="labels"
           @snooze="toggleSnooze"
           @settle="toggleSettle"
           @discard="discardDraft"
@@ -314,15 +322,15 @@
   >
     <DrawerContent>
       <DrawerHeader class="w-full">
-        <DrawerTitle>Conversation history</DrawerTitle>
+        <DrawerTitle>{{ copy.history }}</DrawerTitle>
       </DrawerHeader>
       <div class="flex flex-col gap-(--spacing-xs) px-(--spacing-md) pb-(--spacing-xs)">
         <div class="flex items-center gap-(--spacing-2xs)">
           <Input
             v-model="search"
             size="small"
-            placeholder="Search"
-            aria-label="Search conversations"
+            :placeholder="copy.search"
+            :aria-label="copy.searchConversations"
             role="searchbox"
             autocomplete="off"
             class="min-w-0 flex-1"
@@ -337,11 +345,12 @@
           <AiChatProjectFilter
             v-model="selectedProject"
             :projects="projects"
+            :labels="labels"
             @toggle-pin="togglePinProject"
           />
         </div>
         <Button
-          label="New chat"
+          :label="copy.newChat"
           icon="az az-square-pen"
           variant="ghost"
           size="small"
@@ -359,6 +368,7 @@
             :thread-map="threadMap"
             :project-map="projectMap"
             :view-mode="viewMode"
+            :labels="labels"
             @snooze="toggleSnooze"
             @settle="toggleSettle"
             @discard="discardDraft"

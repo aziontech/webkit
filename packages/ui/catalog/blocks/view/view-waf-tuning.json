@@ -35,6 +35,7 @@
  "guidelinesFile": "blocks/view/view-waf-tuning/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "waf-tuning-copy.ts",
   "parts/allow-dialog.vue"
  ]
 }

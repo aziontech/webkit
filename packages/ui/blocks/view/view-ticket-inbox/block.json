@@ -41,6 +41,7 @@
   "files": [
     "sample.ts",
     "lib/ticket-fields.ts",
+    "lib/ticket-inbox-copy.ts",
     "parts/inbox-controls.vue",
     "parts/ticket-bulk-actions.vue",
     "parts/ticket-subject-cell.vue",

@@ -15,6 +15,16 @@ describe('account/account-payment-method-card', () => {
     expect(view.container.textContent).not.toContain('8888')
   })
 
+  it('rewords the card and its form through labels', async () => {
+    const view = render(AccountPaymentMethodCard, {
+      props: { labels: { title: 'Forma de pagamento', change: 'Alterar', update: 'Atualizar' } }
+    })
+    expect(view.getByText('Forma de pagamento')).toBeTruthy()
+    expect(view.getByText('Ending in 8888')).toBeTruthy()
+    await userEvent.click(view.getByRole('button', { name: 'Alterar' }))
+    await waitFor(() => expect(view.getByRole('button', { name: 'Atualizar' })).toBeTruthy())
+  })
+
   it('opens the form on Change and closes it on Cancel', async () => {
     const view = render(AccountPaymentMethodCard)
     expect(view.getByText('Ending in 8888')).toBeTruthy()

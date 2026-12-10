@@ -133,6 +133,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `users-copy.ts`; pass `labels` with any key (`{ inviteUser: 'Convidar usuário' }`) to replace it.
 - **Title:** `Users`. **Action:** `Invite user`; the drawer title `Invite user`, the submit `Send invitation`.
 - **Roles:** `Owner`, `Admin`, `Developer`, `Viewer`; the dialog `Edit role` with `Save role`.
 - **Statuses:** `Active`, `Invited`, `Inactive`; **Last active** for an invitation: `Not signed in yet`.
@@ -188,6 +189,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-users/account-users.vue` (`Default`)
 - `blocks/account/account-users/sample.ts`
 - `blocks/account/account-users/account-users-format.ts`
+- `blocks/account/account-users/users-copy.ts`
 - `blocks/account/account-users/parts/invite-user-drawer.vue`
 - `blocks/account/account-users/parts/user-profile-dialog.vue`
 - `blocks/account/account-users/parts/user-role-dialog.vue`

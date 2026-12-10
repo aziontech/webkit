@@ -54,7 +54,8 @@
     "parts/composer-footer.vue",
     "parts/ticket-properties.vue",
     "parts/ticket-requester.vue",
-    "parts/ticket-activity.vue"
+    "parts/ticket-activity.vue",
+    "lib/ticket-copy.ts"
   ],
   "variants": [
     {

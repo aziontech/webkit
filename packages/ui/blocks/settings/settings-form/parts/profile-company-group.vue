@@ -7,51 +7,55 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
 
+  import { useFormCopy } from '../composables/use-form-copy'
+  import type { ProfileGroupProps } from '../lib/profile-group'
   import type { ProfileAccountErrors, ProfileAccountForm } from '../sample'
 
-  defineProps<{ saving: boolean }>()
+  const props = withDefaults(defineProps<ProfileGroupProps>(), { labels: () => ({}) })
   const form = defineModel<ProfileAccountForm>('form', { required: true })
   const errors = defineModel<ProfileAccountErrors>('errors', { required: true })
+
+  const copy = useFormCopy(() => props.labels)
 </script>
 
 <template>
   <SettingsGroup
-    label="Company information"
-    hint="The company that owns the account, as it appears on every invoice."
+    :label="copy.companyInformation"
+    :hint="copy.companyInformationHint"
     anchor="company-information"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Company name"
-            description="The legal entity that owns this account."
+            :title="copy.companyName"
+            :description="copy.companyNameDescription"
           >
             <Input
               v-model="form.companyName"
               size="large"
               class="w-full"
-              aria-label="Company name"
+              :aria-label="copy.companyName"
               autocomplete="organization"
               :disabled="saving"
             />
           </SettingsRow>
           <SettingsRow
-            title="Tax ID"
-            description="The tax ID of the person or company that owns this account."
+            :title="copy.taxId"
+            :description="copy.taxIdDescription"
           >
             <Input
               v-model="form.taxId"
               size="large"
               class="w-full"
-              aria-label="Tax ID"
+              :aria-label="copy.taxId"
               :disabled="saving"
             />
           </SettingsRow>
           <SettingsRow
-            title="Billing emails"
+            :title="copy.billingEmails"
             required
-            description="Invoices go to every address listed here. Separate addresses with a semicolon."
+            :description="copy.billingEmailsDescription"
             variant="stacked"
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -61,7 +65,7 @@
                   v-model="form.billingEmails"
                   class="w-full"
                   :rows="3"
-                  aria-label="Billing emails"
+                  :aria-label="copy.billingEmails"
                   required
                   :disabled="saving"
                   @update:model-value="errors.billingEmails = ''"

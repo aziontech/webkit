@@ -121,6 +121,7 @@ Then delete `sample.ts` and its import. A queue too large for the browser moves 
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-inbox-copy.ts`; pass `labels` with any key (`{ createTicket: 'Criar ticket' }`) to replace it.
 - **Title:** `Tickets`. **Create:** `Create ticket`. **View select:** `View`. **Filter:** `Filter tickets`.
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **Unassigned:** `Unassigned`.
 - **Bulk:** `3 selected`, `Select all 12 tickets`, `Clear selection`, `Assign (3)`, `Change status (3)`, `Merge (3)`, `Close (3)`; Merge's reason `Select two or more tickets to merge them.`; the confirmations `Merge 3 tickets` (with Ticket to keep) and `Close 3 tickets`.
@@ -168,6 +169,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-ticket-inbox/view-ticket-inbox.vue` (`Default`)
 - `blocks/view/view-ticket-inbox/sample.ts`
 - `blocks/view/view-ticket-inbox/lib/ticket-fields.ts`
+- `blocks/view/view-ticket-inbox/lib/ticket-inbox-copy.ts`
 - `blocks/view/view-ticket-inbox/parts/inbox-controls.vue`
 - `blocks/view/view-ticket-inbox/parts/ticket-bulk-actions.vue`
 - `blocks/view/view-ticket-inbox/parts/ticket-subject-cell.vue`

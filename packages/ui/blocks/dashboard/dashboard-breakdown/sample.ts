@@ -28,7 +28,7 @@ export const sampleKpis: BreakdownDashboardKpis = {
   }
 }
 
-export const sampleLabels: string[] = [
+export const samplePeriods: string[] = [
   'Dec',
   'Jan',
   'Feb',

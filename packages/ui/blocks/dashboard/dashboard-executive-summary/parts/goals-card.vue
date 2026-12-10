@@ -4,11 +4,13 @@
   import Progress from '@aziontech/ui/progress'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type {
     ExecutiveSummaryDashboardFormat,
     ExecutiveSummaryDashboardGoal
   } from '../dashboard-executive-summary.vue'
+  import { EXECUTIVE_SUMMARY_COPY, type ExecutiveSummaryCopy } from '../executive-summary-copy'
 
   export interface GoalsCardProps {
     /** The quarter the goals belong to. */
@@ -21,13 +23,22 @@
     loading: boolean
     /** Why the goals could not load. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ExecutiveSummaryCopy>
   }
 
-  defineProps<GoalsCardProps>()
+  const props = withDefaults(defineProps<GoalsCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<ExecutiveSummaryCopy>(() => ({
+    ...EXECUTIVE_SUMMARY_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
-  <Card :title="quarter + ' goals'">
+  <Card :title="copy.goalsTitle(quarter)">
     <template #default>
       <div
         v-if="error"
@@ -80,7 +91,10 @@
             :severity="goal.status.severity"
             :aria-label="goal.label"
             :aria-valuetext="
-              formatters[goal.format](goal.current) + ' of ' + formatters[goal.format](goal.target)
+              copy.goalProgress(
+                formatters[goal.format](goal.current),
+                formatters[goal.format](goal.target)
+              )
             "
           />
           <div
@@ -90,8 +104,12 @@
               class="tabular-nums"
               dir="auto"
             >
-              {{ formatters[goal.format](goal.current) }} of
-              {{ formatters[goal.format](goal.target) }}
+              {{
+                copy.goalProgress(
+                  formatters[goal.format](goal.current),
+                  formatters[goal.format](goal.target)
+                )
+              }}
             </span>
             <span
               class="tabular-nums"
@@ -105,8 +123,8 @@
         v-else
         size="small"
         icon="az az-flag"
-        :title="'No goal results for ' + quarter"
-        description="Progress appears once the quarter reports its first month."
+        :title="copy.goalsEmptyTitle(quarter)"
+        :description="copy.goalsEmptyDescription"
       />
     </template>
   </Card>

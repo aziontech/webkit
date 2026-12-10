@@ -1,104 +1,114 @@
-import { defineResource, resourceCode } from '@aziontech/ui/utils/resource-definition'
+import {
+  defineResource,
+  resourceCode,
+  type ResourceFormSection
+} from '@aziontech/ui/utils/resource-definition'
 
 import type { ViewConnectorsAddress, ViewConnectorsFormValues } from '../parts/connector-form.vue'
 import type { ViewConnectorsRecord } from '../view-connectors.vue'
+import { CONNECTORS_COPY, type ConnectorsCopy } from './connectors-copy'
 
-export const connectorResource = defineResource<ViewConnectorsRecord, ViewConnectorsFormValues>({
-  id: 'connectors',
-  noun: {
-    singular: 'Connector',
-    lower: 'connector',
-    plural: 'Connectors',
-    pluralLower: 'connectors'
+const connectorFormOf = (copy: ConnectorsCopy): ResourceFormSection<ViewConnectorsFormValues>[] => [
+  {
+    title: copy.generalTitle,
+    fields: [
+      { key: 'name', label: copy.nameTitle, control: 'input', required: true },
+      { key: 'type', label: copy.typeTitle, control: 'radio-group', required: true },
+      { key: 'active', label: copy.activeTitle, control: 'switch' }
+    ]
   },
-  description: 'Point your applications at the origins, buckets and streams they read from.',
-  documentationHref: 'https://example.com/docs/connectors',
-  columns: [
-    { key: 'name', header: 'Name', cell: 'name-link', sortable: true, narrow: true },
-    { key: 'type', header: 'Type', cell: 'text', sortable: true },
-    { key: 'status', header: 'Status', cell: 'status', sortable: true, narrow: true },
-    { key: 'id', header: 'ID', cell: 'id', hidden: true },
-    { key: 'target', header: 'Target', cell: 'link' },
-    { key: 'modifiedAt', header: 'Last modified', cell: 'time', sortable: true }
-  ],
-  codes: {
-    type: {
-      http: { label: 'HTTP' },
-      storage: { label: 'Object Storage' },
-      live_ingest: { label: 'Live Ingest' }
-    },
-    status: {
-      active: { label: 'Active', severity: 'success' },
-      inactive: { label: 'Inactive', severity: 'neutral' }
-    }
+  {
+    title: copy.originTitle,
+    fields: [
+      { key: 'addresses', label: copy.addressesTitle, control: 'key-value', required: true },
+      { key: 'bucket', label: copy.bucketTitle, control: 'select', required: true },
+      { key: 'prefix', label: copy.prefixTitle, control: 'input' },
+      { key: 'endpoint', label: copy.endpointTitle, control: 'input', required: true }
+    ]
   },
-  filters: [
-    { key: 'name', label: 'Name' },
-    { key: 'type', label: 'Type', options: ['http', 'storage', 'live_ingest'] },
-    { key: 'status', label: 'Status', options: ['active', 'inactive'] },
-    { key: 'target', label: 'Target' }
-  ],
-  rowActions: [
-    { value: 'edit', label: 'Edit' },
-    { value: 'duplicate', label: 'Clone' },
-    { value: 'delete', label: 'Delete', danger: true }
-  ],
-  empty: {
-    title: 'No connectors yet',
-    description: 'Create a connector to send your applications’ requests to an origin or a bucket.'
+  {
+    title: copy.loadBalancerTitle,
+    fields: [
+      { key: 'loadBalancer', label: copy.loadBalancerTitle, control: 'switch' },
+      { key: 'balanceMethod', label: copy.methodTitle, control: 'select' },
+      { key: 'maxRetries', label: copy.retriesTitle, control: 'number' }
+    ]
   },
-  firstUse: [
-    {
-      title: 'HTTP origin',
-      description: 'Send requests to your servers, with load balancing across addresses.',
-      actionLabel: 'Create connector'
-    }
-  ],
-  deleteConsequence:
-    'The connector will be deleted. Applications that route to it stop reaching its origin until they point at another connector.',
-  form: [
-    {
-      title: 'General',
-      fields: [
-        { key: 'name', label: 'Name', control: 'input', required: true },
-        { key: 'type', label: 'Type', control: 'radio-group', required: true },
-        { key: 'active', label: 'Active', control: 'switch' }
-      ]
-    },
-    {
-      title: 'Origin',
-      fields: [
-        { key: 'addresses', label: 'Addresses', control: 'key-value', required: true },
-        { key: 'bucket', label: 'Bucket', control: 'select', required: true },
-        { key: 'prefix', label: 'Prefix', control: 'input' },
-        { key: 'endpoint', label: 'Endpoint', control: 'input', required: true }
-      ]
-    },
-    {
-      title: 'Load balancer',
-      fields: [
-        { key: 'loadBalancer', label: 'Load balancer', control: 'switch' },
-        { key: 'balanceMethod', label: 'Method', control: 'select' },
-        { key: 'maxRetries', label: 'Retries', control: 'number' }
-      ]
-    },
-    {
-      title: 'Connection',
-      advanced: true,
-      fields: [
-        { key: 'transport', label: 'Transport policy', control: 'radio-group' },
-        { key: 'hostHeader', label: 'Host header', control: 'input' },
-        { key: 'pathPrefix', label: 'Path prefix', control: 'input' },
-        { key: 'connectionTimeout', label: 'Connection timeout', control: 'number' },
-        { key: 'readTimeout', label: 'Read timeout', control: 'number' },
-        { key: 'followRedirects', label: 'Follow redirects', control: 'switch' }
-      ]
-    }
-  ]
-})
+  {
+    title: copy.connectionTitle,
+    advanced: true,
+    fields: [
+      { key: 'transport', label: copy.transportTitle, control: 'radio-group' },
+      { key: 'hostHeader', label: copy.hostHeaderTitle, control: 'input' },
+      { key: 'pathPrefix', label: copy.pathPrefixTitle, control: 'input' },
+      {
+        key: 'connectionTimeout',
+        label: copy.connectionTimeoutTitle,
+        control: 'number'
+      },
+      { key: 'readTimeout', label: copy.readTimeoutTitle, control: 'number' },
+      { key: 'followRedirects', label: copy.followRedirectsTitle, control: 'switch' }
+    ]
+  }
+]
 
-export const connectorLabel = (key: 'type' | 'status', code: string) =>
-  resourceCode(connectorResource, key, code).label
+export const connectorResourceOf = (copy: ConnectorsCopy) =>
+  defineResource<ViewConnectorsRecord, ViewConnectorsFormValues>({
+    id: 'connectors',
+    noun: {
+      singular: copy.nounSingular,
+      lower: copy.nounLower,
+      plural: copy.title,
+      pluralLower: copy.nounPluralLower
+    },
+    description: copy.description,
+    documentationHref: 'https://example.com/docs/connectors',
+    columns: [
+      { key: 'name', header: copy.columnName, cell: 'name-link', sortable: true, narrow: true },
+      { key: 'type', header: copy.columnType, cell: 'text', sortable: true },
+      { key: 'status', header: copy.columnStatus, cell: 'status', sortable: true, narrow: true },
+      { key: 'id', header: copy.columnId, cell: 'id', hidden: true },
+      { key: 'target', header: copy.columnTarget, cell: 'link' },
+      { key: 'modifiedAt', header: copy.columnModified, cell: 'time', sortable: true }
+    ],
+    codes: {
+      type: {
+        http: { label: copy.typeHttp },
+        storage: { label: copy.typeStorage },
+        live_ingest: { label: copy.typeLiveIngest }
+      },
+      status: {
+        active: { label: copy.statusActive, severity: 'success' },
+        inactive: { label: copy.statusInactive, severity: 'neutral' }
+      }
+    },
+    filters: [
+      { key: 'name', label: copy.propertyName },
+      { key: 'type', label: copy.propertyType, options: ['http', 'storage', 'live_ingest'] },
+      { key: 'status', label: copy.propertyStatus, options: ['active', 'inactive'] },
+      { key: 'target', label: copy.propertyTarget }
+    ],
+    rowActions: [
+      { value: 'edit', label: copy.edit },
+      { value: 'duplicate', label: copy.clone },
+      { value: 'delete', label: copy.delete, danger: true }
+    ],
+    empty: { title: copy.emptyTitle, description: copy.emptyDescription },
+    firstUse: [
+      {
+        title: copy.firstUseTitle,
+        description: copy.firstUseDescription,
+        actionLabel: copy.createConnector
+      }
+    ],
+    deleteConsequence: copy.deleteConsequence,
+    form: connectorFormOf(copy)
+  })
+
+export const connectorResource = connectorResourceOf(CONNECTORS_COPY)
+
+export const connectorLabel = (copy: ConnectorsCopy, key: 'type' | 'status', code: string) =>
+  resourceCode(connectorResourceOf(copy), key, code).label
 
 const HOST =
   /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/i
@@ -110,47 +120,50 @@ const isOriginAddress = (value: string) =>
 
 export type ConnectorAddressErrors = Partial<Record<keyof ViewConnectorsAddress, string>>
 
-export function addressErrors(row: ViewConnectorsAddress): ConnectorAddressErrors | undefined {
+export function addressErrors(
+  row: ViewConnectorsAddress,
+  copy: ConnectorsCopy = CONNECTORS_COPY
+): ConnectorAddressErrors | undefined {
   const errors: ConnectorAddressErrors = {}
   const address = row.address.trim()
-  if (!address) errors.address = 'Enter an address.'
-  else if (!isOriginAddress(address)) errors.address = 'Enter a hostname or an IP address.'
-  if (row.port === null || row.port < 1 || row.port > 65535)
-    errors.port = 'Use a port from 1 to 65535.'
-  if (row.weight === null || row.weight < 1 || row.weight > 10) errors.weight = 'Use 1 to 10.'
+  if (!address) errors.address = copy.errorAddress
+  else if (!isOriginAddress(address)) errors.address = copy.errorAddressFormat
+  if (row.port === null || row.port < 1 || row.port > 65535) errors.port = copy.errorPort
+  if (row.weight === null || row.weight < 1 || row.weight > 10) errors.weight = copy.errorWeight
   return Object.keys(errors).length ? errors : undefined
 }
 
 export type ConnectorFieldErrors = Partial<Record<keyof ViewConnectorsFormValues, string>>
 
-function originErrors(values: ViewConnectorsFormValues): ConnectorFieldErrors {
-  if (values.type === 'storage')
-    return values.bucket ? {} : { bucket: 'Select the bucket the connector reads from.' }
+function originErrors(
+  values: ViewConnectorsFormValues,
+  copy: ConnectorsCopy
+): ConnectorFieldErrors {
+  if (values.type === 'storage') return values.bucket ? {} : { bucket: copy.errorBucket }
   if (values.type === 'live_ingest')
-    return values.endpoint.trim() ? {} : { endpoint: 'Enter the ingest endpoint.' }
-  if (!values.addresses.length) return { addresses: 'Add at least one address.' }
+    return values.endpoint.trim() ? {} : { endpoint: copy.errorEndpoint }
+  if (!values.addresses.length) return { addresses: copy.errorNoAddresses }
   if (!values.addresses.some((row) => row.role === 'primary'))
-    return { addresses: 'Keep at least one primary address; backups only take over.' }
-  return values.addresses.some((row) => addressErrors(row))
-    ? { addresses: 'Fix the addresses marked below.' }
+    return { addresses: copy.errorNoPrimary }
+  return values.addresses.some((row) => addressErrors(row, copy))
+    ? { addresses: copy.errorFixAddresses }
     : {}
 }
 
-export function connectorErrors(values: ViewConnectorsFormValues): ConnectorFieldErrors {
-  const errors: ConnectorFieldErrors = { ...originErrors(values) }
+const outOfRange = (value: number | null) => value === null || value < 1 || value > 300
+
+export function connectorErrors(
+  values: ViewConnectorsFormValues,
+  copy: ConnectorsCopy = CONNECTORS_COPY
+): ConnectorFieldErrors {
+  const errors: ConnectorFieldErrors = { ...originErrors(values, copy) }
   const name = values.name.trim()
-  if (!name) errors.name = 'Enter a name.'
-  else if (name.length > 250) errors.name = 'Use at most 250 characters.'
+  if (!name) errors.name = copy.errorName
+  else if (name.length > 250) errors.name = copy.errorNameLength
   if (values.pathPrefix && !values.pathPrefix.startsWith('/'))
-    errors.pathPrefix = 'Start the path with a slash, such as /static.'
-  if (
-    values.connectionTimeout === null ||
-    values.connectionTimeout < 1 ||
-    values.connectionTimeout > 300
-  )
-    errors.connectionTimeout = 'Use 1 to 300 seconds.'
-  if (values.readTimeout === null || values.readTimeout < 1 || values.readTimeout > 300)
-    errors.readTimeout = 'Use 1 to 300 seconds.'
+    errors.pathPrefix = copy.errorPathPrefix
+  if (outOfRange(values.connectionTimeout)) errors.connectionTimeout = copy.errorTimeout
+  if (outOfRange(values.readTimeout)) errors.readTimeout = copy.errorTimeout
   return errors
 }
 

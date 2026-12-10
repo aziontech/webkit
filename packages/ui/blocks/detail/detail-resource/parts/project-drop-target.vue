@@ -1,12 +1,20 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+
   export interface ProjectDropTargetProps {
     /** The application a dropped project builds. */
     name: string
     /** Files hover the page. */
     dragging: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ProjectDropTargetProps>()
+  const props = withDefaults(defineProps<ProjectDropTargetProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const DROP_ZONE_CLASS =
     'pointer-events-none absolute inset-[var(--drop-zone-inset,0)] z-40 overflow-hidden rounded-(--shape-card) border-2 border-dashed border-(--border-selected) bg-(--bg-canvas) ' +
@@ -35,9 +43,9 @@
           />
         </span>
         <div class="flex max-w-(--container-md) flex-col gap-(--spacing-2xs)">
-          <p class="text-title-sm text-(--text-default)">Drop your project to deploy it</p>
+          <p class="text-title-sm text-(--text-default)">{{ copy.dropTitle }}</p>
           <p class="text-pretty text-body-sm text-(--text-muted)">
-            We build a new version of {{ name }}, then you choose where it goes live.
+            {{ copy.dropDescription(name) }}
           </p>
         </div>
       </div>

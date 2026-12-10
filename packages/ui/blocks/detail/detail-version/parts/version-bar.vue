@@ -7,6 +7,7 @@
   import { computed, ref } from 'vue'
 
   import type { VersionDetailRevertDiff, VersionDetailVersion } from '../detail-version.vue'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import RevertDiff from './revert-diff.vue'
 
   export interface VersionBarProps {
@@ -22,9 +23,14 @@
     reverting: boolean
     /** Why the page cannot tell which version serves traffic; empty when it can. */
     liveUnknownReason?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = withDefaults(defineProps<VersionBarProps>(), { liveUnknownReason: '' })
+  const props = withDefaults(defineProps<VersionBarProps>(), {
+    liveUnknownReason: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     save: [event: MouseEvent, action: string]
@@ -33,14 +39,15 @@
     revert: [event: MouseEvent]
   }>()
 
-  const saveOptions = [
-    { label: 'Save and deploy', value: 'deploy' },
-    { label: 'Save and build', value: 'build' },
-    { label: 'Save', value: 'save' }
-  ]
-
   const saveAction = ref<string | undefined>('deploy')
   const confirmOpen = ref(false)
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const saveOptions = computed(() => [
+    { label: copy.value.saveAndDeploy, value: 'deploy' },
+    { label: copy.value.saveAndBuild, value: 'build' },
+    { label: copy.value.save, value: 'save' }
+  ])
 
   const isDraft = computed(() => props.viewed.state === 'draft')
   const liveUnknown = computed(
@@ -49,20 +56,19 @@
       (props.liveUnknownReason !== '' || props.version.id === props.viewed.id)
   )
   const statusLabel = computed(() => {
-    if (props.creating) return 'Creating new version…'
-    if (props.reverting) return `Reverting to ${props.viewed.name}…`
-    if (isDraft.value) return 'Draft'
-    if (props.viewed.state === 'unknown') return 'Viewing a version in an unknown state'
-    if (liveUnknown.value) return 'Viewing a built version'
+    if (props.creating) return copy.value.creatingVersion
+    if (props.reverting) return copy.value.revertingTo(props.viewed.name)
+    if (isDraft.value) return copy.value.stateDraft
+    if (props.viewed.state === 'unknown') return copy.value.viewingUnknown
+    if (liveUnknown.value) return copy.value.viewingBuilt
     return props.viewed.state === 'deployed'
-      ? 'Viewing a deployed version'
-      : 'Viewing an earlier version'
+      ? copy.value.viewingDeployed
+      : copy.value.viewingEarlier
   })
   const statusLine = computed(() => {
-    if (props.creating) return `Copying ${props.viewed.name} into a new draft.`
-    if (isDraft.value) return 'This version is open for editing. Deploy it when ready.'
-    if (liveUnknown.value)
-      return props.liveUnknownReason || "This page can't tell which version serves traffic."
+    if (props.creating) return copy.value.copyingInto(props.viewed.name)
+    if (isDraft.value) return copy.value.draftLine
+    if (liveUnknown.value) return props.liveUnknownReason || copy.value.liveUnknownLine
     return props.viewed.comment
   })
 
@@ -112,7 +118,7 @@
             class="hidden shrink-0 sm:inline-flex"
           >
             <Tag
-              :label="isDraft ? 'Editable' : 'Read-only'"
+              :label="isDraft ? copy.editable : copy.readOnly"
               :severity="isDraft ? 'info' : 'neutral'"
               :icon="isDraft ? '' : 'az az-lock'"
               size="small"
@@ -140,7 +146,7 @@
         />
         <template v-else>
           <Button
-            label="Add version"
+            :label="copy.addVersion"
             variant="outline"
             size="medium"
             icon="az az-plus"
@@ -149,7 +155,7 @@
           />
           <Button
             v-if="viewed.state === 'deployed'"
-            label="Redeploy"
+            :label="copy.redeploy"
             variant="outline"
             size="medium"
             icon="az az-refresh"
@@ -180,16 +186,16 @@
             key="revert-dialog"
             v-else-if="viewed.state === 'ready'"
             v-model:open="confirmOpen"
-            :title="`Revert to ${viewed.name}?`"
-            :description="`Reverting deploys ${viewed.name} to Production in place of ${version.name}. ${version.name} stays in the version history, so you can redeploy it later.`"
-            :confirm-label="`Revert to ${viewed.name}`"
+            :title="copy.revertTitle(viewed.name)"
+            :description="copy.revertDescription(viewed.name, version.name)"
+            :confirm-label="copy.revertTo(viewed.name)"
             variant="primary"
             size="medium"
             @confirm="confirmRevert"
           >
             <template #trigger>
               <Button
-                :label="`Revert to ${viewed.name}`"
+                :label="copy.revertTo(viewed.name)"
                 variant="primary"
                 size="medium"
                 icon="az az-undo"
@@ -199,6 +205,7 @@
             <RevertDiff
               :revert-diff="revertDiff"
               :deployed-name="version.name"
+              :labels="labels"
             />
           </ConfirmDialog>
         </template>

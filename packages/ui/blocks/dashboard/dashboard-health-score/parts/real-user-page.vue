@@ -7,14 +7,26 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
+  import { HEALTH_SCORE_COPY, type HealthScoreCopy } from '../health-score-copy'
   import { type RealUserVital, sampleFractions, sampleTrends, sampleVitals } from '../sample'
 
-  const periods: { value: string; label: string }[] = [
-    { value: '1h', label: 'Last hour' },
-    { value: '24h', label: 'Last 24 hours' },
-    { value: '7d', label: 'Last 7 days' },
-    { value: '30d', label: 'Last 30 days' }
-  ]
+  export interface RealUserPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HealthScoreCopy>
+  }
+
+  const props = withDefaults(defineProps<RealUserPageProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HealthScoreCopy>(() => ({ ...HEALTH_SCORE_COPY, ...props.labels }))
+
+  const periods = computed(() => [
+    { value: '1h', label: copy.value.lastHour },
+    { value: '24h', label: copy.value.last24Hours },
+    { value: '7d', label: copy.value.last7Days },
+    { value: '30d', label: copy.value.last30Days }
+  ])
 
   const { formatNumber } = useLocale()
 
@@ -32,7 +44,7 @@
   const period = ref('24h')
 
   const periodLabel = (value: string) =>
-    periods.find((entry) => entry.value === value)?.label ?? 'Last 24 hours'
+    periods.value.find((entry) => entry.value === value)?.label ?? copy.value.last24Hours
 
   const windowLabel = computed(() => periodLabel(period.value))
 
@@ -66,13 +78,14 @@
   ): { label: string; severity: TagSeverity } | null => {
     if (!vital.thresholds || vital.value === null) return null
     const [good, poor] = vital.thresholds
-    if (vital.value <= good) return { label: 'Good', severity: 'success' }
-    if (vital.value <= poor) return { label: 'Needs improvement', severity: 'warning' }
-    return { label: 'Poor', severity: 'danger' }
+    if (vital.value <= good) return { label: copy.value.ratingGood, severity: 'success' }
+    if (vital.value <= poor)
+      return { label: copy.value.ratingNeedsImprovement, severity: 'warning' }
+    return { label: copy.value.ratingPoor, severity: 'danger' }
   }
 
   const trendTitle = (panel: { id: string; label: string }) =>
-    panel.id === 'sessions' ? `${panel.label} per hour` : `${panel.label}, hourly median`
+    panel.id === 'sessions' ? copy.value.perHour(panel.label) : copy.value.hourlyMedian(panel.label)
 </script>
 
 <template>
@@ -82,8 +95,8 @@
   >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Real-user monitoring"
-        description="Real-user timings collected in the browser, for the selected period."
+        :title="copy.realUserTitle"
+        :description="copy.realUserDescription"
       >
         <template #actions>
           <Select
@@ -93,14 +106,14 @@
             size="medium"
             :display-value="periodLabel"
           >
-            <Select.Trigger aria-label="Period" />
+            <Select.Trigger :aria-label="copy.period" />
             <Select.Content />
           </Select>
         </template>
       </PageHeader>
 
       <section
-        :aria-label="`Real-user timings, ${windowLabel}`"
+        :aria-label="copy.realUserTimings(windowLabel)"
         class="flex min-w-0 flex-col gap-(--layout-group-gap)"
       >
         <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-4">
@@ -144,7 +157,9 @@
               :trend="panel.values"
             >
               <template #aside>
-                <span class="shrink-0 text-body-sm text-(--text-muted)">Last hour</span>
+                <span class="shrink-0 text-body-sm text-(--text-muted)">{{
+                  copy.latestWindow
+                }}</span>
               </template>
             </StatTile>
           </li>

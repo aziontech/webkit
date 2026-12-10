@@ -5,6 +5,7 @@ import type {
   VersionDetailTab,
   VersionDetailVersion
 } from './detail-version.vue'
+import type { VersionCopy } from './version-copy'
 
 /** How a version state reads as a tag. */
 export interface VersionDetailStateTag {
@@ -18,43 +19,52 @@ export interface VersionDetailStateTag {
   icon: string
 }
 
-const STATE_TAGS: Record<VersionDetailState, VersionDetailStateTag> = {
-  draft: { label: 'Draft', severity: 'warning', icon: 'az az-file-pen' },
-  deployed: { label: 'Deployed', variant: 'primary', icon: '' },
-  ready: { label: 'Ready', severity: 'success', icon: '' },
-  unknown: { label: 'Unknown state', severity: 'neutral', icon: '' }
+const STATE_TAGS: Record<VersionDetailState, Omit<VersionDetailStateTag, 'label'>> = {
+  draft: { severity: 'warning', icon: 'az az-file-pen' },
+  deployed: { variant: 'primary', icon: '' },
+  ready: { severity: 'success', icon: '' },
+  unknown: { severity: 'neutral', icon: '' }
 }
 
-export const CREATING_TAG: VersionDetailStateTag = {
-  label: 'Creating',
+const STATE_LABELS = {
+  draft: 'stateDraft',
+  deployed: 'stateDeployed',
+  ready: 'stateReady',
+  unknown: 'stateUnknown'
+} as const satisfies Record<VersionDetailState, keyof VersionCopy>
+
+export const creatingTag = (copy: VersionCopy): VersionDetailStateTag => ({
+  label: copy.stateCreating,
   severity: 'neutral',
   icon: ''
-}
+})
 
-export const tagFor = (entry: VersionDetailVersion): VersionDetailStateTag =>
-  STATE_TAGS[entry.state]
+export const tagFor = (entry: VersionDetailVersion, copy: VersionCopy): VersionDetailStateTag => ({
+  ...STATE_TAGS[entry.state],
+  label: copy[STATE_LABELS[entry.state]]
+})
 
-export const VERSION_TABS: { value: VersionDetailTab; label: string }[] = [
-  { value: 'main-settings', label: 'Settings' },
-  { value: 'source', label: 'Source' },
-  { value: 'device-groups', label: 'Device Groups' },
-  { value: 'cache-settings', label: 'Cache Settings' },
-  { value: 'functions-instances', label: 'Functions Instances' },
-  { value: 'rules-engine', label: 'Rules Engine' }
+export const versionTabs = (copy: VersionCopy): { value: VersionDetailTab; label: string }[] => [
+  { value: 'main-settings', label: copy.tabMainSettings },
+  { value: 'source', label: copy.tabSource },
+  { value: 'device-groups', label: copy.tabDeviceGroups },
+  { value: 'cache-settings', label: copy.tabCacheSettings },
+  { value: 'functions-instances', label: copy.tabFunctionsInstances },
+  { value: 'rules-engine', label: copy.tabRulesEngine }
 ]
 
 export const ADD_VERSION = '__create-version__'
 export const ADD_ENVIRONMENT = '__create-environment__'
 
-const READONLY_NOTICES: Record<VersionDetailState, string> = {
-  draft: '',
-  deployed:
-    'This version is deployed, so its settings are read-only. Add a version to change them, then deploy it.',
-  ready:
-    'This is an earlier version, so its settings are read-only. Add a version to change them, or revert to this one.',
-  unknown:
-    'The state of this version is not known, so its settings are read-only. Add a version to change them.'
-}
+const READONLY_NOTICES = {
+  draft: 'readonlyDraft',
+  deployed: 'readonlyDeployed',
+  ready: 'readonlyReady',
+  unknown: 'readonlyUnknown'
+} as const satisfies Record<VersionDetailState, keyof VersionCopy>
 
-export const readonlyNotice = (state: VersionDetailState, reason: string): string =>
-  reason || READONLY_NOTICES[state]
+export const readonlyNotice = (
+  state: VersionDetailState,
+  reason: string,
+  copy: VersionCopy
+): string => reason || copy[READONLY_NOTICES[state]]

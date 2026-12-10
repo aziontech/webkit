@@ -12,6 +12,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
+  import { HEALTH_SCORE_COPY, type HealthScoreCopy } from './health-score-copy'
   import HourlyScoreCard from './parts/hourly-score-card.vue'
   import OpenIncidentsCard from './parts/open-incidents-card.vue'
   import {
@@ -83,6 +84,9 @@
     band: HealthScoreBand
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type HealthScoreDashboardLabels = Partial<HealthScoreCopy>
+
   export interface HealthScoreDashboardProps {
     /** The overall score and its line. Left out, the sample renders. */
     overall?: HealthScoreOverall
@@ -98,6 +102,8 @@
     loading?: boolean
     /** Why the period could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: HealthScoreDashboardLabels
   }
 
   const props = withDefaults(defineProps<HealthScoreDashboardProps>(), {
@@ -107,7 +113,8 @@
     hourly: undefined,
     incidents: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -128,23 +135,25 @@
 
   const activeIndex = ref<number | null>(null)
 
-  const periods: { label: HealthScorePeriod; phrase: string }[] = [
-    {
-      label: 'Last hour',
-      phrase: 'the last hour'
-    },
-    {
-      label: 'Last 24 hours',
-      phrase: 'the last 24 hours'
-    },
-    {
-      label: 'Last 7 days',
-      phrase: 'the last 7 days'
-    }
-  ]
+  const copy = computed<HealthScoreCopy>(() => ({ ...HEALTH_SCORE_COPY, ...props.labels }))
+
+  const periodKeys: { value: HealthScorePeriod; key: 'lastHour' | 'last24Hours' | 'last7Days' }[] =
+    [
+      { value: 'Last hour', key: 'lastHour' },
+      { value: 'Last 24 hours', key: 'last24Hours' },
+      { value: 'Last 7 days', key: 'last7Days' }
+    ]
+
+  const periods = computed(() =>
+    periodKeys.map(({ value, key }) => ({
+      value,
+      label: copy.value[key],
+      phrase: copy.value[`${key}Phrase`]
+    }))
+  )
 
   const phrase = computed(
-    () => periods.find((option) => option.label === period.value)?.phrase ?? ''
+    () => periods.value.find((option) => option.value === period.value)?.phrase ?? ''
   )
 
   const { formatNumber } = useLocale()
@@ -160,8 +169,8 @@
   >
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Experience score"
-        description="How people experience each application: the overall score, the score per application and location, each hour of the period and the incidents still open."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <div class="shrink-0">
@@ -170,12 +179,12 @@
               v-model="period"
               size="medium"
             >
-              <Select.Trigger aria-label="Period" />
+              <Select.Trigger :aria-label="copy.period" />
               <Select.Content>
                 <Select.Item
                   v-for="option in periods"
-                  :key="option.label"
-                  :value="option.label"
+                  :key="option.value"
+                  :value="option.value"
                 >
                   {{ option.label }}
                 </Select.Item>
@@ -187,8 +196,8 @@
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the experience score. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-health-score__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -199,10 +208,8 @@
         <ChartCard :span="12">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Overall score</ChartCard.Title>
-              <Hint
-                content="Average of every sample in the period, out of 100. Good is 80 or more, fair 50 to 79, poor under 50."
-              />
+              <ChartCard.Title>{{ copy.overallScore }}</ChartCard.Title>
+              <Hint :content="copy.overallScoreHint" />
             </span>
             <ChartCard.Action>
               <Tag
@@ -242,7 +249,7 @@
                       class="text-heading-lg text-(--text-muted)"
                       >–</span
                     >
-                    <span class="sr-only">No score</span>
+                    <span class="sr-only">{{ copy.noScore }}</span>
                   </template>
                   <template v-else>
                     <span class="text-heading-lg text-(--text-default)">{{
@@ -255,7 +262,7 @@
                   v-if="overall.cause && !loading"
                   class="text-pretty text-body-sm text-(--text-muted)"
                 >
-                  Top cause: {{ overall.cause }}
+                  {{ copy.topCause(overall.cause) }}
                 </p>
               </div>
               <Chart
@@ -266,8 +273,8 @@
                 :max="100"
                 :format-value="formatScore"
                 :height="200"
-                :empty-title="'No samples in ' + phrase"
-                empty-description="Scores appear once devices report their first samples. Select a longer period."
+                :empty-title="copy.noSamples(phrase)"
+                :empty-description="copy.noSamplesDescription"
                 :loading="loading"
               >
                 <Chart.Grid />
@@ -287,8 +294,8 @@
         <ChartCard :span="6">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Score per application</ChartCard.Title>
-              <Hint content="Lowest first, with the cause of most poor samples." />
+              <ChartCard.Title>{{ copy.scorePerApplication }}</ChartCard.Title>
+              <Hint :content="copy.lowestFirstHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -303,9 +310,9 @@
               :items="applications"
               sort="ascending"
               :format-value="formatScore"
-              :empty-title="'No application samples in ' + phrase"
+              :empty-title="copy.noApplicationSamples(phrase)"
               :loading="loading"
-              aria-label="Score per application"
+              :aria-label="copy.scorePerApplication"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -313,8 +320,8 @@
         <ChartCard :span="6">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Score per location</ChartCard.Title>
-              <Hint content="Lowest first, with the cause of most poor samples." />
+              <ChartCard.Title>{{ copy.scorePerLocation }}</ChartCard.Title>
+              <Hint :content="copy.lowestFirstHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -330,9 +337,9 @@
               sort="ascending"
               :color="2"
               :format-value="formatScore"
-              :empty-title="'No location samples in ' + phrase"
+              :empty-title="copy.noLocationSamples(phrase)"
               :loading="loading"
-              aria-label="Score per location"
+              :aria-label="copy.scorePerLocation"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -342,6 +349,7 @@
           :loading="loading"
           :error="error"
           :phrase="phrase"
+          :labels="labels"
         />
       </div>
 
@@ -350,6 +358,7 @@
         :loading="loading"
         :error="error"
         :phrase="phrase"
+        :labels="labels"
       />
     </div>
   </div>

@@ -88,4 +88,13 @@ describe('edit/edit-delete-dialog', () => {
     expect(input.value).toBe('resource-01')
     expect(deleteButton(panel).disabled).toBe(false)
   })
+
+  it('rewords its title, warning and buttons through labels', async () => {
+    const labels = { title: 'Excluir recurso', warning: 'Esta ação é permanente.' }
+    render(DeleteWithConfirmation, { props: { open: true, labels } })
+    const panel = await confirmPanel()
+    expect(panel.textContent).toContain('Excluir recurso')
+    expect(panel.textContent).toContain('Esta ação é permanente.')
+    expect(panel.textContent).toContain('Help Center')
+  })
 })

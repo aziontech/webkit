@@ -128,16 +128,17 @@ When `error` is set, one danger `Alert` under the page heading says `Couldn't lo
 
 The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`, and `sample.ts` holds the sample score, rankings, hourly rows and incidents the block renders when a data prop is left out (and never while `loading` or `error` is set). The RealUser variant is a separate page and keeps its own sample figures.
 
-| Prop / model     | Type                     | What it does                                                                                                                    |
-| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `overall`        | `HealthScoreOverall`     | The score, its band, the top cause and the score line with its labels. `score: null` shows a dash, no band.                     |
-| `applications`   | `BarListItem[]`          | Score per application, lowest first; the cause goes in the name (`Video calls · packet loss`).                                  |
-| `locations`      | `BarListItem[]`          | Score per location, the same shape.                                                                                             |
-| `hourly`         | `HealthScoreHourlyRow[]` | One tracker row per application with one block per hour.                                                                        |
-| `incidents`      | `HealthScoreIncident[]`  | The incidents still open, each linking to `/incidents/<id>`. Pass `[]` for `No open incidents`.                                 |
-| `loading`        | `boolean`                | The period is loading: every region shows its Skeleton.                                                                         |
-| `error`          | `string`                 | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `v-model:period` | `HealthScorePeriod`      | The period every region reads and the empty states name; refetch when it changes. Defaults to `Last 24 hours`.                  |
+| Prop / model     | Type                         | What it does                                                                                                                    |
+| ---------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `overall`        | `HealthScoreOverall`         | The score, its band, the top cause and the score line with its labels. `score: null` shows a dash, no band.                     |
+| `applications`   | `BarListItem[]`              | Score per application, lowest first; the cause goes in the name (`Video calls · packet loss`).                                  |
+| `locations`      | `BarListItem[]`              | Score per location, the same shape.                                                                                             |
+| `hourly`         | `HealthScoreHourlyRow[]`     | One tracker row per application with one block per hour.                                                                        |
+| `incidents`      | `HealthScoreIncident[]`      | The incidents still open, each linking to `/incidents/<id>`. Pass `[]` for `No open incidents`.                                 |
+| `loading`        | `boolean`                    | The period is loading: every region shows its Skeleton.                                                                         |
+| `error`          | `string`                     | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `v-model:period` | `HealthScorePeriod`          | The period every region reads and the empty states name; refetch when it changes. Defaults to `Last 24 hours`.                  |
+| `labels`         | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                            |
 
 | Event   | Payload   | When                             |
 | ------- | --------- | -------------------------------- |
@@ -187,6 +188,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `health-score-copy.ts`; pass `labels` with any key (`{ overallScore: 'Pontuação geral' }`) to replace it.
 - **Title:** `Experience score`.
 - **Band words:** one word each. `Good`, `Fair`, `Poor`.
 - **Cause:** subject, a middle dot, the cause in lowercase. `CRM · slow DNS lookups`.
@@ -231,5 +233,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/dashboard/dashboard-health-score/dashboard-health-score.vue` (`Default`)
 - `blocks/dashboard/dashboard-health-score/sample.ts`
+- `blocks/dashboard/dashboard-health-score/health-score-copy.ts`
 - `blocks/dashboard/dashboard-health-score/parts/hourly-score-card.vue`
 - `blocks/dashboard/dashboard-health-score/parts/open-incidents-card.vue`

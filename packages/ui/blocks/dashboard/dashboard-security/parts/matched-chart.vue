@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import Chart from '@aziontech/ui/chart'
+  import { computed } from 'vue'
 
   import type { SecurityMatchedRequests } from '../dashboard-security.vue'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   export interface MatchedChartProps {
     /** The Blocked and Logged series with their labels. */
@@ -16,15 +18,20 @@
     loading?: boolean
     /** Accessible name of the chart. */
     ariaLabel?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  withDefaults(defineProps<MatchedChartProps>(), {
+  const props = withDefaults(defineProps<MatchedChartProps>(), {
     height: undefined,
     loading: false,
-    ariaLabel: ''
+    ariaLabel: '',
+    labels: () => ({})
   })
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -34,8 +41,8 @@
     :labels="matched.labels"
     :format-value="formatValue"
     :height="height"
-    empty-title="No matched requests in this period"
-    empty-description="Nothing was recorded in this period."
+    :empty-title="copy.matchedEmptyTitle"
+    :empty-description="copy.nothingRecorded"
     :loading="loading"
     :aria-label="ariaLabel || undefined"
   >

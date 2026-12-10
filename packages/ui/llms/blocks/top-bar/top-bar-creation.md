@@ -108,6 +108,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `creation-copy.ts`; pass `labels` with any key (`{ backToResources: 'Voltar para recursos' }`) to replace it.
 - **Back label:** `Back to` plus the list name, matching the first crumb: `Back to resources`.
 - **Breadcrumb:** the module as the sidebar names it, then the create action with the entity capitalized: `Create resource`, `Create network list`.
 - **Avatar label:** `Account menu`.
@@ -144,3 +145,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/top-bar/top-bar-creation/top-bar-creation.vue` (`Default`)
 - `blocks/top-bar/top-bar-creation/sample.ts`
+- `blocks/top-bar/top-bar-creation/creation-copy.ts`

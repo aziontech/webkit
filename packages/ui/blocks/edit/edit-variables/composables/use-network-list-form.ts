@@ -3,26 +3,28 @@ import {
   type ComputedRef,
   inject,
   type InjectionKey,
+  type MaybeRefOrGetter,
   nextTick,
   provide,
   type Ref,
   ref,
+  toValue,
   useId,
   type WritableComputedRef
 } from 'vue'
 
 import {
-  COUNTRIES,
+  countryOptions,
   createListEntry,
   entryError,
   listPasteReport,
-  NETWORK_LIST_COPY,
   NETWORK_LIST_LIMIT,
   type NetworkListCopy,
-  type NetworkListEntry
+  type NetworkListEntry,
+  networkListWords
 } from '../lib/network-list'
 import { closePastePanel } from '../lib/paste-report'
-import { plural } from '../lib/variables-format'
+import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
 
 const writable = <T>(source: Ref<T>) =>
   computed({
@@ -50,7 +52,7 @@ export interface UseNetworkListFormReturn {
   /** The rows of the current type. */
   rows: WritableComputedRef<NetworkListEntry[]>
   /** The words of the current type; undefined for countries. */
-  copy: ComputedRef<NetworkListCopy | undefined>
+  words: ComputedRef<NetworkListCopy | undefined>
   /** The columns of the entries editor. */
   columns: ComputedRef<NetworkListColumn[]>
   /** The error of each row, shown after Save or right away for a pasted row. */
@@ -92,7 +94,7 @@ const INVALID_FIELD =
 
 const emptyEntries = () => ({ ip: [createListEntry()], asn: [createListEntry()] })
 
-function useListRows(type: Ref<string>, submitted: Ref<boolean>) {
+function useListRows(type: Ref<string>, submitted: Ref<boolean>, copy: () => VariablesCopy) {
   const entries = ref<Record<string, NetworkListEntry[]>>(emptyEntries())
   const rows = computed({
     get: () => entries.value[type.value] ?? [],
@@ -100,17 +102,17 @@ function useListRows(type: Ref<string>, submitted: Ref<boolean>) {
       entries.value = { ...entries.value, [type.value]: next }
     }
   })
-  const copy = computed(() => NETWORK_LIST_COPY[type.value])
+  const words = computed(() => networkListWords(copy(), type.value))
   const columns = computed<NetworkListColumn[]>(() =>
-    copy.value
+    words.value
       ? [
           {
             key: 'value',
-            label: copy.value.column,
-            placeholder: copy.value.placeholder,
+            label: words.value.column,
+            placeholder: words.value.placeholder,
             required: true
           },
-          { key: 'note', label: 'Comment', placeholder: 'Optional' }
+          { key: 'note', label: copy().commentColumn, placeholder: copy().commentPlaceholder }
         ]
       : []
   )
@@ -120,26 +122,32 @@ function useListRows(type: Ref<string>, submitted: Ref<boolean>) {
   const rowErrors = computed(() =>
     rows.value.map((entry): Record<string, string> => {
       const shown = submitted.value ? checked(entry) : entry.pasted && entry.value.trim()
-      const message = shown ? entryError(type.value, entry.value) : ''
+      const message = shown ? entryError(copy(), type.value, entry.value) : ''
       return message ? { value: message } : {}
     })
   )
   const rowsValid = () =>
     filled.value.length > 0 &&
-    rows.value.filter(checked).every((entry) => !entryError(type.value, entry.value))
+    rows.value.filter(checked).every((entry) => !entryError(copy(), type.value, entry.value))
   const clear = () => {
     entries.value = emptyEntries()
   }
-  return { rows, copy, columns, filled, rowErrors, rowsValid, clear }
+  return { rows, words, columns, filled, rowErrors, rowsValid, clear }
 }
 
-function useListPaste(type: Ref<string>, rows: WritableComputedRef<NetworkListEntry[]>) {
+function useListPaste(
+  type: Ref<string>,
+  rows: WritableComputedRef<NetworkListEntry[]>,
+  copy: () => VariablesCopy
+) {
   const pasteId = useId()
   const pasteOpen = ref(false)
   const pasteText = ref('')
   const status = ref('')
   const pasteToggleEl = ref<{ $el?: HTMLElement } | null>(null)
-  const pasteReport = computed(() => listPasteReport(pasteText.value, type.value, rows.value))
+  const pasteReport = computed(() =>
+    listPasteReport(copy(), pasteText.value, type.value, rows.value)
+  )
   const keptRows = () => rows.value.filter((entry) => entry.value.trim() || entry.note.trim())
   const pasteOverflow = computed(() =>
     Math.max(0, pasteReport.value.lines.length - (NETWORK_LIST_LIMIT - keptRows().length))
@@ -150,10 +158,7 @@ function useListPaste(type: Ref<string>, rows: WritableComputedRef<NetworkListEn
     const kept = keptRows()
     const lines = pasteReport.value.lines.slice(0, Math.max(0, NETWORK_LIST_LIMIT - kept.length))
     rows.value = [...kept, ...lines]
-    const fix = invalid.length
-      ? ` ${invalid.length} ${invalid.length === 1 ? 'needs' : 'need'} a fix.`
-      : ''
-    status.value = `${plural(lines.length, 'entry', 'entries')} added from the pasted list.${fix}`
+    status.value = copy().networkAdded(lines.length, invalid.length)
     pasteText.value = ''
     await cancelPaste()
   }
@@ -170,19 +175,24 @@ function useListPaste(type: Ref<string>, rows: WritableComputedRef<NetworkListEn
   }
 }
 
-const countryDisplay = (ids: unknown[]): string => {
-  if (!ids?.length) return ''
-  if (ids.length > 1) return `${ids.length} countries`
-  return COUNTRIES.find((option) => option.value === ids[0])?.label ?? String(ids[0])
-}
+const countryDisplay =
+  (copy: () => VariablesCopy) =>
+  (ids: unknown[]): string => {
+    if (!ids?.length) return ''
+    if (ids.length > 1) return copy().countriesCount(ids.length)
+    return countryOptions(copy()).find((option) => option.value === ids[0])?.label ?? String(ids[0])
+  }
 
-export function useNetworkListForm(): UseNetworkListFormReturn {
+export function useNetworkListForm(
+  labels: MaybeRefOrGetter<VariablesCopy> = VARIABLES_COPY
+): UseNetworkListFormReturn {
+  const copy = () => toValue(labels)
   const name = ref('')
   const type = ref('ip')
   const countries = ref<string[]>([])
   const submitted = ref(false)
-  const list = useListRows(type, submitted)
-  const paste = useListPaste(type, list.rows)
+  const list = useListRows(type, submitted, copy)
+  const paste = useListPaste(type, list.rows, copy)
   const nameMissing = computed(() => submitted.value && !name.value.trim())
   const countriesMissing = computed(
     () => submitted.value && type.value === 'countries' && !countries.value.length
@@ -211,18 +221,18 @@ export function useNetworkListForm(): UseNetworkListFormReturn {
   }
   const count = () =>
     type.value === 'countries' ? countries.value.length : list.filled.value.length
-  const { rows, copy, columns, rowErrors } = list
+  const { rows, words, columns, rowErrors } = list
   return {
     name: writable(name),
     type: writable(type),
     countries: writable(countries),
     rows,
-    copy,
+    words,
     columns,
     rowErrors,
     nameMissing,
     countriesMissing,
-    countryDisplay,
+    countryDisplay: countryDisplay(copy),
     reset,
     check,
     count,

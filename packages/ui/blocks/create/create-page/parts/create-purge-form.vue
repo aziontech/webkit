@@ -10,6 +10,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
+  import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
   import { useCreateForm } from '../use-create-form'
   import CreationFrame from './creation-frame.vue'
 
@@ -18,34 +19,45 @@
     message: string
   }
 
-  const breadcrumb = [{ label: 'Cache', href: '/cache' }, { label: 'Create purge' }]
-  const urlType = {
-    value: 'url',
-    label: 'URL',
-    noun: 'URL',
-    description: 'Every cached variation of each address.',
-    placeholder: 'www.example.com/index.html\nwww.example.com/styles/main.css',
-    helper: 'One URL per line, without the protocol.'
+  export interface CreatePurgeFormProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageCopy>
   }
-  const types = [
+
+  const props = withDefaults(defineProps<CreatePurgeFormProps>(), { labels: () => ({}) })
+
+  const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
+  const breadcrumb = computed(() => [
+    { label: copy.value.cache, href: '/cache' },
+    { label: copy.value.createPurge }
+  ])
+  const urlType = computed(() => ({
+    value: 'url',
+    label: copy.value.url,
+    noun: copy.value.urlNoun,
+    description: copy.value.urlDescription,
+    placeholder: copy.value.urlPlaceholder,
+    helper: copy.value.urlHelper
+  }))
+  const types = computed(() => [
     {
       value: 'cachekey',
-      label: 'Cache key',
-      noun: 'cache key',
-      description: 'The exact keys objects were cached under, including any @@ variations.',
-      placeholder: 'www.example.com/images/image.jpg@@cookie_name=value',
-      helper: 'One cache key per line, without the protocol.'
+      label: copy.value.cacheKey,
+      noun: copy.value.cacheKeyNoun,
+      description: copy.value.cacheKeyDescription,
+      placeholder: copy.value.cacheKeyPlaceholder,
+      helper: copy.value.cacheKeyHelper
     },
-    urlType,
+    urlType.value,
     {
       value: 'wildcard',
-      label: 'Wildcard',
-      noun: 'wildcard expression',
-      description: 'Everything that matches a pattern, where an asterisk matches any path.',
-      placeholder: 'www.example.com/images/*',
-      helper: 'One expression per line. An asterisk matches any sequence of characters.'
+      label: copy.value.wildcard,
+      noun: copy.value.wildcardNoun,
+      description: copy.value.wildcardDescription,
+      placeholder: copy.value.wildcardPlaceholder,
+      helper: copy.value.wildcardHelper
     }
-  ]
+  ])
   const form = reactive({ layer: 'cache', type: 'url', arguments: '' })
   const error = reactive<PurgeError>({ type: 'required', message: '' })
 
@@ -56,7 +68,9 @@
     }
   )
 
-  const selectedType = computed(() => types.find((type) => type.value === form.type) ?? urlType)
+  const selectedType = computed(
+    () => types.value.find((type) => type.value === form.type) ?? urlType.value
+  )
   const entries = computed(() =>
     form.arguments
       .split('\n')
@@ -67,19 +81,17 @@
   const guidance = computed(() => error.message || selectedType.value.helper)
 
   const lineIssue = (line: string, index: number) => {
-    const at = entries.value.length > 1 ? 'Line ' + (index + 1) : 'The argument'
-    if (/^https?:\/\//i.test(line)) return at + ' starts with a protocol. Remove it.'
-    if (form.type === 'wildcard' && !line.includes('*'))
-      return at + ' has no asterisk. Select URL to purge an exact address.'
-    if (form.type === 'url' && line.includes('*'))
-      return at + ' contains an asterisk. Select Wildcard to purge a pattern.'
+    const at = entries.value.length > 1 ? copy.value.lineAt(index + 1) : copy.value.theArgument
+    if (/^https?:\/\//i.test(line)) return copy.value.lineProtocol(at)
+    if (form.type === 'wildcard' && !line.includes('*')) return copy.value.lineNoAsterisk(at)
+    if (form.type === 'url' && line.includes('*')) return copy.value.lineAsterisk(at)
     return ''
   }
 
   const validate = () => {
     if (!entries.value.length) {
       error.type = 'required'
-      error.message = 'This field is required.'
+      error.message = copy.value.required
       return false
     }
     const issue = entries.value.map(lineIssue).find(Boolean)
@@ -96,12 +108,10 @@
   const { guard, failure, submitting, submitButton, leave, submit } = useCreateForm({
     source: () => form,
     formEl,
-    shortcutLabel: 'Purge',
+    shortcutLabel: () => copy.value.purge,
+    copy,
     validate,
-    onCreated: () =>
-      toast.success(
-        `Purge started for ${entries.value.length} ${entries.value.length === 1 ? 'entry' : 'entries'}.`
-      )
+    onCreated: () => toast.success(copy.value.purgeStarted(entries.value.length))
   })
 
   onMounted(() =>
@@ -112,15 +122,16 @@
 <template>
   <CreationFrame
     data-block="create/create-page"
-    back-label="Back to Cache"
+    :back-label="copy.backToCache"
     :breadcrumb="breadcrumb"
-    title="Create purge"
-    description="Evict cached objects from every location. Each one is fetched from your origin again on its next request."
+    :title="copy.createPurge"
+    :description="copy.purgeDescription"
     title-id="create-purge-title"
-    submit-label="Purge"
+    :submit-label="copy.purge"
     :submitting="submitting"
     :failure="failure"
-    failure-title="Could not start the purge."
+    :failure-title="copy.purgeError"
+    :labels="labels"
     :submit-button="submitButton"
     :guard="guard"
     :bind-form="(element) => (formEl = element)"
@@ -128,15 +139,15 @@
     @submit="submit"
   >
     <SettingsGroup
-      label="Target"
-      hint="How this purge identifies the objects it evicts from the cache."
+      :label="copy.target"
+      :hint="copy.targetHint"
     >
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="Purge type"
-              description="How the arguments below identify the objects."
+              :title="copy.purgeType"
+              :description="copy.purgeTypeDescription"
               variant="stacked"
             >
               <RadioGroup
@@ -144,7 +155,7 @@
                 variant="card"
                 class="w-full"
                 name="purge-type"
-                aria-label="Purge type"
+                :aria-label="copy.purgeType"
               >
                 <RadioGroup.Item
                   v-for="option in types"
@@ -161,25 +172,25 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Arguments"
-      :hint="'The ' + selectedType.noun + 's to purge, one per line.'"
+      :label="copy.argumentsTitle"
+      :hint="copy.argumentsHint(selectedType.noun)"
     >
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
               required
-              title="List"
+              :title="copy.listTitle"
               :description="selectedType.description"
               variant="stacked"
             >
-              <template #title> {{ selectedType.label }} List </template>
+              <template #title> {{ copy.listHeading(selectedType.label) }} </template>
               <Textarea
                 monospace
                 v-model="form.arguments"
                 class="w-full"
                 :rows="6"
-                :aria-label="selectedType.label + ' list'"
+                :aria-label="copy.listAriaLabel(selectedType.label)"
                 :placeholder="selectedType.placeholder"
                 required
                 :invalid="!!error.message"
@@ -199,7 +210,7 @@
       <Alert
         severity="warning"
         size="small"
-        label="A purge cannot be undone. A broad one briefly raises the traffic that reaches your origin, while the cache fills again."
+        :label="copy.purgeWarning"
       />
     </SettingsGroup>
   </CreationFrame>

@@ -12,7 +12,8 @@
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref } from 'vue'
 
-  import { fileColumns, type FileRow } from './lib/file-rows'
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from './lib/file-browser-copy'
+  import { fileColumnsOf, type FileRow } from './lib/file-rows'
   import DeleteEntryDialog from './parts/delete-entry-dialog.vue'
   import FileNameCell from './parts/file-name-cell.vue'
   import FileRowActions from './parts/file-row-actions.vue'
@@ -67,6 +68,9 @@
     destination: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type FileBrowserLabels = Partial<FileBrowserCopy>
+
   export interface FileBrowserProps {
     /** The storage name, the page heading and the first crumb. Left out, the sample name. */
     storageName?: string
@@ -88,6 +92,8 @@
     transfers?: FileBrowserTransfer[]
     /** What the transfer card is running. */
     transferOperation?: FileBrowserTransferOperation
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: FileBrowserLabels
   }
 
   type UploadMode = 'files' | 'folder'
@@ -102,7 +108,8 @@
     defaultMoveOpen: false,
     defaultSearch: '',
     transfers: undefined,
-    transferOperation: 'upload'
+    transferOperation: 'upload',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -121,6 +128,9 @@
 
   const path = defineModel<string>('path', { default: '' })
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+  const fileColumns = computed(() => fileColumnsOf(copy.value))
 
   const sorting = ref<FileBrowserSort[]>([])
   const search = ref(props.defaultSearch)
@@ -155,7 +165,8 @@
     path,
     selectedKeys,
     onDelete: (event, entry) => emit('delete', event, entry),
-    onMove: (event, payload) => emit('move', event, payload)
+    onMove: (event, payload) => emit('move', event, payload),
+    copy
   })
 
   const isFile = (item: FileRow) => item.kind === 'file'
@@ -253,6 +264,7 @@
           :root-name="rootName"
           :crumbs="pathCrumbs"
           :error="error"
+          :labels="labels"
           @navigate="onCrumb"
           @refresh="refresh"
           @retry="(event) => emit('retry', event)"
@@ -264,7 +276,8 @@
         class="relative flex min-h-0 flex-col"
       >
         <PageDropZone
-          :title="`Drop files to upload them to ${folderPath.length ? folderPath.at(-1) : rootName}`"
+          :title="copy.dropTitle(folderPath.at(-1) ?? rootName)"
+          :labels="labels"
           @upload="(event, files) => emit('upload', event, { files, path })"
         />
         <Card :padded="false">
@@ -296,6 +309,7 @@
                   :movable="movable"
                   :selected-count="selectedCount"
                   :movable-selection="hasSelectedFiles(selectedRows)"
+                  :labels="labels"
                   @refresh="refresh"
                   @download="tableEl?.exportCsv({ filename: 'files.csv' })"
                   @navigate="onCrumb"
@@ -310,6 +324,7 @@
                 <FileNameCell
                   :item="item"
                   :value="value"
+                  :labels="labels"
                   @go-up="goUp"
                   @open="openEntry"
                 />
@@ -337,6 +352,7 @@
                 <FileRowActions
                   :item="item"
                   :movable="movable"
+                  :labels="labels"
                   @select="(event, { value }) => onRowAction(event, value, item)"
                 />
               </template>
@@ -344,6 +360,7 @@
               <template #empty>
                 <FolderEmpty
                   :search="search"
+                  :labels="labels"
                   @clear-search="search = ''"
                   @add="onAddClick"
                   @add-item="onAddItem"
@@ -366,11 +383,13 @@
     <DeleteEntryDialog
       v-model:open="deleteOpen"
       :pending="pending"
+      :labels="labels"
       @confirm="confirmDelete"
     />
     <UploadDialog
       v-model:open="uploadOpen"
       :upload-mode="uploadMode"
+      :labels="labels"
       :path="path"
       :root-name="rootName"
       @upload="startUpload"
@@ -378,6 +397,7 @@
     <MoveDialog
       v-model:open="moveOpen"
       :moving="moving"
+      :labels="labels"
       :path="path"
       :root-name="rootName"
       :destination-options="destinationOptions"
@@ -387,6 +407,7 @@
       v-if="transferItems.length"
       :transfer-items="transferItems"
       :transfer-operation="transferOperation"
+      :labels="labels"
       @cancel="(event, id) => emit('cancel-transfer', event, id)"
       @retry="(event, id) => emit('retry-transfer', event, id)"
       @close="closeTransfer"

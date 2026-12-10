@@ -1,6 +1,7 @@
 import { derToPem, type PemInvalid, type PemRevocationList } from '@aziontech/ui/utils/pem'
 
 import type { RevocationList } from '../view-revocation-lists.vue'
+import type { RevocationListsCopy } from './revocation-lists-copy'
 import { daysUntil } from './revocation-status'
 
 export type RevocationListFormErrors = Partial<Record<'name' | 'pem', string>>
@@ -13,30 +14,31 @@ export interface RevocationListFormInput {
   takenNames: string[]
   now: number
   formatDate: (date: Date) => string
+  copy: RevocationListsCopy
 }
 
-const PEM_HINT =
-  'This is not a certificate revocation list. A PEM list starts with -----BEGIN X509 CRL----- and ends with -----END X509 CRL-----.'
-
-const nameError = ({ name, replacing, takenNames }: RevocationListFormInput) => {
+const nameError = ({ name, replacing, takenNames, copy }: RevocationListFormInput) => {
   if (replacing) return ''
   const trimmed = name.trim()
-  if (!trimmed) return 'Name is required.'
+  if (!trimmed) return copy.nameRequired
   const taken = takenNames.some((other) => other.toLowerCase() === trimmed.toLowerCase())
-  return taken ? 'A revocation list with this name already exists.' : ''
+  return taken ? copy.nameTaken : ''
 }
 
 const pemError = (input: RevocationListFormInput) => {
-  const { pem, parsed, replacing, now, formatDate } = input
-  if (!pem.trim()) return 'Paste or upload the revocation list.'
-  if (!parsed || parsed.invalid) return PEM_HINT
+  const { pem, parsed, replacing, now, formatDate, copy } = input
+  if (!pem.trim()) return copy.pemRequired
+  if (!parsed || parsed.invalid) return copy.pemInvalid
   if (parsed.nextUpdate && daysUntil(parsed.nextUpdate, now) < 0)
-    return `This list expired on ${formatDate(parsed.nextUpdate)}. Download the latest list from ${parsed.issuer || 'the certificate authority'} and upload it.`
+    return copy.pemExpired(
+      formatDate(parsed.nextUpdate),
+      parsed.issuer || copy.theCertificateAuthority
+    )
   if (!replacing) return ''
   if (parsed.issuer !== replacing.issuer)
-    return `This list is issued by ${parsed.issuer || 'an unnamed authority'}, not ${replacing.issuer}. Upload a list from ${replacing.issuer}, or create a new revocation list.`
+    return copy.pemOtherIssuer(parsed.issuer || copy.anUnnamedAuthority, replacing.issuer)
   if (parsed.lastUpdate.getTime() < replacing.lastUpdate.getTime())
-    return `This list is older than the one in use, published on ${formatDate(replacing.lastUpdate)}. Upload the latest list from ${replacing.issuer}.`
+    return copy.pemOlder(formatDate(replacing.lastUpdate), replacing.issuer)
   return ''
 }
 

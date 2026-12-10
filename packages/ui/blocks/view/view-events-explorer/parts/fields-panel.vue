@@ -7,6 +7,7 @@
   import { computed, ref, watch } from 'vue'
 
   import { canFilterField, countFieldValues, type EventRow } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
     EventsExplorerField,
     EventsExplorerFieldCategory,
@@ -25,9 +26,14 @@
     shownColumns: string[]
     /** Whether the value counts are known: the events are loading, or failed to load. */
     countState?: 'ready' | 'loading' | 'unknown'
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = withDefaults(defineProps<FieldsPanelProps>(), { countState: 'ready' })
+  const props = withDefaults(defineProps<FieldsPanelProps>(), {
+    labels: () => ({}),
+    countState: 'ready'
+  })
 
   const emit = defineEmits<{
     'toggle-column': [id: string]
@@ -36,6 +42,8 @@
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
   const open = defineModel<boolean>('open', { required: true })
   const width = defineModel<number>('width', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const fieldSearch = ref('')
 
@@ -120,10 +128,10 @@
     v-model:width="width"
     resizable
     collapsible
-    aria-label="Fields"
-    collapse-aria-label="Hide the fields panel"
-    expand-aria-label="Show the fields panel"
-    resize-aria-label="Resize the fields panel"
+    :aria-label="copy.fieldsAriaLabel"
+    :collapse-aria-label="copy.hideFieldsAriaLabel"
+    :expand-aria-label="copy.showFieldsAriaLabel"
+    :resize-aria-label="copy.resizeFieldsAriaLabel"
   >
     <template #header>
       <div class="px-(--spacing-xs)">
@@ -131,8 +139,8 @@
           v-model="fieldSearch"
           size="medium"
           class="w-full"
-          placeholder="Search fields"
-          aria-label="Search fields"
+          :placeholder="copy.searchFields"
+          :aria-label="copy.searchFields"
         >
           <template #leading>
             <i
@@ -148,11 +156,12 @@
       <div
         class="flex items-baseline justify-between gap-(--spacing-xs) px-(--spacing-xs) pb-(--spacing-2xs) pt-(--spacing-2xs)"
       >
-        <span class="text-label-sm text-(--text-muted)">Shown</span>
-        <span class="text-label-sm text-(--text-muted)">Values</span>
+        <span class="text-label-sm text-(--text-muted)">{{ copy.shownFields }}</span>
+        <span class="text-label-sm text-(--text-muted)">{{ copy.fieldValues }}</span>
       </div>
 
       <FieldRow
+        :labels="labels"
         v-for="field in shownFields"
         :key="field.id"
         :field="field"
@@ -197,6 +206,7 @@
 
             <Accordion.Content :padded="false">
               <FieldRow
+                :labels="labels"
                 v-for="field in category.fields"
                 :key="field.id"
                 :field="field"
@@ -218,7 +228,7 @@
         v-if="!hasFieldMatches"
         class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
       >
-        No fields match "{{ fieldSearch }}".
+        {{ copy.noFieldsMatch(fieldSearch) }}
       </p>
     </div>
   </Sidebar>

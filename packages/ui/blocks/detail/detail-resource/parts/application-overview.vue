@@ -6,18 +6,29 @@
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { application as APP, applicationFacts as facts } from '../sample'
   import SummarySubjectBand from './summary-subject-band.vue'
+
+  export interface ApplicationOverviewProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ApplicationOverviewProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     'open-version': [event: MouseEvent]
   }>()
 
-  const menu = [
-    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
-    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
-  ]
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const menu = computed(() => [
+    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
+    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+  ])
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -34,8 +45,9 @@
           :label="APP.host"
           :href="`https://${APP.host}`"
           :visit="`https://${APP.host}`"
-          actions-label="Application actions"
+          :actions-label="copy.applicationActions"
           :menu="menu"
+          :labels="labels"
           :show-menu-icons="false"
           :container="false"
         />
@@ -44,7 +56,7 @@
           class="m-0 grid grid-cols-1 gap-(--spacing-sm) border-t border-(--border-muted) p-(--spacing-md) sm:grid-cols-3 lg:grid-cols-6"
         >
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <dt class="text-label-sm text-(--text-muted)">Deployment</dt>
+            <dt class="text-label-sm text-(--text-muted)">{{ copy.deployment }}</dt>
             <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
               <Link
                 :label="APP.deployment"
@@ -52,7 +64,7 @@
                 size="small"
               />
               <Tag
-                label="Production"
+                :label="copy.production"
                 severity="neutral"
                 size="small"
                 class="shrink-0"
@@ -60,11 +72,11 @@
             </dd>
           </div>
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) lg:col-span-2">
-            <dt class="text-label-sm text-(--text-muted)">Status</dt>
+            <dt class="text-label-sm text-(--text-muted)">{{ copy.status }}</dt>
             <dd class="m-0 flex min-h-7 items-center">
               <StatusIndicator
                 severity="success"
-                label="Ready"
+                :label="copy.ready"
               />
             </dd>
           </div>
@@ -84,7 +96,7 @@
                 class="truncate text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
                 :data-code="fact.code || null"
                 >{{
-                  fact.createdAt ? `${ago(fact.createdAt)} by ${fact.author}` : fact.value
+                  fact.createdAt ? copy.byline(ago(fact.createdAt), fact.author ?? '') : fact.value
                 }}</span
               >
             </dd>
@@ -95,11 +107,10 @@
           class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-sm)"
         >
           <p class="m-0 text-body-sm text-(--text-muted)">
-            Settings, cache and rules live on a version. Open the active version to change them,
-            then deploy it.
+            {{ copy.openVersionHint }}
           </p>
           <Button
-            label="Open active version"
+            :label="copy.openActiveVersion"
             variant="outline"
             size="small"
             @click="(event: MouseEvent) => emit('open-version', event)"

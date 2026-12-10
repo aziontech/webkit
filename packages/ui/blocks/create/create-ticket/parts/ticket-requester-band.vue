@@ -8,6 +8,7 @@
   import { computed, ref } from 'vue'
 
   import type { CreateTicketContact } from '../create-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import TicketRequesterField from './ticket-requester-field.vue'
 
   export interface TicketRequesterBandProps {
@@ -17,11 +18,16 @@
     disabled?: boolean
     /** The messages a submit found, empty for a valid field. */
     errors: { requester: string; contactName: string; contactEmail: string; cc: string }
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketRequesterBandProps>(), {
-    disabled: false
+    disabled: false,
+    labels: () => ({})
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const requesterEmail = defineModel<string>('requesterEmail', { default: '' })
   const contactName = defineModel<string>('contactName', { default: '' })
@@ -51,8 +57,8 @@
 
 <template>
   <SettingsGroup
-    label="Requester"
-    hint="Who asked, and who else gets the replies."
+    :label="copy.requester"
+    :hint="copy.requesterHint"
   >
     <Card :padded="false">
       <template #default>
@@ -68,11 +74,12 @@
             :requester-error="errors.requester"
             :name-error="errors.contactName"
             :email-error="errors.contactEmail"
+            :copy="copy"
           />
           <SettingsRow
             stackable
-            title="CC"
-            description="Email addresses copied on every reply. Type an address and press Enter."
+            :title="copy.cc"
+            :description="copy.ccDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
               <MultiSelect
@@ -81,8 +88,8 @@
                 size="large"
                 searchable
                 allow-custom
-                placeholder="Add email addresses"
-                aria-label="CC"
+                :placeholder="copy.ccPlaceholder"
+                :aria-label="copy.cc"
                 :disabled="disabled"
                 :invalid="Boolean(errors.cc)"
                 :aria-describedby="errors.cc ? 'create-ticket-cc-message' : undefined"

@@ -6,63 +6,63 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed } from 'vue'
 
+  import { GET_STARTED_COPY, type GetStartedCopy } from './get-started-copy'
   import { sampleResourceName } from './sample'
 
   /** A deploy path the steps follow. */
   export type GetStartedPath = 'cli' | 'actions'
 
+  export type GetStartedLabels = Partial<GetStartedCopy>
+
   export interface GetStartedProps {
     /** The resource slug the link command fills in. Left out, the sample renders. */
     resourceName?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: GetStartedLabels
   }
 
   const props = withDefaults(defineProps<GetStartedProps>(), {
-    resourceName: ''
+    resourceName: '',
+    labels: () => ({})
   })
 
   const path = defineModel<GetStartedPath>({ default: 'cli' })
 
+  const copy = computed<GetStartedCopy>(() => ({ ...GET_STARTED_COPY, ...props.labels }))
+
   const name = computed(() => props.resourceName || sampleResourceName)
 
-  const PATHS: { label: string; value: GetStartedPath }[] = [
-    { label: 'CLI', value: 'cli' },
-    { label: 'GitHub Actions', value: 'actions' }
+  const paths = computed<{ label: string; value: GetStartedPath }[]>(() => [
+    { label: copy.value.pathCli, value: 'cli' },
+    { label: copy.value.pathActions, value: 'actions' }
+  ])
+
+  const INSTALL_COMMANDS = [
+    { value: 'npm', code: 'npm install -g platform-cli' },
+    { value: 'yarn', code: 'yarn global add platform-cli' },
+    { value: 'pnpm', code: 'pnpm add -g platform-cli' },
+    { value: 'brew', code: 'brew install platform-cli' }
   ]
+
+  const WORKFLOW_FILE = '.github/workflows/deploy.yml'
 
   const cliSteps = computed(() => [
     {
-      title: 'Install the CLI',
-      description:
-        'Install it globally. It builds with your framework preset and ships the build in one step.',
-      tabs: [
-        {
-          label: 'npm',
-          value: 'npm',
-          language: 'bash',
-          code: 'npm install -g platform-cli'
-        },
-        {
-          label: 'yarn',
-          value: 'yarn',
-          language: 'bash',
-          code: 'yarn global add platform-cli'
-        },
-        { label: 'pnpm', value: 'pnpm', language: 'bash', code: 'pnpm add -g platform-cli' },
-        {
-          label: 'brew',
-          value: 'brew',
-          language: 'bash',
-          code: 'brew install platform-cli'
-        }
-      ]
+      title: copy.value.installTitle,
+      description: copy.value.installDescription,
+      tabs: INSTALL_COMMANDS.map((command) => ({
+        label: command.value,
+        value: command.value,
+        language: 'bash',
+        code: command.code
+      }))
     },
     {
-      title: 'Link your project',
-      description:
-        'Authenticate, then link the local project to this resource so every deploy lands on it.',
+      title: copy.value.linkTitle,
+      description: copy.value.linkDescription,
       tabs: [
         {
-          label: 'Link',
+          label: copy.value.linkTab,
           value: 'link',
           language: 'bash',
           code: `platform login
@@ -72,12 +72,11 @@ platform link \\
       ]
     },
     {
-      title: 'Deploy and visit your site',
-      description:
-        'Build and ship. The CLI prints the domain when it finishes, and sync reconciles platform.json with what the console shows.',
+      title: copy.value.deployTitle,
+      description: copy.value.deployDescription,
       tabs: [
         {
-          label: 'Deploy',
+          label: copy.value.deployTab,
           value: 'deploy',
           language: 'bash',
           code: `platform deploy --auto --local
@@ -87,14 +86,13 @@ platform sync`
     }
   ])
 
-  const ACTIONS_STEPS = [
+  const actionsSteps = computed(() => [
     {
-      title: 'Store your personal token',
-      description:
-        'Create a personal token in Account settings and keep it as the repository secret the workflow authenticates with.',
+      title: copy.value.tokenTitle,
+      description: copy.value.tokenDescription,
       tabs: [
         {
-          label: 'Secret',
+          label: copy.value.tokenTab,
           value: 'secret',
           language: 'bash',
           code: `gh secret set \\
@@ -103,14 +101,13 @@ platform sync`
       ]
     },
     {
-      title: 'Add the deploy workflow',
-      description:
-        'One job that installs the CLI and deploys the build. Every push to the production branch runs it.',
+      title: copy.value.workflowTitle,
+      description: copy.value.workflowDescription,
       tabs: [
         {
-          label: 'deploy.yml',
+          label: WORKFLOW_FILE.split('/').pop() ?? WORKFLOW_FILE,
           value: 'workflow',
-          fileName: '.github/workflows/deploy.yml',
+          fileName: WORKFLOW_FILE,
           language: 'yaml',
           code: `on:
   push:
@@ -128,14 +125,15 @@ jobs:
       ]
     },
     {
-      title: 'Push to deploy',
-      description:
-        'Every push to the production branch builds and ships. The deployment lands on the Overview tab as it runs.',
-      tabs: [{ label: 'Push', value: 'push', language: 'bash', code: 'git push origin main' }]
+      title: copy.value.pushTitle,
+      description: copy.value.pushDescription,
+      tabs: [
+        { label: copy.value.pushTab, value: 'push', language: 'bash', code: 'git push origin main' }
+      ]
     }
-  ]
+  ])
 
-  const steps = computed(() => (path.value === 'actions' ? ACTIONS_STEPS : cliSteps.value))
+  const steps = computed(() => (path.value === 'actions' ? actionsSteps.value : cliSteps.value))
 </script>
 
 <template>
@@ -143,22 +141,21 @@ jobs:
     data-block="detail/detail-get-started"
     class="@container flex min-w-0 flex-col gap-(--spacing-md)"
   >
-    <Subheader title="Get started">
+    <Subheader :title="copy.title">
       <template #description>
-        Two ways to build and deploy this resource. Select one and follow the steps, or read the
+        {{ copy.descriptionLead }}
         <Link
           href="https://example.com/docs/cli"
           target="_blank"
           inline
-          >CLI docs</Link
-        >.
+          >{{ copy.docsLink }}</Link>.
       </template>
       <template #actions>
         <ToggleGroup
           v-model="path"
-          :options="PATHS"
+          :options="paths"
           size="large"
-          aria-label="Deploy with"
+          :aria-label="copy.pathsLabel"
         />
       </template>
     </Subheader>
@@ -194,7 +191,7 @@ jobs:
                   <CodeBlock
                     :tabs="step.tabs"
                     :show-line-numbers="false"
-                    :copy-aria-label="`Copy the commands for ${step.title}`"
+                    :copy-aria-label="copy.copyStepCommands(step.title)"
                     class="w-full"
                   />
                 </div>

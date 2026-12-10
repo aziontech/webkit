@@ -13,8 +13,9 @@
   import Textarea from '@aziontech/ui/textarea'
   import { computed, useId } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import {
-    TIMEZONE_OPTIONS,
+    timezoneOptions,
     type UserProfileData,
     type UserProfileFieldErrors
   } from '../user-profile-model'
@@ -23,9 +24,11 @@
   export interface ProfileBioTabProps {
     /** The error under each field that blocks a save. */
     errors: UserProfileFieldErrors
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  defineProps<ProfileBioTabProps>()
+  const props = withDefaults(defineProps<ProfileBioTabProps>(), { labels: () => ({}) })
 
   const form = defineModel<UserProfileData>('form', { required: true })
 
@@ -41,6 +44,8 @@
     'remove-avatar': [event: MouseEvent]
   }>()
 
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
+
   const initials = computed(() =>
     `${form.value.firstName.charAt(0)}${form.value.lastName.charAt(0)}`.toUpperCase()
   )
@@ -49,15 +54,15 @@
 <template>
   <div class="flex flex-col">
     <SettingsGroup
-      label="Personal information"
-      hint="Who you are across the Azion console: in headers, activity and team lists."
+      :label="copy.personalInformation"
+      :hint="copy.personalInformationHint"
       anchor="personal-information"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Profile picture"
-            description="A small picture next to your name. Shown at 48 pixels or less."
+            :title="copy.profilePicture"
+            :description="copy.profilePictureDescription"
             variant="compact"
           >
             <div class="flex items-center gap-(--spacing-xs)">
@@ -67,21 +72,21 @@
               />
               <Button
                 type="button"
-                label="Upload"
+                :label="copy.upload"
                 variant="outline"
                 size="small"
                 @click="emit('upload-avatar', $event)"
               />
               <Button
                 type="button"
-                label="Remove"
+                :label="copy.remove"
                 variant="ghost"
                 size="small"
                 @click="emit('remove-avatar', $event)"
               />
             </div>
           </SettingsRow>
-          <SettingsRow title="First name">
+          <SettingsRow :title="copy.firstName">
             <div class="flex w-full flex-col gap-(--spacing-2xs)">
               <Input
                 v-model="form.firstName"
@@ -89,7 +94,7 @@
                 :aria-describedby="errors.firstName ? errorIds.firstName : undefined"
                 size="large"
                 class="w-full"
-                aria-label="First name"
+                :aria-label="copy.firstName"
                 autocomplete="off"
               />
               <FieldError
@@ -99,7 +104,7 @@
               >
             </div>
           </SettingsRow>
-          <SettingsRow title="Last name">
+          <SettingsRow :title="copy.lastName">
             <div class="flex w-full flex-col gap-(--spacing-2xs)">
               <Input
                 v-model="form.lastName"
@@ -107,7 +112,7 @@
                 :aria-describedby="errors.lastName ? errorIds.lastName : undefined"
                 size="large"
                 class="w-full"
-                aria-label="Last name"
+                :aria-label="copy.lastName"
                 autocomplete="off"
               />
               <FieldError
@@ -118,8 +123,8 @@
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Handle"
-            description="Used for mentions and in your profile link."
+            :title="copy.handle"
+            :description="copy.handleDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-2xs)">
               <Input
@@ -128,7 +133,7 @@
                 :aria-describedby="errors.handle ? errorIds.handle : undefined"
                 size="large"
                 class="w-full"
-                aria-label="Handle"
+                :aria-label="copy.handle"
               />
               <FieldError
                 v-if="errors.handle"
@@ -138,45 +143,45 @@
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Bio"
-            description="A line about what you build on Azion."
+            :title="copy.bio"
+            :description="copy.bioDescription"
             variant="stacked"
           >
             <Textarea
               v-model="form.bio"
               class="w-full"
-              aria-label="Bio"
+              :aria-label="copy.bio"
             />
           </SettingsRow>
           <SettingsRow
-            title="Time zone"
-            description="Times in deployments, activity and audit logs use it."
+            :title="copy.timeZone"
+            :description="copy.timeZoneDescription"
           >
             <ProfileSelect
               v-model="form.timezone"
-              :options="TIMEZONE_OPTIONS"
-              aria-label="Time zone"
+              :options="timezoneOptions(copy)"
+              :aria-label="copy.timeZone"
             />
           </SettingsRow>
           <SettingsRow
-            title="Show my local time"
-            description="Team members see the time difference from theirs."
+            :title="copy.showLocalTime"
+            :description="copy.showLocalTimeDescription"
             variant="compact"
           >
             <Switch
               v-model="form.displayLocalTime"
-              aria-label="Show my local time"
+              :aria-label="copy.showLocalTime"
             />
           </SettingsRow>
           <SettingsRow
-            title="Language"
-            description="The language of the console and of the emails Azion sends you."
+            :title="copy.language"
+            :description="copy.languageDescription"
           >
             <LanguageSelect
               v-model="form.language"
               size="large"
               class="w-full"
-              aria-label="Language"
+              :aria-label="copy.language"
             />
           </SettingsRow>
         </Item.List>
@@ -184,15 +189,15 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Contact and links"
-      hint="How Azion and your team reach you."
+      :label="copy.contact"
+      :hint="copy.contactHint"
       anchor="contact"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Email"
-            description="For account recovery and notifications."
+            :title="copy.email"
+            :description="copy.emailDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-2xs)">
               <Input
@@ -202,7 +207,7 @@
                 :aria-describedby="errors.email ? errorIds.email : undefined"
                 size="large"
                 class="w-full"
-                aria-label="Email"
+                :aria-label="copy.email"
                 autocomplete="off"
               />
               <FieldError
@@ -213,19 +218,19 @@
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Phone number"
-            description="With the country code."
+            :title="copy.phone"
+            :description="copy.phoneDescription"
           >
             <PhoneInput
               v-model="form.phoneDigits"
               v-model:country="form.phoneCountry"
               size="large"
-              aria-label="Phone number"
+              :aria-label="copy.phone"
             />
           </SettingsRow>
           <SettingsRow
-            title="Website or GitHub"
-            description="Shown on your profile."
+            :title="copy.websiteOrGithub"
+            :description="copy.websiteOrGithubDescription"
           >
             <Input
               v-model="form.websiteUrl"
@@ -233,7 +238,7 @@
               autocomplete="off"
               size="large"
               class="w-full"
-              aria-label="Website or GitHub"
+              :aria-label="copy.websiteOrGithub"
             />
           </SettingsRow>
         </Item.List>
@@ -241,30 +246,30 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Contributions and visibility"
-      hint="What other members of your organization see."
+      :label="copy.visibility"
+      :hint="copy.visibilityHint"
       anchor="visibility"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Private profile"
-            description="Hide your contribution graph and history from organization directories."
+            :title="copy.privateProfile"
+            :description="copy.privateProfileDescription"
             variant="compact"
           >
             <Switch
               v-model="form.privateProfile"
-              aria-label="Private profile"
+              :aria-label="copy.privateProfile"
             />
           </SettingsRow>
           <SettingsRow
-            title="Count private contributions"
-            description="Add contributions to private accounts to the graph, without the resource names."
+            :title="copy.privateContributions"
+            :description="copy.privateContributionsDescription"
             variant="compact"
           >
             <Switch
               v-model="form.includePrivateContributions"
-              aria-label="Count private contributions"
+              :aria-label="copy.privateContributions"
             />
           </SettingsRow>
         </Item.List>

@@ -36,6 +36,7 @@
  "fileSources": [
   "sample.ts",
   "lib/ticket-form.ts",
+  "lib/ticket-copy.ts",
   "parts/ticket-creation-header.vue",
   "parts/ticket-requester-band.vue",
   "parts/ticket-requester-field.vue",

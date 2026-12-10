@@ -5,6 +5,7 @@ import {
   type ComputedRef,
   inject,
   type InjectionKey,
+  type MaybeRefOrGetter,
   nextTick,
   onMounted,
   provide,
@@ -12,10 +13,12 @@ import {
   readonly,
   type Ref,
   ref,
+  toValue,
   watch
 } from 'vue'
 
 import { checkDataStream } from './lib/data-stream-checks'
+import type { ResourceCopy } from './lib/resource-copy'
 import { sampleDataStream } from './sample'
 import type { FieldProblems } from './use-deploy-on-save'
 
@@ -52,6 +55,8 @@ export interface DataStreamOptions {
   error: () => string
   /** Hands a valid stream to the app to send its test record and save. */
   submit: (event: Event, values: DataStreamRecord) => void
+  /** The block copy; validation messages and the refusal notice read from it. */
+  copy: MaybeRefOrGetter<ResourceCopy>
 }
 
 const DataStreamInjectionKey: InjectionKey<DataStreamContext> = Symbol('DataStream')
@@ -87,14 +92,16 @@ const guardDataStream = (
     }
   })
 
-const REFUSED =
-  'The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here.'
-
 const refuseDestination =
-  (form: { connector: string }, errors: FieldProblems, destinationError: Ref<string>) =>
+  (
+    form: { connector: string },
+    errors: FieldProblems,
+    destinationError: Ref<string>,
+    copy: MaybeRefOrGetter<ResourceCopy>
+  ) =>
   (reason: string, focus = true) => {
     const target = form.connector === 'analytics' ? 'analyticsUrl' : 'url'
-    destinationError.value = REFUSED
+    destinationError.value = toValue(copy).destinationRefused
     errors[target] = { type: 'invalid', message: reason }
     if (!focus) return
     nextTick(() => document.getElementById('destination')?.scrollIntoView({ block: 'start' }))
@@ -117,7 +124,7 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
     destinationError.value = ''
   }
 
-  const refuse = refuseDestination(form, errors, destinationError)
+  const refuse = refuseDestination(form, errors, destinationError, options.copy)
 
   const land = () => {
     const reason = options.error()
@@ -128,7 +135,7 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
   async function save(event: Event = new Event('submit')) {
     if (saving.value) return
     destinationError.value = ''
-    if (!checkDataStream(form, errors)) {
+    if (!checkDataStream(form, errors, toValue(options.copy))) {
       focusFirstError(errors)
       return
     }

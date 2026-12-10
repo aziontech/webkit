@@ -4,6 +4,7 @@ import type { DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
 import { useLocale } from '@aziontech/ui/use-locale'
 import { computed, type ComputedRef, readonly, type Ref, ref, type WritableComputedRef } from 'vue'
 
+import type { ConfigurableCopy } from './configurable-copy'
 import type {
   ConfigurableDashboardCardId,
   ConfigurableDashboardChartId,
@@ -29,43 +30,16 @@ export interface ConfigurableDashboardCard {
   format: ConfigurableDashboardCardFormat
 }
 
-const cards: Record<ConfigurableDashboardCardId, ConfigurableDashboardCard> = {
-  requests: {
-    title: 'Requests over time',
-    hint: 'Requests served by every service, per interval.',
-    kind: 'area',
-    format: 'count'
-  },
-  regions: {
-    title: 'Requests by region',
-    hint: 'Share of requests by the region that served them.',
-    kind: 'donut',
-    format: 'count'
-  },
-  transfer: {
-    title: 'Data transferred',
-    hint: 'Data delivered to clients and received from them, per interval.',
-    kind: 'line',
-    format: 'bytes'
-  },
-  errors: {
-    title: 'Errors by status',
-    hint: 'Requests that ended in a client or server error, per interval.',
-    kind: 'bar',
-    format: 'count'
-  },
-  sources: {
-    title: 'Top sources',
-    hint: 'The services that received the most requests in the period.',
-    kind: 'bar-list',
-    format: 'count'
-  },
-  latency: {
-    title: 'Response time',
-    hint: 'Time to the first byte at the 95th percentile, per interval.',
-    kind: 'line',
-    format: 'ms'
-  }
+const cards: Record<
+  ConfigurableDashboardCardId,
+  Pick<ConfigurableDashboardCard, 'kind' | 'format'>
+> = {
+  requests: { kind: 'area', format: 'count' },
+  regions: { kind: 'donut', format: 'count' },
+  transfer: { kind: 'line', format: 'bytes' },
+  errors: { kind: 'bar', format: 'count' },
+  sources: { kind: 'bar-list', format: 'count' },
+  latency: { kind: 'line', format: 'ms' }
 }
 
 const defaultSpans: Record<ConfigurableDashboardCardId, number> = {
@@ -109,7 +83,7 @@ export interface UseDashboardConfigurableReturn {
   /** The cards in order, with their span and height. */
   layout: WritableComputedRef<DashboardGridLayoutItem[]>
   /** The interval labels of the time charts. */
-  labels: ComputedRef<string[]>
+  periods: ComputedRef<string[]>
   /** The services ranked in Top sources. */
   sources: ComputedRef<BarListItem[]>
   /** Nothing was recorded in the period. */
@@ -132,7 +106,8 @@ export interface UseDashboardConfigurableReturn {
 
 export function useDashboardConfigurable(
   source: () => ConfigurableDashboardProps,
-  layoutModel: Ref<DashboardGridLayoutItem[] | undefined>
+  layoutModel: Ref<DashboardGridLayoutItem[] | undefined>,
+  copy: () => ConfigurableCopy
 ): UseDashboardConfigurableReturn {
   const layout = computed<DashboardGridLayoutItem[]>({
     get: () => layoutModel.value ?? defaultLayout.map((card) => ({ ...card })),
@@ -142,7 +117,7 @@ export function useDashboardConfigurable(
   })
 
   const blocked = computed(() => !!source().loading || !!source().error)
-  const labels = computed(() => source().labels ?? (blocked.value ? [] : sampleLabels))
+  const periods = computed(() => source().periods ?? (blocked.value ? [] : sampleLabels))
   const chartSeries = computed(() => source().series ?? (blocked.value ? {} : sampleSeries))
   const sources = computed(() => source().sources ?? (blocked.value ? [] : sampleSources))
   const nothing = computed(
@@ -152,7 +127,10 @@ export function useDashboardConfigurable(
       Object.values(chartSeries.value).every((entry) => !entry?.length)
   )
 
-  const cardOf = (id: string) => cards[id as ConfigurableDashboardCardId]
+  const cardOf = (id: string): ConfigurableDashboardCard => {
+    const key = id as ConfigurableDashboardCardId
+    return { ...cards[key], title: copy()[`${key}Title`], hint: copy()[`${key}Hint`] }
+  }
   const seriesOf = (id: string) => chartSeries.value[id as ConfigurableDashboardChartId] ?? []
 
   const formatters = formattersFor(useLocale().formatNumber)
@@ -164,7 +142,7 @@ export function useDashboardConfigurable(
 
   const reset = () => {
     layout.value = defaultLayout.map((card) => ({ ...card }))
-    announcement.value = 'Layout reset to the default.'
+    announcement.value = copy().layoutReset
   }
 
   const moveCard = (id: string, step: -1 | 1) => {
@@ -174,12 +152,12 @@ export function useDashboardConfigurable(
     const next = [...layout.value]
     ;[next[from], next[to]] = [next[to]!, next[from]!]
     layout.value = next
-    announcement.value = `${cardOf(id).title} moved to position ${to + 1} of ${next.length}.`
+    announcement.value = copy().cardMoved(cardOf(id).title, to + 1, next.length)
   }
 
   return {
     layout,
-    labels,
+    periods,
     sources,
     nothing,
     customized,

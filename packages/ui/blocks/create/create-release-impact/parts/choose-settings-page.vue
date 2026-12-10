@@ -11,7 +11,17 @@
   import Tag from '@aziontech/ui/tag'
   import { computed, ref } from 'vue'
 
+  import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
   import { type ReleaseImpactDeploymentSetting, sampleSettingsGroups as groups } from '../sample'
+
+  export interface ChooseSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ReleaseImpactCopy>
+  }
+
+  const props = withDefaults(defineProps<ChooseSettingsPageProps>(), { labels: () => ({}) })
+
+  const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
 
   const ENVIRONMENT_LIMIT = 3
 
@@ -50,9 +60,7 @@
     entry.environments.slice(ENVIRONMENT_LIMIT)
 
   const workloadsLine = (count: number) =>
-    count
-      ? `${count} ${count === 1 ? 'workload' : 'workloads'} affected`
-      : 'No workloads deploy with it yet'
+    count ? copy.value.workloadsAffected(count) : copy.value.noWorkloads
 </script>
 
 <template>
@@ -65,8 +73,8 @@
         class="layout-column-focused layout-boundary flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
       >
         <PageHeader
-          title="Select deployment settings"
-          description="A Deployment Setting binds a service, and optionally a firewall and an error page. Selecting one deploys into every environment and workload that uses it."
+          :title="copy.chooseTitle"
+          :description="copy.chooseDescription"
           size="large"
         />
 
@@ -78,15 +86,15 @@
             id="release-impact-settings"
             class="sr-only"
           >
-            Deployment Settings
+            {{ copy.settingsHeading }}
           </h2>
 
           <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
             <Input
               v-model="search"
               size="large"
-              :placeholder="`Search ${total} Deployment Settings`"
-              aria-label="Search deployment settings"
+              :placeholder="copy.searchSettingsPlaceholder(total)"
+              :aria-label="copy.searchSettings"
               class="min-w-0 grow basis-(--container-2xs)"
             >
               <template #leading>
@@ -101,17 +109,17 @@
                 class="text-body-sm text-(--text-muted)"
                 aria-live="polite"
               >
-                {{ selected.length }} selected
+                {{ copy.selectedCount(selected.length) }}
               </span>
               <Button
-                label="Select all"
+                :label="copy.selectAll"
                 variant="ghost"
                 size="small"
                 :disabled="allSelected"
                 @click="selectAll"
               />
               <Button
-                label="Clear"
+                :label="copy.clear"
                 variant="ghost"
                 size="small"
                 :disabled="!selected.length"
@@ -124,12 +132,12 @@
             v-if="!visibleGroups.length"
             size="small"
             icon="az az-search"
-            title="No Deployment Settings match"
-            :description="`Nothing is named like “${search}”.`"
+            :title="copy.noSettingsMatch"
+            :description="copy.noMatchDescription(search)"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="search = ''"
@@ -178,7 +186,7 @@
                             <span class="truncate">{{ entry.name }}</span>
                             <Tag
                               v-if="entry.shared || entry.managed"
-                              :label="entry.shared ? 'Shared' : 'Managed'"
+                              :label="entry.shared ? copy.shared : copy.managed"
                               :severity="entry.shared ? 'warning' : 'neutral'"
                               size="small"
                               class="shrink-0"
@@ -197,7 +205,7 @@
                           <OverflowCount
                             v-if="extraEnvironments(entry).length"
                             :items="extraEnvironments(entry)"
-                            :noun="{ one: 'environment', other: 'environments' }"
+                            :noun="{ one: copy.environmentOne, other: copy.environmentOther }"
                           />
                         </span>
                         <span
@@ -213,7 +221,7 @@
                               height="var(--size-4)"
                             />
                           </span>
-                          <span class="sr-only">Loading the workloads it affects</span>
+                          <span class="sr-only">{{ copy.loadingWorkloads }}</span>
                         </span>
                         <span
                           v-else
@@ -242,7 +250,7 @@
                       {{ entry.name }}
                     </span>
                     <Tag
-                      label="Inactive"
+                      :label="copy.inactive"
                       severity="neutral"
                       size="small"
                       class="shrink-0"
@@ -272,22 +280,18 @@
             id="release-impact-settings-hint"
             class="text-body-sm text-(--text-muted)"
           >
-            {{
-              selected.length
-                ? 'Next, review the resources and everything this release reaches.'
-                : 'Select at least one Deployment Setting to continue.'
-            }}
+            {{ selected.length ? copy.continueHint : copy.selectHint }}
           </p>
         </template>
         <template #actions>
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             href="/services/web-app"
           />
           <Button
-            label="Continue"
+            :label="copy.continue"
             variant="primary"
             size="medium"
             icon="az az-arrow-right"

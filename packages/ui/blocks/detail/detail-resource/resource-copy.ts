@@ -1,0 +1,253 @@
+import type { ResourceDetailTab } from './detail-resource.vue'
+
+export const RESOURCE_COPY = {
+  resource: 'Resource',
+  tabOverview: 'Overview',
+  tabVersions: 'Versions',
+  tabBuild: 'Build',
+  tabDeployments: 'Deployments',
+  tabLoadsOnOpen: (tab: string) => `${tab} loads when you open its tab.`,
+  openTab: (tab: string) => `Open ${tab}`,
+  retry: 'Retry',
+  loadingResource: 'Loading the resource.',
+
+  resourceActions: 'Resource actions',
+  serviceActions: 'Service actions',
+  applicationActions: 'Application actions',
+  copyUrl: 'Copy URL',
+  settings: 'Settings',
+  manageDomains: 'Manage domains',
+  visit: 'Visit',
+  visitNewTab: 'Visit (opens in a new tab)',
+  visitAfterFirstDeploy: 'Available once the first deploy finishes',
+  visitAfterActive: 'Available once the service is active',
+  documentation: 'Documentation',
+  documentationNewTab: 'Documentation (opens in a new tab)',
+
+  addressUnavailable: 'Address not available',
+  notDeployedYet: 'Not deployed yet',
+  notAvailable: 'Not available',
+  none: 'None',
+  notDeployed: 'Not deployed',
+  deployment: 'Deployment',
+  domains: 'Domains',
+  status: 'Status',
+  lastModified: 'Last modified',
+  created: 'Created',
+  source: 'Source',
+  framework: 'Framework',
+  environment: 'Environment',
+  production: 'Production',
+  ready: 'Ready',
+  live: 'Live',
+  inactive: 'Inactive',
+  deployingStep: (step: string) => `Deploying · ${step}`,
+  byline: (when: string, who: string) => `${when} by ${who}`,
+  openInDeployments: (deployment: string) => `Open ${deployment} in Deployments`,
+  customDomains: 'Custom domains',
+  addCustomDomain: 'Add a custom domain',
+  serviceId: 'Service ID',
+  copyServiceId: 'Copy service ID',
+  showAllHostnames: (count: number) => `+${count - 1}, show all ${count} generated hostnames`,
+  generatedHostnames: (count: number) =>
+    count === 1 ? '1 generated hostname' : `${count} generated hostnames`,
+  environmentMenuHint:
+    'Select an environment to see its deployment and settings, or add another one',
+
+  deployHintLead: 'To deploy to Production,',
+  deployHintDrop: 'drop your project anywhere on this page,',
+  deployHintRun: 'connect Git, or run',
+  viaCli: 'via the CLI.',
+  buildHintLead: 'Every push to',
+  buildHintMiddle: 'deploys this application to Production. To ship from your machine,',
+  buildHintDrop: 'drop your project anywhere on this page or',
+  buildHintRun: 'run',
+  openVersionHint:
+    'Settings, cache and rules live on a version. Open the active version to change them, then deploy it.',
+  openActiveVersion: 'Open active version',
+
+  deploymentSettings: 'Deployment Settings',
+  sharedServices: (count: number) => `Shared · ${count} services`,
+  buildDeploymentSettings: 'Build and deployment settings',
+  sharedSettingWarning: (services: string) =>
+    `Deploying with this setting also publishes to ${services}.`,
+  bindingPolicy: 'Binding policy',
+  bindingPolicyStrict: 'Strict',
+  deploymentPolicy: 'Deployment policy',
+  deploymentPolicySingle: 'Single',
+  canary: 'Canary',
+  skewProtection: 'Skew protection',
+  enabled: 'Enabled',
+
+  breadcrumbServices: 'Services',
+  switchEnvironment: 'Switch environment',
+  environmentNoMatch: (query: string) => `No environments match “${query}”.`,
+  searchEnvironments: 'Search environments',
+  environmentsGroup: 'Environments',
+  addEnvironment: 'Add environment',
+
+  breadcrumbResources: 'Resources',
+  notFoundTitle: 'Resource not found',
+  notFoundDescription: (name: string) =>
+    `There is no resource named ${name}. It may have been deleted, or the link may be out of date.`,
+  viewResources: 'View resources',
+
+  getStartedTitle: 'Get started',
+  getStartedDescription:
+    'Two ways to build and deploy this resource. Select one and follow the steps, or read the',
+  cliDocs: 'CLI docs',
+  deployWith: 'Deploy with',
+  pathCli: 'CLI',
+  pathActions: 'GitHub Actions',
+  copyStepCommands: (step: string) => `Copy the commands for ${step}`,
+  installTitle: 'Install the CLI',
+  installDescription:
+    'Install it globally. It builds with your framework preset and ships the build in one step.',
+  linkTitle: 'Link your project',
+  linkDescription:
+    'Authenticate, then link the local project to this resource so every deploy lands on it.',
+  linkTab: 'Link',
+  deployTitle: (name: string) => `Deploy ${name}`,
+  deployStepTitle: 'Deploy and visit your site',
+  deployDescription:
+    'Build and ship. The CLI prints the domain when it finishes, and sync reconciles platform.json with what the console shows.',
+  deployTab: 'Deploy',
+  tokenTitle: 'Store your personal token',
+  tokenDescription:
+    'Create a personal token in Account settings and keep it as the repository secret the workflow authenticates with.',
+  tokenTab: 'Secret',
+  workflowTitle: 'Add the deploy workflow',
+  workflowDescription:
+    'One job that installs the CLI and deploys the build. Every push to the production branch runs it.',
+  pushTitle: 'Push to deploy',
+  pushDescription:
+    'Every push to the production branch builds and ships. The deployment lands on the Overview tab as it runs.',
+  pushTab: 'Push',
+
+  versions: 'Versions',
+  version: 'Version',
+  description: 'Description',
+  deployments: 'Deployments',
+  addVersion: 'Add version',
+  latest: 'Latest',
+  noVersionsTitle: 'No versions yet',
+  noVersionsDescription: 'Every deploy creates a version of this application.',
+  noDeploymentsTitle: 'No deployments yet',
+  noDeploymentsDescription: 'Deploy this application and each run lands here.',
+  filter: 'Filter',
+  searchVersions: 'Search versions',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  columns: 'Columns',
+  versionActions: 'Version actions',
+  openConfiguration: 'Open configuration',
+
+  build: 'Build',
+  buildDescription: 'How code reaches this application, and what the CLI builds it with.',
+  resourceBuildDescription: 'How code reaches this resource, and what the CLI builds it with.',
+  resourceBuildNoRepository:
+    'This resource has no repository. Connect one here, or keep deploying from your terminal.',
+  buildSettings: 'Build settings',
+  gitRepository: 'Git repository',
+  applicationRepositoryHint:
+    'The repository this application builds from, and the branches a push deploys.',
+  gitRepositoryHint: 'The repository this resource builds from, and the branches a push deploys.',
+  gitRepositoryConnectHint: 'Connect a provider to build this resource from a repository.',
+  connectedRepository: 'Connected repository',
+  disconnect: 'Disconnect',
+  productionBranch: 'Production branch',
+  productionBranchDescription: 'Pushes to this branch build and deploy to Production.',
+  previewBranch: 'Preview branch',
+  previewBranchDescription:
+    'Pushes to this branch deploy a preview with its own URL. Production is untouched.',
+  connectRepository: 'Connect Git repository',
+  connectRepositoryDescription:
+    'Select a Git provider, then select the repository this resource builds from. Until then, new code reaches it from the CLI only.',
+  continueWithGithub: 'Continue with GitHub',
+  manageProviders: 'Manage connected providers',
+  buildConfiguration: 'Build configuration',
+  buildConfigurationHint: 'How the CLI builds this application.',
+  resourceBuildConfigurationHint: 'How the CLI builds this resource.',
+  frameworkPreset: 'Framework preset',
+  frameworkPresetDescription: 'The preset the CLI builds with.',
+  frameworkPresetLocked: "Detected from platform.config and can't be changed here.",
+  buildCommand: 'Build command',
+  buildCommandDescription: 'The command that builds the application.',
+  resourceBuildCommandDescription: 'The command that builds the resource.',
+  deployCommand: 'Deploy command',
+  deployCommandDescription: 'The command that deploys the build.',
+  deploymentTokenHint:
+    'The personal token the workflow authenticates with, kept as a repository secret.',
+  apiToken: 'API token',
+  apiTokenDescription: 'Stored as the PLATFORM_TOKEN GitHub secret.',
+  copyApiToken: 'Copy API token',
+  buildSettingsChanged: 'Build settings changed.',
+  buildSettingsChangedHint: 'Saving applies them to the next build.',
+  resourceBuildSettingsChangedHint:
+    'Saving applies them to the next push and build of this resource.',
+  buildConfigurationChanged: 'Build configuration changed.',
+  buildConfigurationChangedHint: 'Saving applies it to the next build of this resource.',
+  buildSettingsSaved: 'Build settings saved.',
+  discard: 'Discard',
+  save: 'Save',
+
+  deploy: 'Deploy',
+  cancel: 'Cancel',
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  stagedChanges: (count: number) => (count === 1 ? '1 change' : `${count} changes`),
+  dropTitle: 'Drop your project to deploy it',
+  dropDescription: (name: string) =>
+    `We build a new version of ${name}, then you choose where it goes live.`,
+  droppedFiles: 'dropped files',
+  branchSource: (branch: string) => `the ${branch} branch`,
+  deployDrawerDescription: (name: string, source: string) =>
+    `We build a new version of ${name} from ${source}, then it goes live in Production. The deployment that is live keeps serving until the new one is ready.`,
+  deployingToast: (name: string) => `Deploying ${name}…`,
+  deployingToastDescription: 'It keeps running if you leave this page.',
+  liveToast: (name: string) => `${name} is live.`,
+  liveToastBuilt: (source: string) => `A new version built from ${source} serves Production.`,
+  liveActiveVersion: 'Production serves the active version.',
+  topologyChangesLive: (count: number) =>
+    count === 1
+      ? '1 topology change now serve Production.'
+      : `${count} topology changes now serve Production.`,
+
+  topologyTitle: 'Deployment topology',
+  serviceTopologyDescription:
+    'How a request reaches this service in Production. Bind, change or remove a policy, an error page or the origin here; the change is staged until you deploy.',
+  addDomain: 'Add domain',
+  topologyStaged: (note: string, count: number) => `${note} ${count} staged. Deploy to apply.`,
+  topologyChanges: 'Topology changes',
+  changeFromTo: (from: string, to: string) => `${from} to ${to}`,
+  staged: 'Staged',
+  active: 'Active',
+  notBound: 'Not bound',
+  removed: 'Removed',
+  deployToRemove: (kind: string) => `Deploy to remove this ${kind}.`,
+  deployToApply: (kind: string) => `Deploy to apply this ${kind}.`,
+  stagedOn: (value: string, kind: string) => `${value} staged on ${kind}.`,
+  stagedForRemoval: (kind: string) => `${kind} staged for removal.`,
+  opensCreateFlow: (kind: string) => `Opens the create flow for a new ${kind}.`,
+
+  productionTitle: 'Ship to production',
+  productionReady: 'Ready for production',
+  productionProgress: (done: number, total: number) => `${done} of ${total}`,
+  productionExpand: 'Expand the production checklist',
+  productionDescription:
+    'The create put this service live on a generated hostname. These are the gates between that and production.',
+  stepDone: 'Done',
+  stepNotStarted: 'Not started',
+  closeChecklist: 'Done'
+}
+
+export type ResourceCopy = typeof RESOURCE_COPY
+
+export const resourceTabsOf = (
+  copy: ResourceCopy
+): { value: ResourceDetailTab; label: string }[] => [
+  { value: 'overview', label: copy.tabOverview },
+  { value: 'versions', label: copy.tabVersions },
+  { value: 'build', label: copy.tabBuild },
+  { value: 'deployments', label: copy.tabDeployments }
+]

@@ -10,7 +10,7 @@
       database: { value: 0, delta: null, trend: [] },
       storage: { value: 0, delta: null, trend: [] }
     }"
-    :labels="[]"
+    :periods="[]"
     :series="[]"
     :split="[]"
     :contributors="[]"

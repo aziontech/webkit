@@ -17,6 +17,7 @@
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
+  import { FORM_COPY, type FormCopy } from './form-copy'
   import { sampleProfile } from './sample'
 
   /** The saved profile, and the values a save sends. */
@@ -33,6 +34,8 @@
     productUpdates: boolean
   }
 
+  export type SettingsFormLabels = Partial<FormCopy>
+
   export interface SettingsFormProps {
     /** The saved profile; the form opens on it and Discard returns to it. Left out, the sample renders. */
     profile?: SettingsFormProfile
@@ -42,13 +45,16 @@
     loading?: boolean
     /** Why the save failed, shown in the save bar beside Save, which retries; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: SettingsFormLabels
   }
 
   const props = withDefaults(defineProps<SettingsFormProps>(), {
     profile: undefined,
     defaultDraft: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -57,13 +63,14 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const timezones = [
-    { label: '(UTC+00:00) UTC', value: 'utc' },
-    { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
-    { label: '(UTC-05:00) New York', value: 'america-new_york' },
-    { label: '(UTC-03:00) São Paulo', value: 'america-sao_paulo' },
-    { label: '(UTC+00:00) London', value: 'europe-london' }
-  ]
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
+  const timezones = computed(() => [
+    { label: copy.value.timezoneUtc, value: 'utc' },
+    { label: copy.value.timezoneLosAngeles, value: 'america-los_angeles' },
+    { label: copy.value.timezoneNewYork, value: 'america-new_york' },
+    { label: copy.value.timezoneSaoPaulo, value: 'america-sao_paulo' },
+    { label: copy.value.timezoneLondon, value: 'europe-london' }
+  ])
   const labelOf = (list: SelectOptionItem[]) => (value: string) =>
     list.find((option) => option.value === value)?.label ?? ''
 
@@ -121,7 +128,7 @@
       if (props.error) return
       commit()
       submitted.value = false
-      toast.success('Profile saved.', { id: SAVE_TOAST })
+      toast.success(copy.value.profileSaved, { id: SAVE_TOAST })
     }
   )
 
@@ -142,8 +149,8 @@
   >
     <div class="layout-column-form layout-boundary flex flex-1 flex-col">
       <PageHeader
-        title="Profile"
-        description="Define and manage personal account preferences."
+        :title="copy.title"
+        :description="copy.description"
         size="small"
         title-id="profile-title"
       />
@@ -152,20 +159,20 @@
         class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0"
         :disabled="submitting"
       >
-        <legend class="sr-only">Profile settings</legend>
+        <legend class="sr-only">{{ copy.profileSettings }}</legend>
 
         <section class="flex flex-col gap-(--layout-group-gap)">
           <Subheader
-            title="General"
+            :title="copy.general"
             size="small"
           />
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Full name"
+                  :title="copy.fullName"
                   required
-                  description="The name shown across your account."
+                  :description="copy.fullNameDescription"
                 >
                   <Field :invalid="submitted && nameEmpty">
                     <Input
@@ -174,16 +181,18 @@
                       size="large"
                       :disabled="submitting"
                       class="w-full"
-                      aria-label="Full name"
+                      :aria-label="copy.fullName"
                       required
                     />
-                    <Field.Error v-if="submitted && nameEmpty">This field is required.</Field.Error>
+                    <Field.Error v-if="submitted && nameEmpty">{{
+                      copy.fieldRequired
+                    }}</Field.Error>
                   </Field>
                 </SettingsRow>
                 <SettingsRow
-                  title="Email"
+                  :title="copy.email"
                   required
-                  description="Used for sign-in and notifications."
+                  :description="copy.emailDescription"
                 >
                   <Field :invalid="submitted && (emailEmpty || emailInvalid)">
                     <Input
@@ -193,11 +202,11 @@
                       size="large"
                       :disabled="submitting"
                       class="w-full"
-                      aria-label="Email"
+                      :aria-label="copy.email"
                       required
                     />
                     <Field.Error v-if="submitted && emailInvalid">{{
-                      emailEmpty ? 'This field is required.' : 'Enter a valid email address.'
+                      emailEmpty ? copy.fieldRequired : copy.emailInvalid
                     }}</Field.Error>
                   </Field>
                 </SettingsRow>
@@ -208,15 +217,15 @@
 
         <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
           <Subheader
-            title="Preferences"
+            :title="copy.preferences"
             size="small"
           />
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Timezone"
-                  description="Times across the app are shown in this zone."
+                  :title="copy.timezone"
+                  :description="copy.timezoneDescription"
                 >
                   <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                     <Select
@@ -229,15 +238,15 @@
                     >
                       <Select.Trigger
                         id="profile-timezone"
-                        aria-label="Timezone"
+                        :aria-label="copy.timezone"
                       />
                       <Select.Content />
                     </Select>
                   </div>
                 </SettingsRow>
                 <SettingsRow
-                  title="Language"
-                  description="The interface language."
+                  :title="copy.language"
+                  :description="copy.languageDescription"
                 >
                   <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                     <LanguageSelect
@@ -245,7 +254,7 @@
                       v-model="form.language"
                       size="large"
                       :disabled="submitting"
-                      aria-label="Language"
+                      :aria-label="copy.language"
                       class="w-full"
                     />
                   </div>
@@ -257,20 +266,20 @@
 
         <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
           <Subheader
-            title="Notifications"
+            :title="copy.notifications"
             size="small"
           />
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Product updates"
-                  description="Occasional emails about new features and changes."
+                  :title="copy.productUpdates"
+                  :description="copy.productUpdatesDescription"
                   variant="compact"
                 >
                   <Switch
                     v-model="form.productUpdates"
-                    aria-label="Product updates"
+                    :aria-label="copy.productUpdates"
                     :disabled="submitting"
                   />
                 </SettingsRow>
@@ -298,14 +307,14 @@
           role="alert"
           class="min-w-0 text-body-sm text-(--text-default)"
         >
-          <span class="text-label-sm">The profile wasn't saved.</span>
+          <span class="text-label-sm">{{ copy.profileNotSaved }}</span>
           {{ error }}
         </p>
       </template>
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="submitting || !dirty"
@@ -319,7 +328,7 @@
           @click="submit"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <span
             v-if="shortcutsEnabled"
             class="pointer-coarse:hidden"

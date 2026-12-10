@@ -5,12 +5,14 @@
   import KeyValueList from '@aziontech/ui/key-value-list'
   import Tabs from '@aziontech/ui/tabs'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type {
     AccountHierarchyResource,
     AccountHierarchyRoleBinding
   } from '../account-hierarchy.vue'
-  import { plural, types } from '../hierarchy-model'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
+  import { typeLabel, types } from '../hierarchy-model'
 
   export interface HierarchyDetailsProps {
     /** The prefix of the ids the panel labels itself with. */
@@ -23,15 +25,21 @@
     focused: AccountHierarchyResource | null
     /** Role bindings of the selected resource. */
     roleBindings: AccountHierarchyRoleBinding[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyDetailsProps>()
+  const props = withDefaults(defineProps<HierarchyDetailsProps>(), {
+    labels: () => ({})
+  })
 
   const detailsTab = defineModel<string>('tab', { required: true })
 
   const emit = defineEmits<{
     'edit-labels': [resource: AccountHierarchyResource]
   }>()
+
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
 
   const openLabels = ([resource]: AccountHierarchyResource[]) => {
     if (resource) emit('edit-labels', resource)
@@ -57,14 +65,14 @@
 
           <Tabs v-model="detailsTab">
             <div class="flex w-full flex-col">
-              <Tabs.List aria-label="Details">
+              <Tabs.List :aria-label="copy.detailsTabs">
                 <Tabs.Trigger
                   value="permissions"
-                  label="Permissions"
+                  :label="copy.permissions"
                 />
                 <Tabs.Trigger
                   value="labels"
-                  label="Labels"
+                  :label="copy.labels"
                 />
               </Tabs.List>
               <div class="relative isolate w-full">
@@ -74,12 +82,8 @@
                     v-if="!focused"
                     size="small"
                     icon="az az-sitemap"
-                    :title="selectedCount ? 'Several resources selected' : 'Select a resource'"
-                    :description="
-                      selectedCount
-                        ? 'Select a single resource to see its role bindings.'
-                        : 'Select a resource to see its role bindings and labels.'
-                    "
+                    :title="selectedCount ? copy.severalSelected : copy.selectResource"
+                    :description="selectedCount ? copy.selectOneForBindings : copy.selectForDetails"
                   />
                   <div
                     v-else
@@ -87,7 +91,7 @@
                   >
                     <div class="flex min-w-0 items-center gap-(--spacing-xs)">
                       <Tag
-                        :label="types[focused.type].label"
+                        :label="typeLabel(copy, focused.type)"
                         :icon="types[focused.type].icon"
                         :variant="types[focused.type].variant"
                         :severity="types[focused.type].severity"
@@ -99,14 +103,14 @@
                     </div>
                     <KeyValueList
                       variant="split"
-                      aria-label="Role bindings"
+                      :aria-label="copy.roleBindings"
                       class="max-w-(--layout-measure-form)"
                     >
                       <KeyValueList.Item
                         v-for="binding in roleBindings"
                         :key="binding.role"
                         :label="binding.role"
-                        >{{ plural(binding.members, 'member', 'members') }}</KeyValueList.Item
+                        >{{ copy.membersCount(binding.members) }}</KeyValueList.Item
                       >
                     </KeyValueList>
                   </div>
@@ -117,12 +121,8 @@
                     v-if="!focused"
                     size="small"
                     icon="az az-tag"
-                    :title="selectedCount ? 'Several resources selected' : 'Select a resource'"
-                    :description="
-                      selectedCount
-                        ? 'Select a single resource to see its labels.'
-                        : 'Select a resource to see its role bindings and labels.'
-                    "
+                    :title="selectedCount ? copy.severalSelected : copy.selectResource"
+                    :description="selectedCount ? copy.selectOneForLabels : copy.selectForDetails"
                   />
                   <div
                     v-else
@@ -130,7 +130,7 @@
                   >
                     <ul
                       v-if="focused.labels?.length"
-                      aria-label="Labels"
+                      :aria-label="copy.labels"
                       class="m-0 flex list-none flex-wrap gap-(--spacing-xs) p-0"
                     >
                       <li
@@ -149,11 +149,11 @@
                       v-else
                       size="small"
                       icon="az az-tag"
-                      title="No labels"
-                      description="This resource has no labels."
+                      :title="copy.noLabelsTitle"
+                      :description="copy.noLabelsDescription"
                     />
                     <Button
-                      label="Edit labels"
+                      :label="copy.editLabels"
                       icon="az az-tag"
                       variant="outline"
                       size="small"

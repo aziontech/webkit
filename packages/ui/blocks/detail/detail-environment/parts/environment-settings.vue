@@ -13,7 +13,8 @@
 
   import { useEnvironmentDraft } from '../composables/use-environment-draft'
   import type { EnvironmentSettings } from '../detail-environment.vue'
-  import { BRANCH_MODE, POLICY, ROBOTS, termOptions } from '../lib/environment-vocabulary'
+  import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
+  import { termOptions } from '../lib/environment-vocabulary'
   import EnvironmentSaveBar from './environment-save-bar.vue'
 
   export interface EnvironmentSettingsProps {
@@ -29,6 +30,8 @@
     saving?: boolean
     /** Why the save failed; the edits stay. */
     saveError?: string
+    /** Replaces any string of the copy catalog, key by key. */
+    labels?: Partial<EnvironmentCopy>
   }
 
   const props = withDefaults(defineProps<EnvironmentSettingsProps>(), {
@@ -36,7 +39,8 @@
     draft: undefined,
     takenNames: () => [],
     saving: false,
-    saveError: ''
+    saveError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -48,6 +52,7 @@
 
   defineSlots<{ default?(): unknown }>()
 
+  const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
   const formEl = ref<HTMLFormElement | null>(null)
   let trigger: Event = new Event('submit')
   const draft = useEnvironmentDraft({
@@ -56,6 +61,7 @@
     saving: () => props.saving,
     saveError: () => props.saveError,
     takenNames: () => props.takenNames.filter((name) => name !== props.settings.name),
+    copy,
     formEl,
     onSave: (values) => emit('save', trigger, values)
   })
@@ -71,13 +77,12 @@
     await draft.save()
   }
 
-  const policyNotice = computed(() => {
-    const next = `The next deployment uses a Deployment Setting set to ${POLICY[form.deploymentPolicy].label}`
-    const current = props.deploymentSettingName
-      ? `; ${props.deploymentSettingName} no longer serves it`
-      : ''
-    return `${next}${current}. The current version keeps serving until then.`
-  })
+  const policyNotice = computed(() =>
+    copy.value.policyNotice(
+      copy.value.policy[form.deploymentPolicy].label,
+      props.deploymentSettingName
+    )
+  )
   watch(
     () => form.trackingOn,
     (on) => {
@@ -85,12 +90,15 @@
     }
   )
 
-  const policyOptions = termOptions(POLICY)
-  const robotsOptions = termOptions(ROBOTS)
-  const modeOptions = (Object.keys(BRANCH_MODE) as (keyof typeof BRANCH_MODE)[]).map((value) => ({
-    value,
-    label: BRANCH_MODE[value]
-  }))
+  const policyOptions = computed(() => termOptions(copy.value.policy))
+  const robotsOptions = computed(() => termOptions(copy.value.robots))
+  const modeOptions = computed(() => {
+    const modes = copy.value.branchMode
+    return (Object.keys(modes) as (keyof typeof modes)[]).map((value) => ({
+      value,
+      label: modes[value]
+    }))
+  })
   defineExpose({
     /** Asks before leaving with unsaved edits; resolves true when the page may be left. */
     confirmLeave: guard.confirmLeave
@@ -110,18 +118,18 @@
       severity="danger"
       :label="saveError"
     />
-    <SettingsGroup label="General">
+    <SettingsGroup :label="copy.general">
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="Name"
-              description="How the environment reads in lists, URLs and the CLI."
+              :title="copy.name"
+              :description="copy.nameDescription"
               required
             >
               <Input
                 v-model="form.name"
-                aria-label="Name"
+                :aria-label="copy.name"
                 required
                 class="w-full"
                 :readonly="saving"
@@ -135,13 +143,13 @@
               >
             </SettingsRow>
             <SettingsRow
-              title="Description"
-              description="What the environment is for, shown on its Overview."
+              :title="copy.description"
+              :description="copy.descriptionDescription"
               variant="stacked"
             >
               <Textarea
                 v-model="form.description"
-                aria-label="Description"
+                :aria-label="copy.description"
                 :min-rows="2"
                 :readonly="saving"
               />
@@ -151,13 +159,13 @@
       </Card>
     </SettingsGroup>
 
-    <SettingsGroup label="Settings">
+    <SettingsGroup :label="copy.settingsGroup">
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="Deployment policy"
-              :description="POLICY[form.deploymentPolicy].meaning"
+              :title="copy.deploymentPolicy"
+              :description="copy.policy[form.deploymentPolicy].meaning"
             >
               <Select
                 v-model="form.deploymentPolicy"
@@ -167,7 +175,7 @@
               >
                 <Select.Trigger
                   class="w-full"
-                  aria-label="Deployment policy"
+                  :aria-label="copy.deploymentPolicy"
                 />
                 <Select.Content />
               </Select>
@@ -182,8 +190,8 @@
               />
             </li>
             <SettingsRow
-              title="Robots policy"
-              :description="ROBOTS[form.robotsPolicy].meaning"
+              :title="copy.robotsPolicy"
+              :description="copy.robots[form.robotsPolicy].meaning"
             >
               <Select
                 v-model="form.robotsPolicy"
@@ -193,7 +201,7 @@
               >
                 <Select.Trigger
                   class="w-full"
-                  aria-label="Robots policy"
+                  :aria-label="copy.robotsPolicy"
                 />
                 <Select.Content />
               </Select>
@@ -203,32 +211,32 @@
       </Card>
     </SettingsGroup>
 
-    <SettingsGroup label="Protection">
+    <SettingsGroup :label="copy.protection">
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="IP allowlist"
-              description="Only these addresses reach the environment; everyone else gets 403 Forbidden."
+              :title="copy.ipAllowlist"
+              :description="copy.ipAllowlistDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.allowlistOn"
-                aria-label="IP allowlist"
+                :aria-label="copy.ipAllowlist"
                 :readonly="saving"
               />
             </SettingsRow>
             <SettingsRow
               v-if="form.allowlistOn"
               key="allowlist"
-              title="Allowed addresses"
-              description="One IPv4 address or CIDR range per line, such as 203.0.113.0/24."
+              :title="copy.allowedAddresses"
+              :description="copy.allowedAddressesDescription"
               variant="stacked"
               :depth="1"
             >
               <Textarea
                 v-model="form.allowlist"
-                aria-label="Allowed addresses"
+                :aria-label="copy.allowedAddresses"
                 monospace
                 :min-rows="4"
                 :readonly="saving"
@@ -246,26 +254,26 @@
       </Card>
     </SettingsGroup>
 
-    <SettingsGroup label="Branch tracking">
+    <SettingsGroup :label="copy.branchTracking">
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="Branch tracking"
-              description="Track a Git branch pattern to trigger builds."
+              :title="copy.branchTracking"
+              :description="copy.branchTrackingDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.trackingOn"
-                aria-label="Branch tracking"
+                :aria-label="copy.branchTracking"
                 :readonly="saving"
               />
             </SettingsRow>
             <SettingsRow
               v-if="form.trackingOn"
               key="tracking"
-              title="Branch match"
-              description="Which branch names deploy here."
+              :title="copy.branchMatch"
+              :description="copy.branchMatchDescription"
               :depth="1"
             >
               <div class="flex w-full flex-wrap gap-(--spacing-sm)">
@@ -277,14 +285,14 @@
                 >
                   <Select.Trigger
                     class="w-full"
-                    aria-label="Branch match"
+                    :aria-label="copy.branchMatch"
                   />
                   <Select.Content />
                 </Select>
                 <Input
                   v-model="form.trackingBranch"
-                  aria-label="Branch match pattern"
-                  placeholder="main"
+                  :aria-label="copy.branchMatchPattern"
+                  :placeholder="copy.branchPlaceholder"
                   class="min-w-40 flex-1"
                   :readonly="saving"
                   :invalid="Boolean(errors.branch)"
@@ -308,6 +316,7 @@
       :visible="draft.dirty.value || saving"
       :saving="saving"
       :guard="guard"
+      :labels="labels"
       @save="onSave"
       @discard="draft.discard"
     />

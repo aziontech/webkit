@@ -58,6 +58,7 @@
  "guidelinesFile": "blocks/view/view-connectors/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "lib/connectors-copy.ts",
   "lib/connector-resource.ts",
   "parts/connector-row-actions.vue",
   "parts/connector-form.vue",

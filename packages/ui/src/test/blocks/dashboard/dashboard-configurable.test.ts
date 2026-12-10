@@ -62,6 +62,22 @@ describe('dashboard/dashboard-configurable', () => {
     expect(view.queryByRole('button', { name: 'Edit layout' })).toBeNull()
   })
 
+  it('renames its heading, cards and controls through labels', () => {
+    const view = render(DashboardConfigurable, {
+      props: {
+        labels: {
+          title: 'Visão geral do tráfego',
+          editLayout: 'Editar layout',
+          requestsTitle: 'Requisições ao longo do tempo'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Visão geral do tráfego')
+    expect(view.container.textContent).toContain('Requisições ao longo do tempo')
+    expect(view.getByRole('button', { name: 'Editar layout' })).not.toBeNull()
+    expect(view.container.textContent).toContain('Requests by region')
+  })
+
   it('moves a card with Move up and Move down while editing', async () => {
     const view = render(DashboardConfigurable, {
       props: {

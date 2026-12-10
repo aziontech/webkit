@@ -20,6 +20,7 @@
  "guidelinesFile": "blocks/dashboard/dashboard-alerts/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "alerts-copy.ts",
   "parts/alerts-card.vue",
   "parts/entity-table.vue",
   "parts/open-alert-table.vue",

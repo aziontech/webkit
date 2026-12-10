@@ -10,6 +10,7 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
   import type {
     SecurityCardId,
@@ -17,6 +18,7 @@
     SecuritySourceIp
   } from '../dashboard-security.vue'
   import { ipColumns, securityCards } from '../security-cards'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
   import MatchedChart from './matched-chart.vue'
 
   export interface SecurityDialogProps {
@@ -34,12 +36,18 @@
     forms: ToggleGroupOption[]
     /** Writes a request count. */
     formatCount: (value: number) => string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  defineProps<SecurityDialogProps>()
+  const props = withDefaults(defineProps<SecurityDialogProps>(), { labels: () => ({}) })
 
   const open = defineModel<boolean>('open', { default: false })
   const form = defineModel<string>('form', { default: 'line' })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
+  const cards = computed(() => securityCards(copy.value))
+  const columns = computed(() => ipColumns(copy.value))
 </script>
 
 <template>
@@ -50,8 +58,8 @@
     <DialogContent>
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-          <DialogTitle>{{ securityCards[cardId].label }}</DialogTitle>
-          <DialogDescription>{{ securityCards[cardId].description }}</DialogDescription>
+          <DialogTitle>{{ cards[cardId].label }}</DialogTitle>
+          <DialogDescription>{{ cards[cardId].description }}</DialogDescription>
         </div>
       </PanelHeader>
       <PanelBody>
@@ -62,7 +70,7 @@
                 v-model="form"
                 :options="forms"
                 size="small"
-                :aria-label="`Chart form for ${securityCards[cardId].label}`"
+                :aria-label="copy.chartForm(cards[cardId].label)"
               />
             </div>
             <MatchedChart
@@ -70,20 +78,21 @@
               :format-value="formatCount"
               :bar="form === 'bar'"
               :height="420"
-              :aria-label="securityCards[cardId].label"
+              :aria-label="cards[cardId].label"
+              :labels="labels"
             />
           </template>
           <BarList
             v-else-if="cardId === 'categories' || cardId === 'countries'"
             :items="cardId === 'categories' ? categories : countries"
             :format-value="formatCount"
-            empty-title="No blocked requests in this period"
-            :aria-label="securityCards[cardId].label"
+            :empty-title="copy.noBlockedRequests"
+            :aria-label="cards[cardId].label"
           />
           <DataTable
             v-else
             :data="sourceIps"
-            :columns="ipColumns"
+            :columns="columns"
             row-key="id"
             sortable
             density="compact"
@@ -93,8 +102,8 @@
               <EmptyState
                 size="small"
                 icon="az az-shield"
-                title="No blocked requests in this period"
-                description="Nothing was recorded in this period."
+                :title="copy.noBlockedRequests"
+                :description="copy.nothingRecorded"
               />
             </template>
             <template #cell-requests="{ row }">

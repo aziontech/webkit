@@ -6,6 +6,7 @@
   import Popover from '@aziontech/ui/popover'
   import Skeleton from '@aziontech/ui/skeleton'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import {
     countFieldValues,
@@ -13,6 +14,7 @@
     fieldValueCounts,
     formatFieldValue
   } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerField } from '../view-events-explorer.vue'
 
   export interface FieldRowProps {
@@ -30,14 +32,21 @@
     applied: FilterMenuValue[]
     /** Whether the count is known: the events are loading, or failed to load. */
     countState?: 'ready' | 'loading' | 'unknown'
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = withDefaults(defineProps<FieldRowProps>(), { countState: 'ready' })
+  const props = withDefaults(defineProps<FieldRowProps>(), {
+    labels: () => ({}),
+    countState: 'ready'
+  })
 
   const emit = defineEmits<{
     'toggle-column': []
     'toggle-value': [value: FilterMenuValue]
   }>()
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
 
@@ -94,7 +103,7 @@
     <span
       v-else-if="countState === 'unknown'"
       class="shrink-0 px-(--spacing-2xs) text-label-code-sm text-(--text-muted)"
-      :aria-label="`${field.label} values unknown`"
+      :aria-label="copy.valuesUnknownAriaLabel(field.label)"
     >
       –
     </span>
@@ -108,7 +117,7 @@
         <Popover.Trigger
           role="button"
           tabindex="0"
-          :aria-label="`Filter by ${field.label}, ${count} values`"
+          :aria-label="copy.filterByFieldAriaLabel(field.label, count)"
         >
           <span
             data-testid="field-row__count"
@@ -121,7 +130,7 @@
       <Popover.Content>
         <div class="flex min-w-0 flex-col p-(--spacing-2xs)">
           <p class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)">
-            {{ field.label }} · top values
+            {{ copy.topValues(field.label) }}
           </p>
 
           <Item
@@ -151,7 +160,7 @@
             v-if="fieldValueOverflow()"
             class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
           >
-            {{ fieldValueOverflow() }} more values in this window.
+            {{ copy.moreValues(fieldValueOverflow()) }}
           </p>
         </div>
       </Popover.Content>
@@ -161,7 +170,7 @@
       v-else
       class="shrink-0 px-(--spacing-2xs) text-label-code-sm tabular-nums text-(--text-muted) data-empty:text-(--text-disabled)"
       :data-empty="count ? null : true"
-      :aria-label="`${count} distinct values`"
+      :aria-label="copy.distinctValues(count)"
     >
       {{ count }}
     </span>

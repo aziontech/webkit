@@ -4,6 +4,7 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import type { UserProfileData } from '../user-profile-model'
 
   export interface ProfileHeaderProps {
@@ -11,9 +12,13 @@
     profile: UserProfileData
     /** The profile is loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileHeaderProps>()
+  const props = withDefaults(defineProps<ProfileHeaderProps>(), { labels: () => ({}) })
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
   const initials = computed(() =>
     `${props.profile.firstName.charAt(0)}${props.profile.lastName.charAt(0)}`.toUpperCase()
@@ -24,7 +29,7 @@
       { text: props.profile.handle && `@${props.profile.handle}`, dir: 'ltr' },
       { text: props.profile.location, dir: 'auto' },
       {
-        text: props.profile.memberSince && `On Azion since ${props.profile.memberSince}`,
+        text: props.profile.memberSince && copy.value.onAzionSince(props.profile.memberSince),
         dir: 'auto'
       }
     ].filter((detail): detail is { text: string; dir: string } => Boolean(detail.text))

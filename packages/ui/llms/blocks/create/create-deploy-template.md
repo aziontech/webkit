@@ -117,6 +117,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deploy-template-copy.ts`; pass `labels` with any key (`{ connectTitle: 'Conecte um provedor Git' }`) to replace it.
 - **Breadcrumb:** the entry point, then the template name, e.g. "Start from a template" then "Nuxt E-commerce".
 - **Back control:** `aria-label` names the destination, e.g. "Back to Creation Center".
 - **Git step:** title states the task, e.g. "Connect a Git provider"; description one sentence saying what happens, e.g. "Nuxt E-commerce is cloned into a repository in your account, then deployed from it on every push."
@@ -187,3 +188,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/create/create-deploy-template/create-deploy-template.vue` (`ConnectGit`)
 - `blocks/create/create-deploy-template/sample.ts`
+- `blocks/create/create-deploy-template/deploy-template-copy.ts`

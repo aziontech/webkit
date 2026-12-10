@@ -59,7 +59,7 @@
     registered: boolean
   }
 
-  /** Home's own copy (tile names and definitions, panel titles, the load error); any key replaces the English default. */
+  /** Home's copy (greeting, tiles, panels, first access, the load error); any key replaces the English default. */
   export type HomeDashboardLabels = Partial<HomeCopy>
 
   export interface HomeDashboardProps {
@@ -93,9 +93,9 @@
 
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
     userName: undefined,
-    greeting: 'Good morning',
+    greeting: '',
     metrics: undefined,
-    comparison: 'vs previous 24 hours',
+    comparison: '',
     projects: undefined,
     resources: undefined,
     domains: undefined,
@@ -121,17 +121,11 @@
 
   type PanelKey = 'projects' | 'resources' | 'domains' | 'recents'
 
-  const panelDefinitions: {
-    key: PanelKey
-    noun: string
-    path: string
-    recent: boolean
-    marked: boolean
-  }[] = [
-    { key: 'projects', noun: 'projects', path: '/projects', recent: false, marked: true },
-    { key: 'resources', noun: 'resources', path: '/resources', recent: false, marked: false },
-    { key: 'domains', noun: 'domains', path: '', recent: false, marked: false },
-    { key: 'recents', noun: 'recents', path: '', recent: true, marked: false }
+  const panelDefinitions: { key: PanelKey; path: string; recent: boolean; marked: boolean }[] = [
+    { key: 'projects', path: '/projects', recent: false, marked: true },
+    { key: 'resources', path: '/resources', recent: false, marked: false },
+    { key: 'domains', path: '', recent: false, marked: false },
+    { key: 'recents', path: '', recent: true, marked: false }
   ]
 
   const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
@@ -142,6 +136,8 @@
     value ?? (blank.value ? empty : sample)
 
   const name = computed(() => props.userName ?? sampleUserName)
+  const greetingText = computed(() => props.greeting || copy.value.greeting)
+  const comparisonText = computed(() => props.comparison || copy.value.comparison)
   const metricValues = computed(() => fallback(props.metrics, sampleMetrics, {}))
   const tiles = computed(() =>
     homeMetricDefinitions.map((definition) => ({
@@ -165,7 +161,9 @@
   const panels = computed(() =>
     panelDefinitions.flatMap((definition) => {
       const resources = lists.value[definition.key]
-      return resources ? [{ ...definition, label: copy.value[definition.key], resources }] : []
+      const label = copy.value[definition.key]
+      const noun = copy.value[`${definition.key}Noun`]
+      return resources ? [{ ...definition, label, noun, resources }] : []
     })
   )
   const firstAccess = computed(
@@ -185,7 +183,7 @@
   >
     <header class="flex items-center">
       <h1 class="text-title-md text-(--text-muted)">
-        {{ greeting }},
+        {{ greetingText }},
         <span class="text-(--text-default)">{{ name }}</span>
       </h1>
     </header>
@@ -212,14 +210,16 @@
       />
       <HomeUsageBand
         :tiles="tiles"
-        :comparison="comparison"
+        :comparison="comparisonText"
         :loading="loading"
         :error="error"
+        :labels="labels"
       />
       <HomePanels
         :panels="panels"
         :loading="loading"
         :error="error"
+        :labels="labels"
       />
     </div>
   </div>
@@ -227,8 +227,9 @@
   <HomeFirstAccess
     data-block="dashboard/dashboard-home"
     v-else
-    :greeting="greeting"
+    :greeting="greetingText"
     :name="name"
+    :labels="labels"
     v-model:agent-setup="agentSetup"
     :domain-availability="domainAvailability"
     :agent-connection="agentConnection"

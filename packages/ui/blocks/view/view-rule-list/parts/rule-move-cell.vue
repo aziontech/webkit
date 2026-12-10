@@ -3,8 +3,10 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { RuleListControl } from '../lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListRule } from '../view-rule-list.vue'
 
   export interface RuleMoveCellProps {
@@ -28,9 +30,11 @@
     canMoveDown: boolean
     /** The value the position field shows. */
     positionValue: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  defineProps<RuleMoveCellProps>()
+  const props = withDefaults(defineProps<RuleMoveCellProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     'menu-select': [value: DropdownMenuItemValue]
@@ -39,6 +43,8 @@
     commit: [refocus: boolean]
     cancel: []
   }>()
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 
   const STEP_BUTTONS_CLASS =
     'flex items-center gap-(--spacing-2xs) opacity-0 transition-opacity ' +
@@ -65,28 +71,28 @@
           data-control="menu"
           :disabled="Boolean(lockReason)"
           :disabled-reason="lockReason"
-          :aria-label="`Move ${row.name}, position ${position + 1} of ${total}`"
+          :aria-label="copy.moveMenuAriaLabel(row.name, position + 1, total)"
         />
       </DropdownMenu.Trigger>
       <DropdownMenu.Group>
         <DropdownMenu.Item
           value="top"
-          label="Move to top"
+          :label="copy.moveToTop"
           :disabled="!canMoveUp"
         />
         <DropdownMenu.Item
           value="up"
-          label="Move up"
+          :label="copy.moveUp"
           :disabled="!canMoveUp"
         />
         <DropdownMenu.Item
           value="down"
-          label="Move down"
+          :label="copy.moveDown"
           :disabled="!canMoveDown"
         />
         <DropdownMenu.Item
           value="bottom"
-          label="Move to bottom"
+          :label="copy.moveToBottom"
           :disabled="!canMoveDown"
         />
       </DropdownMenu.Group>
@@ -97,7 +103,7 @@
     :data-rule-id="row.id"
     class="flex items-center gap-(--spacing-2xs)"
   >
-    <Tooltip :content="lockReason || 'Type a position to move the rule there'">
+    <Tooltip :content="lockReason || copy.positionHint">
       <span class="inline-flex w-14 shrink-0 tabular-nums [&_input]:text-center">
         <Input
           :model-value="positionValue"
@@ -109,8 +115,8 @@
           :disabled="Boolean(lockReason)"
           :aria-label="
             lockReason
-              ? `Position ${position + 1} of ${row.name} in the ${phaseLabel} phase. ${lockReason}`
-              : `Position of ${row.name} in the ${phaseLabel} phase. Type a number from ${pinned + 1} to ${total} to move it.`
+              ? copy.positionLockedAriaLabel(position + 1, row.name, phaseLabel, lockReason)
+              : copy.positionAriaLabel(row.name, phaseLabel, pinned + 1, total)
           "
           @update:model-value="(value: string) => emit('position-input', value)"
           @focus="($event.target as HTMLInputElement).select()"
@@ -124,25 +130,25 @@
       data-slot="step-buttons"
       :class="STEP_BUTTONS_CLASS"
     >
-      <Tooltip :content="lockReason || 'Move up'">
+      <Tooltip :content="lockReason || copy.moveUp">
         <IconButton
           icon="az az-chevron-up"
           variant="outline"
           size="small"
           data-control="up"
-          :aria-label="`Move ${row.name} up`"
+          :aria-label="copy.moveRuleUp(row.name)"
           :disabled="!canMoveUp"
           :disabled-reason="lockReason"
           @click="emit('step', -1, 'up')"
         />
       </Tooltip>
-      <Tooltip :content="lockReason || 'Move down'">
+      <Tooltip :content="lockReason || copy.moveDown">
         <IconButton
           icon="az az-chevron-down"
           variant="outline"
           size="small"
           data-control="down"
-          :aria-label="`Move ${row.name} down`"
+          :aria-label="copy.moveRuleDown(row.name)"
           :disabled="!canMoveDown"
           :disabled-reason="lockReason"
           @click="emit('step', 1, 'down')"

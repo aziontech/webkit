@@ -314,6 +314,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ai-chat-copy.ts`; pass `labels` with any key (`{ startTitle: 'Como posso ajudar?' }`) to replace it.
 - **Title of the page:** `AI assistant`, with the chosen model after it on desktop.
 - **Empty state:** "What can I help with?".
 - **Support prompts and follow-ups:** written as the reader would ask, under 72 characters, e.g. "How do I purge the cache of one URL?".
@@ -387,7 +388,9 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-chat/ai-chat.vue` (`Empty`)
 - `blocks/ai/ai-chat/sample.ts`
 - `blocks/ai/ai-chat/lib/ai-chat-failure.ts`
+- `blocks/ai/ai-chat/lib/ai-chat-thread-actions.ts`
 - `blocks/ai/ai-chat/composables/use-composer-focus.ts`
+- `blocks/ai/ai-chat/composables/use-turn-status.ts`
 - `blocks/ai/ai-chat/composables/use-wide-screen.ts`
 - `blocks/ai/ai-chat/parts/ai-chat-artifact.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-artifact-pane.vue`
@@ -407,3 +410,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-chat/parts/ai-chat-history-actions.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-history-row.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-project-filter.vue`
+- `blocks/ai/ai-chat/lib/ai-chat-copy.ts`

@@ -36,7 +36,8 @@
     "sample.ts",
     "invocations-format.ts",
     "parts/invocation-request-path.vue",
-    "parts/invocation-summary-card.vue"
+    "parts/invocation-summary-card.vue",
+    "invocations-copy.ts"
   ],
   "variants": [
     {

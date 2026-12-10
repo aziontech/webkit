@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import { computed, ref, watch } from 'vue'
 
+  import { ENVIRONMENT_COPY, type EnvironmentCopy } from './lib/environment-copy'
   import EnvironmentDangerZone from './parts/environment-danger-zone.vue'
   import EnvironmentDeployments from './parts/environment-deployments.vue'
   import EnvironmentDomains from './parts/environment-domains.vue'
@@ -105,6 +106,9 @@
     status: EnvironmentDomainStatus
   }
 
+  /** Replacements for any string of the page's copy catalog, key by key. */
+  export type DetailEnvironmentLabels = Partial<EnvironmentCopy>
+
   export interface DetailEnvironmentProps {
     /** The environment. Left out, the sample renders. */
     environment?: DetailEnvironmentRecord
@@ -134,6 +138,8 @@
     deleting?: boolean
     /** Why the delete was refused. */
     deleteError?: string
+    /** Replaces any string of the copy catalog, key by key, to translate or reword the page. */
+    labels?: DetailEnvironmentLabels
   }
 
   const props = withDefaults(defineProps<DetailEnvironmentProps>(), {
@@ -150,7 +156,8 @@
     saveError: '',
     deleteDisabledReason: '',
     deleting: false,
-    deleteError: ''
+    deleteError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -165,6 +172,7 @@
   const tab = defineModel<DetailEnvironmentTab>('tab', { default: 'overview' })
   const deleteOpen = defineModel<boolean>('deleteOpen', { default: false })
 
+  const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
   const blank = computed(() => props.loading || Boolean(props.error))
   const record = computed(() => props.environment ?? (blank.value ? null : sampleEnvironment))
   const deployments = computed(
@@ -209,12 +217,14 @@
     <EnvironmentNotFound
       v-if="notFound"
       :environment-id="environmentId"
+      :labels="labels"
     />
     <template v-else>
-      <h1 class="sr-only">{{ record?.name ?? 'Environment' }}</h1>
+      <h1 class="sr-only">{{ record?.name ?? copy.pageHeading }}</h1>
       <EnvironmentTabBar
         v-model="tab"
         :dirty="dirty"
+        :labels="labels"
       />
       <div class="layout-column layout-boundary flex min-w-0 flex-col">
         <section
@@ -224,7 +234,7 @@
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
           <template v-else>
@@ -236,19 +246,22 @@
                 :environment="record"
                 :serving-version="servingVersion"
                 :deploying-version="deployingVersion"
+                :labels="labels"
               />
               <EnvironmentDeployments
                 :deployments="deployments"
-                :environment-name="record?.name ?? 'this environment'"
+                :environment-name="record?.name ?? copy.fallbackName"
                 :environment-id="record?.id ?? ''"
                 :loading="loading"
+                :labels="labels"
                 @deploy="(event) => emit('deploy', event)"
                 @row-click="(event, run) => emit('deployment-click', event, run)"
               />
               <EnvironmentDomains
                 :domains="domains"
-                :environment-name="record?.name ?? 'this environment'"
+                :environment-name="record?.name ?? copy.fallbackName"
                 :loading="loading"
+                :labels="labels"
                 @add-domain="(event) => emit('add-domain', event)"
               />
             </div>
@@ -263,6 +276,7 @@
               :taken-names="takenNames"
               :saving="saving"
               :save-error="saveError"
+              :labels="labels"
               @save="(event, values) => emit('save', event, values)"
               @reveal="tab = 'settings'"
             >
@@ -273,6 +287,7 @@
                 :disabled-reason="deleteDisabledReason"
                 :deleting="deleting"
                 :error="deleteError"
+                :labels="labels"
                 @confirm="confirmDelete"
               />
             </EnvironmentSettingsForm>

@@ -1,21 +1,30 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
   import type { FunctionEditorTab } from '../edit-function.vue'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
 
   export interface FunctionLoadStateProps {
     /** The tab the skeleton stands in for. */
     tab: FunctionEditorTab
     /** Why the function could not load; set, a danger alert with Retry replaces the skeleton. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  withDefaults(defineProps<FunctionLoadStateProps>(), { error: '' })
+  const props = withDefaults(defineProps<FunctionLoadStateProps>(), {
+    error: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
   }>()
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 
   const codeLines = ['40%', '64%', '52%', '0', '72%', '48%', '80%', '36%', '0', '56%', '68%', '28%']
 </script>
@@ -30,7 +39,7 @@
         <Alert
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
       </div>
@@ -40,7 +49,7 @@
       class="flex min-h-0 flex-1 flex-col"
       role="status"
       aria-busy="true"
-      aria-label="Loading the source code"
+      :aria-label="copy.loadingSource"
       data-testid="edit-function__loading"
     >
       <div
@@ -78,7 +87,7 @@
       class="layout-column-form layout-boundary flex min-w-0 flex-col"
       role="status"
       aria-busy="true"
-      aria-label="Loading the settings"
+      :aria-label="copy.loadingSettings"
       data-testid="edit-function__loading"
     >
       <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">

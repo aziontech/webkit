@@ -14,58 +14,48 @@
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onMounted, reactive, ref } from 'vue'
 
-  import CreateDeployTemplate from '../create-deploy-template.vue'
-  import { sampleIntegration } from '../sample'
+  import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
+  import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
+  import { type DeployFormSetting, sampleIntegration, sampleIntegrationSettings } from '../sample'
   import DiscardDialog from './discard-dialog.vue'
 
-  interface TemplateSetting {
-    name: string
-    label: string
-    placeholder: string
-    description: string
-    required: boolean
+  export interface InstallIntegrationPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployTemplateLabels
   }
 
+  const props = withDefaults(defineProps<InstallIntegrationPageProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const service = 'service-01'
-  const settings: TemplateSetting[] = [
-    {
-      name: 'originAddress',
-      label: 'Origin address',
-      placeholder: 'origin.example.com',
-      description: 'The host requests are forwarded to. A hostname or an IP address.',
-      required: true
-    },
-    {
-      name: 'hostHeader',
-      label: 'Host header',
-      placeholder: 'www.example.com',
-      description:
-        'Sent to the origin on every request. Leave it empty to pass the request host through.',
-      required: false
-    }
-  ]
+  const originName = `${service}-origin`
+  const settings = sampleIntegrationSettings
 
   const values = reactive<Record<string, string>>(
     Object.fromEntries(settings.map((setting) => [setting.name, '']))
   )
   const submitted = ref(false)
 
-  const errorOf = (setting: TemplateSetting) =>
+  const errorOf = (setting: DeployFormSetting) =>
     submitted.value && setting.required && !(values[setting.name] ?? '').trim()
-      ? 'This field is required.'
+      ? copy.value.thisFieldRequired
       : ''
 
   const preview = computed(() => {
     const origin = (values['originAddress'] ?? '').trim()
     const header = (values['hostHeader'] ?? '').trim()
     return {
-      origin: { name: service + '-origin', address: origin || 'not set yet' },
+      origin: { name: originName, address: origin || copy.value.originNotSet },
       rule: {
-        name: 'Proxy every path',
-        description: 'Fetches every request through the ' + service + '-origin origin.'
+        name: copy.value.ruleName,
+        description: copy.value.ruleDescription(originName)
       },
-      behaviors: ['Set origin', ...(header ? ['Add request header'] : []), 'Deliver']
+      behaviors: [
+        copy.value.behaviorSetOrigin,
+        ...(header ? [copy.value.behaviorRequestHeader] : []),
+        copy.value.behaviorDeliver
+      ]
     }
   })
 
@@ -81,8 +71,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Add to ' + service,
-    group: 'Page',
+    label: () => copy.value.addTo(service),
+    group: () => copy.value.shortcutGroup,
     element: panelEl,
     handler: install
   })
@@ -100,10 +90,11 @@
   <CreateDeployTemplate
     data-block="create/create-deploy-template"
     :template="sampleIntegration"
+    :labels="labels"
     @back="onLeave"
   >
     <template #details>
-      <span class="truncate text-body-2xs text-(--text-muted)">Adds to</span>
+      <span class="truncate text-body-2xs text-(--text-muted)">{{ copy.addsTo }}</span>
       <span class="flex h-5 items-center gap-(--spacing-2xs) text-label-sm text-(--text-default)">
         <i
           class="az az-server text-[length:inherit] leading-none"
@@ -122,10 +113,9 @@
           <template #default>
             <div class="flex flex-col gap-(--spacing-lg)">
               <div class="flex flex-col gap-(--spacing-2xs)">
-                <h1 class="text-title-nested text-(--text-default)">Configure origin proxy</h1>
+                <h1 class="text-title-nested text-(--text-default)">{{ copy.installTitle }}</h1>
                 <p class="text-body-sm text-pretty text-(--text-muted)">
-                  An integration template adds records and a rule to a service you already run.
-                  Nothing is cloned and nothing builds.
+                  {{ copy.installDescription }}
                 </p>
               </div>
 
@@ -150,22 +140,22 @@
 
         <Card
           :padded="false"
-          title="What gets added"
+          :title="copy.whatGetsAdded"
           class="w-full"
         >
           <template #default>
             <p
               class="border-b border-(--border-default) p-(--spacing-md) text-body-sm text-(--text-muted)"
             >
-              These land on {{ service }}. The rule opens in its rules for you to save.
+              {{ copy.landsOn(service) }}
             </p>
 
             <div
               class="flex flex-col gap-(--spacing-sm) border-b border-(--border-default) p-(--spacing-md)"
             >
-              <p class="text-label-sm text-(--text-default)">Records</p>
+              <p class="text-label-sm text-(--text-default)">{{ copy.records }}</p>
               <p class="text-body-sm text-(--text-muted)">
-                Origin
+                {{ copy.originRecord }}
                 <span class="text-(--text-default)">{{ preview.origin.name }}</span>
                 →
                 {{ preview.origin.address }}
@@ -190,7 +180,7 @@
                 </Item.Content>
                 <Item.Actions>
                   <Tag
-                    label="Request phase"
+                    :label="copy.requestPhase"
                     severity="neutral"
                     size="small"
                   />
@@ -200,7 +190,7 @@
 
             <ul
               class="m-0 flex list-none flex-wrap gap-(--spacing-2xs) p-(--spacing-md) pt-0"
-              aria-label="Behaviors"
+              :aria-label="copy.behaviorsLabel"
             >
               <li
                 v-for="behavior in preview.behaviors"
@@ -223,7 +213,7 @@
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
               @click="install"
             >
-              Add to {{ service }}
+              {{ copy.addTo(service) }}
               <Kbd
                 meta
                 key-name="enter"
@@ -235,7 +225,7 @@
         </Card>
 
         <Button
-          label="Browse templates"
+          :label="copy.browseTemplates"
           variant="outline"
           size="medium"
         />

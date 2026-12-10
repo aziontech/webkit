@@ -1,5 +1,6 @@
 import type { RuleBuilderRule } from '../edit-rule-builder.vue'
 import { type Condition, PHASES, type RuleBehavior } from './rule-behavior-data'
+import type { RuleBuilderCopy } from './rule-builder-copy'
 import { behaviorArgument } from './rule-catalog'
 
 export type RuleForm = {
@@ -11,15 +12,15 @@ export type RuleForm = {
   active: boolean
 }
 
-export const criteriaColumns = [
-  { key: 'variable', label: 'Variable', required: true },
-  { key: 'operator', label: 'Operator' },
-  { key: 'argument', label: 'Argument' }
+export const criteriaColumns = (copy: RuleBuilderCopy) => [
+  { key: 'variable', label: copy.variableColumn, required: true },
+  { key: 'operator', label: copy.operatorColumn },
+  { key: 'argument', label: copy.argumentColumn }
 ]
 
-export const behaviorColumns = [
-  { key: 'type', label: 'Behavior', required: true },
-  { key: 'argument', label: 'Argument' }
+export const behaviorColumns = (copy: RuleBuilderCopy) => [
+  { key: 'type', label: copy.behaviorColumn, required: true },
+  { key: 'argument', label: copy.argumentColumn }
 ]
 
 export const createIds = () => {
@@ -80,9 +81,7 @@ export const isValid = (form: RuleForm) =>
   form.behaviors.length > 0 &&
   form.behaviors.every(behaviorFilled)
 
-export const criteriaErrorsOf = (form: RuleForm) =>
+export const criteriaErrorsOf = (form: RuleForm, copy: RuleBuilderCopy) =>
   form.criteria.map((group) =>
-    group.map((condition) =>
-      condition.variable.trim() ? {} : { variable: 'Enter the variable to compare.' }
-    )
+    group.map((condition) => (condition.variable.trim() ? {} : { variable: copy.variableRequired }))
   )

@@ -15,6 +15,7 @@
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { computed, ref } from 'vue'
 
+  import { HUB_COPY, type HubCopy } from './hub-copy'
   import RepositoryList from './parts/repository-list.vue'
   import TemplateGallery from './parts/template-gallery.vue'
   import { sampleNow, sampleRepositories, sampleTemplates } from './sample'
@@ -27,6 +28,9 @@
     CreateHubTemplateSection,
     CreateHubTemplateSectionKind
   } from './types'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type CreateHubLabels = Partial<HubCopy>
 
   export interface CreateHubProps {
     /** The connected GitHub accounts; empty, the connect state shows. */
@@ -43,6 +47,8 @@
     loading?: boolean
     /** Why the repositories failed to load; a danger alert with Retry replaces the list. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateHubLabels
   }
 
   const props = withDefaults(defineProps<CreateHubProps>(), {
@@ -52,7 +58,8 @@
     connecting: false,
     connectError: '',
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -64,7 +71,9 @@
 
   const scope = defineModel<string>('scope', { default: '' })
 
-  const breadcrumb = [{ label: 'Creation Center', active: true }]
+  const copy = computed<HubCopy>(() => ({ ...HUB_COPY, ...props.labels }))
+
+  const breadcrumb = computed(() => [{ label: copy.value.breadcrumb, active: true }])
 
   const search = ref('')
   const filePicker = useFilePicker({ multiple: true })
@@ -106,17 +115,17 @@
     :now="clock"
   >
     <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-      <AppHeader aria-label="Console">
+      <AppHeader :aria-label="copy.headerLabel">
         <AppHeader.Start>
           <IconButton
             icon="az az-chevron-left"
-            aria-label="Back to home"
+            :aria-label="copy.backToHome"
             variant="outline"
             size="small"
           />
           <AppHeader.Brand
             href="/home"
-            aria-label="Azion home"
+            :aria-label="copy.brandHome"
           >
             <Brand
               variant="default"
@@ -129,7 +138,7 @@
         <AppHeader.End>
           <AppHeaderAccount
             name="name@example.com"
-            aria-label="Account settings"
+            :aria-label="copy.accountSettings"
           />
         </AppHeader.End>
       </AppHeader>
@@ -140,23 +149,22 @@
         <div class="flex min-h-0 flex-1 flex-col overflow-auto lg:overflow-hidden">
           <div class="layout-boundary flex flex-col lg:min-h-0 lg:flex-1">
             <PageHeader
-              title="Start a new project"
+              :title="copy.title"
               size="large"
             >
               <template #description>
-                Start from a repository or use a framework template. You can also upload your
-                project: select a
+                {{ copy.uploadIntro }}
                 <Button
                   variant="link"
-                  label="file"
+                  :label="copy.uploadFile"
                   @click="openFilePicker"
                 />
-                or a
+                {{ copy.uploadOr }}
                 <Button
                   variant="link"
-                  label="folder"
+                  :label="copy.uploadFolder"
                   @click="openFolderPicker"
-                />.
+                />{{ copy.uploadEnd }}
               </template>
             </PageHeader>
 
@@ -167,7 +175,7 @@
                 class="flex w-full min-w-0 flex-col gap-(--layout-group-gap) lg:min-h-0 lg:flex-1"
               >
                 <header class="flex min-h-(--size-8) items-center">
-                  <h2 class="text-title-sm text-(--text-default)">Import from GitHub</h2>
+                  <h2 class="text-title-sm text-(--text-default)">{{ copy.importTitle }}</h2>
                 </header>
 
                 <div class="flex flex-col lg:min-h-0 lg:flex-1">
@@ -179,8 +187,8 @@
                       :heading-level="3"
                       bordered
                       size="medium"
-                      title="Connect your repository"
-                      description="Select a Git provider to connect your repository and start the deployment process."
+                      :title="copy.connectTitle"
+                      :description="copy.connectDescription"
                       class="w-full"
                     >
                       <template #icon>
@@ -205,7 +213,7 @@
                       </template>
                       <template #actions>
                         <Button
-                          label="Continue with GitHub"
+                          :label="copy.continueWithGithub"
                           icon="az az-github"
                           variant="secondary"
                           size="large"
@@ -225,7 +233,7 @@
                           />
                         </div>
                         <Link
-                          label="Manage connected providers"
+                          :label="copy.manageProviders"
                           href="https://example.com/settings/integrations"
                           size="large"
                           class="self-center"
@@ -242,7 +250,7 @@
                       <div class="shrink-0 sm:w-(--container-3xs)">
                         <Select
                           :model-value="activeScope"
-                          aria-label="Git account scope"
+                          :aria-label="copy.scopeLabel"
                           size="large"
                           :display-value="
                             (value) =>
@@ -271,7 +279,7 @@
                               value="__add-account__"
                               icon="az az-circle-plus"
                             >
-                              Add GitHub account
+                              {{ copy.addAccount }}
                             </Select.Item>
                           </Select.Content>
                         </Select>
@@ -281,8 +289,8 @@
                         <Input
                           v-model="search"
                           size="large"
-                          placeholder="Search repositories or paste a repository URL"
-                          aria-label="Search repositories or paste a repository URL"
+                          :placeholder="copy.searchRepositories"
+                          :aria-label="copy.searchRepositories"
                           class="w-full"
                         >
                           <template #leading>
@@ -298,6 +306,7 @@
                       :scope="activeScope"
                       :loading="loading"
                       :error="error"
+                      :labels="labels"
                       @import="
                         (event: MouseEvent, repository: CreateHubRepository) =>
                           emit('import', event, repository)
@@ -309,7 +318,10 @@
                 </div>
               </section>
 
-              <TemplateGallery :sections="sections" />
+              <TemplateGallery
+                :sections="sections"
+                :labels="labels"
+              />
             </div>
           </div>
         </div>

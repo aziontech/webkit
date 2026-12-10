@@ -18,6 +18,7 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
   import type { MarketplaceIntegration } from '../view-marketplace.vue'
 
   export interface IntegrationDrawerRun {
@@ -42,11 +43,14 @@
     invalid?: boolean
     /** The last install run. */
     run: IntegrationDrawerRun
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<MarketplaceCopy>
   }
 
   const props = withDefaults(defineProps<IntegrationDrawerProps>(), {
     installing: false,
-    invalid: false
+    invalid: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -56,14 +60,16 @@
   const open = defineModel<boolean>('open', { default: false })
   const application = defineModel<string>('application', { default: '' })
 
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
+
   const installEl = ref<HTMLElement | null>(null)
   const formEl = ref<HTMLFormElement | null>(null)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const submitLabel = computed(() =>
     props.run.state === 'failed' && application.value === props.run.application
-      ? 'Reinstall'
-      : 'Install'
+      ? copy.value.reinstall
+      : copy.value.install
   )
 
   const chooseApplication = () =>
@@ -72,7 +78,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: () => submitLabel.value,
-    group: 'Drawer',
+    group: copy.value.drawerShortcutGroup,
     element: formEl,
     when: () => open.value && props.available.length > 0 && !props.installing,
     handler: () => formEl.value?.requestSubmit()
@@ -89,7 +95,7 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="`Install ${integration.name}`"
+        :aria-label="copy.installFormAriaLabel(integration.name)"
         novalidate
         @submit.prevent="(event: Event) => emit('submit', event)"
       >
@@ -111,7 +117,7 @@
             >
               <DrawerTitle>{{ integration.name }}</DrawerTitle>
               <span class="text-body-xs text-(--text-muted)"
-                >by <bdi>{{ integration.vendor }}</bdi></span
+                >{{ copy.byVendor }} <bdi>{{ integration.vendor }}</bdi></span
               >
             </div>
           </div>
@@ -123,14 +129,14 @@
               key="alert-1"
               v-if="run.state === 'succeeded'"
               severity="success"
-              :label="`${integration.name} is installed on ${run.application}. It runs from the next request.`"
+              :label="copy.installedAlert(integration.name, run.application)"
             />
             <Alert
               key="alert-2"
               v-else-if="run.state === 'failed'"
               severity="danger"
-              :label="`${integration.name} wasn't installed on ${run.application}. ${run.reason}`"
-              :action-label="available.length ? 'Choose another application' : ''"
+              :label="copy.failedAlert(integration.name, run.application, run.reason)"
+              :action-label="available.length ? copy.chooseAnotherApplication : ''"
               @action="chooseApplication"
             />
 
@@ -138,18 +144,24 @@
 
             <KeyValueList
               :columns="2"
-              aria-label="Integration details"
+              :aria-label="copy.detailsAriaLabel"
             >
-              <KeyValueList.Item label="Publisher"
+              <KeyValueList.Item :label="copy.detailPublisher"
                 ><bdi>{{ integration.vendor }}</bdi></KeyValueList.Item
               >
-              <KeyValueList.Item label="Category">{{ integration.category }}</KeyValueList.Item>
-              <KeyValueList.Item label="Context">{{ contextLabel }}</KeyValueList.Item>
-              <KeyValueList.Item label="Version">{{ integration.version }}</KeyValueList.Item>
-              <KeyValueList.Item label="Updated">{{ integration.updated }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.detailCategory">{{
+                integration.category
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.detailContext">{{ contextLabel }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.detailVersion">{{
+                integration.version
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.detailUpdated">{{
+                integration.updated
+              }}</KeyValueList.Item>
               <KeyValueList.Item
                 v-if="integration.installedOn.length"
-                label="Installed on"
+                :label="copy.detailInstalledOn"
                 >{{ integration.installedOn.join(', ') }}</KeyValueList.Item
               >
             </KeyValueList>
@@ -162,12 +174,9 @@
                 id="integration-overview"
                 class="text-heading-2xs text-(--text-default)"
               >
-                Overview
+                {{ copy.overview }}
               </h3>
-              <p class="m-0 text-body-sm text-(--text-default)">
-                Installing adds a function instance to the application you choose and one rule that
-                runs it. Its settings can be changed at any time from Configure.
-              </p>
+              <p class="m-0 text-body-sm text-(--text-default)">{{ copy.overviewBody }}</p>
             </section>
 
             <section
@@ -178,14 +187,14 @@
                 id="integration-permissions"
                 class="text-heading-2xs text-(--text-default)"
               >
-                Permissions
+                {{ copy.permissions }}
               </h3>
               <ul class="m-0 flex list-none flex-col gap-(--spacing-sm) p-0">
                 <li
                   v-for="permission in [
-                    'Read the application’s rules',
-                    'Add a function instance to the application',
-                    'Add one rule that runs the function'
+                    copy.permissionReadRules,
+                    copy.permissionAddInstance,
+                    copy.permissionAddRule
                   ]"
                   :key="permission"
                   class="flex items-center gap-(--spacing-sm) text-body-sm text-(--text-muted)"
@@ -208,7 +217,7 @@
                 id="integration-install"
                 class="text-heading-2xs text-(--text-default)"
               >
-                {{ integration.installedOn.length ? 'Install on another application' : 'Install' }}
+                {{ integration.installedOn.length ? copy.installOnAnother : copy.install }}
               </h3>
               <Field
                 v-if="available.length"
@@ -216,11 +225,11 @@
                 :disabled="installing"
                 required
               >
-                <Field.Label>Application</Field.Label>
+                <Field.Label>{{ copy.application }}</Field.Label>
                 <Select
                   v-model="application"
                   size="medium"
-                  placeholder="Select an application"
+                  :placeholder="copy.selectApplication"
                 >
                   <Select.Trigger class="w-full" />
                   <Select.Content>
@@ -233,17 +242,17 @@
                   </Select.Content>
                 </Select>
                 <Field.Error v-if="invalid">
-                  Select the application to install {{ integration.name }} on.
+                  {{ copy.applicationRequired(integration.name) }}
                 </Field.Error>
                 <Field.Description v-else>
-                  The integration runs on every request to this application.
+                  {{ copy.applicationDescription }}
                 </Field.Description>
               </Field>
               <p
                 v-else
                 class="m-0 text-body-sm text-(--text-muted)"
               >
-                {{ integration.name }} is installed on every application.
+                {{ copy.installedEverywhere(integration.name) }}
               </p>
             </section>
           </div>
@@ -253,7 +262,7 @@
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               v-if="integration.installedOn.length"
-              label="Configure"
+              :label="copy.configure"
               icon="az az-settings"
               variant="outline"
               size="medium"

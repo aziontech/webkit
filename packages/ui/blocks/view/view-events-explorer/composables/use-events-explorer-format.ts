@@ -3,6 +3,7 @@ import { useLocale } from '@aziontech/ui/use-locale'
 import { type MaybeRefOrGetter, toValue } from 'vue'
 
 import { formatFieldValue, isDate } from '../lib/event-log'
+import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type { EventsExplorerField } from '../view-events-explorer.vue'
 
 /** The formatters of the explorer, written in its time zone and locale. */
@@ -22,7 +23,8 @@ export interface UseEventsExplorerFormatReturn {
 }
 
 export function useEventsExplorerFormat(
-  timeZone: MaybeRefOrGetter<string>
+  timeZone: MaybeRefOrGetter<string>,
+  copy: () => EventsExplorerCopy
 ): UseEventsExplorerFormatReturn {
   const { formatDate, formatNumber } = useLocale()
 
@@ -52,13 +54,13 @@ export function useEventsExplorerFormat(
   const formatPeriod = (value: FilterMenuValue) => {
     if (!value || typeof value !== 'object') return ''
     const { start, end } = value
-    if (!start) return end ? `Until ${formatEventClock(end)}` : ''
+    if (!start) return end ? copy().until(formatEventClock(end)) : ''
     const sameDay = end && dayFormat(start) === dayFormat(end)
     const from = `${dayFormat(start)}, ${formatEventClock(start)}`
-    if (!end) return `Since ${from}`
+    if (!end) return copy().since(from)
     return sameDay
-      ? `${from} to ${formatEventClock(end)}`
-      : `${from} to ${dayFormat(end)}, ${formatEventClock(end)}`
+      ? copy().periodSpan(from, formatEventClock(end))
+      : copy().periodSpan(from, `${dayFormat(end)}, ${formatEventClock(end)}`)
   }
 
   const formatEventValue = (field: EventsExplorerField | undefined, value: unknown) =>

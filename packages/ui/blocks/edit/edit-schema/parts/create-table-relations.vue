@@ -2,20 +2,29 @@
   import AttributeEditor from '@aziontech/ui/attribute-editor'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import { computed } from 'vue'
 
   import type { SchemaEditorRelation, SchemaEditorTable } from '../edit-schema.vue'
-  import { ON_DELETE } from '../lib/column-types'
+  import { onDeleteOptions } from '../lib/column-types'
   import { type DraftColumn, relationDefinition } from '../lib/draft-table'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  const props = defineProps<{
-    tables: SchemaEditorTable[]
-    columns: DraftColumn[]
-    errors: (Record<string, string> | undefined)[]
-    disabled: boolean
-    newItem: () => SchemaEditorRelation
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tables: SchemaEditorTable[]
+      columns: DraftColumn[]
+      errors: (Record<string, string> | undefined)[]
+      disabled: boolean
+      newItem: () => SchemaEditorRelation
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const relations = defineModel<SchemaEditorRelation[]>('relations', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const referenceColumns = (relation: SchemaEditorRelation) =>
     props.tables.find((item) => item.name === relation.table)?.columns ?? []
@@ -23,28 +32,28 @@
 
 <template>
   <SettingsGroup
-    label="Foreign keys"
-    hint="Optional. Tie a column to a row in another table, so a value that does not exist there is refused."
+    :label="copy.foreignKeysGroup"
+    :hint="copy.foreignKeysGroupHint"
   >
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
       <AttributeEditor
         v-model:items="relations"
-        :definition="relationDefinition"
+        :definition="relationDefinition(copy)"
         :errors="errors"
         :new-item="newItem"
         :disabled="disabled"
         size="large"
-        add-button-label="Add foreign key"
-        remove-button-label="Remove foreign key"
-        empty-title="No foreign keys."
-        aria-label="Foreign keys"
+        :add-button-label="copy.addForeignKey"
+        :remove-button-label="copy.removeForeignKey"
+        :empty-title="copy.noForeignKeys"
+        :aria-label="copy.foreignKeysLabel"
       >
         <template #cell-column="{ item, invalid }">
           <Select
             v-model="item.column"
             size="large"
             class="w-full"
-            placeholder="Column"
+            :placeholder="copy.columnPlaceholder"
             :invalid="invalid"
           >
             <Select.Trigger />
@@ -63,7 +72,7 @@
             v-model="item.table"
             size="large"
             class="w-full"
-            placeholder="Table"
+            :placeholder="copy.tablePlaceholder"
             :invalid="invalid"
             @update:model-value="item.references = ''"
           >
@@ -83,7 +92,7 @@
             v-model="item.references"
             size="large"
             class="w-full"
-            placeholder="Column"
+            :placeholder="copy.columnPlaceholder"
             :invalid="invalid"
             :disabled="!item.table"
           >
@@ -107,7 +116,7 @@
             <Select.Trigger />
             <Select.Content>
               <Select.Item
-                v-for="option in ON_DELETE"
+                v-for="option in onDeleteOptions(copy)"
                 :key="option.value"
                 :value="option.value"
                 >{{ option.label }}</Select.Item

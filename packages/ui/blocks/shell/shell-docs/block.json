@@ -62,7 +62,7 @@
     "name": "Default",
     "file": "shell-docs.vue"
   },
-  "files": ["injection-key.ts", "sample.ts"],
+  "files": ["injection-key.ts", "sample.ts", "docs-copy.ts"],
   "variants": [
     {
       "name": "Article",

@@ -9,7 +9,7 @@
   import { computed } from 'vue'
 
   import type { DetailEnvironmentRecord } from '../detail-environment.vue'
-  import { BRANCH_MODE, POLICY, ROBOTS } from '../lib/environment-vocabulary'
+  import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
 
   export interface EnvironmentSummaryCardProps {
     /** The environment; null while it loads. */
@@ -18,23 +18,30 @@
     servingVersion?: string
     /** The version a running deployment builds; empty when none runs. */
     deployingVersion?: string
+    /** Replaces any string of the copy catalog, key by key. */
+    labels?: Partial<EnvironmentCopy>
   }
 
   const props = withDefaults(defineProps<EnvironmentSummaryCardProps>(), {
     servingVersion: '',
-    deployingVersion: ''
+    deployingVersion: '',
+    labels: () => ({})
   })
 
   const { formatRelativeTime, formatList, formatNumber } = useLocale()
+  const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
   const created = computed(() =>
     props.environment
-      ? `${formatRelativeTime(props.environment.createdAt)} by ${props.environment.createdBy}`
+      ? copy.value.createdBy(
+          formatRelativeTime(props.environment.createdAt),
+          props.environment.createdBy
+        )
       : ''
   )
   const ranges = computed(() => props.environment?.ipAllowlist ?? [])
   const rangeCount = computed(() => {
     const count = ranges.value.length
-    return `IP allowlist, ${formatNumber(count)} ${count === 1 ? 'entry' : 'entries'}`
+    return copy.value.allowlistCount(count, formatNumber(count))
   })
 </script>
 
@@ -69,13 +76,13 @@
         >
           <StatusIndicator
             :severity="servingVersion ? 'success' : 'neutral'"
-            :label="servingVersion ? `Serving ${servingVersion}` : 'No deployment'"
+            :label="servingVersion ? copy.serving(servingVersion) : copy.noDeployment"
           />
           <StatusIndicator
             v-if="deployingVersion"
             severity="info"
             loading
-            :label="`Deploying ${deployingVersion}`"
+            :label="copy.deploying(deployingVersion)"
           />
         </div>
       </div>
@@ -83,36 +90,36 @@
         <KeyValueList
           :columns="3"
           :loading="!environment"
-          aria-label="Environment details"
+          :aria-label="copy.details"
         >
-          <KeyValueList.Item label="Service">
+          <KeyValueList.Item :label="copy.service">
             <Link
               :label="environment?.service.name ?? ''"
               :href="`/workloads/${environment?.service.id ?? ''}`"
               size="small"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item label="Deployment policy">
+          <KeyValueList.Item :label="copy.deploymentPolicy">
             <span class="flex flex-col">
-              <span>{{ environment ? POLICY[environment.deploymentPolicy].label : '' }}</span>
+              <span>{{ environment ? copy.policy[environment.deploymentPolicy].label : '' }}</span>
               <span class="text-body-sm text-(--text-muted)">{{
-                environment ? POLICY[environment.deploymentPolicy].meaning : ''
+                environment ? copy.policy[environment.deploymentPolicy].meaning : ''
               }}</span>
             </span>
           </KeyValueList.Item>
-          <KeyValueList.Item label="Robots policy">
+          <KeyValueList.Item :label="copy.robotsPolicy">
             <span class="flex flex-col">
-              <span>{{ environment ? ROBOTS[environment.robotsPolicy].label : '' }}</span>
+              <span>{{ environment ? copy.robots[environment.robotsPolicy].label : '' }}</span>
               <span class="text-body-sm text-(--text-muted)">{{
-                environment ? ROBOTS[environment.robotsPolicy].meaning : ''
+                environment ? copy.robots[environment.robotsPolicy].meaning : ''
               }}</span>
             </span>
           </KeyValueList.Item>
-          <KeyValueList.Item label="Access">
+          <KeyValueList.Item :label="copy.access">
             <span
               v-if="!ranges.length"
               key="public"
-              >Public</span
+              >{{ copy.accessPublic }}</span
             >
             <span
               v-else
@@ -127,22 +134,22 @@
               >
             </span>
           </KeyValueList.Item>
-          <KeyValueList.Item label="Branch tracking">
+          <KeyValueList.Item :label="copy.branchTracking">
             <span
               v-if="environment?.branchTracking"
               key="tracking"
             >
-              {{ BRANCH_MODE[environment.branchTracking.mode] }}
+              {{ copy.branchMode[environment.branchTracking.mode] }}
               <code class="text-body-code-sm">{{ environment.branchTracking.branch }}</code>
             </span>
             <span
               v-else
               key="off"
               class="text-(--text-muted)"
-              >Off</span
+              >{{ copy.off }}</span
             >
           </KeyValueList.Item>
-          <KeyValueList.Item label="Deployment Setting">
+          <KeyValueList.Item :label="copy.deploymentSetting">
             <Link
               v-if="environment?.deploymentSetting"
               key="setting"
@@ -154,17 +161,17 @@
               v-else
               key="none"
               class="text-(--text-muted)"
-              >None</span
+              >{{ copy.none }}</span
             >
           </KeyValueList.Item>
-          <KeyValueList.Item label="ID">
+          <KeyValueList.Item :label="copy.id">
             <CopyText
               :value="environment?.id ?? ''"
-              aria-label="Copy environment ID"
+              :aria-label="copy.copyId"
               size="small"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item label="Created">{{ created }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.created">{{ created }}</KeyValueList.Item>
         </KeyValueList>
       </div>
     </template>

@@ -189,6 +189,7 @@ Then delete `sample.ts` and its import, and give `fields` its own list. A log th
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/events-explorer-copy.ts`; pass `labels` with any key (`{ searchAriaLabel: 'Buscar eventos' }`) to replace it.
 - **Search:** placeholder names what is searched, e.g. "Search events, hosts, paths or addresses"; `aria-label` "Search events".
 - **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
 - **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."
@@ -268,6 +269,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-events-explorer/composables/use-simulated-refresh.ts`
 - `blocks/view/view-events-explorer/lib/event-log.ts`
 - `blocks/view/view-events-explorer/lib/event-query.ts`
+- `blocks/view/view-events-explorer/lib/events-explorer-copy.ts`
 - `blocks/view/view-events-explorer/parts/document-field-search.vue`
 - `blocks/view/view-events-explorer/parts/event-document.vue`
 - `blocks/view/view-events-explorer/parts/events-table.vue`

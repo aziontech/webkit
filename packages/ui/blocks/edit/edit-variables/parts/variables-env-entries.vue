@@ -1,10 +1,11 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import { ref, useId, watch } from 'vue'
+  import { computed, ref, useId, watch } from 'vue'
 
   import { useVariablesFormContext } from '../composables/use-variables-form'
   import { closePastePanel } from '../lib/paste-report'
-  import { plural, type VariablesPair } from '../lib/variables-format'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
+  import type { VariablesPair } from '../lib/variables-format'
   import EnvPastePanel from './env-paste-panel.vue'
   import VariablesEntries from './variables-entries.vue'
 
@@ -13,9 +14,15 @@
     active?: boolean
     /** The text the Paste .env panel opens on. */
     seed?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  const props = withDefaults(defineProps<VariablesEnvEntriesProps>(), { active: false, seed: '' })
+  const props = withDefaults(defineProps<VariablesEnvEntriesProps>(), {
+    active: false,
+    seed: '',
+    labels: () => ({})
+  })
 
   const form = useVariablesFormContext()
   const { view } = form
@@ -25,6 +32,7 @@
   const pasteText = ref('')
   const pasteStatus = ref('')
   const pasteToggleEl = ref<{ $el?: HTMLElement } | null>(null)
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
   watch(
     () => props.active,
@@ -41,18 +49,18 @@
   const onApply = async (_event: MouseEvent, pairs: VariablesPair[]) => {
     if (!pairs.length) return
     form.mergePairs(pairs)
-    pasteStatus.value = `${plural(pairs.length, 'variable', 'variables')} added from the pasted text.`
+    pasteStatus.value = copy.value.envAdded(copy.value.variablesCount(pairs.length))
     pasteText.value = ''
     await onCancel()
   }
 </script>
 
 <template>
-  <VariablesEntries>
+  <VariablesEntries :labels="labels">
     <template #toolbar>
       <Button
         ref="pasteToggleEl"
-        label="Paste .env"
+        :label="copy.pasteEnv"
         icon="az az-clipboard"
         variant="outline"
         size="medium"
@@ -67,6 +75,7 @@
         v-if="pasteOpen"
         :id="pasteId"
         v-model="pasteText"
+        :labels="labels"
         @apply="onApply"
         @cancel="onCancel"
       />

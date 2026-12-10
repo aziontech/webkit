@@ -15,15 +15,21 @@
     SchemaEditorColumnForm,
     SchemaEditorTable
   } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import ColumnTypeSelect from './column-type-select.vue'
   import DrawerFormFooter from './drawer-form-footer.vue'
 
-  const props = defineProps<{
-    table: SchemaEditorTable | undefined
-    submitting: boolean
-    defaultColumn: Partial<SchemaEditorColumnForm>
-    defaultSubmitted: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      table: SchemaEditorTable | undefined
+      submitting: boolean
+      defaultColumn: Partial<SchemaEditorColumnForm>
+      defaultSubmitted: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: Event, column: SchemaEditorColumn]
@@ -31,6 +37,8 @@
 
   const open = defineModel<boolean>('open', { required: true })
   const typeQuery = defineModel<string>('typeQuery', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const blankColumn = (): SchemaEditorColumnForm => ({
     name: '',
@@ -44,9 +52,9 @@
   const columnNameError = computed(() => {
     if (!columnSubmitted.value) return ''
     const name = columnForm.name.trim()
-    if (!name) return 'This field is required.'
+    if (!name) return copy.value.fieldRequired
     if (props.table?.columns.some((column) => column.name === name.toLowerCase())) {
-      return `${props.table.name} already has a column named ${name}.`
+      return copy.value.columnNameTaken(props.table.name, name)
     }
     return ''
   })
@@ -82,15 +90,15 @@
     <DrawerContent>
       <form
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Add column"
+        :aria-label="copy.addColumn"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Add column</DrawerTitle>
+            <DrawerTitle>{{ copy.addColumn }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              The column is added at the end of {{ table?.name }}.
+              {{ copy.addColumnDescription(table?.name ?? '') }}
             </p>
           </div>
         </PanelHeader>
@@ -99,77 +107,71 @@
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Add column</legend>
+            <legend class="sr-only">{{ copy.addColumn }}</legend>
             <SettingsGroup
-              label="Column"
-              hint="Its name, type and the value rows get when they leave it empty."
+              :label="copy.columnGroup"
+              :hint="copy.columnGroupHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
                 <Field :invalid="!!columnNameError">
-                  <Field.Label>Name</Field.Label>
+                  <Field.Label>{{ copy.nameLabel }}</Field.Label>
                   <Input
                     v-model="columnForm.name"
                     size="large"
                     class="w-full"
-                    placeholder="column_name"
+                    :placeholder="copy.columnNamePlaceholder"
                     autocomplete="off"
                   />
                   <Field.Error v-if="columnNameError">{{ columnNameError }}</Field.Error>
                 </Field>
                 <Field>
-                  <Field.Label>Type</Field.Label>
+                  <Field.Label>{{ copy.typeLabel }}</Field.Label>
                   <ColumnTypeSelect
                     v-model:type="columnForm.type"
                     v-model:query="typeQuery"
+                    :labels="labels"
                     searchable
                   />
                 </Field>
                 <Field>
-                  <Field.Label>Default value</Field.Label>
+                  <Field.Label>{{ copy.defaultValueLabel }}</Field.Label>
                   <Input
                     v-model="columnForm.defaultValue"
                     size="large"
                     class="w-full"
-                    placeholder="NULL"
+                    :placeholder="copy.nullPlaceholder"
                     autocomplete="off"
                   />
-                  <Field.Description
-                    >Applies to rows that do not supply a value. Leave it empty for NULL, or use an
-                    expression such as now().</Field.Description
-                  >
+                  <Field.Description>{{ copy.defaultValueDescription }}</Field.Description>
                 </Field>
               </div>
             </SettingsGroup>
             <SettingsGroup
-              label="Constraints"
-              hint="A primary key is always NOT NULL, so turning it on also turns on Not null."
+              :label="copy.constraintsGroup"
+              :hint="copy.constraintsGroupHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
                 <Field orientation="horizontal">
                   <Field.Content>
-                    <Field.Title>Primary key</Field.Title>
-                    <Field.Description
-                      >Use this column as the table's primary key.</Field.Description
-                    >
+                    <Field.Title>{{ copy.primaryKey }}</Field.Title>
+                    <Field.Description>{{ copy.primaryKeyDescription }}</Field.Description>
                   </Field.Content>
                   <Switch
                     v-model="columnForm.primaryKey"
-                    aria-label="Primary key"
+                    :aria-label="copy.primaryKey"
                   />
                 </Field>
                 <Field orientation="horizontal">
                   <Field.Content>
-                    <Field.Title>Not null</Field.Title>
+                    <Field.Title>{{ copy.notNull }}</Field.Title>
                     <Field.Description>{{
-                      columnForm.primaryKey
-                        ? 'Always on for a primary key.'
-                        : 'Require a value in every row.'
+                      columnForm.primaryKey ? copy.notNullAlwaysOn : copy.notNullDescription
                     }}</Field.Description>
                   </Field.Content>
                   <Switch
                     :model-value="columnForm.notNull || columnForm.primaryKey"
                     :disabled="columnForm.primaryKey"
-                    aria-label="Not null"
+                    :aria-label="copy.notNull"
                     @update:model-value="(value) => (columnForm.notNull = !!value)"
                   />
                 </Field>
@@ -178,7 +180,8 @@
           </fieldset>
         </PanelBody>
         <DrawerFormFooter
-          submit-label="Add column"
+          :submit-label="copy.addColumn"
+          :labels="labels"
           :submitting="submitting"
           @cancel="open = false"
         />

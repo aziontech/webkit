@@ -115,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `domains-card-copy.ts`; pass `labels` with any key (`{ addDomain: 'Adicionar domínio' }`) to replace it.
 - **Column headers:** short nouns without punctuation, e.g. "Domain", "Environment", "Policy", "Certificate".
 - **Add action:** `Add <object>` in sentence case, e.g. "Add domain"; never "Create" inside a resource.
 - **Count:** a number and the noun, singular or plural, e.g. "1 domain", "3 domains".
@@ -160,3 +161,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/detail/detail-domains-card/detail-domains-card.vue` (`Default`)
 - `blocks/detail/detail-domains-card/sample.ts`
+- `blocks/detail/detail-domains-card/domains-card-copy.ts`

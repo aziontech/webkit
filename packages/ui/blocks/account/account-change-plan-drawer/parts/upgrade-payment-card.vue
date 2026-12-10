@@ -6,9 +6,11 @@
   import Input from '@aziontech/ui/input'
   import PaymentBrand from '@aziontech/ui/payment-brand'
   import Select, { type SelectOptionItem } from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
   import type { ChangePlanDrawerCard } from '../account-change-plan-drawer.vue'
   import { type CardField, cardFieldIds } from '../change-plan-card'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradePaymentCardProps {
     /** The country choices. */
@@ -21,9 +23,13 @@
     declined: boolean
     /** The upgrade request is in flight. */
     submitting: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradePaymentCardProps>()
+  const props = withDefaults(defineProps<UpgradePaymentCardProps>(), {
+    labels: () => ({})
+  })
 
   const cardForm = defineModel<ChangePlanDrawerCard>('form', { required: true })
   const cardErrors = defineModel<Record<CardField, string>>('errors', { required: true })
@@ -34,6 +40,11 @@
     update: []
   }>()
 
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
+
   const fieldState = (field: CardField) => ({
     required: true,
     invalid: !!cardErrors.value[field]
@@ -42,7 +53,7 @@
 
 <template>
   <Card
-    title="Payment method"
+    :title="copy.paymentMethod"
     :padded="false"
   >
     <template #default>
@@ -53,11 +64,11 @@
         >
           <PaymentBrand brand="visa" />
           <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
-            Ending in {{ cardOnFile }}
+            {{ copy.endingIn(cardOnFile) }}
           </p>
           <Button
             id="card-change"
-            label="Change"
+            :label="copy.change"
             variant="outline"
             size="small"
             :disabled="submitting"
@@ -69,21 +80,21 @@
             v-if="declined"
             severity="danger"
             size="small"
-            label="The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again."
+            :label="copy.declinedAlert"
           />
           <fieldset
             class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Payment method</legend>
+            <legend class="sr-only">{{ copy.paymentMethod }}</legend>
             <Field v-bind="fieldState('holder')">
-              <Field.Label :for="cardFieldIds.holder">Cardholder name</Field.Label>
+              <Field.Label :for="cardFieldIds.holder">{{ copy.holder }}</Field.Label>
               <Input
                 :id="cardFieldIds.holder"
                 v-model="cardForm.holder"
                 name="cardholderName"
                 size="large"
-                placeholder="Jane A. Doe"
+                :placeholder="copy.holderPlaceholder"
                 autocomplete="cc-name"
                 @update:model-value="cardErrors.holder = ''"
               />
@@ -92,11 +103,11 @@
               }}</Field.Description>
             </Field>
             <Field>
-              <Field.Label for="card-country">Country or region</Field.Label>
+              <Field.Label for="card-country">{{ copy.cardCountry }}</Field.Label>
               <Select
                 :options="countryOptions"
                 v-model="cardForm.country"
-                placeholder="Select an option"
+                :placeholder="copy.selectPlaceholder"
                 size="large"
               >
                 <Select.Trigger id="card-country" />
@@ -104,7 +115,7 @@
               </Select>
             </Field>
             <Field v-bind="fieldState('number')">
-              <Field.Label :for="cardFieldIds.number">Card number</Field.Label>
+              <Field.Label :for="cardFieldIds.number">{{ copy.number }}</Field.Label>
               <Input
                 :id="cardFieldIds.number"
                 v-model="cardForm.number"
@@ -121,23 +132,21 @@
             </Field>
             <div class="grid grid-cols-1 gap-(--spacing-lg) @md:grid-cols-2">
               <Field v-bind="fieldState('expiry')">
-                <Field.Label :for="cardFieldIds.expiry">Expiration date</Field.Label>
+                <Field.Label :for="cardFieldIds.expiry">{{ copy.expiry }}</Field.Label>
                 <Input
                   :id="cardFieldIds.expiry"
                   v-model="cardForm.expiry"
                   name="cardExpiry"
                   size="large"
-                  placeholder="MM / YY"
+                  :placeholder="copy.expiryPlaceholder"
                   autocomplete="cc-exp"
                   inputmode="numeric"
                   @update:model-value="cardErrors.expiry = ''"
                 />
-                <Field.Description>{{
-                  cardErrors.expiry || 'Month and year, as MM/YY.'
-                }}</Field.Description>
+                <Field.Description>{{ cardErrors.expiry || copy.expiryHint }}</Field.Description>
               </Field>
               <Field v-bind="fieldState('code')">
-                <Field.Label :for="cardFieldIds.code">Security code</Field.Label>
+                <Field.Label :for="cardFieldIds.code">{{ copy.code }}</Field.Label>
                 <Input
                   :id="cardFieldIds.code"
                   v-model="cardForm.code"
@@ -148,15 +157,13 @@
                   inputmode="numeric"
                   @update:model-value="cardErrors.code = ''"
                 />
-                <Field.Description>{{
-                  cardErrors.code || '3 or 4 digits on the back.'
-                }}</Field.Description>
+                <Field.Description>{{ cardErrors.code || copy.codeHint }}</Field.Description>
               </Field>
             </div>
             <Alert
               severity="info"
               size="small"
-              label="Sensitive data is handled by a PCI-compliant payment partner."
+              :label="copy.pciNotice"
             />
           </fieldset>
           <div class="flex flex-col gap-(--spacing-sm) @md:flex-row @md:justify-end">
@@ -164,7 +171,7 @@
               <Button
                 class="w-full"
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 :disabled="submitting"
@@ -175,7 +182,7 @@
               <Button
                 class="w-full"
                 type="button"
-                label="Update"
+                :label="copy.update"
                 variant="primary"
                 size="medium"
                 :disabled="submitting"

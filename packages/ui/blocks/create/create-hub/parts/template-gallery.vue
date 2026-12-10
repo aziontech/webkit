@@ -7,14 +7,19 @@
   import ScrollArea from '@aziontech/ui/scroll-area'
   import { computed, ref } from 'vue'
 
+  import { HUB_COPY, type HubCopy } from '../hub-copy'
   import type { CreateHubTemplate, CreateHubTemplateSection } from '../types'
 
   export interface TemplateGalleryProps {
     /** The template sections. */
     sections: CreateHubTemplateSection[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HubCopy>
   }
 
-  const props = defineProps<TemplateGalleryProps>()
+  const props = withDefaults(defineProps<TemplateGalleryProps>(), { labels: () => ({}) })
+
+  const copy = computed<HubCopy>(() => ({ ...HUB_COPY, ...props.labels }))
 
   const templateSearch = ref('')
 
@@ -51,14 +56,14 @@
   <section class="flex w-full min-w-0 flex-col gap-(--layout-group-gap) lg:min-h-0 lg:flex-1">
     <div class="flex flex-col gap-(--spacing-sm)">
       <div class="flex min-h-(--size-8) flex-wrap items-center justify-between gap-(--spacing-md)">
-        <h2 class="text-title-sm text-(--text-default)">Start from template</h2>
+        <h2 class="text-title-sm text-(--text-default)">{{ copy.templatesTitle }}</h2>
 
         <div class="flex w-full shrink-0 items-center sm:w-(--container-3xs)">
           <Input
             v-model="templateSearch"
             size="medium"
-            placeholder="Search templates"
-            aria-label="Search templates"
+            :placeholder="copy.searchTemplates"
+            :aria-label="copy.searchTemplates"
             class="w-full"
           >
             <template #leading>
@@ -73,7 +78,7 @@
       <div class="flex lg:min-h-0 lg:flex-1">
         <ScrollArea
           fade
-          aria-label="Start from template results"
+          :aria-label="copy.templateResults"
           class="w-full"
         >
           <div class="pb-(--spacing-2xs) pe-(--spacing-2xs)">
@@ -81,12 +86,12 @@
               v-if="!filteredSections.length"
               size="small"
               icon="az az-search"
-              title="No templates match"
-              :description="`Nothing is named like “${templateSearch}”.`"
+              :title="copy.noTemplates"
+              :description="copy.noTemplatesDescription(templateSearch)"
             >
               <template #actions>
                 <Button
-                  label="Clear search"
+                  :label="copy.clearSearch"
                   variant="outline"
                   size="small"
                   @click="clear"

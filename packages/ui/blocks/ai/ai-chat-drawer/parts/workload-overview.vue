@@ -4,22 +4,35 @@
   import KeyValueList from '@aziontech/ui/key-value-list'
   import PageHeader from '@aziontech/ui/page-header'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import { computed } from 'vue'
 
-  defineProps<{ open: boolean }>()
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
+  import { sampleWorkload } from '../sample'
+
+  const props = withDefaults(
+    defineProps<{
+      open: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ open: [] }>()
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="layout-column layout-boundary flex min-w-0 flex-col">
     <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
       <PageHeader
-        title="storefront"
-        description="Workload · Production"
+        :title="sampleWorkload.name"
+        :description="sampleWorkload.description"
       >
         <template #actions>
           <Button
-            label="Agent"
+            :label="copy.agent"
             variant="outline"
             size="medium"
             icon="az az-ask-azion"
@@ -33,21 +46,29 @@
           <div class="p-(--spacing-md)">
             <KeyValueList
               :columns="3"
-              aria-label="Workload details"
+              :aria-label="copy.workloadDetails"
             >
-              <KeyValueList.Item label="Status">
+              <KeyValueList.Item :label="copy.status">
                 <StatusIndicator
                   severity="danger"
-                  label="Errors above 30%"
+                  :label="sampleWorkload.status"
                 />
               </KeyValueList.Item>
-              <KeyValueList.Item label="Domains"
-                >www.example.com, shop.example.com</KeyValueList.Item
-              >
-              <KeyValueList.Item label="Origin">api.example.com</KeyValueList.Item>
-              <KeyValueList.Item label="Cache hit ratio">91%</KeyValueList.Item>
-              <KeyValueList.Item label="Last deployment">Today, 13:58</KeyValueList.Item>
-              <KeyValueList.Item label="Region">US East (Washington)</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.domains">{{
+                sampleWorkload.domains
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.origin">{{
+                sampleWorkload.origin
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.cacheHitRatio">{{
+                sampleWorkload.cacheHitRatio
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.lastDeployment">{{
+                sampleWorkload.lastDeployment
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.region">{{
+                sampleWorkload.region
+              }}</KeyValueList.Item>
             </KeyValueList>
           </div>
         </template>

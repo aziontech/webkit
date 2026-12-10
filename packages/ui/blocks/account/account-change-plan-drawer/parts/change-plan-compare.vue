@@ -16,15 +16,20 @@
     ChangePlanDrawerPeriod,
     ChangePlanDrawerPlan
   } from '../account-change-plan-drawer.vue'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface ChangePlanCompareProps {
     /** The tiers to compare. */
     plans: ChangePlanDrawerPlan[]
     /** The billing periods of the switch. */
     periods: { value: ChangePlanDrawerPeriod; label: string }[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  const props = defineProps<ChangePlanCompareProps>()
+  const props = withDefaults(defineProps<ChangePlanCompareProps>(), {
+    labels: () => ({})
+  })
 
   const changePlanOpen = defineModel<boolean>('open', { required: true })
   const changePlanPeriod = defineModel<ChangePlanDrawerPeriod>('period', { required: true })
@@ -32,6 +37,11 @@
   const emit = defineEmits<{
     choose: [event: MouseEvent, plan: ChangePlanDrawerPlan]
   }>()
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 
   const billingPeriods = computed(() => props.periods)
   const pricedPlans = computed(() =>
@@ -45,19 +55,19 @@
     side="end"
     size="large"
   >
-    <DrawerContent aria-label="Change plan">
+    <DrawerContent :aria-label="copy.changePlan">
       <PanelHeader class="w-full">
-        <DrawerTitle>Change plan</DrawerTitle>
+        <DrawerTitle>{{ copy.changePlan }}</DrawerTitle>
       </PanelHeader>
       <PanelBody>
         <div class="@container flex w-full flex-col items-center gap-(--spacing-md)">
           <DrawerDescription class="w-full">
-            Compare what each tier includes before moving the account onto it.
+            {{ copy.compareDescription }}
           </DrawerDescription>
           <ToggleGroup
             v-model="changePlanPeriod"
             :options="billingPeriods"
-            aria-label="Billing period"
+            :aria-label="copy.billingPeriod"
           />
           <div
             data-slot="plan-grid"
@@ -79,7 +89,7 @@
                     </h3>
                     <Tag
                       v-if="plan.current"
-                      label="Current plan"
+                      :label="copy.currentPlan"
                       severity="neutral"
                       size="small"
                     />

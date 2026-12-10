@@ -5,6 +5,7 @@ import {
 } from '@aziontech/ui/use-collection'
 import { computed, type ComputedRef, ref, watch } from 'vue'
 
+import type { CardCopy } from './card-copy'
 import { sampleApplications } from './sample'
 import type { CardViewApplication, CardViewProps } from './view-card.vue'
 
@@ -16,31 +17,33 @@ export interface CardViewField {
   header: string
 }
 
-const FIELD_HEADERS: Record<CardViewField['id'], string> = {
-  status: 'Status',
-  domain: 'Domain',
-  region: 'Region',
-  requests: 'Requests in 24h',
-  owner: 'Owner'
-}
-const fields = (Object.keys(FIELD_HEADERS) as CardViewField['id'][]).map((id): CardViewField => ({
-  id,
-  header: FIELD_HEADERS[id]
-}))
+const FIELD_KEYS = {
+  status: 'fieldStatus',
+  domain: 'fieldDomain',
+  region: 'fieldRegion',
+  requests: 'fieldRequests',
+  owner: 'fieldOwner'
+} as const satisfies Record<CardViewField['id'], keyof CardCopy>
 
-const properties: FilteringProperty[] = [
-  { key: 'name', label: 'Name' },
+const fieldsOf = (copy: CardCopy) =>
+  (Object.keys(FIELD_KEYS) as CardViewField['id'][]).map((id): CardViewField => ({
+    id,
+    header: copy[FIELD_KEYS[id]]
+  }))
+
+const propertiesOf = (copy: CardCopy): FilteringProperty[] => [
+  { key: 'name', label: copy.fieldName },
   {
     key: 'status',
-    label: 'Status',
+    label: copy.fieldStatus,
     options: [{ value: 'Active' }, { value: 'Degraded' }, { value: 'Inactive' }]
   },
   {
     key: 'region',
-    label: 'Region',
+    label: copy.fieldRegion,
     options: [{ value: 'sa-east' }, { value: 'us-east' }, { value: 'eu-west' }]
   },
-  { key: 'requests', label: 'Requests in 24h', type: 'number' }
+  { key: 'requests', label: copy.fieldRequests, type: 'number' }
 ]
 
 export interface UseViewCardReturn {
@@ -54,7 +57,9 @@ export interface UseViewCardReturn {
   removeSelected: () => CardViewApplication[]
 }
 
-export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
+export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): UseViewCardReturn {
+  const fields = computed(() => fieldsOf(copy()))
+  const properties = computed(() => propertiesOf(copy()))
   const applications = computed<CardViewApplication[]>(
     () => source().applications ?? (source().loading || source().error ? [] : sampleApplications)
   )
@@ -95,7 +100,7 @@ export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
   const shownFields = computed(() =>
     collection.preferences.value.columns
       .filter((column) => column.visible)
-      .map((column) => fields.find((field) => field.id === column.id))
+      .map((column) => fields.value.find((field) => field.id === column.id))
       .filter((field): field is CardViewField => field !== undefined)
   )
 

@@ -10,6 +10,7 @@
   import SwitcherControls from './parts/switcher-controls.vue'
   import SwitcherFigures from './parts/switcher-figures.vue'
   import { sampleViewData, sampleViews } from './sample'
+  import { SWITCHER_COPY, type SwitcherCopy } from './switcher-copy'
   import { useDashboardSwitcher } from './use-dashboard-switcher'
 
   /** The period a platform view reads. */
@@ -80,6 +81,9 @@
     breakdown: BarListItem[]
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type DashboardSwitcherLabels = Partial<SwitcherCopy>
+
   export interface DashboardSwitcherProps {
     /** The dashboards in the switcher. Left out, the sample views render. */
     views?: DashboardSwitcherView[]
@@ -89,13 +93,16 @@
     loading?: boolean
     /** Why the view could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DashboardSwitcherLabels
   }
 
   const props = withDefaults(defineProps<DashboardSwitcherProps>(), {
     views: undefined,
     data: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -106,6 +113,8 @@
   const view = defineModel<string>('view', { default: 'traffic' })
   const period = defineModel<DashboardSwitcherPeriod>('period', { default: '24h' })
   const quarter = defineModel<DashboardSwitcherQuarter>('quarter', { default: 'q4' })
+
+  const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
 
   const views = computed(() => props.views ?? sampleViews)
   const active = computed(
@@ -130,7 +139,8 @@
   const filters = ref<FilterMenuModel>({ period: [period.value] })
   const { quarters, filterFields, periodInfo, formatters } = useDashboardSwitcher({
     period,
-    filters
+    filters,
+    copy: () => copy.value
   })
 
   const activeIndex = ref<number | null>(null)
@@ -146,14 +156,14 @@
   >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Dashboards"
-        description="Traffic, security and business views across every workload, plus a layout of your own."
+        :title="copy.title"
+        :description="copy.description"
       />
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the dashboard. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-switcher__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -167,6 +177,7 @@
         :filter-fields="filterFields"
         :quarters="quarters"
         :refetching="refetching"
+        :labels="labels"
         @refresh="(event: MouseEvent) => emit('refresh', event)"
       />
 
@@ -181,9 +192,10 @@
           :figures="active.figures"
           :values="data?.figures ?? null"
           :formatters="formatters"
-          :delta-label="active.ownPeriod ? 'vs previous quarter' : periodInfo.comparison"
+          :delta-label="active.ownPeriod ? copy.comparisonQuarter : periodInfo.comparison"
           :loading="firstLoad"
           :error="error"
+          :labels="labels"
         />
 
         <SwitcherCharts
@@ -195,6 +207,7 @@
           :error="error"
           :loading="firstLoad"
           :refetching="refetching"
+          :labels="labels"
         />
       </section>
     </div>

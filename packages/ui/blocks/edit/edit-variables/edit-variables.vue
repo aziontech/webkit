@@ -10,6 +10,7 @@
   import { computed, nextTick, ref, watch } from 'vue'
 
   import { provideVariablesForm, useVariablesForm } from './composables/use-variables-form'
+  import { VARIABLES_COPY, type VariablesCopy } from './lib/variables-copy'
   import {
     cloneKey,
     insertAfter,
@@ -88,7 +89,12 @@
     defaultOpen?: boolean
     /** A fixed moment the Last modified times read (a test, a server render). Left out, the real clock; the sample uses its own. */
     now?: Date
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: VariablesLabels
   }
+
+  /** The block's own copy; any key replaces the English default. */
+  export type VariablesLabels = Partial<VariablesCopy>
 
   const props = withDefaults(defineProps<VariablesProps>(), {
     variables: undefined,
@@ -96,7 +102,8 @@
     saving: false,
     saveError: '',
     defaultOpen: false,
-    now: undefined
+    now: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -105,6 +112,8 @@
     clone: [event: Event, variable: VariablesVariable]
     delete: [event: Event, variable: VariablesVariable]
   }>()
+
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
   const source = computed<VariablesVariable[]>(
     () => props.variables ?? (props.loading ? [] : sampleVariables)
@@ -116,7 +125,7 @@
   watch(
     source,
     (next) => {
-      rows.value = next.map(withType)
+      rows.value = next.map((variable) => withType(copy.value, variable))
     },
     { immediate: true }
   )
@@ -149,14 +158,18 @@
     emit('delete', event, pending.value)
     rows.value = rows.value.filter((variable) => variable.id !== pending.value?.id)
     deleteOpen.value = false
-    toast.success(`${key} deleted.`)
+    toast.success(copy.value.variableDeleted(key))
   }
 
   const cloneRow = (event: Event, row: VariablesRow) => {
-    const copy = touched({ ...row, id: newVariableId(), key: cloneKey(rows.value, row.key) })
+    const clone = touched(copy.value, {
+      ...row,
+      id: newVariableId(),
+      key: cloneKey(rows.value, row.key)
+    })
     emit('clone', event, row)
-    rows.value = insertAfter(rows.value, row.id, copy)
-    toast.success(`${row.key} cloned as ${copy.key}.`)
+    rows.value = insertAfter(rows.value, row.id, clone)
+    toast.success(copy.value.variableCloned(row.key, clone.key))
   }
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: VariablesRow) => {
@@ -173,7 +186,8 @@
 
   const form = useVariablesForm({
     existingKeys,
-    lockedSecret: () => Boolean(editing.value?.secret)
+    lockedSecret: () => Boolean(editing.value?.secret),
+    copy: () => copy.value
   })
   provideVariablesForm(form)
 
@@ -181,11 +195,13 @@
   const saveError = ref(props.defaultOpen ? props.saveError : '')
   const pendingSave = ref<VariablesSavePayload | null>(null)
 
-  const drawerTitle = computed(() => (editing.value ? 'Edit variable' : 'Create variable'))
+  const drawerTitle = computed(() =>
+    editing.value ? copy.value.editDrawerTitle : copy.value.createDrawerTitle
+  )
   const drawerDescription = computed(() => {
-    if (!editing.value) return 'Create one or more variables and define where they are available.'
-    if (editing.value.secret) return 'Leave the value empty to keep the saved secret.'
-    return 'Change the key, value or scope of this variable.'
+    if (!editing.value) return copy.value.createDrawerDescription
+    if (editing.value.secret) return copy.value.editSecretDescription
+    return copy.value.editDescription
   })
 
   watch(drawerOpen, (isOpen) => {
@@ -195,7 +211,7 @@
       current
         ? [form.createEntry(current.key, current.secret ? '' : current.value, current.secret)]
         : [form.createEntry()],
-      current ? scopesFor(current.scope) : createScopes()
+      current ? scopesFor(copy.value, current.scope) : createScopes(copy.value)
     )
     pendingSave.value = null
     saveError.value = ''
@@ -203,15 +219,17 @@
 
   const finishSave = ({ variable, values }: VariablesSavePayload) => {
     if (variable) {
-      rows.value = updateRow(rows.value, variable.id, values)
-      toast.success(`${values[0]?.key} updated.`)
+      rows.value = updateRow(copy.value, rows.value, variable.id, values)
+      toast.success(copy.value.variableUpdated(values[0]?.key ?? ''))
     } else {
       rows.value = [
-        ...values.map((value) => touched({ ...value, id: newVariableId() })),
+        ...values.map((value) => touched(copy.value, { ...value, id: newVariableId() })),
         ...rows.value
       ]
       toast.success(
-        values.length === 1 ? `${values[0]?.key} created.` : `${values.length} variables created.`
+        values.length === 1
+          ? copy.value.variableCreated(values[0]?.key ?? '')
+          : copy.value.variablesCreated(values.length)
       )
     }
     editing.value = null
@@ -264,13 +282,13 @@
   >
     <div class="layout-column layout-boundary flex flex-col">
       <PageHeader
-        title="Variables"
-        description="Configure variable names, values, and settings for use across your projects."
+        :title="copy.pageTitle"
+        :description="copy.pageDescription"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             href="https://example.com/docs/variables"
@@ -278,7 +296,7 @@
             size="medium"
           />
           <Button
-            label="Create variable"
+            :label="copy.createVariable"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -290,6 +308,7 @@
       <VariablesList
         :rows="rows"
         :loading="loading"
+        :labels="labels"
         @refresh="refresh"
         @create="openCreate"
         @row-action="onRowAction"
@@ -303,7 +322,8 @@
         <VariablesDrawerForm
           :title="drawerTitle"
           :description="drawerDescription"
-          shortcut-label="Save variable"
+          :shortcut-label="copy.saveShortcut"
+          :labels="labels"
           :active="drawerOpen"
           :submitting="submitting"
           :save-error="saveError"
@@ -313,27 +333,27 @@
           <VariablesEntries
             :editing="!!editing"
             :secret-locked="Boolean(editing?.secret)"
+            :labels="labels"
           />
-          <VariablesScopeGroup />
+          <VariablesScopeGroup :labels="labels" />
         </VariablesDrawerForm>
       </Drawer>
 
       <ConfirmDialog
         v-model:open="deleteOpen"
-        title="Delete variable"
+        :title="copy.deleteTitle"
         size="medium"
-        confirm-label="Delete variable"
+        :confirm-label="copy.deleteConfirm"
         :confirmation-phrase="pending?.key ?? ''"
         @confirm="confirmDelete"
       >
         <div class="flex flex-col gap-(--spacing-md)">
           <Alert
             severity="warning"
-            label="Once confirmed, this action can't be reversed."
+            :label="copy.deleteWarning"
           />
           <p class="m-0 text-body-sm text-(--text-muted)">
-            The selected variable will be deleted, and services in its scope stop reading it on
-            their next deployment.
+            {{ copy.deleteConsequence }}
           </p>
         </div>
       </ConfirmDialog>

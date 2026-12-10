@@ -8,8 +8,10 @@
   import Illustration from '@aziontech/ui/illustration'
   import SearchTrigger from '@aziontech/ui/search-trigger'
   import { useConsoleLayout } from '@aziontech/ui/use-console-layout'
+  import { computed } from 'vue'
 
   import type { HomeDashboardDomainAvailability } from '../dashboard-home.vue'
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import HomeDomainCheck from './home-domain-check.vue'
 
   export interface HomeFirstAccessProps {
@@ -21,11 +23,14 @@
     domainAvailability?: HomeDashboardDomainAvailability
     /** What the app knows about the coding agent's first call. */
     agentConnection?: AgentSetupCardConnection
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
   }
 
-  withDefaults(defineProps<HomeFirstAccessProps>(), {
+  const props = withDefaults(defineProps<HomeFirstAccessProps>(), {
     domainAvailability: undefined,
-    agentConnection: undefined
+    agentConnection: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -40,6 +45,8 @@
 
   const layout = useConsoleLayout({ optional: true })
 
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
+
   const openSearch = () => layout?.openSearch()
 </script>
 
@@ -50,14 +57,14 @@
         <div class="flex flex-col items-center gap-(--spacing-xs)">
           <p class="text-center text-body-md text-(--text-muted)">{{ greeting }}, {{ name }}</p>
           <h1 class="text-balance text-center text-title-md text-(--text-default)">
-            Let's build something new.
+            {{ copy.firstAccessTitle }}
           </h1>
         </div>
 
         <div class="flex w-full max-w-(--container-2xl) flex-col items-stretch">
           <SearchTrigger
             class="w-full"
-            label="Search resources, pages and commands"
+            :label="copy.searchLabel"
             @open="openSearch"
           />
         </div>
@@ -77,15 +84,14 @@
                 class="flex flex-1 flex-col gap-(--spacing-md) px-(--spacing-sm) pb-(--spacing-sm) pt-(--spacing-md)"
               >
                 <div class="flex flex-1 flex-col gap-(--spacing-xs)">
-                  <h3 class="text-label-md text-(--text-default)">Ship something new</h3>
+                  <h3 class="text-label-md text-(--text-default)">{{ copy.shipTitle }}</h3>
                   <p class="text-pretty text-body-sm text-(--text-muted)">
-                    Deploy a static site or a full-stack app, with compute, AI, storage and media on
-                    the same build.
+                    {{ copy.shipDescription }}
                   </p>
                 </div>
                 <div class="flex items-center gap-(--spacing-xs)">
                   <Button
-                    label="Create project"
+                    :label="copy.createProject"
                     variant="outline"
                     size="medium"
                     @click="(event) => emit('create-project', event)"
@@ -108,15 +114,15 @@
                 class="flex flex-1 flex-col gap-(--spacing-md) px-(--spacing-sm) pb-(--spacing-sm) pt-(--spacing-md)"
               >
                 <div class="flex flex-1 flex-col gap-(--spacing-xs)">
-                  <h3 class="text-label-md text-(--text-default)">Add a domain</h3>
+                  <h3 class="text-label-md text-(--text-default)">{{ copy.domainTitle }}</h3>
                   <p class="text-pretty text-body-sm text-(--text-muted)">
-                    Register a new one or bring your own. DNS, automatic HTTPS and DDoS protection
-                    come with it.
+                    {{ copy.domainDescription }}
                   </p>
                 </div>
                 <div class="flex items-center gap-(--spacing-xs)">
                   <HomeDomainCheck
                     :domain-availability="domainAvailability"
+                    :labels="labels"
                     @check-domain="(value) => emit('check-domain', value)"
                     @register-domain="(event, value) => emit('register-domain', event, value)"
                   />

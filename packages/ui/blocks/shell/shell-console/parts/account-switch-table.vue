@@ -8,7 +8,9 @@
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import Tag, { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
   import type { ShellConsoleSwitchAccount } from '../sample'
 
   /** One row of the account tree, with its depth and its level's look. */
@@ -29,7 +31,16 @@
     typeVariant?: TagVariant
   }
 
-  defineProps<{ rows: ShellConsoleAccountRow[]; loading: boolean; currentId: string }>()
+  const props = withDefaults(
+    defineProps<{
+      rows: ShellConsoleAccountRow[]
+      loading: boolean
+      currentId: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ConsoleCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     toggle: [event: MouseEvent, row: ShellConsoleAccountRow]
@@ -38,12 +49,14 @@
 
   const accountQuery = defineModel<string>('query', { required: true })
 
-  const accountColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', principal: true, grow: 3 },
-    { accessorKey: 'typeLabel', header: 'Type', minWidth: 140 },
-    { accessorKey: 'id', header: 'ID', minWidth: 120 },
-    { accessorKey: 'clientId', header: 'Client ID', minWidth: 120 }
-  ]
+  const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
+
+  const accountColumns = computed<TableColumn[]>(() => [
+    { accessorKey: 'name', header: copy.value.columnName, principal: true, grow: 3 },
+    { accessorKey: 'typeLabel', header: copy.value.columnType, minWidth: 140 },
+    { accessorKey: 'id', header: copy.value.columnId, minWidth: 120 },
+    { accessorKey: 'clientId', header: copy.value.columnClientId, minWidth: 120 }
+  ])
 </script>
 
 <template>
@@ -55,7 +68,7 @@
         row-key="id"
         :bordered="false"
         :loading="loading"
-        aria-label="Accounts"
+        :aria-label="copy.accounts"
       >
         <template #cell-name="{ row }">
           <div
@@ -67,7 +80,9 @@
               :icon="row.expanded ? 'az az-chevron-down' : 'az az-chevron-right'"
               variant="ghost"
               size="small"
-              :aria-label="row.expanded ? `Collapse ${row.name}` : `Expand ${row.name}`"
+              :aria-label="
+                row.expanded ? copy.collapseAccount(row.name) : copy.expandAccount(row.name)
+              "
               :aria-expanded="row.expanded"
               :disabled="Boolean(accountQuery.trim())"
               @click="(event: MouseEvent) => emit('toggle', event, row)"
@@ -92,7 +107,7 @@
             />
             <Tag
               v-if="row.id === currentId"
-              label="Current"
+              :label="copy.currentTag"
               severity="success"
               size="small"
             />
@@ -123,12 +138,12 @@
           <EmptyState
             size="small"
             icon="az az-search"
-            title="No accounts match your search"
-            :description="`Nothing in this tree matches “${accountQuery}”.`"
+            :title="copy.noAccountsTitle"
+            :description="copy.noAccountsDescription(accountQuery)"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="accountQuery = ''"

@@ -13,8 +13,10 @@
   import Textarea from '@aziontech/ui/textarea'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import { useVariablesFormContext, type VariablesEntry } from '../composables/use-variables-form'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
   import { SECRET_MASK } from '../lib/variables-rows'
 
   export interface VariablesEntriesProps {
@@ -22,9 +24,15 @@
     editing?: boolean
     /** The edited variable is a saved secret: its Secret checkbox is locked. */
     secretLocked?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  withDefaults(defineProps<VariablesEntriesProps>(), { editing: false, secretLocked: false })
+  const props = withDefaults(defineProps<VariablesEntriesProps>(), {
+    editing: false,
+    secretLocked: false,
+    labels: () => ({})
+  })
 
   defineSlots<{
     /** Tools placed before Upload. */
@@ -50,25 +58,24 @@
     pickEnvFile
   } = useVariablesFormContext()
 
-  const SECRET_HINT =
-    'Secret values are hidden and write-only after saving. Once saved as a secret, this behavior cannot be changed.'
-  const VIEW_OPTIONS = [
-    { label: 'Form', value: 'Form' },
-    { label: 'JSON', value: 'JSON' }
-  ]
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
+  const viewOptions = computed(() => [
+    { label: copy.value.viewForm, value: 'Form' },
+    { label: copy.value.viewJson, value: 'JSON' }
+  ])
 
   const fieldId = (entry: VariablesEntry, part: string) => `${formId}-${part}-${entry.id}`
   const messageId = (entry: VariablesEntry, part: string) => `${fieldId(entry, part)}-message`
   const secretTooltip = (entry: VariablesEntry) =>
-    entry.secret ? 'The value is hidden and write-only.' : 'Mark as secret'
+    entry.secret ? copy.value.secretOnTooltip : copy.value.markSecret
   const secretAriaLabel = (entry: VariablesEntry) =>
-    entry.secret ? 'Unmark as secret' : 'Mark as secret'
+    entry.secret ? copy.value.unmarkSecret : copy.value.markSecret
 </script>
 
 <template>
   <SettingsGroup
-    label="Variables"
-    hint="Store values your services read at runtime. Add one row per variable, or import a .env file."
+    :label="copy.variablesSection"
+    :hint="copy.variablesHint"
   >
     <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
       <div
@@ -77,7 +84,7 @@
       >
         <slot name="toolbar" />
         <Button
-          label="Upload"
+          :label="copy.upload"
           icon="az az-upload"
           variant="outline"
           size="medium"
@@ -85,8 +92,8 @@
         />
         <ToggleGroup
           v-model="view"
-          :options="VIEW_OPTIONS"
-          aria-label="Variables view"
+          :options="viewOptions"
+          :aria-label="copy.viewAriaLabel"
           size="medium"
         />
       </div>
@@ -99,9 +106,9 @@
           :min-items="1"
           :limit="editing ? 1 : undefined"
           :add-disabled="!canAdd"
-          add-button-label="Add variable"
-          remove-button-label="Remove variable"
-          aria-label="Variables"
+          :add-button-label="copy.addVariable"
+          :remove-button-label="copy.removeVariable"
+          :aria-label="copy.entriesAriaLabel"
         >
           <template #row="{ item, index, remove, removable, removeLabel }">
             <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
@@ -113,7 +120,7 @@
                 >
                   <InputGroupAddon>
                     <span class="inline-block w-20">
-                      <Field.Label :for="fieldId(item, 'key')">Key</Field.Label>
+                      <Field.Label :for="fieldId(item, 'key')">{{ copy.keyLabel }}</Field.Label>
                     </span>
                   </InputGroupAddon>
                   <InputGroupInput
@@ -128,7 +135,7 @@
                   />
                   <Tooltip
                     v-if="removable"
-                    content="Remove variable"
+                    :content="copy.removeVariable"
                   >
                     <IconButton
                       icon="az az-trash"
@@ -149,7 +156,7 @@
                 >
                   <InputGroupAddon>
                     <span class="inline-block w-20">
-                      <Field.Label :for="fieldId(item, 'value')">Value</Field.Label>
+                      <Field.Label :for="fieldId(item, 'value')">{{ copy.valueLabel }}</Field.Label>
                     </span>
                   </InputGroupAddon>
                   <InputGroupInput
@@ -164,13 +171,13 @@
                   />
                   <Tooltip
                     v-if="item.secret"
-                    :content="item.visible ? 'Hide value' : 'Show value'"
+                    :content="item.visible ? copy.hideValue : copy.showValue"
                   >
                     <IconButton
                       :icon="item.visible ? 'az az-eye-off' : 'az az-eye'"
                       variant="outline"
                       size="large"
-                      :aria-label="item.visible ? 'Hide value' : 'Show value'"
+                      :aria-label="item.visible ? copy.hideValue : copy.showValue"
                       :aria-pressed="item.visible"
                       @click="item.visible = !item.visible"
                     />
@@ -181,7 +188,9 @@
                         orientation="horizontal"
                         :disabled="secretLocked"
                       >
-                        <Field.Label :for="fieldId(item, 'secret')">Secret</Field.Label>
+                        <Field.Label :for="fieldId(item, 'secret')">{{
+                          copy.secretLabel
+                        }}</Field.Label>
                         <Checkbox
                           v-model="item.secret"
                           :id="fieldId(item, 'secret')"
@@ -207,15 +216,11 @@
               >{{ valueError(item)?.message }}</FieldError
             >
           </template>
-          <template #limit>Edit one variable at a time.</template>
+          <template #limit>{{ copy.editLimit }}</template>
           <template #info>
             <FieldDescription
-              >For example, the key API_URL with the value https://api.example.com.<template
-                v-if="!editing"
-              >
-                Paste JSON or .env contents into an empty key field to create one row per
-                variable.</template
-              ></FieldDescription
+              >{{ copy.entryExample
+              }}<template v-if="!editing"> {{ copy.pasteIntoKeyHint }}</template></FieldDescription
             >
           </template>
         </AttributeEditor>
@@ -224,12 +229,12 @@
       <template v-else>
         <Textarea
           v-model="jsonText"
-          aria-label="Variables JSON"
+          :aria-label="copy.jsonAriaLabel"
           :invalid="!!jsonError"
           :aria-describedby="jsonError ? formId + '-json-message' : undefined"
         />
         <FieldDescription>
-          Use a JSON object format, for example:
+          {{ copy.jsonFormatHint }}
           <code class="text-label-code-sm">{"API_URL":"https://example.com"}</code>
         </FieldDescription>
         <FieldError
@@ -239,8 +244,8 @@
         >
       </template>
 
-      <FieldDescription>{{ SECRET_HINT }}</FieldDescription>
-      <FieldError v-if="submitted && noVariables">Add at least one variable.</FieldError>
+      <FieldDescription>{{ copy.secretHint }}</FieldDescription>
+      <FieldError v-if="submitted && noVariables">{{ copy.noVariables }}</FieldError>
     </div>
   </SettingsGroup>
 </template>

@@ -79,6 +79,7 @@ To go live, point the links at the app's routes:
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `auth-copy.ts`; pass `labels` with any key (`{ documentation: 'Documentação' }`) to replace it.
 - **Documentation button:** one noun, sentence case, no icon-only variant: `Documentation`.
 - **Brand link label:** names the destination: `Azion home`.
 
@@ -110,3 +111,4 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-au
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add top-bar/top-bar-auth`.
 
 - `blocks/top-bar/top-bar-auth/top-bar-auth.vue` (`Default`)
+- `blocks/top-bar/top-bar-auth/auth-copy.ts`

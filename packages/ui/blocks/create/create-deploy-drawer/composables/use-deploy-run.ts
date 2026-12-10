@@ -1,6 +1,7 @@
 import { toast } from '@aziontech/ui/toast'
 import { onScopeDispose, type Ref, ref, watch } from 'vue'
 
+import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
 import type { DeployDrawerValues } from '../types'
 
 const RUN_MS = 3200
@@ -29,6 +30,8 @@ export interface UseDeployRunOptions {
   start: (values: DeployDrawerValues) => { title: string; description: string }
   /** How the run ends; attempt counts the runs, from 1. */
   finish: (values: DeployDrawerValues, attempt: number) => DeployRunOutcome
+  /** Copy that replaces the English defaults, key by key. */
+  labels?: Partial<DeployDrawerCopy>
 }
 
 /** What `useDeployRun` returns. */
@@ -39,6 +42,7 @@ export interface UseDeployRunReturn {
 
 export function useDeployRun(options: UseDeployRunOptions): UseDeployRunReturn {
   const { toastId, open, defaults, initialValues } = options
+  const copy: DeployDrawerCopy = { ...DEPLOY_DRAWER_COPY, ...options.labels }
   const deployed = ref<DeployDrawerValues | null>(null)
   let timer: ReturnType<typeof setTimeout> | undefined
   let attempts = 0
@@ -60,8 +64,8 @@ export function useDeployRun(options: UseDeployRunOptions): UseDeployRunReturn {
     attempts += 1
     const attempt = attempts
     const actions = [
-      { label: 'Edit', onClick: edit },
-      { label: 'Redeploy', onClick: startRun }
+      { label: copy.toastEdit, onClick: edit },
+      { label: copy.toastRedeploy, onClick: startRun }
     ]
     const loading = options.start(values)
     toast.loading(loading.title, { id: toastId, description: loading.description })

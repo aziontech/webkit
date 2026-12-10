@@ -6,24 +6,37 @@ import type {
   RevocationListStatus,
   RevocationListValues
 } from '../view-revocation-lists.vue'
-import { STATUS_OPTIONS } from './revocation-status'
+import type { RevocationListsCopy } from './revocation-lists-copy'
+import { STATUS_OPTIONS, statusLabel } from './revocation-status'
 
 export type RevocationListRow = RevocationList & { status: RevocationListStatus }
 
-export const REVOCATION_LIST_COLUMNS: TableColumn[] = [
-  { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-  { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 128 },
-  { accessorKey: 'issuer', header: 'Issuer', sortable: true, grow: 2, narrow: false },
-  { accessorKey: 'revokedCount', header: 'Revoked', sortable: true, align: 'end', narrow: false },
-  { accessorKey: 'usedBy', header: 'Used by', minWidth: 112, narrow: false },
+export const revocationListColumns = (copy: RevocationListsCopy): TableColumn[] => [
+  {
+    accessorKey: 'name',
+    header: copy.columnName,
+    sortable: true,
+    principal: true,
+    hideable: false
+  },
+  { accessorKey: 'status', header: copy.columnStatus, sortable: true, minWidth: 128 },
+  { accessorKey: 'issuer', header: copy.columnIssuer, sortable: true, grow: 2, narrow: false },
+  {
+    accessorKey: 'revokedCount',
+    header: copy.columnRevoked,
+    sortable: true,
+    align: 'end',
+    narrow: false
+  },
+  { accessorKey: 'usedBy', header: copy.columnUsedBy, minWidth: 112, narrow: false },
   {
     accessorKey: 'nextUpdate',
-    header: 'Next update',
+    header: copy.columnNextUpdate,
     sortable: true,
     minWidth: 104,
     narrow: false
   },
-  { accessorKey: 'id', header: 'ID', minWidth: 80, narrow: false },
+  { accessorKey: 'id', header: copy.columnId, minWidth: 80, narrow: false },
   { id: 'actions', type: 'action', hideable: false }
 ]
 
@@ -52,10 +65,19 @@ export const sampleRowFrom = (
   modifiedBy: 'Jane Doe'
 })
 
-export const revocationListProperties = (serverMode: boolean): FilteringProperty[] => [
-  { key: 'name', label: 'Name' },
-  { key: 'issuer', label: 'Issuer' },
+export const revocationListProperties = (
+  copy: RevocationListsCopy,
+  serverMode: boolean
+): FilteringProperty[] => [
+  { key: 'name', label: copy.propertyName },
+  { key: 'issuer', label: copy.propertyIssuer },
   ...(serverMode
     ? []
-    : [{ key: 'status', label: 'Status', options: STATUS_OPTIONS.map((value) => ({ value })) }])
+    : [
+        {
+          key: 'status',
+          label: copy.propertyStatus,
+          options: STATUS_OPTIONS.map((value) => ({ value, label: statusLabel(copy, value) }))
+        }
+      ])
 ]

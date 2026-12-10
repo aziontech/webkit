@@ -6,6 +6,7 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { DEPLOY_SUCCESS_COPY, type DeploySuccessCopy } from './lib/deploy-success-copy'
   import ConnectPaths from './parts/connect-paths.vue'
   import DeploymentCard from './parts/deployment-card.vue'
   import { sampleDeployment, sampleNextSteps, sampleResources } from './sample'
@@ -23,6 +24,9 @@
     DeploySuccessSource
   } from './types'
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type DeploySuccessLabels = Partial<DeploySuccessCopy>
+
   export interface DeploySuccessProps {
     /** The outcome heading. */
     title?: string
@@ -36,15 +40,18 @@
     nextSteps?: DeploySuccessNextStep[]
     /** Resource name the Get started commands link; empty leaves the Get started section out. */
     getStarted?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeploySuccessLabels
   }
 
   const props = withDefaults(defineProps<DeploySuccessProps>(), {
-    title: 'Resource deployed',
-    description: 'You deployed a new resource.',
+    title: '',
+    description: '',
     deployment: undefined,
     resources: undefined,
     nextSteps: undefined,
-    getStarted: ''
+    getStarted: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -54,17 +61,24 @@
     manage: [event: MouseEvent]
   }>()
 
-  const recommendedBadge: IntegrationCardBadge[] = [{ label: 'Recommended', variant: 'primary' }]
+  const copy = computed<DeploySuccessCopy>(() => ({ ...DEPLOY_SUCCESS_COPY, ...props.labels }))
+
+  const recommendedBadge = computed<IntegrationCardBadge[]>(() => [
+    { label: copy.value.recommended, variant: 'primary' }
+  ])
 
   const currentDeployment = computed(() =>
     props.deployment === undefined ? sampleDeployment : props.deployment
   )
   const source = computed(() => currentDeployment.value?.source)
-  const lead = computed(() => (source.value ? `${props.description} Source:` : props.description))
+  const description = computed(() => props.description || copy.value.description)
+  const lead = computed(() =>
+    source.value ? copy.value.sourceLead(description.value) : description.value
+  )
   const currentResources = computed(() => props.resources ?? sampleResources)
   const currentNextSteps = computed(() => props.nextSteps ?? sampleNextSteps)
   const manageLabel = computed(() =>
-    currentDeployment.value ? 'Manage service' : 'Manage resource'
+    currentDeployment.value ? copy.value.manageService : copy.value.manageResource
   )
 </script>
 
@@ -81,7 +95,9 @@
           <header
             class="animate-content-enter motion-reduce:animate-none flex w-full flex-col gap-(--spacing-2xs)"
           >
-            <h1 class="text-balance text-title-md text-(--text-default)">{{ title }}</h1>
+            <h1 class="text-balance text-title-md text-(--text-default)">
+              {{ title || copy.title }}
+            </h1>
             <p
               class="flex flex-wrap items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
             >
@@ -101,10 +117,11 @@
             <DeploymentCard
               v-if="currentDeployment"
               :deployment="currentDeployment"
+              :labels="labels"
             />
 
             <section class="flex flex-col gap-(--spacing-sm)">
-              <h2 class="text-label-md text-(--text-default)">Resources</h2>
+              <h2 class="text-label-md text-(--text-default)">{{ copy.resources }}</h2>
               <Card :padded="false">
                 <template #default>
                   <Item.List>
@@ -132,7 +149,7 @@
                       </Item.Content>
                       <Item.Actions>
                         <Tag
-                          :label="resource.state === 'bound' ? 'Bound' : 'Created'"
+                          :label="resource.state === 'bound' ? copy.stateBound : copy.stateCreated"
                           :severity="resource.state === 'bound' ? 'info' : 'success'"
                           size="small"
                         />
@@ -144,7 +161,7 @@
             </section>
 
             <section class="flex flex-col gap-(--spacing-sm)">
-              <h2 class="text-label-md text-(--text-default)">Next steps</h2>
+              <h2 class="text-label-md text-(--text-default)">{{ copy.nextSteps }}</h2>
               <div
                 class="grid grid-cols-1 gap-(--spacing-sm)"
                 data-testid="create-deploy-success__next-steps"
@@ -165,6 +182,7 @@
             <ConnectPaths
               v-if="getStarted"
               :get-started="getStarted"
+              :labels="labels"
             />
 
             <div class="flex self-end max-sm:self-stretch">

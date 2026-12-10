@@ -10,6 +10,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import { SIDEBAR_FRAME_CLASS } from '../lib/sidebar-frame'
   import type { QueryEditorTable } from '../types'
 
@@ -24,12 +25,15 @@
     unavailable?: boolean
     /** The table search the panel opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<TablesSidebarProps>(), {
     loading: false,
     unavailable: false,
-    defaultSearch: ''
+    defaultSearch: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -44,6 +48,8 @@
 
   /** Whether the panel is open. */
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
   const tableSearch = ref(props.defaultSearch)
   const filteredTables = computed(() => {
@@ -60,34 +66,34 @@
       v-model:open="open"
       resizable
       collapsible
-      aria-label="Tables"
-      collapse-aria-label="Hide the tables panel"
-      expand-aria-label="Show the tables panel"
-      resize-aria-label="Resize the tables panel"
+      :aria-label="copy.tablesAriaLabel"
+      :collapse-aria-label="copy.tablesCollapseAriaLabel"
+      :expand-aria-label="copy.tablesExpandAriaLabel"
+      :resize-aria-label="copy.tablesResizeAriaLabel"
     >
       <template #header>
         <div class="flex flex-col gap-(--spacing-sm) px-(--spacing-xs)">
           <div class="flex items-center justify-between gap-(--spacing-xs)">
-            <span class="text-heading-2xs text-(--text-default)">Tables</span>
+            <span class="text-heading-2xs text-(--text-default)">{{ copy.tablesTitle }}</span>
             <div class="flex items-center gap-(--spacing-2xs)">
-              <Tooltip content="Refresh tables">
+              <Tooltip :content="copy.refreshTables">
                 <IconButton
                   icon="az az-refresh"
                   variant="outline"
                   size="small"
-                  aria-label="Refresh tables"
+                  :aria-label="copy.refreshTables"
                   @click="(event: MouseEvent) => emit('refresh-tables', event)"
                 />
               </Tooltip>
               <Tooltip
                 v-if="!unavailable"
-                content="Create table"
+                :content="copy.createTable"
               >
                 <IconButton
                   icon="az az-plus"
                   variant="outline"
                   size="small"
-                  aria-label="Create table"
+                  :aria-label="copy.createTable"
                   @click="(event: MouseEvent) => emit('create-table', event)"
                 />
               </Tooltip>
@@ -97,8 +103,8 @@
             v-model="tableSearch"
             size="medium"
             class="w-full"
-            placeholder="Search tables"
-            aria-label="Search tables"
+            :placeholder="copy.searchTablesPlaceholder"
+            :aria-label="copy.searchTablesAriaLabel"
             :disabled="unavailable"
           >
             <template #leading>
@@ -116,7 +122,7 @@
           class="flex flex-col gap-(--spacing-xs) px-(--spacing-xs) py-(--spacing-sm)"
           role="status"
           aria-busy="true"
-          aria-label="Loading tables"
+          :aria-label="copy.loadingTables"
         >
           <Skeleton
             v-for="line in 4"
@@ -128,23 +134,23 @@
           v-else-if="unavailable"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
         >
-          Tables not available
+          {{ copy.tablesUnavailableTitle }}
         </p>
         <p
           v-else-if="!tables.length"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
         >
-          No tables created yet
+          {{ copy.noTablesCreated }}
         </p>
         <EmptyState
           v-else-if="!filteredTables.length"
           size="small"
           icon="az az-search"
-          :title="`No tables match “${tableSearch}”`"
+          :title="copy.noTablesMatch(tableSearch)"
         >
           <template #actions>
             <Button
-              label="Clear search"
+              :label="copy.clearSearch"
               variant="outline"
               size="small"
               @click="tableSearch = ''"
@@ -181,19 +187,19 @@
               @select="(event, value) => emit('table-action', event, value, table)"
             >
               <DropdownMenu.Trigger>
-                <Tooltip :content="`Actions for ${table.name}`">
+                <Tooltip :content="copy.actionsFor(table.name)">
                   <IconButton
                     icon="az az-ellipsis"
                     variant="ghost"
                     size="small"
-                    :aria-label="`Actions for ${table.name}`"
+                    :aria-label="copy.actionsFor(table.name)"
                   />
                 </Tooltip>
               </DropdownMenu.Trigger>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="delete"
-                  label="Delete table"
+                  :label="copy.deleteTable"
                   severity="danger"
                 >
                   <template #leading

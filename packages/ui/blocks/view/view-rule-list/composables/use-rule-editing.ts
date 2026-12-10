@@ -1,8 +1,16 @@
 import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, ref, type WritableComputedRef } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  ref,
+  toValue,
+  type WritableComputedRef
+} from 'vue'
 
 import { type RuleForm, type RuleSeed, seedFor } from '../lib/rule-builder'
 import { phaseLabel } from '../lib/rule-list'
+import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 import { sampleApplicationRules } from '../sample'
 import type { RuleListPhase, RuleListRule } from '../view-rule-list.vue'
 
@@ -28,27 +36,29 @@ export interface UseRuleEditingReturn {
   applyRule: (form: RuleForm) => void
 }
 
-const updatedRule = (row: RuleListRule, form: RuleForm): RuleListRule => ({
+const updatedRule = (row: RuleListRule, form: RuleForm, author: string): RuleListRule => ({
   ...row,
   name: form.name.trim(),
   description: form.description.trim(),
   active: form.active,
   modified: new Date(),
-  author: 'You'
+  author
 })
 
-const createdRule = (id: string, form: RuleForm): RuleListRule => ({
+const createdRule = (id: string, form: RuleForm, author: string): RuleListRule => ({
   id,
   name: form.name.trim(),
   description: form.description.trim(),
   phase: form.phase,
-  author: 'You',
+  author,
   modified: new Date(),
   active: form.active,
   locked: false
 })
 
-export function useRuleEditing(): UseRuleEditingReturn {
+export function useRuleEditing(
+  copy: MaybeRefOrGetter<RuleListCopy> = RULE_LIST_COPY
+): UseRuleEditingReturn {
   const rules = ref<RuleListRule[]>(sampleApplicationRules.map((item) => ({ ...item })))
   const saving = ref(false)
   const builderOpen = ref(false)
@@ -64,20 +74,19 @@ export function useRuleEditing(): UseRuleEditingReturn {
   }
 
   const applyRule = (form: RuleForm) => {
+    const text = toValue(copy)
     const row = editingRow.value
     if (row) {
-      const updated = updatedRule(row, form)
+      const updated = updatedRule(row, form, text.you)
       rules.value = rules.value.map((item) => (item.id === row.id ? updated : item))
-      toast.success(`${updated.name} saved.`, {
-        description: 'The rule runs with its new criteria and behaviors.'
-      })
+      toast.success(text.ruleSaved(updated.name), { description: text.ruleSavedDescription })
       return
     }
-    const created = createdRule(`re-new-${(createdCount += 1)}`, form)
+    const created = createdRule(`re-new-${(createdCount += 1)}`, form, text.you)
     rules.value = [...rules.value, created]
-    toast.success(`${created.name} added.`, {
-      description: `It runs last in the ${phaseLabel(form.phase)} phase. Move it to change when it runs.`,
-      actions: [{ label: 'Edit', onClick: () => openRule(created) }]
+    toast.success(text.ruleAdded(created.name), {
+      description: text.ruleAddedDescription(phaseLabel(form.phase, text)),
+      actions: [{ label: text.edit, onClick: () => openRule(created) }]
     })
   }
 

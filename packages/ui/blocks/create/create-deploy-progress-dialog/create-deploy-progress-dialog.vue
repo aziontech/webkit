@@ -17,6 +17,10 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+  import {
+    DEPLOY_PROGRESS_DIALOG_COPY,
+    type DeployProgressDialogCopy
+  } from './deploy-progress-dialog-copy'
   import { sampleRunningItems } from './sample'
 
   /** Where one Deployment Setting is in the run. */
@@ -36,11 +40,16 @@
     message?: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type DeployProgressDialogLabels = Partial<DeployProgressDialogCopy>
+
   export interface DeployProgressDialogProps {
     /** The resource being deployed, shown as the page heading. */
     resourceName?: string
     /** Every Deployment Setting of the run with its status. Left out, the sample renders. */
     items?: DeployProgressDialogItem[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployProgressDialogLabels
   }
 
   interface StatusMeta {
@@ -50,7 +59,8 @@
 
   const props = withDefaults(defineProps<DeployProgressDialogProps>(), {
     resourceName: 'web-app',
-    items: undefined
+    items: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -67,12 +77,17 @@
 
   const RUN_TOAST = 'deploy-progress-dialog-run'
 
-  const STATUS_TAG: Record<DeployProgressDialogStatus, StatusMeta> = {
-    queued: { label: 'Queued', severity: 'neutral' },
-    deploying: { label: 'Deploying', severity: 'info' },
-    done: { label: 'Done', severity: 'success' },
-    failed: { label: 'Failed', severity: 'danger' }
-  }
+  const copy = computed<DeployProgressDialogCopy>(() => ({
+    ...DEPLOY_PROGRESS_DIALOG_COPY,
+    ...props.labels
+  }))
+
+  const STATUS_TAG = computed<Record<DeployProgressDialogStatus, StatusMeta>>(() => ({
+    queued: { label: copy.value.statusQueued, severity: 'neutral' },
+    deploying: { label: copy.value.statusDeploying, severity: 'info' },
+    done: { label: copy.value.statusDone, severity: 'success' },
+    failed: { label: copy.value.statusFailed, severity: 'danger' }
+  }))
 
   const MARK: Partial<Record<DeployProgressDialogStatus, OutcomeIconSeverity>> = {
     done: 'success',
@@ -107,14 +122,18 @@
   const partial = computed(() => !running.value && counts.value.failed > 0)
 
   const filterOptions = computed(() => [
-    { value: 'all', label: 'All' },
+    { value: 'all', label: copy.value.filterAll },
     {
       value: 'remaining',
-      label: `Remaining ${counts.value.total - counts.value.settled}`,
+      label: copy.value.filterRemaining(counts.value.total - counts.value.settled),
       disabled: counts.value.total === counts.value.settled
     },
-    { value: 'failed', label: `Failed ${counts.value.failed}`, disabled: !counts.value.failed },
-    { value: 'done', label: `Done ${counts.value.done}`, disabled: !counts.value.done }
+    {
+      value: 'failed',
+      label: copy.value.filterFailed(counts.value.failed),
+      disabled: !counts.value.failed
+    },
+    { value: 'done', label: copy.value.filterDone(counts.value.done), disabled: !counts.value.done }
   ])
 
   const visibleItems = computed(() => {
@@ -124,25 +143,25 @@
     return items.value.filter((item) => item.status === filter.value)
   })
 
-  const noun = (count: number) => (count === 1 ? 'Deployment Setting' : 'Deployment Settings')
+  const noun = (count: number) => copy.value.settingsNoun(count)
 
   const title = computed(() => {
     const { total, done, failed, settled } = counts.value
-    if (running.value) return `Deploying… ${settled} of ${total} done`
-    if (failed) return `Deployed ${done} of ${total} ${noun(total)}`
-    return `Deployed ${total} ${noun(total)}`
+    if (running.value) return copy.value.titleRunning(settled, total)
+    if (failed) return copy.value.titlePartial(done, total, noun(total))
+    return copy.value.titleDeployed(total, noun(total))
   })
 
   const tally = computed(() =>
     counts.value.failed || running.value
-      ? `${counts.value.done} succeeded, ${counts.value.failed} failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live.`
-      : `All ${counts.value.done} succeeded and are live.`
+      ? copy.value.tallyPartial(counts.value.done, counts.value.failed)
+      : copy.value.tallyDeployed(counts.value.done)
   )
 
   const outcomeSeverity = computed(() => (counts.value.failed ? 'warning' : 'success'))
 
   const emptyLabel = computed(() =>
-    filter.value === 'failed' ? 'Nothing failed.' : 'Nothing in this state.'
+    filter.value === 'failed' ? copy.value.emptyFailed : copy.value.emptyState
   )
 
   const edit = () => {
@@ -179,19 +198,19 @@
     }
     if (running.value) {
       toast.loading(title.value, {
-        description: `${props.resourceName} to every project these settings reach. It keeps running if you leave.`,
+        description: copy.value.toastRunningDescription(props.resourceName),
         id: RUN_TOAST
       })
       return
     }
     if (outcomeSeen.value) return
     const actions = [
-      { label: 'Edit', onClick: edit },
-      { label: 'Redeploy', onClick: redeploy }
+      { label: copy.value.toastEdit, onClick: edit },
+      { label: copy.value.toastRedeploy, onClick: redeploy }
     ]
     if (failed) {
-      toast.error(`Deployed ${done} of ${total} ${noun(total)}.`, {
-        description: `${failed} failed and kept its version. The ones that succeeded stay live.`,
+      toast.error(`${copy.value.titlePartial(done, total, noun(total))}.`, {
+        description: copy.value.toastFailedDescription(failed),
         duration: 0,
         closable: true,
         actions,
@@ -199,8 +218,8 @@
       })
       return
     }
-    toast.success(`Deployed ${total} ${noun(total)}.`, {
-      description: `${props.resourceName} serves every project they reach.`,
+    toast.success(`${copy.value.titleDeployed(total, noun(total))}.`, {
+      description: copy.value.toastDeployedDescription(props.resourceName),
       duration: 0,
       closable: true,
       actions,
@@ -237,7 +256,7 @@
     <header class="flex min-w-0 flex-col gap-(--spacing-2xs)">
       <h1 class="text-balance text-title-md text-(--text-default)">{{ resourceName }}</h1>
       <p class="text-body-md text-(--text-muted)">
-        Deploys to {{ items.length }} {{ noun(items.length) }}, each going live on its own.
+        {{ copy.pageDescription(items.length, noun(items.length)) }}
       </p>
     </header>
     <div
@@ -246,7 +265,7 @@
     >
       <slot name="actions">
         <Button
-          label="Show progress"
+          :label="copy.showProgress"
           variant="outline"
           size="medium"
           icon="az az-list"
@@ -267,7 +286,7 @@
               :severity="outcomeSeverity"
               size="large"
               animated
-              :aria-label="counts.failed ? 'Some failed' : 'Succeeded'"
+              :aria-label="counts.failed ? copy.outcomeSomeFailed : copy.outcomeSucceeded"
               class="shrink-0"
             />
             <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
@@ -288,14 +307,14 @@
               <Progress
                 :value="percent"
                 data-testid="create-deploy-progress-dialog__progress"
-                aria-label="Deploy progress"
+                :aria-label="copy.progressLabel"
                 size="small"
               />
               <p
                 v-if="activeName"
                 class="truncate text-body-sm text-(--text-muted)"
               >
-                Deploying {{ activeName }}
+                {{ copy.deployingName(activeName) }}
               </p>
             </div>
 
@@ -303,14 +322,14 @@
               v-if="running || counts.failed"
               v-model="filter"
               :options="filterOptions"
-              aria-label="Filter deploys by status"
+              :aria-label="copy.filterLabel"
               size="small"
               class="self-start"
             />
 
             <Item.List
               v-if="visibleItems.length"
-              aria-label="Deployment Settings"
+              :aria-label="copy.listLabel"
             >
               <Item
                 v-for="item in visibleItems"
@@ -380,7 +399,7 @@
             >
               <Button
                 class="w-full"
-                label="Retry failed"
+                :label="copy.retryFailed"
                 variant="secondary"
                 size="medium"
                 icon="az az-refresh"
@@ -390,7 +409,7 @@
             <div class="w-full md:w-fit">
               <Button
                 class="w-full"
-                :label="running ? 'Hide' : 'Close'"
+                :label="running ? copy.hide : copy.close"
                 :variant="partial ? 'outline' : 'primary'"
                 size="medium"
                 @click="open = false"

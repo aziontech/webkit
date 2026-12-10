@@ -2,10 +2,24 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from '../lib/revocation-lists-copy'
+
+  export interface RevocationListsEmptyProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RevocationListsCopy>
+  }
+
+  const props = withDefaults(defineProps<RevocationListsEmptyProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     create: [event: MouseEvent]
   }>()
+
+  const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -17,12 +31,12 @@
       <EmptyState
         size="medium"
         icon="az az-shield-check"
-        title="No revocation lists yet"
-        description="Upload the list a certificate authority publishes, so workloads reject the client certificates it revokes."
+        :title="copy.emptyTitle"
+        :description="copy.createDescription"
       >
         <template #actions>
           <Button
-            label="Create revocation list"
+            :label="copy.createRevocationList"
             icon="az az-plus"
             variant="primary"
             size="medium"

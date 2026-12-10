@@ -3,19 +3,25 @@
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
-  import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import { type SelectOptionItem } from '@aziontech/ui/select'
   import { toast } from '@aziontech/ui/toast'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-  import { blankAddress, blankCard, cardErrorsOf, cardFieldIds } from './change-plan-card'
+  import {
+    addressOptionsOf,
+    billingPeriodsOf,
+    blankAddress,
+    blankCard,
+    cardErrorsOf,
+    cardFieldIds
+  } from './change-plan-card'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from './change-plan-drawer-copy'
   import ChangePlanCompare from './parts/change-plan-compare.vue'
   import UpgradeAddressCard from './parts/upgrade-address-card.vue'
   import UpgradeChargeCard from './parts/upgrade-charge-card.vue'
+  import UpgradeFooter from './parts/upgrade-footer.vue'
   import UpgradeIncluded from './parts/upgrade-included.vue'
   import UpgradePaymentCard from './parts/upgrade-payment-card.vue'
   import UpgradeTermsField from './parts/upgrade-terms-field.vue'
@@ -137,6 +143,9 @@
     address: ChangePlanDrawerAddress
   }
 
+  /** The drawers' own copy; any key replaces the English default. */
+  export type ChangePlanDrawerLabels = Partial<ChangePlanDrawerCopy>
+
   export interface ChangePlanDrawerProps {
     /** The tiers to compare. Left out, the sample renders. */
     plans?: ChangePlanDrawerPlan[]
@@ -156,6 +165,8 @@
     declined?: boolean
     /** Why the upgrade failed; shown in an error toast with Retry. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ChangePlanDrawerLabels
   }
 
   const props = withDefaults(defineProps<ChangePlanDrawerProps>(), {
@@ -167,7 +178,8 @@
     terms: false,
     loading: false,
     declined: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -178,8 +190,12 @@
   const changePlanOpen = defineModel<boolean>('open', { default: false })
   const upgradeOpen = defineModel<boolean>('upgradeOpen', { default: false })
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const upgradeFormEl = ref<HTMLFormElement | null>(null)
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 
   const planCards = computed(() => props.plans ?? samplePlans)
   const includedFeatures = computed(() => props.upgradeFeatures ?? sampleUpgradeFeatures)
@@ -200,31 +216,8 @@
   const upgradePeriod = ref<ChangePlanDrawerPeriod>('yearly')
   const termsAccepted = ref(false)
   const termsError = ref('')
-  const billingPeriods: { value: ChangePlanDrawerPeriod; label: string }[] = [
-    { value: 'monthly', label: 'Monthly' },
-    { value: 'yearly', label: 'Yearly' }
-  ]
-  const countryOptions: SelectOptionItem[] = [
-    { value: 'Brazil', label: 'Brazil' },
-    { value: 'Canada', label: 'Canada' },
-    { value: 'Germany', label: 'Germany' },
-    { value: 'Japan', label: 'Japan' },
-    { value: 'United Kingdom', label: 'United Kingdom' },
-    { value: 'United States', label: 'United States' }
-  ]
-
-  const stateOptions: SelectOptionItem[] = [
-    { value: 'California', label: 'California' },
-    { value: 'New York', label: 'New York' },
-    { value: 'Texas', label: 'Texas' },
-    { value: 'Washington', label: 'Washington' }
-  ]
-
-  const cityOptions: SelectOptionItem[] = [
-    { value: 'Los Angeles', label: 'Los Angeles' },
-    { value: 'San Diego', label: 'San Diego' },
-    { value: 'San Francisco', label: 'San Francisco' }
-  ]
+  const billingPeriods = computed(() => billingPeriodsOf(copy.value))
+  const addressOptions = computed(() => addressOptionsOf(copy.value))
 
   const editingCard = ref(false)
   const cardOnFile = ref(sampleCardLast4)
@@ -247,7 +240,7 @@
   }
 
   const validateCard = () => {
-    Object.assign(cardErrors, cardErrorsOf(cardForm))
+    Object.assign(cardErrors, cardErrorsOf(cardForm, copy.value))
     const first = (Object.keys(cardFieldIds) as (keyof typeof cardFieldIds)[]).find(
       (field) => cardErrors[field]
     )
@@ -270,7 +263,7 @@
 
   const declineCard = () => {
     cardDeclined.value = true
-    cardErrors.number = 'The issuer declined this card.'
+    cardErrors.number = copy.value.cardDeclined
     focusById(cardFieldIds.number)
   }
 
@@ -304,7 +297,7 @@
     cardDeclined.value = false
     if (editingCard.value && !validateCard()) return
     if (props.terms && !termsAccepted.value) {
-      termsError.value = 'Accept the Terms of Service and the Privacy Policy to upgrade.'
+      termsError.value = copy.value.termsRequired
       nextTick(() => document.getElementById('checkout-terms')?.focus())
       return
     }
@@ -339,10 +332,13 @@
     () => props.error,
     (message) => {
       if (!message) return
-      toast.error('The upgrade failed. The account is still on Free.', {
+      toast.error(copy.value.upgradeFailed, {
         id: 'upgrade-result',
         description: message,
-        action: { label: 'Retry', onClick: (event: MouseEvent) => submitUpgrade(event) }
+        action: {
+          label: copy.value.retry,
+          onClick: (event: MouseEvent) => submitUpgrade(event)
+        }
       })
     }
   )
@@ -357,14 +353,14 @@
       }
       upgradeOpen.value = false
       changePlanOpen.value = false
-      toast.success('The account was upgraded to Pro.', { id: 'upgrade-result' })
+      toast.success(copy.value.upgraded, { id: 'upgrade-result' })
     }
   )
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Upgrade',
-    group: 'Drawer',
+    label: copy.value.upgrade,
+    group: copy.value.shortcutGroup,
     element: upgradeFormEl,
     when: () => upgradeOpen.value && !submitting.value,
     handler: () => upgradeFormEl.value?.requestSubmit()
@@ -374,7 +370,7 @@
 <template>
   <Button
     data-block="account/account-change-plan-drawer"
-    label="Change plan"
+    :label="copy.changePlan"
     variant="outline"
     size="medium"
     @click="changePlanOpen = true"
@@ -386,6 +382,7 @@
     v-model:period="changePlanPeriod"
     :plans="planCards"
     :periods="billingPeriods"
+    :labels="labels"
     @choose="choosePlan"
   />
 
@@ -399,12 +396,12 @@
       <form
         ref="upgradeFormEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Upgrade to Pro"
+        :aria-label="copy.upgradeTitle"
         novalidate
         @submit.prevent="submitUpgrade"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Upgrade to Pro</DrawerTitle>
+          <DrawerTitle>{{ copy.upgradeTitle }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div
@@ -421,9 +418,11 @@
                   :charge-cards="chargeCards"
                   :billing-periods="billingPeriods"
                   :terms="terms"
+                  :labels="labels"
                 />
                 <UpgradePaymentCard
-                  :country-options="countryOptions"
+                  :country-options="addressOptions.countries"
+                  :labels="labels"
                   :form="cardForm"
                   :errors="cardErrors"
                   :editing="editingCard"
@@ -435,9 +434,10 @@
                   @update="updateCard"
                 />
                 <UpgradeAddressCard
-                  :country-options="countryOptions"
-                  :state-options="stateOptions"
-                  :city-options="cityOptions"
+                  :country-options="addressOptions.countries"
+                  :state-options="addressOptions.states"
+                  :city-options="addressOptions.cities"
+                  :labels="labels"
                   :address="address"
                   :submitting="submitting"
                 />
@@ -446,47 +446,21 @@
                   v-model:accepted="termsAccepted"
                   v-model:error="termsError"
                   :submitting="submitting"
+                  :labels="labels"
                 />
               </div>
-              <UpgradeIncluded :included-features="includedFeatures" />
+              <UpgradeIncluded
+                :included-features="includedFeatures"
+                :labels="labels"
+              />
             </div>
           </div>
         </PanelBody>
-        <PanelFooter>
-          <div
-            class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end"
-          >
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                type="button"
-                label="Cancel"
-                variant="outline"
-                size="medium"
-                :disabled="submitting"
-                @click="upgradeOpen = false"
-              />
-            </div>
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                variant="primary"
-                size="medium"
-                :loading="submitting"
-                type="submit"
-                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
-              >
-                Upgrade
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
-            </div>
-          </div>
-        </PanelFooter>
+        <UpgradeFooter
+          :submitting="submitting"
+          :labels="labels"
+          @cancel="upgradeOpen = false"
+        />
       </form>
     </DrawerContent>
   </Drawer>

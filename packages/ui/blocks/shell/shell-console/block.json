@@ -54,7 +54,7 @@
     "name": "ListPage",
     "file": "shell-console.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "console-copy.ts"],
   "variants": [
     {
       "name": "DetailPage",

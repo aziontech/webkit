@@ -20,6 +20,7 @@
 
   import AllowDialog from './parts/allow-dialog.vue'
   import { sampleMatches } from './sample'
+  import { WAF_TUNING_COPY, type WafTuningCopy } from './waf-tuning-copy'
 
   /** A time range the matches are counted over. */
   export type WafTuningRange = '1h' | '24h' | '7d'
@@ -48,6 +49,9 @@
     reason: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type WafTuningLabels = Partial<WafTuningCopy>
+
   export interface WafTuningProps {
     /** The matched rules for the range. Pass an empty list for a rule set with no match yet. Left out, the sample renders. */
     matches?: WafTuningMatch[]
@@ -67,6 +71,8 @@
     allowing?: boolean
     /** Why the allowed rules were not created, shown at the top of the dialog. */
     allowError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: WafTuningLabels
   }
 
   const props = withDefaults(defineProps<WafTuningProps>(), {
@@ -78,7 +84,8 @@
     defaultReason: '',
     defaultSearch: '',
     allowing: false,
-    allowError: ''
+    allowError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -89,29 +96,31 @@
 
   const range = defineModel<WafTuningRange>('range', { default: '24h' })
 
+  const copy = computed<WafTuningCopy>(() => ({ ...WAF_TUNING_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const RANGES: { value: WafTuningRange; label: string; noun: string }[] = [
-    { value: '1h', label: 'Last hour', noun: 'last hour' },
-    { value: '24h', label: 'Last 24 hours', noun: 'last 24 hours' },
-    { value: '7d', label: 'Last 7 days', noun: 'last 7 days' }
-  ]
+  const ranges = computed<{ value: WafTuningRange; label: string; noun: string }[]>(() => [
+    { value: '1h', label: copy.value.rangeLastHour, noun: copy.value.rangeLastHourNoun },
+    { value: '24h', label: copy.value.rangeLast24Hours, noun: copy.value.rangeLast24HoursNoun },
+    { value: '7d', label: copy.value.rangeLast7Days, noun: copy.value.rangeLast7DaysNoun }
+  ])
   const WIDEST_RANGE: WafTuningRange = '7d'
 
-  const columns: TableColumn[] = [
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'ruleId',
-      header: 'Rule ID',
+      header: copy.value.columnRuleId,
       sortable: true,
       principal: true,
       hideable: false,
       minWidth: 64
     },
-    { accessorKey: 'hits', header: 'Hits', sortable: true, minWidth: 80 },
-    { accessorKey: 'threat', header: 'Threat', grow: 2 },
-    { accessorKey: 'ips', header: 'Top IP addresses', minWidth: 120 },
-    { accessorKey: 'countries', header: 'Top countries', minWidth: 120 },
-    { accessorKey: 'paths', header: 'Top paths', minWidth: 120 }
-  ]
+    { accessorKey: 'hits', header: copy.value.columnHits, sortable: true, minWidth: 80 },
+    { accessorKey: 'threat', header: copy.value.columnThreat, grow: 2 },
+    { accessorKey: 'ips', header: copy.value.columnIps, minWidth: 120 },
+    { accessorKey: 'countries', header: copy.value.columnCountries, minWidth: 120 },
+    { accessorKey: 'paths', header: copy.value.columnPaths, minWidth: 120 }
+  ])
 
   const source = computed<WafTuningMatch[]>(
     () => props.matches ?? (props.loading || props.error ? [] : sampleMatches)
@@ -125,7 +134,7 @@
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: 'Focus search',
+    label: copy.value.searchShortcut,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     when: () => !props.loading,
     handler: () => searchEl.value?.focus()
@@ -133,8 +142,9 @@
   const selectedKeys = ref<string[]>([...props.defaultSelectedKeys])
   const sorting = ref([{ id: 'hits', desc: true }])
 
-  const rangeLabel = (value: string) => RANGES.find((item) => item.value === value)?.label ?? ''
-  const rangeNoun = (value: string) => RANGES.find((item) => item.value === value)?.noun ?? ''
+  const rangeLabel = (value: string) =>
+    ranges.value.find((item) => item.value === value)?.label ?? ''
+  const rangeNoun = (value: string) => ranges.value.find((item) => item.value === value)?.noun ?? ''
   const minimumHits = computed(() => threshold.value)
 
   const rows = computed(() => source.value.filter((row) => row.hits >= minimumHits.value))
@@ -170,8 +180,8 @@
       allowOpen.value = false
       selectedKeys.value = []
       setTimeout(() => resultsEl.value?.focus(), 0)
-      toast.success(`${created} allowed ${created === 1 ? 'rule' : 'rules'} created.`, {
-        description: 'Requests that match them are no longer blocked by this rule set.'
+      toast.success(copy.value.allowedToast(created), {
+        description: copy.value.allowedToastDescription
       })
     }
   )
@@ -180,7 +190,7 @@
       matchesText(
         row,
         search.value,
-        columns.flatMap((column) => column.accessorKey ?? [])
+        columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -193,13 +203,13 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Tuning"
-        description="Requests this rule set matched, grouped by rule. Review them, then allow the ones that are legitimate."
+        :title="copy.title"
+        :description="copy.description"
         size="small"
       >
         <template #actions>
           <Button
-            label="Export to CSV"
+            :label="copy.exportCsv"
             icon="az az-download"
             variant="outline"
             size="medium"
@@ -207,7 +217,7 @@
             @click="exportCsv"
           />
           <Button
-            :label="selected.length ? `Allow ${selected.length} selected` : 'Allow selected'"
+            :label="selected.length ? copy.allowSelectedCount(selected.length) : copy.allowSelected"
             icon="az az-check"
             variant="outline"
             size="medium"
@@ -221,14 +231,14 @@
         ref="resultsEl"
         tabindex="-1"
         class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
-        aria-label="Matched requests"
+        :aria-label="copy.resultsAriaLabel"
       >
         <div class="flex min-w-0 flex-wrap items-end gap-(--spacing-sm)">
           <div class="w-full sm:w-48">
             <Field>
-              <Field.Label>Time range</Field.Label>
+              <Field.Label>{{ copy.timeRange }}</Field.Label>
               <Select
-                :options="RANGES"
+                :options="ranges"
                 v-model="range"
                 size="medium"
                 :display-value="rangeLabel"
@@ -241,7 +251,7 @@
           </div>
           <div class="w-full sm:w-40">
             <Field>
-              <Field.Label>Minimum hits</Field.Label>
+              <Field.Label>{{ copy.minimumHits }}</Field.Label>
               <NumberInput
                 v-model="threshold"
                 size="medium"
@@ -255,9 +265,9 @@
               ref="searchEl"
               v-model="search"
               size="medium"
-              placeholder="Search by rule, IP, country or path"
+              :placeholder="copy.searchPlaceholder"
               :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-              aria-label="Search matched requests"
+              :aria-label="copy.searchAriaLabel"
               class="w-full"
               :disabled="loading || noMatches"
             >
@@ -269,12 +279,12 @@
               </template>
             </Input>
           </div>
-          <Tooltip content="Refresh">
+          <Tooltip :content="copy.refresh">
             <IconButton
               icon="az az-refresh"
               variant="outline"
               size="medium"
-              aria-label="Refresh matched requests"
+              :aria-label="copy.refreshAriaLabel"
               :disabled="loading"
               @click="(event: MouseEvent) => emit('refresh', event)"
             />
@@ -285,7 +295,7 @@
           v-if="loadFailed"
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <Card
@@ -296,15 +306,15 @@
             <EmptyState
               v-if="noMatches"
               icon="az az-shield"
-              :title="`No matches in the ${rangeNoun(range)}`"
-              :description="`This rule set matched no request in the ${rangeNoun(range)}. Widen the time range, or come back as traffic arrives.`"
+              :title="copy.noMatchesTitle(rangeNoun(range))"
+              :description="copy.noMatchesDescription(rangeNoun(range))"
             >
               <template
                 v-if="range !== WIDEST_RANGE"
                 #actions
               >
                 <Button
-                  :label="`Show the ${rangeNoun(WIDEST_RANGE)}`"
+                  :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
                   variant="outline"
                   size="small"
                   @click="range = WIDEST_RANGE"
@@ -334,19 +344,19 @@
               <template #cell-ips="{ value }">
                 <TableCellTags
                   :items="value"
-                  :noun="{ one: 'IP address', other: 'IP addresses' }"
+                  :noun="copy.ipNoun"
                 />
               </template>
               <template #cell-countries="{ value }">
                 <TableCellTags
                   :items="value"
-                  :noun="{ one: 'country', other: 'countries' }"
+                  :noun="copy.countryNoun"
                 />
               </template>
               <template #cell-paths="{ value }">
                 <TableCellTags
                   :items="value"
-                  :noun="{ one: 'path', other: 'paths' }"
+                  :noun="copy.pathNoun"
                 />
               </template>
               <template #empty>
@@ -355,12 +365,12 @@
                   v-if="search.trim()"
                   size="small"
                   icon="az az-search"
-                  title="No matching rules"
-                  :description="`No rule, IP address, country or path matches “${search.trim()}”.`"
+                  :title="copy.noMatchingRulesTitle"
+                  :description="copy.noMatchingRulesDescription(search.trim())"
                 >
                   <template #actions>
                     <Button
-                      label="Clear search"
+                      :label="copy.clearSearch"
                       variant="outline"
                       size="small"
                       @click="search = ''"
@@ -371,8 +381,10 @@
                   key="empty-state-2"
                   v-else
                   size="small"
-                  title="No rule reaches the minimum"
-                  :description="`No rule matched ${formatHits(minimumHits)} times or more in the ${rangeNoun(range)}. Lower the minimum hits or widen the time range.`"
+                  :title="copy.belowMinimumTitle"
+                  :description="
+                    copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
+                  "
                 />
               </template>
             </DataTable>
@@ -388,6 +400,7 @@
       :allowing="allowing"
       :allow-error="allowError"
       :default-reason="defaultReason"
+      :labels="labels"
       @allow="allow"
     />
   </div>

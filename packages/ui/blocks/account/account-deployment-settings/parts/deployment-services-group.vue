@@ -18,12 +18,11 @@
     DeploymentSettingsService,
     DeploymentSettingsSetting
   } from '../account-deployment-settings.vue'
+  import { deploymentLabel, servicesBoundTo, settingNameIn } from '../deployment-policies'
   import {
-    deploymentLabel,
-    reachLabel,
-    servicesBoundTo,
-    settingNameIn
-  } from '../deployment-policies'
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
 
   export interface DeploymentServicesGroupProps {
     /** Every service and its environments. */
@@ -32,9 +31,13 @@
     settingList: DeploymentSettingsSetting[]
     /** The first load is in flight. */
     firstLoad: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = defineProps<DeploymentServicesGroupProps>()
+  const props = withDefaults(defineProps<DeploymentServicesGroupProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     rebind: [
@@ -45,6 +48,11 @@
   }>()
 
   const SERVICES_PAGE_SIZE = 10
+
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 
   const settingName = (id: unknown): string => settingNameIn(props.settingList, id)
   const boundTo = (id: string) => servicesBoundTo(props.serviceList, id)
@@ -91,9 +99,9 @@
 
 <template>
   <SettingsGroup
-    label="All services"
+    :label="copy.servicesLabel"
     anchor="all-services"
-    hint="Every service, every environment, and the Deployment Setting each one publishes with."
+    :hint="copy.servicesHint"
   >
     <Card :padded="false">
       <template #default>
@@ -112,8 +120,8 @@
           v-else-if="!serviceList.length"
           size="small"
           icon="az az-server"
-          title="No services yet"
-          description="Each environment of a new service is linked to a matching Deployment Setting automatically."
+          :title="copy.noServicesTitle"
+          :description="copy.noServicesDescription"
         />
         <Accordion
           v-else
@@ -124,15 +132,15 @@
           <Accordion.Item value="all-services">
             <Accordion.Trigger :heading-level="3">
               <span class="flex flex-1 flex-wrap items-center gap-(--spacing-sm)">
-                <span class="text-label-md text-(--text-default)">All services</span>
+                <span class="text-label-md text-(--text-default)">{{ copy.servicesLabel }}</span>
                 <span
                   class="text-body-sm text-(--text-muted)"
                   dir="auto"
-                  >{{ reachLabel(serviceList.length) }}</span
+                  >{{ copy.servicesCount(serviceList.length) }}</span
                 >
                 <Tag
                   v-if="sharedCount"
-                  :label="`${sharedCount} on a shared setting`"
+                  :label="copy.sharedServices(sharedCount)"
                   severity="warning"
                   size="small"
                 />
@@ -143,8 +151,8 @@
                 <Input
                   v-bind="serviceFilterProps"
                   size="medium"
-                  placeholder="Search services or settings"
-                  aria-label="Search services or Deployment Settings"
+                  :placeholder="copy.searchServicesPlaceholder"
+                  :aria-label="copy.searchServicesLabel"
                   class="w-full"
                 >
                   <template #leading>
@@ -162,12 +170,14 @@
                     :heading-level="3"
                     size="small"
                     icon="az az-search"
-                    title="No matching services"
-                    :description="`No service or setting matches “${serviceFilterProps.modelValue}”.`"
+                    :title="copy.noMatchingServices"
+                    :description="
+                      copy.noMatchingServicesDescription(String(serviceFilterProps.modelValue))
+                    "
                   >
                     <template #actions>
                       <Button
-                        label="Clear search"
+                        :label="copy.clearSearch"
                         variant="outline"
                         size="small"
                         @click="clearServiceSearch"
@@ -178,7 +188,7 @@
                 <ul
                   v-else
                   class="m-0 flex list-none flex-col p-0"
-                  aria-label="Services"
+                  :aria-label="copy.servicesList"
                 >
                   <li
                     v-for="service in pagedServices"
@@ -188,7 +198,7 @@
                     <TableCellLink
                       :label="service.name"
                       :href="`/services/${service.id}`"
-                      destination="Services"
+                      :destination="copy.servicesDestination"
                     />
                     <div
                       v-for="environment in service.environments"
@@ -201,7 +211,7 @@
                         size="small"
                       />
                       <Tag
-                        :label="deploymentLabel(environment.deploymentPolicy)"
+                        :label="deploymentLabel(copy, environment.deploymentPolicy)"
                         severity="info"
                         size="small"
                       />
@@ -213,7 +223,7 @@
                         @update:model-value="(value) => rebind(service, environment, value)"
                       >
                         <Select.Trigger
-                          :aria-label="`Deployment Setting for ${service.name} ${environment.name}`"
+                          :aria-label="copy.settingFor(service.name, environment.name)"
                         />
                         <Select.Content>
                           <Select.Item
@@ -229,14 +239,14 @@
                       <Tag
                         v-if="environment.auto"
                         key="auto"
-                        label="Linked automatically"
+                        :label="copy.linkedAutomatically"
                         severity="neutral"
                         size="small"
                       />
                       <Tag
                         key="shared"
                         v-if="boundTo(environment.settingId).length > 1"
-                        :label="`Shared · ${reachLabel(boundTo(environment.settingId).length)}`"
+                        :label="copy.sharedReach(boundTo(environment.settingId).length)"
                         severity="warning"
                         size="small"
                       />
@@ -246,7 +256,7 @@
                 <Pagination
                   v-if="matchingServiceCount > SERVICES_PAGE_SIZE"
                   v-bind="servicePaginationProps"
-                  aria-label="Services pages"
+                  :aria-label="copy.servicesPages"
                 />
               </div>
             </Accordion.Content>

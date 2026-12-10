@@ -1,13 +1,23 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
 
   export interface EnvironmentNotFoundProps {
     /** The ID the address asked for. */
     environmentId?: string
+    /** Replaces any string of the copy catalog, key by key. */
+    labels?: Partial<EnvironmentCopy>
   }
 
-  withDefaults(defineProps<EnvironmentNotFoundProps>(), { environmentId: '' })
+  const props = withDefaults(defineProps<EnvironmentNotFoundProps>(), {
+    environmentId: '',
+    labels: () => ({})
+  })
+
+  const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -19,16 +29,12 @@
       size="medium"
       icon="az az-server"
       :heading-level="1"
-      title="Environment not found"
-      :description="
-        environmentId
-          ? `No environment has the ID ${environmentId}. It may have been deleted, or it belongs to another account.`
-          : 'This environment may have been deleted, or it belongs to another account.'
-      "
+      :title="copy.notFoundTitle"
+      :description="copy.notFoundDescription(environmentId)"
     >
       <template #actions>
         <Button
-          label="Back to workloads"
+          :label="copy.backToWorkloads"
           icon="az az-arrow-left"
           variant="outline"
           size="medium"

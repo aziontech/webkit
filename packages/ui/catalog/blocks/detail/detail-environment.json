@@ -40,6 +40,7 @@
  "guidelinesFile": "blocks/detail/detail-environment/guidelines.md",
  "fileSources": [
   "composables/use-environment-draft.ts",
+  "lib/environment-copy.ts",
   "lib/environment-vocabulary.ts",
   "parts/environment-danger-zone.vue",
   "parts/environment-deployments.vue",

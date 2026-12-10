@@ -31,6 +31,7 @@
  "fileSources": [
   "sample.ts",
   "billing-format.ts",
+  "billing-copy.ts",
   "parts/billing-invoices.vue",
   "parts/billing-payment-details.vue",
   "parts/billing-payment-methods.vue",

@@ -14,12 +14,20 @@
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
-  import { displayName, teamsLabelOf } from './account-users-format'
+  import {
+    displayName,
+    fromRowControl,
+    invitedUserOf,
+    teamsLabelOf,
+    usersColumnsOf,
+    usersPropertiesOf
+  } from './account-users-format'
   import InviteUserDrawer from './parts/invite-user-drawer.vue'
   import UserProfileDialog from './parts/user-profile-dialog.vue'
   import UserRoleDialog from './parts/user-role-dialog.vue'
   import UsersTable from './parts/users-table.vue'
   import { sampleTeams, sampleUsers } from './sample'
+  import { USERS_COPY, type UsersCopy } from './users-copy'
 
   /** Whether a person can sign in yet. */
   export type UsersStatus = 'Active' | 'Invited' | 'Inactive'
@@ -64,6 +72,9 @@
     teams: string[]
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type UsersLabels = Partial<UsersCopy>
+
   export interface UsersProps {
     /** The people of the account. Left out, the sample renders. */
     users?: UsersUser[]
@@ -79,6 +90,8 @@
     defaultEditRoleId?: string
     /** Filter tokens applied on mount, for a link that opens the list already filtered. */
     defaultQuery?: PropertyFilterQuery
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: UsersLabels
   }
 
   const props = withDefaults(defineProps<UsersProps>(), {
@@ -88,7 +101,8 @@
     error: '',
     defaultInviteOpen: false,
     defaultEditRoleId: '',
-    defaultQuery: undefined
+    defaultQuery: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -100,6 +114,8 @@
     'resend-invitation': [event: Event, user: UsersUser]
     remove: [event: Event, user: UsersUser]
   }>()
+
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 
   const source = computed<UsersUser[]>(
     () => props.users ?? (props.loading || props.error ? [] : sampleUsers)
@@ -114,27 +130,14 @@
   )
   const teamOptions = computed<UsersTeam[]>(() => props.teams ?? sampleTeams)
 
-  const teamsLabel = (values: string[]): string => teamsLabelOf(teamOptions.value, values)
+  const teamsLabel = (values: string[]): string =>
+    teamsLabelOf(copy.value, teamOptions.value, values)
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'email', header: 'Email', grow: 2, minWidth: 220 },
-    { accessorKey: 'role', header: 'Role', sortable: true, minWidth: 120, narrow: false },
-    { accessorKey: 'teams', header: 'Teams', grow: 2, minWidth: 220 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 110, narrow: false },
-    { accessorKey: 'lastActive', header: 'Last active', minWidth: 160 },
-    { id: 'actions', type: 'action', hideable: false }
-  ]
+  const columns = computed<TableColumn[]>(() => usersColumnsOf(copy.value))
 
-  const optionsOf = (key: 'role' | 'status') =>
-    [...new Set(source.value.map((user) => user[key]))].sort().map((value) => ({ value }))
-
-  const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'role', label: 'Role', options: optionsOf('role') },
-    { key: 'status', label: 'Status', options: optionsOf('status') }
-  ])
+  const properties = computed<FilteringProperty[]>(() =>
+    usersPropertiesOf(copy.value, source.value)
+  )
 
   const {
     paginationProps,
@@ -176,12 +179,12 @@
     const next = selected.map(String)
     const before = [...user.teams]
     changeTeams(user.id, next)
-    toast.success(`Teams updated for ${displayName(user)}.`, {
+    toast.success(copy.value.teamsUpdated(displayName(user)), {
       description: next.length
-        ? `${teamsLabel(next)}. Access changes on their next request.`
-        : 'They keep their seat but lose every permission until a team is added.',
+        ? copy.value.teamsUpdatedDescription(teamsLabel(next))
+        : copy.value.teamsRemovedDescription,
       id: `teams-${user.id}`,
-      actions: [{ label: 'Undo', onClick: () => changeTeams(user.id, before) }]
+      actions: [{ label: copy.value.undo, onClick: () => changeTeams(user.id, before) }]
     })
   }
 
@@ -208,9 +211,11 @@
     roleOpen.value = false
     if (before === after) return
     setRole(event, user.id, after)
-    toast.success(`${displayName(user)} is now ${after}.`, {
-      description: 'The new role applies on their next request.',
-      actions: [{ label: 'Undo', onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }]
+    toast.success(copy.value.roleChanged(displayName(user), after), {
+      description: copy.value.roleChangedDescription,
+      actions: [
+        { label: copy.value.undo, onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }
+      ]
     })
   }
 
@@ -231,8 +236,8 @@
     }
     if (value === 'resend') {
       emit('resend-invitation', event, user)
-      toast.success(`Invitation sent again to ${user.email}.`, {
-        description: 'The earlier link stops working.'
+      toast.success(copy.value.invitationResent(user.email), {
+        description: copy.value.invitationResentDescription
       })
       return
     }
@@ -241,10 +246,6 @@
       removeOpen.value = true
     }
   }
-  const ROW_CONTROLS = 'a, button, input, select, textarea, [role="combobox"], [role="button"]'
-  const fromRowControl = (event: MouseEvent | KeyboardEvent): boolean =>
-    event instanceof MouseEvent &&
-    (event.target instanceof Element ? event.target.closest(ROW_CONTROLS) !== null : true)
   const onRowOpen = (event: MouseEvent | KeyboardEvent, user: UsersUser) => {
     if (fromRowControl(event)) return
     if (event instanceof MouseEvent && window.getSelection()?.toString()) return
@@ -261,8 +262,8 @@
     emit('remove', event, user)
     toast.success(
       user.status === 'Invited'
-        ? `Invitation to ${user.email} cancelled.`
-        : `${displayName(user)} removed from the account.`
+        ? copy.value.invitationCancelled(user.email)
+        : copy.value.userRemoved(displayName(user))
     )
   }
 
@@ -271,23 +272,11 @@
     inviteOpen.value = true
   }
   const sendInvite = (event: Event, { email, role, teams }: UsersInvitation) => {
-    items.value = [
-      ...items.value,
-      {
-        id: `u-${items.value.length + 1}-${email}`,
-        name: '',
-        email,
-        owner: false,
-        role,
-        teams,
-        status: 'Invited',
-        lastActive: null
-      }
-    ]
+    items.value = [...items.value, invitedUserOf(items.value.length, { email, role, teams })]
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
-    toast.success(`Invitation sent to ${email}.`, {
-      description: `They join as ${role} in ${teamsLabel(teams)} when they accept. The link expires in 7 days.`
+    toast.success(copy.value.invitationSent(email), {
+      description: copy.value.invitationSentDescription(role, teamsLabel(teams))
     })
   }
 </script>
@@ -299,13 +288,13 @@
   >
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Users"
-        description="The people who can sign in to this account. Their role decides what they can do on the account; their teams decide which resources they reach."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -313,7 +302,7 @@
             target="_blank"
           />
           <Button
-            label="Invite user"
+            :label="copy.inviteUser"
             icon="az az-user-plus"
             variant="primary"
             size="medium"
@@ -330,13 +319,13 @@
           <div class="flex min-w-0 grow basis-(--container-2xs)">
             <PropertyFilter
               v-bind="propertyFilterProps"
-              placeholder="Filter users"
-              aria-label="Filter users"
+              :placeholder="copy.filterPlaceholder"
+              :aria-label="copy.filterAriaLabel"
             />
           </div>
           <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
             <Tooltip
-              content="Refresh"
+              :content="copy.refresh"
               class="shrink-0"
             >
               <IconButton
@@ -344,12 +333,12 @@
                 variant="outline"
                 size="medium"
                 :loading="loading"
-                aria-label="Refresh"
+                :aria-label="copy.refresh"
                 @click="emit('refresh', $event)"
               />
             </Tooltip>
             <Tooltip
-              content="Download CSV"
+              :content="copy.downloadCsv"
               class="shrink-0"
             >
               <IconButton
@@ -357,13 +346,13 @@
                 variant="outline"
                 size="medium"
                 :disabled="!matchingItems.length"
-                aria-label="Download CSV"
+                :aria-label="copy.downloadCsv"
                 @click="exportCsv"
               />
             </Tooltip>
             <CollectionPreferences
               v-bind="preferencesProps"
-              title="Table preferences"
+              :title="copy.tablePreferences"
             />
           </div>
         </header>
@@ -375,7 +364,7 @@
           {{ error }}
           <template #actions>
             <Button
-              label="Retry"
+              :label="copy.retry"
               variant="secondary"
               size="small"
               @click="emit('retry', $event)"
@@ -390,6 +379,7 @@
           :pagination-props="paginationProps"
           :loading="loading"
           :team-options="teamOptions"
+          :labels="labels"
           @row-click="onRowOpen"
           @row-remove="onRowRemove"
           @action="onAction"
@@ -401,12 +391,12 @@
           v-if="alone && !error"
           size="small"
           icon="az az-users"
-          title="You are the only user"
-          description="Invite the people you work with and choose the teams that give them access."
+          :title="copy.aloneTitle"
+          :description="copy.aloneDescription"
         >
           <template #actions>
             <Button
-              label="Invite user"
+              :label="copy.inviteUser"
               icon="az az-user-plus"
               variant="secondary"
               size="small"
@@ -421,6 +411,7 @@
       v-model:open="inviteOpen"
       :team-options="teamOptions"
       :emails="items.map((user) => user.email)"
+      :labels="labels"
       @send="sendInvite"
     />
 
@@ -428,6 +419,7 @@
       v-model:open="profileOpen"
       :pending="pending"
       :team-options="teamOptions"
+      :labels="labels"
       @edit-role="openRole"
     />
 
@@ -435,18 +427,19 @@
       v-model:open="roleOpen"
       v-model:role="nextRole"
       :pending="pending"
+      :labels="labels"
       @save="saveRole"
     />
 
     <ConfirmDialog
       v-model:open="removeOpen"
-      :title="pending?.status === 'Invited' ? 'Cancel invitation' : 'Remove user'"
+      :title="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
       :description="
         pending?.status === 'Invited'
-          ? `The link sent to ${pending?.email ?? ''} stops working. You can invite them again later.`
-          : `${pending ? displayName(pending) : ''} can no longer sign in to this account. Their teams and the resources they created stay.`
+          ? copy.cancelInvitationDescription(pending?.email ?? '')
+          : copy.removeUserDescription(pending ? displayName(pending) : '')
       "
-      :confirm-label="pending?.status === 'Invited' ? 'Cancel invitation' : 'Remove user'"
+      :confirm-label="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
       size="small"
       @confirm="remove"
     />

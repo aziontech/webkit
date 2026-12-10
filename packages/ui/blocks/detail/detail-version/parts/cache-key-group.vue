@@ -6,6 +6,7 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { computed } from 'vue'
 
   import {
     type CacheSettingForm,
@@ -17,14 +18,26 @@
     methodsLabel,
     varyBehaviors
   } from '../detail-version-cache'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
+
+  export interface CacheKeyGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
+  }
+
+  const props = withDefaults(defineProps<CacheKeyGroupProps>(), { labels: () => ({}) })
 
   const form = defineModel<CacheSettingForm>('form', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const varyOptions = computed(() => varyBehaviors(copy.value))
+  const deviceOptions = computed(() => deviceBehaviors(copy.value))
 </script>
 
 <template>
   <SettingsGroup
-    label="Advanced cache key"
-    hint="Which parts of a request make two requests two different cached objects."
+    :label="copy.cacheKeyGroup"
+    :hint="copy.cacheKeyHint"
     collapsible
   >
     <Card :padded="false">
@@ -32,104 +45,104 @@
         <Item.List>
           <SettingsRow
             key="varyByMethod"
-            title="Cache by HTTP method"
-            description="GET and HEAD are always cached. Adding POST or OPTIONS puts the request body in the cache key."
+            :title="copy.byMethod"
+            :description="copy.byMethodDescription"
           >
             <MultiSelect
               :options="methods"
               v-model="form.varyByMethod"
               size="large"
               class="w-full"
-              placeholder="GET and HEAD only"
+              :placeholder="copy.byMethodPlaceholder"
               :display-value="methodsLabel"
             >
-              <MultiSelect.Trigger aria-label="Cache by HTTP method" />
+              <MultiSelect.Trigger :aria-label="copy.byMethod" />
               <MultiSelect.Content />
             </MultiSelect>
           </SettingsRow>
           <SettingsRow
             key="queryStringBehavior"
-            title="Cache by query string"
+            :title="copy.byQueryString"
           >
             <Select
-              :options="varyBehaviors"
+              :options="varyOptions"
               v-model="form.queryStringBehavior"
               size="large"
               class="w-full"
-              :display-value="labelOf(varyBehaviors)"
+              :display-value="labelOf(varyOptions)"
             >
-              <Select.Trigger aria-label="Cache by query string" />
+              <Select.Trigger :aria-label="copy.byQueryString" />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
             v-if="['allowlist', 'denylist'].includes(form.queryStringBehavior)"
             key="queryStringFields"
-            title="Query string fields"
-            description="Comma separated and case sensitive: utm_source and UTM_SOURCE are two fields."
+            :title="copy.queryStringFields"
+            :description="copy.queryStringFieldsDescription"
             :depth="1"
           >
             <Input
               v-model="form.queryStringFields"
               size="large"
               class="w-full"
-              aria-label="Query string fields"
-              placeholder="page, sort, lang"
+              :aria-label="copy.queryStringFields"
+              :placeholder="copy.queryStringFieldsPlaceholder"
               autocomplete="off"
             />
           </SettingsRow>
           <SettingsRow
             key="cookieBehavior"
-            title="Cache by cookies"
+            :title="copy.byCookies"
           >
             <Select
-              :options="varyBehaviors"
+              :options="varyOptions"
               v-model="form.cookieBehavior"
               size="large"
               class="w-full"
-              :display-value="labelOf(varyBehaviors)"
+              :display-value="labelOf(varyOptions)"
             >
-              <Select.Trigger aria-label="Cache by cookies" />
+              <Select.Trigger :aria-label="copy.byCookies" />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
             v-if="['allowlist', 'denylist'].includes(form.cookieBehavior)"
             key="cookieNames"
-            title="Cookie names"
-            description="Comma separated. A name ending in * matches every cookie that starts with it."
+            :title="copy.cookieNames"
+            :description="copy.cookieNamesDescription"
             :depth="1"
           >
             <Input
               v-model="form.cookieNames"
               size="large"
               class="w-full"
-              aria-label="Cookie names"
-              placeholder="session_id, ab_*"
+              :aria-label="copy.cookieNames"
+              :placeholder="copy.cookieNamesPlaceholder"
               autocomplete="off"
             />
           </SettingsRow>
           <SettingsRow
             key="deviceBehavior"
-            title="Adaptive delivery"
-            description="Vary the cached object by the device group a request belongs to, so a phone and a desktop get different content from the same URL."
+            :title="copy.adaptiveDelivery"
+            :description="copy.adaptiveDeliveryDescription"
           >
             <Select
-              :options="deviceBehaviors"
+              :options="deviceOptions"
               v-model="form.deviceBehavior"
               size="large"
               class="w-full"
-              :display-value="labelOf(deviceBehaviors)"
+              :display-value="labelOf(deviceOptions)"
             >
-              <Select.Trigger aria-label="Adaptive delivery" />
+              <Select.Trigger :aria-label="copy.adaptiveDelivery" />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
             v-if="form.deviceBehavior === 'allowlist'"
             key="deviceGroups"
-            title="Device groups"
-            description="Groups defined on this version's Device Groups tab."
+            :title="copy.deviceGroups"
+            :description="copy.deviceGroupsDescription"
             :depth="1"
           >
             <MultiSelect
@@ -137,10 +150,10 @@
               v-model="form.deviceGroups"
               size="large"
               class="w-full"
-              placeholder="Select device groups"
+              :placeholder="copy.deviceGroupsPlaceholder"
               :display-value="deviceGroupsLabel"
             >
-              <MultiSelect.Trigger aria-label="Device groups" />
+              <MultiSelect.Trigger :aria-label="copy.deviceGroups" />
               <MultiSelect.Content />
             </MultiSelect>
           </SettingsRow>

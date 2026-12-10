@@ -11,7 +11,10 @@
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
   import { computed } from 'vue'
 
+  import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from './deploy-template-copy'
   import { sampleAccount, sampleTemplate } from './sample'
+
+  export type DeployTemplateLabels = Partial<DeployTemplateCopy>
 
   /** The template the page deploys. */
   export interface DeployTemplateTemplate {
@@ -44,14 +47,17 @@
     crumb?: string
     /** The service the project deploys to, named in the Connect a Git provider step. */
     service?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployTemplateLabels
   }
 
   const props = withDefaults(defineProps<DeployTemplateProps>(), {
     template: undefined,
     account: undefined,
     providersHref: 'https://example.com/settings/integrations',
-    crumb: 'Start from a template',
-    service: ''
+    crumb: '',
+    service: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -76,18 +82,17 @@
 
   useEscapeToCancel((event) => emit('back', event))
 
+  const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
   const currentTemplate = computed(() => props.template ?? sampleTemplate)
   const currentAccount = computed(() => props.account ?? sampleAccount)
 
   const breadcrumb = computed(() => [
-    { label: props.crumb },
+    { label: props.crumb || copy.value.crumb },
     { label: currentTemplate.value.name, active: true }
   ])
 
   const connectDescription = computed(() =>
-    props.service
-      ? `${currentTemplate.value.name} is cloned into a repository in your account, then deployed to ${props.service} on every push.`
-      : `${currentTemplate.value.name} is cloned into a repository in your account, then deployed from it on every push.`
+    copy.value.connectDescription(currentTemplate.value.name, props.service)
   )
 </script>
 
@@ -96,18 +101,18 @@
     data-block="create/create-deploy-template"
     class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)"
   >
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.headerLabel">
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to Creation Center"
+          :aria-label="copy.back"
           variant="outline"
           size="small"
           @click="(event: MouseEvent) => emit('back', event)"
         />
         <AppHeader.Brand
           href="/home"
-          aria-label="Azion home"
+          :aria-label="copy.home"
         >
           <Brand
             variant="default"
@@ -122,7 +127,7 @@
       <AppHeader.End>
         <AppHeaderAccount
           :name="currentAccount"
-          aria-label="Account settings"
+          :aria-label="copy.account"
           @click="(event: MouseEvent) => emit('account', event)"
         />
       </AppHeader.End>
@@ -165,7 +170,7 @@
                 >
                   <slot name="details">
                     <span class="truncate text-body-2xs text-(--text-muted)">{{
-                      currentTemplate.source ?? `Cloning from ${currentTemplate.provider}`
+                      currentTemplate.source ?? copy.cloningFrom(currentTemplate.provider ?? '')
                     }}</span>
                     <div class="flex items-center gap-(--spacing-md)">
                       <span
@@ -203,7 +208,7 @@
             <EmptyState
               bordered
               size="medium"
-              title="Connect a Git provider"
+              :title="copy.connectTitle"
               :description="connectDescription"
               class="w-full"
             >
@@ -229,20 +234,20 @@
               </template>
               <template #actions>
                 <Button
-                  label="Continue with GitHub"
+                  :label="copy.connectGithub"
                   icon="az az-github"
                   variant="secondary"
                   size="large"
                   @click="(event: MouseEvent) => emit('connect', event)"
                 />
                 <Button
-                  label="Continue without Git"
+                  :label="copy.skipGit"
                   variant="ghost"
                   size="large"
                   @click="(event: MouseEvent) => emit('skip-git', event)"
                 />
                 <Link
-                  label="Manage connected providers"
+                  :label="copy.manageProviders"
                   :href="providersHref"
                   size="large"
                 />
@@ -250,7 +255,7 @@
             </EmptyState>
 
             <Button
-              label="Browse templates"
+              :label="copy.browseTemplates"
               variant="outline"
               size="medium"
               @click="(event: MouseEvent) => emit('browse', event)"

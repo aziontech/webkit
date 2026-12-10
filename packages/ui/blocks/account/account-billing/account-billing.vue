@@ -13,6 +13,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { BILLING_COPY, type BillingCopy } from './billing-copy'
   import { methodLabel } from './billing-format'
   import BillingInvoices from './parts/billing-invoices.vue'
   import BillingPaymentDetails from './parts/billing-payment-details.vue'
@@ -99,6 +100,9 @@
     taxId: string
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type BillingLabels = Partial<BillingCopy>
+
   export interface BillingProps {
     /** The invoices; filtered, sorted and paged in the browser. Left out, the sample renders. */
     invoices?: BillingInvoice[]
@@ -116,6 +120,8 @@
     loading?: boolean
     /** Why the billing data could not load; a danger alert with Retry replaces the tab. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: BillingLabels
   }
 
   const props = withDefaults(defineProps<BillingProps>(), {
@@ -126,7 +132,8 @@
     updatedAt: undefined,
     defaultQuery: () => ({ tokens: [], operation: 'and' }),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -137,6 +144,8 @@
   }>()
 
   const activeTab = defineModel<BillingTab>('tab', { default: 'bills' })
+
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
   const { formatDate: formatLocaleDate } = useLocale()
 
@@ -166,10 +175,10 @@
     () => props.paymentMethods ?? (blocked.value ? [] : samplePaymentMethods)
   )
 
-  const tabs: { value: BillingTab; label: string }[] = [
-    { value: 'bills', label: 'Bills' },
-    { value: 'payment-methods', label: 'Payment methods' }
-  ]
+  const tabs = computed<{ value: BillingTab; label: string }[]>(() => [
+    { value: 'bills', label: copy.value.tabBills },
+    { value: 'payment-methods', label: copy.value.tabPaymentMethods }
+  ])
 
   const methodRows = ref<BillingPaymentMethod[]>([])
   watch(
@@ -195,8 +204,8 @@
         ...item,
         default: item.id === method.id
       }))
-      toast.success(`${methodLabel(method)} is now the default.`, {
-        description: 'The next invoice is charged to this card.'
+      toast.success(copy.value.defaultSet(methodLabel(method)), {
+        description: copy.value.defaultSetDescription
       })
       emit('set-default', event, method)
       return
@@ -216,7 +225,7 @@
     if (!method) return
     methodRows.value = methodRows.value.filter((item) => item.id !== method.id)
     removeOpen.value = false
-    toast.success(`${methodLabel(method)} removed.`)
+    toast.success(copy.value.methodRemoved(methodLabel(method)))
     emit('remove', event, method)
   }
 </script>
@@ -228,17 +237,17 @@
   >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Billing"
-        description="Your plan, your invoices and the cards they are charged to."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <span
             v-if="!blocked"
             class="text-body-sm text-(--text-muted)"
-            >Updated {{ updatedFormat(updatedAt) }}</span
+            >{{ copy.updatedAt(updatedFormat(updatedAt)) }}</span
           >
           <Tooltip
-            content="Refresh"
+            :content="copy.refresh"
             class="shrink-0"
           >
             <IconButton
@@ -246,13 +255,13 @@
               variant="outline"
               size="medium"
               :loading="loading"
-              aria-label="Refresh billing data"
+              :aria-label="copy.refreshAriaLabel"
               @click="emit('refresh', $event)"
             />
           </Tooltip>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -285,7 +294,7 @@
             {{ error }}
             <template #actions>
               <Button
-                label="Retry"
+                :label="copy.retry"
                 variant="secondary"
                 size="small"
                 @click="emit('retry', $event)"
@@ -301,11 +310,13 @@
               :subscription="subscription"
               :default-method="defaultMethod"
               :loading="loading"
+              :labels="labels"
             />
             <BillingInvoices
               :invoices="invoiceSource"
               :default-query="defaultQuery"
               :loading="loading"
+              :labels="labels"
               @refresh="(event) => emit('refresh', event)"
             />
           </div>
@@ -317,10 +328,12 @@
             <BillingPaymentDetails
               :payment-information="paymentInformation"
               :loading="loading"
+              :labels="labels"
             />
             <BillingPaymentMethods
               :methods="methodRows"
               :loading="loading"
+              :labels="labels"
               @action="onMethodAction"
               @row-remove="onMethodRemove"
             />
@@ -331,9 +344,9 @@
 
     <ConfirmDialog
       v-model:open="removeOpen"
-      title="Remove payment method"
-      :description="`${pendingRemoval ? methodLabel(pendingRemoval) : ''} is removed from the account. Paid invoices keep showing it.`"
-      confirm-label="Remove"
+      :title="copy.removeMethodTitle"
+      :description="copy.removeMethodDescription(pendingRemoval ? methodLabel(pendingRemoval) : '')"
+      :confirm-label="copy.removeMethodConfirm"
       size="small"
       @confirm="removeMethod"
     />

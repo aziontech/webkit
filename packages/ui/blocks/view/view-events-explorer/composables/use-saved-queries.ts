@@ -9,6 +9,8 @@ import {
 } from 'vue'
 
 import type { QueryEntry, SavedQuery } from '../lib/event-query'
+import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
+import { sampleSavedQueries } from '../sample'
 import type { UseEventQueryReturn } from './use-event-query'
 
 /** The saved and recent queries popovers of the Query variant. */
@@ -37,27 +39,6 @@ export interface UseSavedQueriesReturn {
   clearRecentQueries: () => void
 }
 
-const initialSaved = (): SavedQuery[] => [
-  {
-    id: 'q1',
-    name: 'Server errors',
-    text: 'status >= 500',
-    query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
-  },
-  {
-    id: 'q2',
-    name: 'Cache misses on the API',
-    text: 'cacheStatus = MISS AND host = api.example.com',
-    query: {
-      tokens: [
-        { propertyKey: 'cacheStatus', operator: '=', value: 'MISS' },
-        { propertyKey: 'host', operator: '=', value: 'api.example.com' }
-      ],
-      operation: 'and'
-    }
-  }
-]
-
 const writable = <T>(source: { value: T }) =>
   computed({
     get: () => source.value,
@@ -66,35 +47,43 @@ const writable = <T>(source: { value: T }) =>
     }
   })
 
-const deleteWithUndo = (list: Ref<SavedQuery[]>, status: Ref<string>, entry: SavedQuery) => {
+const deleteWithUndo = (
+  list: Ref<SavedQuery[]>,
+  status: Ref<string>,
+  entry: SavedQuery,
+  copy: EventsExplorerCopy
+) => {
   const snapshot = [...list.value]
   list.value = list.value.filter((saved) => saved.id !== entry.id)
-  status.value = `Deleted “${entry.name}”.`
-  toast.info(`Saved query “${entry.name}” deleted.`, {
+  status.value = copy.deletedStatus(entry.name)
+  toast.info(copy.deletedToast(entry.name), {
     id: 'events-saved-query',
     actions: [
       {
-        label: 'Undo',
+        label: copy.undo,
         onClick: () => {
           list.value = snapshot
-          status.value = `Restored “${entry.name}”.`
+          status.value = copy.restoredStatus(entry.name)
         }
       }
     ]
   })
 }
 
-const clearWithUndo = (recent: { value: QueryEntry[] }) => {
+const clearWithUndo = (recent: { value: QueryEntry[] }, copy: EventsExplorerCopy) => {
   const snapshot = [...recent.value]
   recent.value = []
-  toast.info('Recent queries cleared.', {
+  toast.info(copy.recentCleared, {
     id: 'events-recent-queries',
-    actions: [{ label: 'Undo', onClick: () => (recent.value = snapshot) }]
+    actions: [{ label: copy.undo, onClick: () => (recent.value = snapshot) }]
   })
 }
 
-export function useSavedQueries(eventQuery: UseEventQueryReturn): UseSavedQueriesReturn {
-  const savedQueries = ref<SavedQuery[]>(initialSaved())
+export function useSavedQueries(
+  eventQuery: UseEventQueryReturn,
+  copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
+): UseSavedQueriesReturn {
+  const savedQueries = ref<SavedQuery[]>(sampleSavedQueries())
   let savedSeed = 2
   const savedOpen = ref(false)
   const recentOpen = ref(false)
@@ -117,10 +106,11 @@ export function useSavedQueries(eventQuery: UseEventQueryReturn): UseSavedQuerie
       }
     ]
     saveName.value = ''
-    savedStatus.value = `Saved “${name}”.`
+    savedStatus.value = copy().savedStatus(name)
   }
 
-  const deleteSavedQuery = (entry: SavedQuery) => deleteWithUndo(savedQueries, savedStatus, entry)
+  const deleteSavedQuery = (entry: SavedQuery) =>
+    deleteWithUndo(savedQueries, savedStatus, entry, copy())
 
   const applySavedQuery = (entry: SavedQuery) => {
     eventQuery.runQuery(entry)
@@ -134,7 +124,7 @@ export function useSavedQueries(eventQuery: UseEventQueryReturn): UseSavedQuerie
 
   const clearRecentQueries = () => {
     recentOpen.value = false
-    clearWithUndo(eventQuery.recentQueries)
+    clearWithUndo(eventQuery.recentQueries, copy())
   }
 
   onBeforeUnmount(() => {

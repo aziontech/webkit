@@ -24,7 +24,7 @@
     "name": "Running",
     "file": "create-deploy-progress-dialog.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "deploy-progress-dialog-copy.ts"],
   "variants": [
     {
       "name": "Drop",

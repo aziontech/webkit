@@ -5,7 +5,9 @@
   import SeverityTag from '@aziontech/ui/severity-tag'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import type { TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { ALERTS_COPY, type AlertsCopy } from '../alerts-copy'
   import type { AlertsDashboardAlert, AlertsDashboardAlertStatus } from '../dashboard-alerts.vue'
 
   export interface OpenAlertTableProps {
@@ -13,45 +15,52 @@
     alerts: AlertsDashboardAlert[]
     /** The period is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AlertsCopy>
   }
 
-  withDefaults(defineProps<OpenAlertTableProps>(), { loading: false })
+  const props = withDefaults(defineProps<OpenAlertTableProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
-  const alertColumns: TableColumn[] = [
+  const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
+
+  const alertColumns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'rank',
       id: 'severity',
-      header: 'Severity',
+      header: copy.value.severityColumn,
       align: 'start',
       sortable: true,
       minWidth: 120
     },
     {
       accessorKey: 'title',
-      header: 'Alert',
+      header: copy.value.alertColumn,
       align: 'start',
       principal: true,
       grow: 2
     },
     {
       accessorKey: 'entity',
-      header: 'Entity',
+      header: copy.value.entityColumn,
       align: 'start',
       minWidth: 160
     },
     {
       accessorKey: 'opened',
-      header: 'Opened',
+      header: copy.value.openedColumn,
       align: 'start',
       minWidth: 136
     },
     {
       accessorKey: 'status',
-      header: 'Status',
+      header: copy.value.statusColumn,
       align: 'start',
       minWidth: 128
     }
-  ]
+  ])
 
   const statusSeverity: Record<AlertsDashboardAlertStatus, TagSeverity> = {
     Open: 'neutral',
@@ -94,7 +103,7 @@
     v-else
     size="small"
     icon="az az-bell"
-    title="No open alerts"
-    description="Alerts appear here when a detection rule matches. Select a longer period to see closed ones."
+    :title="copy.noOpenAlertsTitle"
+    :description="copy.noOpenAlertsDescription"
   />
 </template>

@@ -8,19 +8,28 @@
   import Select from '@aziontech/ui/select'
   import SettingsRow from '@aziontech/ui/settings-row'
   import { toast } from '@aziontech/ui/toast'
-  import { nextTick, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
+  import { sampleRuleOrigins } from '../sample'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<DrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
 
   let nextId = 0
   const uid = () => (nextId += 1)
 
-  const origins = ref([
-    { value: 'origin-api', label: 'api-backend' },
-    { value: 'origin-static', label: 'static-assets' }
-  ])
+  const origins = ref([...sampleRuleOrigins])
   const originLabel = (value: string) =>
     origins.value.find((origin) => origin.value === value)?.label ?? ''
 
@@ -63,15 +72,15 @@
   })
 
   const submitParent = () => {
-    errors.name = form.name.trim() ? '' : 'This field is required.'
-    errors.originId = form.originId ? '' : 'Select an origin.'
+    errors.name = form.name.trim() ? '' : copy.value.required
+    errors.originId = form.originId ? '' : copy.value.originRequired
     if (errors.name || errors.originId) return
     rules.value = [
       ...rules.value,
       { id: `rule-${uid()}`, name: form.name.trim(), originId: form.originId }
     ]
     parentOpen.value = false
-    toast.success(`${form.name.trim()} added.`)
+    toast.success(copy.value.added(form.name.trim()))
   }
 
   watch(childOpen, (open) => {
@@ -84,8 +93,8 @@
   })
 
   const submitChild = () => {
-    childErrors.name = childForm.name.trim() ? '' : 'This field is required.'
-    childErrors.address = childForm.address.trim() ? '' : 'This field is required.'
+    childErrors.name = childForm.name.trim() ? '' : copy.value.required
+    childErrors.address = childForm.address.trim() ? '' : copy.value.required
     if (childErrors.name || childErrors.address) return
     const value = `origin-${uid()}`
     origins.value = [{ value, label: childForm.name.trim() }, ...origins.value]
@@ -107,10 +116,6 @@
     source: () => childForm,
     onDiscard: (baseline) => Object.assign(childForm, baseline)
   })
-
-  const PAGE_DESCRIPTION =
-    'The rules of the storefront resource, run in order on every request they match. A rule that sends requests to an origin the resource does not have yet creates it in a second ' +
-    'drawer.'
 </script>
 
 <template>
@@ -119,13 +124,13 @@
     class="layout-boundary flex min-h-0 flex-1 flex-col"
   >
     <PageHeader
-      title="Rules Engine"
-      :description="PAGE_DESCRIPTION"
+      :title="copy.rulesEngine"
+      :description="copy.rulesDescription"
       size="small"
     >
       <template #actions>
         <Button
-          label="Add rule"
+          :label="copy.addRule"
           icon="az az-plus"
           variant="outline"
           size="medium"
@@ -147,23 +152,24 @@
 
     <FormDrawer
       :open="parentOpen"
-      title="Add rule"
-      description="A rule sends the requests it matches to one origin of this resource. Select the origin, or create it here."
-      shortcut-label="Add rule"
+      :title="copy.addRule"
+      :description="copy.addRuleDescription"
+      :shortcut-label="copy.addRule"
+      :labels="labels"
       :busy="submitting"
       spaced
       @update:open="onParentOpenChange"
       @submit="submitParent"
     >
       <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">General</p>
+        <p class="text-heading-2xs text-(--text-default)">{{ copy.general }}</p>
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 required
-                title="Name"
-                description="Give a unique and descriptive name to identify the rule."
+                :title="copy.nameTitle"
+                :description="copy.ruleNameDescription"
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -172,8 +178,8 @@
                       size="large"
                       :disabled="submitting"
                       class="w-full"
-                      aria-label="Name"
-                      placeholder="my-rule"
+                      :aria-label="copy.nameTitle"
+                      :placeholder="copy.ruleNamePlaceholder"
                       required
                       :invalid="!!errors.name"
                       :aria-describedby="errors.name ? 'rule-name-error' : undefined"
@@ -193,14 +199,14 @@
       </section>
 
       <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">Behavior</p>
+        <p class="text-heading-2xs text-(--text-default)">{{ copy.behavior }}</p>
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 required
-                title="Origin"
-                description="Select the origin matching requests go to, or create one."
+                :title="copy.origin"
+                :description="copy.originRowDescription"
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -210,7 +216,7 @@
                       size="large"
                       :disabled="submitting"
                       class="w-full"
-                      placeholder="Select an origin"
+                      :placeholder="copy.selectOrigin"
                       required
                       :invalid="!!errors.originId"
                       :display-value="originLabel"
@@ -218,7 +224,7 @@
                     >
                       <Select.Trigger
                         id="rule-origin"
-                        aria-label="Origin"
+                        :aria-label="copy.origin"
                         :aria-describedby="errors.originId ? 'rule-origin-error' : undefined"
                       />
                       <Select.Content>
@@ -235,7 +241,7 @@
                             icon="az az-circle-plus"
                             class="w-full"
                           >
-                            Create origin
+                            {{ copy.createOrigin }}
                           </Select.Item>
                         </template>
                       </Select.Content>
@@ -256,9 +262,10 @@
 
     <FormDrawer
       :open="childOpen"
-      title="Create origin"
-      description="An origin is a host this resource fetches content from. Once saved, the rule sends its requests to it."
-      shortcut-label="Create origin"
+      :title="copy.createOrigin"
+      :description="copy.createOriginDescription"
+      :shortcut-label="copy.createOrigin"
+      :labels="labels"
       :busy="childSubmitting"
       size="medium"
       spaced
@@ -266,14 +273,14 @@
       @submit="submitChild"
     >
       <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">General</p>
+        <p class="text-heading-2xs text-(--text-default)">{{ copy.general }}</p>
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 required
-                title="Name"
-                description="A unique name for the origin."
+                :title="copy.nameTitle"
+                :description="copy.childOriginNameDescription"
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -282,8 +289,8 @@
                       size="large"
                       :disabled="childSubmitting"
                       class="w-full"
-                      aria-label="Name"
-                      placeholder="my-origin"
+                      :aria-label="copy.nameTitle"
+                      :placeholder="copy.originNamePlaceholder"
                       required
                       :invalid="!!childErrors.name"
                       :aria-describedby="childErrors.name ? 'origin-name-error' : undefined"
@@ -299,8 +306,8 @@
               </SettingsRow>
               <SettingsRow
                 required
-                title="Address"
-                description="The host this resource fetches content from."
+                :title="copy.address"
+                :description="copy.childAddressDescription"
                 stackable
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
@@ -310,8 +317,8 @@
                       size="large"
                       :disabled="childSubmitting"
                       class="w-full"
-                      aria-label="Address"
-                      placeholder="origin.example.com"
+                      :aria-label="copy.address"
+                      :placeholder="copy.addressPlaceholder"
                       required
                       :invalid="!!childErrors.address"
                       :aria-describedby="childErrors.address ? 'origin-address-error' : undefined"

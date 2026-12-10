@@ -19,6 +19,7 @@ import type {
   EnvironmentRobotsPolicy,
   EnvironmentSettings
 } from '../detail-environment.vue'
+import type { EnvironmentCopy } from '../lib/environment-copy'
 import {
   allowlistEntries,
   type EnvironmentSettingsErrors,
@@ -52,6 +53,7 @@ export interface UseEnvironmentDraftOptions {
   saving: MaybeRefOrGetter<boolean>
   saveError: MaybeRefOrGetter<string>
   takenNames: MaybeRefOrGetter<string[]>
+  copy: MaybeRefOrGetter<EnvironmentCopy>
   formEl: Ref<HTMLElement | null>
   onSave: (values: EnvironmentSettings) => void
 }
@@ -125,7 +127,12 @@ export function useEnvironmentDraft(
 
   const errors = computed(() =>
     submitted.value
-      ? environmentSettingsErrors(toSettings(form), form.allowlistOn, toValue(options.takenNames))
+      ? environmentSettingsErrors(
+          toSettings(form),
+          form.allowlistOn,
+          toValue(options.takenNames),
+          toValue(options.copy)
+        )
       : {}
   )
   const policyChanged = computed(

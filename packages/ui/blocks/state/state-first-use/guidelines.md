@@ -123,6 +123,7 @@ To go live, render the block while the list request is pending or returns nothin
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `first-use-copy.ts`; pass `labels` with any key (`{ githubTitle: 'Do GitHub' }`) to replace it.
 - **Headline:** names the first action and the noun: `Create your first resource`.
 - **Lead:** one sentence on the ways in: `Start from scratch, from a template or by importing your code.`
 - **Method title:** two or three words for how: `From GitHub`, `Via CLI`, `From scratch`.

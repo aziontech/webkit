@@ -490,6 +490,19 @@ describe('view/view-rule-list block', () => {
     )
   })
 
+  it('renames its heading, search and actions through labels', () => {
+    const { container, getByRole, getByLabelText } = render(RulesList, {
+      props: {
+        labels: { title: 'Regras', addRule: 'Adicionar regra', searchAriaLabel: 'Buscar regras' }
+      }
+    })
+    expect(getByRole('heading', { name: 'Regras' })).toBeTruthy()
+    expect(getByLabelText('Buscar regras')).toBeTruthy()
+    const buttons = Array.from(container.querySelectorAll('button')).map(labelOf)
+    expect(buttons).toContain('Adicionar regra')
+    expect(container.textContent).toContain('Documentation')
+  })
+
   it('shows a version that cannot change as read-only, with no way to reorder, switch, edit or add', async () => {
     const view = render(Readonly)
     expect(view.getByText('Read-only')).toBeTruthy()

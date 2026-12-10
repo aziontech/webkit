@@ -17,6 +17,18 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
     (button) => button.textContent?.trim() === text
   ) as HTMLButtonElement
 describe('account/account-billing', () => {
+  it('rewords the page, its tabs and its parts through labels', () => {
+    const view = render(AccountBilling, {
+      props: {
+        labels: { title: 'Cobrança', tabBills: 'Faturas', subscriptionPlan: 'Plano de assinatura' }
+      }
+    })
+    expect(view.getByText('Cobrança')).toBeTruthy()
+    expect(view.getByRole('tab', { name: 'Faturas' })).toBeTruthy()
+    expect(view.getByText('Plano de assinatura')).toBeTruthy()
+    expect(view.getByRole('tab', { name: 'Payment methods' })).toBeTruthy()
+  })
+
   it('repeats a status other than Paid in the invoice cell for a phone', () => {
     const view = render(AccountBilling)
     const summaries = [

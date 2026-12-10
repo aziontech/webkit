@@ -28,7 +28,7 @@
     "name": "Default",
     "file": "state-create-unavailable.vue"
   },
-  "files": ["parts/create-unavailable-cli.vue"],
+  "files": ["create-unavailable-copy.ts", "parts/create-unavailable-cli.vue"],
   "variants": [
     {
       "name": "NoEndpoint",

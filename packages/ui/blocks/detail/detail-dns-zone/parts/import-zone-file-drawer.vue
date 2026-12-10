@@ -28,14 +28,24 @@
   import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
   import type { DnsZoneDetailRecord } from '../detail-dns-zone.vue'
+  import { DNS_ZONE_COPY, type DnsZoneCopy } from '../dns-zone-copy'
   import { parseZoneFile, type ZoneLine } from '../dns-zone-file'
   import { sampleZoneFile } from '../sample'
+
+  export interface ImportZoneFileDrawerProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DnsZoneCopy>
+  }
+
+  const props = withDefaults(defineProps<ImportZoneFileDrawerProps>(), { labels: () => ({}) })
 
   const importOpen = defineModel<boolean>('open', { required: true })
   const rows = defineModel<DnsZoneDetailRecord[]>('records', { required: true })
 
+  const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
+
   const zoneText = ref(sampleZoneFile)
-  const zoneSource = ref('the pasted zone file')
+  const zoneSource = ref(copy.value.pastedSource)
   const zoneFilePicker = useFilePicker({ accept: '.zone,.txt,.db,text/plain' })
   const dropError = ref('')
   const parsedText = ref(sampleZoneFile)
@@ -47,31 +57,33 @@
       parsedText.value = text
     }, 250)
   })
-  const parsed = computed(() => parseZoneFile(parsedText.value))
+  const parsed = computed(() => parseZoneFile(parsedText.value, copy.value))
   const readyLines = computed(() => parsed.value.lines.filter((entry) => entry.status === 'ready'))
   const errorLines = computed(() => parsed.value.lines.filter((entry) => entry.status === 'error'))
   const skippedLines = computed(() =>
     parsed.value.lines.filter((entry) => entry.status === 'skipped')
   )
-  const previewColumns: TableColumn[] = [
-    { accessorKey: 'line', header: 'Line', minWidth: 64 },
-    { accessorKey: 'name', header: 'Name', principal: true },
-    { accessorKey: 'type', header: 'Type', minWidth: 80 },
-    { accessorKey: 'value', header: 'Value', grow: 2 },
-    { accessorKey: 'status', header: 'Status', minWidth: 104 }
-  ]
-  const statusTag: Record<ZoneLine['status'], { label: string; severity: TagSeverity }> = {
-    ready: { label: 'Ready', severity: 'success' },
-    skipped: { label: 'Skipped', severity: 'neutral' },
-    error: { label: 'Error', severity: 'danger' }
-  }
+  const previewColumns = computed<TableColumn[]>(() => [
+    { accessorKey: 'line', header: copy.value.columnLine, minWidth: 64 },
+    { accessorKey: 'name', header: copy.value.columnName, principal: true },
+    { accessorKey: 'type', header: copy.value.columnType, minWidth: 80 },
+    { accessorKey: 'value', header: copy.value.columnValue, grow: 2 },
+    { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 104 }
+  ])
+  const statusTag = computed<Record<ZoneLine['status'], { label: string; severity: TagSeverity }>>(
+    () => ({
+      ready: { label: copy.value.lineReady, severity: 'success' },
+      skipped: { label: copy.value.lineSkipped, severity: 'neutral' },
+      error: { label: copy.value.lineError, severity: 'danger' }
+    })
+  )
 
   const readFile = async (file: File | undefined) => {
     if (!file) return
     dropError.value = ''
     const text = await file.text()
-    if (!parseZoneFile(text).lines.length) {
-      dropError.value = `No records found in ${file.name}. Expected a zone file in BIND format, like www IN CNAME example.com.`
+    if (!parseZoneFile(text, copy.value).lines.length) {
+      dropError.value = copy.value.noRecordsIn(file.name)
       return
     }
     clearTimeout(parseTimer)
@@ -81,14 +93,14 @@
   }
   const onDrop = (_event: DragEvent, files: File[]) => readFile(files[0])
   const onReject = () => {
-    dropError.value = 'Drop one text file, such as example.com.zone or zone.txt.'
+    dropError.value = copy.value.dropRejected
   }
   const pickZoneFile = async () => {
     const [file] = await zoneFilePicker.open()
     if (file) readFile(file)
   }
   const onPaste = () => {
-    zoneSource.value = 'the pasted zone file'
+    zoneSource.value = copy.value.pastedSource
   }
 
   const runImport = () => {
@@ -108,24 +120,17 @@
     rows.value = [...rows.value, ...added]
     importOpen.value = false
     const left = errorLines.value.length
-    toast.success(
-      added.length === 1
-        ? `Imported 1 record from ${zoneSource.value}.`
-        : `Imported ${added.length} records from ${zoneSource.value}.`,
-      {
-        description: left
-          ? `${left} ${left === 1 ? 'line was' : 'lines were'} left out. Fix them in the file and import it again.`
-          : 'The zone answers with them now.'
-      }
-    )
+    toast.success(copy.value.importedToast(added.length, zoneSource.value), {
+      description: left ? copy.value.leftOutToast(left) : copy.value.answeringToast
+    })
   }
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const footerEl = ref<HTMLElement | null>(null)
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Import records',
-    group: 'Drawer',
+    label: copy.value.importShortcut,
+    group: copy.value.shortcutGroup,
     element: footerEl,
     when: () => importOpen.value && readyLines.value.length > 0,
     handler: runImport
@@ -143,13 +148,12 @@
   >
     <DrawerContent>
       <PanelHeader class="w-full">
-        <DrawerTitle>Import zone file</DrawerTitle>
+        <DrawerTitle>{{ copy.importTitle }}</DrawerTitle>
       </PanelHeader>
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-lg)">
           <DrawerDescription>
-            Records in BIND format are added to example.com. Nothing changes until you import, and
-            lines that cannot be read are left out.
+            {{ copy.importDescription }}
           </DrawerDescription>
 
           <section
@@ -160,11 +164,11 @@
               id="zone-import-source"
               class="m-0 text-label-md text-(--text-default)"
             >
-              Zone file
+              {{ copy.zoneFileHeading }}
             </h3>
             <FileDropzone
-              title="Drop a zone file"
-              description="One .zone or .txt file in BIND format."
+              :title="copy.dropTitle"
+              :description="copy.dropDescription"
               accept=".zone,.txt,.db,text/plain"
               :multiple="false"
               icon="az az-file-import"
@@ -173,7 +177,7 @@
               @reject="onReject"
             >
               <Button
-                label="Browse files"
+                :label="copy.browseFiles"
                 variant="secondary"
                 size="medium"
                 @click="pickZoneFile"
@@ -182,7 +186,7 @@
             <FieldError v-if="dropError">{{ dropError }}</FieldError>
             <Field>
               <Field.Label for="zone-import-text">
-                <span class="text-(--text-muted)">Or paste it</span>
+                <span class="text-(--text-muted)">{{ copy.pasteLabel }}</span>
               </Field.Label>
               <Textarea
                 id="zone-import-text"
@@ -190,7 +194,7 @@
                 class="w-full"
                 :rows="8"
                 monospace
-                placeholder="www IN CNAME example.com."
+                :placeholder="copy.pastePlaceholder"
                 @paste="onPaste"
               />
             </Field>
@@ -205,26 +209,21 @@
                 id="zone-import-preview"
                 class="m-0 text-label-md text-(--text-default)"
               >
-                Preview
+                {{ copy.previewHeading }}
               </h3>
               <p
                 role="status"
                 class="m-0 text-body-sm text-(--text-muted)"
               >
-                {{ readyLines.length }} ready, {{ skippedLines.length }} skipped,
-                {{ errorLines.length }} {{ errorLines.length === 1 ? 'error' : 'errors' }}
+                {{ copy.previewSummary(readyLines.length, skippedLines.length, errorLines.length) }}
               </p>
             </div>
             <Alert
               v-if="errorLines.length"
               severity="danger"
             >
-              {{
-                errorLines.length === 1
-                  ? `Line ${errorLines[0]?.line} cannot be imported.`
-                  : `${errorLines.length} lines cannot be imported.`
-              }}
-              The ready records still import; fix the rest in the file and import it again.
+              {{ copy.linesBlocked(errorLines.length, errorLines[0]?.line) }}
+              {{ copy.linesBlockedHint }}
             </Alert>
             <Card :padded="false">
               <template #default>
@@ -233,7 +232,7 @@
                   :columns="previewColumns"
                   row-key="line"
                   :bordered="false"
-                  aria-label="Zone file preview"
+                  :aria-label="copy.previewLabel"
                 >
                   <template #cell-name="{ value }">
                     <span class="text-body-code-sm">{{ value ?? '—' }}</span>
@@ -277,7 +276,7 @@
           class="flex w-full justify-end gap-(--spacing-xs)"
         >
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             @click="importOpen = false"
           />
@@ -289,9 +288,7 @@
             "
             @click="runImport"
           >
-            {{
-              readyLines.length === 1 ? 'Import 1 record' : `Import ${readyLines.length} records`
-            }}
+            {{ copy.importRecords(readyLines.length) }}
             <Kbd
               v-if="readyLines.length"
               meta

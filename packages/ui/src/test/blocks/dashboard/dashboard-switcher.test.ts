@@ -128,4 +128,18 @@ describe('dashboard/dashboard-switcher', () => {
     expect(chip.textContent).toContain('Last 7 days')
     expect(view.container.textContent).toContain('vs previous 7 days')
   })
+
+  it('rewords its title, period and figures through labels', () => {
+    const view = render(Switcher, {
+      props: {
+        period: '7d',
+        labels: { title: 'Painéis', period7d: 'Últimos 7 dias', keyFigures: 'Números-chave' }
+      }
+    })
+    expect(view.getByRole('heading', { level: 1, name: 'Painéis' })).toBeTruthy()
+    const chip = byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)!
+    expect(chip.textContent).toContain('Últimos 7 dias')
+    expect(view.getByRole('list', { name: 'Números-chave' })).toBeTruthy()
+    expect(view.container.textContent).toContain('vs previous 7 days')
+  })
 })

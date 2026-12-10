@@ -7,10 +7,11 @@
   import Tag from '@aziontech/ui/tag'
   import Textarea from '@aziontech/ui/textarea'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { VersionDetailVersion } from '../detail-version.vue'
   import { tagFor } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface VersionHistoryProps {
     /** Resource name, used in the version links. */
@@ -23,9 +24,11 @@
     earlier: VersionDetailVersion[]
     /** The current version description. */
     description: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  defineProps<VersionHistoryProps>()
+  const props = withDefaults(defineProps<VersionHistoryProps>(), { labels: () => ({}) })
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -39,6 +42,8 @@
   const draftText = defineModel<string>('draftText', { required: true })
 
   const shown = ref(5)
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const VERSION_LINK_CLASS = 'flex w-full min-w-0 gap-(--spacing-sm) text-start'
 </script>
@@ -57,13 +62,13 @@
         id="version-history-title"
         class="truncate text-label-lg text-(--text-default)"
       >
-        Version history
+        {{ copy.historyTitle }}
       </h2>
       <IconButton
         icon="az az-x"
         variant="ghost"
         size="small"
-        aria-label="Close version history"
+        :aria-label="copy.closeHistory"
         @click="historyExpanded = false"
       />
     </header>
@@ -90,9 +95,9 @@
               </span>
               <span class="flex shrink-0">
                 <Tag
-                  :label="tagFor(version).label"
-                  :variant="tagFor(version).variant"
-                  :severity="tagFor(version).severity"
+                  :label="tagFor(version, copy).label"
+                  :variant="tagFor(version, copy).variant"
+                  :severity="tagFor(version, copy).severity"
                   size="small"
                 />
               </span>
@@ -104,7 +109,7 @@
                   icon="az az-pencil"
                   variant="ghost"
                   size="small"
-                  aria-label="Edit version info"
+                  :aria-label="copy.editVersionInfo"
                   @click="
                     () => {
                       draftText = description
@@ -115,7 +120,7 @@
               </span>
             </div>
             <p class="text-label-sm text-(--text-muted)">
-              {{ version.state === 'ready' ? 'Selected version' : 'Current version' }}
+              {{ version.state === 'ready' ? copy.selectedVersion : copy.currentVersion }}
             </p>
 
             <div
@@ -123,24 +128,22 @@
               class="flex flex-col gap-(--spacing-sm) pt-(--spacing-xs)"
             >
               <Field>
-                <Field.Label>Description</Field.Label>
+                <Field.Label>{{ copy.descriptionLabel }}</Field.Label>
                 <Textarea
                   v-model="draftText"
-                  placeholder="What changed in this version?"
+                  :placeholder="copy.descriptionPlaceholder"
                 />
-                <Field.Description
-                  >Shows in the version list and on the deployment.</Field.Description
-                >
+                <Field.Description>{{ copy.descriptionHint }}</Field.Description>
               </Field>
               <div class="flex justify-end gap-(--spacing-xs)">
                 <Button
-                  label="Cancel"
+                  :label="copy.cancel"
                   variant="outline"
                   size="small"
                   @click="editing = false"
                 />
                 <Button
-                  label="Save"
+                  :label="copy.save"
                   variant="primary"
                   size="small"
                   @click="(event: MouseEvent) => emit('save', event)"
@@ -152,7 +155,7 @@
                 :data-empty="!description || null"
                 class="text-body-sm text-(--text-default) data-empty:text-(--text-muted)"
               >
-                {{ description || 'No description' }}
+                {{ description || copy.noDescription }}
               </p>
               <span
                 class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
@@ -187,7 +190,7 @@
               <span class="size-2 rounded-full border border-(--border-strong) bg-(--bg-surface)" />
             </span>
             <span class="pt-(--spacing-2xs) text-body-sm text-(--text-muted)">
-              No changes yet. Each change you save shows up here.
+              {{ copy.noChangesYet }}
             </span>
           </p>
         </li>
@@ -223,9 +226,9 @@
                   </span>
                   <span class="flex shrink-0">
                     <Tag
-                      :label="tagFor(entry).label"
-                      :variant="tagFor(entry).variant"
-                      :severity="tagFor(entry).severity"
+                      :label="tagFor(entry, copy).label"
+                      :variant="tagFor(entry, copy).variant"
+                      :severity="tagFor(entry, copy).severity"
                       size="small"
                     />
                   </span>
@@ -234,7 +237,7 @@
                     class="flex shrink-0"
                   >
                     <Tag
-                      label="Viewing"
+                      :label="copy.viewing"
                       severity="info"
                       size="small"
                     />
@@ -267,7 +270,7 @@
         class="pt-(--spacing-sm)"
       >
         <Button
-          label="Show older"
+          :label="copy.showOlder"
           variant="ghost"
           size="small"
           @click="shown += 5"

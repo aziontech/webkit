@@ -177,7 +177,7 @@ When `error` is set, one danger `Alert` under the page heading says `Couldn't lo
 
 ## Data
 
-The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile labels, hints and formats, the card titles and the period options stay in the SFC.
+The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile formats stay in the SFC; every string (tile labels and hints, card titles, period options, column headers, menus, toasts, empty states) is in `analytics-copy.ts`.
 
 | Prop              | Type                             | What it does                                                                                                                                           |
 | ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -271,6 +271,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `analytics-copy.ts`; pass `labels` with any key (`{ requestsOverTime: 'Requisições ao longo do tempo' }`) to replace it.
 - **Title:** `Analytics`. **Description:** `Requests, data transferred and errors your services handled in the period.`
 - **Card titles:** noun phrase, sentence case. `Requests over time`, `Status codes`, `Top hosts`.
 - **Tile labels:** the metric name only. `Data transferred`, never `Data transferred (GB)`; the unit belongs to the value.
@@ -340,6 +341,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/dashboard/dashboard-analytics/sample.ts`
 - `blocks/dashboard/dashboard-analytics/analytics-cards.ts`
 - `blocks/dashboard/dashboard-analytics/analytics-report.ts`
+- `blocks/dashboard/dashboard-analytics/analytics-copy.ts`
 - `blocks/dashboard/dashboard-analytics/parts/expanded-dialog.vue`
 - `blocks/dashboard/dashboard-analytics/parts/expanded-table.vue`
 - `blocks/dashboard/dashboard-analytics/parts/metric-card.vue`

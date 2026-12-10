@@ -2,7 +2,8 @@ import type { ChartColor, ChartSeries } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
 import type { ToggleGroupOption } from '@aziontech/ui/toggle-group'
 
-import { type MetricFormat, metricQuery } from './analytics-report'
+import type { AnalyticsCopy } from './analytics-copy'
+import { comparedPeriod, comparedPeriods, type MetricFormat, metricQuery } from './analytics-report'
 
 export type PanelForm = 'area' | 'line' | 'stacked'
 
@@ -87,122 +88,123 @@ const breakdownColumn = (
   principal: id === 'status' || id === 'remoteAddress'
 })
 
-const statusBreakdown: Breakdown = {
+const statusRows: BreakdownRow[] = [
+  [200, 200, 1284310],
+  [304, 304, 214880],
+  [200, 0, 182410],
+  [404, 404, 41620],
+  [301, 301, 28940],
+  [206, 206, 19330],
+  [403, 0, 12780],
+  [302, 302, 8210],
+  [401, 401, 5140],
+  [502, 502, 3410],
+  [499, 0, 2960],
+  [503, 503, 1870],
+  [429, 0, 1420],
+  [500, 500, 960],
+  [504, 504, 410]
+].map(([status, upstreamStatus, requests]) => ({
+  id: `${status}-${upstreamStatus}`,
+  status: String(status),
+  upstreamStatus: upstreamStatus ? String(upstreamStatus) : '—',
+  requests: requests ?? 0
+}))
+
+const addressRows: BreakdownRow[] = [
+  ['203.0.113.10', 'AS64496 Cloud provider', 'United States', 'California', 84120],
+  ['198.51.100.212', 'AS64497 Residential ISP', 'United States', 'Texas', 61870],
+  ['192.0.2.77', 'AS64498 Cloud provider', 'United States', 'Virginia', 48310],
+  ['203.0.113.142', 'AS64499 Mobile carrier', 'Canada', 'Ontario', 37940],
+  ['198.51.100.9', 'AS64496 Cloud provider', 'Germany', 'Hesse', 29660],
+  ['192.0.2.2', 'AS64500 Content network', 'United States', 'California', 22180],
+  ['203.0.113.88', 'AS64501 Residential ISP', 'United Kingdom', 'England', 18420],
+  ['198.51.100.48', 'AS64496 Cloud provider', 'India', 'Maharashtra', 12870],
+  ['192.0.2.12', 'AS64502 Transit network', 'Netherlands', 'North Holland', 9350],
+  ['203.0.113.5', 'AS64501 Residential ISP', 'United Kingdom', 'Scotland', 7210],
+  ['198.51.100.1', 'AS64503 Search crawler', 'United States', 'Oregon', 6480],
+  ['192.0.2.20', 'AS64504 Search crawler', 'United States', 'Washington', 4120]
+].map(([remoteAddress, asn, country, region, requests]) => ({
+  id: String(remoteAddress),
+  remoteAddress: remoteAddress ?? '',
+  asn: asn ?? '',
+  country: country ?? '',
+  region: region ?? '',
+  requests: requests ?? 0
+}))
+
+const sourceRows: BreakdownRow[] = [
+  ['203.0.113.233', 'AS64505 Hosting provider', 'Netherlands', 'SQL injection', 9120],
+  ['198.51.100.47', 'AS64506 Anonymizing proxy', 'Germany', 'Cross-site scripting', 7640],
+  ['192.0.2.159', 'AS64507 Unmanaged network', 'Romania', 'Path traversal', 6210],
+  ['203.0.113.172', 'AS64505 Hosting provider', 'Netherlands', 'Bad bots', 5480],
+  ['198.51.100.139', 'AS64508 VPN service', 'Seychelles', 'SQL injection', 4360],
+  ['192.0.2.221', 'AS64509 Research scanner', 'United States', 'Bad bots', 3790],
+  ['198.51.100.130', 'AS64510 Cloud provider', 'United States', 'Path traversal', 2810],
+  ['192.0.2.23', 'AS64511 Residential ISP', 'United States', 'Cross-site scripting', 1960]
+].map(([remoteAddress, asn, country, threat, requests]) => ({
+  id: String(remoteAddress),
+  remoteAddress: remoteAddress ?? '',
+  asn: asn ?? '',
+  country: country ?? '',
+  threat: threat ?? '',
+  requests: requests ?? 0
+}))
+
+const statusBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   id: 'status-upstream',
-  title: 'Status and upstream status',
-  hint: 'Requests per status code returned to the user and the status the origin answered with.',
-  search: 'Search status codes',
+  title: copy.statusUpstream,
+  hint: copy.statusUpstreamHint,
+  search: copy.searchStatusCodes,
   classes: true,
   columns: [
-    breakdownColumn('status', 'Status'),
-    breakdownColumn('upstreamStatus', 'Upstream status'),
-    breakdownColumn('requests', 'Requests', 'end')
+    breakdownColumn('status', copy.status),
+    breakdownColumn('upstreamStatus', copy.upstreamStatus),
+    breakdownColumn('requests', copy.requests, 'end')
   ],
-  rows: [
-    [200, 200, 1284310],
-    [304, 304, 214880],
-    [200, 0, 182410],
-    [404, 404, 41620],
-    [301, 301, 28940],
-    [206, 206, 19330],
-    [403, 0, 12780],
-    [302, 302, 8210],
-    [401, 401, 5140],
-    [502, 502, 3410],
-    [499, 0, 2960],
-    [503, 503, 1870],
-    [429, 0, 1420],
-    [500, 500, 960],
-    [504, 504, 410]
-  ].map(([status, upstreamStatus, requests]) => ({
-    id: `${status}-${upstreamStatus}`,
-    status: String(status),
-    upstreamStatus: upstreamStatus ? String(upstreamStatus) : '—',
-    requests: requests ?? 0
-  }))
-}
+  rows: statusRows
+})
 
-const addressBreakdown: Breakdown = {
+const addressBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   id: 'addresses',
-  title: 'IP address information',
-  hint: 'Requests per client address, with its network, country and region.',
-  search: 'Search addresses, networks or countries',
+  title: copy.addresses,
+  hint: copy.addressesHint,
+  search: copy.searchAddresses,
   columns: [
-    breakdownColumn('remoteAddress', 'IP address'),
-    breakdownColumn('asn', 'Network'),
-    breakdownColumn('country', 'Country'),
-    breakdownColumn('region', 'Region'),
-    breakdownColumn('requests', 'Requests', 'end')
+    breakdownColumn('remoteAddress', copy.ipAddress),
+    breakdownColumn('asn', copy.network),
+    breakdownColumn('country', copy.country),
+    breakdownColumn('region', copy.region),
+    breakdownColumn('requests', copy.requests, 'end')
   ],
-  rows: [
-    ['203.0.113.10', 'AS64496 Cloud provider', 'United States', 'California', 84120],
-    ['198.51.100.212', 'AS64497 Residential ISP', 'United States', 'Texas', 61870],
-    ['192.0.2.77', 'AS64498 Cloud provider', 'United States', 'Virginia', 48310],
-    ['203.0.113.142', 'AS64499 Mobile carrier', 'Canada', 'Ontario', 37940],
-    ['198.51.100.9', 'AS64496 Cloud provider', 'Germany', 'Hesse', 29660],
-    ['192.0.2.2', 'AS64500 Content network', 'United States', 'California', 22180],
-    ['203.0.113.88', 'AS64501 Residential ISP', 'United Kingdom', 'England', 18420],
-    ['198.51.100.48', 'AS64496 Cloud provider', 'India', 'Maharashtra', 12870],
-    ['192.0.2.12', 'AS64502 Transit network', 'Netherlands', 'North Holland', 9350],
-    ['203.0.113.5', 'AS64501 Residential ISP', 'United Kingdom', 'Scotland', 7210],
-    ['198.51.100.1', 'AS64503 Search crawler', 'United States', 'Oregon', 6480],
-    ['192.0.2.20', 'AS64504 Search crawler', 'United States', 'Washington', 4120]
-  ].map(([remoteAddress, asn, country, region, requests]) => ({
-    id: String(remoteAddress),
-    remoteAddress: remoteAddress ?? '',
-    asn: asn ?? '',
-    country: country ?? '',
-    region: region ?? '',
-    requests: requests ?? 0
-  }))
-}
+  rows: addressRows
+})
 
-const sourceBreakdown: Breakdown = {
+const sourceBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   id: 'sources',
-  title: 'Top denied sources',
-  hint: 'Client addresses the firewall denied most often, with their network and main threat.',
-  search: 'Search addresses, networks or threats',
+  title: copy.deniedSources,
+  hint: copy.deniedSourcesHint,
+  search: copy.searchDeniedSources,
   columns: [
-    breakdownColumn('remoteAddress', 'IP address'),
-    breakdownColumn('asn', 'Network'),
-    breakdownColumn('country', 'Country'),
-    breakdownColumn('threat', 'Main threat'),
-    breakdownColumn('requests', 'Denied requests', 'end')
+    breakdownColumn('remoteAddress', copy.ipAddress),
+    breakdownColumn('asn', copy.network),
+    breakdownColumn('country', copy.country),
+    breakdownColumn('threat', copy.mainThreat),
+    breakdownColumn('requests', copy.deniedRequests, 'end')
   ],
-  rows: [
-    ['203.0.113.233', 'AS64505 Hosting provider', 'Netherlands', 'SQL injection', 9120],
-    ['198.51.100.47', 'AS64506 Anonymizing proxy', 'Germany', 'Cross-site scripting', 7640],
-    ['192.0.2.159', 'AS64507 Unmanaged network', 'Romania', 'Path traversal', 6210],
-    ['203.0.113.172', 'AS64505 Hosting provider', 'Netherlands', 'Bad bots', 5480],
-    ['198.51.100.139', 'AS64508 VPN service', 'Seychelles', 'SQL injection', 4360],
-    ['192.0.2.221', 'AS64509 Research scanner', 'United States', 'Bad bots', 3790],
-    ['198.51.100.130', 'AS64510 Cloud provider', 'United States', 'Path traversal', 2810],
-    ['192.0.2.23', 'AS64511 Residential ISP', 'United States', 'Cross-site scripting', 1960]
-  ].map(([remoteAddress, asn, country, threat, requests]) => ({
-    id: String(remoteAddress),
-    remoteAddress: remoteAddress ?? '',
-    asn: asn ?? '',
-    country: country ?? '',
-    threat: threat ?? '',
-    requests: requests ?? 0
-  }))
-}
+  rows: sourceRows
+})
 
-export const statusClasses: ToggleGroupOption[] = [
-  { label: 'All', value: 'all' },
-  { label: '2xx', value: '2' },
-  { label: '3xx', value: '3' },
-  { label: '4xx', value: '4' },
-  { label: '5xx', value: '5' }
+export const statusClasses = (copy: AnalyticsCopy): ToggleGroupOption[] => [
+  { label: copy.allClasses, value: 'all' },
+  ...['2', '3', '4', '5'].map((value) => ({ label: copy.classShort(value), value }))
 ]
 
-export const periods: Period[] = [
+const periodWindows: Omit<Period, 'label' | 'comparison'>[] = [
   {
     value: '1h',
     begin: '2026-11-14T13:30:00Z',
     end: '2026-11-14T14:30:00Z',
-    label: 'Last hour',
-    comparison: 'vs previous hour',
     scale: 1 / 24,
     labels: [
       '13:35',
@@ -223,8 +225,6 @@ export const periods: Period[] = [
     value: '24h',
     begin: '2026-11-13T14:00:00Z',
     end: '2026-11-14T14:00:00Z',
-    label: 'Last 24 hours',
-    comparison: 'vs previous 24 hours',
     scale: 1,
     labels: [
       '16:00',
@@ -245,8 +245,6 @@ export const periods: Period[] = [
     value: '7d',
     begin: '2026-11-04T00:00:00Z',
     end: '2026-11-10T23:59:59Z',
-    label: 'Last 7 days',
-    comparison: 'vs previous 7 days',
     scale: 7,
     labels: ['Nov 4', 'Nov 5', 'Nov 6', 'Nov 7', 'Nov 8', 'Nov 9', 'Nov 10']
   },
@@ -254,8 +252,6 @@ export const periods: Period[] = [
     value: '30d',
     begin: '2026-10-12T00:00:00Z',
     end: '2026-11-10T23:59:59Z',
-    label: 'Last 30 days',
-    comparison: 'vs previous 30 days',
     scale: 30,
     labels: [
       'Oct 12',
@@ -272,465 +268,388 @@ export const periods: Period[] = [
   }
 ]
 
-export const products: Product[] = [
-  {
-    id: 'applications',
-    label: 'Applications',
-    description: 'Requests, data transferred, cache and errors across your applications.',
-    dataset: 'workloadMetrics',
-    measure: 'requests',
-    views: [
-      {
-        id: 'overview',
-        label: 'Overview',
-        panels: ['requests', 'data', 'status', 'cache'],
-        breakdowns: []
-      },
-      {
-        id: 'status-codes',
-        label: 'Status codes',
-        panels: ['status'],
-        breakdowns: [statusBreakdown]
-      },
-      {
-        id: 'request-breakdown',
-        label: 'Request breakdown',
-        panels: [],
-        breakdowns: [addressBreakdown]
-      }
-    ],
-    tiles: [
-      {
-        id: 'requests',
-        label: 'Requests',
-        description: 'Requests your applications served in the period.',
-        format: 'count',
-        base: 2000000
-      },
-      {
-        id: 'data',
-        label: 'Data transferred',
-        description: 'Bytes delivered to clients in the period.',
-        format: 'bytes',
-        base: 9000000000
-      },
-      {
-        id: 'hit-ratio',
-        label: 'Cache hit ratio',
-        description: 'Share of requests served from cache, not from the origin.',
-        format: 'percentage',
-        base: 88,
-        rate: true
-      },
-      {
-        id: '5xx',
-        label: 'Status 5xx',
-        description: 'Requests that ended in a server error. A rise is a regression.',
-        format: 'count',
-        base: 6000,
-        inverse: true
-      }
-    ],
-    panels: [
-      {
-        id: 'requests',
-        title: 'Requests',
-        hint: 'Sum of requests served by every application, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'area',
-        series: [{ id: 'requests', name: 'Requests', base: 2000000 }]
-      },
-      {
-        id: 'data',
-        title: 'Data transferred',
-        hint: 'Sum of bytes delivered to clients, per interval.',
-        aggregation: 'Sum',
-        format: 'bytes',
-        form: 'area',
-        series: [{ id: 'data', name: 'Data transferred', base: 9000000000 }]
-      },
-      {
-        id: 'status',
-        title: 'Status codes',
-        hint: 'Sum of requests per status class, per interval, stacked so the error classes read as their part of every bar.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'stacked',
-        series: [
-          { id: '2xx', name: 'Status 2xx', base: 1700000, color: 1 },
-          { id: '3xx', name: 'Status 3xx', base: 240000, color: 2 },
-          { id: '4xx', name: 'Status 4xx', base: 60000, color: 'warning' },
-          { id: '5xx', name: 'Status 5xx', base: 6000, color: 'danger' }
-        ]
-      },
-      {
-        id: 'cache',
-        title: 'Cache hits and misses',
-        hint: 'Requests served from cache and requests sent to the origin, stacked.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'stacked',
-        series: [
-          { id: 'hits', name: 'Hits', base: 1750000 },
-          { id: 'misses', name: 'Misses', base: 250000 }
-        ]
-      }
+export const metricPeriods = (copy: AnalyticsCopy): Period[] => {
+  const compared = comparedPeriods(copy)
+  return periodWindows.map((window) => ({
+    ...window,
+    label: comparedPeriod(compared, window.value).label,
+    comparison: comparedPeriod(compared, window.value).comparison
+  }))
+}
+
+type TileExtra = Pick<Tile, 'rate' | 'inverse'>
+
+const tile = (
+  id: string,
+  label: string,
+  description: string,
+  format: MetricFormat,
+  base: number,
+  extra: TileExtra = {}
+): Tile => ({ id, label, description, format, base, ...extra })
+
+type SeriesEntry = [id: string, name: string, base: number, color?: ChartColor]
+
+const seriesOf = (entries: SeriesEntry[]): PanelSeries[] =>
+  entries.map(([id, name, base, color]) => ({ id, name, base, ...(color ? { color } : {}) }))
+
+const panel = (fields: Omit<Panel, 'series'>, entries: SeriesEntry[]): Panel => ({
+  ...fields,
+  series: seriesOf(entries)
+})
+
+const statusSeries = (copy: AnalyticsCopy, base5xx: number): SeriesEntry[] => [
+  ['2xx', copy.statusClass('2xx'), 1700000, 1],
+  ['3xx', copy.statusClass('3xx'), 240000, 2],
+  ['4xx', copy.statusClass('4xx'), 60000, 'warning'],
+  ['5xx', copy.statusClass('5xx'), base5xx, 'danger']
+]
+
+const sum = (copy: AnalyticsCopy, id: string, title: string, hint: string) => ({
+  id,
+  title,
+  hint,
+  aggregation: copy.sum
+})
+
+const applicationsTiles = (copy: AnalyticsCopy): Tile[] => [
+  tile('requests', copy.requests, copy.applicationsRequestsHint, 'count', 2000000),
+  tile('data', copy.dataTransferred, copy.applicationsDataHint, 'bytes', 9000000000),
+  tile('hit-ratio', copy.cacheHitRatio, copy.cacheHitRatioHint, 'percentage', 88, { rate: true }),
+  tile('5xx', copy.status5xx, copy.status5xxHint, 'count', 6000, { inverse: true })
+]
+
+const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
+  panel(
+    {
+      ...sum(copy, 'requests', copy.requests, copy.applicationsRequestsPanelHint),
+      format: 'count',
+      form: 'area'
+    },
+    [['requests', copy.requests, 2000000]]
+  ),
+  panel(
+    {
+      ...sum(copy, 'data', copy.dataTransferred, copy.applicationsDataPanelHint),
+      format: 'bytes',
+      form: 'area'
+    },
+    [['data', copy.dataTransferred, 9000000000]]
+  ),
+  panel(
+    {
+      ...sum(copy, 'status', copy.statusCodes, copy.applicationsStatusPanelHint),
+      format: 'count',
+      form: 'stacked'
+    },
+    statusSeries(copy, 6000)
+  ),
+  panel(
+    {
+      ...sum(copy, 'cache', copy.cacheHitsAndMisses, copy.applicationsCachePanelHint),
+      format: 'count',
+      form: 'stacked'
+    },
+    [
+      ['hits', copy.hits, 1750000],
+      ['misses', copy.misses, 250000]
     ]
-  },
-  {
-    id: 'functions',
-    label: 'Functions',
-    description: 'Invocations, errors and duration of your functions.',
-    dataset: 'functionsMetrics',
-    measure: 'invocations',
-    tiles: [
-      {
-        id: 'invocations',
-        label: 'Invocations',
-        description: 'Times your functions ran in the period.',
-        format: 'count',
-        base: 640000
-      },
-      {
-        id: 'errors',
-        label: 'Errors',
-        description: 'Invocations that threw or timed out. A rise is a regression.',
-        format: 'count',
-        base: 900,
-        inverse: true
-      },
-      {
-        id: 'duration',
-        label: 'Duration p95',
-        description: '95% of invocations finished within this time.',
-        format: 'ms',
-        base: 42,
-        rate: true,
-        inverse: true
-      },
-      {
-        id: 'compute',
-        label: 'Compute time',
-        description: 'Total time your functions ran in the period.',
-        format: 'seconds',
-        base: 14000
-      }
-    ],
-    panels: [
-      {
-        id: 'invocations',
-        title: 'Invocations',
-        hint: 'Sum of invocations of every function, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'area',
-        series: [{ id: 'invocations', name: 'Invocations', base: 640000 }]
-      },
-      {
-        id: 'errors',
-        title: 'Errors',
-        hint: 'Invocations that threw or timed out, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'area',
-        series: [{ id: 'errors', name: 'Errors', base: 900 }]
-      },
-      {
-        id: 'duration',
-        title: 'Duration',
-        hint: 'Median and 95th percentile duration of an invocation, per interval.',
-        aggregation: 'Percentile',
-        format: 'ms',
-        form: 'line',
-        rate: true,
-        series: [
-          { id: 'p50', name: 'p50', base: 18 },
-          { id: 'p95', name: 'p95', base: 42 }
-        ]
-      },
-      {
-        id: 'compute',
-        title: 'Compute time',
-        hint: 'Sum of the time every function ran, per interval.',
-        aggregation: 'Sum',
-        format: 'seconds',
-        form: 'area',
-        series: [{ id: 'compute', name: 'Compute time', base: 14000 }]
-      }
+  )
+]
+
+const applications = (copy: AnalyticsCopy): Product => ({
+  id: 'applications',
+  label: copy.applications,
+  description: copy.applicationsDescription,
+  dataset: 'workloadMetrics',
+  measure: 'requests',
+  views: [
+    {
+      id: 'overview',
+      label: copy.overview,
+      panels: ['requests', 'data', 'status', 'cache'],
+      breakdowns: []
+    },
+    {
+      id: 'status-codes',
+      label: copy.statusCodes,
+      panels: ['status'],
+      breakdowns: [statusBreakdown(copy)]
+    },
+    {
+      id: 'request-breakdown',
+      label: copy.requestBreakdown,
+      panels: [],
+      breakdowns: [addressBreakdown(copy)]
+    }
+  ],
+  tiles: applicationsTiles(copy),
+  panels: applicationsPanels(copy)
+})
+
+const functionsTiles = (copy: AnalyticsCopy): Tile[] => [
+  tile('invocations', copy.invocations, copy.invocationsHint, 'count', 640000),
+  tile('errors', copy.errors, copy.functionErrorsHint, 'count', 900, { inverse: true }),
+  tile('duration', copy.durationP95, copy.durationP95Hint, 'ms', 42, { rate: true, inverse: true }),
+  tile('compute', copy.computeTime, copy.computeTimeHint, 'seconds', 14000)
+]
+
+const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
+  panel(
+    {
+      ...sum(copy, 'invocations', copy.invocations, copy.invocationsPanelHint),
+      format: 'count',
+      form: 'area'
+    },
+    [['invocations', copy.invocations, 640000]]
+  ),
+  panel(
+    {
+      ...sum(copy, 'errors', copy.errors, copy.functionErrorsPanelHint),
+      format: 'count',
+      form: 'area'
+    },
+    [['errors', copy.errors, 900]]
+  ),
+  panel(
+    {
+      id: 'duration',
+      title: copy.duration,
+      hint: copy.durationPanelHint,
+      aggregation: copy.percentile,
+      format: 'ms',
+      form: 'line',
+      rate: true
+    },
+    [
+      ['p50', copy.p50, 18],
+      ['p95', copy.p95, 42]
     ]
-  },
-  {
-    id: 'firewall',
-    label: 'Firewall',
-    description: 'Requests allowed, denied and rate limited by your firewalls.',
-    dataset: 'workloadMetrics',
-    measure: 'requests',
-    views: [
-      {
-        id: 'overview',
-        label: 'Overview',
-        panels: ['decisions', 'threats', 'limited', 'inspected'],
-        breakdowns: []
-      },
-      {
-        id: 'sources',
-        label: 'Denied sources',
-        panels: ['decisions'],
-        breakdowns: [sourceBreakdown]
-      }
-    ],
-    tiles: [
-      {
-        id: 'inspected',
-        label: 'Requests inspected',
-        description: 'Requests your firewalls evaluated in the period.',
-        format: 'count',
-        base: 1900000
-      },
-      {
-        id: 'denied',
-        label: 'Denied',
-        description: 'Requests a rule denied in the period.',
-        format: 'count',
-        base: 42000,
-        inverse: true
-      },
-      {
-        id: 'limited',
-        label: 'Rate limited',
-        description: 'Requests held back by a rate limit in the period.',
-        format: 'count',
-        base: 8600,
-        inverse: true
-      },
-      {
-        id: 'threats',
-        label: 'Threats',
-        description: 'Requests that matched a threat signature in the period.',
-        format: 'count',
-        base: 3100,
-        inverse: true
-      }
-    ],
-    panels: [
-      {
-        id: 'decisions',
-        title: 'Allowed and denied',
-        hint: 'Requests each firewall allowed or denied, stacked per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'stacked',
-        series: [
-          { id: 'allowed', name: 'Allowed', base: 1850000 },
-          { id: 'denied', name: 'Denied', base: 42000, color: 'danger' }
-        ]
-      },
-      {
-        id: 'threats',
-        title: 'Threats by type',
-        hint: 'Requests that matched a threat signature, per family, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'line',
-        series: [
-          { id: 'sqli', name: 'SQL injection', base: 1200 },
-          { id: 'xss', name: 'Cross-site scripting', base: 900 },
-          { id: 'traversal', name: 'Path traversal', base: 600 },
-          { id: 'bots', name: 'Bad bots', base: 400 }
-        ]
-      },
-      {
-        id: 'limited',
-        title: 'Rate limited',
-        hint: 'Requests held back by a rate limit, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'area',
-        series: [{ id: 'limited', name: 'Rate limited', base: 8600 }]
-      },
-      {
-        id: 'inspected',
-        title: 'Requests inspected',
-        hint: 'Requests your firewalls evaluated, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'area',
-        series: [{ id: 'inspected', name: 'Requests inspected', base: 1900000 }]
-      }
+  ),
+  panel(
+    {
+      ...sum(copy, 'compute', copy.computeTime, copy.computeTimePanelHint),
+      format: 'seconds',
+      form: 'area'
+    },
+    [['compute', copy.computeTime, 14000]]
+  )
+]
+
+const functions = (copy: AnalyticsCopy): Product => ({
+  id: 'functions',
+  label: copy.functions,
+  description: copy.functionsDescription,
+  dataset: 'functionsMetrics',
+  measure: 'invocations',
+  tiles: functionsTiles(copy),
+  panels: functionsPanels(copy)
+})
+
+const firewallTiles = (copy: AnalyticsCopy): Tile[] => [
+  tile('inspected', copy.requestsInspected, copy.requestsInspectedHint, 'count', 1900000),
+  tile('denied', copy.denied, copy.deniedHint, 'count', 42000, { inverse: true }),
+  tile('limited', copy.rateLimited, copy.rateLimitedHint, 'count', 8600, { inverse: true }),
+  tile('threats', copy.threats, copy.threatsHint, 'count', 3100, { inverse: true })
+]
+
+const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
+  panel(
+    {
+      ...sum(copy, 'decisions', copy.allowedAndDenied, copy.allowedAndDeniedHint),
+      format: 'count',
+      form: 'stacked'
+    },
+    [
+      ['allowed', copy.allowed, 1850000],
+      ['denied', copy.denied, 42000, 'danger']
     ]
-  },
-  {
-    id: 'dns',
-    label: 'DNS',
-    description: 'Queries your hosted zones answered, and how they were answered.',
-    dataset: 'idnsQueriesMetrics',
-    measure: 'requests',
-    tiles: [
-      {
-        id: 'queries',
-        label: 'Queries',
-        description: 'Queries your hosted zones answered in the period.',
-        format: 'count',
-        base: 5200000
-      },
-      {
-        id: 'nxdomain',
-        label: 'NXDOMAIN',
-        description: 'Queries for a name that does not exist in the zone.',
-        format: 'count',
-        base: 74000,
-        inverse: true
-      },
-      {
-        id: 'servfail',
-        label: 'SERVFAIL',
-        description: 'Queries the server failed to answer. A rise is a regression.',
-        format: 'count',
-        base: 410,
-        inverse: true
-      },
-      {
-        id: 'latency',
-        label: 'Response time',
-        description: 'Median time to answer a query.',
-        format: 'ms',
-        base: 4,
-        rate: true,
-        inverse: true
-      }
-    ],
-    panels: [
-      {
-        id: 'queries',
-        title: 'Queries',
-        hint: 'Sum of queries answered by every zone, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'area',
-        series: [{ id: 'queries', name: 'Queries', base: 5200000 }]
-      },
-      {
-        id: 'codes',
-        title: 'Response codes',
-        hint: 'Sum of answers per response code, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'line',
-        series: [
-          { id: 'noerror', name: 'NOERROR', base: 5100000 },
-          { id: 'nxdomain', name: 'NXDOMAIN', base: 74000 },
-          { id: 'servfail', name: 'SERVFAIL', base: 410 }
-        ]
-      },
-      {
-        id: 'types',
-        title: 'Query types',
-        hint: 'Sum of queries per record type, stacked per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'stacked',
-        series: [
-          { id: 'a', name: 'A', base: 3100000 },
-          { id: 'aaaa', name: 'AAAA', base: 1400000 },
-          { id: 'cname', name: 'CNAME', base: 500000 },
-          { id: 'txt', name: 'TXT', base: 200000 }
-        ]
-      },
-      {
-        id: 'latency',
-        title: 'Response time',
-        hint: 'Median time to answer a query, per interval.',
-        aggregation: 'Median',
-        format: 'ms',
-        form: 'line',
-        rate: true,
-        series: [{ id: 'latency', name: 'Response time', base: 4 }]
-      }
+  ),
+  panel(
+    {
+      ...sum(copy, 'threats', copy.threatsByType, copy.threatsByTypeHint),
+      format: 'count',
+      form: 'line'
+    },
+    [
+      ['sqli', copy.sqlInjection, 1200],
+      ['xss', copy.crossSiteScripting, 900],
+      ['traversal', copy.pathTraversal, 600],
+      ['bots', copy.badBots, 400]
     ]
-  },
-  {
-    id: 'data-stream',
-    label: 'Data stream',
-    description: 'Records collected and delivered to your endpoints.',
-    dataset: 'dataStreamedMetrics',
-    measure: 'requests',
-    tiles: [
-      {
-        id: 'collected',
-        label: 'Records collected',
-        description: 'Records your streams collected in the period.',
-        format: 'count',
-        base: 3600000
-      },
-      {
-        id: 'delivered',
-        label: 'Records delivered',
-        description: 'Records your endpoints accepted in the period.',
-        format: 'count',
-        base: 3580000
-      },
-      {
-        id: 'failures',
-        label: 'Delivery failures',
-        description: 'Batches an endpoint refused or did not answer. A rise is a regression.',
-        format: 'count',
-        base: 120,
-        inverse: true
-      },
-      {
-        id: 'lag',
-        label: 'Delivery lag',
-        description: 'Median time from collecting a record to its delivery.',
-        format: 'ms',
-        base: 850,
-        rate: true,
-        inverse: true
-      }
-    ],
-    panels: [
-      {
-        id: 'records',
-        title: 'Records collected and delivered',
-        hint: 'Records collected and records your endpoints accepted, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'line',
-        series: [
-          { id: 'collected', name: 'Collected', base: 3600000 },
-          { id: 'delivered', name: 'Delivered', base: 3580000 }
-        ]
-      },
-      {
-        id: 'failures',
-        title: 'Delivery failures',
-        hint: 'Batches an endpoint refused or did not answer, per interval.',
-        aggregation: 'Sum',
-        format: 'count',
-        form: 'area',
-        series: [{ id: 'failures', name: 'Delivery failures', base: 120 }]
-      },
-      {
-        id: 'bytes',
-        title: 'Data delivered',
-        hint: 'Sum of bytes sent to your endpoints, per interval.',
-        aggregation: 'Sum',
-        format: 'bytes',
-        form: 'area',
-        series: [{ id: 'bytes', name: 'Data delivered', base: 4200000000 }]
-      },
-      {
-        id: 'lag',
-        title: 'Delivery lag',
-        hint: 'Median time from collecting a record to its delivery, per interval.',
-        aggregation: 'Median',
-        format: 'ms',
-        form: 'line',
-        rate: true,
-        series: [{ id: 'lag', name: 'Delivery lag', base: 850 }]
-      }
+  ),
+  panel(
+    {
+      ...sum(copy, 'limited', copy.rateLimited, copy.rateLimitedPanelHint),
+      format: 'count',
+      form: 'area'
+    },
+    [['limited', copy.rateLimited, 8600]]
+  ),
+  panel(
+    {
+      ...sum(copy, 'inspected', copy.requestsInspected, copy.requestsInspectedPanelHint),
+      format: 'count',
+      form: 'area'
+    },
+    [['inspected', copy.requestsInspected, 1900000]]
+  )
+]
+
+const firewall = (copy: AnalyticsCopy): Product => ({
+  id: 'firewall',
+  label: copy.firewall,
+  description: copy.firewallDescription,
+  dataset: 'workloadMetrics',
+  measure: 'requests',
+  views: [
+    {
+      id: 'overview',
+      label: copy.overview,
+      panels: ['decisions', 'threats', 'limited', 'inspected'],
+      breakdowns: []
+    },
+    {
+      id: 'sources',
+      label: copy.deniedSourcesView,
+      panels: ['decisions'],
+      breakdowns: [sourceBreakdown(copy)]
+    }
+  ],
+  tiles: firewallTiles(copy),
+  panels: firewallPanels(copy)
+})
+
+const recordTypes: [type: string, base: number][] = [
+  ['A', 3100000],
+  ['AAAA', 1400000],
+  ['CNAME', 500000],
+  ['TXT', 200000]
+]
+
+const dnsTiles = (copy: AnalyticsCopy): Tile[] => [
+  tile('queries', copy.queries, copy.queriesHint, 'count', 5200000),
+  tile('nxdomain', copy.nxdomain, copy.nxdomainHint, 'count', 74000, { inverse: true }),
+  tile('servfail', copy.servfail, copy.servfailHint, 'count', 410, { inverse: true }),
+  tile('latency', copy.responseTime, copy.responseTimeHint, 'ms', 4, { rate: true, inverse: true })
+]
+
+const dnsPanels = (copy: AnalyticsCopy): Panel[] => [
+  panel(
+    { ...sum(copy, 'queries', copy.queries, copy.queriesPanelHint), format: 'count', form: 'area' },
+    [['queries', copy.queries, 5200000]]
+  ),
+  panel(
+    {
+      ...sum(copy, 'codes', copy.responseCodes, copy.responseCodesHint),
+      format: 'count',
+      form: 'line'
+    },
+    [
+      ['noerror', copy.noError, 5100000],
+      ['nxdomain', copy.nxdomain, 74000],
+      ['servfail', copy.servfail, 410]
     ]
-  }
+  ),
+  panel(
+    {
+      ...sum(copy, 'types', copy.queryTypes, copy.queryTypesHint),
+      format: 'count',
+      form: 'stacked'
+    },
+    recordTypes.map(([type, base]) => [type.toLowerCase(), type, base])
+  ),
+  panel(
+    {
+      id: 'latency',
+      title: copy.responseTime,
+      hint: copy.responseTimePanelHint,
+      aggregation: copy.median,
+      format: 'ms',
+      form: 'line',
+      rate: true
+    },
+    [['latency', copy.responseTime, 4]]
+  )
+]
+
+const dns = (copy: AnalyticsCopy): Product => ({
+  id: 'dns',
+  label: copy.dns,
+  description: copy.dnsDescription,
+  dataset: 'idnsQueriesMetrics',
+  measure: 'requests',
+  tiles: dnsTiles(copy),
+  panels: dnsPanels(copy)
+})
+
+const dataStreamTiles = (copy: AnalyticsCopy): Tile[] => [
+  tile('collected', copy.recordsCollected, copy.recordsCollectedHint, 'count', 3600000),
+  tile('delivered', copy.recordsDelivered, copy.recordsDeliveredHint, 'count', 3580000),
+  tile('failures', copy.deliveryFailures, copy.deliveryFailuresHint, 'count', 120, {
+    inverse: true
+  }),
+  tile('lag', copy.deliveryLag, copy.deliveryLagHint, 'ms', 850, { rate: true, inverse: true })
+]
+
+const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
+  panel(
+    {
+      ...sum(copy, 'records', copy.recordsCollectedAndDelivered, copy.recordsPanelHint),
+      format: 'count',
+      form: 'line'
+    },
+    [
+      ['collected', copy.collected, 3600000],
+      ['delivered', copy.delivered, 3580000]
+    ]
+  ),
+  panel(
+    {
+      ...sum(copy, 'failures', copy.deliveryFailures, copy.deliveryFailuresPanelHint),
+      format: 'count',
+      form: 'area'
+    },
+    [['failures', copy.deliveryFailures, 120]]
+  ),
+  panel(
+    {
+      ...sum(copy, 'bytes', copy.dataDelivered, copy.dataDeliveredPanelHint),
+      format: 'bytes',
+      form: 'area'
+    },
+    [['bytes', copy.dataDelivered, 4200000000]]
+  ),
+  panel(
+    {
+      id: 'lag',
+      title: copy.deliveryLag,
+      hint: copy.deliveryLagPanelHint,
+      aggregation: copy.median,
+      format: 'ms',
+      form: 'line',
+      rate: true
+    },
+    [['lag', copy.deliveryLag, 850]]
+  )
+]
+
+const dataStream = (copy: AnalyticsCopy): Product => ({
+  id: 'data-stream',
+  label: copy.dataStream,
+  description: copy.dataStreamDescription,
+  dataset: 'dataStreamedMetrics',
+  measure: 'requests',
+  tiles: dataStreamTiles(copy),
+  panels: dataStreamPanels(copy)
+})
+
+export const metricProducts = (copy: AnalyticsCopy): Product[] => [
+  applications(copy),
+  functions(copy),
+  firewall(copy),
+  dns(copy),
+  dataStream(copy)
 ]
 
 export interface SummaryTile {
@@ -762,99 +681,121 @@ export interface Highlight {
   series: HighlightSeries[]
 }
 
-export const overviewSummary: SummaryTile[] = [
-  { id: 'requests', label: 'Requests', format: 'count', base: 2040000 },
-  { id: 'data', label: 'Data transferred', format: 'bytes', base: 9200000000 },
-  { id: 'offload', label: 'Cache offload', format: 'percentage', base: 82, rate: true },
-  { id: '5xx', label: 'Status 5xx', format: 'count', base: 6600, inverse: true },
-  { id: 'denied', label: 'Requests denied', format: 'count', base: 49000, inverse: true },
-  { id: 'invocations', label: 'Function invocations', format: 'count', base: 610000 }
+export const overviewSummary = (copy: AnalyticsCopy): SummaryTile[] => [
+  { id: 'requests', label: copy.requests, format: 'count', base: 2040000 },
+  { id: 'data', label: copy.dataTransferred, format: 'bytes', base: 9200000000 },
+  { id: 'offload', label: copy.cacheOffload, format: 'percentage', base: 82, rate: true },
+  { id: '5xx', label: copy.status5xx, format: 'count', base: 6600, inverse: true },
+  { id: 'denied', label: copy.requestsDenied, format: 'count', base: 49000, inverse: true },
+  { id: 'invocations', label: copy.functionInvocations, format: 'count', base: 610000 }
 ]
 
-export const overviewHighlights: Highlight[] = [
-  {
-    id: 'requests',
-    title: 'Requests',
-    hint: 'Requests your applications served, per interval.',
-    product: 'Applications',
-    href: '/metrics/applications?view=overview',
-    dataset: 'workloadMetrics',
-    measure: 'requests',
-    format: 'count',
-    form: 'area',
-    series: [{ id: 'requests', name: 'Requests', base: 2040000 }]
-  },
-  {
-    id: 'cache',
-    title: 'Cache hits and misses',
-    hint: 'Requests answered from the cache and requests sent to the origin, per interval.',
-    product: 'Applications',
-    href: '/metrics/applications?view=overview',
-    dataset: 'workloadMetrics',
-    measure: 'requests',
-    format: 'count',
-    form: 'stacked',
-    series: [
-      { id: 'hits', name: 'Hits', base: 1750000 },
-      { id: 'misses', name: 'Misses', base: 250000 }
+type HighlightFields = Pick<Highlight, 'id' | 'title' | 'hint' | 'format' | 'form'>
+
+type HighlightSource = [label: string, slug: string, view: string, dataset: string, measure: string]
+
+const highlight = (
+  product: HighlightSource,
+  fields: HighlightFields,
+  entries: SeriesEntry[]
+): Highlight => ({
+  ...fields,
+  product: product[0],
+  href: `/metrics/${product[1]}?view=${product[2]}`,
+  dataset: product[3],
+  measure: product[4],
+  series: seriesOf(entries)
+})
+
+const applicationsSource = (copy: AnalyticsCopy, view: string): HighlightSource => [
+  copy.applications,
+  'applications',
+  view,
+  'workloadMetrics',
+  'requests'
+]
+
+const trafficHighlights = (copy: AnalyticsCopy): Highlight[] => [
+  highlight(
+    applicationsSource(copy, 'overview'),
+    {
+      id: 'requests',
+      title: copy.requests,
+      hint: copy.overviewRequestsHint,
+      format: 'count',
+      form: 'area'
+    },
+    [['requests', copy.requests, 2040000]]
+  ),
+  highlight(
+    applicationsSource(copy, 'overview'),
+    {
+      id: 'cache',
+      title: copy.cacheHitsAndMisses,
+      hint: copy.overviewCacheHint,
+      format: 'count',
+      form: 'stacked'
+    },
+    [
+      ['hits', copy.hits, 1750000],
+      ['misses', copy.misses, 250000]
     ]
-  },
-  {
-    id: 'decisions',
-    title: 'Allowed and denied',
-    hint: 'Requests the firewall let through and requests it denied, per interval.',
-    product: 'Firewall',
-    href: '/metrics/firewall?view=overview',
-    dataset: 'workloadMetrics',
-    measure: 'requests',
-    format: 'count',
-    form: 'stacked',
-    series: [
-      { id: 'allowed', name: 'Allowed', base: 1850000 },
-      { id: 'denied', name: 'Denied', base: 49000, color: 'danger' }
+  )
+]
+
+const statusHighlights = (copy: AnalyticsCopy): Highlight[] => [
+  highlight(
+    applicationsSource(copy, 'status-codes'),
+    {
+      id: 'status',
+      title: copy.statusCodes,
+      hint: copy.overviewStatusHint,
+      format: 'count',
+      form: 'stacked'
+    },
+    statusSeries(copy, 6600)
+  ),
+  highlight(
+    applicationsSource(copy, 'status-codes'),
+    {
+      id: '5xx',
+      title: copy.status5xx,
+      hint: copy.overview5xxHint,
+      format: 'count',
+      form: 'area'
+    },
+    [['5xx', copy.status5xx, 6600, 'danger']]
+  )
+]
+
+export const overviewHighlights = (copy: AnalyticsCopy): Highlight[] => [
+  ...trafficHighlights(copy),
+  highlight(
+    [copy.firewall, 'firewall', 'overview', 'workloadMetrics', 'requests'],
+    {
+      id: 'decisions',
+      title: copy.allowedAndDenied,
+      hint: copy.overviewDecisionsHint,
+      format: 'count',
+      form: 'stacked'
+    },
+    [
+      ['allowed', copy.allowed, 1850000],
+      ['denied', copy.denied, 49000, 'danger']
     ]
-  },
-  {
-    id: 'status',
-    title: 'Status codes',
-    hint: 'Requests per status class, per interval, stacked so the error classes read as their part of every bar.',
-    product: 'Applications',
-    href: '/metrics/applications?view=status-codes',
-    dataset: 'workloadMetrics',
-    measure: 'requests',
-    format: 'count',
-    form: 'stacked',
-    series: [
-      { id: '2xx', name: 'Status 2xx', base: 1700000, color: 1 },
-      { id: '3xx', name: 'Status 3xx', base: 240000, color: 2 },
-      { id: '4xx', name: 'Status 4xx', base: 60000, color: 'warning' },
-      { id: '5xx', name: 'Status 5xx', base: 6600, color: 'danger' }
-    ]
-  },
-  {
-    id: '5xx',
-    title: 'Status 5xx',
-    hint: 'Requests that ended in a server error, per interval. A rise is a regression.',
-    product: 'Applications',
-    href: '/metrics/applications?view=status-codes',
-    dataset: 'workloadMetrics',
-    measure: 'requests',
-    format: 'count',
-    form: 'area',
-    series: [{ id: '5xx', name: 'Status 5xx', base: 6600, color: 'danger' }]
-  },
-  {
-    id: 'invocations',
-    title: 'Function invocations',
-    hint: 'Times your functions ran, per interval.',
-    product: 'Functions',
-    href: '/metrics/functions?view=overview',
-    dataset: 'functionsMetrics',
-    measure: 'invocations',
-    format: 'count',
-    form: 'area',
-    series: [{ id: 'invocations', name: 'Invocations', base: 610000 }]
-  }
+  ),
+  ...statusHighlights(copy),
+  highlight(
+    [copy.functions, 'functions', 'overview', 'functionsMetrics', 'invocations'],
+    {
+      id: 'invocations',
+      title: copy.functionInvocations,
+      hint: copy.overviewInvocationsHint,
+      format: 'count',
+      form: 'area'
+    },
+    [['invocations', copy.invocations, 610000]]
+  )
 ]
 
 const seeded = (seed: string, length: number): number[] => {

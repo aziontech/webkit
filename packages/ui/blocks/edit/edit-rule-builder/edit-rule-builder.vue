@@ -25,8 +25,13 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-  import { PHASES } from './lib/rule-behavior-data'
-  import { behaviorAllowedIn, behaviorArgument, behaviorOptions } from './lib/rule-catalog'
+  import { RULE_BUILDER_COPY, type RuleBuilderCopy } from './lib/rule-builder-copy'
+  import {
+    behaviorAllowedIn,
+    behaviorArgument,
+    behaviorOptions,
+    phaseOptions
+  } from './lib/rule-catalog'
   import { createIds, criteriaErrorsOf, isValid, valuesOf } from './lib/rule-form'
   import RuleBehaviors from './parts/rule-behaviors.vue'
   import RuleCriteria from './parts/rule-criteria.vue'
@@ -74,19 +79,27 @@
     error?: string
     /** The drawer starts open. */
     defaultOpen?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: RuleBuilderLabels
   }
+
+  /** The drawer's own copy; any key replaces the English default. */
+  export type RuleBuilderLabels = Partial<RuleBuilderCopy>
 
   const props = withDefaults(defineProps<RuleBuilderProps>(), {
     rule: null,
     loading: false,
     error: '',
-    defaultOpen: false
+    defaultOpen: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: RuleBuilderRule]
   }>()
 
+  const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
+  const phases = computed(() => phaseOptions(copy.value))
   const open = ref(props.defaultOpen)
   const editing = computed(() => props.rule !== null)
 
@@ -98,7 +111,7 @@
   const pending = ref(false)
   const saveError = ref('')
   const nameError = computed(() => submitted.value && !form.name.trim())
-  const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form) : []))
+  const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form, copy.value) : []))
 
   watch(
     open,
@@ -112,8 +125,8 @@
     { immediate: true }
   )
 
-  const title = computed(() => (editing.value ? 'Edit rule' : 'Add rule'))
-  const lockedPhase = computed(() => PHASES.find((phase) => phase.value === form.phase))
+  const title = computed(() => (editing.value ? copy.value.editRule : copy.value.addRule))
+  const lockedPhase = computed(() => phases.value.find((phase) => phase.value === form.phase))
 
   watch(
     () => form.phase,
@@ -184,8 +197,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save rule',
-    group: 'Drawer',
+    label: copy.value.saveShortcut,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !submitting.value,
     handler: () => formEl.value?.requestSubmit()
@@ -202,7 +215,7 @@
     <DrawerTrigger>
       <Button
         v-if="editing"
-        label="Edit rule"
+        :label="copy.editRule"
         icon="az az-pencil"
         variant="outline"
         size="medium"
@@ -212,7 +225,7 @@
         class="w-full md:w-fit"
       >
         <Button
-          label="Add rule"
+          :label="copy.addRule"
           icon="az az-plus"
           variant="outline"
           size="medium"
@@ -231,9 +244,7 @@
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <DrawerTitle>{{ title }}</DrawerTitle>
-            <p class="text-body-sm text-(--text-muted)">
-              Choose when this rule runs and what it does.
-            </p>
+            <p class="text-body-sm text-(--text-muted)">{{ copy.intro }}</p>
           </div>
         </PanelHeader>
 
@@ -254,8 +265,8 @@
           >
             <legend class="sr-only">{{ title }}</legend>
             <SettingsGroup
-              label="General"
-              hint="Names the rule in the list and in the deployment log."
+              :label="copy.generalLabel"
+              :hint="copy.generalHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <Field
@@ -263,35 +274,32 @@
                   required
                   :invalid="nameError"
                 >
-                  <Field.Label for="rule-name">Name</Field.Label>
+                  <Field.Label for="rule-name">{{ copy.nameLabel }}</Field.Label>
                   <Input
                     id="rule-name"
                     v-model="form.name"
                     size="large"
-                    placeholder="My rule"
+                    :placeholder="copy.namePlaceholder"
                   />
-                  <Field.Error v-if="nameError">Name is required.</Field.Error>
+                  <Field.Error v-if="nameError">{{ copy.nameRequired }}</Field.Error>
                 </Field>
 
                 <Field :disabled="submitting">
-                  <Field.Label for="rule-description">Description</Field.Label>
+                  <Field.Label for="rule-description">{{ copy.descriptionLabel }}</Field.Label>
                   <Input
                     id="rule-description"
                     v-model="form.description"
                     size="large"
-                    placeholder="Optional"
+                    :placeholder="copy.descriptionPlaceholder"
                   />
-                  <Field.Description
-                    >For whoever reads this rule next. It never affects what the rule
-                    does.</Field.Description
-                  >
+                  <Field.Description>{{ copy.descriptionHelp }}</Field.Description>
                 </Field>
               </div>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Phase"
-              hint="When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave."
+              :label="copy.phaseLabel"
+              :hint="copy.phaseHint"
             >
               <Card :padded="false">
                 <template #default>
@@ -311,21 +319,18 @@
                         v-model="form.phase"
                         variant="card"
                         name="rule-phase"
-                        aria-label="Phase"
+                        :aria-label="copy.phaseLabel"
                         :disabled="submitting"
                       >
                         <RadioGroup.Item
-                          v-for="phase in PHASES"
+                          v-for="phase in phases"
                           :key="phase.value"
                           :value="phase.value"
                           :description="phase.description"
                           >{{ phase.label }}</RadioGroup.Item
                         >
                       </RadioGroup>
-                      <FieldDescription v-if="editing"
-                        >A rule’s phase is set when it is created. Create a rule in the other phase
-                        to run these behaviors there.</FieldDescription
-                      >
+                      <FieldDescription v-if="editing">{{ copy.phaseLocked }}</FieldDescription>
                     </div>
                   </div>
                 </template>
@@ -338,6 +343,7 @@
               :disabled="submitting"
               :errors="criteriaErrors"
               :new-item="newCondition"
+              :labels="labels"
             />
 
             <RuleBehaviors
@@ -346,23 +352,24 @@
               :disabled="submitting"
               :submitted="submitted"
               :new-item="newBehavior"
+              :labels="labels"
             />
 
             <SettingsGroup
-              label="Status"
-              hint="An inactive rule stays in the list and in its place in the order, but is skipped at runtime."
+              :label="copy.statusLabel"
+              :hint="copy.statusHint"
             >
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <SettingsRow
-                      title="Active"
-                      description="Turn the rule on right after it is created."
+                      :title="copy.activeTitle"
+                      :description="copy.activeDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.active"
-                        aria-label="Active"
+                        :aria-label="copy.activeTitle"
                         :disabled="submitting"
                       />
                     </SettingsRow>
@@ -377,7 +384,7 @@
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="submitting"
@@ -390,7 +397,7 @@
               type="submit"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Save
+              {{ copy.save }}
               <Kbd
                 meta
                 key-name="enter"

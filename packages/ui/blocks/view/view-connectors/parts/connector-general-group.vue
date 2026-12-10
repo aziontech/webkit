@@ -7,8 +7,10 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import type { ConnectorFieldErrors } from '../lib/connector-resource'
+  import { CONNECTORS_COPY, type ConnectorsCopy } from '../lib/connectors-copy'
   import type { ViewConnectorsFormValues } from './connector-form.vue'
 
   export interface ViewConnectorsGeneralGroupProps {
@@ -16,51 +18,54 @@
     errors: ConnectorFieldErrors
     /** The type cannot change once the connector exists. */
     lockType?: boolean
+    /** Replaces any string of the band's copy, key by key. */
+    labels?: Partial<ConnectorsCopy>
   }
 
-  withDefaults(defineProps<ViewConnectorsGeneralGroupProps>(), { lockType: false })
+  const props = withDefaults(defineProps<ViewConnectorsGeneralGroupProps>(), {
+    lockType: false,
+    labels: () => ({})
+  })
 
   const values = defineModel<ViewConnectorsFormValues>('values', { required: true })
 
-  const typeOptions = [
-    {
-      value: 'http',
-      label: 'HTTP',
-      description: 'Your own servers, by hostname or IP address, with load balancing and failover.'
-    },
+  const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
+
+  const typeOptions = computed(() => [
+    { value: 'http', label: copy.value.typeHttp, description: copy.value.typeHttpDescription },
     {
       value: 'storage',
-      label: 'Object Storage',
-      description: 'A bucket in your account; files are served as they are stored.'
+      label: copy.value.typeStorage,
+      description: copy.value.typeStorageDescription
     },
     {
       value: 'live_ingest',
-      label: 'Live Ingest',
-      description: 'The ingest endpoint of a live stream.'
+      label: copy.value.typeLiveIngest,
+      description: copy.value.typeLiveIngestDescription
     }
-  ]
+  ])
 </script>
 
 <template>
   <SettingsGroup
-    label="General"
-    hint="Name the connector and choose what it sends requests to. Applications pick it by name."
+    :label="copy.generalTitle"
+    :hint="copy.generalHint"
     anchor="general"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Name"
+            :title="copy.nameTitle"
             required
-            description="A unique name, shown where applications choose a connector."
+            :description="copy.nameDescription"
           >
             <Input
               v-model="values.name"
               size="large"
               class="w-full"
-              aria-label="Name"
-              placeholder="acme-store-origin"
+              :aria-label="copy.nameTitle"
+              :placeholder="copy.namePlaceholder"
               autocomplete="off"
               required
               :invalid="!!errors.name"
@@ -73,31 +78,27 @@
             >
           </SettingsRow>
           <SettingsRow
-            title="Type"
+            :title="copy.typeTitle"
             variant="stacked"
-            :description="
-              lockType
-                ? 'The type cannot change after the connector is created; create another connector for a different target.'
-                : ''
-            "
+            :description="lockType ? copy.typeLocked : ''"
           >
             <RadioGroup
               v-model="values.type"
               :options="typeOptions"
               variant="card"
               name="connector-type"
-              aria-label="Type"
+              :aria-label="copy.typeTitle"
               :disabled="lockType"
             />
           </SettingsRow>
           <SettingsRow
-            title="Active"
+            :title="copy.activeTitle"
             variant="compact"
-            description="An inactive connector keeps its settings; applications that route to it get an error page."
+            :description="copy.activeDescription"
           >
             <Switch
               v-model="values.active"
-              aria-label="Active"
+              :aria-label="copy.activeTitle"
             />
           </SettingsRow>
         </Item.List>

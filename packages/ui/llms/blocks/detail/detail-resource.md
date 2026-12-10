@@ -170,6 +170,7 @@ version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `resource-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Visão geral' }`) to replace it.
 - **Breadcrumb:** module, then the resource name as created, e.g. "Resources" › "analytics-app".
 - **Tabs:** one or two nouns, e.g. "Overview", "Versions", "Build", "Deployments".
 - **Fact labels:** a short noun, sentence case, no colon, e.g. "Deployment", "Domains", "Status", "Created", "Source", "Framework".
@@ -281,3 +282,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-resource/parts/service-summary-card.vue`
 - `blocks/detail/detail-resource/parts/service-deployment-settings.vue`
 - `blocks/detail/detail-resource/parts/topology-panel.vue`
+- `blocks/detail/detail-resource/resource-copy.ts`

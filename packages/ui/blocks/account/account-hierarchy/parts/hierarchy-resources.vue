@@ -6,8 +6,10 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
   import type { ResourceNode } from '../hierarchy-model'
   import HierarchyResourcesTable from './hierarchy-resources-table.vue'
 
@@ -28,9 +30,13 @@
     visibleTree: ResourceNode[]
     /** The id of the workspace the person is in. */
     currentId: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyResourcesProps>()
+  const props = withDefaults(defineProps<HierarchyResourcesProps>(), {
+    labels: () => ({})
+  })
 
   const query = defineModel<string>('query', { required: true })
   const tableExpanded = defineModel<string[]>('openKeys', { required: true })
@@ -40,6 +46,8 @@
     retry: [event: MouseEvent]
     'row-action': [value: DropdownMenuItemValue, row: AccountHierarchyResource]
   }>()
+
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
 
   const clearSelection = () => {
     selectedKeys.value = []
@@ -59,11 +67,11 @@
         :id="`${uid}-resources`"
         class="text-title-sm text-(--text-default)"
       >
-        Resources
+        {{ copy.resources }}
       </h2>
       <Button
         v-if="selectedCount"
-        label="Clear selection"
+        :label="copy.clearSelection"
         variant="ghost"
         size="small"
         @click="clearSelection"
@@ -77,7 +85,7 @@
       {{ error }}
       <template #actions>
         <Button
-          label="Retry"
+          :label="copy.retry"
           variant="secondary"
           size="small"
           @click="emit('retry', $event)"
@@ -95,12 +103,12 @@
           :heading-level="3"
           size="medium"
           icon="az az-sitemap"
-          title="No resources yet"
-          description="Create a workspace, then group workspaces under organizations and groups to share role bindings."
+          :title="copy.emptyTitle"
+          :description="copy.emptyDescription"
         >
           <template #actions>
             <Button
-              label="Create workspace"
+              :label="copy.createWorkspace"
               icon="az az-plus"
               variant="secondary"
               size="small"
@@ -114,8 +122,8 @@
     <template v-else>
       <Input
         v-model="query"
-        placeholder="Search by name, ID, type or label"
-        aria-label="Search resources"
+        :placeholder="copy.searchPlaceholder"
+        :aria-label="copy.searchLabel"
         class="w-full"
       >
         <template #leading>
@@ -136,12 +144,12 @@
             :heading-level="3"
             size="small"
             icon="az az-search"
-            title="No matching resources"
-            :description="`No resource matches “${query.trim()}”.`"
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription(query.trim())"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="clearQuery"
@@ -160,13 +168,14 @@
         :current-id="currentId"
         :loading="loading"
         :labelledby="`${uid}-resources`"
+        :labels="labels"
         @row-action="(value, row) => emit('row-action', value, row)"
       />
     </template>
 
     <Link
       v-if="!error"
-      label="Resources pending deletion"
+      :label="copy.pendingDeletion"
       size="medium"
       href="/account/resources/pending-deletion"
       class="self-start"

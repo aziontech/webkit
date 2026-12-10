@@ -9,6 +9,7 @@
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from '../lib/revocation-lists-copy'
   import { reasonLabel } from '../lib/revocation-status'
   import type { RevokedCertificate } from '../view-revocation-lists.vue'
   import RevocationListControls from './revocation-list-controls.vue'
@@ -20,35 +21,47 @@
     listName: string
     /** The list is loading: skeleton rows, the filter disabled. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RevocationListsCopy>
   }
 
-  const props = withDefaults(defineProps<RevokedCertificatesTableProps>(), { loading: false })
+  const props = withDefaults(defineProps<RevokedCertificatesTableProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
+
+  const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
 
   type RevokedRow = RevokedCertificate & { reasonLabel: string }
 
   const items = computed<RevokedRow[]>(() =>
     props.certificates.map((certificate) => ({
       ...certificate,
-      reasonLabel: reasonLabel(certificate.reason)
+      reasonLabel: reasonLabel(copy.value, certificate.reason)
     }))
   )
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'serialNumber', label: 'Serial number' },
+    { key: 'serialNumber', label: copy.value.serialNumber },
     {
       key: 'reasonLabel',
-      label: 'Reason',
+      label: copy.value.reason,
       options: [...new Set(items.value.map((row) => row.reasonLabel))].sort().map((value) => ({
         value
       }))
     }
   ])
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'serialNumber', header: 'Serial number', principal: true, hideable: false },
-    { accessorKey: 'revokedAt', header: 'Revoked', sortable: true, minWidth: 120 },
-    { accessorKey: 'reasonLabel', header: 'Reason', sortable: true, grow: 2 }
-  ]
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'serialNumber',
+      header: copy.value.serialNumber,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'revokedAt', header: copy.value.columnRevokedAt, sortable: true, minWidth: 120 },
+    { accessorKey: 'reasonLabel', header: copy.value.reason, sortable: true, grow: 2 }
+  ])
 
   const { paginationProps, tableProps, propertyFilterProps, status, matchingItems, clearFilters } =
     useCollection({
@@ -70,7 +83,8 @@
     <RevocationListControls
       v-if="loading || certificates.length"
       :property-filter-props="propertyFilterProps"
-      label="Filter revoked certificates"
+      :label="copy.filterRevokedCertificates"
+      :labels="labels"
       :refreshable="false"
       :disabled="loading"
       :download-disabled="loading || !matchingItems.length"
@@ -85,8 +99,8 @@
         <EmptyState
           size="medium"
           icon="az az-shield-check"
-          title="No revoked certificates"
-          description="The certificate authority has revoked no certificate on this list. Every certificate it issued is still accepted."
+          :title="copy.revokedEmptyTitle"
+          :description="copy.revokedEmptyDescription"
         />
       </template>
     </Card>
@@ -102,12 +116,12 @@
           :loading="loading"
           sortable
           :bordered="false"
-          aria-label="Revoked certificates"
+          :aria-label="copy.revokedCertificates"
         >
           <template #cell-serialNumber="{ value }">
             <CopyText
               :value="value"
-              :aria-label="`Copy serial number ${value}`"
+              :aria-label="copy.copySerialNumber(value)"
               size="small"
             />
           </template>
@@ -118,12 +132,12 @@
             <EmptyState
               size="medium"
               icon="az az-filter-off"
-              title="No matching certificates"
-              description="No revoked certificate matches these filters."
+              :title="copy.noMatchingCertificatesTitle"
+              :description="copy.noMatchingCertificatesDescription"
             >
               <template #actions>
                 <Button
-                  label="Clear filters"
+                  :label="copy.clearFilters"
                   variant="outline"
                   size="small"
                   @click="clearFilters"

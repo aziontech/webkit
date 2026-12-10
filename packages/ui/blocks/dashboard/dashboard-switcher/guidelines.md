@@ -75,6 +75,7 @@ The block takes its views and the selected view's data through props and emits e
 | `data`            | `DashboardSwitcherData`    | The selected view's figure values by id, chart labels and series, and breakdown bars for the period.                            |
 | `loading`         | `boolean`                  | A request is in flight. With no `data` it is the first load (Skeletons); with `data` it is a refetch.                           |
 | `error`           | `string`                   | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `labels`          | `DashboardSwitcherLabels`  | Copy that replaces the English defaults, key by key (`switcher-copy.ts`).                                                       |
 | `v-model:view`    | `string`                   | The selected view's `value`. Defaults to `traffic`.                                                                             |
 | `v-model:period`  | `DashboardSwitcherPeriod`  | The shared period, bound to the FilterMenu and its chip. Defaults to `24h`.                                                     |
 | `v-model:quarter` | `DashboardSwitcherQuarter` | The quarter of a view that owns its period. Defaults to `q4`.                                                                   |
@@ -131,6 +132,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `switcher-copy.ts`; pass `labels` with any key (`{ refresh: 'Atualizar' }`) to replace it.
 - **Title:** `Dashboards`.
 - **Description:** one sentence on what the views cover. `Traffic, security and business views across every workload, plus a layout of your own.`
 - **Groups:** one word. `Platform`, `Security`, `Business`, `Yours`.

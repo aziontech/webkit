@@ -1,13 +1,19 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { computed } from 'vue'
+
+  import { CONFIGURABLE_COPY, type ConfigurableCopy } from '../configurable-copy'
 
   export interface LayoutControlsProps {
     /** The layout differs from the default, so Reset layout shows. */
     customized?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ConfigurableCopy>
   }
 
-  withDefaults(defineProps<LayoutControlsProps>(), {
-    customized: false
+  const props = withDefaults(defineProps<LayoutControlsProps>(), {
+    customized: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -15,6 +21,8 @@
   }>()
 
   const editing = defineModel<boolean>('editing', { default: false })
+
+  const copy = computed<ConfigurableCopy>(() => ({ ...CONFIGURABLE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -23,20 +31,19 @@
       v-if="editing"
       class="m-0 min-w-0 grow text-body-sm text-(--text-muted)"
     >
-      Drag a card by its handle to move it, or by its corner to resize it. Focus a handle to use the
-      arrow keys. On a narrow screen, use Move up and Move down.
+      {{ copy.editHelp }}
     </p>
     <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
       <Button
         v-if="customized"
-        label="Reset layout"
+        :label="copy.resetLayout"
         variant="ghost"
         size="medium"
         icon="az az-replay"
         @click="(event: MouseEvent) => emit('reset', event)"
       />
       <Button
-        :label="editing ? 'Done' : 'Edit layout'"
+        :label="editing ? copy.done : copy.editLayout"
         :variant="editing ? 'primary' : 'outline'"
         size="medium"
         :icon="editing ? 'az az-check' : 'az az-layout-grid'"

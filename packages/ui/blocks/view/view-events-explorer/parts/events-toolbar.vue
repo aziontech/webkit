@@ -5,8 +5,9 @@
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
   export interface EventsToolbarProps {
@@ -20,9 +21,14 @@
     exportDisabled: boolean
     /** Nothing is loaded to filter: the filter and the search show, disabled. */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  withDefaults(defineProps<EventsToolbarProps>(), { disabled: false })
+  const props = withDefaults(defineProps<EventsToolbarProps>(), {
+    labels: () => ({}),
+    disabled: false
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -30,12 +36,15 @@
   }>()
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
+
   const search = defineModel<string>('search', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: 'Focus search',
+    label: () => copy.value.focusSearch,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     handler: () => searchEl.value?.focus()
   })
@@ -57,9 +66,9 @@
           v-model="search"
           size="medium"
           :disabled="disabled"
-          placeholder="Search events, hosts, paths or addresses"
+          :placeholder="copy.searchPlaceholder"
           :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-          aria-label="Search events"
+          :aria-label="copy.searchAriaLabel"
           class="w-full"
         >
           <template #leading>
@@ -80,10 +89,10 @@
           class="az az-globe"
           aria-hidden="true"
         />
-        Times in {{ timeZone }}
+        {{ copy.timesIn(timeZone) }}
       </span>
       <Tooltip
-        content="Refresh"
+        :content="copy.refresh"
         class="shrink-0"
       >
         <IconButton
@@ -91,13 +100,13 @@
           variant="outline"
           size="medium"
           :loading="loading"
-          aria-label="Refresh"
+          :aria-label="copy.refresh"
           data-testid="refresh-button"
           @click="(event: MouseEvent) => emit('refresh', event)"
         />
       </Tooltip>
       <Tooltip
-        content="Download CSV"
+        :content="copy.downloadCsv"
         class="shrink-0"
       >
         <IconButton
@@ -105,7 +114,7 @@
           variant="outline"
           size="medium"
           :disabled="exportDisabled"
-          aria-label="Download CSV"
+          :aria-label="copy.downloadCsv"
           data-testid="export-button"
           @click="(event: MouseEvent) => emit('export', event)"
         />

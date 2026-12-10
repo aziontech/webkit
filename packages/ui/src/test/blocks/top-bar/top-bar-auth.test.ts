@@ -22,4 +22,13 @@ describe('top-bar/top-bar-auth', () => {
     await fireEvent.click(docs)
     expect(view.emitted<unknown[]>('docs')?.[0][0]).toBeInstanceOf(MouseEvent)
   })
+
+  it('rewords its links through labels', () => {
+    const view = render(TopBarAuth, {
+      props: { labels: { documentation: 'Documentação', homeLabel: 'Início da Azion' } }
+    })
+    expect(view.getByRole('link', { name: 'Início da Azion' })).toBeTruthy()
+    expect(view.getByRole('link', { name: /Documentação/ })).toBeTruthy()
+    expect(view.getByRole('banner', { name: 'Console' })).toBeTruthy()
+  })
 })

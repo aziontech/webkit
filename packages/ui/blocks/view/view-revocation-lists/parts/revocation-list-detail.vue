@@ -12,6 +12,7 @@
 
   import { useCloseOnSuccess } from '../composables/use-close-on-success'
   import { useRevocationClock } from '../composables/use-revocation-clock'
+  import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from '../lib/revocation-lists-copy'
   import { revocationStatus } from '../lib/revocation-status'
   import { sampleRevocationListDetail } from '../sample'
   import type {
@@ -43,6 +44,8 @@
     deleteError?: string
     /** The list pasted when the replace drawer opens, for a preview. */
     defaultPem?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RevocationListsCopy>
   }
 
   const props = withDefaults(defineProps<RevocationListDetailProps>(), {
@@ -54,7 +57,8 @@
     saveError: '',
     deleting: false,
     deleteError: '',
-    defaultPem: ''
+    defaultPem: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -68,6 +72,7 @@
   const deleteOpen = defineModel<boolean>('deleteOpen', { default: false })
 
   const { formatDate } = useLocale()
+  const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
 
   useCloseOnSuccess(
     replaceOpen,
@@ -97,11 +102,11 @@
     if (status.value === 'Expired')
       return {
         severity: 'danger' as const,
-        label: `This list expired on ${dateOnly(list.nextUpdate)}. Certificates ${list.issuer} revoked since then are still accepted. Replace it with the latest list.`
+        label: copy.value.expiredNotice(dateOnly(list.nextUpdate), list.issuer)
       }
     return {
       severity: 'warning' as const,
-      label: `${list.issuer} publishes the next list on ${dateOnly(list.nextUpdate)}. Replace this one when it does, or it expires.`
+      label: copy.value.expiringNotice(list.issuer, dateOnly(list.nextUpdate))
     }
   })
 </script>
@@ -113,12 +118,12 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        :title="record?.name ?? 'Revocation list'"
-        :description="record ? `Issued by ${record.issuer}.` : ''"
+        :title="record?.name ?? copy.detailFallbackTitle"
+        :description="record ? copy.issuedBy(record.issuer) : ''"
       >
         <template #actions>
           <Button
-            label="Download"
+            :label="copy.download"
             icon="az az-download"
             variant="outline"
             size="medium"
@@ -126,7 +131,7 @@
             @click="(event: MouseEvent) => record && emit('download', event, record)"
           />
           <Button
-            label="Replace list"
+            :label="copy.replaceList"
             icon="az az-upload"
             variant="primary"
             size="medium"
@@ -143,7 +148,7 @@
           v-if="error"
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <template v-else>
@@ -151,7 +156,7 @@
             v-if="notice"
             :severity="notice.severity"
             :label="notice.label"
-            action-label="Replace list"
+            :action-label="copy.replaceList"
             @action="replaceOpen = true"
           />
           <Card>
@@ -166,38 +171,40 @@
                 :now="clock"
                 :columns="3"
                 :loading="loading"
-                label="Revocation list summary"
+                :label="copy.summaryAriaLabel"
+                :labels="labels"
               />
             </template>
           </Card>
 
           <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
             <Subheader
-              title="Revoked certificates"
-              description="Client certificates that workloads using this list reject during mutual TLS."
+              :title="copy.revokedCertificates"
+              :description="copy.revokedDescription"
             />
             <RevokedCertificatesTable
               :certificates="record?.revoked ?? []"
               :list-name="record?.name ?? 'revocation-list'"
               :loading="loading"
+              :labels="labels"
             />
           </section>
 
           <SettingsGroup
-            label="Danger zone"
-            hint="Actions that cannot be undone."
+            :label="copy.dangerZone"
+            :hint="copy.dangerZoneHint"
           >
             <Card :padded="false">
               <template #default>
                 <Item.List>
                   <SettingsRow
-                    title="Delete this revocation list"
-                    description="Workloads that use it stop rejecting the certificates it revokes."
+                    :title="copy.deleteRowTitle"
+                    :description="copy.deleteRowDescription"
                     variant="compact"
                   >
                     <Button
                       type="button"
-                      label="Delete revocation list"
+                      :label="copy.deleteRevocationList"
                       variant="danger"
                       size="medium"
                       icon="az az-trash"
@@ -220,6 +227,7 @@
       :error="saveError"
       :now="clock"
       :default-pem="defaultPem"
+      :labels="labels"
       @submit="(event, values) => emit('replace', event, values)"
     />
     <DeleteRevocationListDialog
@@ -227,6 +235,7 @@
       :list="record"
       :deleting="deleting"
       :error="deleteError"
+      :labels="labels"
       @confirm="(event) => record && emit('delete', event, record)"
     />
   </div>

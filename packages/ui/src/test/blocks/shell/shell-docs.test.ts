@@ -97,6 +97,18 @@ describe('shell/shell-docs page bodies', () => {
     const rail = await view.findByTestId('doc-layout__aside')
     await waitFor(() => expect(outlineLinks(rail)).toContain('Verify the response'))
   })
+
+  it('rewords its chrome and stand-in guide through labels', async () => {
+    const view = render(DocsShell, {
+      props: {
+        labels: { ctaTitle: 'Pronto para construir?', verifyHeading: 'Verifique a resposta' }
+      }
+    })
+    const rail = await view.findByTestId('doc-layout__aside')
+    await waitFor(() => expect(outlineLinks(rail)).toContain('Verifique a resposta'))
+    expect(view.container.textContent).toContain('Pronto para construir?')
+    expect(view.container.textContent).toContain('Create the function')
+  })
 })
 
 describe('shell/shell-docs marks the page you are on in the rail', () => {

@@ -10,7 +10,8 @@
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
-  import { resourceTabs, sampleResource } from './sample'
+  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './resource-copy'
+  import { sampleResource } from './sample'
 
   /** A tab of the resource page. */
   export type ResourceDetailTab = 'overview' | 'versions' | 'build' | 'deployments'
@@ -48,6 +49,9 @@
   /** A fact of the summary card the data source may not supply. */
   export type ResourceDetailFact = 'deployment' | 'domains' | 'status' | 'created' | 'framework'
 
+  /** The page copy; any key replaces the English default. */
+  export type ResourceDetailLabels = Partial<ResourceCopy>
+
   export interface ResourceDetailProps {
     /** The resource the page shows. Left out, the sample renders. */
     resource?: ResourceDetailResource
@@ -55,12 +59,15 @@
     loading?: boolean
     /** The message the failed state shows, with Retry; empty when the load did not fail. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ResourceDetailLabels
   }
 
   const props = withDefaults(defineProps<ResourceDetailProps>(), {
     resource: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -74,19 +81,22 @@
 
   const activeTab = defineModel<ResourceDetailTab>('tab', { default: 'overview' })
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const blocked = computed(() => props.error !== '' || (props.loading && !props.resource))
   const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
   const heading = computed(
-    () => props.resource?.name ?? (blocked.value ? 'Resource' : resource.value.name)
+    () => props.resource?.name ?? (blocked.value ? copy.value.resource : resource.value.name)
   )
 
   const { formatRelativeTime } = useLocale()
-  const created = computed(
-    () => `${formatRelativeTime(resource.value.createdAt)} by ${resource.value.createdBy}`
+  const created = computed(() =>
+    copy.value.byline(formatRelativeTime(resource.value.createdAt), resource.value.createdBy)
   )
 
+  const resourceTabs = computed(() => resourceTabsOf(copy.value))
   const tabLabel = computed(
-    () => resourceTabs.find((tab) => tab.value === activeTab.value)?.label ?? ''
+    () => resourceTabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
   )
 </script>
 
@@ -112,6 +122,7 @@
       >
         <ResourceLoadState
           :error="error"
+          :labels="labels"
           @retry="(event) => emit('retry', event)"
         />
       </div>
@@ -128,29 +139,31 @@
                 <ResourceSummaryCard
                   :resource="resource"
                   :created="created"
+                  :labels="labels"
                   @action="(event, value) => emit('resource-action', event, value)"
                 >
                   <template #source>
                     <Button
                       variant="link"
-                      label="Connect Git repository"
+                      :label="copy.connectRepository"
                       @click="(event: MouseEvent) => emit('connect-repository', event)"
                     />
                   </template>
                   <p
                     class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
                   >
-                    To deploy to Production,
-                    <span class="hidden pointer-fine:inline"
-                      >drop your project anywhere on this page,
-                    </span>
-                    connect Git, or run
+                    {{ copy.deployHintLead }}
+                    <span class="hidden pointer-fine:inline">{{ copy.deployHintDrop }} </span>
+                    {{ copy.deployHintRun }}
                     <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
-                    via the CLI.
+                    {{ copy.viaCli }}
                   </p>
                 </ResourceSummaryCard>
 
-                <ResourceGetStarted :name="resource.name" />
+                <ResourceGetStarted
+                  :name="resource.name"
+                  :labels="labels"
+                />
               </section>
             </div>
           </div>
@@ -164,6 +177,7 @@
         <TabRouteEmpty
           :label="tabLabel"
           :href="`/resources/${resource.name}?tab=${activeTab}`"
+          :labels="labels"
         />
       </div>
     </Transition>

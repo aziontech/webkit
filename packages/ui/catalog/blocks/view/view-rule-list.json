@@ -70,6 +70,7 @@
   "composables/use-rule-list-reorder.ts",
   "lib/rule-builder.ts",
   "lib/rule-list.ts",
+  "lib/rule-list-copy.ts",
   "parts/rule-behaviors-card.vue",
   "parts/rule-builder-drawer.vue",
   "parts/rule-criteria-editor.vue",

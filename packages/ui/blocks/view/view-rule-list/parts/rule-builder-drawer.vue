@@ -33,6 +33,7 @@
     type RuleSeed,
     variablesFor
   } from '../lib/rule-builder'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListPhase } from '../view-rule-list.vue'
   import RuleBehaviorsCard from './rule-behaviors-card.vue'
   import RuleCriteriaEditor from './rule-criteria-editor.vue'
@@ -42,11 +43,14 @@
     seed?: RuleSeed | null
     /** The phase a new rule starts in. */
     newPhase?: RuleListPhase
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
   const props = withDefaults(defineProps<RuleBuilderDrawerProps>(), {
     seed: null,
-    newPhase: 'request'
+    newPhase: 'request',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -54,6 +58,11 @@
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
+  const formTitle = computed(() =>
+    editing.value ? copy.value.editRule : copy.value.builderAddRule
+  )
 
   const { newCondition, newBehavior, blankForm, formFor } = ruleFormFactory()
   const form = reactive(blankForm())
@@ -67,7 +76,8 @@
     form,
     { open, seed: () => props.seed, newPhase: () => props.newPhase, formFor },
     formEl,
-    () => emit('apply', form)
+    () => emit('apply', form),
+    copy
   )
   const behaviorList = useRuleBehaviors(form, newBehavior)
   const drag = useBehaviorDrag(form)
@@ -76,8 +86,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save rule',
-    group: 'Drawer',
+    label: () => copy.value.saveRuleShortcut,
+    group: () => copy.value.drawerShortcutGroup,
     element: formEl,
     when: () => open.value && !submitting.value,
     handler: () => formEl.value?.closest('form')?.requestSubmit()
@@ -95,15 +105,15 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="editing ? 'Edit rule' : 'Add rule'"
+        :aria-label="formTitle"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>{{ editing ? 'Edit rule' : 'Add rule' }}</DrawerTitle>
+            <DrawerTitle>{{ formTitle }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              Choose when this rule runs and what it does.
+              {{ copy.builderDescription }}
             </p>
           </div>
         </PanelHeader>
@@ -113,10 +123,10 @@
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">{{ editing ? 'Edit rule' : 'Add rule' }}</legend>
+            <legend class="sr-only">{{ formTitle }}</legend>
             <SettingsGroup
-              label="General"
-              hint="Names the rule in the list and in the deployment log."
+              :label="copy.general"
+              :hint="copy.generalHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <Field
@@ -124,35 +134,32 @@
                   required
                   :invalid="nameError"
                 >
-                  <Field.Label for="rule-name">Name</Field.Label>
+                  <Field.Label for="rule-name">{{ copy.name }}</Field.Label>
                   <Input
                     id="rule-name"
                     v-model="form.name"
                     size="large"
-                    placeholder="My rule"
+                    :placeholder="copy.namePlaceholder"
                   />
-                  <Field.Description v-if="nameError">Name is required.</Field.Description>
+                  <Field.Description v-if="nameError">{{ copy.nameRequired }}</Field.Description>
                 </Field>
 
                 <Field :disabled="submitting">
-                  <Field.Label for="rule-description">Description</Field.Label>
+                  <Field.Label for="rule-description">{{ copy.description }}</Field.Label>
                   <Input
                     id="rule-description"
                     v-model="form.description"
                     size="large"
-                    placeholder="Optional"
+                    :placeholder="copy.descriptionPlaceholder"
                   />
-                  <Field.Description
-                    >For whoever reads this rule next. It never affects what the rule
-                    does.</Field.Description
-                  >
+                  <Field.Description>{{ copy.descriptionHint }}</Field.Description>
                 </Field>
               </div>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Phase"
-              hint="When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave."
+              :label="copy.phase"
+              :hint="copy.phaseHint"
             >
               <Card :padded="false">
                 <template #default>
@@ -169,7 +176,7 @@
                         v-model="form.phase"
                         variant="card"
                         name="rule-phase"
-                        aria-label="Phase"
+                        :aria-label="copy.phase"
                         :disabled="submitting"
                       >
                         <RadioGroup.Item
@@ -180,10 +187,7 @@
                           >{{ phase.label }}</RadioGroup.Item
                         >
                       </RadioGroup>
-                      <FieldDescription v-if="editing"
-                        >A rule’s phase is set when it is created. Create a rule in the other phase
-                        to run these behaviors there.</FieldDescription
-                      >
+                      <FieldDescription v-if="editing">{{ copy.phaseFixed }}</FieldDescription>
                     </div>
                   </div>
                 </template>
@@ -191,8 +195,8 @@
             </SettingsGroup>
 
             <SettingsGroup
-              label="Criteria"
-              hint="The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough."
+              :label="copy.criteria"
+              :hint="copy.criteriaHint"
             >
               <RuleCriteriaEditor
                 v-model:groups="form.criteria"
@@ -200,12 +204,13 @@
                 :errors="criteriaErrors"
                 :variables="variablesForPhase"
                 :submitting="submitting"
+                :labels="labels"
               />
             </SettingsGroup>
 
             <SettingsGroup
-              label="Behaviors"
-              hint="What the rule does when its criteria are met, run top to bottom in this order."
+              :label="copy.behaviors"
+              :hint="copy.behaviorsHint"
             >
               <RuleBehaviorsCard
                 :form="form"
@@ -213,24 +218,25 @@
                 :argument-missing="argumentMissing"
                 :list="behaviorList"
                 :drag="drag"
+                :labels="labels"
               />
             </SettingsGroup>
 
             <SettingsGroup
-              label="Status"
-              hint="An inactive rule stays in the list and in its place in the order, but is skipped at runtime."
+              :label="copy.status"
+              :hint="copy.statusHint"
             >
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <SettingsRow
-                      title="Active"
-                      description="Turn the rule on right after it is created."
+                      :title="copy.active"
+                      :description="copy.activeDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.active"
-                        aria-label="Active"
+                        :aria-label="copy.active"
                         :disabled="submitting"
                       />
                     </SettingsRow>
@@ -245,7 +251,7 @@
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="submitting"
@@ -258,7 +264,7 @@
               type="submit"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Save
+              {{ copy.save }}
               <Kbd
                 meta
                 key-name="enter"

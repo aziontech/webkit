@@ -19,14 +19,20 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import { destinationProblem, type FileRow, normalizeDestination } from '../lib/file-rows'
 
-  const props = defineProps<{
-    moving: FileRow[]
-    path: string
-    rootName: string
-    destinationOptions: { value: string; label?: string; description?: string }[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      moving: FileRow[]
+      path: string
+      rootName: string
+      destinationOptions: { value: string; label?: string; description?: string }[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     move: [event: Event, destination: string]
@@ -36,6 +42,8 @@
 
   const { formatFileSize } = useLocale()
 
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+
   const destination = ref('')
   const destinationError = ref('')
   const formEl = ref<HTMLFormElement | null>(null)
@@ -44,12 +52,10 @@
   const moveTitle = computed(() => {
     const [only] = props.moving
     return props.moving.length === 1 && only
-      ? `Move ${only.name}`
-      : `Move ${props.moving.length} files`
+      ? copy.value.moveTitleOne(only.name)
+      : copy.value.moveTitleMany(props.moving.length)
   })
-  const moveLabel = computed(() =>
-    props.moving.length === 1 ? 'Move file' : `Move ${props.moving.length} files`
-  )
+  const moveLabel = computed(() => copy.value.moveLabel(props.moving.length))
   const movingSize = computed(() =>
     formatFileSize(props.moving.reduce((sum, item) => sum + item.bytes, 0))
   )
@@ -61,7 +67,7 @@
   })
 
   const confirmMove = (event: Event) => {
-    destinationError.value = destinationProblem(destination.value, props.path)
+    destinationError.value = destinationProblem(destination.value, props.path, copy.value)
     if (destinationError.value) return
     emit('move', event, normalizeDestination(destination.value))
   }
@@ -69,7 +75,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: () => moveLabel.value,
-    group: 'Dialog',
+    group: copy.value.dialogShortcutGroup,
     element: formEl,
     when: () => open.value,
     handler: () => formEl.value?.requestSubmit()
@@ -85,11 +91,9 @@
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{ moveTitle }}</DialogTitle>
-          <DialogDescription>
-            {{ moving.length === 1 ? '1 file' : `${moving.length} files` }}, {{ movingSize }}, from
-            {{ path || rootName }}. Pick a folder or type a new path; leave it empty for the storage
-            root.
-          </DialogDescription>
+          <DialogDescription>{{
+            copy.moveDescription(moving.length, movingSize, path || rootName)
+          }}</DialogDescription>
         </div>
       </PanelHeader>
       <PanelBody>
@@ -100,7 +104,7 @@
           @submit.prevent="confirmMove"
         >
           <ul
-            aria-label="Files to move"
+            :aria-label="copy.filesToMove"
             tabindex="-1"
             data-autofocus
             class="m-0 flex list-none flex-col gap-(--spacing-2xs) p-0 outline-none"
@@ -121,18 +125,16 @@
             </li>
           </ul>
           <Field :invalid="!!destinationError">
-            <Field.Label>Destination folder</Field.Label>
+            <Field.Label>{{ copy.destinationFolder }}</Field.Label>
             <Combobox
               v-model="destination"
               :options="destinationOptions"
-              placeholder="/ (storage root)"
+              :placeholder="copy.destinationPlaceholder"
               size="large"
               clearable
               @update:model-value="destinationError = ''"
             />
-            <Field.Description
-              >A folder that does not exist yet is created with the move.</Field.Description
-            >
+            <Field.Description>{{ copy.destinationDescription }}</Field.Description>
             <Field.Error v-if="destinationError">{{ destinationError }}</Field.Error>
           </Field>
         </form>
@@ -140,7 +142,7 @@
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             @click="open = false"

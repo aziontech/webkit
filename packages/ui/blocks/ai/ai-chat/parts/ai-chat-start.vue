@@ -1,13 +1,25 @@
 <script setup lang="ts">
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import { computed } from 'vue'
 
-  defineProps<{ starters: SuggestionGroupItem[] }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      starters: SuggestionGroupItem[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, item: SuggestionGroupItem]
   }>()
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const START_CLASS =
     'flex min-h-0 flex-1 flex-col overflow-y-auto px-(--spacing-md) pt-(--spacing-2xl) ' +
@@ -20,7 +32,7 @@
       class="mx-auto flex w-full max-w-(--container-2xl) flex-col gap-(--spacing-md) max-md:flex-1 md:my-auto"
     >
       <div class="flex items-center justify-center max-md:flex-1 md:pb-(--spacing-sm)">
-        <h2 class="text-center text-title-md text-(--text-default)">What can I help with?</h2>
+        <h2 class="text-center text-title-md text-(--text-default)">{{ copy.startTitle }}</h2>
       </div>
       <div class="flex md:order-last md:justify-center">
         <div class="max-md:hidden">
@@ -46,7 +58,7 @@
       data-testid="ai-chat__disclaimer"
       class="pt-(--spacing-sm) text-center text-body-xs text-(--text-muted)"
     >
-      The AI assistant can make mistakes. Check important information before you act on it.
+      {{ copy.disclaimer }}
     </p>
   </div>
 </template>

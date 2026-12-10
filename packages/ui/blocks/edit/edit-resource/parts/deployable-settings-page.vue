@@ -15,6 +15,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     type DeployableDomainRow,
     sampleDeployableResource as record,
@@ -26,10 +27,21 @@
   import DeployableEnvironmentSwitcher from './deployable-environment-switcher.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
+  export interface DeployableSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableSettingsPageProps>(), {
+    labels: () => ({})
+  })
+
   const activeTab = ref('settings')
 
   const { form, saving, dirty, save, discard, nameError, removeDomain, leave } =
     provideDeployableSettings()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const shownTab = computed({
     get: () => activeTab.value,
@@ -65,7 +77,7 @@
     if (!removed) return
     removeDomain(removed.id)
     domainDeleteOpen.value = false
-    toast.success(`${removed.domain} deleted.`)
+    toast.success(copy.value.domainDeletedToast(removed.domain))
   }
 </script>
 
@@ -74,7 +86,7 @@
     data-block="edit/edit-resource"
     class="flex min-h-0 flex-1 flex-col"
   >
-    <DeployableEnvironmentSwitcher />
+    <DeployableEnvironmentSwitcher :labels="labels" />
     <h1 class="sr-only">{{ record.name }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="shownTab">
@@ -86,7 +98,7 @@
         />
         <template #actions>
           <Button
-            label="Deploy"
+            :label="copy.deploy"
             variant="outline"
             size="medium"
             icon="az az-cloud-upload"
@@ -101,33 +113,33 @@
           class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
         >
           <PageHeader
-            title="Settings"
-            description="Manage this resource’s configuration."
+            :title="copy.settingsTitle"
+            :description="copy.deployableDescription"
             size="small"
             :heading-level="2"
           />
 
           <form
             class="mt-(--layout-section-gap) flex min-w-0 flex-col"
-            aria-label="Resource settings"
+            :aria-label="copy.deployableFormLabel"
             novalidate
             @submit.prevent="save"
           >
             <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
-              <legend class="sr-only">Resource settings</legend>
+              <legend class="sr-only">{{ copy.deployableFormLabel }}</legend>
 
               <SettingsGroup
-                label="General"
-                hint="How this resource is identified across the platform, and whether it answers at all."
+                :label="copy.generalLabel"
+                :hint="copy.deployableGeneralHint"
                 anchor="general"
               >
                 <Card :padded="false">
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="Name"
+                        :title="copy.nameTitle"
                         required
-                        description="A unique and descriptive name to identify the resource."
+                        :description="copy.deployableNameDescription"
                       >
                         <div class="flex w-full flex-col gap-(--spacing-xs)">
                           <Input
@@ -135,7 +147,7 @@
                             v-model="form.name"
                             size="large"
                             class="w-full"
-                            aria-label="Name"
+                            :aria-label="copy.nameTitle"
                             :readonly="saving"
                             required
                             :invalid="nameError"
@@ -144,18 +156,18 @@
                           <FieldError
                             v-if="nameError"
                             id="resource-name-message"
-                            >This field is required.</FieldError
+                            >{{ copy.requiredError }}</FieldError
                           >
                         </div>
                       </SettingsRow>
                       <SettingsRow
-                        title="Active"
-                        description="When disabled, the resource stops answering and traffic to its domains is refused. Its deployments are kept."
+                        :title="copy.activeTitle"
+                        :description="copy.deployableActiveDescription"
                         variant="compact"
                       >
                         <Switch
                           v-model="form.active"
-                          aria-label="Active"
+                          :aria-label="copy.activeTitle"
                           :readonly="saving"
                         />
                       </SettingsRow>
@@ -164,28 +176,31 @@
                 </Card>
               </SettingsGroup>
 
-              <DeployableDomainsGroup @remove="onDomainRemove" />
+              <DeployableDomainsGroup
+                :labels="labels"
+                @remove="onDomainRemove"
+              />
 
-              <DeployableAdvancedGroup />
+              <DeployableAdvancedGroup :labels="labels" />
 
               <SettingsGroup
-                label="Danger zone"
-                hint="Actions that cannot be undone."
+                :label="copy.dangerZoneLabel"
+                :hint="copy.dangerZoneHint"
                 anchor="danger-zone"
               >
                 <Card :padded="false">
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="Delete this resource"
-                        description="Once deleted, the resource and its deployments cannot be recovered."
+                        :title="copy.deleteResourceRowTitle"
+                        :description="copy.deleteResourceRowDescription"
                         variant="compact"
                       >
                         <ConfirmDialog
                           v-model:open="deleteOpen"
-                          title="Delete resource"
+                          :title="copy.deleteResource"
                           size="medium"
-                          confirm-label="Delete resource"
+                          :confirm-label="copy.deleteResource"
                           :confirmation-phrase="record.name"
                           :loading="deleting"
                           @confirm="confirmDelete"
@@ -193,7 +208,7 @@
                           <template #trigger>
                             <Button
                               type="button"
-                              label="Delete resource"
+                              :label="copy.deleteResource"
                               variant="danger"
                               size="medium"
                               icon="az az-trash"
@@ -203,10 +218,10 @@
                           <div class="flex flex-col gap-(--spacing-md)">
                             <Alert
                               severity="warning"
-                              label="Once confirmed, this action can't be reversed."
+                              :label="copy.deleteWarning"
                             />
                             <p class="m-0 text-body-sm text-(--text-muted)">
-                              The resource will be deleted, along with its domains and deployments.
+                              {{ copy.deleteResourceConsequence }}
                             </p>
                           </div>
                         </ConfirmDialog>
@@ -225,20 +240,21 @@
       :visible="dirty || saving"
       :guard="leave"
       :saving="saving"
+      :labels="labels"
       @save="save"
       @discard="discard"
     >
-      You have unsaved changes.
+      {{ copy.unsavedChanges }}
     </SettingsSaveBar>
     <ConfirmDialog
       v-model:open="domainDeleteOpen"
-      title="Delete domain"
+      :title="copy.deleteDomain"
       size="medium"
-      confirm-label="Delete domain"
+      :confirm-label="copy.deleteDomain"
       @confirm="confirmDomainDelete"
     >
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ pendingDomain?.domain }} is removed from this resource and stops answering for it.
+        {{ copy.deleteDomainConsequence(pendingDomain?.domain ?? '') }}
       </p>
     </ConfirmDialog>
   </div>

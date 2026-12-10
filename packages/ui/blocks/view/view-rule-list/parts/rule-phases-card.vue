@@ -5,10 +5,12 @@
   import type { TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
   import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
   import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
-  import { PHASE_NOUNS, phaseCount } from '../lib/rule-list'
+  import { phaseCount, phaseNoun, subjectNameOf } from '../lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListPhase, RuleListRule, RuleListSubject } from '../view-rule-list.vue'
   import RulePhaseTable, { type RulePhaseGroup } from './rule-phase-table.vue'
 
@@ -35,9 +37,11 @@
     reorder: UseRuleListReorderReturn
     /** The typed position and the Move menu. */
     positioning: UseRuleListPositionReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  defineProps<RulePhasesCardProps>()
+  const props = withDefaults(defineProps<RulePhasesCardProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     edit: [event: MouseEvent, rule: RuleListRule]
@@ -48,6 +52,9 @@
 
   /** The phases that are open, by value. */
   const openPhases = defineModel<string[]>('open', { required: true })
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
+  const subjectName = computed(() => subjectNameOf(props.subject, copy.value))
 </script>
 
 <template>
@@ -66,7 +73,7 @@
         >
           <Accordion.Trigger :heading-level="2">
             <span class="flex min-w-0 items-center gap-(--spacing-sm)">
-              <span class="truncate">{{ group.label }} phase</span>
+              <span class="truncate">{{ copy.phaseTitle(group.label) }}</span>
               <span
                 class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
                 :data-loading="loading || null"
@@ -78,7 +85,7 @@
                   height="var(--size-3)"
                 />
                 <span class="in-data-[loading]:sr-only">{{
-                  loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
+                  phaseCount(group.items.length, group.total, searching, copy, loading)
                 }}</span>
               </span>
             </span>
@@ -96,6 +103,7 @@
                 :readonly="readonly"
                 :reorder="reorder"
                 :positioning="positioning"
+                :labels="labels"
                 @edit="(event, rule) => emit('edit', event, rule)"
                 @set-active="(rule, value) => emit('set-active', rule, value)"
                 @clear-search="emit('clear-search')"
@@ -104,11 +112,15 @@
                 v-else
                 :heading-level="3"
                 size="small"
-                :title="`No ${PHASE_NOUNS[group.value]} rules ${readonly ? 'in this version' : 'yet'}`"
+                :title="
+                  readonly
+                    ? copy.phaseEmptyReadonlyTitle(phaseNoun(group.value, copy))
+                    : copy.phaseEmptyTitle(phaseNoun(group.value, copy))
+                "
                 :description="
                   readonly
-                    ? `This version runs no rule on a ${PHASE_NOUNS[group.value]}, and it can't change.`
-                    : `Add a rule to act on every ${PHASE_NOUNS[group.value]} this ${subject} handles.`
+                    ? copy.phaseEmptyReadonlyDescription(phaseNoun(group.value, copy))
+                    : copy.phaseEmptyDescription(phaseNoun(group.value, copy), subjectName)
                 "
               >
                 <template
@@ -116,7 +128,7 @@
                   #actions
                 >
                   <Button
-                    label="Add rule"
+                    :label="copy.addRule"
                     icon="az az-plus"
                     variant="outline"
                     size="medium"

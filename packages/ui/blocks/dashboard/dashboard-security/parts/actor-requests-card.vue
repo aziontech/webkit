@@ -8,17 +8,21 @@
   import SeverityTag from '@aziontech/ui/severity-tag'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { ActorActivityRow, ActorOutcome } from '../sample'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   export interface ActorRequestsCardProps {
     /** The rows left by the filters. */
     rows: ActorActivityRow[]
     /** A filter or the destination search is set. */
     filtering: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  defineProps<ActorRequestsCardProps>()
+  const props = withDefaults(defineProps<ActorRequestsCardProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{ clear: [event: MouseEvent] }>()
 
@@ -31,39 +35,43 @@
     principal: id === 'time'
   })
 
-  const columns: TableColumn[] = [
-    column('time', 'Time', true),
-    column('actor', 'Actor', true),
-    column('outcome', 'Outcome', false),
-    column('category', 'Category', false),
-    column('severity', 'Severity', false),
-    column('destination', 'Destination', true),
-    column('method', 'Method', false),
-    column('rule', 'Rule', false)
-  ]
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
 
-  const outcomeTags: Record<ActorOutcome, { label: string; severity: TagSeverity }> = {
-    allowed: { label: 'Allowed', severity: 'success' },
-    blocked: { label: 'Blocked', severity: 'danger' },
-    held: { label: 'Held', severity: 'warning' },
-    approved: { label: 'Approved', severity: 'neutral' },
-    denied: { label: 'Denied', severity: 'neutral' }
-  }
+  const columns = computed<TableColumn[]>(() => [
+    column('time', copy.value.columnTime, true),
+    column('actor', copy.value.columnActor, true),
+    column('outcome', copy.value.columnOutcome, false),
+    column('category', copy.value.columnCategory, false),
+    column('severity', copy.value.columnSeverity, false),
+    column('destination', copy.value.columnDestination, true),
+    column('method', copy.value.columnMethod, false),
+    column('rule', copy.value.columnRule, false)
+  ])
 
-  const outcomeTag = (outcome: ActorOutcome) => outcomeTags[outcome]
+  const outcomeTags = computed<Record<ActorOutcome, { label: string; severity: TagSeverity }>>(
+    () => ({
+      allowed: { label: copy.value.outcomeAllowed, severity: 'success' },
+      blocked: { label: copy.value.outcomeBlocked, severity: 'danger' },
+      held: { label: copy.value.outcomeHeld, severity: 'warning' },
+      approved: { label: copy.value.outcomeApproved, severity: 'neutral' },
+      denied: { label: copy.value.outcomeDenied, severity: 'neutral' }
+    })
+  )
+
+  const outcomeTag = (outcome: ActorOutcome) => outcomeTags.value[outcome]
 </script>
 
 <template>
   <ChartCard :span="12">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>Requests</ChartCard.Title>
-        <Hint content="The latest requests, newest first, with the rule that decided each one." />
+        <ChartCard.Title>{{ copy.requests }}</ChartCard.Title>
+        <Hint :content="copy.requestsHint" />
       </span>
       <ChartCard.Action>
         <Tag
           v-if="rows.length"
-          :label="rows.length + ' requests'"
+          :label="copy.requestsCount(rows.length)"
           severity="neutral"
           size="small"
         />
@@ -106,12 +114,12 @@
         v-else-if="filtering"
         size="small"
         icon="az az-filter-off"
-        title="No requests match these filters"
-        description="Clear the filters or pick other values."
+        :title="copy.noFilterMatchTitle"
+        :description="copy.noFilterMatchDescription"
       >
         <template #actions>
           <Button
-            label="Clear filters"
+            :label="copy.clearFilters"
             variant="outline"
             size="small"
             @click="(event: MouseEvent) => emit('clear', event)"
@@ -123,8 +131,8 @@
         v-else
         size="small"
         icon="az az-list"
-        title="No requests in this time range"
-        description="Requests the rules evaluate appear here. Widen the time range to see older ones."
+        :title="copy.noRequestsTitle"
+        :description="copy.noRequestsDescription"
       />
     </ChartCard.Content>
   </ChartCard>

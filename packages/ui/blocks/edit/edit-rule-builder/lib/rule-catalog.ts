@@ -1,40 +1,69 @@
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
-import {
-  catalog,
-  OPERATORS,
-  phaseVariables,
-  policies,
-  sources,
-  variables
-} from './rule-behavior-data'
+import { samplePolicies, sampleSources } from '../sample'
+import { catalog, OPERATORS, PHASES, phaseVariables, variables } from './rule-behavior-data'
+import type { RuleBuilderCopy, RuleBuilderTextKey } from './rule-builder-copy'
 
 const byValue = Object.fromEntries(catalog.map((behavior) => [behavior.value, behavior]))
 
-export const operatorLabel = (value: string) =>
-  OPERATORS.find((o) => o.value === value)?.label ?? ''
+export const phaseOptions = (copy: RuleBuilderCopy) =>
+  PHASES.map(({ value, labelKey, descriptionKey }) => ({
+    value,
+    label: copy[labelKey],
+    description: copy[descriptionKey]
+  }))
+export const operatorOptions = (copy: RuleBuilderCopy): SelectOptionItem[] =>
+  OPERATORS.map(({ value, labelKey }) => ({ value, label: copy[labelKey] }))
+export const operatorLabel = (copy: RuleBuilderCopy, value: string) => {
+  const operator = OPERATORS.find((o) => o.value === value)
+  return operator ? copy[operator.labelKey] : ''
+}
 export const takesArgument = (operator: string) =>
   operator !== 'exists' && operator !== 'does-not-exist'
-export const behaviorLabel = (value: string) => byValue[value]?.label ?? ''
+export const behaviorLabel = (copy: RuleBuilderCopy, value: string) => {
+  const behavior = byValue[value]
+  return behavior ? copy[behavior.labelKey] : ''
+}
 export const behaviorArgument = (value: string) => byValue[value]?.argument ?? null
-export const behaviorsFor = (phase: string) =>
-  catalog.filter((behavior) => behavior.phases.includes(phase))
+export const behaviorArgumentText = (copy: RuleBuilderCopy, value: string) => {
+  const argument = behaviorArgument(value)
+  if (!argument) return null
+  if (argument.kind === 'select') {
+    return {
+      kind: argument.kind,
+      field: argument.field,
+      source: argument.source,
+      label: copy[argument.labelKey],
+      placeholder: copy[argument.placeholderKey]
+    }
+  }
+  const resolve = (part: {
+    field: string
+    placeholderKey: RuleBuilderTextKey
+    labelKey: RuleBuilderTextKey
+  }) => ({ field: part.field, label: copy[part.labelKey], placeholder: copy[part.placeholderKey] })
+  if (argument.kind === 'group')
+    return { kind: argument.kind, fields: argument.fields.map(resolve) }
+  return { kind: argument.kind, ...resolve(argument) }
+}
+export const behaviorsFor = (copy: RuleBuilderCopy, phase: string) =>
+  catalog
+    .filter((behavior) => behavior.phases.includes(phase))
+    .map(({ value, labelKey }) => ({ value, label: copy[labelKey] }))
 export const behaviorAllowedIn = (value: string, phase: string) =>
   Boolean(byValue[value]?.phases.includes(phase))
 export const isTerminalBehavior = (value: string | undefined) =>
   ['deliver', 'deny', 'no-content', 'redirect-301', 'redirect-302'].includes(value ?? '')
 export const behaviorOptions = (source: string, phase: string): SelectOptionItem[] => {
   if (source === 'policies') {
-    return policies
+    return samplePolicies
       .filter((policy) => phase !== 'response' || policy.scope === 'any')
       .map(({ value, label }) => ({ value, label }))
   }
-  return sources[source] ?? []
+  return sampleSources[source] ?? []
 }
-export const behaviorArgumentNote = (source: string, phase: string) =>
-  source === 'policies' && phase === 'response'
-    ? 'Only policies scoped to any phase run in the response phase.'
-    : ''
+export const behaviorArgumentNote = (copy: RuleBuilderCopy, source: string, phase: string) =>
+  source === 'policies' && phase === 'response' ? copy.responsePoliciesNote : ''
 export const variablesFor = (phase: string) =>
   [...variables, ...(phaseVariables[phase] ?? [])]
     .sort((a, b) => a.localeCompare(b))

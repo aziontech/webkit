@@ -2,13 +2,11 @@
   import ConfigProvider from '@aziontech/ui/config-provider'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
-  import { ADD_ENVIRONMENT, ADD_VERSION, VERSION_TABS as tabs } from './detail-version-states'
+  import { ADD_ENVIRONMENT, ADD_VERSION, versionTabs } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
   import ExternalTab from './parts/external-tab.vue'
@@ -16,6 +14,7 @@
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
   import VersionLoadState from './parts/version-load-state.vue'
+  import VersionPhoneNav from './parts/version-phone-nav.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
   import {
@@ -25,6 +24,7 @@
     sampleSettings,
     sampleVersions
   } from './sample'
+  import { VERSION_COPY, type VersionCopy } from './version-copy'
 
   /** Where a version is in its life: an editable draft, the deployed one, an earlier built one, or a state the page does not know (read-only, no action). */
   export type VersionDetailState = 'draft' | 'deployed' | 'ready' | 'unknown'
@@ -114,6 +114,9 @@
     settings: VersionDetailSettings
   }
 
+  /** The page's copy (trail, tabs, version bar, history, list tabs and drawers); any key replaces the English default. */
+  export type VersionDetailLabels = Partial<VersionCopy>
+
   export interface VersionDetailProps {
     /** The resource; left out, the sample resource renders. */
     resource?: VersionDetailResource
@@ -135,6 +138,8 @@
     loading?: boolean
     /** The message the failed state shows, with Retry; empty when the load did not fail. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: VersionDetailLabels
     /** Why the viewed version cannot change, shown in the read-only Settings tab; empty uses a line for its state. */
     readonlyReason?: string
     /** Why the page cannot tell which version serves traffic; set, a built version offers Deploy in place of Revert. */
@@ -152,6 +157,7 @@
     now: undefined,
     loading: false,
     error: '',
+    labels: () => ({}),
     readonlyReason: '',
     liveUnknownReason: ''
   })
@@ -184,6 +190,8 @@
     'rules-engine'?(props: { label: string }): unknown
   }>()
 
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const tabs = computed(() => versionTabs(copy.value))
   const resource = computed(() => props.resource ?? sampleResource)
   const versions = computed(
     () => props.versions ?? (props.loading || props.error ? [] : sampleVersions)
@@ -211,7 +219,9 @@
   const earlier = computed(() =>
     versions.value.slice(versions.value.findIndex((entry) => entry.id === version.value.id) + 1)
   )
-  const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
+  const tabLabel = computed(
+    () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
+  )
 
   const query = ref('')
   const environmentQuery = ref('')
@@ -293,6 +303,7 @@
         :version-id="versionId"
         :resource="props.resource"
         :error="error"
+        :labels="labels"
         @retry="(event) => emit('retry', event)"
       />
       <div
@@ -301,7 +312,7 @@
       >
         <ConsoleLayout.Breadcrumb
           :items="[
-            { label: 'Resources', href: '/resources' },
+            { label: copy.resourcesCrumb, href: '/resources' },
             { label: resource.name, href: resource.href }
           ]"
         >
@@ -312,6 +323,7 @@
             size="small"
             :environments="environments"
             :environment-name="environmentName"
+            :labels="labels"
             @pick="pickEnvironment"
             @add="(event) => emit('add-environment', event)"
           />
@@ -322,61 +334,39 @@
             :versions="versions"
             :environments="environments"
             :viewed-id="viewed.id"
+            :labels="labels"
             @pick="pickVersion"
             @add="(event) => emit('add-version', event)"
           />
         </ConsoleLayout.Breadcrumb>
-        <h1 class="sr-only">{{ `Version ${viewed.name}` }}</h1>
-        <nav
-          aria-label="Breadcrumb"
-          class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
-        >
-          <Tooltip :content="`Back to ${resource.name} versions`">
-            <IconButton
-              icon="az az-arrow-left"
-              variant="ghost"
-              size="medium"
-              :href="`${resource.href}?tab=versions`"
-              :aria-label="`Back to ${resource.name} versions`"
-            />
-          </Tooltip>
-          <div
-            v-if="environments.length"
-            class="min-w-0 flex-1"
-          >
-            <EnvironmentSwitcher
-              v-model:query="environmentQuery"
-              class="w-full"
-              :environments="environments"
-              :environment-name="environmentName"
-              @pick="pickEnvironment"
-              @add="(event) => emit('add-environment', event)"
-            />
-          </div>
-          <div class="min-w-0 flex-1">
-            <VersionSwitcher
-              v-model:query="query"
-              class="w-full"
-              :versions="versions"
-              :environments="environments"
-              :viewed-id="viewed.id"
-              @pick="pickVersion"
-              @add="(event) => emit('add-version', event)"
-            />
-          </div>
-        </nav>
+        <h1 class="sr-only">{{ copy.versionHeadingNamed(viewed.name) }}</h1>
+        <VersionPhoneNav
+          v-model:environment-query="environmentQuery"
+          v-model:query="query"
+          :resource="resource"
+          :versions="versions"
+          :environments="environments"
+          :environment-name="environmentName"
+          :viewed-id="viewed.id"
+          :labels="labels"
+          @pick-environment="pickEnvironment"
+          @pick-version="pickVersion"
+          @add-environment="(event) => emit('add-environment', event)"
+          @add-version="(event) => emit('add-version', event)"
+        />
         <div class="grid min-h-0 flex-1">
           <Resizable
             :orientation="phone ? 'vertical' : 'horizontal'"
-            aria-label="Version workspace"
+            :aria-label="copy.workspaceLabel"
           >
-            <Resizable.Pane aria-label="Version settings">
+            <Resizable.Pane :aria-label="copy.settingsPaneLabel">
               <div class="flex min-h-0 min-w-0 flex-1 flex-col">
                 <VersionTabBar
                   v-model:tab="activeTab"
                   :viewed="viewed"
                   :history-expanded="historyExpanded"
                   :creating="creating"
+                  :labels="labels"
                   @select="openHistory"
                 />
 
@@ -391,10 +381,12 @@
                     :version-name="viewed.name"
                     :state="viewed.state"
                     :readonly-reason="readonlyReason"
+                    :labels="labels"
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
                     :version-name="viewed.name"
+                    :labels="labels"
                   />
                   <section
                     v-else-if="$slots[activeTab]"
@@ -412,6 +404,7 @@
                     :class="TAB_PANEL_CLASS"
                     :label="tabLabel"
                     :href="`?tab=${activeTab}`"
+                    :labels="labels"
                   />
                 </Transition>
 
@@ -422,6 +415,7 @@
                   :creating="creating"
                   :reverting="reverting"
                   :live-unknown-reason="liveUnknownReason"
+                  :labels="labels"
                   @save="save"
                   @add-version="(event) => emit('add-version', event)"
                   @redeploy="(event) => emit('redeploy', event)"
@@ -431,7 +425,7 @@
             </Resizable.Pane>
             <Resizable.Handle
               v-if="historyExpanded"
-              aria-label="Resize the version history"
+              :aria-label="copy.resizeHistory"
             />
             <Resizable.Pane
               v-model:basis="historyBasis"
@@ -439,7 +433,7 @@
               collapsible
               :min="280"
               :max="560"
-              aria-label="Version history"
+              :aria-label="copy.historyPaneLabel"
               @keydown.esc="historyExpanded = false"
             >
               <VersionHistory
@@ -451,6 +445,7 @@
                 :version="version"
                 :earlier="earlier"
                 :description="description"
+                :labels="labels"
                 @save="saveDescription"
               />
             </Resizable.Pane>

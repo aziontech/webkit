@@ -156,6 +156,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `scan-results-copy.ts`; pass `labels` with any key (`{ title: 'Resultados da análise' }`) to replace it.
 - **Title:** `Scan results`.
 - **Tile labels:** short noun phrases. `Held for a verdict`, `In analysis`.
 - **Verdicts:** one word. `Clean`, `Suspicious`, `Flagged`, `Pending`.

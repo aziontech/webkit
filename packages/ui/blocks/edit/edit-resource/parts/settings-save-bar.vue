@@ -3,7 +3,9 @@
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import SettingsLeaveDialog, { type SettingsLeaveDialogProps } from './settings-leave-dialog.vue'
 
   export interface SettingsSaveBarProps {
@@ -15,13 +17,16 @@
     discardLabel?: string
     /** The leave guard; set, the leave dialog renders with the bar. */
     guard?: SettingsLeaveDialogProps['guard']
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<SettingsSaveBarProps>(), {
     visible: false,
     saving: false,
-    discardLabel: 'Discard',
-    guard: undefined
+    discardLabel: '',
+    guard: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -33,6 +38,8 @@
     /** The status sentence, such as You have unsaved changes. */
     default(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const onShortcut = (event: KeyboardEvent) => {
@@ -59,13 +66,13 @@
       <span
         v-if="saving"
         data-testid="settings-save-bar__saving"
-        >Saving changes…</span
+        >{{ copy.savingChanges }}</span
       >
       <slot v-else />
       <template #actions>
         <Button
           type="button"
-          :label="discardLabel"
+          :label="discardLabel || copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -78,7 +85,7 @@
           @click="(event: MouseEvent) => emit('save', event)"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"

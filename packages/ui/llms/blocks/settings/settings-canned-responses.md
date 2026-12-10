@@ -195,6 +195,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `canned-responses-copy.ts`; pass `labels` with any key (`{ newResponse: 'Nova resposta' }`) to replace it.
 - **Title:** `Canned responses`; description `Saved replies agents insert into a ticket, with the requester's details filled in.`
 - **Actions:** `New response`, `Edit`, `Duplicate`, `Delete`, `Save response`, `Cancel`, `Insert placeholder`, `Retry`, `Clear filters`. Verb first, sentence case.
 - **Drawer:** titles `New response`, `Edit response`; one sentence under the title that says where the response is used: `Agents insert it from the reply box of a ticket. Placeholders are filled in for each ticket.`
@@ -257,5 +258,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/settings/settings-canned-responses/settings-canned-responses.vue` (`Default`)
 - `blocks/settings/settings-canned-responses/sample.ts`
+- `blocks/settings/settings-canned-responses/canned-responses-copy.ts`
 - `blocks/settings/settings-canned-responses/parts/response-drawer.vue`
 - `blocks/settings/settings-canned-responses/parts/responses-table.vue`

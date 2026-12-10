@@ -9,14 +9,15 @@ import type {
   ServiceMonitoringWindow
 } from './dashboard-service-monitoring.vue'
 import { sampleAlerts, sampleErrorRate, sampleLatency, sampleServices } from './sample'
+import type { ServiceMonitoringCopy } from './service-monitoring-copy'
 
 const noSeries: ServiceMonitoringSeriesData = { labels: [], series: [] }
 
-const windowNames: Record<ServiceMonitoringWindow, string> = {
-  '1h': 'hour',
-  '6h': '6 hours',
-  '24h': '24 hours'
-}
+const deltaKeys = {
+  '1h': 'deltaLabel1h',
+  '6h': 'deltaLabel6h',
+  '24h': 'deltaLabel24h'
+} as const satisfies Record<ServiceMonitoringWindow, keyof ServiceMonitoringCopy>
 
 export interface UseDashboardServiceMonitoringReturn {
   /** One tile per service. */
@@ -37,7 +38,8 @@ export interface UseDashboardServiceMonitoringReturn {
 
 export function useDashboardServiceMonitoring(
   source: () => ServiceMonitoringDashboardProps,
-  timeWindow: Ref<ServiceMonitoringWindow>
+  timeWindow: Ref<ServiceMonitoringWindow>,
+  copy: () => ServiceMonitoringCopy
 ): UseDashboardServiceMonitoringReturn {
   const blocked = computed(() => !!source().loading || !!source().error)
   const services = computed(() => source().services ?? (blocked.value ? [] : sampleServices))
@@ -49,7 +51,7 @@ export function useDashboardServiceMonitoring(
   )
   const alerts = computed(() => source().alerts ?? (blocked.value ? [] : sampleAlerts))
 
-  const deltaLabel = computed(() => `p95 latency vs previous ${windowNames[timeWindow.value]}`)
+  const deltaLabel = computed(() => copy()[deltaKeys[timeWindow.value]])
 
   const formatLatency = (value: number) => `${Math.round(value)} ms`
   const { formatNumber } = useLocale()

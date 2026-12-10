@@ -15,6 +15,7 @@
     DetailTicketResponse,
     DetailTicketSendPayload
   } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
 
   export interface ComposerFooterProps {
     /** Reply to the customer or internal note. */
@@ -29,9 +30,11 @@
     sending: boolean
     /** The composer cannot be used yet. */
     disabled: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = defineProps<ComposerFooterProps>()
+  const props = withDefaults(defineProps<ComposerFooterProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     attach: [event: MouseEvent]
@@ -40,10 +43,12 @@
     send: [event: MouseEvent | KeyboardEvent, status: DetailTicketSendPayload['status']]
   }>()
 
-  const sendItems: SplitButtonItem[] = [
-    { label: 'Send and set Pending', value: 'Pending', icon: 'az az-clock' },
-    { label: 'Send and set Solved', value: 'Solved', icon: 'az az-circle-check' }
-  ]
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
+  const sendItems = computed<SplitButtonItem[]>(() => [
+    { label: copy.value.sendAndSetPending, value: 'Pending', icon: 'az az-clock' },
+    { label: copy.value.sendAndSetSolved, value: 'Solved', icon: 'az az-circle-check' }
+  ])
 
   const tokens = computed(() => props.files.map((file) => ({ file })))
   const busy = computed(() => props.disabled || props.sending)
@@ -64,16 +69,16 @@
       :items="tokens"
       orientation="horizontal"
       :readonly="busy"
-      aria-label="Attached files"
+      :aria-label="copy.attachedFiles"
       @remove="(event, payload) => emit('remove-file', event, payload.index)"
     />
     <div class="flex w-full min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-      <Tooltip content="Attach files">
+      <Tooltip :content="copy.attachFiles">
         <IconButton
           icon="az az-paperclip"
           variant="ghost"
           size="medium"
-          aria-label="Attach files"
+          :aria-label="copy.attachFiles"
           :disabled="busy"
           @click="(event: MouseEvent) => emit('attach', event)"
         />
@@ -86,7 +91,7 @@
       >
         <DropdownMenuTrigger>
           <Button
-            label="Insert response"
+            :label="copy.insertResponse"
             icon="az az-chevron-down"
             icon-position="trailing"
             variant="ghost"
@@ -104,7 +109,7 @@
       <div class="ms-auto flex shrink-0 items-center">
         <SplitButton
           v-if="mode === 'reply'"
-          label="Send"
+          :label="copy.send"
           icon="az az-send"
           :items="sendItems"
           size="medium"
@@ -115,14 +120,14 @@
         />
         <Button
           v-else
-          label="Add note"
+          :label="copy.addNote"
           icon="az az-lock"
           variant="secondary"
           size="medium"
           :loading="sending"
-          loading-label="Adding the note"
+          :loading-label="copy.addingNote"
           :disabled="disabled || empty"
-          disabled-reason="Write the note first."
+          :disabled-reason="copy.noteMissing"
           @click="(event: MouseEvent) => emit('send', event, '')"
         />
       </div>

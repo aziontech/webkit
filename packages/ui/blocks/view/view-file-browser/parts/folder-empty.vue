@@ -2,16 +2,27 @@
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
   import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
+  import { computed } from 'vue'
 
-  import { addToFilesActions } from '../lib/file-rows'
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+  import { addToFilesActionsOf } from '../lib/file-rows'
 
-  defineProps<{ search: string }>()
+  const props = withDefaults(
+    defineProps<{
+      search: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'clear-search': [event: MouseEvent]
     add: [event: MouseEvent]
     'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -20,12 +31,12 @@
     v-if="search"
     size="medium"
     icon="az az-search"
-    title="No matching files"
-    :description="`Nothing in this folder matches “${search}”.`"
+    :title="copy.noMatchTitle"
+    :description="copy.noMatchDescription(search)"
   >
     <template #actions>
       <Button
-        label="Clear search"
+        :label="copy.clearSearch"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('clear-search', event)"
@@ -36,16 +47,16 @@
     key="empty-state-2"
     v-else
     size="medium"
-    title="This folder is empty"
-    description="Upload files or create a folder to get started."
+    :title="copy.emptyTitle"
+    :description="copy.emptyDescription"
   >
     <template #actions>
       <SplitButton
-        label="Add to files"
+        :label="copy.addToFiles"
         icon="az az-plus"
         variant="secondary"
         size="medium"
-        :items="addToFilesActions"
+        :items="addToFilesActionsOf(copy)"
         @click="(event: MouseEvent) => emit('add', event)"
         @item-click="(event, item) => emit('add-item', event, item)"
       />

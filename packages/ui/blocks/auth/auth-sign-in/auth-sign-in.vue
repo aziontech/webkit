@@ -317,6 +317,7 @@
                 v-model="email"
                 name="email"
                 :label="copy.email"
+                :placeholder="copy.emailPlaceholder"
                 autocomplete="username"
                 :error="errors.email"
                 @update:model-value="errors.email = ''"

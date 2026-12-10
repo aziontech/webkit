@@ -14,6 +14,7 @@ import {
   watch
 } from 'vue'
 
+import type { MarketplaceCopy } from './marketplace-copy'
 import type { IntegrationDrawerRun } from './parts/integration-drawer.vue'
 import type { MarketplaceInstall, MarketplaceIntegration } from './view-marketplace.vue'
 
@@ -36,6 +37,8 @@ export interface UseViewMarketplaceOptions {
   installedApplication: MaybeRefOrGetter<string>
   /** Sends a valid install request. */
   onInstall: (event: Event, payload: MarketplaceInstall) => void
+  /** The block copy, for the install toasts. */
+  copy: MaybeRefOrGetter<MarketplaceCopy>
 }
 
 export interface UseViewMarketplaceReturn {
@@ -56,6 +59,7 @@ export interface UseViewMarketplaceReturn {
 const INSTALL_TOAST = 'marketplace-install'
 
 const announceRun = (
+  copy: MarketplaceCopy,
   item: MarketplaceIntegration,
   run: IntegrationDrawerRun,
   configure: () => void,
@@ -63,29 +67,29 @@ const announceRun = (
 ) => {
   const { application, reason } = run
   if (run.state === 'running')
-    toast.loading(`Installing ${item.name} on ${application}…`, {
-      description: 'It keeps running while you work elsewhere.',
+    toast.loading(copy.installingToast(item.name, application), {
+      description: copy.installingToastDescription,
       id: INSTALL_TOAST
     })
   else if (run.state === 'succeeded')
-    toast.success(`${item.name} is installed on ${application}.`, {
-      description: 'It runs from the next request to the application.',
+    toast.success(copy.installedToast(item.name, application), {
+      description: copy.installedToastDescription,
       id: INSTALL_TOAST,
       closable: true,
       actions: [
-        { label: 'Configure', onClick: configure },
-        { label: 'Open application', onClick: () => toast.dismiss(INSTALL_TOAST) }
+        { label: copy.configure, onClick: configure },
+        { label: copy.openApplication, onClick: () => toast.dismiss(INSTALL_TOAST) }
       ]
     })
   else
-    toast.error(`${item.name} wasn't installed on ${application}.`, {
+    toast.error(copy.failedToast(item.name, application), {
       description: reason,
       id: INSTALL_TOAST,
       duration: 0,
       closable: true,
       actions: [
-        { label: 'Edit', onClick: configure },
-        { label: 'Reinstall', onClick: (event: MouseEvent) => reinstall(event) }
+        { label: copy.edit, onClick: configure },
+        { label: copy.reinstall, onClick: (event: MouseEvent) => reinstall(event) }
       ]
     })
 }
@@ -104,10 +108,11 @@ interface InstallRunnerState {
   run: IntegrationDrawerRun
   configure: () => void
   install: (event: Event) => void
+  copy: MaybeRefOrGetter<MarketplaceCopy>
 }
 
 const installRunner = (state: InstallRunnerState): InstallResults & { announce: () => void } => {
-  const { selected, picked, showErrors, detailOpen, run, configure, install } = state
+  const { selected, picked, showErrors, detailOpen, run, configure, install, copy } = state
   let announced = false
   const announce = () => {
     const item = selected.value
@@ -117,7 +122,7 @@ const installRunner = (state: InstallRunnerState): InstallResults & { announce: 
     }
     if (announced && run.state !== 'running') return
     announced = run.state !== 'running'
-    announceRun(item, run, configure, install)
+    announceRun(toValue(copy), item, run, configure, install)
   }
 
   const showRunning = () => {
@@ -221,7 +226,16 @@ export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewM
     options.onInstall(event, { integration, application: picked.value })
   }
 
-  const show = installRunner({ selected, picked, showErrors, detailOpen, run, configure, install })
+  const show = installRunner({
+    selected,
+    picked,
+    showErrors,
+    detailOpen,
+    run,
+    configure,
+    install,
+    copy: options.copy
+  })
   watch(detailOpen, show.announce)
   followInstall(options, show)
 

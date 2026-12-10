@@ -5,41 +5,53 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { computed } from 'vue'
 
   import { browserBehaviors, type CacheSettingForm, labelOf } from '../detail-version-cache'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
+
+  export interface CacheBrowserGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
+  }
+
+  const props = withDefaults(defineProps<CacheBrowserGroupProps>(), { labels: () => ({}) })
 
   const form = defineModel<CacheSettingForm>('form', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const behaviors = computed(() => browserBehaviors(copy.value))
 </script>
 
 <template>
   <SettingsGroup
-    label="Browser cache"
-    hint="How long the visitor's browser may reuse a response before asking again."
+    :label="copy.columnBrowserCache"
+    :hint="copy.browserHint"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
             key="browserBehavior"
-            title="Behavior"
-            description="Honoring the origin passes its Cache-Control through. Overriding replaces it with the time set here."
+            :title="copy.behaviorTitle"
+            :description="copy.browserBehaviorDescription"
           >
             <Select
-              :options="browserBehaviors"
+              :options="behaviors"
               v-model="form.browserBehavior"
               size="large"
               class="w-full"
-              :display-value="labelOf(browserBehaviors)"
+              :display-value="labelOf(behaviors)"
             >
-              <Select.Trigger aria-label="Browser cache behavior" />
+              <Select.Trigger :aria-label="copy.browserBehaviorLabel" />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
             v-if="form.browserBehavior === 'override'"
             key="browserMaxAge"
-            title="Maximum TTL in seconds"
-            description="Up to 31536000 seconds, one year."
+            :title="copy.maxTtlTitle"
+            :description="copy.browserMaxTtlDescription"
             :depth="1"
           >
             <NumberInput
@@ -48,7 +60,7 @@
               class="w-full"
               :min="0"
               :max="31536000"
-              aria-label="Browser maximum TTL in seconds"
+              :aria-label="copy.browserMaxTtlLabel"
             />
           </SettingsRow>
         </Item.List>

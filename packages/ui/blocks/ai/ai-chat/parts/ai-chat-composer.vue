@@ -12,8 +12,9 @@
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { nextTick, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import {
     sampleAccessModes,
     sampleContexts,
@@ -23,18 +24,23 @@
   } from '../sample'
   import AiChatVoice from './ai-chat-voice.vue'
 
-  defineProps<{
-    state: PromptInputStatus
-    queueable: boolean
-    hydrating: boolean
-    accept: string
-    maxFiles: number
-    maxFileSize: number
-    attachable: boolean
-    voice: boolean
-    models: PromptInputMenuOption[]
-    tools: PromptInputMenuOption[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      state: PromptInputStatus
+      queueable: boolean
+      hydrating: boolean
+      accept: string
+      maxFiles: number
+      maxFileSize: number
+      attachable: boolean
+      voice: boolean
+      models: PromptInputMenuOption[]
+      tools: PromptInputMenuOption[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: MouseEvent | KeyboardEvent, value: string]
@@ -46,6 +52,8 @@
   const files = defineModel<PromptInputFile[]>('files', { required: true })
   const modelKey = defineModel<string>('modelKey', { required: true })
   const toolKeys = defineModel<string[]>('toolKeys', { required: true })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const modeKey = ref('medium')
   const contextKey = ref('')
@@ -75,6 +83,7 @@
 <template>
   <AiChatVoice
     v-if="voiceActive"
+    :labels="labels"
     @send="(event, text) => emit('submit', event, text)"
   />
   <PromptInput
@@ -113,17 +122,17 @@
         :providers="sampleProviders"
         :models="models"
         :modes="modes"
-        mode-label="Thinking Level"
+        :mode-label="copy.thinkingLevel"
       >
         <template #footer>
           <ToggleGroup
             v-model="speedKey"
             :options="sampleSpeeds"
             size="small"
-            aria-label="Response speed"
+            :aria-label="copy.responseSpeed"
           />
           <Button
-            label="Ultracode"
+            :label="copy.ultracode"
             icon="az az-sparkles"
             :variant="ultracode ? 'secondary' : 'ghost'"
             size="small"
@@ -146,7 +155,7 @@
         v-if="contexts.length"
         v-model="contextKey"
         :options="contexts"
-        placeholder="Choose project"
+        :placeholder="copy.chooseProject"
       />
     </template>
   </PromptInput>

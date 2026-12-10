@@ -3,8 +3,9 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
     EventsExplorerDocumentField,
     EventsExplorerFilters
@@ -15,12 +16,17 @@
     fields: EventsExplorerDocumentField[]
     /** Id of the open event; a new one clears the search. */
     selectedKey: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = defineProps<DocumentFieldSearchProps>()
+  const props = withDefaults(defineProps<DocumentFieldSearchProps>(), { labels: () => ({}) })
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
+
   const exclusions = defineModel<EventsExplorerFilters>('exclusions', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   type AppliedValue = EventsExplorerDocumentField['raw']
 
@@ -64,7 +70,7 @@
 
   const documentStatus = (fields: EventsExplorerDocumentField[]) => {
     if (!documentQuery.value.trim()) return ''
-    return `${shownRows(fields).length} of ${fields.length} fields match.`
+    return copy.value.fieldsMatch(shownRows(fields).length, fields.length)
   }
 
   const shownFieldsJson = (fields: EventsExplorerDocumentField[]) =>
@@ -108,8 +114,8 @@
         <Input
           v-model="documentQuery"
           size="small"
-          placeholder="Search in this event"
-          aria-label="Search in this event"
+          :placeholder="copy.searchInEvent"
+          :aria-label="copy.searchInEvent"
           class="w-full"
           data-testid="document-search"
         >
@@ -121,13 +127,13 @@
           </template>
         </Input>
       </div>
-      <Tooltip content="Copy the fields shown as JSON">
+      <Tooltip :content="copy.copyShownFields">
         <CopyButton
           :value="shownFieldsJson(fields)"
           variant="outline"
           size="small"
-          aria-label="Copy the fields shown as JSON"
-          copied-label="Fields copied as JSON"
+          :aria-label="copy.copyShownFields"
+          :copied-label="copy.shownFieldsCopied"
           data-testid="document-copy"
         />
       </Tooltip>
@@ -169,23 +175,23 @@
             v-if="row.filterable"
             class="flex shrink-0 items-center gap-(--spacing-2xs)"
           >
-            <Tooltip :content="`Filter by ${row.label} ${row.value}`">
+            <Tooltip :content="copy.filterByValue(row.label, row.value)">
               <IconButton
                 icon="az az-zoom-in"
                 variant="ghost"
                 size="small"
-                :aria-label="`Filter by ${row.label} ${row.value}`"
+                :aria-label="copy.filterByValue(row.label, row.value)"
                 :aria-pressed="isIncluded(row.id, row.raw)"
                 data-testid="document-include"
                 @click="includeValue(row.id, row.raw)"
               />
             </Tooltip>
-            <Tooltip :content="`Exclude ${row.label} ${row.value}`">
+            <Tooltip :content="copy.excludeValue(row.label, row.value)">
               <IconButton
                 icon="az az-zoom-out"
                 variant="ghost"
                 size="small"
-                :aria-label="`Exclude ${row.label} ${row.value}`"
+                :aria-label="copy.excludeValue(row.label, row.value)"
                 :aria-pressed="isExcluded(row.id, row.raw)"
                 data-testid="document-exclude"
                 @click="excludeValue(row.id, row.raw)"
@@ -199,7 +205,7 @@
       v-else
       class="px-(--spacing-xs) text-body-sm text-(--text-muted)"
     >
-      No field matches “{{ documentQuery }}”.
+      {{ copy.noFieldMatches(documentQuery) }}
     </p>
   </div>
 </template>

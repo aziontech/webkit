@@ -120,6 +120,7 @@ With no `loading` set during the `submit` handler the block treats the save as d
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/rule-builder-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
 - **Drawer title and trigger:** `Add rule` for a new rule, `Edit rule` for an existing one.
 - **Section hints:** one sentence saying what the section decides, e.g. "The conditions that decide whether the rule runs."
 - **Logic labels:** single words, e.g. "and", "or", "Then".
@@ -165,6 +166,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-rule-builder`.
 
 - `blocks/edit/edit-rule-builder/edit-rule-builder.vue` (`Default`)
+- `blocks/edit/edit-rule-builder/lib/rule-builder-copy.ts`
 - `blocks/edit/edit-rule-builder/sample.ts`
 - `blocks/edit/edit-rule-builder/lib/rule-behavior-data.ts`
 - `blocks/edit/edit-rule-builder/lib/rule-catalog.ts`

@@ -14,6 +14,7 @@
   import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
   import { computed, ref } from 'vue'
 
+  import { EXECUTIVE_SUMMARY_COPY, type ExecutiveSummaryCopy } from './executive-summary-copy'
   import { scorecardTiles, trendCharts } from './executive-summary-metrics'
   import CommentaryCard from './parts/commentary-card.vue'
   import GoalsCard from './parts/goals-card.vue'
@@ -101,13 +102,16 @@
     body: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ExecutiveSummaryDashboardLabels = Partial<ExecutiveSummaryCopy>
+
   export interface ExecutiveSummaryDashboardProps {
     /** The scorecard figures. Left out, the sample renders. */
     kpis?: ExecutiveSummaryDashboardKpis
     /** The quarter goals. Left out, the sample renders. */
     goals?: ExecutiveSummaryDashboardGoal[]
-    /** The month labels of the trend charts. Left out, the sample renders. */
-    labels?: string[]
+    /** The month periods on the x axis of the trend charts. Left out, the sample renders. */
+    periods?: string[]
     /** The trend cards' values and change tags. Left out, the sample renders. */
     trends?: ExecutiveSummaryDashboardTrends
     /** The notes from the leads, newest first. Left out, the sample renders. */
@@ -116,16 +120,19 @@
     loading?: boolean
     /** Why the quarter could not load, after the name of each card in its danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ExecutiveSummaryDashboardLabels
   }
 
   const props = withDefaults(defineProps<ExecutiveSummaryDashboardProps>(), {
     kpis: undefined,
     goals: undefined,
-    labels: undefined,
+    periods: undefined,
     trends: undefined,
     notes: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -135,7 +142,12 @@
 
   const quarter = defineModel<string>('quarter', { default: 'Q3 2026' })
 
-  const comparison = 'vs last quarter'
+  const copy = computed<ExecutiveSummaryCopy>(() => ({
+    ...EXECUTIVE_SUMMARY_COPY,
+    ...props.labels
+  }))
+  const comparison = computed(() => copy.value.comparison)
+  const tiles = computed(() => scorecardTiles(copy.value))
   const activeIndex = ref<number | null>(null)
 
   const quarters = ['Q3 2026', 'Q2 2026', 'Q1 2026', 'Q4 2025', 'Q3 2025']
@@ -143,7 +155,7 @@
   const blocked = computed(() => props.loading || props.error !== '')
   const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
   const goals = computed(() => props.goals ?? (blocked.value ? [] : sampleGoals))
-  const months = computed(() => props.labels ?? (blocked.value ? [] : sampleLabels))
+  const months = computed(() => props.periods ?? (blocked.value ? [] : sampleLabels))
   const trendData = computed(() => props.trends ?? (blocked.value ? {} : sampleTrends))
   const notes = computed(() => props.notes ?? (blocked.value ? [] : sampleNotes))
   const nothing = computed(
@@ -160,7 +172,7 @@
   })
 
   const trendCards = computed(() =>
-    trendCharts.map((chart) => {
+    trendCharts(copy.value).map((chart) => {
       const data = trendData.value[chart.metric]
       const series: ChartSeries[] = data
         ? [{ id: chart.metric, name: chart.title, values: data.values }]
@@ -205,28 +217,29 @@
       })
   }
 
-  const reportColumns: CsvColumn[] = Object.entries({
-    section: 'Section',
-    metric: 'Metric',
-    value: 'Value',
-    detail: 'Change or target'
-  }).map(([id, header]) => ({ id, header }))
+  const reportColumns = (): CsvColumn[] =>
+    Object.entries({
+      section: copy.value.csvSection,
+      metric: copy.value.csvMetric,
+      value: copy.value.csvValue,
+      detail: copy.value.csvDetail
+    }).map(([id, header]) => ({ id, header }))
 
   const reportRows = () => [
-    ...scorecardTiles.map((tile) => {
+    ...tiles.value.map((tile) => {
       const kpi = kpis.value[tile.metric]
       return {
-        section: 'Scorecard',
+        section: copy.value.csvScorecard,
         metric: tile.label,
         value: kpi?.value == null ? '' : formatters[tile.format](kpi.value),
-        detail: kpi?.delta == null ? '' : `${kpi.delta}% ${comparison}`
+        detail: kpi?.delta == null ? '' : copy.value.csvDelta(kpi.delta, comparison.value)
       }
     }),
     ...goals.value.map((goal) => ({
-      section: 'Goals',
+      section: copy.value.csvGoals,
       metric: goal.label,
       value: formatters[goal.format](goal.current),
-      detail: `Target ${formatters[goal.format](goal.target)}, ${goal.status.label}`
+      detail: copy.value.csvTarget(formatters[goal.format](goal.target), goal.status.label)
     }))
   ]
 
@@ -234,10 +247,10 @@
     emit('export', event)
     const filename = `executive-summary-${quarter.value.toLowerCase().replaceAll(' ', '-')}.csv`
     try {
-      downloadCsv(filename, toCsv({ columns: reportColumns, rows: reportRows() }))
-      toast.success('CSV exported.', { description: filename })
+      downloadCsv(filename, toCsv({ columns: reportColumns(), rows: reportRows() }))
+      toast.success(copy.value.exported, { description: filename })
     } catch {
-      toast.error('The CSV could not be exported.', { description: 'Try again in a moment.' })
+      toast.error(copy.value.exportFailed, { description: copy.value.exportFailedDescription })
     }
   }
 </script>
@@ -249,8 +262,8 @@
   >
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Executive summary"
-        description="Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <div class="shrink-0">
@@ -259,7 +272,7 @@
               v-model="quarter"
               size="medium"
             >
-              <Select.Trigger aria-label="Quarter" />
+              <Select.Trigger :aria-label="copy.quarter" />
               <Select.Content>
                 <Select.Item
                   v-for="option in quarters"
@@ -272,7 +285,7 @@
             </Select>
           </div>
           <Button
-            label="Export"
+            :label="copy.export"
             variant="outline"
             size="medium"
             icon="az az-download"
@@ -284,18 +297,18 @@
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the executive summary. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-executive-summary__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
 
-      <section aria-label="Scorecard">
+      <section :aria-label="copy.scorecard">
         <ul
           class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
         >
           <li
-            v-for="tile in scorecardTiles"
+            v-for="tile in tiles"
             :key="tile.metric"
             class="flex min-w-0 flex-col"
           >
@@ -321,8 +334,8 @@
         v-if="nothing"
         bordered
         icon="az az-chart-line"
-        :title="'No results reported for ' + quarter"
-        description="The scorecard, trends, goals and notes fill in once the quarter reports its first month."
+        :title="copy.emptyTitle(quarter)"
+        :description="copy.emptyDescription"
         data-testid="dashboard-executive-summary__empty"
       >
         <template
@@ -330,7 +343,7 @@
           #actions
         >
           <Button
-            :label="'Show ' + laterQuarter"
+            :label="copy.showQuarter(laterQuarter)"
             variant="outline"
             size="medium"
             @click="quarter = laterQuarter"
@@ -343,7 +356,7 @@
         class="grid grid-cols-1 items-start gap-(--spacing-md) xl:grid-cols-12"
       >
         <section
-          aria-label="Trends"
+          :aria-label="copy.trends"
           class="grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] md:grid-cols-2 md:[--chart-grid-columns:2] xl:col-span-8"
         >
           <ChartCard
@@ -360,7 +373,7 @@
                 <span
                   v-if="trend.change && !loading"
                   class="text-label-sm text-(--text-muted)"
-                  >over {{ months.length }} months</span
+                  >{{ copy.overMonths(months.length) }}</span
                 >
                 <Tag
                   v-if="trend.change && !loading"
@@ -386,8 +399,8 @@
                 :min="trend.min"
                 :format-value="formatters[trend.format]"
                 :height="160"
-                :empty-title="'No results for ' + quarter"
-                empty-description="Nothing was reported in this period. Select a later quarter."
+                :empty-title="copy.chartEmptyTitle(quarter)"
+                :empty-description="copy.chartEmptyDescription"
                 :loading="loading"
               >
                 <Chart.Grid />
@@ -412,6 +425,7 @@
             :formatters="formatters"
             :loading="loading"
             :error="error"
+            :labels="labels"
           />
 
           <CommentaryCard
@@ -419,6 +433,7 @@
             :notes="notes"
             :loading="loading"
             :error="error"
+            :labels="labels"
           />
         </div>
       </div>

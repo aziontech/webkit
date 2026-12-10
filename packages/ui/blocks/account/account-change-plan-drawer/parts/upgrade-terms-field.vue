@@ -2,16 +2,28 @@
   import Checkbox from '@aziontech/ui/checkbox'
   import Field from '@aziontech/ui/field'
   import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
+
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradeTermsFieldProps {
     /** The upgrade request is in flight. */
     submitting: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradeTermsFieldProps>()
+  const props = withDefaults(defineProps<UpgradeTermsFieldProps>(), {
+    labels: () => ({})
+  })
 
   const termsAccepted = defineModel<boolean>('accepted', { required: true })
   const termsError = defineModel<string>('error', { required: true })
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
@@ -28,19 +40,19 @@
     />
     <Field.Content>
       <Field.Label for="checkout-terms">
-        I accept the
+        {{ copy.termsAccept }}
         <Link
           href="https://example.com/terms"
           target="_blank"
           inline
-          >Terms of Service</Link
+          >{{ copy.termsOfService }}</Link
         >
-        and the
+        {{ copy.termsAnd }}
         <Link
           href="https://example.com/privacy"
           target="_blank"
           inline
-          >Privacy Policy</Link
+          >{{ copy.privacyPolicy }}</Link
         >
       </Field.Label>
       <Field.Description v-if="termsError">{{ termsError }}</Field.Description>

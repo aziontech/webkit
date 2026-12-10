@@ -48,4 +48,15 @@ describe('top-bar/top-bar-creation', () => {
     const selected = view.emitted('account-select') as [Event, unknown][]
     expect(selected?.[0][1]).toBe('logout')
   })
+
+  it('rewords its back control and trail through labels', () => {
+    const view = render(TopBarCreation, {
+      props: {
+        labels: { backToResources: 'Voltar para recursos', createResource: 'Criar recurso' }
+      }
+    })
+    expect(view.getByRole('link', { name: 'Voltar para recursos' })).toBeTruthy()
+    expect(view.getAllByText('Criar recurso').length).toBeGreaterThan(0)
+    expect(view.getAllByText('Resources').length).toBeGreaterThan(0)
+  })
 })

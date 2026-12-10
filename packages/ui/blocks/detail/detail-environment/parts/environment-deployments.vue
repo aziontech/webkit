@@ -8,11 +8,13 @@
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type {
     EnvironmentDeployment,
     EnvironmentDeploymentStatus
   } from '../detail-environment.vue'
+  import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
   import { DEPLOYMENT_STATUS } from '../lib/environment-vocabulary'
 
   export interface EnvironmentDeploymentsProps {
@@ -24,31 +26,38 @@
     environmentId?: string
     /** The runs are loading. */
     loading?: boolean
+    /** Replaces any string of the copy catalog, key by key. */
+    labels?: Partial<EnvironmentCopy>
   }
 
-  withDefaults(defineProps<EnvironmentDeploymentsProps>(), { environmentId: '', loading: false })
+  const props = withDefaults(defineProps<EnvironmentDeploymentsProps>(), {
+    environmentId: '',
+    loading: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     deploy: [event: MouseEvent]
     'row-click': [event: MouseEvent | KeyboardEvent, deployment: EnvironmentDeployment]
   }>()
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'version', header: 'Version', principal: true },
-    { accessorKey: 'status', header: 'Status', minWidth: 128 },
-    { accessorKey: 'deployedAt', header: 'Deployed', minWidth: 160, narrow: false }
-  ]
+  const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
+  const columns = computed<TableColumn[]>(() => [
+    { accessorKey: 'version', header: copy.value.columnVersion, principal: true },
+    { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 128 },
+    { accessorKey: 'deployedAt', header: copy.value.columnDeployed, minWidth: 160, narrow: false }
+  ])
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
     <Subheader
-      title="Deployments"
-      :description="`The latest runs to ${environmentName}.`"
+      :title="copy.deployments"
+      :description="copy.deploymentsDescription(environmentName)"
     >
       <template #actions>
         <Button
-          label="View all"
+          :label="copy.viewAll"
           variant="outline"
           size="medium"
           :href="`/deployments?environment=${encodeURIComponent(environmentId)}`"
@@ -65,12 +74,12 @@
           size="medium"
           icon="az az-git-branch"
           :heading-level="3"
-          :title="`Nothing deployed to ${environmentName} yet`"
-          description="Deploy a version, or push to the tracked branch, and it serves here."
+          :title="copy.deploymentsEmptyTitle(environmentName)"
+          :description="copy.deploymentsEmptyDescription"
         >
           <template #actions>
             <Button
-              label="Deploy"
+              :label="copy.deploy"
               variant="primary"
               size="medium"
               @click="(event: MouseEvent) => emit('deploy', event)"
@@ -91,7 +100,7 @@
           row-key="id"
           :loading="loading"
           :bordered="false"
-          aria-label="Deployments"
+          :aria-label="copy.deployments"
           @row-click="(event, row) => emit('row-click', event, row)"
         >
           <template #cell-version="{ row }">
@@ -99,11 +108,11 @@
               <TableCellLink
                 :label="row.version"
                 :to="`/deployments/${row.id}`"
-                destination="Deployments"
+                :destination="copy.deployments"
               />
               <Tag
                 v-if="row.current"
-                label="Current"
+                :label="copy.current"
                 severity="info"
                 size="small"
               />

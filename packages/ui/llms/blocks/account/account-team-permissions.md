@@ -134,6 +134,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/team-permissions-copy.ts`; pass `labels` with any key (`{ createTeam: 'Criar time' }`) to replace it. The create and edit pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) take the same `labels`.
 - **Title:** `Teams and permissions`. **Create:** `Create team`; the page title is `Create team`, the save button `Create`.
 - **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All permissions`.
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
@@ -200,3 +201,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-team-permissions/parts/team-status-group.vue`
 - `blocks/account/account-team-permissions/composables/use-team-leave-guard.ts`
 - `blocks/account/account-team-permissions/lib/team-form.ts`
+- `blocks/account/account-team-permissions/lib/team-permissions-copy.ts`

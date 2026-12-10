@@ -5,38 +5,44 @@
   import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { computed } from 'vue'
 
   import type { CacheSettingForm } from '../detail-version-cache'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface CacheGeneralGroupProps {
     /** The name error, or an empty string. */
     nameError: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  defineProps<CacheGeneralGroupProps>()
+  const props = withDefaults(defineProps<CacheGeneralGroupProps>(), { labels: () => ({}) })
 
   const form = defineModel<CacheSettingForm>('form', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="General"
-    hint="Names the cache setting in the rules that reference it."
+    :label="copy.generalGroup"
+    :hint="copy.cacheGeneralHint"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Name"
+            :title="copy.nameTitle"
             required
-            description="What the Set cache policy behavior of a rule picks from its list."
+            :description="copy.cacheNameDescription"
           >
             <Input
               v-model="form.name"
               size="large"
               class="w-full"
-              aria-label="Name"
-              placeholder="static-assets"
+              :aria-label="copy.nameTitle"
+              :placeholder="copy.cacheNamePlaceholder"
               autocomplete="off"
               required
               :invalid="!!nameError"

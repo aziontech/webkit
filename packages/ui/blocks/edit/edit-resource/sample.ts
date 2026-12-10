@@ -118,6 +118,8 @@ export const samplePolicy: PolicySettingsRecord = {
   modules: ['ddos', 'request-inspection', 'ip-blocking', 'bot-protection']
 }
 
+export const samplePolicyProjectName = 'web-app'
+
 export const sampleCacheBrowserBehaviors = [
   { value: 'honor', label: 'Honor origin cache headers' },
   { value: 'override', label: 'Override cache settings' },

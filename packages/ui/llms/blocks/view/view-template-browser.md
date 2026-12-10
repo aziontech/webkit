@@ -130,6 +130,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/template-browser-copy.ts`; pass `labels` with any key (`{ searchPlaceholder: 'Buscar templates' }`) to replace it.
 - **Title:** "Templates". Description: one sentence with a period, e.g. "Start a project from a template and deploy it in a few steps."
 - **Filter:** placeholder and `aria-label` "Search templates".
 - **Sections:** the category in title case, plural: "Frameworks", "Starters", "Functions".
@@ -183,6 +184,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-template-browser/view-template-browser.vue` (`Default`)
 - `blocks/view/view-template-browser/sample.ts`
 - `blocks/view/view-template-browser/lib/template-catalog.ts`
+- `blocks/view/view-template-browser/lib/template-browser-copy.ts`
 - `blocks/view/view-template-browser/parts/template-loading-section.vue`
 - `blocks/view/view-template-browser/parts/template-preview-drawer.vue`
 - `blocks/view/view-template-browser/parts/template-section.vue`

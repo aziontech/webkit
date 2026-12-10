@@ -1,14 +1,21 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { VersionDetailRevertDiff } from '../detail-version.vue'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface RevertDiffProps {
     /** What the revert changes. */
     revertDiff: VersionDetailRevertDiff
     /** Name of the deployed version the diff is against. */
     deployedName: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  defineProps<RevertDiffProps>()
+  const props = withDefaults(defineProps<RevertDiffProps>(), { labels: () => ({}) })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -21,7 +28,7 @@
         id="revert-settings-title"
         class="text-label-md text-(--text-default)"
       >
-        What changes against {{ deployedName }}
+        {{ copy.revertChangesTitle(deployedName) }}
       </h3>
       <ul
         class="flex min-w-0 flex-col divide-y divide-(--border-muted) rounded-(--shape-control) border border-(--border-default)"
@@ -32,7 +39,7 @@
           class="flex min-w-0 items-center justify-between gap-(--spacing-sm) px-(--spacing-sm) py-(--spacing-xs)"
         >
           <span class="truncate text-body-sm text-(--text-default)">{{ change.setting }}</span>
-          <span class="sr-only">{{ `changes from ${change.from} to ${change.to}` }}</span>
+          <span class="sr-only">{{ copy.revertChange(change.from, change.to) }}</span>
           <span
             class="flex shrink-0 items-center gap-(--spacing-xs) text-body-sm"
             aria-hidden="true"
@@ -45,7 +52,7 @@
       </ul>
     </section>
     <p class="text-body-sm text-(--text-default)">
-      Rules: {{ revertDiff.rulesAdded }} added, {{ revertDiff.rulesRemoved }} removed.
+      {{ copy.revertRules(revertDiff.rulesAdded, revertDiff.rulesRemoved) }}
       {{ revertDiff.rulesNote }}
     </p>
   </div>

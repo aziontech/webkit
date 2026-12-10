@@ -91,15 +91,16 @@ Below `xl` the Open alerts rail follows the tiles and the charts, so a `Link` un
 
 The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`, and `sample.ts` holds the sample services, series and alerts the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-| Prop / model     | Type                          | What it does                                                                                                                    |
-| ---------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `services`       | `ServiceMonitoringService[]`  | One tile per service. A service with `latency: null` shows a dash and no state.                                                 |
-| `latency`        | `ServiceMonitoringSeriesData` | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart.                                |
-| `errorRate`      | `ServiceMonitoringSeriesData` | The `Status 4xx` and `Status 5xx` lines over the window.                                                                        |
-| `alerts`         | `ServiceMonitoringAlert[]`    | The open alerts in the rail. Pass `[]` for `No open alerts`.                                                                    |
-| `loading`        | `boolean`                     | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable.                      |
-| `error`          | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `v-model:window` | `'1h' \| '6h' \| '24h'`       | The window every tile and chart reads; refetch when it changes. Defaults to `24h`.                                              |
+| Prop / model     | Type                               | What it does                                                                                                                    |
+| ---------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `services`       | `ServiceMonitoringService[]`       | One tile per service. A service with `latency: null` shows a dash and no state.                                                 |
+| `latency`        | `ServiceMonitoringSeriesData`      | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart.                                |
+| `errorRate`      | `ServiceMonitoringSeriesData`      | The `Status 4xx` and `Status 5xx` lines over the window.                                                                        |
+| `alerts`         | `ServiceMonitoringAlert[]`         | The open alerts in the rail. Pass `[]` for `No open alerts`.                                                                    |
+| `loading`        | `boolean`                          | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable.                      |
+| `error`          | `string`                           | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `labels`         | `ServiceMonitoringDashboardLabels` | Copy that replaces the English defaults, key by key (`service-monitoring-copy.ts`).                                             |
+| `v-model:window` | `'1h' \| '6h' \| '24h'`            | The window every tile and chart reads; refetch when it changes. Defaults to `24h`.                                              |
 
 | Event   | Payload   | When                             |
 | ------- | --------- | -------------------------------- |
@@ -152,6 +153,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `service-monitoring-copy.ts`; pass `labels` with any key (`{ latencyTitle: 'Latência' }`) to replace it.
 - **Service state:** one word. `Operational`, `Degraded`, `Down`.
 - **Delta label:** what is compared. `p95 latency vs previous 24 hours`.
 - **Alert title:** metric, comparison, threshold with unit. `p95 latency above 800 ms`.

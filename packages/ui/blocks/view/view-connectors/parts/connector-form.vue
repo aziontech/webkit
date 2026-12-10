@@ -16,9 +16,9 @@
     blankConnector,
     cloneConnector,
     connectorErrors,
-    connectorLabel,
-    connectorResource
+    connectorLabel
   } from '../lib/connector-resource'
+  import { CONNECTORS_COPY, type ConnectorsCopy } from '../lib/connectors-copy'
   import { sampleBuckets, sampleConnector } from '../sample'
   import type { ViewConnectorsType } from '../view-connectors.vue'
   import ConnectorConnectionGroup from './connector-connection-group.vue'
@@ -99,6 +99,8 @@
     saving?: boolean
     /** Why the last save failed, shown under the title with Retry; the values stay. */
     saveError?: string
+    /** Replaces any string of the form's copy, key by key. */
+    labels?: Partial<ConnectorsCopy>
   }
 
   const props = withDefaults(defineProps<ViewConnectorsFormProps>(), {
@@ -109,7 +111,8 @@
     loading: false,
     error: '',
     saving: false,
-    saveError: ''
+    saveError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -118,7 +121,7 @@
     retry: [event: MouseEvent]
   }>()
 
-  const { noun } = connectorResource
+  const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
   const creating = computed(() => props.mode === 'create')
   const seed = () =>
     cloneConnector(props.connector ?? (creating.value ? blankConnector() : sampleConnector))
@@ -128,9 +131,9 @@
   const connectionOpen = ref(false)
   const formEl = ref<HTMLFormElement | null>(null)
 
-  const errors = computed(() => (submitted.value ? connectorErrors(form.value) : {}))
+  const errors = computed(() => (submitted.value ? connectorErrors(form.value, copy.value) : {}))
   const title = computed(() =>
-    creating.value ? `Create ${noun.lower}` : props.connector?.name || sampleConnector.name
+    creating.value ? copy.value.createConnector : props.connector?.name || sampleConnector.name
   )
 
   const guard = useUnsavedChanges(() => form.value, { enabled: () => !props.saving })
@@ -155,7 +158,7 @@
   const submit = async (event: Event) => {
     if (props.saving) return
     submitted.value = true
-    const found = connectorErrors(form.value)
+    const found = connectorErrors(form.value, copy.value)
     if (Object.keys(found).length) {
       if (found.pathPrefix || found.connectionTimeout || found.readTimeout)
         connectionOpen.value = true
@@ -185,8 +188,8 @@
         :title="title"
         :description="
           creating
-            ? 'Point your applications at an origin, a bucket or a stream.'
-            : `${connectorLabel('type', form.type)} ${noun.lower}`
+            ? copy.createDescription
+            : copy.typeDescription(connectorLabel(copy, 'type', form.type))
         "
         size="small"
       >
@@ -195,11 +198,11 @@
           #meta
         >
           <Tag
-            :label="connectorLabel('status', form.active ? 'active' : 'inactive')"
+            :label="connectorLabel(copy, 'status', form.active ? 'active' : 'inactive')"
             :severity="form.active ? 'success' : 'neutral'"
             size="small"
           />
-          <span class="text-body-sm text-(--text-muted)">ID {{ connectorId }}</span>
+          <span class="text-body-sm text-(--text-muted)">{{ copy.idLabel(connectorId) }}</span>
         </template>
       </PageHeader>
       <div
@@ -207,7 +210,7 @@
         class="layout-section-start flex flex-col gap-(--layout-group-gap)"
         role="status"
         aria-busy="true"
-        :aria-label="`Loading ${noun.lower}`"
+        :aria-label="copy.loadingConnector"
       >
         <Skeleton
           v-for="band in 3"
@@ -222,7 +225,7 @@
         <Alert
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
       </div>
@@ -233,9 +236,9 @@
         >
           <Alert
             severity="danger"
-            :title="creating ? `The ${noun.lower} was not created` : 'Your changes were not saved'"
+            :title="creating ? copy.notCreatedTitle : copy.notSavedTitle"
             :label="saveError"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="submit"
           />
         </div>
@@ -246,17 +249,20 @@
           <legend class="sr-only">{{ title }}</legend>
           <ConnectorGeneralGroup
             v-model:values="form"
+            :labels="labels"
             :errors="errors"
             :lock-type="!creating"
           />
           <ConnectorOriginGroup
             v-model:values="form"
+            :labels="labels"
             :errors="errors"
             :show-address-errors="submitted"
             :buckets="buckets ?? sampleBuckets"
           />
           <ConnectorConnectionGroup
             v-model:values="form"
+            :labels="labels"
             v-model:open="connectionOpen"
             :errors="errors"
           />
@@ -271,7 +277,7 @@
       <template #actions>
         <Button
           type="button"
-          label="Cancel"
+          :label="copy.cancel"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -283,7 +289,7 @@
           size="medium"
           :loading="saving"
           :disabled="loading || !!error"
-          :label="`Create ${noun.lower}`"
+          :label="copy.createConnector"
         />
       </template>
     </SaveBar>
@@ -293,11 +299,11 @@
       shortcut="meta+s"
       @save="submit"
     >
-      <span>{{ saving ? 'Saving changes…' : 'You have unsaved changes.' }}</span>
+      <span>{{ saving ? copy.savingChanges : copy.unsavedChanges }}</span>
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -309,7 +315,7 @@
           size="medium"
           :loading="saving"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"

@@ -104,6 +104,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `production-checklist-copy.ts`; pass `labels` with any key (`{ title: 'Levar para produção' }`) to replace it.
 - **Title:** "Ship to production".
 - **Progress:** "<done> of <total>", e.g. "1 of 3"; when complete, "Ready for production".
 - **Gate titles:** verb first, sentence case, no period, e.g. "Add a custom domain", "Enable a security policy".
@@ -148,3 +149,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/detail/detail-production-checklist/detail-production-checklist.vue` (`Card`)
 - `blocks/detail/detail-production-checklist/sample.ts`
+- `blocks/detail/detail-production-checklist/production-checklist-copy.ts`
