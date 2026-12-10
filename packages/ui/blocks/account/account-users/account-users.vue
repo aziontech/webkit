@@ -14,7 +14,14 @@
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
-  import { displayName, teamsLabelOf } from './account-users-format'
+  import {
+    displayName,
+    fromRowControl,
+    invitedUserOf,
+    teamsLabelOf,
+    usersColumnsOf,
+    usersPropertiesOf
+  } from './account-users-format'
   import InviteUserDrawer from './parts/invite-user-drawer.vue'
   import UserProfileDialog from './parts/user-profile-dialog.vue'
   import UserRoleDialog from './parts/user-role-dialog.vue'
@@ -126,37 +133,11 @@
   const teamsLabel = (values: string[]): string =>
     teamsLabelOf(copy.value, teamOptions.value, values)
 
-  const columns = computed<TableColumn[]>(() => [
-    {
-      accessorKey: 'name',
-      header: copy.value.name,
-      sortable: true,
-      principal: true,
-      hideable: false
-    },
-    { accessorKey: 'email', header: copy.value.email, grow: 2, minWidth: 220 },
-    { accessorKey: 'role', header: copy.value.role, sortable: true, minWidth: 120, narrow: false },
-    { accessorKey: 'teams', header: copy.value.teams, grow: 2, minWidth: 220 },
-    {
-      accessorKey: 'status',
-      header: copy.value.status,
-      sortable: true,
-      minWidth: 110,
-      narrow: false
-    },
-    { accessorKey: 'lastActive', header: copy.value.lastActive, minWidth: 160 },
-    { id: 'actions', type: 'action', hideable: false }
-  ])
+  const columns = computed<TableColumn[]>(() => usersColumnsOf(copy.value))
 
-  const optionsOf = (key: 'role' | 'status') =>
-    [...new Set(source.value.map((user) => user[key]))].sort().map((value) => ({ value }))
-
-  const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: copy.value.name },
-    { key: 'email', label: copy.value.email },
-    { key: 'role', label: copy.value.role, options: optionsOf('role') },
-    { key: 'status', label: copy.value.status, options: optionsOf('status') }
-  ])
+  const properties = computed<FilteringProperty[]>(() =>
+    usersPropertiesOf(copy.value, source.value)
+  )
 
   const {
     paginationProps,
@@ -270,10 +251,6 @@
       removeOpen.value = true
     }
   }
-  const ROW_CONTROLS = 'a, button, input, select, textarea, [role="combobox"], [role="button"]'
-  const fromRowControl = (event: MouseEvent | KeyboardEvent): boolean =>
-    event instanceof MouseEvent &&
-    (event.target instanceof Element ? event.target.closest(ROW_CONTROLS) !== null : true)
   const onRowOpen = (event: MouseEvent | KeyboardEvent, user: UsersUser) => {
     if (fromRowControl(event)) return
     if (event instanceof MouseEvent && window.getSelection()?.toString()) return
@@ -300,19 +277,7 @@
     inviteOpen.value = true
   }
   const sendInvite = (event: Event, { email, role, teams }: UsersInvitation) => {
-    items.value = [
-      ...items.value,
-      {
-        id: `u-${items.value.length + 1}-${email}`,
-        name: '',
-        email,
-        owner: false,
-        role,
-        teams,
-        status: 'Invited',
-        lastActive: null
-      }
-    ]
+    items.value = [...items.value, invitedUserOf(items.value.length, { email, role, teams })]
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
     toast.success(copy.value.invitationSent(email), {
