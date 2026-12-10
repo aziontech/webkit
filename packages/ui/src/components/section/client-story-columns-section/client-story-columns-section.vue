@@ -218,7 +218,7 @@
             >
               <a
                 :href="safeHref(cell.href) ?? undefined"
-                :aria-label="`${story}, ${cell.name}: ${cell.story}`"
+                :aria-label="`${cell.name}: ${cell.story}, ${story}`"
                 @mouseenter="active = index"
                 @focus="active = index"
                 class="@container relative block h-full overflow-hidden focus-ring-inset"
@@ -252,6 +252,7 @@
                   <p class="m-0 text-body-lg text-balance text-(--text-default)">
                     {{ cell.story }}
                   </p>
+                  {{ ' ' }}
                   <span
                     aria-hidden="true"
                     :class="PANEL_LINK_LABEL_CLASS"

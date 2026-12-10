@@ -211,7 +211,7 @@ describe('ClientStoryColumnsSection', () => {
       const links = getAllByRole('link')
       expect(links).toHaveLength(3)
       expect(links[0]).toHaveAccessibleName(
-        'Read story, Agibank: Agibank moved its digital bank to a platform that scales with every campaign.'
+        'Agibank: Agibank moved its digital bank to a platform that scales with every campaign., Read story'
       )
       expect(links[0]).toHaveAttribute('href', '/customers/agibank')
     })
@@ -221,7 +221,7 @@ describe('ClientStoryColumnsSection', () => {
         props: { cells: [cells[0]], reveal: 'hover', ariaLabel: ARIA_LABEL, linkLabel: 'Read it' }
       })
       expect(getByRole('list', { name: ARIA_LABEL })).toBeInTheDocument()
-      expect(getByRole('link').getAttribute('aria-label')).toMatch(/^Read it, Magalu/)
+      expect(getByRole('link').getAttribute('aria-label')).toMatch(/^Magalu: .*, Read it$/)
       for (const img of container.querySelectorAll('img')) expect(img).toHaveAttribute('alt', '')
     })
 
@@ -263,7 +263,9 @@ describe('ClientStoryColumnsSection', () => {
           )
       })
       expect(getByRole('list', { name: 'Histórias de clientes' })).toBeInTheDocument()
-      expect(getAllByRole('link')[0].getAttribute('aria-label')).toMatch(/^Ler a história, Agibank/)
+      expect(getAllByRole('link')[0].getAttribute('aria-label')).toMatch(
+        /^Agibank: .*, Ler a história$/
+      )
     })
 
     it('has no axe violations', async () => {
