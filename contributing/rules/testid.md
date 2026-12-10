@@ -11,7 +11,10 @@ Every component root carries a **`data-testid`** that is the component's own keb
   import { computed, useAttrs } from 'vue'
   defineOptions({ name: 'Chip', inheritAttrs: false })
   const attrs = useAttrs()
-  const testId = computed(() => (attrs['data-testid'] as string) ?? 'chip')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'chip'
+  })
 </script>
 
 <template>
@@ -31,7 +34,7 @@ Every component root carries a **`data-testid`** that is the component's own keb
 - **Sub-components**: a part that is its own component (`Dialog.Header`, `Table.Row`, `Popover.Trigger`) is addressed by its own name (`dialog-header`, `table-row`, `popover-trigger`). Two instances on a page share it; scope the query to the instance (`within(getByTestId('signup-dialog'))`) or override it.
 - **Inner parts**: an element inside one component that a test must click (a remove `×`, a loading slot, a close button) is `` `${testId}__<part>` `` — two underscores, never one hyphen — so a consumer override of the root carries to its inner parts.
 - **Part words**: one word per concept — `close` (not `dismiss`), `remove` (not `remove-icon`), `loading` (not `skeleton` or `spinner`), `previous` / `next` (not `back`), `chevron` (not `arrow`); a part is named for its job, with no `-button` suffix (`__refresh`, `__sort`, `__expand`).
-- **Override**: the consumer passes `data-testid="…"`; because the root reads `attrs['data-testid']` for its fallback and also spreads `v-bind="$attrs"`, the passed value wins. Read it from `attrs` for the computed fallback so it is not applied twice with different values.
+- **Override**: the consumer passes `data-testid="…"`; because the root reads `attrs['data-testid']` (with a `typeof` check, not an `as string` cast, which the `assertions` gate counts) for its fallback and also spreads `v-bind="$attrs"`, the passed value wins. Read it from `attrs` for the computed fallback so it is not applied twice with different values.
 - **Drawings**: an exported SFC under `src/assets/` or `src/svg/` that takes no props is a static drawing and carries no `data-testid`; one that takes props (a scene, the globe) follows this rule and [`props.md`](./props.md) (`export interface <Name>Props`), checked by `packages/ui/test/standards/asset-sfcs.test.mjs`.
 - **PascalCase name** in `defineOptions` and **kebab** in the testid come from the same canonical name (see [`naming.md`](./naming.md)).
 

@@ -82,7 +82,10 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
   })
 
   const attrs = useAttrs()
-  const testId = computed(() => (attrs['data-testid'] as string) ?? 'button')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'button'
+  })
 </script>
 
 <template>

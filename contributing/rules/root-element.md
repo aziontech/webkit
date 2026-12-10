@@ -49,7 +49,7 @@ The consumer's attributes (including `class`) reach the **real** root element, e
 ```
 
 - **`inheritAttrs: false`** in `defineOptions` + **`v-bind="$attrs"`** on the root — so attributes land on the element the consumer means, not on an implicit wrapper.
-- Consumer **`class`** is merged with **`cn`** (clsx + tailwind-merge — the only allowed class-composition helper) so the consumer can override token choices. The base classes are a **flat literal**, never a JS class preset (see [`styling.md`](./styling.md)).
+- Consumer **`class`** is merged with **`cn`** (clsx + tailwind-merge — the only allowed class-composition helper) when the consumer must be able to override a token choice on the root. `cn` brings tailwind-merge, about 10 KB gzip, into the entry: a small component whose root has no utility a consumer overrides (an inline text atom) lets Vue's attribute fallthrough merge `class` instead, and its spec says so. The base classes are a **flat literal**, never a JS class preset (see [`styling.md`](./styling.md)).
 - **Never declare `class` in `defineProps`** — it flows through `useAttrs()`, not the prop surface (see [`props.md`](./props.md)).
 
 ## 3. `defineExpose` — the minimum, intentional imperative API
