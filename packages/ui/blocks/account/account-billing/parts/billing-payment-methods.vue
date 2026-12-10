@@ -8,8 +8,10 @@
   import { type TableColumn } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { BillingPaymentMethod } from '../account-billing.vue'
+  import { BILLING_COPY, type BillingCopy } from '../billing-copy'
   import { methodLabel } from '../billing-format'
 
   export interface BillingPaymentMethodsProps {
@@ -17,40 +19,46 @@
     methods: BillingPaymentMethod[]
     /** A request is in flight. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BillingCopy>
   }
 
-  defineProps<BillingPaymentMethodsProps>()
+  const props = withDefaults(defineProps<BillingPaymentMethodsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     action: [event: Event, value: DropdownMenuItemValue, method: BillingPaymentMethod]
     'row-remove': [event: KeyboardEvent, method: BillingPaymentMethod]
   }>()
 
-  const methodColumns: TableColumn[] = [
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
+
+  const methodColumns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'holder',
-      header: 'Card holder',
+      header: copy.value.cardHolder,
       sortable: true,
       principal: true,
       hideable: false,
       grow: 2
     },
-    { accessorKey: 'last4', header: 'Card', grow: 2, minWidth: 200 },
-    { accessorKey: 'expires', header: 'Expiration date', minWidth: 140 },
+    { accessorKey: 'last4', header: copy.value.card, grow: 2, minWidth: 200 },
+    { accessorKey: 'expires', header: copy.value.expirationDate, minWidth: 140 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
     <Subheader
-      title="Payment methods"
-      description="Every card on the account. Invoices are charged to the default one."
+      :title="copy.tabPaymentMethods"
+      :description="copy.paymentMethodsDescription"
       size="small"
     >
       <template #actions>
         <Button
-          label="Add payment method"
+          :label="copy.addPaymentMethod"
           icon="az az-plus"
           variant="outline"
           size="medium"
@@ -68,7 +76,7 @@
           :loading="loading"
           sortable
           :bordered="false"
-          aria-label="Payment methods"
+          :aria-label="copy.tabPaymentMethods"
           @row-remove="(event, method) => emit('row-remove', event, method)"
         >
           <template #cell-holder="{ row, value }">
@@ -76,7 +84,7 @@
               <span class="truncate">{{ value }}</span>
               <Tag
                 v-if="row.default"
-                label="Default"
+                :label="copy.default"
                 severity="success"
                 size="small"
                 class="shrink-0"
@@ -104,7 +112,7 @@
             >
           </template>
           <template #header-actions>
-            <span class="sr-only">Actions</span>
+            <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
             <TableCellActions
@@ -114,14 +122,14 @@
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="default"
-                  label="Set as default"
+                  :label="copy.setAsDefault"
                   :disabled="row.default"
                 />
               </DropdownMenu.Group>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="remove"
-                  label="Remove"
+                  :label="copy.remove"
                   severity="danger"
                   :disabled="row.default"
                 />

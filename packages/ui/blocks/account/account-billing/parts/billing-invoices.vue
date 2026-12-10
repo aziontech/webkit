@@ -19,9 +19,10 @@
     useCollection
   } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import type { BillingInvoice } from '../account-billing.vue'
+  import { BILLING_COPY, type BillingCopy } from '../billing-copy'
   import { formatAmount, statusSeverity } from '../billing-format'
 
   export interface BillingInvoicesProps {
@@ -31,13 +32,19 @@
     defaultQuery: PropertyFilterQuery
     /** A request is in flight. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BillingCopy>
   }
 
-  const props = defineProps<BillingInvoicesProps>()
+  const props = withDefaults(defineProps<BillingInvoicesProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
   }>()
+
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
   const { formatDate: formatLocaleDate } = useLocale()
   const formatDate = (value: Date): string =>
@@ -52,38 +59,53 @@
     { immediate: true }
   )
 
-  const properties: FilteringProperty[] = [
-    { key: 'id', label: 'Invoice ID' },
-    { key: 'plan', label: 'Plan', options: [{ value: 'Pro' }, { value: 'Free' }] },
-    { key: 'cycle', label: 'Cycle', options: [{ value: 'Monthly' }, { value: 'Yearly' }] },
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'id', label: copy.value.invoiceId },
+    { key: 'plan', label: copy.value.plan, options: [{ value: 'Pro' }, { value: 'Free' }] },
+    {
+      key: 'cycle',
+      label: copy.value.cycle,
+      options: [{ value: 'Monthly' }, { value: 'Yearly' }]
+    },
     {
       key: 'status',
-      label: 'Status',
+      label: copy.value.status,
       options: [{ value: 'Paid' }, { value: 'Refunded' }, { value: 'Overdue' }]
     }
-  ]
+  ])
 
   const actionColumn: TableColumn = { id: 'actions', type: 'action', hideable: false }
 
-  const columns: TableColumn[] = [
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'id',
-      header: 'Invoice ID',
+      header: copy.value.invoiceId,
       sortable: true,
       principal: true,
       hideable: false,
       minWidth: 140
     },
-    { accessorKey: 'amount', header: 'Amount', sortable: true, minWidth: 110 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 110 },
-    { accessorKey: 'plan', header: 'Plan', sortable: true, minWidth: 96 },
-    { accessorKey: 'cycle', header: 'Cycle', minWidth: 100 },
-    { accessorKey: 'seats', header: 'Seats', sortable: true, minWidth: 80 },
-    { accessorKey: 'billedAt', header: 'Billing date', sortable: true, minWidth: 130 },
-    { accessorKey: 'paymentMethod', header: 'Payment method', grow: 2, minWidth: 200 },
-    { accessorKey: 'number', header: 'No.', label: 'Number', sortable: true, minWidth: 72 },
+    { accessorKey: 'amount', header: copy.value.amount, sortable: true, minWidth: 110 },
+    { accessorKey: 'status', header: copy.value.status, sortable: true, minWidth: 110 },
+    { accessorKey: 'plan', header: copy.value.plan, sortable: true, minWidth: 96 },
+    { accessorKey: 'cycle', header: copy.value.cycle, minWidth: 100 },
+    { accessorKey: 'seats', header: copy.value.seats, sortable: true, minWidth: 80 },
+    { accessorKey: 'billedAt', header: copy.value.billingDate, sortable: true, minWidth: 130 },
+    {
+      accessorKey: 'paymentMethod',
+      header: copy.value.paymentMethod,
+      grow: 2,
+      minWidth: 200
+    },
+    {
+      accessorKey: 'number',
+      header: copy.value.numberShort,
+      label: copy.value.number,
+      sortable: true,
+      minWidth: 72
+    },
     actionColumn
-  ]
+  ])
 
   const {
     paginationProps,
@@ -110,8 +132,8 @@
 <template>
   <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
     <Subheader
-      title="Invoices"
-      description="Every invoice on the account, with what it charged and to which card."
+      :title="copy.invoicesTitle"
+      :description="copy.invoicesDescription"
       size="small"
     />
     <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
@@ -119,13 +141,13 @@
         <PropertyFilter
           v-bind="propertyFilterProps"
           :show-clear="loading || propertyFilterProps.totalCount > 0"
-          placeholder="Filter invoices"
-          aria-label="Filter invoices"
+          :placeholder="copy.filterPlaceholder"
+          :aria-label="copy.filterAriaLabel"
         />
       </div>
       <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -133,12 +155,12 @@
             variant="outline"
             size="medium"
             :loading="loading"
-            aria-label="Refresh invoices"
+            :aria-label="copy.refreshInvoices"
             @click="emit('refresh', $event)"
           />
         </Tooltip>
         <Tooltip
-          content="Download CSV"
+          :content="copy.downloadCsv"
           class="shrink-0"
         >
           <IconButton
@@ -146,13 +168,13 @@
             variant="outline"
             size="medium"
             :disabled="!matchingItems.length"
-            aria-label="Download CSV"
+            :aria-label="copy.downloadCsv"
             @click="exportCsv"
           />
         </Tooltip>
         <CollectionPreferences
           v-bind="preferencesProps"
-          title="Table preferences"
+          :title="copy.tablePreferences"
         />
       </div>
     </header>
@@ -167,13 +189,13 @@
           :heading-level="3"
           size="medium"
           icon="az az-file"
-          title="No invoices yet"
-          description="Your first invoice appears here when the first billing cycle closes."
+          :title="copy.invoicesEmptyTitle"
+          :description="copy.invoicesEmptyDescription"
         >
           <template #actions>
             <Button
-              label="How billing works"
-              aria-label="How billing works (opens in a new tab)"
+              :label="copy.howBillingWorks"
+              :aria-label="copy.howBillingWorksAriaLabel"
               variant="outline"
               size="small"
               icon="az az-external-link"
@@ -197,7 +219,7 @@
           :loading="loading"
           sortable
           :bordered="false"
-          aria-label="Invoices"
+          :aria-label="copy.invoicesTableAriaLabel"
         >
           <template #cell-number="{ value }">
             <span class="tabular-nums text-(--text-muted)">{{ value }}</span>
@@ -251,17 +273,17 @@
             />
           </template>
           <template #header-actions>
-            <span class="sr-only">Actions</span>
+            <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
-            <Tooltip content="Download invoice">
+            <Tooltip :content="copy.downloadInvoice">
               <IconButton
                 icon="az az-file-pdf"
                 variant="outline"
                 size="small"
                 :href="`https://example.com/invoices/${row.id}.pdf`"
                 download
-                :aria-label="`Download invoice ${row.id}`"
+                :aria-label="copy.downloadInvoiceAriaLabel(row.id)"
               />
             </Tooltip>
           </template>
@@ -270,12 +292,12 @@
               :heading-level="3"
               size="small"
               icon="az az-search"
-              title="No matching invoices"
-              description="No invoice matches these filters."
+              :title="copy.noMatchTitle"
+              :description="copy.noMatchDescription"
             >
               <template #actions>
                 <Button
-                  label="Clear filters"
+                  :label="copy.clearFilters"
                   variant="outline"
                   size="small"
                   @click="clearFilters"

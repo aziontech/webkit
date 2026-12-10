@@ -8,8 +8,10 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import type { BillingPaymentMethod, BillingSubscription } from '../account-billing.vue'
+  import { BILLING_COPY, type BillingCopy } from '../billing-copy'
   import { formatAmount, methodLabel } from '../billing-format'
 
   export interface BillingPlanCardsProps {
@@ -19,23 +21,28 @@
     defaultMethod?: BillingPaymentMethod
     /** A request is in flight. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BillingCopy>
   }
 
-  withDefaults(defineProps<BillingPlanCardsProps>(), {
+  const props = withDefaults(defineProps<BillingPlanCardsProps>(), {
     subscription: undefined,
-    defaultMethod: undefined
+    defaultMethod: undefined,
+    labels: () => ({})
   })
+
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
   const { formatDate: formatLocaleDate } = useLocale()
   const formatDate = (value: Date): string =>
     formatLocaleDate(value, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
-  const enterprisePerks = [
-    { icon: 'az az-chart-line', label: 'On-demand pricing' },
-    { icon: 'az az-arrow-down', label: 'Cut costs with commitments' },
-    { icon: 'az az-calendar', label: 'Savings Plan available' },
-    { icon: 'az az-headphones', label: 'Advanced support available' }
-  ]
+  const enterprisePerks = computed(() => [
+    { icon: 'az az-chart-line', label: copy.value.perkOnDemand },
+    { icon: 'az az-arrow-down', label: copy.value.perkCommitments },
+    { icon: 'az az-calendar', label: copy.value.perkSavingsPlan },
+    { icon: 'az az-headphones', label: copy.value.perkSupport }
+  ])
 </script>
 
 <template>
@@ -44,9 +51,9 @@
       <Card class="w-full">
         <template #header>
           <div class="flex w-full min-w-0 items-center justify-between gap-(--spacing-md)">
-            <h2 class="text-title-sm text-(--text-default)">Subscription plan</h2>
+            <h2 class="text-title-sm text-(--text-default)">{{ copy.subscriptionPlan }}</h2>
             <Button
-              label="Change plan"
+              :label="copy.changePlan"
               variant="outline"
               size="medium"
               href="/account/account-billing/plans"
@@ -67,7 +74,7 @@
                   subscription?.plan
                 }}</span>
                 <Tag
-                  label="Current plan"
+                  :label="copy.currentPlan"
                   severity="neutral"
                   size="small"
                 />
@@ -76,22 +83,22 @@
             <KeyValueList
               variant="split"
               :loading="loading"
-              aria-label="Subscription details"
+              :aria-label="copy.subscriptionDetailsAriaLabel"
             >
-              <KeyValueList.Item label="Plan start date">
+              <KeyValueList.Item :label="copy.planStartDate">
                 <template v-if="subscription">{{ formatDate(subscription.startedAt) }}</template>
               </KeyValueList.Item>
-              <KeyValueList.Item label="Next charge date">
+              <KeyValueList.Item :label="copy.nextChargeDate">
                 <template v-if="subscription">{{ formatDate(subscription.nextChargeAt) }}</template>
               </KeyValueList.Item>
-              <KeyValueList.Item label="Next charge value">
+              <KeyValueList.Item :label="copy.nextChargeValue">
                 <CurrencyAmount
                   v-if="subscription"
                   :value="formatAmount(subscription.nextChargeAmount)"
                   size="small"
                 />
               </KeyValueList.Item>
-              <KeyValueList.Item label="Payment method">
+              <KeyValueList.Item :label="copy.paymentMethod">
                 <template v-if="defaultMethod">
                   <PaymentBrand
                     :brand="defaultMethod.brand"
@@ -106,7 +113,7 @@
         </template>
         <template #footer>
           <p class="text-body-xs text-(--text-muted)">
-            Each invoice includes all usage up to the last day of the month.
+            {{ copy.invoiceUsageNote }}
           </p>
         </template>
       </Card>
@@ -115,13 +122,12 @@
     <div class="@container/plan flex min-w-0 flex-1">
       <Card class="w-full">
         <template #header>
-          <h2 class="text-title-sm text-(--text-default)">Upgrade to Enterprise</h2>
+          <h2 class="text-title-sm text-(--text-default)">{{ copy.upgradeTitle }}</h2>
         </template>
         <template #default>
           <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
             <p class="text-body-sm text-(--text-muted)">
-              Higher limits, commitments that lower the price and a support team for workloads that
-              run at scale.
+              {{ copy.upgradeDescription }}
             </p>
             <ul class="grid min-w-0 grid-cols-1 gap-(--spacing-sm) @md/plan:grid-cols-2">
               <li
@@ -147,11 +153,11 @@
               href="https://example.com/pricing"
               target="_blank"
               size="small"
-              label="Pricing and plans"
+              :label="copy.pricingAndPlans"
             />
             <Button
-              label="Contact sales"
-              aria-label="Contact sales (opens in a new tab)"
+              :label="copy.contactSales"
+              :aria-label="copy.contactSalesAriaLabel"
               variant="primary"
               size="medium"
               href="https://example.com/contact-sales"
