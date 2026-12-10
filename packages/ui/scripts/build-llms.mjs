@@ -405,8 +405,10 @@ export function catalogView(catalog, readPart) {
       return [name, docsFile ? { ...meta, ...part(docsFile) } : meta]
     })
   )
+  const { valuesFile, ...tokens } = catalog.tokens || {}
   return {
     ...catalog,
+    ...(valuesFile ? { tokens: { ...tokens, values: readPart(valuesFile).values } } : {}),
     imports,
     block(id) {
       const { file, ...meta } = catalog.blocks[id]
@@ -1104,7 +1106,7 @@ function foundations(catalog) {
         `${(t.cssVars || []).length} CSS custom properties from \`@aziontech/theme\`, grouped by their first segment. The MCP tool \`list_tokens\` returns the same list.`,
         groupsTable(t.groups, Object.keys(t.groups).sort()),
         '## Semantic tokens',
-        `${Object.keys(t.values || {}).length} semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. \`catalog.json\` holds the same export under \`tokens.values\`, and the MCP tool \`list_tokens\` returns it per group or per token.`,
+        `${Object.keys(t.values || {}).length} semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. \`catalog/tokens.json\` holds the same export under \`values\`, and the MCP tool \`list_tokens\` returns it per group or per token.`,
         '### Colours (light and dark)',
         semanticTable(t.values, (v) => v.type === 'color'),
         '### Spacing, layout, shape and layers',

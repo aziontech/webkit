@@ -30,7 +30,7 @@ The design system ships tokens. Use them. Never hardcode a raw color or an off-s
 Every semantic token ships with its value and a one-line purpose: a colour has a light and a dark
 value, a length or type class has a base value and the breakpoints it steps to. Ask the MCP
 `list_tokens` (a group such as `bg` or `chart`, or one name such as `--bg-surface`), or read
-`tokens.values` in `catalog.json` or `llms/foundations/tokens.md`. Pick a token by its purpose, never
+`values` in `catalog/tokens.json` or `llms/foundations/tokens.md`. Pick a token by its purpose, never
 by its value: two tokens can share a value today and part tomorrow.
 
 ## Design intent

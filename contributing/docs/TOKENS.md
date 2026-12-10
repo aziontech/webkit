@@ -635,7 +635,7 @@ The `validate-tokens.mjs` PreToolUse hook enforces these at write time. If a hoo
 ## Related docs
 
 - Token architecture: `packages/theme/src/tokens/README.md`
-- Token values and purposes: the token export (`packages/theme/src/tokens/token-export.js`, purposes in `token-purpose.js`), shipped as `catalog.json#tokens.values` and the MCP `list_tokens`; every new semantic token needs a purpose
+- Token values and purposes: the token export (`packages/theme/src/tokens/token-export.js`, purposes in `token-purpose.js`), shipped as `catalog/tokens.json#values` and the MCP `list_tokens`; every new semantic token needs a purpose
 - Building a component or a block: [`BUILD_GUIDE.md`](./BUILD_GUIDE.md)
 - Docs foundations (typography catalog, parsed from the theme): `apps/docs/src/lib/foundations.ts`
 - Monorepo agent guide: [`../AGENTS.md`](../AGENTS.md)

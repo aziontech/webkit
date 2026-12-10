@@ -5977,3 +5977,17 @@ Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.49 KB), locales
 Budget-raise: unpacked package 38,750,000 → 38,775,000 bytes (measured 38,762,005): the CollectionControls component, its four examples, its catalog and llms pages and the six strings in three catalogs, net of the three block parts it replaces. Under the 120 KB a new part may take without review (R4-OD-3).
 
 Budget-raise: config-provider 16.55 KB → 16.65 KB (measured 16.59 KB), locales-pt-BR 14.95 KB → 15.05 KB (measured 14.98 KB): the catalogs now hold, together, the two `referenceLabels` strings (F12-NP-3), the `fileSize` placeholder (F12-FS-1), the `tableHeadCell.actions` header (F12-KF-3) and the six `collectionControls` strings (F12-CO-3); each lane raised from the same 16.45 KB and 14.85 KB base, so the sum needs this step. Owner approved the referenceLabels raises (R4-OD-3).
+
+## Run phase 1-2, lane gfix-size (2026-12-10)
+
+Fourteen entries crossed their budget on the integration branch at 19c7ef1b4, by 0.01 to 0.55 KB. Each lane measured on its own base: list-perf's panel style writer and parts-v21's Cmd Enter pass-through both land in the Select chain, and console-calls' status cell, monaco-keys' theme rules and a11y-sweep's bracket colours each came on top of an earlier raise. Nothing in the added code is dead or loaded twice, so each entry takes its measured size plus up to 0.07 KB (F12-GZ-2).
+
+Budget-raise: select 32 KB → 32.2 KB (measured 32.13 KB), select-content 29.1 KB → 29.15 KB (measured 29.11 KB), multi-select 38.5 KB → 38.65 KB (measured 38.60 KB), phone-input 43.6 KB → 43.8 KB (measured 43.73 KB), language-select 37.15 KB → 37.3 KB (measured 37.25 KB): the Select panel writes its position onto the panel element through usePanelStyleWriter, so re-anchoring re-renders no row (F12-LP-3), and the listbox trigger passes Cmd Enter to the page instead of opening (F12-PV-2).
+
+Budget-raise: article-index-section 43.4 KB → 43.55 KB (measured 43.51 KB), story-index-section 41.75 KB → 42 KB (measured 41.96 KB), listing-index-section 50.15 KB → 50.4 KB (measured 50.36 KB), plan-comparison-section 43.5 KB → 43.6 KB (measured 43.56 KB), hero-form-section 59.6 KB → 59.7 KB (measured 59.66 KB): each section draws a Select (hero-form-section also a PhoneInput), so it carries the panel style writer (F12-LP-3) and the Cmd Enter pass-through on the trigger (F12-PV-2).
+
+Budget-raise: site-footer-section 50.2 KB → 50.4 KB (measured 50.33 KB), site-layout 95.65 KB → 96 KB (measured 95.95 KB): the footer's LanguageSelect, and the layout through the footer, carry the panel style writer (F12-LP-3) and the Cmd Enter pass-through on the trigger (F12-PV-2).
+
+Budget-raise: console-application-scene 126.45 KB → 127.05 KB (measured 127.00 KB): its deployments table renders TableCellStatus, now a StatusIndicator with its spinner and locale fallback label (F12-CC-7), and its settings drawer's Select carries the panel style writer (F12-LP-3) and the Cmd Enter pass-through (F12-PV-2).
+
+Budget-raise: code-editor 13.45 KB → 13.55 KB (measured 13.49 KB): the Monaco theme maps the base vs and vs-dark rules that miss WCAG AA to code syntax tokens (F12-MK-2, F12-MK-3) and colours its six bracket pairs with the punctuation token (F12-AX-3).
