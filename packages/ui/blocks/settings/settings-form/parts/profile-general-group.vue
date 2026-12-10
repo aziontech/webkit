@@ -6,23 +6,16 @@
   import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import { computed } from 'vue'
 
-  import { FORM_COPY, type FormCopy } from '../form-copy'
+  import { useFormCopy } from '../composables/use-form-copy'
+  import type { ProfileGroupProps } from '../lib/profile-group'
   import type { ProfileAccountErrors, ProfileAccountForm } from '../sample'
 
-  const props = withDefaults(
-    defineProps<{
-      saving: boolean
-      /** Copy that replaces the English defaults, key by key. */
-      labels?: Partial<FormCopy>
-    }>(),
-    { labels: () => ({}) }
-  )
+  const props = withDefaults(defineProps<ProfileGroupProps>(), { labels: () => ({}) })
   const form = defineModel<ProfileAccountForm>('form', { required: true })
   const errors = defineModel<ProfileAccountErrors>('errors', { required: true })
 
-  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
+  const copy = useFormCopy(() => props.labels)
 </script>
 
 <template>
