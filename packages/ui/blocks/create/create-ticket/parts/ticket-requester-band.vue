@@ -74,7 +74,7 @@
             :requester-error="errors.requester"
             :name-error="errors.contactName"
             :email-error="errors.contactEmail"
-            :labels="labels"
+            :copy="copy"
           />
           <SettingsRow
             stackable

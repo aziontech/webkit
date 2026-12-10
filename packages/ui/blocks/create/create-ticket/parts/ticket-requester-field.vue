@@ -7,7 +7,7 @@
   import { computed, nextTick, ref } from 'vue'
 
   import type { CreateTicketContact } from '../create-ticket.vue'
-  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
+  import type { TicketCopy } from '../lib/ticket-copy'
   import TicketPersonOption from './ticket-person-option.vue'
 
   export interface TicketRequesterFieldProps {
@@ -23,8 +23,8 @@
     nameError?: string
     /** Why the new contact's email is missing or wrong; empty when valid. */
     emailError?: string
-    /** Copy that replaces the English defaults, key by key. */
-    labels?: Partial<TicketCopy>
+    /** The block's copy, resolved by the band. */
+    copy: TicketCopy
   }
 
   const props = withDefaults(defineProps<TicketRequesterFieldProps>(), {
@@ -32,11 +32,8 @@
     disabled: false,
     requesterError: '',
     nameError: '',
-    emailError: '',
-    labels: () => ({})
+    emailError: ''
   })
-
-  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const requesterEmail = defineModel<string>('requesterEmail', { default: '' })
   const contactName = defineModel<string>('contactName', { default: '' })
