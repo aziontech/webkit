@@ -71,6 +71,14 @@ describe('Meter', () => {
     expect(getByTestId('meter').hasAttribute('data-over')).toBe(true)
   })
 
+  it('writes the value past the limit in the danger text colour, not the mark colour', () => {
+    const { getByTestId } = render(Meter, { props: { label: 'AI tokens', value: 112 } })
+    const value = getByTestId('meter__value')
+    expect(value.hasAttribute('data-over')).toBe(true)
+    expect(value.classList.contains('data-[over]:text-(--text-danger)')).toBe(true)
+    expect(value.className).not.toContain('--danger-mark')
+  })
+
   it('measures the fill from min, not from zero', () => {
     const { getByTestId } = render(Meter, { props: { value: 60, min: 50, max: 100 } })
 

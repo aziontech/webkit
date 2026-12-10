@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 3ec663c242a03cb6b64f3ae659c807ab287e78f9876f1ae89e5af056a027da5a
+checksum: 5582df6f47d80b3bdf622c7af5c9c325f391fc669256b1ffd78f15419cc614cb
 created: 2026-12-07
 last_updated: 2026-12-07
 ---
@@ -100,7 +100,7 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 | fill (band)    | the band's chart status token (`thresholdToken`, as in `gauge-chart`)   |
 | track          | `var(--bg-placeholder)`                                                 |
 | label          | `var(--text-default)`                                                   |
-| value, description | `var(--text-muted)`; past the limit `var(--danger-mark)`            |
+| value, description | `var(--text-muted)`; past the limit `var(--text-danger)`            |
 | shape          | `var(--shape-flat)`                                                     |
 
 ## Theme gaps
