@@ -1,5 +1,7 @@
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
+import type { WizardCopy } from './wizard-copy'
+
 export interface ServiceWizardOption extends SelectOptionItem {
   description?: string
 }
@@ -100,12 +102,12 @@ export interface PickerSummaryInput {
   nextBatch: number
 }
 
-export function pickerSummary(input: PickerSummaryInput): string {
+export function pickerSummary(input: PickerSummaryInput, copy: WizardCopy): string {
   const { noun, total, query, loading, matches, visible, remaining, nextBatch } = input
-  if (loading) return 'Loading ' + nextBatch + ' more ' + noun + 's'
-  if (query.trim() && !matches) return 'No ' + noun + ' matches ' + query
-  if (remaining) return visible + ' of ' + matches + ' ' + noun + 's'
-  return query.trim() ? matches + ' of ' + total + ' ' + noun + 's' : total + ' ' + noun + 's'
+  if (loading) return copy.pickerLoading(nextBatch, noun)
+  if (query.trim() && !matches) return copy.pickerNoMatch(noun, query)
+  if (remaining) return copy.pickerPage(visible, matches, noun)
+  return query.trim() ? copy.pickerPage(matches, total, noun) : copy.pickerTotal(total, noun)
 }
 
 export function filterOptions(

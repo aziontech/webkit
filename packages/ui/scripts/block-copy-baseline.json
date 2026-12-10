@@ -3,7 +3,6 @@
   "ai/ai-chat",
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
-  "create/create-wizard",
   "detail/detail-customer",
   "detail/detail-deployment-logs",
   "detail/detail-dns-zone",

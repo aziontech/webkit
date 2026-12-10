@@ -11,6 +11,7 @@
   import { computed } from 'vue'
 
   import { labelFor, type ServiceWizardScratch } from '../lib/service-wizard'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import { cachePolicies, originFieldsByType, originTypes } from '../sample'
 
   export interface ProjectSettingsProps {
@@ -18,13 +19,16 @@
     projectMode: string
     /** The messages of the fields Next flagged, keyed by field path. */
     errors: Record<string, string>
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  defineProps<ProjectSettingsProps>()
+  const props = withDefaults(defineProps<ProjectSettingsProps>(), { labels: () => ({}) })
 
   /** The cache and origin settings of a new project. */
   const scratch = defineModel<ServiceWizardScratch>('scratch', { required: true })
 
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
   const originFields = computed(() => originFieldsByType[scratch.value.origin.type])
 </script>
 
@@ -34,7 +38,7 @@
     class="flex min-w-0 flex-col gap-(--layout-section-gap)"
   >
     <Card
-      title="Cache Settings"
+      :title="copy.cacheSettings"
       :padded="false"
     >
       <template #default>
@@ -105,13 +109,13 @@
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Add an origin"
-            description="Where the project fetches from when the cache does not already hold the answer. Add one now, or bind one later."
+            :title="copy.addOrigin"
+            :description="copy.addOriginDescription"
             variant="compact"
           >
             <Switch
               v-model="scratch.origin.enabled"
-              aria-label="Add an origin"
+              :aria-label="copy.addOrigin"
             />
           </SettingsRow>
         </Item.List>
@@ -132,7 +136,7 @@
                   id="origin-type-label"
                   class="text-label-sm text-(--text-default)"
                 >
-                  Type
+                  {{ copy.typeTitle }}
                 </p>
                 <RadioGroup
                   v-model="scratch.origin.type"
@@ -142,10 +146,7 @@
                   aria-labelledby="origin-type-label"
                   aria-describedby="origin-type-help"
                 />
-                <FieldDescription id="origin-type-help"
-                  >Decides what the origin is addressed by: a host, a storage location, or a
-                  region.</FieldDescription
-                >
+                <FieldDescription id="origin-type-help">{{ copy.originTypeHint }}</FieldDescription>
               </div>
 
               <template
@@ -170,7 +171,7 @@
                     :display-value="labelFor(field.options)"
                     required
                     :invalid="!!errors['origin.' + field.name]"
-                    :placeholder="'Select a ' + field.label.toLowerCase()"
+                    :placeholder="copy.selectPlaceholder(field.label)"
                   >
                     <Select.Trigger
                       :id="'origin-' + field.name"

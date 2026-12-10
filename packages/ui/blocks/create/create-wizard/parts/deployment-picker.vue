@@ -7,6 +7,7 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
+  import { computed } from 'vue'
 
   import {
     type ServiceWizardForm,
@@ -15,33 +16,37 @@
     wireSubWidths,
     wireWidths
   } from '../lib/service-wizard'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import { deploymentModes } from '../sample'
 
   export interface DeploymentPickerProps {
     /** The names the service, deployment and domain get. */
     names: ServiceWizardNames
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  defineProps<DeploymentPickerProps>()
+  const props = withDefaults(defineProps<DeploymentPickerProps>(), { labels: () => ({}) })
 
   /** The domain and deployment answers. */
   const form = defineModel<ServiceWizardForm>('form', { required: true })
 
   /** The deployment picker. */
   const deploymentPicker = defineModel<ServiceWizardPicker>('picker', { required: true })
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="mt-(--layout-section-gap)">
     <Card
       :padded="false"
-      title="Deployment"
+      :title="copy.deploymentTitle"
     >
       <template #default>
         <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md) pb-0">
           <p class="text-body-sm text-(--text-muted)">
-            The deployment settings the first release is cut against: what it binds, and how
-            versions are promoted into it.
+            {{ copy.deploymentIntro }}
           </p>
 
           <ToggleGroup
@@ -49,7 +54,7 @@
             :options="deploymentModes"
             size="large"
             fluid
-            aria-label="Where the deployment comes from"
+            :aria-label="copy.deploymentModeLabel"
           />
         </div>
 
@@ -70,10 +75,9 @@
                 </span>
               </Item.Media>
               <Item.Content>
-                <Item.Title>{{ names.deployment || 'Named from the domain' }}</Item.Title>
+                <Item.Title>{{ names.deployment || copy.deploymentFromDomain }}</Item.Title>
                 <Item.Description>
-                  Created with the service, on the default settings. Change them from Deployments
-                  once it exists.
+                  {{ copy.deploymentNewNote }}
                 </Item.Description>
               </Item.Content>
             </Item>
@@ -94,8 +98,8 @@
               v-model="deploymentPicker.query"
               size="large"
               class="w-full"
-              placeholder="Search deployments"
-              aria-label="Search deployments"
+              :placeholder="copy.searchDeployments"
+              :aria-label="copy.searchDeployments"
             >
               <template #leading>
                 <i
@@ -111,7 +115,7 @@
           <div
             class="border-t border-(--border-default)"
             role="radiogroup"
-            aria-label="Deployments"
+            :aria-label="copy.deployments"
           >
             <Item.List>
               <Item
@@ -195,7 +199,7 @@
             >
               <Button
                 type="button"
-                :label="'Load ' + deploymentPicker.nextBatch + ' more'"
+                :label="copy.loadMore(deploymentPicker.nextBatch)"
                 variant="ghost"
                 size="small"
                 class="w-full"
@@ -208,8 +212,7 @@
               v-if="!deploymentPicker.matches.length"
               class="px-(--spacing-md) py-(--spacing-md) text-body-sm text-(--text-muted)"
             >
-              No deployment matches “{{ deploymentPicker.query }}”. Create one instead, or clear the
-              search.
+              {{ copy.noDeploymentMatch(deploymentPicker.query) }}
             </p>
 
             <span

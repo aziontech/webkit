@@ -99,6 +99,22 @@ describe('create-wizard#CreateAndDeploy', () => {
 })
 
 describe('create-wizard', () => {
+  it('renames its title, search and policy hint through labels', () => {
+    const view = render(MultipageCreate, {
+      props: {
+        labels: {
+          title: 'Criar lista de acesso',
+          searchPolicies: 'Buscar políticas',
+          moduleOffTag: 'Filtro de IP desligado'
+        }
+      }
+    })
+    expect(view.getByRole('heading', { name: 'Criar lista de acesso' })).toBeTruthy()
+    expect(view.getByRole('textbox', { name: 'Buscar políticas' })).toBeTruthy()
+    expect(view.getAllByText('Filtro de IP desligado').length).toBeGreaterThan(0)
+    expect(view.getByRole('button', { name: 'Continue without a policy' })).toBeTruthy()
+  })
+
   it('moves from List settings to Review with Next, so every flow reaches the create', async () => {
     render(MultipageListSettings)
     expect(screen.queryByRole('button', { name: 'Create access list' })).toBeNull()

@@ -8,9 +8,18 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
+  import { computed } from 'vue'
 
   import { type ServiceWizardPicker, wireSubWidths, wireWidths } from '../lib/service-wizard'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import { projectModes } from '../sample'
+
+  export interface ProjectPickerCardProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
+  }
+
+  const props = withDefaults(defineProps<ProjectPickerCardProps>(), { labels: () => ({}) })
 
   /** Use an existing project or create one. */
   const projectMode = defineModel<string>('projectMode', { required: true })
@@ -20,33 +29,33 @@
 
   /** The project picker. */
   const projectPicker = defineModel<ServiceWizardPicker>('picker', { required: true })
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
 </script>
 
 <template>
   <Card
     :padded="false"
-    title="Project"
+    :title="copy.projectTitle"
   >
     <template #default>
       <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md) pb-0">
         <p class="text-body-sm text-(--text-muted)">
-          What this service serves on each environment, so one service can serve different projects
-          on Production and Preview.
+          {{ copy.projectIntro }}
         </p>
         <ToggleGroup
           v-model="projectMode"
           :options="projectModes"
           size="large"
           fluid
-          aria-label="Where the project comes from"
+          :aria-label="copy.projectModeLabel"
         />
 
         <p
           v-if="projectMode === 'existing'"
           class="text-body-sm text-(--text-muted)"
         >
-          The release serves the latest ready version of the selected project, and an older one can
-          be pinned from the deployment.
+          {{ copy.projectExistingNote }}
         </p>
 
         <div
@@ -57,14 +66,14 @@
             required
             :invalid="!!projectPicker.message"
           >
-            <Field.Label>Name</Field.Label>
+            <Field.Label>{{ copy.nameTitle }}</Field.Label>
             <Input
               v-model="projectName"
               size="large"
-              placeholder="my-project"
+              :placeholder="copy.projectNamePlaceholder"
             />
             <Field.Description>{{
-              projectPicker.message || 'Lowercase letters, numbers, and hyphens.'
+              projectPicker.message || copy.projectNameHint
             }}</Field.Description>
           </Field>
         </div>
@@ -84,8 +93,8 @@
             v-model="projectPicker.query"
             size="large"
             class="w-full"
-            placeholder="Search projects"
-            aria-label="Search projects"
+            :placeholder="copy.searchProjects"
+            :aria-label="copy.searchProjects"
           >
             <template #leading>
               <i
@@ -101,7 +110,7 @@
         <div
           class="border-t border-(--border-default)"
           role="radiogroup"
-          aria-label="Projects"
+          :aria-label="copy.projects"
         >
           <Item.List>
             <Item
@@ -185,7 +194,7 @@
           >
             <Button
               type="button"
-              :label="'Load ' + projectPicker.nextBatch + ' more'"
+              :label="copy.loadMore(projectPicker.nextBatch)"
               variant="ghost"
               size="small"
               class="w-full"
@@ -198,7 +207,7 @@
             v-if="!projectPicker.matches.length"
             class="px-(--spacing-md) py-(--spacing-md) text-body-sm text-(--text-muted)"
           >
-            No project matches “{{ projectPicker.query }}”. Create one instead, or clear the search.
+            {{ copy.noProjectMatch(projectPicker.query) }}
           </p>
 
           <span

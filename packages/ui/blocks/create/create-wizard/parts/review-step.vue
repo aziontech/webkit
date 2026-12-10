@@ -5,8 +5,10 @@
   import Item from '@aziontech/ui/item'
   import Subheader from '@aziontech/ui/subheader'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
-  import { consumers, PREVIEW } from '../lib/access-list'
+  import { consumersFor, PREVIEW } from '../lib/access-list'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
 
   export interface ReviewStepProps {
     /** The list name. */
@@ -23,30 +25,39 @@
     moduleMissing?: boolean
     /** IP filtering is turned on with the list. */
     enableModule?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  withDefaults(defineProps<ReviewStepProps>(), { moduleMissing: false, enableModule: false })
+  const props = withDefaults(defineProps<ReviewStepProps>(), {
+    moduleMissing: false,
+    enableModule: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** Edit was pressed on a section; carries the step to go back to. */
     edit: [step: string]
   }>()
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
+  const consumers = computed(() => consumersFor(copy.value))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-(--layout-section-gap)">
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="Where it runs"
+        :title="copy.whereTitle"
         size="small"
       >
         <template #actions>
           <Button
             type="button"
-            label="Edit"
+            :label="copy.edit"
             variant="outline"
             size="small"
-            aria-label="Edit where it runs"
+            :aria-label="copy.editWhere"
             @click="emit('edit', 'where-it-runs')"
           />
         </template>
@@ -56,36 +67,36 @@
         v-if="!choice"
         severity="warning"
       >
-        Bound to no policy. The list is created, but no rule can match on it until a policy uses it.
+        {{ copy.unboundAlert }}
       </Alert>
       <Alert
         key="alert-2"
         v-else-if="moduleMissing && !enableModule"
         severity="warning"
       >
-        IP filtering is off on {{ choice }}, so no rule reads this list until it is on.
+        {{ copy.moduleOffAlert(choice) }}
       </Alert>
       <Alert
         key="alert-3"
         severity="success"
       >
-        Runs on {{ choice }}.
+        {{ copy.runsOn(choice) }}
       </Alert>
     </section>
 
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="General"
-        description="The name the new access list is listed under."
+        :title="copy.generalTitle"
+        :description="copy.reviewGeneralDescription"
         size="small"
       >
         <template #actions>
           <Button
             type="button"
-            label="Edit"
+            :label="copy.edit"
             variant="outline"
             size="small"
-            aria-label="Edit name"
+            :aria-label="copy.editName"
             @click="emit('edit', 'general')"
           />
         </template>
@@ -95,7 +106,7 @@
           <Item.List>
             <Item>
               <Item.Content>
-                <Item.Title>Name</Item.Title>
+                <Item.Title>{{ copy.nameTitle }}</Item.Title>
               </Item.Content>
               <Item.Actions>
                 <span class="max-w-80 truncate text-label-sm text-(--text-default)">{{
@@ -110,17 +121,17 @@
 
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="List settings"
-        description="What the new access list holds."
+        :title="copy.settingsTitle"
+        :description="copy.reviewSettingsDescription"
         size="small"
       >
         <template #actions>
           <Button
             type="button"
-            label="Edit"
+            :label="copy.edit"
             variant="outline"
             size="small"
-            aria-label="Edit list settings"
+            :aria-label="copy.editSettings"
             @click="emit('edit', 'settings')"
           />
         </template>
@@ -130,7 +141,7 @@
           <Item.List>
             <Item>
               <Item.Content>
-                <Item.Title>Type</Item.Title>
+                <Item.Title>{{ copy.typeTitle }}</Item.Title>
               </Item.Content>
               <Item.Actions>
                 <span class="text-label-sm text-(--text-default)">{{ typeLabel }}</span>
@@ -141,7 +152,7 @@
                 <Item.Title>{{ listLabel }}</Item.Title>
                 <ul
                   class="m-0 mt-(--spacing-xs) flex list-none flex-wrap gap-(--spacing-2xs) p-0"
-                  :aria-label="`${entries.length} entries`"
+                  :aria-label="copy.entriesLabel(entries.length)"
                 >
                   <li
                     v-for="entry in entries.slice(0, PREVIEW)"
@@ -157,14 +168,14 @@
                     v-if="entries.length > PREVIEW"
                     class="text-label-sm text-(--text-muted)"
                   >
-                    and {{ entries.length - PREVIEW }} more
+                    {{ copy.moreEntries(entries.length - PREVIEW) }}
                   </li>
                 </ul>
               </Item.Content>
               <Item.Actions>
-                <span class="text-label-sm text-(--text-default)"
-                  >{{ entries.length }} {{ entries.length === 1 ? 'entry' : 'entries' }}</span
-                >
+                <span class="text-label-sm text-(--text-default)">{{
+                  copy.entriesCount(entries.length)
+                }}</span>
               </Item.Actions>
             </Item>
           </Item.List>
@@ -174,8 +185,8 @@
 
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="What can reference it"
-        description="Everything that can point at this list once it exists, and the field that carries the reference."
+        :title="copy.consumersTitle"
+        :description="copy.consumersDescription"
         size="small"
       />
       <Card :padded="false">

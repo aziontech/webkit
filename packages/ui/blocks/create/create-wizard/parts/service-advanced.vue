@@ -6,28 +6,34 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import { labelFor, type ServiceWizardForm, type ServiceWizardNames } from '../lib/service-wizard'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import { errorPages, platformDomainSuffix, tlsVersions } from '../sample'
 
   export interface ServiceAdvancedProps {
     /** The names the service, deployment and domain get. */
     names: ServiceWizardNames
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  defineProps<ServiceAdvancedProps>()
+  const props = withDefaults(defineProps<ServiceAdvancedProps>(), { labels: () => ({}) })
 
   /** The domain and deployment answers. */
   const form = defineModel<ServiceWizardForm>('form', { required: true })
 
   /** Whether the Advanced settings are open. */
   const advancedOpen = defineModel<boolean>('advancedOpen', { required: true })
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Advanced"
-    hint="Every field here already carries the endpoint's own default, and all of them can be changed once the service exists."
+    :label="copy.advanced"
+    :hint="copy.advancedHint"
     v-model:open="advancedOpen"
     icon="az az-settings"
     collapsible
@@ -39,8 +45,8 @@
             <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
               <Field.Label
                 for="minimum-tls-version"
-                hint="Connections negotiating below this version are refused."
-                >Minimum TLS version</Field.Label
+                :hint="copy.minimumTlsHint"
+                >{{ copy.minimumTls }}</Field.Label
               >
             </div>
             <Select
@@ -52,7 +58,7 @@
             >
               <Select.Trigger
                 id="minimum-tls-version"
-                aria-label="Minimum TLS version"
+                :aria-label="copy.minimumTls"
               />
               <Select.Content />
             </Select>
@@ -61,51 +67,50 @@
 
         <div class="border-t border-(--border-default) p-(--spacing-md)">
           <Field>
-            <Field.Label>Error page</Field.Label>
+            <Field.Label>{{ copy.errorPage }}</Field.Label>
             <Select
               :options="errorPages"
               v-model="form.errorPage"
               size="large"
-              placeholder="Not bound"
+              :placeholder="copy.errorPagePlaceholder"
             >
               <Select.Trigger />
               <Select.Content />
             </Select>
-            <Field.Description
-              >Optional. Without one, the service falls back to the default
-              pages.</Field.Description
-            >
+            <Field.Description>{{ copy.errorPageHint }}</Field.Description>
           </Field>
         </div>
 
         <h3
           class="border-t border-(--border-default) px-(--spacing-md) pb-(--spacing-xs) pt-(--spacing-md) text-label-sm text-(--text-muted)"
         >
-          Behavior
+          {{ copy.behavior }}
         </h3>
         <Item.List>
           <SettingsRow
-            title="Allow the platform domain"
+            :title="copy.allowPlatformDomain"
             variant="compact"
           >
             <template #description>
-              Serve traffic on the provisioned
-              {{ names.service ? names.service + platformDomainSuffix : 'platform domain' }}
-              alongside your own. Turn it off once your own domain answers instead.
+              {{
+                copy.allowPlatformDomainDescription(
+                  names.service ? names.service + platformDomainSuffix : copy.platformDomain
+                )
+              }}
             </template>
             <Switch
               v-model="form.allowPlatformDomain"
-              aria-label="Allow the platform domain"
+              :aria-label="copy.allowPlatformDomain"
             />
           </SettingsRow>
           <SettingsRow
-            title="Active"
-            description="When disabled, the service is created but does not serve traffic."
+            :title="copy.active"
+            :description="copy.activeDescription"
             variant="compact"
           >
             <Switch
               v-model="form.active"
-              aria-label="Active"
+              :aria-label="copy.active"
             />
           </SettingsRow>
         </Item.List>

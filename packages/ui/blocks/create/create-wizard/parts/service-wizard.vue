@@ -13,6 +13,7 @@
     type ServiceWizardPickerInitial,
     type ServiceWizardScratch
   } from '../lib/service-wizard'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import { deployments, originFieldsByType, platformDomainSuffix, projects } from '../sample'
   import DeploymentPicker from './deployment-picker.vue'
   import ProjectPickerCard from './project-picker-card.vue'
@@ -22,16 +23,27 @@
   import ServiceEnvironment from './service-environment.vue'
   import WizardFrame from './wizard-frame.vue'
 
+  export interface ServiceWizardProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
+  }
+
+  const props = withDefaults(defineProps<ServiceWizardProps>(), { labels: () => ({}) })
+
   const emit = defineEmits<{
     cancel: [event: MouseEvent | KeyboardEvent]
   }>()
 
-  const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create service' }]
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
+  const breadcrumb = computed(() => [
+    { label: copy.value.services, href: '/services' },
+    { label: copy.value.serviceTitle }
+  ])
   const PAGE_SIZE = 5
 
   const usePicker = (
     options: ServiceWizardOption[],
-    noun: string,
+    noun: 'projectNoun' | 'deploymentNoun',
     initial: ServiceWizardPickerInitial = {}
   ) => {
     const query = ref('')
@@ -52,16 +64,19 @@
     const nextBatch = computed(() => Math.min(PAGE_SIZE, remaining.value))
 
     const summary = computed(() =>
-      pickerSummary({
-        noun,
-        total: options.length,
-        query: query.value,
-        loading: loading.value,
-        matches: matches.value.length,
-        visible: visible.value.length,
-        remaining: remaining.value,
-        nextBatch: nextBatch.value
-      })
+      pickerSummary(
+        {
+          noun: copy.value[noun],
+          total: options.length,
+          query: query.value,
+          loading: loading.value,
+          matches: matches.value.length,
+          visible: visible.value.length,
+          remaining: remaining.value,
+          nextBatch: nextBatch.value
+        },
+        copy.value
+      )
     )
 
     const loadMore = () => {
@@ -93,8 +108,8 @@
 
   const projectMode = ref('existing')
   const projectName = ref('')
-  const projectPicker = usePicker(projects, 'project', { chosen: '' })
-  const deploymentPicker = usePicker(deployments, 'deployment')
+  const projectPicker = usePicker(projects, 'projectNoun', { chosen: '' })
+  const deploymentPicker = usePicker(deployments, 'deploymentNoun')
   const scratch = reactive<ServiceWizardScratch>({
     cache: {
       images: {
@@ -148,23 +163,21 @@
   )
 
   const projectSummary = computed(() => {
-    if (!boundName.value) return 'Not chosen yet. Pick one, or create it with the service.'
-    if (projectMode.value !== 'new') {
-      return 'Serving its latest ready version. The domain answers with this.'
-    }
-    return 'Created with the service and built before the release is cut.'
+    if (!boundName.value) return copy.value.projectSummaryEmpty
+    if (projectMode.value !== 'new') return copy.value.projectSummaryExisting
+    return copy.value.projectSummaryNew
   })
 
   const originFields = computed(() => originFieldsByType[scratch.origin.type])
 
   const checkScratch = () => {
     if (scratch.cache.images.enabled && !scratch.cache.images.values.extensions?.trim()) {
-      errors['cache.images.extensions'] = 'This field is required.'
+      errors['cache.images.extensions'] = copy.value.required
     }
     if (!scratch.origin.enabled) return
     for (const field of originFields.value) {
       if (field.required && !String(scratch.origin.values[field.name] ?? '').trim()) {
-        errors['origin.' + field.name] = 'This field is required.'
+        errors['origin.' + field.name] = copy.value.required
       }
     }
   }
@@ -172,9 +185,7 @@
   const validateProject = () => {
     if (!boundName.value) {
       projectPicker.message =
-        projectMode.value === 'new'
-          ? 'Name the project, or select one that already exists.'
-          : 'Select the project this service serves, or create a new one.'
+        projectMode.value === 'new' ? copy.value.projectNameMissing : copy.value.projectMissing
     }
     if (projectMode.value === 'new') checkScratch()
     return !projectPicker.message && Object.keys(errors).length === 0
@@ -182,14 +193,13 @@
 
   const validateDomain = () => {
     if (form.domainType === 'own') {
-      if (!form.domainHost.trim())
-        errors.domainHost = 'Enter the hostname that points at this service.'
-      if (!form.name.trim()) errors.name = 'Name the service.'
+      if (!form.domainHost.trim()) errors.domainHost = copy.value.domainHostMissing
+      if (!form.name.trim()) errors.name = copy.value.serviceNameMissing
     } else if (!form.domainPrefix.trim()) {
-      errors.domainPrefix = 'Enter the prefix for the platform domain.'
+      errors.domainPrefix = copy.value.domainPrefixMissing
     }
     if (form.deploymentMode === 'existing' && !deploymentPicker.chosen) {
-      deploymentPicker.message = 'Select the deployment the first release lands in.'
+      deploymentPicker.message = copy.value.deploymentMissing
     }
     return Object.keys(errors).length === 0 && !deploymentPicker.message
   }
@@ -233,12 +243,13 @@
 <template>
   <WizardFrame
     v-model="stepIndex"
-    back-label="Back to services"
+    :back-label="copy.serviceBackLabel"
     :breadcrumb="breadcrumb"
-    title="Create service"
-    description="A service is the public entry point: what it serves, and the domain traffic arrives on. The last step provisions both."
-    submit-label="Create and deploy"
-    :shortcut-label="stepIndex === 1 ? 'Create and deploy' : 'Next step'"
+    :title="copy.serviceTitle"
+    :description="copy.serviceDescription"
+    :submit-label="copy.createAndDeploy"
+    :shortcut-label="stepIndex === 1 ? copy.createAndDeploy : copy.nextStep"
+    :labels="labels"
     :loading="submitting"
     :guard="guard"
     @next="onNext"
@@ -246,26 +257,28 @@
     @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"
   >
     <Wizard.Step
-      title="Project"
-      description="What this service serves, an existing project or a new one."
+      :title="copy.projectTitle"
+      :description="copy.projectDescription"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-section-gap)">
         <ProjectPickerCard
           v-model:project-mode="projectMode"
           v-model:project-name="projectName"
           v-model:picker="projectPicker"
+          :labels="labels"
         />
 
         <ProjectSettings
           v-model:scratch="scratch"
           :project-mode="projectMode"
           :errors="errors"
+          :labels="labels"
         />
       </div>
     </Wizard.Step>
     <Wizard.Step
-      title="Domain and deployment"
-      description="Where traffic arrives, and the deployment the first release is cut against."
+      :title="copy.domainStepTitle"
+      :description="copy.domainStepDescription"
     >
       <div class="mb-(--layout-section-gap)">
         <Card :padded="false">
@@ -283,13 +296,13 @@
                   </span>
                 </Item.Media>
                 <Item.Content>
-                  <Item.Title>{{ boundName || 'No project' }}</Item.Title>
+                  <Item.Title>{{ boundName || copy.noProject }}</Item.Title>
                   <Item.Description>{{ projectSummary }}</Item.Description>
                 </Item.Content>
                 <Item.Actions>
                   <Button
                     type="button"
-                    label="Change"
+                    :label="copy.change"
                     variant="ghost"
                     size="small"
                     @click="stepIndex = 0"
@@ -306,20 +319,26 @@
           v-model:form="form"
           :errors="errors"
           :names="names"
+          :labels="labels"
         />
 
-        <ServiceEnvironment v-model:form="form" />
+        <ServiceEnvironment
+          v-model:form="form"
+          :labels="labels"
+        />
 
         <DeploymentPicker
           v-model:form="form"
           v-model:picker="deploymentPicker"
           :names="names"
+          :labels="labels"
         />
 
         <ServiceAdvanced
           v-model:form="form"
           v-model:advanced-open="advancedOpen"
           :names="names"
+          :labels="labels"
         />
       </div>
     </Wizard.Step>

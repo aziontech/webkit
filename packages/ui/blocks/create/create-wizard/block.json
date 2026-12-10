@@ -52,6 +52,7 @@
     "sample.ts",
     "lib/access-list.ts",
     "lib/service-wizard.ts",
+    "lib/wizard-copy.ts",
     "parts/discard-dialog.vue",
     "parts/policy-picker-step.vue",
     "parts/review-step.vue",

@@ -7,6 +7,7 @@
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
   import { computed, ref } from 'vue'
 
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import type { CreateWizardPolicy } from '../types'
 
   export interface PolicyPickerStepProps {
@@ -16,9 +17,14 @@
     choice: string
     /** Next was pressed with no answer: the step says to pick one. */
     missing?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  const props = withDefaults(defineProps<PolicyPickerStepProps>(), { missing: false })
+  const props = withDefaults(defineProps<PolicyPickerStepProps>(), {
+    missing: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** A policy was picked, or Continue without a policy pressed (an empty value). */
@@ -26,6 +32,8 @@
   }>()
 
   const VISIBLE = 5
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
 
   const query = ref('')
 
@@ -60,8 +68,8 @@
         v-model="query"
         size="large"
         class="w-full"
-        placeholder="Search policies"
-        aria-label="Search policies"
+        :placeholder="copy.searchPolicies"
+        :aria-label="copy.searchPolicies"
         autocomplete="off"
         @keydown.enter.prevent="onSearchEnter"
       />
@@ -69,7 +77,7 @@
       <div
         class="flex flex-col"
         role="radiogroup"
-        aria-label="Policies"
+        :aria-label="copy.policies"
       >
         <Item
           v-for="option in visible"
@@ -100,7 +108,7 @@
           <Item.Actions>
             <Tag
               v-if="!option.ready"
-              label="IP filtering off"
+              :label="copy.moduleOffTag"
               severity="warning"
               size="small"
             />
@@ -121,28 +129,28 @@
           v-if="hidden"
           class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          {{ hidden }} more. Type to narrow the list.
+          {{ copy.morePolicies(hidden) }}
         </p>
         <p
           v-else-if="!matches.length"
           class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          No policy matches “{{ query.trim() }}”.
+          {{ copy.noPolicyMatch(query.trim()) }}
         </p>
       </div>
-      <FieldError v-if="missing">Select a policy, or continue without one.</FieldError>
+      <FieldError v-if="missing">{{ copy.policyMissing }}</FieldError>
     </div>
 
     <div class="flex flex-col items-start gap-(--spacing-2xs)">
       <Button
         type="button"
-        label="Create a policy"
+        :label="copy.createPolicy"
         variant="ghost"
         size="small"
       />
       <Button
         type="button"
-        label="Continue without a policy"
+        :label="copy.continueWithoutPolicy"
         variant="ghost"
         size="small"
         @click="skip"
