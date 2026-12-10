@@ -5820,3 +5820,9 @@ Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config
 ## Run Fase 1-2, lane perf-slots (2026-12-10)
 
 Budget-raise: navigation-menu 27.6 KB → 27.65 KB (measured 27.62 KB): the root `NavigationMenu.List` writes its sliding highlight's position from a watcher instead of its render, so hovering a link or moving the active link re-renders only the highlight, never the list and its 200 items (601 → 1 component updates, 477 → 2 ms for 20 hovers; F12-PF-1).
+
+## Run Fase 1-2, lane nav-perf (2026-12-10)
+
+Budget-raise: navigation-menu 27.65 KB → 27.75 KB (measured 27.71 KB), site-header-section 63.8 KB → 63.95 KB (measured 63.92 KB), site-layout 95.35 KB → 95.45 KB (measured 95.40 KB): NavigationMenu takes the current page as a root `activeKey` matched against each item's `value`, read by each link trigger through its own computed, and a panel hides its item's key from its links, so moving the current page among 200 links re-renders 4 components instead of 600 (F12-NV-1).
+
+Budget-raise: sidebar-menu 22.2 KB → 22.3 KB (measured 22.25 KB), sidebar-menu-root 21.8 KB → 21.85 KB (measured 21.82 KB), console-layout 97.65 KB → 97.7 KB (measured 97.68 KB), console-layout-root 97.05 KB → 97.1 KB (measured 97.08 KB), doc-layout 85.5 KB → 85.6 KB (measured 85.58 KB): SidebarMenu's data mode reads each row's current-page flag through its own cached computed and gives its top-level sections stable slots that read the groups prop themselves, so moving the current page among 1k rows re-renders 6 components instead of 24 (F12-NV-2).

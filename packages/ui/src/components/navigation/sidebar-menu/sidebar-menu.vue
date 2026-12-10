@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     computed,
+    type ComputedRef,
     h,
     onMounted,
     provide,
@@ -146,6 +147,21 @@
     levelState.pop()
   })
 
+  let activeRows = new Map<string, ComputedRef<boolean>>()
+  watch(
+    () => props.groups,
+    () => (activeRows = new Map())
+  )
+
+  const isActiveRow = (id: string): boolean => {
+    let row = activeRows.get(id)
+    if (!row) {
+      row = computed(() => props.activeId !== '' && props.activeId === id)
+      activeRows.set(id, row)
+    }
+    return row.value
+  }
+
   const renderItem = (node: SidebarMenuNode): VNode =>
     h(SidebarMenuItem, {
       key: node.id,
@@ -156,7 +172,7 @@
       tagValue: node.tagValue,
       lang: node.lang ?? '',
       disabled: node.disabled ?? false,
-      active: props.activeId !== '' && node.id === props.activeId,
+      active: isActiveRow(node.id),
       onClick: (event: globalThis.MouseEvent) => emit('navigate', event, node)
     })
 
@@ -203,7 +219,14 @@
       { default: () => group.items.map(renderNode) }
     )
 
-  const groupTrees = computed<VNode[]>(() => props.groups.map(renderGroup))
+  const renderRootGroup = (group: SidebarMenuGroupNode, index: number): VNode =>
+    h(
+      SidebarMenuGroup,
+      { key: group.label ?? index, label: group.label ?? '' },
+      { default: () => (props.groups[index]?.items ?? []).map(renderNode), $stable: true }
+    )
+
+  const groupTrees = computed<VNode[]>(() => props.groups.map(renderRootGroup))
 
   defineExpose({
     pop: levelState.pop
