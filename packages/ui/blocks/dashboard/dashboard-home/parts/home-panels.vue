@@ -6,6 +6,7 @@
   import { computed } from 'vue'
 
   import type { HomeDashboardResource } from '../dashboard-home.vue'
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
 
   /** One resource panel of the grid. */
   export interface HomePanel {
@@ -30,9 +31,15 @@
     loading: boolean
     /** Why the rows could not load; empty shows the rows. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
   }
 
-  const props = defineProps<HomePanelsProps>()
+  const props = withDefaults(defineProps<HomePanelsProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const columns = computed(() =>
     props.panels.reduce((total, panel) => total + (panel.recent ? 2 : 1), 0)
@@ -49,7 +56,7 @@
   <section
     :class="CARD_GRID_CLASS"
     :data-columns="columns"
-    aria-label="Resources"
+    :aria-label="copy.resources"
   >
     <div
       v-for="panel in panels"
@@ -62,8 +69,8 @@
         <Link
           v-if="panel.path"
           :href="panel.path"
-          label="View all"
-          :aria-label="`View all ${panel.label.toLowerCase()}`"
+          :label="copy.viewAll"
+          :aria-label="copy.viewAllAriaLabel(panel.label)"
           size="small"
           icon="az az-chevron-right"
         />
@@ -148,11 +155,9 @@
           <EmptyState
             v-else
             size="small"
-            :title="panel.recent ? 'Nothing opened yet' : `No ${panel.label.toLowerCase()} yet`"
+            :title="panel.recent ? copy.recentsEmptyTitle : copy.panelEmptyTitle(panel.label)"
             :description="
-              panel.recent
-                ? 'Resources you open show up here.'
-                : `${panel.label} you create show up here.`
+              panel.recent ? copy.recentsEmptyDescription : copy.panelEmptyDescription(panel.label)
             "
           />
         </Transition>

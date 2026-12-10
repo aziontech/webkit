@@ -3,25 +3,43 @@
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import Link from '@aziontech/ui/link'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import { sampleSummaryActivity, type SummaryOperation } from '../sample'
+
+  export interface SummaryActivityProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
+  }
+
+  const props = withDefaults(defineProps<SummaryActivityProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const activity = sampleSummaryActivity
 
-  const activityColumns: TableColumn[] = [
+  const activityColumns = computed<TableColumn[]>(() => [
     {
       id: 'date',
       accessorKey: 'date',
-      header: 'Date',
+      header: copy.value.activityDate,
       principal: true,
       grow: 1,
       hideable: false
     },
-    { id: 'operation', accessorKey: 'operation', header: 'Operation', minWidth: 120 },
-    { id: 'type', accessorKey: 'type', header: 'Type' },
-    { id: 'resource', accessorKey: 'resource', header: 'Resource' },
-    { id: 'email', accessorKey: 'email', header: 'Author email' }
-  ]
+    {
+      id: 'operation',
+      accessorKey: 'operation',
+      header: copy.value.activityOperation,
+      minWidth: 120
+    },
+    { id: 'type', accessorKey: 'type', header: copy.value.activityType },
+    { id: 'resource', accessorKey: 'resource', header: copy.value.activityResource },
+    { id: 'email', accessorKey: 'email', header: copy.value.activityEmail }
+  ])
 
   const operationSeverity: Record<SummaryOperation, TagSeverity> = {
     Created: 'success',
@@ -39,7 +57,7 @@
       id="summary-activity"
       class="text-title-sm text-(--text-default)"
     >
-      Recent activity
+      {{ copy.recentActivity }}
     </h2>
 
     <Card :padded="false">
@@ -76,7 +94,7 @@
       </template>
       <template #footer>
         <Link
-          label="View all activity"
+          :label="copy.viewAllActivity"
           size="medium"
           href="/activity"
         />

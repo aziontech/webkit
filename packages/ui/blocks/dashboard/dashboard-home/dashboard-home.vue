@@ -59,7 +59,7 @@
     registered: boolean
   }
 
-  /** Home's own copy (tile names and definitions, panel titles, the load error); any key replaces the English default. */
+  /** Home's copy (greeting, tiles, panels, first access, the load error); any key replaces the English default. */
   export type HomeDashboardLabels = Partial<HomeCopy>
 
   export interface HomeDashboardProps {
@@ -93,9 +93,9 @@
 
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
     userName: undefined,
-    greeting: 'Good morning',
+    greeting: '',
     metrics: undefined,
-    comparison: 'vs previous 24 hours',
+    comparison: '',
     projects: undefined,
     resources: undefined,
     domains: undefined,
@@ -136,6 +136,8 @@
     value ?? (blank.value ? empty : sample)
 
   const name = computed(() => props.userName ?? sampleUserName)
+  const greetingText = computed(() => props.greeting || copy.value.greeting)
+  const comparisonText = computed(() => props.comparison || copy.value.comparison)
   const metricValues = computed(() => fallback(props.metrics, sampleMetrics, {}))
   const tiles = computed(() =>
     homeMetricDefinitions.map((definition) => ({
@@ -178,7 +180,7 @@
   >
     <header class="flex items-center">
       <h1 class="text-title-md text-(--text-muted)">
-        {{ greeting }},
+        {{ greetingText }},
         <span class="text-(--text-default)">{{ name }}</span>
       </h1>
     </header>
@@ -205,22 +207,25 @@
       />
       <HomeUsageBand
         :tiles="tiles"
-        :comparison="comparison"
+        :comparison="comparisonText"
         :loading="loading"
         :error="error"
+        :labels="labels"
       />
       <HomePanels
         :panels="panels"
         :loading="loading"
         :error="error"
+        :labels="labels"
       />
     </div>
   </div>
 
   <HomeFirstAccess
     v-else
-    :greeting="greeting"
+    :greeting="greetingText"
     :name="name"
+    :labels="labels"
     v-model:agent-setup="agentSetup"
     :domain-availability="domainAvailability"
     :agent-connection="agentConnection"

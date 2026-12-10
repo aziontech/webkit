@@ -6,21 +6,27 @@
   import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 
   import type { HomeDashboardDomainAvailability } from '../dashboard-home.vue'
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import { sampleRegisteredDomains } from '../sample'
 
   export interface HomeDomainCheckProps {
     /** Answer to the last check-domain event; shown once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
   }
 
   const props = withDefaults(defineProps<HomeDomainCheckProps>(), {
-    domainAvailability: undefined
+    domainAvailability: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     'check-domain': [name: string]
     'register-domain': [event: MouseEvent, name: string]
   }>()
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const DOMAIN_SHAPE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/i
   const CHECK_DEBOUNCE_MS = 900
@@ -82,9 +88,9 @@
       >
         <Input
           v-model="domain"
-          placeholder="Type in your domain"
+          :placeholder="copy.domainPlaceholder"
           size="medium"
-          aria-label="Domain to add"
+          :aria-label="copy.domainAriaLabel"
           @input="measureField"
         />
       </form>
@@ -108,7 +114,7 @@
             <span class="flex size-4 shrink-0 text-(--text-muted)">
               <Spinner class="w-full" />
             </span>
-            Checking {{ check.name }}...
+            {{ copy.domainChecking(check.name) }}
           </div>
 
           <div
@@ -118,15 +124,15 @@
           >
             <p class="text-body-sm text-(--text-default)">
               <template v-if="verdict.registered">
-                {{ check.name }} is already registered. Try another name.
+                {{ copy.domainTaken(check.name) }}
               </template>
               <template v-else>
-                {{ check.name }} is available. We register it and issue the certificate.
+                {{ copy.domainAvailable(check.name) }}
               </template>
             </p>
             <Button
               v-if="!verdict.registered"
-              label="Register"
+              :label="copy.register"
               variant="secondary"
               size="medium"
               class="w-full"

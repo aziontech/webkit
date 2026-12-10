@@ -1,14 +1,27 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
 
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import { sampleSummaryUsage } from '../sample'
+
+  export interface SummaryUsageCardProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
+  }
+
+  const props = withDefaults(defineProps<SummaryUsageCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const monthlyUsage = sampleSummaryUsage
 </script>
 
 <template>
-  <Card title="Monthly usage">
+  <Card :title="copy.monthlyUsage">
     <template #default>
       <dl class="flex flex-col gap-(--spacing-sm)">
         <div
@@ -27,7 +40,7 @@
     </template>
     <template #footer>
       <Link
-        label="View all usage"
+        :label="copy.viewAllUsage"
         size="medium"
         href="/usage"
       />

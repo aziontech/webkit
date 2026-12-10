@@ -2,7 +2,9 @@
   import Hint from '@aziontech/ui/hint'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
+  import { computed } from 'vue'
 
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import type { HomeMetricDefinition } from '../home-metrics'
 
   /** One usage tile, its definition and its measured figure. */
@@ -22,15 +24,21 @@
     loading: boolean
     /** Why the figures could not load; empty shows the tiles. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
   }
 
-  defineProps<HomeUsageBandProps>()
+  const props = withDefaults(defineProps<HomeUsageBandProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 </script>
 
 <template>
   <aside
     class="flex w-full shrink-0 flex-col"
-    aria-label="Usage"
+    :aria-label="copy.usage"
   >
     <div class="min-w-0">
       <div

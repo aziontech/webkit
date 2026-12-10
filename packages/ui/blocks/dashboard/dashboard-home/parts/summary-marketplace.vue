@@ -5,7 +5,19 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import { sampleSummaryTemplates } from '../sample'
+
+  export interface SummaryMarketplaceProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
+  }
+
+  const props = withDefaults(defineProps<SummaryMarketplaceProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const templates = sampleSummaryTemplates
 
@@ -18,11 +30,11 @@
 </script>
 
 <template>
-  <Card title="Marketplace trends">
+  <Card :title="copy.marketplaceTrends">
     <template #default>
       <article
         :key="featured.id"
-        :aria-label="`${featured.name}, template ${templateIndex + 1} of ${templates.length}`"
+        :aria-label="copy.templateAriaLabel(featured.name, templateIndex + 1, templates.length)"
         class="flex min-w-0 flex-col gap-(--spacing-sm)"
       >
         <div class="flex min-w-0 items-center gap-(--spacing-sm)">
@@ -46,11 +58,11 @@
         </p>
         <p class="flex items-center gap-(--spacing-md) text-body-2xs text-(--text-muted)">
           <span>
-            By
+            {{ copy.templateVendor }}
             <span class="text-(--text-default)">{{ featured.vendor }}</span>
           </span>
           <span>
-            Version
+            {{ copy.templateVersion }}
             <span class="tabular-nums text-(--text-default)">{{ featured.version }}</span>
           </span>
         </p>
@@ -58,12 +70,12 @@
     </template>
     <template #footer>
       <div class="flex items-center gap-(--spacing-sm)">
-        <Tooltip content="Previous template">
+        <Tooltip :content="copy.previousTemplate">
           <IconButton
             icon="az az-chevron-left"
             variant="ghost"
             size="small"
-            aria-label="Previous template"
+            :aria-label="copy.previousTemplate"
             @click="stepTemplate(-1)"
           />
         </Tooltip>
@@ -78,19 +90,19 @@
             class="size-2 rounded-full bg-(--border-default) transition-colors duration-fast-02 ease-productive-entrance data-active:bg-(--text-default) motion-reduce:transition-none"
           />
         </div>
-        <Tooltip content="Next template">
+        <Tooltip :content="copy.nextTemplate">
           <IconButton
             icon="az az-chevron-right"
             variant="ghost"
             size="small"
-            aria-label="Next template"
+            :aria-label="copy.nextTemplate"
             @click="stepTemplate(1)"
           />
         </Tooltip>
         <span
           class="sr-only"
           aria-live="polite"
-          >Template {{ templateIndex + 1 }} of {{ templates.length }}: {{ featured.name }}</span
+          >{{ copy.templatePosition(templateIndex + 1, templates.length, featured.name) }}</span
         >
       </div>
     </template>
