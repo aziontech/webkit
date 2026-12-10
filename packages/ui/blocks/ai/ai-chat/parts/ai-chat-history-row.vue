@@ -4,13 +4,21 @@
   import HoverCardTrigger from '@aziontech/ui/hover-card-trigger'
   import { computed } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import { type AiChatProject, type AiChatThread, sampleProducts } from '../sample'
 
-  const props = defineProps<{
-    thread: AiChatThread
-    project?: AiChatProject
-    viewMode: 'detailed' | 'compact'
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      thread: AiChatThread
+      project?: AiChatProject
+      viewMode: 'detailed' | 'compact'
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { project: undefined, labels: () => ({}) }
+  )
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const products = computed(() =>
     props.thread.products.map((key) => sampleProducts[key]).filter((item) => item !== undefined)
@@ -22,7 +30,7 @@
   const summary = computed(() =>
     [
       products.value.map((item) => item.label).join(', '),
-      props.thread.version ? `version ${props.thread.version}` : '',
+      props.thread.version ? copy.value.threadVersion(props.thread.version) : '',
       props.thread.environment,
       props.thread.modelLabel
     ]
@@ -63,7 +71,7 @@
         class="min-w-0 flex-1 truncate text-label-xs text-(--text-muted)"
         :class="BESIDE_ACTIONS_CLASS"
       >
-        {{ project?.title ?? 'No project' }}
+        {{ project?.title ?? copy.noProject }}
       </span>
       <time
         class="shrink-0 text-label-xs text-(--text-muted) tabular-nums"

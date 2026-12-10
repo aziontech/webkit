@@ -3,18 +3,24 @@
     type ConversationHistoryItem
   } from '@aziontech/ui/conversation-history'
 
+  import type { AiChatCopy } from '../lib/ai-chat-copy'
   import { type AiChatProject, type AiChatThread, sampleHistoryNow } from '../sample'
   import AiChatHistoryActions from './ai-chat-history-actions.vue'
   import AiChatHistoryRow from './ai-chat-history-row.vue'
 
   defineOptions({ inheritAttrs: false })
 
-  defineProps<{
-    items: ConversationHistoryItem[]
-    threadMap: Map<string, AiChatThread>
-    projectMap: Map<string, AiChatProject>
-    viewMode: 'detailed' | 'compact'
-  }>()
+  withDefaults(
+    defineProps<{
+      items: ConversationHistoryItem[]
+      threadMap: Map<string, AiChatThread>
+      projectMap: Map<string, AiChatProject>
+      viewMode: 'detailed' | 'compact'
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     snooze: [event: MouseEvent | KeyboardEvent, id: string]
@@ -42,12 +48,14 @@
           :thread="threadMap.get(item.id)!"
           :project="projectMap.get(threadMap.get(item.id)!.projectId)"
           :view-mode="viewMode"
+          :labels="labels"
         />
       </template>
       <template #item-actions="{ item }">
         <AiChatHistoryActions
           v-if="threadMap.get(item.id)"
           :thread="threadMap.get(item.id)!"
+          :labels="labels"
           @snooze="(event, id) => emit('snooze', event, id)"
           @settle="(event, id) => emit('settle', event, id)"
           @discard="(event, id) => emit('discard', event, id)"

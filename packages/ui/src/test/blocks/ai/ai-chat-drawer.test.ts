@@ -310,3 +310,14 @@ describe('ai/ai-chat-drawer Generative variant', () => {
     )
   })
 })
+
+describe('ai/ai-chat-drawer labels', () => {
+  it('rewords its drawer and page through labels', async () => {
+    render(AiChatDrawer, {
+      props: { labels: { heading: 'Assistente de IA', agent: 'Agente' } }
+    })
+    await waitFor(() => expect(document.body.textContent).toContain('Assistente de IA'))
+    expect(screen.getByRole('button', { name: /Agente/ })).toBeTruthy()
+    expect(document.body.textContent).toContain('Ask about storefront')
+  })
+})

@@ -4,9 +4,10 @@
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import ResizableHandle from '@aziontech/ui/resizable-handle'
   import ResizablePane from '@aziontech/ui/resizable-pane'
-  import { nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import { useWideScreen } from '../composables/use-wide-screen'
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import AiChatArtifact from './ai-chat-artifact.vue'
 
   export interface AiChatArtifactPaneProps {
@@ -14,9 +15,15 @@
     title: string
     /** The code of each version of the artifact, oldest first. */
     versions: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AiChatCopy>
   }
 
-  const props = defineProps<AiChatArtifactPaneProps>()
+  const props = withDefaults(defineProps<AiChatArtifactPaneProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const version = ref(props.versions.length - 1)
   const paneOpen = ref(true)
@@ -65,12 +72,12 @@
 
 <template>
   <template v-if="paneOpen && !narrow">
-    <ResizableHandle aria-label="Resize the artifact" />
+    <ResizableHandle :aria-label="copy.resizeArtifact" />
     <ResizablePane
       v-model:basis="width"
       :min="320"
       :max="880"
-      aria-label="Artifact"
+      :aria-label="copy.artifact"
     >
       <AiChatArtifact
         ref="paneCanvasEl"
@@ -78,6 +85,7 @@
         :title="title"
         :versions="versions"
         :downloadable="true"
+        :labels="labels"
         @close="onClose"
       />
     </ResizablePane>
@@ -90,7 +98,7 @@
   >
     <DrawerContent>
       <div class="sr-only">
-        <DrawerTitle>Artifact</DrawerTitle>
+        <DrawerTitle>{{ copy.artifact }}</DrawerTitle>
       </div>
       <AiChatArtifact
         ref="drawerCanvasEl"
@@ -98,6 +106,7 @@
         :title="title"
         :versions="versions"
         :downloadable="false"
+        :labels="labels"
         @close="onClose"
       />
     </DrawerContent>

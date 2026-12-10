@@ -7,17 +7,25 @@
   import PopoverTrigger from '@aziontech/ui/popover-trigger'
   import { computed, ref, watch } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import type { AiChatProject } from '../sample'
 
-  const props = defineProps<{
-    projects: AiChatProject[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      projects: AiChatProject[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'toggle-pin': [id: string]
   }>()
 
   const selected = defineModel<string>({ default: '' })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
   const open = ref(false)
   const query = ref('')
 
@@ -55,7 +63,7 @@
         v-if="activeProject"
         variant="ghost"
         size="small"
-        :aria-label="`Filter by project: ${activeProject.title}`"
+        :aria-label="copy.filterByNamedProject(activeProject.title)"
         class="shrink-0"
       >
         <span
@@ -67,7 +75,7 @@
       <IconButton
         v-else
         icon="az az-filter"
-        aria-label="Filter by project"
+        :aria-label="copy.filterByProject"
         variant="ghost"
         size="small"
       />
@@ -77,8 +85,8 @@
         <Input
           v-model="query"
           size="small"
-          placeholder="Search projects..."
-          aria-label="Search projects"
+          :placeholder="copy.searchProjectsPlaceholder"
+          :aria-label="copy.searchProjects"
           role="searchbox"
           autocomplete="off"
         >
@@ -97,7 +105,7 @@
             class="w-full"
             @click="choose('')"
           >
-            <span class="min-w-0 flex-1 truncate text-start">All projects</span>
+            <span class="min-w-0 flex-1 truncate text-start">{{ copy.allProjects }}</span>
             <i
               v-if="selected === ''"
               class="az az-check shrink-0 text-body-sm text-(--primary)"
@@ -144,7 +152,9 @@
             >
               <IconButton
                 icon="az az-pin"
-                :aria-label="project.pinned ? `Unpin ${project.title}` : `Pin ${project.title}`"
+                :aria-label="
+                  project.pinned ? copy.unpinProject(project.title) : copy.pinProject(project.title)
+                "
                 variant="ghost"
                 size="small"
                 @click.stop="emit('toggle-pin', project.id)"
@@ -155,7 +165,7 @@
             v-if="!filtered.length"
             class="m-0 px-(--spacing-sm) py-(--spacing-sm) text-center text-body-xs text-(--text-muted)"
           >
-            No matching projects.
+            {{ copy.noMatchingProjects }}
           </p>
         </div>
       </div>

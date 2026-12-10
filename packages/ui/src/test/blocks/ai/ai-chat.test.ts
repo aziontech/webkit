@@ -1736,3 +1736,18 @@ describe('ai/ai-chat history prop (A7-R6-11)', () => {
     expect(document.getElementById('ai-chat-history')).toBeNull()
   })
 })
+
+describe('ai/ai-chat labels', () => {
+  it('rewords its start screen and history through labels', () => {
+    const view = render(AiChat, {
+      props: { labels: { startTitle: 'Como posso ajudar?', history: 'Histórico de conversas' } }
+    })
+    expect(view.getByRole('heading', { name: 'Como posso ajudar?' })).toBeTruthy()
+    expect(document.getElementById('ai-chat-history')?.getAttribute('aria-label')).toBe(
+      'Histórico de conversas'
+    )
+    expect(view.getByTestId('ai-chat__disclaimer').textContent).toContain(
+      'The AI assistant can make mistakes.'
+    )
+  })
+})

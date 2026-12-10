@@ -78,7 +78,8 @@
     "parts/ai-chat-voice.vue",
     "parts/ai-chat-history-actions.vue",
     "parts/ai-chat-history-row.vue",
-    "parts/ai-chat-project-filter.vue"
+    "parts/ai-chat-project-filter.vue",
+    "lib/ai-chat-copy.ts"
   ],
   "variants": [
     {

@@ -1,9 +1,11 @@
 import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
 
-export const failureText = (error: unknown): string => {
+import type { AiChatCopy } from './ai-chat-copy'
+
+export const failureText = (error: unknown, copy: AiChatCopy): string => {
   if (!error) return ''
   if (typeof error === 'string') return error
-  return 'The connection was interrupted before the response finished.'
+  return copy.connectionInterrupted
 }
 
 export const turnTime = (

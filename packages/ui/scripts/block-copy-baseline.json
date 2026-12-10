@@ -1,6 +1,5 @@
 [
   "ai/ai-action-approval",
-  "ai/ai-chat",
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
   "state/state-form-validation",
