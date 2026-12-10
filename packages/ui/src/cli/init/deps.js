@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 
+import { appLayout } from '../app-layout.js'
 import {
   brokenVueTscIn,
   depDecision,
@@ -46,6 +47,8 @@ export const STYLE_DEV_DEPS = [
   { dep: 'tailwindcss', version: '^4.1.0' },
   { dep: '@tailwindcss/postcss', version: '^4.1.0' }
 ]
+
+export const TAILWIND_VITE_DEP = { dep: '@tailwindcss/vite', version: '^4.1.0' }
 
 export const ALL_DEPS = [
   ...RUNTIME_DEPS,
@@ -109,10 +112,14 @@ export function depActions(projectDir, pkg, { icons, gitHooks }) {
     if (dep === 'husky' && !gitHooks) continue
     actions.push(depAction(pkg, dep, DEP_VERSION(dep), true))
   }
-  const tailwindVite = usesTailwindVitePlugin(projectDir)
+  const nuxt = appLayout(projectDir).framework === 'nuxt'
+  const tailwindVite = nuxt || usesTailwindVitePlugin(projectDir)
   for (const { dep, version } of STYLE_DEV_DEPS) {
     if (tailwindVite && dep === '@tailwindcss/postcss') continue
     actions.push(depAction(pkg, dep, version, true))
+  }
+  if (nuxt) {
+    actions.push(depAction(pkg, TAILWIND_VITE_DEP.dep, TAILWIND_VITE_DEP.version, true))
   }
   if (!declaredField(pkg, 'typescript')) {
     actions.push({ type: 'add-dep', dep: 'typescript', version: TYPESCRIPT_RANGE, dev: true })

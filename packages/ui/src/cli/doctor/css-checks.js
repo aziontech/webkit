@@ -133,7 +133,7 @@ function viteConfigState(projectDir, layout) {
 
 function vitePluginFix({ nuxt }) {
   return nuxt
-    ? `\`azionUi({ file: 'azion-ui.sources.css' })\` to \`vite.plugins\``
+    ? '`azionUi()` to `vite.plugins` (or re-run `npx @aziontech/ui init`, which edits a plain config)'
     : '`azionUi()` to plugins'
 }
 
