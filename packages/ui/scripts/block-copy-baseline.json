@@ -7,7 +7,6 @@
   "detail/detail-deployment-logs",
   "detail/detail-dns-zone",
   "detail/detail-domains-card",
-  "detail/detail-get-started",
   "detail/detail-invocations",
   "detail/detail-production-checklist",
   "detail/detail-resource",
