@@ -7,9 +7,9 @@ spec_version: 15
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: 6df8471d3767839d2f44f965d5d2aa1fcf48a2fcf670d2453b3ea2bbb9c832ba
+checksum: d69b820c67e5dfa597714b1bea3c3c8d34f821a4fae8dd7e8dad2ec23899d4d3
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-10
 ---
 
 # Navigation Menu — Component Spec
@@ -118,7 +118,7 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 - `navigation-menu-content.vue` — Public sub-component `navigation-menu-content`.
 - `navigation-menu-link.vue` — Public sub-component `navigation-menu-link`, reached as `NavigationMenu.Link`: a top-level link of the bar (`href`, `active`, `close-on-click`) that renders the same anchor as a trigger with an `href`. Attributes it does not declare still flow to the trigger it renders, so a `NavigationMenu.Link` written as a panel trigger keeps working.
 - `navigation-menu-viewport.vue` — Public sub-component `navigation-menu-viewport`, the one overlay that hosts every panel. It teleports (`container`, default `body`; `keep-mounted`, default `true`), places the popup on the active trigger and renders the popup surface with the shared panel frame. Props: `side?: NavigationMenuSide` (`top | bottom | start | end`, logical: `start`/`end` follow the reading direction; default `'bottom'`), `align?: NavigationMenuAlign` (`start | center | end`, default `'center'`; on `top`/`bottom`, `start`/`end` follow the reading direction too), `sideOffset?: number` (default `8`), `alignOffset?: number` (default `0`), `arrowPadding?: number` (default `8`), `collisionPadding?: NavigationMenuCollisionPadding` (default `8`), `sticky?: boolean` (default `false`), `trackAnchor?: boolean` (default `true`, keeps the popup on the active trigger), `kind?: NavigationMenuPopoverVariant` (`default | contrast`, default `'default'`, the popup surface), `arrow?: boolean` (default `false`, an arrow pointing at the trigger), `backdrop?: boolean` (default `false`, a dimmed layer behind the popup; a click on it closes the menu), `container?: object | string` (default `undefined`), `keepMounted?: boolean` (default `true`). Attributes it does not declare land on the popup.
-- `parts/` — private, not exported: `navigation-menu-portal.vue`, `navigation-menu-positioner.vue`, `navigation-menu-popover.vue`, `navigation-menu-arrow.vue`, `navigation-menu-backdrop.vue` and `navigation-menu-viewport-frame.vue`, the pieces the `Viewport` composes.
+- `parts/` — private, not exported: `navigation-menu-portal.vue`, `navigation-menu-positioner.vue`, `navigation-menu-popover.vue`, `navigation-menu-arrow.vue`, `navigation-menu-backdrop.vue` and `navigation-menu-viewport-frame.vue`, the pieces the `Viewport` composes. A root list writes the position of its sliding highlight from a watcher, not from its render, so hovering a trigger or moving the active link never re-renders the list and its items (F12-PF-1).
 
 `./navigation-menu` also exports `useNavigationMenuContext` (with its `UseNavigationMenuContextReturn` type) and the `NavigationMenuContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that opens, closes or reads the menu; the composable throws outside `<NavigationMenu>`. Triggers and plain links register with the shared item registry (`useItemRegistry`), which keeps the bar in document order for the arrow keys.
 

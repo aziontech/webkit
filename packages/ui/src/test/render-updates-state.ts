@@ -9,3 +9,12 @@ export interface RenderUpdatesState {
 }
 
 export const RenderUpdatesStateKey: InjectionKey<RenderUpdatesState> = Symbol('RenderUpdatesState')
+
+export interface UpdateCase {
+  view: string
+  lists?: boolean
+  state?: Partial<RenderUpdatesState>
+  open?: (state: RenderUpdatesState) => Promise<void> | void
+  change: (state: RenderUpdatesState) => void
+  changed?: () => boolean
+}
