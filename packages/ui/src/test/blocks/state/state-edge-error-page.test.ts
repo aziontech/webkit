@@ -190,4 +190,13 @@ describe('state/state-edge-error-page', () => {
       'https://www.example.com/'
     )
   })
+
+  it('rewords its page through labels', () => {
+    const view = render(StateEdgeErrorPage, {
+      props: { labels: { tryAgain: 'Tentar de novo', whatHappened: 'O que aconteceu?' } }
+    })
+    expect(view.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'O que aconteceu?' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'What can I do?' })).toBeTruthy()
+  })
 })
