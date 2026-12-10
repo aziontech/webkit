@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -34,7 +34,7 @@ const band = (props: Record<string, unknown> = {}) =>
 const outsideCopy = (container: HTMLElement, text: string) =>
   Array.from(container.querySelectorAll('*'))
     .filter((el) => el.textContent?.trim() === text && el.children.length === 0)
-    .filter((el) => el.closest('[aria-hidden="true"]') === null)
+    .filter((el) => el.closest('[inert]') === null)
 
 describe('RecognitionMarqueeSection', () => {
   it('sets the anchor as the band id, and no id without one', () => {
@@ -88,13 +88,13 @@ describe('RecognitionMarqueeSection', () => {
     }
   })
 
-  it('marks the second list as the aria-hidden duplicate', () => {
+  it('makes the second list the inert duplicate', () => {
     const { container } = band()
 
     const lists = container.querySelectorAll('ul')
     expect(lists).toHaveLength(2)
-    expect(lists[0].getAttribute('aria-hidden')).toBeNull()
-    expect(lists[1].getAttribute('aria-hidden')).toBe('true')
+    expect(lists[0]).not.toHaveAttribute('inert')
+    expect(lists[1]).toHaveAttribute('inert')
   })
 
   it('renders each firm mark with the firm name as alt text in both copies', () => {
@@ -144,7 +144,7 @@ describe('RecognitionMarqueeSection', () => {
   })
 
   it('links an item action in the visible copy and keeps the duplicate out of the tab order', () => {
-    const { getAllByRole, container } = band({
+    const { container } = band({
       items: [
         { ...items[0], action: { label: 'Read the report', href: 'https://example.com/report' } },
         items[1]
@@ -153,13 +153,16 @@ describe('RecognitionMarqueeSection', () => {
 
     const links = Array.from(container.querySelectorAll('a[href="https://example.com/report"]'))
     expect(links).toHaveLength(2)
-    expect(links[0]).not.toHaveAttribute('tabindex')
-    expect(links[1]).toHaveAttribute('tabindex', '-1')
-    expect(getAllByRole('link', { name: 'Read the report' })).toHaveLength(1)
+    expect(links[0].closest('[inert]')).toBeNull()
+    expect(links[1].closest('[inert]')).not.toBeNull()
+    ;(links[1] as HTMLElement).focus()
+    expect(document.activeElement).not.toBe(links[1])
+    ;(links[0] as HTMLElement).focus()
+    expect(document.activeElement).toBe(links[0])
   })
 
   it('names a new-tab action as opening a new tab', () => {
-    const { getByRole } = band({
+    const { container } = band({
       items: [
         {
           ...items[0],
@@ -173,7 +176,8 @@ describe('RecognitionMarqueeSection', () => {
       ]
     })
 
-    const link = getByRole('link', { name: /Read the report/ })
+    const visibleCopy = container.querySelector('ul:not([inert])') as HTMLElement
+    const link = within(visibleCopy).getByRole('link', { name: /Read the report/ })
     expect(link).toHaveAttribute('target', '_blank')
     expect(link.getAttribute('aria-label')).not.toBe('Read the report')
   })

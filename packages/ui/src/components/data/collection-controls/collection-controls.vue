@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, normalizeClass, useAttrs } from 'vue'
 
   import type {
     CollectionPreferencesProps,
@@ -54,9 +54,10 @@
     tableRefreshButton: en.tableRefreshButton
   })
 
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'collection-controls'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'collection-controls'
+  })
 
   const filterable = (key: string): boolean =>
     !props.filterableKeys || props.filterableKeys.includes(key)
@@ -110,7 +111,7 @@
     :data-disabled="disabled || null"
     :data-loading="loading || null"
     :data-download-scope="downloadScope"
-    :class="cn('flex min-w-0 flex-col gap-(--spacing-2xs)', attrs.class as string)"
+    :class="cn('flex min-w-0 flex-col gap-(--spacing-2xs)', normalizeClass(attrs.class))"
   >
     <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
       <div class="flex min-w-0 grow">

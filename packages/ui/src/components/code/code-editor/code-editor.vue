@@ -155,7 +155,7 @@
 
   const isReadonly = computed(() => props.readonly || isDisabled.value)
 
-  const { keyShortcuts, onSubmitPress } = useCodeEditorSubmit({
+  const { keyShortcuts } = useCodeEditorSubmit({
     rootEl,
     hostEl: monacoHostEl,
     disabled: isDisabled,
@@ -270,7 +270,6 @@
     :data-bordered="bordered || null"
     :aria-busy="mode === 'loading' || undefined"
     :class="ROOT_CLASS"
-    @keydown.capture="onSubmitPress"
   >
     <div
       v-if="$slots['toolbar']"

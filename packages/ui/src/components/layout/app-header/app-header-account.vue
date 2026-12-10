@@ -16,7 +16,10 @@
     name?: string
     /** Photo URL of the account; replaces the initials. */
     src?: string
-    /** Accessible name of the account control. Empty uses the locale catalog (`Account menu`). While the avatar draws initials, the name starts with them and the account name (`JD, Jane Doe, Account menu`). */
+    /**
+     * Accessible name of the account control. Empty uses the locale catalog (`Account menu`).
+     * While the avatar draws initials, the name starts with them and the account name (`JD, Jane Doe, Account menu`).
+     */
     ariaLabel?: string
   }
 

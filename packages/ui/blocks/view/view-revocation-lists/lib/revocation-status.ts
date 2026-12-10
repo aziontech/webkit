@@ -2,7 +2,7 @@ import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
 
 import type { RevocationListStatus } from '../view-revocation-lists.vue'
 
-export const EXPIRING_WITHIN_DAYS = 7
+const EXPIRING_WITHIN_DAYS = 7
 const DAY = 86_400_000
 
 export const daysUntil = (date: Date, now: number) => Math.floor((date.getTime() - now) / DAY)

@@ -1,4 +1,4 @@
-export function copyPress(event: KeyboardEvent): KeyboardEvent {
+function copyPress(event: KeyboardEvent): KeyboardEvent {
   return new KeyboardEvent(event.type, {
     key: event.key,
     code: event.code,

@@ -27,7 +27,8 @@ function openIntent(event: globalThis.KeyboardEvent): ListboxFocusIntent | null 
 export function useListboxTrigger(options: UseListboxTriggerOptions): UseListboxTriggerReturn {
   const onKeydown = (event: globalThis.KeyboardEvent) => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      passPress(event, (event.currentTarget as Element | null)?.parentElement)
+      const trigger = event.currentTarget
+      passPress(event, trigger instanceof Element ? trigger.parentElement : null)
       return
     }
     if (toValue(options.locked)) return

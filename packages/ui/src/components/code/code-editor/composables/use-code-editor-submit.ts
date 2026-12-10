@@ -1,4 +1,12 @@
-import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  onMounted,
+  onScopeDispose,
+  type Ref,
+  toValue
+} from 'vue'
 
 import { passPress } from '../../../../composables/use-shortcuts/lib/pass-press'
 import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
@@ -13,7 +21,6 @@ export interface UseCodeEditorSubmitOptions {
 
 export interface UseCodeEditorSubmitReturn {
   keyShortcuts: ComputedRef<string>
-  onSubmitPress: (event: KeyboardEvent) => void
 }
 
 export function useCodeEditorSubmit(
@@ -32,5 +39,12 @@ export function useCodeEditorSubmit(
     passPress(event, root)
   }
 
-  return { keyShortcuts, onSubmitPress }
+  let listening: HTMLElement | null = null
+  onMounted(() => {
+    listening = options.rootEl.value
+    listening?.addEventListener('keydown', onSubmitPress, true)
+  })
+  onScopeDispose(() => listening?.removeEventListener('keydown', onSubmitPress, true))
+
+  return { keyShortcuts }
 }
