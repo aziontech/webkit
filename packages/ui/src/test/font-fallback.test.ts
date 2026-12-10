@@ -1,6 +1,6 @@
 import '../../../theme/dist/fonts.css'
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, inject, it } from 'vitest'
 
 const TEXT =
   'Deploy functions to every edge location in seconds, then watch requests, errors and latency stream back into one dashboard while the cache keeps every asset close to the people who load it.'
@@ -38,7 +38,19 @@ const lineBox = (family: string, weight: number) => {
   return box
 }
 
-describe('Rubik fallback face', () => {
+const LOCAL_FACES = ['Arial', 'Liberation Sans', 'Arimo', 'Helvetica']
+
+const hasLocalFace = await new globalThis.FontFace(
+  'Rubik Fallback Probe',
+  LOCAL_FACES.map((name) => `local('${name}')`).join(', ')
+)
+  .load()
+  .then(
+    () => true,
+    () => false
+  )
+
+describe.skipIf(!hasLocalFace && !inject('perfOnCi'))('Rubik fallback face', () => {
   it.each([300, 400, 500, 600, 700, 800, 900])(
     'sets text at weight %i in the space Rubik takes, so the swap shifts nothing',
     async (weight) => {

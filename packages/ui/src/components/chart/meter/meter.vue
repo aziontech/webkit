@@ -125,7 +125,7 @@
       <span
         aria-hidden="true"
         :data-testid="`${testId}__value`"
-        class="shrink-0 text-body-sm text-(--text-muted) tabular-nums data-[over]:text-(--danger-mark)"
+        class="shrink-0 text-body-sm text-(--text-muted) tabular-nums data-[over]:text-(--text-danger)"
         :data-over="over || null"
         >{{ valueText }}</span
       >

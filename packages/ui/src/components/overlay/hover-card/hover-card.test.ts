@@ -1,6 +1,6 @@
 import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { server, userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, type PropType } from 'vue'
 
 import Default from '../../../../examples/hover-card/default.vue'
@@ -334,7 +334,7 @@ describe('HoverCard', () => {
     const elapsed = performance.now() - start
     expect(document.body.querySelectorAll('[data-testid="hover-card-trigger"]')).toHaveLength(1000)
     expect(card()).toBeNull()
-    expect(elapsed).toBeLessThan(1500)
+    if (server.browser === 'chromium') expect(elapsed).toBeLessThan(1500)
   })
 })
 

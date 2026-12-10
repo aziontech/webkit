@@ -1690,6 +1690,14 @@ The owner approved three upgrades before 6.0 closes, because they change what co
 | 3   | `vue-router` 5 in the demos, the docs site and the `create` starter; check `vite-ssg`          | Done (F12-DEPS-3, F12-DEPS-4): ^5.6.1 everywhere; `vite-ssg` 28.3 already accepts it and stays                                                                                                                       |
 | 4   | `vite-ssg` 29 (`@unhead/vue` 3, `jsdom` 31) for the docs site                                  | Done (F12-SSG-1 to F12-SSG-3): ^29.1.0, `@unhead/vue` ^3.5.5, `jsdom` 31; no head call changed, the build sets `NODE_ENV` first; same bodies, head reordered                                                         |
 
+## Known failures, run "Phase 1-2", lane known-failures (2026-12-10)
+
+| Item                                                                                                      | Status                                                                   |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| The 9 tests the full suite still failed: `font-fallback`, `sources/open` hydration, Meter thresholds a11y | Done (F12-KF2-1 to F12-KF2-3)                                            |
+| `flow-diagram/composed` example used `Root.Part` from the `-root` entry                                   | Done (F12-KF2-4), with a standards test                                  |
+| Re-check every `KNOWN_FAILURES.md` row                                                                    | Done (F12-KF2-5): HoverCard row closed; Command 1k under load stays open |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
