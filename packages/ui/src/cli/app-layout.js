@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const NUXT_CONFIG_CANDIDATES = [
+const NUXT_CONFIG_CANDIDATES = [
   'nuxt.config.ts',
   'nuxt.config.js',
   'nuxt.config.mjs',
@@ -26,7 +26,7 @@ const readText = (path) => {
   }
 }
 
-export function normalizeSrcDir(raw) {
+function normalizeSrcDir(raw) {
   const dir = String(raw)
     .trim()
     .replace(/\\/g, '/')

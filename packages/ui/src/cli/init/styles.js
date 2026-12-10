@@ -55,7 +55,7 @@ const EARLIER_STYLE_ENTRIES = [
   'c45ab2a0f76cc676'
 ]
 
-export const styleEntryPath = (layout) => inSrc(layout, 'azion-ui.css')
+const styleEntryPath = (layout) => inSrc(layout, 'azion-ui.css')
 
 function registersAzionUi(css) {
   return (
