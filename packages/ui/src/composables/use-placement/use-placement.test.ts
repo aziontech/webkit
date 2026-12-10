@@ -7,6 +7,7 @@ import {
   type ComputePlacementInput,
   getClippingBoundary,
   type Rect,
+  usePanelStyleWriter,
   usePlacement
 } from './index'
 
@@ -506,5 +507,75 @@ describe('usePlacement listeners', () => {
     } finally {
       vi.restoreAllMocks()
     }
+  })
+})
+
+describe('usePanelStyleWriter', () => {
+  afterEach(() => {
+    document.body.querySelectorAll('[data-testid="ws-panel"]').forEach((el) => el.remove())
+  })
+
+  const renders = { count: 0 }
+
+  const Written = defineComponent({
+    setup() {
+      const triggerRef = ref<HTMLElement | null>(null)
+      const panelRef = ref<HTMLElement | null>(null)
+      const { panelStyle } = usePlacement({
+        triggerRef,
+        panelRef,
+        isOpen: ref(true),
+        side: 'bottom',
+        align: 'start'
+      })
+      usePanelStyleWriter(panelRef, panelStyle)
+      return () => {
+        renders.count += 1
+        return [
+          h(
+            'button',
+            {
+              ref: triggerRef,
+              type: 'button',
+              style: 'position:fixed;top:8px;left:8px;width:180px;height:32px'
+            },
+            'trigger'
+          ),
+          h(Teleport, { to: 'body' }, [
+            h('div', { ref: panelRef, 'data-testid': 'ws-panel', style: 'width:120px' }, 'panel')
+          ])
+        ]
+      }
+    }
+  })
+
+  const panel = () => document.body.querySelector<HTMLElement>('[data-testid="ws-panel"]')!
+
+  it('writes the placed style onto the panel and keeps its own inline style', async () => {
+    render(Written)
+    await nextTick()
+    await nextTick()
+    await nextTick()
+    const p = panel()
+    expect(p.style.position).toBe('fixed')
+    expect(p.style.getPropertyValue('--popup-origin')).not.toBe('')
+    expect(p.style.width).toBe('120px')
+    const tr = document.querySelector('button')!.getBoundingClientRect()
+    expect(p.getBoundingClientRect().top).toBeGreaterThanOrEqual(tr.bottom)
+  })
+
+  it('re-anchors on resize without rendering the host again', async () => {
+    render(Written)
+    await nextTick()
+    await nextTick()
+    await nextTick()
+    const before = panel().style.translate
+    document.querySelector('button')!.style.top = '200px'
+    renders.count = 0
+    window.dispatchEvent(new Event('resize'))
+    await nextTick()
+    await nextTick()
+    expect(panel().style.translate).not.toBe(before)
+    expect(renders.count).toBe(0)
   })
 })

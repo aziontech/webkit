@@ -4,7 +4,7 @@
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useMenuRoot } from '../../../composables/use-menu-root'
   import { useOpenState } from '../../../composables/use-open-state'
-  import { usePlacement } from '../../../composables/use-placement'
+  import { usePanelStyleWriter, usePlacement } from '../../../composables/use-placement'
   import type {
     DropdownMenuAlign,
     DropdownMenuItemData,
@@ -126,6 +126,7 @@
     autoSides: ['bottom', 'top'],
     onDismiss: () => setOpen(false)
   })
+  usePanelStyleWriter(panelEl, panelStyle)
 
   function focusTrigger() {
     triggerEl.value?.focus({ preventScroll: true })
@@ -183,7 +184,6 @@
     />
 
     <DropdownMenuPanel
-      :panel-style="panelStyle"
       :aria-labelledby="triggerEl?.id || triggerId"
       :busy="busy"
       @keydown="onPanelKeydown"
