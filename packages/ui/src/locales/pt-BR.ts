@@ -1219,7 +1219,6 @@ export const ptBR: Messages = {
     numberPlaceholder: 'Um número',
     numberFrom: 'A partir de {min}',
     listPlaceholder: 'Um valor por linha',
-    jsonPlaceholder: 'Um valor JSON',
     email: 'Informe um e-mail válido.',
     uri: 'Informe uma URL completa, como https://example.com.',
     date: 'Informe uma data no formato AAAA-MM-DD.',

@@ -86,6 +86,49 @@ const pickWidget = (
   return asked
 }
 
+const isConst = (option: unknown): option is SchemaFormSchema =>
+  isRecord(option) && (typeof option.const === 'string' || typeof option.const === 'number')
+
+const constChoices = (schema: SchemaFormSchema): SchemaFormSchema[] | null => {
+  if (schema.enum?.length || discriminatorOf(schema) || !Array.isArray(schema.oneOf)) return null
+  return schema.oneOf.length && schema.oneOf.every(isConst) ? schema.oneOf : null
+}
+
+const withChoices = (schema: SchemaFormSchema): SchemaFormSchema => {
+  const choices = constChoices(schema)
+  if (!choices) return schema
+  const titled = choices.filter((option) => typeof option.title === 'string')
+  return {
+    ...schema,
+    oneOf: undefined,
+    enum: choices.map((option) => option.const as string | number),
+    'x-enum-labels': Object.fromEntries(
+      titled.map((option) => [String(option.const), option.title as string])
+    )
+  }
+}
+
+const schemaLabels = (schema: SchemaFormSchema): Record<string, string> => {
+  const labels = schema['x-enum-labels']
+  if (Array.isArray(labels))
+    return Object.fromEntries(
+      (schema.enum ?? [])
+        .map((value, index) => [String(value), labels[index]])
+        .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    )
+  if (!isRecord(labels)) return {}
+  return Object.fromEntries(
+    Object.entries(labels).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string'
+    )
+  )
+}
+
+const enumLabels = (schema: SchemaFormSchema, ui: SchemaFormUi): Record<string, string> => ({
+  ...schemaLabels(schema),
+  ...(ui.labels ?? {})
+})
+
 const orderedKeys = (keys: string[], order: string[] | undefined) => {
   if (!order?.length) return keys
   const first = order.filter((key) => keys.includes(key))
@@ -216,7 +259,7 @@ function sectioned(
 
 function fieldNode(
   key: string,
-  child: SchemaFormSchema,
+  raw: SchemaFormSchema,
   ui: Record<string, SchemaFormUi>,
   path: string,
   uiPath: string,
@@ -225,6 +268,7 @@ function fieldNode(
 ): SchemaFormNode | null {
   const options = pathUi(ui, path, uiPath) ?? {}
   if (options.hidden === true) return null
+  const child = withChoices(raw)
   const type = resolveType(child)
   const widget = pickWidget(widgetOf(child, type), type, child, options)
   const readOnly = parentReadOnly || child.readOnly === true
@@ -241,6 +285,7 @@ function fieldNode(
     format: typeof child.format === 'string' ? child.format : '',
     placeholder: options.placeholder ?? '',
     options: Array.isArray(child.enum) ? child.enum : [],
+    optionLabels: enumLabels(child, options),
     itemType: itemTypeOf(child) ?? 'string',
     children: widget === 'fieldset' ? buildNodes(child, ui, path, readOnly, uiPath) : [],
     when: options.when,

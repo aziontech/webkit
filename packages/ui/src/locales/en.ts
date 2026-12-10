@@ -1047,7 +1047,6 @@ export const schemaForm = {
   numberPlaceholder: 'A number',
   numberFrom: 'From {min}',
   listPlaceholder: 'One value per line',
-  jsonPlaceholder: 'A JSON value',
   email: 'Enter a valid email address.',
   uri: 'Enter a full URL, such as https://example.com.',
   date: 'Enter a date as YYYY-MM-DD.',

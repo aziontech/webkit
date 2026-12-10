@@ -24,7 +24,7 @@
     },
     {
       "name": "RequestSchema",
-      "summary": "An OpenAPI request body: `oneOf` with a `discriminator` becomes a choice and the chosen variant's fields, `writeOnly` strings become password fields that keep the stored secret when left empty, `format` checks the email, URL and date, a string map (`additionalProperties`) is edited as key/value rows, and `ui[''].sections` folds the rest under Advanced settings.",
+      "summary": "The OpenAPI keywords a run-time schema may carry: `oneOf` with a `discriminator` becomes a choice and the chosen variant's fields, `writeOnly` strings become password fields that keep the stored secret when left empty, `format` checks the email, URL and date, a string map (`additionalProperties`) is edited as key/value rows, and `ui[''].sections` folds the rest under Advanced settings.",
       "file": "request-schema.vue"
     }
   ]
