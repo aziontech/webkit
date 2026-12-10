@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
+  import { PAGE_SKELETON_COPY, type PageSkeletonCopy } from '../page-skeleton-copy'
   import StatePageSkeleton from '../state-page-skeleton.vue'
   import SessionFields from './session-fields.vue'
 
@@ -10,9 +12,13 @@
   export interface SessionWireProps {
     /** The family of page drawn beside the navigation rail. */
     page: SessionWirePage
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageSkeletonCopy>
   }
 
-  defineProps<SessionWireProps>()
+  const props = withDefaults(defineProps<SessionWireProps>(), {
+    labels: () => ({})
+  })
 
   const navGroups = [
     { id: 'top', labelled: false, items: ['40%', '52%', '58%', '56%'] },
@@ -28,6 +34,8 @@
   const tableCells = ['18%', '15%', '9%', '17%', '11%', '8%']
 
   const detailTabs = ['6rem', '3rem', '7.5rem', '8rem', '9rem', '6.5rem']
+
+  const copy = computed<PageSkeletonCopy>(() => ({ ...PAGE_SKELETON_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -180,7 +188,10 @@
       v-else
       class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
     >
-      <StatePageSkeleton label="Session expired. Signing you out." />
+      <StatePageSkeleton
+        :label="copy.sessionExpired"
+        :labels="labels"
+      />
     </div>
   </div>
 </template>

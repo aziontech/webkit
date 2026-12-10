@@ -80,6 +80,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `page-skeleton-copy.ts`; pass `labels` with any key (`{ loadingOverview: 'Carregando a visão geral.' }`) to replace it.
 - **Bands:** no visible text. The wire has nothing to read.
 - **Screen-reader status (session):** states what is happening, as a sentence: `Session expired. Signing you out.`
 - **Screen-reader status (page):** names what is loading: `Loading the overview.` on the Overview wire, `Loading Home.` on the Onboarding wire.
