@@ -188,20 +188,28 @@ const applyEdits = (src, edits) =>
     .sort((a, b) => b.at - a.at)
     .reduce((out, edit) => `${out.slice(0, edit.at)}${edit.text}${out.slice(edit.at)}`, src)
 
-const hasHtmlLang = (src) => /\bhtmlAttrs\b[\s\S]*?\blang\b/.test(src)
+const quoteOf = (src) =>
+  /^import\b[^\n]*"/m.test(src) && !/^import\b[^\n]*'/m.test(src) ? '"' : "'"
+
+const pluginNames = (src) => ({
+  tailwind: importedName(src, TAILWIND_SPECIFIER) ?? 'tailwindcss',
+  plugin: importedName(src, PLUGIN_SPECIFIER) ?? 'azionUi'
+})
+
+function htmlLangState(src, entries) {
+  if (/\bhtmlAttrs\b[\s\S]*?\blang\b/.test(src)) return 'kept'
+  return entries.has('app') ? 'advise' : 'added'
+}
 
 function editConfig(src, needs) {
   const object = findConfigObject(src)
   const { entries, last } = topLevelEntries(src, object)
   if (needs.vite && entries.has('vite')) refuse('it already has a `vite` entry to merge into')
-  const quote = /^import\b[^\n]*"/m.test(src) && !/^import\b[^\n]*'/m.test(src) ? '"' : "'"
-  const names = {
-    tailwind: importedName(src, TAILWIND_SPECIFIER) ?? 'tailwindcss',
-    plugin: importedName(src, PLUGIN_SPECIFIER) ?? 'azionUi'
-  }
+  const quote = quoteOf(src)
+  const names = pluginNames(src)
   const indent = entryIndent(src, entries, object.open)
   const css = needs.css ? cssEdit(src, entries.get('css'), quote) : null
-  const htmlLang = hasHtmlLang(src) ? 'kept' : entries.has('app') ? 'advise' : 'added'
+  const htmlLang = htmlLangState(src, entries)
   const wanted = { css: needs.css && !css, lang: htmlLang === 'added', vite: needs.vite }
   const added = newEntries(wanted, indent, quote, names)
   const edits = css ? [css] : []
