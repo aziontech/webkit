@@ -67,6 +67,10 @@ export const VERSION_COPY = {
   editable: 'Editable',
   readOnly: 'Read-only',
   redeploy: 'Redeploy',
+  deployTitle: (name: string) => `Deploy ${name}?`,
+  deployDescription: (name: string) =>
+    `Deploying makes ${name} the version that serves traffic. The version serving now stays in the version history, so you can redeploy it later.`,
+  deployVersion: (name: string) => `Deploy ${name}`,
   revertTitle: (name: string) => `Revert to ${name}?`,
   revertDescription: (viewed: string, deployed: string) =>
     `Reverting deploys ${viewed} to Production in place of ${deployed}. ${deployed} stays in the version history, so you can redeploy it later.`,

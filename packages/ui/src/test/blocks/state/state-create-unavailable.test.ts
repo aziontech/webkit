@@ -54,6 +54,23 @@ describe('state/state-create-unavailable', () => {
     expect((view.getByLabelText('Terminal command') as HTMLInputElement).value).toBe('azion deploy')
   })
 
+  it('reads its heading, empty state and way back from the catalog, which labels replace', () => {
+    const view = render(StateCreateUnavailable, {
+      props: {
+        labels: {
+          title: 'New network list',
+          emptyTitle: "Network lists can't be made here",
+          emptyDescription: 'Use the CLI instead.',
+          backLabel: 'Back to Network lists'
+        }
+      }
+    })
+    expect(view.getByRole('heading', { level: 1, name: 'New network list' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: "Network lists can't be made here" })).toBeTruthy()
+    expect(view.container.textContent).toContain('Use the CLI instead.')
+    expect(view.getByRole('link', { name: /Back to Network lists/ })).toBeTruthy()
+  })
+
   it('NoEndpoint says no surface can create it and draws no CLI row', async () => {
     const view = render(NoEndpoint)
     expect(view.getByRole('heading', { name: "Resources can't be created yet" })).toBeTruthy()

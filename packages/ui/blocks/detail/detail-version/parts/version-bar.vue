@@ -166,16 +166,16 @@
             key="deploy-dialog"
             v-else-if="liveUnknown"
             v-model:open="confirmOpen"
-            :title="`Deploy ${viewed.name}?`"
-            :description="`Deploying makes ${viewed.name} the version that serves traffic. The version serving now stays in the version history, so you can redeploy it later.`"
-            :confirm-label="`Deploy ${viewed.name}`"
+            :title="copy.deployTitle(viewed.name)"
+            :description="copy.deployDescription(viewed.name)"
+            :confirm-label="copy.deployVersion(viewed.name)"
             variant="primary"
             size="medium"
             @confirm="confirmDeploy"
           >
             <template #trigger>
               <Button
-                :label="`Deploy ${viewed.name}`"
+                :label="copy.deployVersion(viewed.name)"
                 variant="primary"
                 size="medium"
                 icon="az az-cloud-upload"

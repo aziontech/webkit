@@ -341,6 +341,29 @@ describe('detail-version#LiveUnknown', () => {
     expect(view.emitted('redeploy')).toHaveLength(1)
     expect(view.emitted('revert')).toBeUndefined()
   })
+
+  it('rewords the deploy confirmation through labels', async () => {
+    const versions = [
+      {
+        id: 'B0OLD001',
+        name: 'B0OLD001',
+        state: 'ready' as const,
+        comment: 'Old',
+        author: '',
+        createdAt: ''
+      }
+    ]
+    const labels = {
+      deployVersion: (name: string) => `Ship ${name}`,
+      deployTitle: (name: string) => `Ship ${name} now?`,
+      deployDescription: (name: string) => `${name} goes live.`
+    }
+    const view = render(DetailVersion, { props: { versions, versionId: 'B0OLD001', labels } })
+    await fireEvent.click(view.getByRole('button', { name: 'Ship B0OLD001' }))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Ship B0OLD001 now?' })
+    expect(dialog.textContent).toContain('B0OLD001 goes live.')
+    expect(within(dialog).getByRole('button', { name: 'Ship B0OLD001' })).toBeTruthy()
+  })
 })
 
 describe('detail-version read-only Settings tab', () => {

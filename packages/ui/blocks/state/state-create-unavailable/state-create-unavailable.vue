@@ -12,17 +12,17 @@
   export type CreateUnavailableLabels = Partial<CreateUnavailableCopy>
 
   export interface CreateUnavailableProps {
-    /** The page heading, the create route's own name. */
+    /** The page heading, the create route's own name; empty reads the catalog. */
     title?: string
-    /** What cannot be done here, in the empty state's heading. */
+    /** What cannot be done here, in the empty state's heading; empty reads the catalog. */
     emptyTitle?: string
-    /** Why, and what the person can still do, in one or two sentences. */
+    /** Why, and what the person can still do, in one or two sentences; empty reads the catalog. */
     emptyDescription?: string
     /** A command that creates the resource from a terminal; empty hides the CLI row. */
     command?: string
     /** Where the list of this resource lives. */
     backHref?: string
-    /** The label of the way back to the list. */
+    /** The label of the way back to the list; empty reads the catalog. */
     backLabel?: string
     /** Where Documentation goes; it opens in a new tab. */
     docsHref?: string
@@ -31,13 +31,12 @@
   }
 
   const props = withDefaults(defineProps<CreateUnavailableProps>(), {
-    title: 'Create resource',
-    emptyTitle: "Resources can't be created here yet",
-    emptyDescription:
-      'This console has no form for resources yet. Create one with the Azion CLI, and it shows up in your list to view and manage here.',
+    title: '',
+    emptyTitle: '',
+    emptyDescription: '',
     command: 'azion deploy',
     backHref: '/resources',
-    backLabel: 'Back to Resources',
+    backLabel: '',
     docsHref: 'https://example.com/docs/resources',
     labels: () => ({})
   })
@@ -58,19 +57,19 @@
     class="layout-boundary"
   >
     <div class="layout-column flex flex-col">
-      <PageHeader :title="title" />
+      <PageHeader :title="title || copy.title" />
       <section class="layout-section-start">
         <Card :padded="false">
           <template #default>
             <EmptyState
               icon="az az-circle-off"
-              :title="emptyTitle"
-              :description="emptyDescription"
+              :title="emptyTitle || copy.emptyTitle"
+              :description="emptyDescription || copy.emptyDescription"
             >
               <template #actions>
                 <div class="flex w-full flex-col gap-(--spacing-xs) md:w-fit md:flex-row">
                   <Button
-                    :label="backLabel"
+                    :label="backLabel || copy.backLabel"
                     icon="az az-arrow-left"
                     variant="secondary"
                     size="medium"
