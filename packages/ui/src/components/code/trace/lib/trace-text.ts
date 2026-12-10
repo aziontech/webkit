@@ -22,14 +22,16 @@ export function spanLabel(
   row: TracePlaced,
   slowestId: string,
   t: Translate,
-  format: (ms: number) => string
+  format: (ms: number) => string,
+  durationFirst = false
 ): string {
   const { span } = row
+  const timing = durationFirst
+    ? [format(span.duration), span.service ?? '', `+${format(span.start)}`]
+    : [span.service ?? '', `+${format(span.start)}`, format(span.duration)]
   return [
     span.name,
-    span.service ?? '',
-    `+${format(span.start)}`,
-    format(span.duration),
+    ...timing,
     statusLabel(t, span.status),
     span.id === slowestId ? t('trace.slowest') : '',
     row.critical ? t('trace.criticalPath') : '',

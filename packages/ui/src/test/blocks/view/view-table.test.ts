@@ -1,3 +1,4 @@
+import { userEvent } from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
@@ -143,6 +144,25 @@ describe('view/view-table block', () => {
         expect(document.activeElement?.textContent).toContain(nextName)
       })
       expect(view.emitted<unknown[]>('delete')).toHaveLength(1)
+    })
+
+    it('reaches the row menu by keyboard and returns focus to its trigger when the delete is canceled', async () => {
+      const user = userEvent.setup()
+      render(ViewTable)
+      await waitFor(() => expect(bodyRows().length).toBeGreaterThan(2))
+      const row = bodyRows()[1]!
+      const trigger = row.querySelector<HTMLElement>('[data-testid="table-cell-actions__trigger"]')!
+      row.focus()
+      for (let step = 0; step < 8 && document.activeElement !== trigger; step++)
+        await user.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(trigger)
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(document.body.querySelector('[role=menu]')).not.toBeNull())
+      await user.keyboard('{End}{Enter}')
+      await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).not.toBeNull())
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
+      await waitFor(() => expect(document.activeElement).toBe(trigger))
     })
 
     it('opens the focused row on Enter as View details does', async () => {

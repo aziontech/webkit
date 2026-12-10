@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
+import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Component, defineComponent, h } from 'vue'
 
@@ -164,10 +165,20 @@ describe('detail/detail-resource', () => {
 
   it('opens the other domains from a native button with the touch layer', () => {
     const view = render(Service)
-    const more = view.getByRole('button', { name: 'Show all 8 generated hostnames' })
+    const more = view.getByRole('button', { name: '+7, show all 8 generated hostnames' })
     expect(more.textContent).toContain('+7')
     expect(more.tagName).toBe('BUTTON')
     expect(more.querySelector('[data-slot="touch-target"]')).toBeTruthy()
+  })
+
+  it('names the other domains button starting with the count it shows', async () => {
+    const view = render(Service)
+    const more = view.getByRole('button', { name: /generated hostnames$/ })
+    const results = await axe.run(more, {
+      runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+    })
+    expect(results.violations).toEqual([])
+    expect(results.passes.map((rule) => rule.id)).toContain('label-content-name-mismatch')
   })
 })
 

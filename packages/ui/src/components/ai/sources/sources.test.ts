@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { render, waitFor } from '@testing-library/vue'
+import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import { createSSRApp } from 'vue'
 
@@ -37,6 +38,17 @@ describe('Sources', () => {
     expect(render(Sources).queryByTestId('sources')).toBeNull()
   })
 
+  it('keeps the visible pill text inside its name when the marks are letters', async () => {
+    const { container, getByTestId } = render(Sources, {
+      props: { items: [{ title: 'Spec', href: 'https://www.w3.org/' }, ...items] }
+    })
+    expect(getByTestId('sources__trigger')).toMatchTextContent('Sources')
+    const results = await axe.run(container, {
+      runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+    })
+    expect(results.violations).toEqual([])
+  })
+
   it('titles the pill with the count and starts closed', async () => {
     const { findByTestId, getByRole } = render(Sources, { props: { items } })
     await findByTestId('sources__host')
@@ -65,8 +77,8 @@ describe('Sources', () => {
     })
     const marks = getAllByTestId('sources__mark')
     expect(marks).toHaveLength(3)
-    expect(marks[0]).toMatchTextContent('A')
-    expect(marks[1]).toMatchTextContent('C')
+    expect(marks[0]).toHaveAttribute('data-letter', 'A')
+    expect(marks[1]).toHaveAttribute('data-letter', 'C')
     expect(marks[2]?.querySelector('i')).toHaveClass('az-github')
     expect(marks[0]?.closest('[aria-hidden="true"]')).not.toBeNull()
   })
@@ -191,7 +203,8 @@ describe('Sources', () => {
       expect(mark).toHaveAttribute('data-type', 'image')
       expect(mark.querySelector('img')).toHaveAttribute('alt', '')
       await waitFor(() => expect(mark).toHaveAttribute('data-type', 'letter'))
-      expect(mark).toMatchTextContent('E')
+      expect(mark).toHaveAttribute('data-letter', 'E')
+      expect(mark.textContent).toBe('')
       expect(mark).toHaveAttribute('data-hue')
     })
 

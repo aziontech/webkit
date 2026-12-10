@@ -113,6 +113,7 @@
               :class="LEVEL_DOT_CLASS"
             />
             <span :data-testid="`${testId}__level-name`">{{ name }}</span>
+            {{ ' ' }}
             <span
               :data-testid="`${testId}__level-count`"
               class="tabular-nums text-(--text-default)"

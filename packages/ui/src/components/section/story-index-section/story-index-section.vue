@@ -213,7 +213,9 @@
   }
 
   const cardLabel = (item: StoryIndexSectionItem): string => {
-    const name = props.linkLabel ? `${props.linkLabel}: ${item.client.name}` : item.client.name
+    const name = [item.client.name, item.category, item.description, props.linkLabel]
+      .filter(Boolean)
+      .join(', ')
     return item.target === '_blank' ? `${name} ${t('common.newTab')}` : name
   }
 
@@ -309,9 +311,11 @@
                 />
               </span>
               <span class="text-overline-sm text-(--text-muted)">{{ item.category }}</span>
+              {{ ' ' }}
               <span class="text-pretty text-body-sm text-(--text-default)">
                 {{ item.description }}
               </span>
+              <template v-if="linkLabel">{{ ' ' }}</template>
               <span
                 v-if="linkLabel"
                 aria-hidden="true"

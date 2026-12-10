@@ -1,4 +1,5 @@
 import { fireEvent, render, within } from '@testing-library/vue'
+import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
@@ -478,9 +479,24 @@ describe('Trace', () => {
         'b',
         'a1'
       ])
-      expect(options[2]?.getAttribute('aria-label')).toBe('encode, +220 ms, 1.50 s, Failed')
+      expect(options[2]?.getAttribute('aria-label')).toBe('encode, 1.50 s, +220 ms, Failed')
       expect(options[2]?.getAttribute('data-status')).toBe('error')
       expect(options[0]?.getAttribute('tabindex')).toBe('0')
+    })
+
+    it('names each timeline span with the words its bar shows first, name then duration', async () => {
+      const view = render(Views)
+      await fireEvent.click(
+        within(view.getByRole('radiogroup', { name: 'View' })).getByText('Timeline')
+      )
+      const options = view.getAllByRole('option')
+      expect(options.length).toBeGreaterThan(0)
+      for (const option of options) {
+        const results = await axe.run(option, {
+          runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+        })
+        expect(results.violations, option.getAttribute('aria-label') ?? '').toEqual([])
+      }
     })
 
     it('moves through the timeline in start order and selects with Enter', async () => {

@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { render, screen, waitFor, within } from '@testing-library/vue'
+import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -84,6 +85,11 @@ const band = (props: Record<string, unknown> = {}) =>
     }
   })
 
+const cardName = (client: string): string => {
+  const item = items.find((entry) => entry.client.name === client)
+  return item ? `${client}, ${item.category}, ${item.description}, Read story` : client
+}
+
 const cardNames = (getByRole: ReturnType<typeof band>['getByRole']) =>
   Array.from(getByRole('list', { name: LIST }).querySelectorAll('a')).map((a) =>
     a.getAttribute('aria-label')
@@ -134,8 +140,8 @@ describe('StoryIndexSection', () => {
   it('renders one card per story, in order, named by its client', () => {
     const { getByRole } = band()
 
-    expect(cardNames(getByRole)).toEqual(items.map((item) => `Read story: ${item.client.name}`))
-    const first = getByRole('link', { name: 'Read story: GPA' })
+    expect(cardNames(getByRole)).toEqual(items.map((item) => cardName(item.client.name)))
+    const first = getByRole('link', { name: cardName('GPA') })
     expect(first.getAttribute('href')).toBe('/success-cases/gpa')
     expect(first.querySelector('img')?.getAttribute('src')).toBe('/logos/gpa.svg')
   })
@@ -145,7 +151,7 @@ describe('StoryIndexSection', () => {
 
     await userEvent.type(getByRole('textbox', { name: SEARCH.searchAriaLabel }), 'news')
 
-    expect(cardNames(getByRole)).toEqual(['Read story: Exame'])
+    expect(cardNames(getByRole)).toEqual([cardName('Exame')])
   })
 
   it('announces the number of matching stories after a search, and none when nothing matches', async () => {
@@ -176,10 +182,10 @@ describe('StoryIndexSection', () => {
     const { getByRole } = band()
 
     await pick('Solution', 'Secure')
-    expect(cardNames(getByRole)).toEqual(['Read story: GPA', 'Read story: Axur'])
+    expect(cardNames(getByRole)).toEqual([cardName('GPA'), cardName('Axur')])
 
     await pick('Industry', 'Tech')
-    expect(cardNames(getByRole)).toEqual(['Read story: Axur'])
+    expect(cardNames(getByRole)).toEqual([cardName('Axur')])
   })
 
   it('shows the empty state when nothing matches, and its action clears every filter', async () => {
@@ -213,7 +219,7 @@ describe('StoryIndexSection', () => {
   it('lists one page and reveals the next with the load-more button', async () => {
     const { getByRole, queryByRole } = band({ pageSize: 2 })
 
-    expect(cardNames(getByRole)).toEqual(['Read story: GPA', 'Read story: Axur'])
+    expect(cardNames(getByRole)).toEqual([cardName('GPA'), cardName('Axur')])
 
     await userEvent.click(getByRole('button', { name: 'Load more' }))
     expect(cardNames(getByRole)).toHaveLength(items.length)
@@ -251,7 +257,7 @@ describe('StoryIndexSection', () => {
     const { getByRole } = band()
 
     await pick('Industry', 'Tech')
-    expect(cardNames(getByRole)).toEqual(['Read story: Axur'])
+    expect(cardNames(getByRole)).toEqual([cardName('Axur')])
 
     await pick('Industry', 'All industries')
     expect(cardNames(getByRole)).toHaveLength(items.length)
@@ -322,19 +328,28 @@ describe('StoryIndexSection', () => {
       off.unmount()
 
       const { getByRole } = band({ seedFromQuery: true })
-      await waitFor(() => expect(cardNames(getByRole)).toEqual(['Read story: Exame']))
+      await waitFor(() => expect(cardNames(getByRole)).toEqual([cardName('Exame')]))
     } finally {
       window.history.replaceState(null, '', before)
     }
   })
 
+  it('names every card with the words it shows, so speech input reaches it', async () => {
+    const { getByRole } = band()
+    const results = await axe.run(getByRole('list', { name: LIST }), {
+      runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+    })
+    expect(results.violations).toEqual([])
+    expect(results.passes.map((rule) => rule.id)).toContain('label-content-name-mismatch')
+  })
+
   it('opens a _blank story in a new tab and says so in its name', () => {
     const { getByRole } = band({ items: [{ ...items[0], target: '_blank' }, items[1]] })
 
-    const link = getByRole('link', { name: 'Read story: GPA (opens in a new tab)' })
+    const link = getByRole('link', { name: `${cardName('GPA')} (opens in a new tab)` })
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
-    expect(getByRole('link', { name: 'Read story: Axur' }).hasAttribute('target')).toBe(false)
+    expect(getByRole('link', { name: cardName('Axur') }).hasAttribute('target')).toBe(false)
   })
 
   it('omits the toolbar when there is no search and no facet', () => {

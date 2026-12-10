@@ -294,23 +294,23 @@ after them each name the workaround the console carries today.
 
 ### V2.1 Components
 
-| Component                                         | Problem                                                                                                                           | In the console                                           |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `PageHeader`                                      | Always renders an `h1`; no way to use it as a tab heading under the page's own `h1`                                               | A tab has the tab name as its `h1`                       |
-| `Toast` in a Vite dev server                      | The app's `toast()` and the mounted region load two copies of the store (prebundled and source), so no toast renders              | Worked around: `optimizeDeps.exclude: ['@aziontech/ui']` |
-| `CodeEditor`                                      | An app shortcut such as Ctrl Enter never fires with focus in Monaco; there is no `submit` hook                                    | Worked around: a Monaco command registered on `ready`    |
-| `Select`                                          | Ctrl Enter on a focused trigger opens the list instead of submitting the form                                                     | Open                                                     |
-| `Select.Item`                                     | An icon in the footer slot never renders                                                                                          | Open                                                     |
-| `PropertyFilter`                                  | After a token is added the suggestion list reopens over the token row; Enter on a typed property name makes a free-text token     | Open                                                     |
-| `useCollection` with `routerAdapter`, server mode | Every sort or filter change fetches twice                                                                                         | Open                                                     |
-| `StatTile` in a chartless group                   | A `null` value draws a "No data" chart band and grows the tile; the guideline says it reads as a dash                             | Open                                                     |
-| `LanguageSelect`                                  | Always shows search, against the rule that search starts past 7 options                                                           | Open                                                     |
-| `TableCellStatus`                                 | No loading state                                                                                                                  | Open                                                     |
-| `SettingsGroup`                                   | The copy-link button is named "Copy link to Advanced", colliding with the "Advanced" disclosure by accessible name                | Open                                                     |
-| `ConsoleLayout`                                   | Navigation header, footer and account sit outside a landmark (axe `region`, 48 screens)                                           | Open                                                     |
-| `DataTable`                                       | The action column `th` has no accessible name (axe `empty-table-header`); `TableBody` warns "Transition renders non-element root" | Open                                                     |
-| Focused bar account button                        | axe `label-content-name-mismatch`                                                                                                 | Open                                                     |
-| Monaco theme                                      | One token fails contrast (axe `color-contrast`)                                                                                   | Open                                                     |
+| Component                                         | Problem                                                                                                                           | In the console                                                                      |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `PageHeader`                                      | Always renders an `h1`; no way to use it as a tab heading under the page's own `h1`                                               | A tab has the tab name as its `h1`                                                  |
+| `Toast` in a Vite dev server                      | The app's `toast()` and the mounted region load two copies of the store (prebundled and source), so no toast renders              | Worked around: `optimizeDeps.exclude: ['@aziontech/ui']`                            |
+| `CodeEditor`                                      | An app shortcut such as Ctrl Enter never fires with focus in Monaco; there is no `submit` hook                                    | Worked around: a Monaco command registered on `ready`                               |
+| `Select`                                          | Ctrl Enter on a focused trigger opens the list instead of submitting the form                                                     | Open                                                                                |
+| `Select.Item`                                     | An icon in the footer slot never renders                                                                                          | Open                                                                                |
+| `PropertyFilter`                                  | After a token is added the suggestion list reopens over the token row; Enter on a typed property name makes a free-text token     | Open                                                                                |
+| `useCollection` with `routerAdapter`, server mode | Every sort or filter change fetches twice                                                                                         | Open                                                                                |
+| `StatTile` in a chartless group                   | A `null` value draws a "No data" chart band and grows the tile; the guideline says it reads as a dash                             | Open                                                                                |
+| `LanguageSelect`                                  | Always shows search, against the rule that search starts past 7 options                                                           | Open                                                                                |
+| `TableCellStatus`                                 | No loading state                                                                                                                  | Open                                                                                |
+| `SettingsGroup`                                   | The copy-link button is named "Copy link to Advanced", colliding with the "Advanced" disclosure by accessible name                | Open                                                                                |
+| `ConsoleLayout`                                   | Navigation header, footer and account sit outside a landmark (axe `region`, 48 screens)                                           | Done (F12-KF-3, the Sidebar `nav` landmark); the re-run of F12-AX finds no `region` |
+| `DataTable`                                       | The action column `th` has no accessible name (axe `empty-table-header`); `TableBody` warns "Transition renders non-element root" | Header named (F12-KF-3); the Transition warning is not an axe finding               |
+| Focused bar account button                        | axe `label-content-name-mismatch`                                                                                                 | Done (F12-AX-1)                                                                     |
+| Monaco theme                                      | One token fails contrast (axe `color-contrast`)                                                                                   | Done (F12-AX-3)                                                                     |
 
 ### V2.2 Blocks
 
@@ -498,3 +498,33 @@ Agent and the status foot (the P2 row "Shell regions marked required"); the firs
 Home's loading owner, the drawer opened from a URL flag, two breadcrumbs on one page and the
 `fieldset` wrapper (V1.1 and V1.2). The account button's initials against its name (V2.1) was tried
 and left for the owner: axe compares the visible text, so hiding the avatar does not satisfy it.
+
+## Status after the a11y-sweep lane (2026-12-10)
+
+Done (decisions F12-AX-1 to F12-AX-12 in `DECISIONS.md`): the a11y harness now also runs axe
+`label-content-name-mismatch` (label in name, WCAG 2.5.3), which axe marks experimental and the tag
+filter had skipped. The sweep over every block and example, light and dark, found that rule on the
+focused bar account button, the Sources and Citation chips, the LogViewer level toggles, the
+ConversationHistory group headers, the Trace timeline bars, the story card links of
+`StoryIndexSection` and `ClientStoryColumnsSection` and the `+N` hostnames button of
+`detail/detail-resource`, and `color-contrast` on the Monaco bracket colours and on a Meter value
+past its limit. Each is fixed in the component or block, with a test that fails without the fix.
+
+- Keyboard: focus reaches the page heading after a route change from the command palette or the
+  compact drawer (F12-CS-1), immediate or late; a row menu's Delete confirmation closes on `Esc` and
+  focus returns to the row's actions trigger; tabs follow the shared tabs pattern check; dialogs and
+  drawers return focus to their trigger.
+- The `region` and `empty-table-header` rows were fixed by lane kit-fixes (F12-KF-3); the re-run finds
+  neither.
+
+What the harness does not count as a finding, and why (F12-AX-8, F12-AX-12):
+
+| Case                                                                      | Reason                                                                                                                             |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| A tree parent row                                                         | axe reads the child rows inside it as its label; the row's own words are in its name                                               |
+| A conversation row with its metadata                                      | the metadata is the row's `aria-describedby` description, not its label                                                            |
+| A link around an illustration (`MediaSplit` media link)                   | the words drawn in the `svg` or `role=img` are part of a picture, not the link's label                                             |
+| A media link around an inert console mock-up (`MediaSplitSection` widget) | the mock-up is an `inert`, `aria-hidden` picture of a console; the link repeats the band's primary action and takes no focus       |
+| The account switcher of `shell/shell-console`                             | the initials belong to the `Avatar`, a `role=img` already named by the account; the account name it shows is in the button's name  |
+| Monaco view lines reported `incomplete` for contrast                      | the layered DOM defeats axe's background lookup; `code-editor-monaco.test.ts` measures every token at 4.5:1 in both themes instead |
+| A middle dot between two words                                            | axe keeps `·` as text, so the dot is drawn as generated content                                                                    |
