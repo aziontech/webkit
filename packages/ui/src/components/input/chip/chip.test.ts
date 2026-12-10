@@ -35,7 +35,7 @@ describe('Chip', () => {
   it('shows the label prop text via the label sub-node', () => {
     const { getByTestId } = render(Chip, { props: { label: 'Production' } })
 
-    expect(getByTestId('chip__label')).toHaveTextContent('Production')
+    expect(getByTestId('chip__label')).toMatchTextContent('Production')
   })
 
   it('renders default-slot content in place of the label fallback', () => {
@@ -46,8 +46,8 @@ describe('Chip', () => {
 
     // Slot wins: the label sub-node is not rendered when the slot is present.
     expect(queryByTestId('chip__label')).toBeNull()
-    expect(getByTestId('chip')).toHaveTextContent('Slotted')
-    expect(getByTestId('chip')).not.toHaveTextContent('Fallback')
+    expect(getByTestId('chip')).toMatchTextContent('Slotted')
+    expect(getByTestId('chip')).not.toMatchTextContent('Fallback')
   })
 
   it('sets data-size to the provided size token', () => {
@@ -63,7 +63,7 @@ describe('Chip', () => {
     })
 
     expect(getByTestId('my-chip').tagName).toBe('SPAN')
-    expect(getByTestId('my-chip__label')).toHaveTextContent('Env')
+    expect(getByTestId('my-chip__label')).toMatchTextContent('Env')
     expect(getByTestId('my-chip__remove')).toBeInTheDocument()
   })
 

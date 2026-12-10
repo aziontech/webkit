@@ -31,7 +31,7 @@ describe('AgentSetupCard', () => {
 
   it('shows the Azion docs command with the token placeholder and a link to create a token', () => {
     const { getByTestId } = render(AgentSetupCard)
-    expect(getByTestId('agent-setup-card__command')).toHaveTextContent(
+    expect(getByTestId('agent-setup-card__command')).toMatchTextContent(
       'claude mcp add "azion-docs" "https://docs-mcp.azion.com/mcp" -t http -s user -H "Authorization: Token [TOKEN VALUE]"'
     )
     expect(getByTestId('agent-setup-card__token')).toHaveAttribute(
@@ -54,7 +54,7 @@ describe('AgentSetupCard', () => {
     const { getByTestId, queryByTestId } = render(AgentSetupCard, {
       props: { token: 'azion123', agent: 'gemini-cli' }
     })
-    expect(getByTestId('agent-setup-card__command')).toHaveTextContent(
+    expect(getByTestId('agent-setup-card__command')).toMatchTextContent(
       'gemini mcp add --transport http -s user --header "Authorization: Token azion123" azion-docs https://docs-mcp.azion.com/mcp'
     )
     expect(queryByTestId('agent-setup-card__token')).toBeNull()
@@ -66,7 +66,7 @@ describe('AgentSetupCard', () => {
     await user.click(getByRole('radio', { name: 'Cursor' }))
     expect(emitted('update:agent')).toEqual([['cursor']])
     await waitFor(() =>
-      expect(getByTestId('agent-setup-card__command')).toHaveTextContent('~/.cursor/mcp.json')
+      expect(getByTestId('agent-setup-card__command')).toMatchTextContent('~/.cursor/mcp.json')
     )
   })
 
@@ -75,7 +75,7 @@ describe('AgentSetupCard', () => {
       props: { title: 'Connect your agent', description: 'One short line.' }
     })
     expect(getByRole('heading', { level: 2, name: 'Connect your agent' })).toBeTruthy()
-    expect(getByTestId('agent-setup-card')).toHaveTextContent('One short line.')
+    expect(getByTestId('agent-setup-card')).toMatchTextContent('One short line.')
   })
 
   it('emits copy-command with the picked agent when the setup is copied', async () => {
@@ -116,7 +116,7 @@ describe('AgentSetupCard', () => {
     const { getByRole, getByTestId } = render(AgentSetupCard, {
       props: { prompt: 'Custom.', mcpUrl: 'https://mcp.example.com' }
     })
-    expect(getByTestId('agent-setup-card__command')).toHaveTextContent('https://mcp.example.com')
+    expect(getByTestId('agent-setup-card__command')).toMatchTextContent('https://mcp.example.com')
     await fireEvent.click(getByRole('button', { name: 'Copy first prompt' }))
     await waitFor(() => expect(write).toHaveBeenCalledWith('Custom.'))
   })
@@ -144,15 +144,15 @@ describe('AgentSetupCard', () => {
     none.unmount()
     const waiting = render(AgentSetupCard, { props: { connection: { status: 'pending' } } })
     expect(waiting.getByTestId('agent-setup-card__status')).toHaveAttribute('role', 'status')
-    expect(waiting.getByTestId('agent-setup-card__status')).toHaveTextContent(
+    expect(waiting.getByTestId('agent-setup-card__status')).toMatchTextContent(
       'Waiting for Claude Code'
     )
     waiting.unmount()
     const done = render(AgentSetupCard, {
       props: { connection: { status: 'success', agent: 'opencode' } }
     })
-    expect(done.getByTestId('agent-setup-card__status')).toHaveTextContent('Connected')
-    expect(done.getByTestId('agent-setup-card__status')).toHaveTextContent(
+    expect(done.getByTestId('agent-setup-card__status')).toMatchTextContent('Connected')
+    expect(done.getByTestId('agent-setup-card__status')).toMatchTextContent(
       'OpenCode reached your account.'
     )
   })

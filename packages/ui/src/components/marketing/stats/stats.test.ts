@@ -122,7 +122,7 @@ describe('Stats', () => {
         (el) => el.textContent
       )
     ).toEqual(['42'])
-    expect(container.querySelector('figcaption')).toHaveTextContent('Regions')
+    expect(container.querySelector('figcaption')).toMatchTextContent('Regions')
   })
 
   it('defaults the size to medium', () => {

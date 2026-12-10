@@ -43,7 +43,7 @@ describe('AgentQuestion', () => {
     const group = getByRole('group', { name: 'Use <b>x</b>?' })
     expect(group).toHaveAccessibleDescription('The rule set exists in both workloads.')
     const title = getByTestId('agent-question__title')
-    expect(title.querySelector('code')).toHaveTextContent('<b>x</b>')
+    expect(title.querySelector('code')).toMatchTextContent('<b>x</b>')
     expect(title.querySelector('b')).toBeNull()
     expect(getByText('The rule set exists in both workloads.')).toBeTruthy()
   })
@@ -65,7 +65,7 @@ describe('AgentQuestion', () => {
   it('renders each option label in a bdi, keeping its description', () => {
     const { getByRole, getByText } = render(AgentQuestion, { props: base })
     const label = getByRole('radio', { name: 'Production' }).closest('label')!
-    expect(label.querySelector('bdi')).toHaveTextContent('Production')
+    expect(label.querySelector('bdi')).toMatchTextContent('Production')
     expect(getByText('Serves live traffic.')).toBeTruthy()
     expect(getByRole('radio', { name: 'Production' })).toHaveAccessibleDescription(
       'Serves live traffic.'
@@ -191,11 +191,11 @@ describe('AgentQuestion', () => {
     })
     const field = getByRole('textbox')
     const line = getByTestId('agent-question__error')
-    expect(line).toHaveTextContent('The answer could not be sent. Try again.')
+    expect(line).toMatchTextContent('The answer could not be sent. Try again.')
     expect(field).toHaveAttribute('aria-invalid', 'true')
     expect(field.getAttribute('aria-describedby')).toContain(line.id)
     await rerender({ error: 'Enter a domain such as example.com.' })
-    expect(getByTestId('agent-question__error')).toHaveTextContent(
+    expect(getByTestId('agent-question__error')).toMatchTextContent(
       'Enter a domain such as example.com.'
     )
     expect(announced()).toBe('Enter a domain such as example.com.')
@@ -246,7 +246,7 @@ describe('AgentQuestion', () => {
     await rerender({ status })
     expect(queryByRole('button')).toBeNull()
     expect(queryByRole('radio')).toBeNull()
-    expect(getByTestId('agent-question__outcome')).toHaveTextContent(text)
+    expect(getByTestId('agent-question__outcome')).toMatchTextContent(text)
     expect(announced()).toBe(text)
   })
 
@@ -262,14 +262,14 @@ describe('AgentQuestion', () => {
     const { getByTestId } = render(AgentQuestion, {
       props: { ...base, status: 'success', modelValue: 'qa' }
     })
-    expect(getByTestId('agent-question__outcome')).toHaveTextContent(`Answered: ${isolate('qa')}`)
+    expect(getByTestId('agent-question__outcome')).toMatchTextContent(`Answered: ${isolate('qa')}`)
   })
 
   it('shows the typed text, the confirm label, or no answer in the receipt', async () => {
     const typed = render(AgentQuestion, {
       props: { title: 'Which domain?', type: 'text', status: 'success', modelValue: 'example.com' }
     })
-    expect(typed.getByTestId('agent-question__outcome')).toHaveTextContent(
+    expect(typed.getByTestId('agent-question__outcome')).toMatchTextContent(
       `Answered: ${isolate('example.com')}`
     )
     typed.unmount()
@@ -282,7 +282,7 @@ describe('AgentQuestion', () => {
         declineLabel: 'Remove them'
       }
     })
-    expect(confirm.getByTestId('agent-question__outcome')).toHaveTextContent(
+    expect(confirm.getByTestId('agent-question__outcome')).toMatchTextContent(
       `Answered: ${isolate('Remove them')}`
     )
     confirm.unmount()
@@ -371,7 +371,7 @@ describe('AgentQuestion', () => {
       props: base,
       slots: { default: () => 'waf-rules v3' }
     })
-    expect(withSlot.getByTestId('agent-question__details')).toHaveTextContent('waf-rules v3')
+    expect(withSlot.getByTestId('agent-question__details')).toMatchTextContent('waf-rules v3')
     withSlot.unmount()
     const without = render(AgentQuestion, { props: base })
     expect(without.queryByTestId('agent-question__details')).toBeNull()

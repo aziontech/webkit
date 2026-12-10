@@ -60,7 +60,7 @@ describe('DataTable', () => {
       await waitFor(() => expect(host.calls.value).toBe(1))
       expect(host.events[0]?.type).toBe('load-more')
       await nextTick()
-      expect(getByTestId('data-table-load-more__loading')).toHaveTextContent('Loading more rows')
+      expect(getByTestId('data-table-load-more__loading')).toMatchTextContent('Loading more rows')
       expect(getByTestId('data-table__table')).toHaveAttribute('aria-busy', 'true')
       expect(queryByTestId('data-table-load-more__sentinel')).toBeNull()
 
@@ -78,7 +78,7 @@ describe('DataTable', () => {
       host.moreRows.value = false
       await nextTick()
       expect(queryByTestId('data-table-load-more__load')).toBeNull()
-      expect(getByTestId('data-table-load-more__end')).toHaveTextContent('No more rows')
+      expect(getByTestId('data-table-load-more__end')).toMatchTextContent('No more rows')
       expect(getByTestId('data-table-load-more').querySelector('[role="status"]')).not.toBeNull()
 
       host.moreRows.value = true
@@ -102,7 +102,7 @@ describe('DataTable', () => {
         const busy = view.getByTestId('data-table-load-more__loading')
         expect(document.activeElement).toBe(busy)
         expect(busy.getAttribute('aria-busy')).toBe('true')
-        expect(busy).toHaveTextContent('Loading more rows')
+        expect(busy).toMatchTextContent('Loading more rows')
 
         host.data.value = [...host.data.value, { id: 'x', name: 'new-row' }, ...make(100, 2)]
         host.loadingMore.value = false
@@ -211,11 +211,11 @@ describe('DataTable', () => {
 
       host.data.value = [...make(100, 2), ...host.data.value]
       await nextTick()
-      expect(boundary()).toHaveTextContent('item-0')
+      expect(boundary()).toMatchTextContent('item-0')
 
       host.data.value = [...make(200, 1), ...host.data.value]
       await nextTick()
-      expect(boundary()).toHaveTextContent('item-0')
+      expect(boundary()).toMatchTextContent('item-0')
 
       host.live.value = false
       await nextTick()

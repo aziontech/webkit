@@ -336,7 +336,7 @@ describe('MarkdownEditor', () => {
       const { getByRole, getByTestId } = mountEditor()
       await userEvent.click(getByRole('tab', { name: 'Preview' }))
       expect(getByTestId('markdown-editor')).toHaveAttribute('data-tab', 'preview')
-      expect(getByTestId('markdown-editor__empty')).toHaveTextContent('Nothing to preview')
+      expect(getByTestId('markdown-editor__empty')).toMatchTextContent('Nothing to preview')
       expect(() => getByRole('toolbar')).toThrow()
     })
 
@@ -349,7 +349,7 @@ describe('MarkdownEditor', () => {
       const rendered = await waitFor(() => getByTestId('markdown-editor__rendered'), {
         timeout: 5000
       })
-      expect(rendered.querySelector('strong')).toHaveTextContent('Jane')
+      expect(rendered.querySelector('strong')).toMatchTextContent('Jane')
       expect(rendered).toHaveClass('text-body-xs')
       expect(rendered).not.toHaveClass('text-body-lg')
       await waitFor(() => expect(box).not.toHaveAttribute('aria-busy'), { timeout: 5000 })

@@ -275,12 +275,12 @@ describe('Select', () => {
       const trigger = view.getByRole('combobox', { name: 'Switch environment' })
       expect(view.getByTestId('select').getAttribute('data-variant')).toBe('ghost')
       expect(trigger.getAttribute('data-variant')).toBe('ghost')
-      expect(trigger).toHaveTextContent('Production')
+      expect(trigger).toMatchTextContent('Production')
       await fireEvent.click(trigger)
       const content = getContent()!
       expect(content.getAttribute('data-variant')).toBe('ghost')
       await fireEvent.click(within(content).getByRole('option', { name: 'Staging' }))
-      expect(trigger).toHaveTextContent('Staging')
+      expect(trigger).toMatchTextContent('Staging')
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
     })
 

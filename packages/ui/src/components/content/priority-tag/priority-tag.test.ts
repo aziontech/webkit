@@ -25,7 +25,7 @@ describe('PriorityTag', () => {
     const root = getByTestId('priority-tag')
     expect(root).toHaveAttribute('data-priority', 'none')
     expect(root).toHaveAttribute('data-size', 'medium')
-    expect(getByTestId('priority-tag__label')).toHaveTextContent('Priority: No priority')
+    expect(getByTestId('priority-tag__label')).toMatchTextContent('Priority: No priority')
   })
 
   it('lets a consumer data-testid win and derives the inner ids from it', () => {
@@ -46,7 +46,7 @@ describe('PriorityTag', () => {
       const { getByTestId } = render(PriorityTag, { props: { priority: level } })
 
       expect(getByTestId('priority-tag')).toHaveAttribute('data-priority', level)
-      expect(getByTestId('priority-tag__label')).toHaveTextContent(`Priority: ${name}`)
+      expect(getByTestId('priority-tag__label')).toMatchTextContent(`Priority: ${name}`)
     }
   )
 
@@ -67,8 +67,8 @@ describe('PriorityTag', () => {
     const { getByTestId } = render(PriorityTag, { props: { priority: 'medium', label: 'Normal' } })
 
     const label = getByTestId('priority-tag__label')
-    expect(label).toHaveTextContent('Priority: Normal')
-    expect(label).not.toHaveTextContent('Medium')
+    expect(label).toMatchTextContent('Priority: Normal')
+    expect(label).not.toMatchTextContent('Medium')
   })
 
   it('renders the default slot in place of the label and keeps the prefix', () => {
@@ -78,9 +78,9 @@ describe('PriorityTag', () => {
     })
 
     const label = getByTestId('priority-tag__label')
-    expect(label).toHaveTextContent('Priority: P1')
-    expect(label).not.toHaveTextContent('ignored')
-    expect(label).not.toHaveTextContent('Urgent')
+    expect(label).toMatchTextContent('Priority: P1')
+    expect(label).not.toMatchTextContent('ignored')
+    expect(label).not.toMatchTextContent('Urgent')
   })
 
   it('reads the prefix and the level name from the active locale catalog', () => {
@@ -93,7 +93,7 @@ describe('PriorityTag', () => {
         )
     })
     const { getByTestId } = render(Host)
-    expect(getByTestId('priority-tag__label')).toHaveTextContent('Prioridade: Baixa')
+    expect(getByTestId('priority-tag__label')).toMatchTextContent('Prioridade: Baixa')
   })
 
   it('draws three hidden bars for the bar levels', () => {

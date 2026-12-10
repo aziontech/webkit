@@ -50,7 +50,7 @@ describe('Countdown', () => {
     render(inProvider({ deadline: NOW + HOUR * 2, label: 'Resolution', 'data-testid': 'sla' }))
 
     expect(screen.getByTestId('sla')).toBeInTheDocument()
-    expect(screen.getByTestId('sla__label')).toHaveTextContent('Resolution:')
+    expect(screen.getByTestId('sla__label')).toMatchTextContent('Resolution:')
     expect(screen.getByTestId('sla__icon')).toBeInTheDocument()
     expect(screen.queryByTestId('countdown')).toBeNull()
   })
@@ -148,7 +148,7 @@ describe('Countdown', () => {
       const view = render(inProvider({ deadline, paused: true }))
       const root = screen.getByTestId('countdown')
       expect(root).toHaveAttribute('data-invalid')
-      expect(root).toHaveTextContent('—')
+      expect(root).toMatchTextContent('—')
       expect(screen.queryByTestId('countdown__text')).toBeNull()
       view.unmount()
     }

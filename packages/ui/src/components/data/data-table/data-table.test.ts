@@ -1598,11 +1598,11 @@ describe('DataTable', () => {
       const { getByTestId } = render(FilterMenuExample)
       await ready()
       expect(menuTrigger().getAttribute('aria-label')).toBe('Filter, 1 applied')
-      expect(getByTestId('table-filter__count')).toHaveTextContent('1')
+      expect(getByTestId('table-filter__count')).toMatchTextContent('1')
       const chip = getByTestId('filter-menu-chip-group__chip-region')
-      expect(chip).toHaveTextContent('Region')
-      expect(chip).toHaveTextContent('us-east')
-      expect(chip).toHaveTextContent('+1')
+      expect(chip).toMatchTextContent('Region')
+      expect(chip).toMatchTextContent('us-east')
+      expect(chip).toMatchTextContent('+1')
     })
 
     it('filters the rows client-side from the menu picks', async () => {

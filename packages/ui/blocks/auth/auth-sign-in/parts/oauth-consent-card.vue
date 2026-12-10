@@ -81,8 +81,7 @@
         Allowing sends you back to
         <span class="text-body-code-sm break-words text-(--text-default)">{{
           client.redirect
-        }}</span
-        >. You can revoke access at any time in
+        }}</span>. You can revoke access at any time in
         <Link
           inline
           href="/account/authorized-apps"

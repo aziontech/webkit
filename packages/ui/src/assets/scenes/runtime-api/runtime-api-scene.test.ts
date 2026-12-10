@@ -61,7 +61,7 @@ describe('RuntimeApiScene', () => {
     const items = getAllByRole('listitem')
 
     expect(items).toHaveLength(RUNTIME_APIS.length)
-    expect(items[0]).toHaveTextContent('fetch')
+    expect(items[0]).toMatchTextContent('fetch')
   })
 
   it('sets every global in the code token, so identifiers keep their case', () => {

@@ -336,7 +336,7 @@ describe('Hero', () => {
 
     expect(getByTestId(TESTID)).toContainElement(strip)
     expect(strip.closest('[aria-hidden="true"]')).toBeNull()
-    expect(strip).toHaveTextContent('NZN')
+    expect(strip).toMatchTextContent('NZN')
   })
 
   it('names the strip with an overline when marqueeLabel is set', async () => {
@@ -346,7 +346,7 @@ describe('Hero', () => {
     })
     const strip = await findByTestId('marquee')
 
-    expect(strip).toHaveTextContent('Trusted in production')
+    expect(strip).toMatchTextContent('Trusted in production')
     expect(strip.querySelector('ul')).toHaveAccessibleName('Trusted in production')
   })
 

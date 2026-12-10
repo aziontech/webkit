@@ -51,7 +51,7 @@ describe('ConversationHistory', () => {
         .getAllByRole('button')
         .map((b) => b.textContent!.trim())
     ).toEqual(['Later today', 'Earlier today'])
-    expect(within(lists[1]!).getByRole('button')).toHaveTextContent('Late yesterday')
+    expect(within(lists[1]!).getByRole('button')).toMatchTextContent('Late yesterday')
   })
 
   it('marks the open conversation current and selects another', async () => {
@@ -211,7 +211,7 @@ describe('ConversationHistory', () => {
     expect(view.queryByText('Older one')).toBeNull()
     await userEvent.clear(search)
     await userEvent.type(search, 'zzz')
-    expect(view.getByTestId('conversation-history__no-match')).toHaveTextContent(
+    expect(view.getByTestId('conversation-history__no-match')).toMatchTextContent(
       'No conversations match “zzz”.'
     )
     expect(view.getByRole('status')).toBe(view.getByTestId('conversation-history__no-match'))
@@ -227,8 +227,8 @@ describe('ConversationHistory', () => {
     })
     const alert = view.getByRole('alert')
     expect(alert).toBe(view.getByTestId('conversation-history__error'))
-    expect(alert).toHaveTextContent('Could not load the conversations')
-    expect(alert).toHaveTextContent('The service did not answer.')
+    expect(alert).toMatchTextContent('Could not load the conversations')
+    expect(alert).toMatchTextContent('The service did not answer.')
     expect(view.queryAllByTestId('conversation-history__item')).toHaveLength(0)
     expect(view.queryByTestId('conversation-history__empty')).toBeNull()
     expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
@@ -341,7 +341,7 @@ describe('ConversationHistory', () => {
         props: { items, now: '2026-11-11T15:00:00' }
       })
       expect(getAllByTestId('conversation-history__item').length).toBeLessThan(1000)
-      expect(getAllByTestId('conversation-history__item')[0]).toHaveTextContent('Conversation 0')
+      expect(getAllByTestId('conversation-history__item')[0]).toMatchTextContent('Conversation 0')
       expect(container.querySelector('[data-chunk][aria-hidden="true"]')).not.toBeNull()
       const placeholder = container.querySelector<HTMLElement>('[data-chunk][aria-hidden="true"]')!
       expect(placeholder.style.height).toBe(`${100 * 44}px`)
@@ -389,7 +389,7 @@ describe('ConversationHistory', () => {
         'false'
       )
       expect(view.queryByText('Docs redirects')).toBeNull()
-      expect(view.getByTestId('conversation-history__recents')).toHaveTextContent('Recents')
+      expect(view.getByTestId('conversation-history__recents')).toMatchTextContent('Recents')
       const today = view.getByRole('list', { name: 'Today' })
       const titles = within(today)
         .getAllByRole('button')
@@ -397,7 +397,7 @@ describe('ConversationHistory', () => {
       expect(titles).toEqual(['Later today', 'Orphan chat', 'Earlier today'])
       expect(
         within(view.getByRole('list', { name: 'Billing' })).getByRole('listitem')
-      ).toHaveTextContent('No chats in this project yet.')
+      ).toMatchTextContent('No chats in this project yet.')
     })
 
     it('expands and collapses projects and the section through their models', async () => {
@@ -437,8 +437,8 @@ describe('ConversationHistory', () => {
       })
       expect(
         document.querySelector('[role="menuitemradio"][aria-checked="true"]')
-      ).toHaveTextContent('Recent activity')
-      expect(name).toHaveTextContent('Name')
+      ).toMatchTextContent('Recent activity')
+      expect(name).toMatchTextContent('Name')
       await userEvent.click(name)
       expect(view.emitted('update:projectSort')![0]).toEqual(['name'])
       await view.rerender({ items: filed, projects, now, projectSort: 'name' })
@@ -556,7 +556,7 @@ describe('ConversationHistory', () => {
     it('puts pinned chats in a Pinned group on top and hides archived ones by date', () => {
       const view = render(ConversationHistory, { props: { items: chats, now } })
       const pinned = view.getByRole('list', { name: 'Pinned' })
-      expect(within(pinned).getByRole('button')).toHaveTextContent('Bravo')
+      expect(within(pinned).getByRole('button')).toMatchTextContent('Bravo')
       expect(within(view.getByRole('list', { name: 'Today' })).getAllByRole('button')).toHaveLength(
         2
       )
@@ -599,7 +599,7 @@ describe('ConversationHistory', () => {
       }
       const menu = await openMenu(view, 'More actions for Bravo')
       expect(within(menu).getByRole('menuitem', { name: /^Unpin/ })).toBeTruthy()
-      expect(within(menu).getByRole('menuitem', { name: /^Unpin/ })).toHaveTextContent('P')
+      expect(within(menu).getByRole('menuitem', { name: /^Unpin/ })).toMatchTextContent('P')
       await userEvent.keyboard('{Escape}')
     })
 
@@ -790,7 +790,7 @@ describe('ConversationHistory', () => {
       })
       const row = view.getByRole('button', { name: 'Custom Charlie' })
       expect(row).toHaveAccessibleDescription('meta')
-      expect(row.querySelector('strong')).toHaveTextContent('Custom Charlie')
+      expect(row.querySelector('strong')).toMatchTextContent('Custom Charlie')
     })
 
     it('renders the item-actions slot beside the row button, never inside it', async () => {

@@ -138,8 +138,7 @@
         class="inline leading-none underline-offset-4 group-hover:underline group-focus-visible:underline"
         :data-testid="`${testId}__label`"
       >
-        <slot>{{ label || t('link.label') }}</slot
-        ><span
+        <slot>{{ label || t('link.label') }}</slot><span
           v-if="target === '_blank'"
           class="sr-only"
           :data-testid="`${testId}__new-tab`"

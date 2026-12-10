@@ -114,7 +114,7 @@ describe('ContactHubSection', () => {
     }).querySelector('[data-testid="status-indicator"]')
     expect(indicator).not.toBeNull()
     expect(indicator).toHaveAttribute('data-severity', 'danger')
-    expect(indicator).toHaveTextContent('System status')
+    expect(indicator).toMatchTextContent('System status')
   })
 
   it('renders a secondary action after the lead action of its lane', () => {

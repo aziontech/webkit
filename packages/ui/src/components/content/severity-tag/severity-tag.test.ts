@@ -24,7 +24,7 @@ describe('SeverityTag', () => {
     const root = getByTestId('severity-tag')
     expect(root).toHaveAttribute('data-severity', 'info')
     expect(root).toHaveAttribute('data-size', 'medium')
-    expect(getByTestId('severity-tag__label')).toHaveTextContent('Info')
+    expect(getByTestId('severity-tag__label')).toMatchTextContent('Info')
   })
 
   it('lets a consumer data-testid win and derives the sub-element ids from it', () => {
@@ -42,7 +42,7 @@ describe('SeverityTag', () => {
     const { getByTestId } = render(SeverityTag, { props: { severity: level } })
 
     expect(getByTestId('severity-tag')).toHaveAttribute('data-severity', level)
-    expect(getByTestId('severity-tag__label')).toHaveTextContent(name)
+    expect(getByTestId('severity-tag__label')).toMatchTextContent(name)
   })
 
   it.each(SIZES)('mirrors size %s on data-size', (size) => {
@@ -55,8 +55,8 @@ describe('SeverityTag', () => {
     const { getByTestId } = render(SeverityTag, { props: { severity: 'high', label: 'Alta' } })
 
     const label = getByTestId('severity-tag__label')
-    expect(label).toHaveTextContent('Alta')
-    expect(label).not.toHaveTextContent('High')
+    expect(label).toMatchTextContent('Alta')
+    expect(label).not.toMatchTextContent('High')
   })
 
   it('renders the default slot in place of the label', () => {
@@ -66,9 +66,9 @@ describe('SeverityTag', () => {
     })
 
     const root = getByTestId('severity-tag')
-    expect(root).toHaveTextContent('Sev 1')
-    expect(root).not.toHaveTextContent('ignored')
-    expect(root).not.toHaveTextContent('Critical')
+    expect(root).toMatchTextContent('Sev 1')
+    expect(root).not.toMatchTextContent('ignored')
+    expect(root).not.toMatchTextContent('Critical')
   })
 
   it('reads the default level name from the active locale catalog', () => {
@@ -81,7 +81,7 @@ describe('SeverityTag', () => {
         )
     })
     const { getByTestId } = render(Host)
-    expect(getByTestId('severity-tag__label')).toHaveTextContent('Baixa')
+    expect(getByTestId('severity-tag__label')).toMatchTextContent('Baixa')
   })
 
   it('hides the four-bar glyph from assistive technology', () => {

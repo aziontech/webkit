@@ -64,7 +64,7 @@ describe('Spacer', () => {
   it('holds no content of its own', () => {
     const { getByTestId } = render(Spacer)
 
-    expect(getByTestId(TESTID)).toHaveTextContent('')
+    expect(getByTestId(TESTID)).toMatchTextContent('')
   })
 
   it('forwards a consumer data-testid onto the root', () => {

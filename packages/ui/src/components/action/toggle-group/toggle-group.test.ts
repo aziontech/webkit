@@ -68,7 +68,7 @@ describe('ToggleGroup', () => {
     expect(list!.querySelector('i.az-list')).toBeTruthy()
     expect(list).toHaveAccessibleName('List')
     expect(list).toHaveAttribute('title', 'List')
-    expect(list!.querySelector('.sr-only')).toHaveTextContent('List')
+    expect(list!.querySelector('.sr-only')).toMatchTextContent('List')
     expect(grid).toHaveAccessibleName('Grid')
     await fireEvent.click(grid!)
     expect(grid).toHaveAttribute('aria-checked', 'true')

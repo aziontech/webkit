@@ -109,7 +109,7 @@ describe('CardCarouselSection', () => {
     const { getAllByTestId } = band()
 
     const cards = getAllByTestId('carousel-item')
-    expect(cards[0].querySelector('[data-testid="eyebrow"]')).toHaveTextContent('E-commerce')
+    expect(cards[0].querySelector('[data-testid="eyebrow"]')).toMatchTextContent('E-commerce')
     expect(cards[1].querySelector('[data-testid="eyebrow"]')).toBeNull()
   })
 

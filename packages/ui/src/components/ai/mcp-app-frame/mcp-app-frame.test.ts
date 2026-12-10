@@ -63,10 +63,10 @@ describe('McpAppFrame', () => {
     const root = getByTestId('mcp-app-frame')
     expect(root).toHaveAttribute('data-loading')
     expect(root).toHaveAttribute('aria-busy', 'true')
-    expect(getByRole('status')).toHaveTextContent(`Loading ${title}`)
+    expect(getByRole('status')).toMatchTextContent(`Loading ${title}`)
     await ready(getByTestId)
     expect(root).not.toHaveAttribute('aria-busy')
-    expect(getByRole('status')).toHaveTextContent('')
+    expect(getByRole('status')).toMatchTextContent('')
   })
 
   it('keeps the widget out of the parent document and its storage', async () => {
@@ -190,7 +190,7 @@ describe('McpAppFrame', () => {
     })
     await waitFor(() => expect(getByTestId('mcp-app-frame')).toHaveAttribute('data-error'))
     expect(frameOf(container)).toBeNull()
-    expect(getByTestId('mcp-app-frame__error')).toHaveTextContent(`${title} can't be shown`)
+    expect(getByTestId('mcp-app-frame__error')).toMatchTextContent(`${title} can't be shown`)
   })
 
   it('decodes a base64 blob and blocks one that is not valid', async () => {

@@ -41,7 +41,7 @@ describe('Sources', () => {
     const { findByTestId, getByRole } = render(Sources, { props: { items } })
     await findByTestId('sources__host')
     const trigger = getByRole('button', { name: /2 sources/ })
-    expect(trigger).toHaveTextContent('Sources')
+    expect(trigger).toMatchTextContent('Sources')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
     expect(panel()).toBeNull()
@@ -65,8 +65,8 @@ describe('Sources', () => {
     })
     const marks = getAllByTestId('sources__mark')
     expect(marks).toHaveLength(3)
-    expect(marks[0]).toHaveTextContent('A')
-    expect(marks[1]).toHaveTextContent('C')
+    expect(marks[0]).toMatchTextContent('A')
+    expect(marks[1]).toMatchTextContent('C')
     expect(marks[2]?.querySelector('i')).toHaveClass('az-github')
     expect(marks[0]?.closest('[aria-hidden="true"]')).not.toBeNull()
   })
@@ -111,7 +111,7 @@ describe('Sources', () => {
     ).not.toBeNull()
     expect(first).toHaveAccessibleName('Real-Time Purge (opens in a new tab)')
     expect(first).toHaveAccessibleDescription('Azion · Acme Inc. · Mar 2, 2026')
-    expect(first).not.toHaveTextContent('Removes cached objects')
+    expect(first).not.toMatchTextContent('Removes cached objects')
     expect(first).toHaveAttribute('target', '_blank')
     expect(first).toHaveAttribute('rel', 'noopener noreferrer')
     expect(first.querySelector('.az-external-link')).toHaveAttribute('aria-hidden', 'true')
@@ -144,7 +144,7 @@ describe('Sources', () => {
     expect(groups[0]).toHaveAccessibleName('Citations')
     expect(groups[0]!.querySelectorAll('[role="menuitem"]')).toHaveLength(2)
     expect(groups[1]).toHaveAccessibleName('More')
-    expect(groups[1]).toHaveTextContent('Searched')
+    expect(groups[1]).toMatchTextContent('Searched')
   })
 
   it('shows no group headings when every source is cited', async () => {
@@ -159,7 +159,7 @@ describe('Sources', () => {
     render(Sources, { props: { items: [{ title: 'Poisoned', href }], defaultOpen: true } })
     await waitFor(() => expect(panel()).not.toBeNull())
     expect(panel()!.querySelector('a')).toBeNull()
-    expect(panel()).toHaveTextContent('Poisoned')
+    expect(panel()).toMatchTextContent('Poisoned')
   })
 
   it('follows a bound v-model:open and does not open itself while controlled', async () => {
@@ -191,7 +191,7 @@ describe('Sources', () => {
       expect(mark).toHaveAttribute('data-type', 'image')
       expect(mark.querySelector('img')).toHaveAttribute('alt', '')
       await waitFor(() => expect(mark).toHaveAttribute('data-type', 'letter'))
-      expect(mark).toHaveTextContent('E')
+      expect(mark).toMatchTextContent('E')
       expect(mark).toHaveAttribute('data-hue')
     })
 

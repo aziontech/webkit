@@ -125,7 +125,7 @@ describe('PricingPlansSection', () => {
 
     expect(within(pro()).getByText('Billed annually.')).toBeInTheDocument()
     await waitFor(() =>
-      expect(within(pro()).getByTestId('pricing-card__currency__value')).toHaveTextContent('20')
+      expect(within(pro()).getByTestId('pricing-card__currency__value')).toMatchTextContent('20')
     )
     expect(within(getAllByTestId('pricing-card')[0]).getByText('Free forever.')).toBeInTheDocument()
   })

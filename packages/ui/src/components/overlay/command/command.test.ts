@@ -651,7 +651,7 @@ describe('Command', () => {
       itemUpdates = 0
       await fireEvent.keyDown(input, { key: 'ArrowDown' })
       await settle()
-      expect(document.body.querySelector('[data-active]')).toHaveTextContent('page-1')
+      expect(document.body.querySelector('[data-active]')).toMatchTextContent('page-1')
       expect(itemUpdates).toBeLessThanOrEqual(2)
     })
 
@@ -1313,7 +1313,7 @@ describe('Command', () => {
       render(stated({ error: 'Could not load the commands.', onRetry }))
       await settle()
       expect(listState()).toHaveAttribute('data-type', 'error')
-      expect(listState()).toHaveTextContent('Could not load the commands.')
+      expect(listState()).toMatchTextContent('Could not load the commands.')
       await fireEvent.click(byTestId('command__list-state__retry')!)
       expect(onRetry).toHaveBeenCalledWith(expect.any(MouseEvent))
     })
@@ -1331,8 +1331,8 @@ describe('Command', () => {
       render(stated({ shown: false, emptyTitle: 'No commands yet', emptyDescription: 'Add one.' }))
       await settle()
       expect(listState()).toHaveAttribute('data-type', 'empty')
-      expect(listState()).toHaveTextContent('No commands yet')
-      expect(listState()).toHaveTextContent('Add one.')
+      expect(listState()).toMatchTextContent('No commands yet')
+      expect(listState()).toMatchTextContent('Add one.')
     })
 
     it('shows the noMatch text, then the catalog text, when a query matches nothing', async () => {
@@ -1342,13 +1342,13 @@ describe('Command', () => {
       await fireEvent.update(input(), 'zzzz')
       await settle()
       expect(listState()).toHaveAttribute('data-type', 'no-match')
-      expect(listState()).toHaveTextContent('No command matches.')
+      expect(listState()).toMatchTextContent('No command matches.')
       view.unmount()
       render(stated())
       await settle()
       await fireEvent.update(input(), 'zzzz')
       await settle()
-      expect(listState()).toHaveTextContent('No results found.')
+      expect(listState()).toMatchTextContent('No results found.')
     })
 
     it('a placed Command.Empty replaces the no-match line', async () => {
@@ -1407,7 +1407,7 @@ describe('Command', () => {
       expect(row).toHaveAttribute('aria-disabled', 'true')
       expect(row).toHaveAttribute('title', 'Only owners can open billing.')
       const described = document.getElementById(row.getAttribute('aria-describedby')!)
-      expect(described).toHaveTextContent('Only owners can open billing.')
+      expect(described).toMatchTextContent('Only owners can open billing.')
       expect(row).toHaveAccessibleName('Billing')
 
       byTestId('command-input')!.querySelector('input')!.focus()
@@ -1470,7 +1470,7 @@ describe('Command', () => {
       await settle()
       await fireEvent.update(byTestId('command-input')!.querySelector('input')!, 'dep')
       await settle()
-      expect(byTestId('probe')).toHaveTextContent('dep|true')
+      expect(byTestId('probe')).toMatchTextContent('dep|true')
     })
 
     it('useCommandContext throws outside a Command', () => {

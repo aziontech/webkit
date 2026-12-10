@@ -30,8 +30,8 @@ describe('ArtifactPreview', () => {
   it('is an article named by its title, with description and meta', () => {
     const { getByRole } = render(ArtifactPreview, { props: base })
     const article = getByRole('article', { name: 'cache-rules.json' })
-    expect(article).toHaveTextContent('Cache settings')
-    expect(article).toHaveTextContent('1 KB · JSON')
+    expect(article).toMatchTextContent('Cache settings')
+    expect(article).toMatchTextContent('1 KB · JSON')
   })
 
   it('shows only the actions it is given', () => {
@@ -66,7 +66,7 @@ describe('ArtifactPreview', () => {
       props: base,
       slots: { default: () => '{ "ttl": 60 }' }
     })
-    expect(withBody.getByTestId('artifact-preview__content')).toHaveTextContent('{ "ttl": 60 }')
+    expect(withBody.getByTestId('artifact-preview__content')).toMatchTextContent('{ "ttl": 60 }')
   })
 
   it('has no axe violations', async () => {

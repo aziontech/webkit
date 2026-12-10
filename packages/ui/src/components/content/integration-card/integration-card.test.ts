@@ -45,8 +45,8 @@ describe('IntegrationCard', () => {
     const view = render(IntegrationCard, { props: tile })
 
     expect(view.queryByTestId('integration-card__header')).toBeNull()
-    expect(view.getByRole('heading', { level: 3 })).toHaveTextContent('Request Signer')
-    expect(view.getByTestId('integration-card__vendor')).toHaveTextContent('by Acme Inc.')
+    expect(view.getByRole('heading', { level: 3 })).toMatchTextContent('Request Signer')
+    expect(view.getByTestId('integration-card__vendor')).toMatchTextContent('by Acme Inc.')
     expect(view.getByText('Sign every request at the edge.')).toBeTruthy()
     expect(view.getByText('Firewall')).toBeTruthy()
     expect(view.getByText('Paid')).toBeTruthy()
@@ -111,7 +111,7 @@ describe('IntegrationCard', () => {
   it('shows the installed state', () => {
     const view = render(IntegrationCard, { props: { ...tile, installed: true } })
 
-    expect(view.getByTestId('integration-card__installed')).toHaveTextContent('Installed')
+    expect(view.getByTestId('integration-card__installed')).toMatchTextContent('Installed')
   })
 
   it('takes an image in the logo slot', () => {
@@ -144,8 +144,8 @@ describe('IntegrationCard', () => {
       })
     )
 
-    expect(view.getByTestId('integration-card__vendor')).toHaveTextContent('por Acme Inc.')
-    expect(view.getByTestId('integration-card__installed')).toHaveTextContent('Instalado')
+    expect(view.getByTestId('integration-card__vendor')).toMatchTextContent('por Acme Inc.')
+    expect(view.getByTestId('integration-card__installed')).toMatchTextContent('Instalado')
   })
 
   it('keeps the layout under dir="rtl"', async () => {
@@ -174,8 +174,8 @@ describe('IntegrationCard', () => {
     const firewall = view.getByText('Firewall').closest('[data-testid="tag"]')
     expect(firewall?.getAttribute('data-severity')).toBe('info')
     expect(view.getAllByText('Firewall')).toHaveLength(1)
-    expect(view.getByRole('heading', { level: 3 })).toHaveTextContent('Request Signer')
-    expect(view.getByTestId('integration-card__vendor')).toHaveTextContent('by Acme Inc.')
+    expect(view.getByRole('heading', { level: 3 })).toMatchTextContent('Request Signer')
+    expect(view.getByTestId('integration-card__vendor')).toMatchTextContent('by Acme Inc.')
 
     await fireEvent.click(view.getByRole('button', { name: 'Request Signer' }))
     expect(view.emitted('select')).toHaveLength(1)
@@ -187,7 +187,7 @@ describe('IntegrationCard', () => {
       slots: { actions: '<button type="button">Configure</button>' }
     })
 
-    expect(view.getByTestId('integration-card__installed')).toHaveTextContent('Installed')
+    expect(view.getByTestId('integration-card__installed')).toMatchTextContent('Installed')
     expect(view.getByRole('button', { name: 'Configure' })).toBeTruthy()
   })
 
@@ -195,7 +195,7 @@ describe('IntegrationCard', () => {
     const view = render(Featured)
     await expectNoA11yViolations(view.container)
     await fireEvent.click(view.getByRole('button', { name: 'Bot Shield' }))
-    expect(view.getByRole('status')).toHaveTextContent('Opened Bot Shield')
+    expect(view.getByRole('status')).toMatchTextContent('Opened Bot Shield')
   })
 
   it('has no axe violations in the Default and Installed examples', async () => {

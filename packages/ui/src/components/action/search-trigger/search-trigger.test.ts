@@ -21,7 +21,7 @@ describe('SearchTrigger', () => {
       expect(root.tagName).toBe('BUTTON')
       expect(root).toHaveAttribute('type', 'button')
       expect(getByRole('button', { name: 'Search' })).toBe(root)
-      expect(getByTestId('search-trigger__label')).toHaveTextContent('Search')
+      expect(getByTestId('search-trigger__label')).toMatchTextContent('Search')
     })
 
     it('lets a consumer override data-testid and derives the part ids from it', () => {
@@ -34,7 +34,7 @@ describe('SearchTrigger', () => {
     it('uses the label prop as visible text and accessible name', () => {
       const { getByRole, getByTestId } = render(SearchTrigger, { props: { label: 'Search docs' } })
       expect(getByRole('button', { name: 'Search docs' })).toBeTruthy()
-      expect(getByTestId('search-trigger__label')).toHaveTextContent('Search docs')
+      expect(getByTestId('search-trigger__label')).toMatchTextContent('Search docs')
     })
 
     it('announces the shortcut and hides the keycap from the accessible name', () => {
@@ -43,7 +43,7 @@ describe('SearchTrigger', () => {
       const keycap = getByTestId('search-trigger__shortcut')
       expect(keycap.tagName).toBe('KBD')
       expect(keycap).toHaveAttribute('aria-hidden', 'true')
-      expect(keycap).toHaveTextContent('K')
+      expect(keycap).toMatchTextContent('K')
     })
 
     it('drops the keycap on a coarse pointer, where no keyboard is at hand', () => {
@@ -57,7 +57,7 @@ describe('SearchTrigger', () => {
         'aria-keyshortcuts',
         'Meta+P Control+P'
       )
-      expect(slash.getByTestId('search-trigger__shortcut')).toHaveTextContent('P')
+      expect(slash.getByTestId('search-trigger__shortcut')).toMatchTextContent('P')
       slash.unmount()
       const none = render(SearchTrigger, { props: { shortcut: '' } })
       expect(none.getByTestId('search-trigger')).not.toHaveAttribute('aria-keyshortcuts')
@@ -112,7 +112,7 @@ describe('SearchTrigger', () => {
       button.focus()
       await nextTick()
       const tip = document.body.querySelector('[role="tooltip"]')
-      expect(tip).toHaveTextContent('Search docs')
+      expect(tip).toMatchTextContent('Search docs')
       expect(button.getAttribute('aria-describedby')).toBe(tip?.id)
       button.blur()
     })
@@ -275,7 +275,7 @@ describe('SearchTrigger', () => {
       const plain = render(SearchTrigger)
       const button = plain.getByTestId('search-trigger')
       expect(button).not.toHaveAttribute('aria-label')
-      expect(plain.getByTestId('search-trigger__name')).toHaveTextContent('Search')
+      expect(plain.getByTestId('search-trigger__name')).toMatchTextContent('Search')
       expect(plain.getByTestId('search-trigger__label')).toHaveAttribute('aria-hidden', 'true')
       expect(button).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K')
       expect(plain.getByRole('button', { name: 'Search' })).toBe(button)

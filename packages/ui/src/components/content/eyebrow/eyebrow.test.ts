@@ -115,7 +115,7 @@ describe('Eyebrow', () => {
     const cursor = getByTestId('eyebrow__cursor')
     expect(label.contains(cursor)).toBe(true)
     expect(label.lastElementChild).toBe(cursor)
-    expect(label).toHaveTextContent(/^TRUSTED BY TEAMS RUNNING IN PRODUCTION$/)
+    expect(label).toMatchTextContent(/^TRUSTED BY TEAMS RUNNING IN PRODUCTION$/)
   })
 
   it('renders prefix and cursor together', () => {
