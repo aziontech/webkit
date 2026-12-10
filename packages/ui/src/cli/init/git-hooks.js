@@ -12,7 +12,7 @@ const eslintLine = (root) => `npx eslint ${root} --no-error-on-unmatched-pattern
 export const stylelintLine = (root) =>
   `npx stylelint "${root === '.' ? './' : `${root}/`}**/*.{css,scss,vue}" --allow-empty-input`
 
-export function huskyPrecommit(root = 'src') {
+function huskyPrecommit(root = 'src') {
   return `${HUSKY_COMMENT}\n${eslintLine(root)}\n${stylelintLine(root)}\n`
 }
 

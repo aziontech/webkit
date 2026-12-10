@@ -53,7 +53,7 @@ export const STYLE_DEV_DEPS = [
   { dep: '@tailwindcss/postcss', version: '^4.1.0' }
 ]
 
-export const TAILWIND_VITE_DEP = { dep: '@tailwindcss/vite', version: '^4.1.0' }
+const TAILWIND_VITE_DEP = { dep: '@tailwindcss/vite', version: '^4.1.0' }
 
 export const ALL_DEPS = [
   ...RUNTIME_DEPS,

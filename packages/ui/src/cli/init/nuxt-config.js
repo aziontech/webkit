@@ -1,4 +1,4 @@
-export const NUXT_CSS_ENTRY = '~/azion-ui.css'
+const NUXT_CSS_ENTRY = '~/azion-ui.css'
 const PLUGIN_SPECIFIER = '@aziontech/ui/vite-plugin'
 const TAILWIND_SPECIFIER = '@tailwindcss/vite'
 const CONFIG_START = /export\s+default\s+(?:defineNuxtConfig\s*\(\s*)?\{/g
@@ -97,7 +97,7 @@ function skipValue(src, at, close) {
   return { end: i, sig }
 }
 
-export function topLevelEntries(src, { open, close }) {
+function topLevelEntries(src, { open, close }) {
   const entries = new Map()
   let last = null
   let i = skipSpace(src, open + 1)
