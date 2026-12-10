@@ -10,10 +10,10 @@
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { parsePemCertificate } from '@aziontech/ui/utils/pem'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
-  import { parseCertificates } from '../lib/pem-certificate'
   import { sampleCertificatePem } from '../sample'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
@@ -88,7 +88,7 @@
     nextTick(() => guard.commit())
   })
 
-  const parsed = computed(() => parseCertificates(form.certificate))
+  const parsed = computed(() => parsePemCertificate(form.certificate))
   const daysLeft = computed(() =>
     parsed.value?.notAfter ? Math.floor((parsed.value.notAfter.getTime() - NOW) / DAY) : null
   )
