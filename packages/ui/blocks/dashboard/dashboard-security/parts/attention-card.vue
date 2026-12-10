@@ -5,8 +5,10 @@
   import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { SecurityAttentionEntry } from '../dashboard-security.vue'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   export interface AttentionCardProps {
     /** The entries that need a decision. */
@@ -17,21 +19,25 @@
     loading: boolean
     /** Why the period could not load; shows a danger alert with Retry. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  defineProps<AttentionCardProps>()
+  const props = withDefaults(defineProps<AttentionCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
 </script>
 
 <template>
   <ChartCard :span="4">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>Needs attention</ChartCard.Title>
-        <Hint content="Settings and traffic on your services that ask for a decision." />
+        <ChartCard.Title>{{ copy.attentionTitle }}</ChartCard.Title>
+        <Hint :content="copy.attentionHint" />
       </span>
       <ChartCard.Action v-if="!blocked">
         <Tag
-          :label="`${attention.length} open`"
+          :label="copy.openCount(attention.length)"
           severity="neutral"
           size="small"
         />

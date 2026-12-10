@@ -28,6 +28,7 @@
     sampleSummary
   } from './sample'
   import { runSecurityOption, securityCards, securityQuery } from './security-cards'
+  import { SECURITY_COPY, type SecurityCopy } from './security-copy'
 
   /** The period every region reads. */
   export type SecurityPeriod = '1h' | '24h' | '7d' | '30d'
@@ -107,6 +108,9 @@
     end: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type SecurityDashboardLabels = Partial<SecurityCopy>
+
   export interface SecurityDashboardProps {
     /** The three summary tiles. Left out, the sample renders. */
     summary?: SecuritySummary
@@ -130,6 +134,8 @@
     error?: string
     /** The Source IP search the dashboard opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: SecurityDashboardLabels
   }
 
   const props = withDefaults(defineProps<SecurityDashboardProps>(), {
@@ -143,7 +149,8 @@
     range: undefined,
     loading: false,
     error: '',
-    defaultSearch: ''
+    defaultSearch: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -151,6 +158,9 @@
   }>()
 
   const period = defineModel<SecurityPeriod>('period', { default: '24h' })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
+  const cards = computed(() => securityCards(copy.value))
 
   const PLACEHOLDER_TREND: (number | null)[] = [null]
   const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
@@ -194,20 +204,16 @@
     }
   }
 
-  const fallbackPeriod = {
-    value: '24h',
-    label: 'Last 24 hours',
-    comparison: 'vs previous 24 hours'
-  }
-  const periods = [
-    { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
-    fallbackPeriod,
-    { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
-    { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
-  ]
-  const periodLabel = (value: string) => periods.find((entry) => entry.value === value)?.label ?? ''
+  const periods = computed(() => [
+    { value: '1h', label: copy.value.lastHour, comparison: copy.value.lastHourComparison },
+    { value: '24h', label: copy.value.last24Hours, comparison: copy.value.last24HoursComparison },
+    { value: '7d', label: copy.value.last7Days, comparison: copy.value.last7DaysComparison },
+    { value: '30d', label: copy.value.last30Days, comparison: copy.value.last30DaysComparison }
+  ])
+  const periodLabel = (value: string) =>
+    periods.value.find((entry) => entry.value === value)?.label ?? ''
   const currentPeriod = computed(
-    () => periods.find((entry) => entry.value === period.value) ?? fallbackPeriod
+    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]
   )
   const periodComparison = computed(() => currentPeriod.value.comparison)
   const periodSlug = computed(() => currentPeriod.value.label.toLowerCase().replaceAll(' ', '-'))
@@ -220,10 +226,10 @@
     formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
   const formatPercent = (value: number) => `${fixed(value, value >= 10 ? 0 : 1)}%`
 
-  const forms = [
-    { label: 'Line', value: 'line' },
-    { label: 'Bar', value: 'bar' }
-  ]
+  const forms = computed(() => [
+    { label: copy.value.formLine, value: 'line' },
+    { label: copy.value.formBar, value: 'bar' }
+  ])
 
   const form = ref('line')
   const activeIndex = ref<number | null>(null)
@@ -251,21 +257,25 @@
   }
 
   const card = (id: SecurityCardId) => ({
-    title: securityCards[id].label,
-    hint: securityCards[id].description,
-    subject: securityCards[id].subject,
+    title: cards.value[id].label,
+    hint: cards.value[id].description,
+    subject: cards.value[id].subject,
     change: changeTag(id),
     blocked: blocked.value,
     error: props.error
   })
 
   const onCardOption = (id: SecurityCardId, value: string | number) =>
-    runSecurityOption(value, {
-      query: securityQuery(securityCards[id], range.value),
-      filename: `${id}-${periodSlug.value}.csv`,
-      columns: securityCards[id].columns,
-      rows: cardRows[id]
-    })
+    runSecurityOption(
+      value,
+      {
+        query: securityQuery(cards.value[id], range.value),
+        filename: `${id}-${periodSlug.value}.csv`,
+        columns: cards.value[id].columns,
+        rows: cardRows[id]
+      },
+      copy.value
+    )
 
   const barCards = ['categories', 'countries'] as const
 </script>
@@ -274,8 +284,8 @@
   <div class="layout-boundary">
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Security"
-        description="Requests your rules blocked and inspected, and the settings that need a decision."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Select
@@ -285,7 +295,7 @@
             size="medium"
             :display-value="periodLabel"
           >
-            <Select.Trigger aria-label="Period" />
+            <Select.Trigger :aria-label="copy.period" />
             <Select.Content />
           </Select>
         </template>
@@ -293,15 +303,15 @@
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load security data. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-security__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
       <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-3">
         <li class="flex min-w-0 flex-col">
           <StatTile
-            label="Requests blocked"
+            :label="copy.requestsBlocked"
             :value="summary.blocked.value"
             :format-value="formatCount"
             :delta="summary.blocked.delta"
@@ -312,15 +322,13 @@
             :error="error"
           >
             <template #aside>
-              <Hint
-                content="Requests a security rule identified as attacks and blocked before they reached a service."
-              />
+              <Hint :content="copy.requestsBlockedHint" />
             </template>
           </StatTile>
         </li>
         <li class="flex min-w-0 flex-col">
           <StatTile
-            label="Requests inspected"
+            :label="copy.requestsInspected"
             :value="summary.inspected.value"
             :format-value="formatCount"
             :delta="summary.inspected.delta"
@@ -330,13 +338,13 @@
             :error="error"
           >
             <template #aside>
-              <Hint content="Requests checked against security rules across every service." />
+              <Hint :content="copy.requestsInspectedHint" />
             </template>
           </StatTile>
         </li>
         <li class="flex min-w-0 flex-col">
           <StatTile
-            label="Block rate"
+            :label="copy.blockRate"
             :value="summary.blockRate.value"
             :format-value="formatPercent"
             :delta="summary.blockRate.delta"
@@ -347,21 +355,21 @@
             :error="error"
           >
             <template #aside>
-              <Hint content="Share of inspected requests blocked as attacks." />
+              <Hint :content="copy.blockRateHint" />
             </template>
           </StatTile>
         </li>
       </ul>
       <EmptyState
         v-if="empty"
-        title="No security rules protect your services"
-        description="Security metrics and the Needs attention list appear once a rule set protects a service."
+        :title="copy.emptyTitle"
+        :description="copy.emptyDescription"
         icon="az az-shield"
         bordered
       >
         <template #actions>
           <Button
-            label="Add rule set"
+            :label="copy.addRuleSet"
             variant="primary"
             size="medium"
             icon="az az-plus"
@@ -378,6 +386,7 @@
           :span="8"
           v-bind="card('matched')"
           :forms="forms"
+          :labels="labels"
           @expand="openExpanded('matched')"
           @select="(_event, value) => onCardOption('matched', value)"
         >
@@ -387,6 +396,7 @@
             :format-value="formatCount"
             :bar="form === 'bar'"
             :loading="loading"
+            :labels="labels"
           />
         </SecurityCard>
         <AttentionCard
@@ -394,27 +404,30 @@
           :blocked="blocked"
           :loading="loading"
           :error="error"
+          :labels="labels"
         />
         <SecurityCard
           v-for="id in barCards"
           :key="id"
           :span="6"
           v-bind="card(id)"
+          :labels="labels"
           @expand="openExpanded(id)"
           @select="(_event, value) => onCardOption(id, value)"
         >
           <BarList
             :items="id === 'categories' ? categories : countries"
             :format-value="formatCount"
-            empty-title="No blocked requests in this period"
+            :empty-title="copy.noBlockedRequests"
             :loading="loading"
-            :aria-label="securityCards[id].label"
+            :aria-label="cards[id].label"
           />
         </SecurityCard>
         <SecurityCard
           :span="12"
           v-bind="card('ips')"
           wide
+          :labels="labels"
           @expand="openExpanded('ips')"
           @select="(_event, value) => onCardOption('ips', value)"
         >
@@ -423,6 +436,7 @@
             :rows="sourceIps"
             :format-count="formatCount"
             :loading="loading"
+            :labels="labels"
           />
         </SecurityCard>
       </div>
@@ -437,6 +451,7 @@
       :source-ips="sourceIps"
       :forms="forms"
       :format-count="formatCount"
+      :labels="labels"
     />
   </div>
 </template>

@@ -23,7 +23,6 @@
   "dashboard/dashboard-breakdown",
   "dashboard/dashboard-configurable",
   "dashboard/dashboard-executive-summary",
-  "dashboard/dashboard-security",
   "detail/detail-customer",
   "detail/detail-deployment-logs",
   "detail/detail-dns-zone",

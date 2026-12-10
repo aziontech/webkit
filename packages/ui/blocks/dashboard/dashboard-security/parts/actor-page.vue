@@ -24,18 +24,26 @@
     sampleActors,
     sampleActorTimeRanges
   } from '../sample'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
   import ActorBarCard from './actor-bar-card.vue'
   import ActorRequestsCard from './actor-requests-card.vue'
 
+  export interface ActorPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
+  }
+
+  const props = withDefaults(defineProps<ActorPageProps>(), { labels: () => ({}) })
+
   const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
 
-  const comparison = 'vs prior day'
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
   const timeRange = ref('Last 24 hours')
   const filters = ref<FilterMenuModel>({})
   const destination = ref('')
   const activeIndex = ref<number | null>(null)
 
-  const labels = Array.from(
+  const hours = Array.from(
     { length: 24 },
     (_, index) => new Date(Date.UTC(2026, 10, 9, 15 + index))
   )
@@ -118,12 +126,10 @@
   )
 
   const emptyTitle = computed(() =>
-    filtering.value ? 'No requests match these filters' : 'No requests in this time range'
+    filtering.value ? copy.value.noFilterMatchTitle : copy.value.noRequestsTitle
   )
   const emptyDescription = computed(() =>
-    filtering.value
-      ? 'Clear the filters or pick other values.'
-      : 'Requests the rules evaluate appear here. Widen the time range to see older ones.'
+    filtering.value ? copy.value.noFilterMatchDescription : copy.value.noRequestsDescription
   )
 
   const clearFilters = () => {
@@ -136,8 +142,8 @@
   <div class="layout-boundary">
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Request activity"
-        description="What each actor requested through the rules and what the rules decided."
+        :title="copy.activityTitle"
+        :description="copy.activityDescription"
       >
         <template #actions>
           <Select
@@ -146,21 +152,21 @@
             v-model="timeRange"
             size="medium"
           >
-            <Select.Trigger aria-label="Time range" />
+            <Select.Trigger :aria-label="copy.timeRange" />
             <Select.Content />
           </Select>
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />
         </template>
       </PageHeader>
 
       <section
-        aria-label="Filters"
+        :aria-label="copy.filters"
         class="flex min-w-0 flex-col gap-(--spacing-xs)"
       >
         <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
@@ -172,15 +178,15 @@
           <div class="w-full min-w-0 sm:w-(--container-3xs)">
             <Input
               v-model="destination"
-              placeholder="Filter by host"
+              :placeholder="copy.hostPlaceholder"
               size="medium"
-              aria-label="Destination host"
+              :aria-label="copy.destinationHost"
             >
               <template #leading>
                 <span
                   class="text-body-sm text-(--text-muted)"
                   aria-hidden="true"
-                  >Destination</span
+                  >{{ copy.destination }}</span
                 >
               </template>
             </Input>
@@ -192,7 +198,7 @@
         />
       </section>
 
-      <StatTileGroup aria-label="Outcomes">
+      <StatTileGroup :aria-label="copy.outcomes">
         <StatTile
           v-for="figure in visibleFigures"
           :key="figure.id"
@@ -200,7 +206,7 @@
           :value="figure.value"
           :format-value="formatCount"
           :delta="figure.delta"
-          :delta-label="comparison"
+          :delta-label="copy.activityComparison"
           :inverse="figure.inverse"
         >
           <template #aside>
@@ -215,15 +221,15 @@
         <ChartCard :span="12">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Outcomes over time</ChartCard.Title>
-              <Hint content="Requests per hour, stacked by the outcome the rules gave them." />
+              <ChartCard.Title>{{ copy.outcomesOverTime }}</ChartCard.Title>
+              <Hint :content="copy.outcomesOverTimeHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
             <Chart
               v-model:active-index="activeIndex"
               :series="visibleOutcomes"
-              :labels="labels"
+              :labels="hours"
               :format-value="formatCount"
               :empty-title="emptyTitle"
               :empty-description="emptyDescription"
@@ -233,7 +239,7 @@
                 #empty-actions
               >
                 <Button
-                  label="Clear filters"
+                  :label="copy.clearFilters"
                   variant="outline"
                   size="small"
                   @click="clearFilters"
@@ -251,35 +257,36 @@
         </ChartCard>
 
         <ActorBarCard
-          title="Actors"
-          hint="Requests per actor, every outcome included."
+          :title="copy.actors"
+          :hint="copy.actorsHint"
           :items="visibleActors"
           :format-value="formatCount"
           :empty-title="emptyTitle"
-          list-label="Requests by actor"
+          :list-label="copy.actorsList"
         />
         <ActorBarCard
-          title="Categories"
-          hint="Requests per category of action, every outcome included."
+          :title="copy.categories"
+          :hint="copy.categoriesHint"
           :items="visibleCategories"
           :format-value="formatCount"
           :color="2"
           :empty-title="emptyTitle"
-          list-label="Requests by category"
+          :list-label="copy.categoriesList"
         />
         <ActorBarCard
-          title="Destinations"
-          hint="Requests per destination host, every outcome included."
+          :title="copy.destinations"
+          :hint="copy.destinationsHint"
           :items="visibleDestinations"
           :format-value="formatCount"
           :color="3"
           :empty-title="emptyTitle"
-          list-label="Requests by destination"
+          :list-label="copy.destinationsList"
         />
 
         <ActorRequestsCard
           :rows="filteredRows"
           :filtering="filtering"
+          :labels="labels"
           @clear="clearFilters"
         />
       </div>

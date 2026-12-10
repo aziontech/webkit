@@ -8,6 +8,7 @@
 
   import type { SecuritySourceIp } from '../dashboard-security.vue'
   import { ipColumns } from '../security-cards'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   export interface SourceIpSearchProps {
     /** The Top source IPs rows. */
@@ -16,17 +17,22 @@
     formatCount: (value: number) => string
     /** The period is loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  const props = defineProps<SourceIpSearchProps>()
+  const props = withDefaults(defineProps<SourceIpSearchProps>(), { labels: () => ({}) })
 
   const search = defineModel<string>('search', { default: '' })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
+  const columns = computed(() => ipColumns(copy.value))
   const matchingRows = computed(() =>
     props.rows.filter((row) =>
       matchesText(
         row,
         search.value,
-        ipColumns.flatMap((column) => column.accessorKey ?? [])
+        columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -39,8 +45,8 @@
         <Input
           v-model="search"
           size="medium"
-          placeholder="Search addresses, networks or attacks"
-          aria-label="Search addresses, networks or attacks"
+          :placeholder="copy.ipSearch"
+          :aria-label="copy.ipSearch"
         >
           <template #leading>
             <i
@@ -53,7 +59,7 @@
     </div>
     <DataTable
       :data="matchingRows"
-      :columns="ipColumns"
+      :columns="columns"
       row-key="id"
       sortable
       density="compact"
@@ -65,8 +71,8 @@
         <EmptyState
           size="small"
           icon="az az-search"
-          title="No matching rows"
-          description="Change the search."
+          :title="copy.noMatchingRows"
+          :description="copy.changeSearch"
         />
       </template>
       <template #cell-requests="{ row }">

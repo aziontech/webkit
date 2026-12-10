@@ -209,6 +209,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `security-copy.ts`; pass `labels` with any key (`{ requestsBlocked: 'Requisições bloqueadas' }`) to replace it.
 - **Title:** `Security`. **Description:** `Requests your rules blocked and inspected, and the settings that need a decision.`
 - **Attention title:** the problem as a statement. `Service without a rule set`.
 - **Attention description:** one sentence of evidence with a figure. `SQL injection against the API rose 64% in the last hour.`
