@@ -100,7 +100,10 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
 - **`diff <block-id|path>`** finds the copy through `azion-ui.blocks.json` and prints a unified diff
   from the canonical block of the installed version to your file (coloured on a TTY, `NO_COLOR`
   respected; `--json` for tools). It also says when the canonical block changed since the copy was
-  made. Exit 0 when identical, 1 when different, 2 when the target is not recorded.
+  made. Exit 0 when identical, 1 when different, 2 when the target is not recorded. `--accept`
+  records the installed canonical files as the copy's baseline once you have reviewed the change
+  (merged it, or your own fix already matches it), so `check` stops reporting it; `check` never
+  reports a copy that already equals the canonical block, whatever its recorded checksum.
 - **`remove <block-id|path>`** finds the copy through `azion-ui.blocks.json` and deletes its files
   (the primary, every copied variant, the data files such as `<block>.sample.ts` and the
   `<block>.guidelines.md` sidecar) and its entry, edited or not; a path removes that one file and
@@ -233,6 +236,7 @@ The toolkit is fail-open by design (a missing catalog disables the lint rules ra
 - **raw colours in styles** — shown only when a stylesheet under `src/` has hex/rgb/hsl values the Azion UI stylelint will reject on commit (`WARN`);
 - **styles import** (`./azion-ui.css`) at the app entry, and the **icons import** when `@aziontech/icons` is a dependency;
 - **toast setup** — only when the source imports `@aziontech/ui/toast`: a region must be wired (`.use(ToastPlugin)` in the entry, or a mounted Toaster), otherwise `WARN` with the exact fix;
+- **props type imports** — Nuxt only: `WARN` for a `.vue` whose `defineProps<T>()` takes a type imported through `~/`, `~~/`, `@/` or `@@/` (the SFC compiler cannot resolve the alias; import it by a relative path);
 - **dependency versions** — the resolved installed version of each toolkit dependency, with a `WARN` for any still pinned as `latest` (and the suggested `^x.y.z` pin);
 - **agent files** — every `.agents/` rule/skill/agent, the `AGENTS.md` block and, with the Claude Code adapter, the `.claude/` pointers and the `CLAUDE.md` import are current for this Azion UI version. `FAIL` when anything is `missing`/`stale`/`orphan` (drift — the same condition `sync --check` exits 1 on); `WARN` when the only issue is a file you edited locally (`modified`) — the detail line always names `npx @aziontech/ui sync` as the fix.
 

@@ -31,9 +31,9 @@ A horizontal `Resizable` named "Version workspace": the version settings pane, a
 
 `PageTabs` with one `Tabs.Trigger` per area: Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `Tag` and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is a view of the version page, addressed by `?tab=`: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), and a tab with no slot shows an `EmptyState` with an Open link to its `?tab=` address.
 
-### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Link` (required)
+### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `StatusIndicator`, `Alert`, `Tooltip`, `Skeleton`, `Link` (required)
 
-The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact keeps its `Switch` `readonly` (focusable, so the reason is reachable), explained by a `Tooltip` that opens on hover, focus and long-press. On a built version the whole fieldset is disabled. While `creating`, `Skeleton` wires take the sections' place.
+The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact keeps its `Switch` `readonly` (focusable, so the reason is reachable), explained by a `Tooltip` that opens on hover, focus and long-press. A version that is not a draft is read-only, and its controls are removed, not disabled (a tab of disabled switches reads as broken): a Read-only `Tag` with a lock beside the heading, an info `Alert` with the reason (`readonlyReason`, or a line for its state), the name as text and each switch as a `StatusIndicator` (Active or Inactive, On or Off); no form or fieldset remains. While `creating`, `Skeleton` wires take the sections' place.
 
 ### E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 
@@ -170,7 +170,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Don't
 
-- Don't let a built version look editable; disable the fieldset and say Read-only.
+- Don't let a built version look editable, and don't show it as disabled controls; draw its values as text and say Read-only once, with the reason.
 - Don't size the body with `calc(100dvh - …)`.
 - Don't put Save or Deploy in the tab row or the page header.
 - Don't name a tab in the breadcrumb.
@@ -210,7 +210,8 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 ## States
 
 - Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
-- Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add version and Redeploy.
+- Deployed: `version-id` on the version with `state: 'deployed'`, the read-only Settings tab and the version bar offering Add version and Redeploy.
+- UnknownState: a version whose state the app could not map (`state: 'unknown'`) with a `readonly-reason`: the read-only Settings tab with that reason, a neutral Unknown state tag and no deploy action.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.

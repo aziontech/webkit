@@ -77,22 +77,26 @@
     {
       "name": "Empty",
       "summary": "Every resource deleted on an account that is not new: `useCollection` reports `empty` (not `no-match`), so the page keeps its heading and controls, and the table, without its header or footer, gives way to a flush Card that holds only a medium EmptyState led by the resource glyph, with the primary Create resource; the heading hides its own Create and keeps Documentation, so neither action appears twice.",
-      "file": "variants/empty.vue"
+      "file": "variants/empty.vue",
+      "visual": true
     },
     {
       "name": "Loading",
       "summary": "The first load: the heading stays, the PropertyFilter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows under the column header.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The resources could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place, as the primary does when `useCollection` reports `error`.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "NoMatch",
       "summary": "A search that matches no resource: the filter keeps the token, the toolbar stays, and the table's empty slot says No matching resources with Clear filters.",
-      "file": "variants/no-match.vue"
+      "file": "variants/no-match.vue",
+      "visual": true
     },
     {
       "name": "Deployments",

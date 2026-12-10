@@ -1911,7 +1911,7 @@ confirmation"), or the `azion-ui` MCP `search_blocks`. Read the best one with
 `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state): it copies the SFC
 into the views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the
 route entry. `npx @aziontech/ui diff <block-id>` later shows what you changed against the
-canonical block, and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you
+canonical block (`--accept` records a reviewed upstream change as the new baseline), and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you
 no longer need with its `azion-ui.blocks.json` entry, then lists the imports left to remove. Before adapting it, read the guidelines (`view`, or the `guidelines` field
 `get_block` returns): when to use the screen and when another block fits better, what each building block (A,
 B, C…) is for, do and don't, the copy rules and the accessibility rules. If "When not to use"
@@ -4731,7 +4731,7 @@ On the block page: [blocks/create/create-deploy-template.md](blocks/create/creat
 - Surface: app
 - Source: `blocks/create/create-drawer/create-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-drawer")`
-- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
+- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -4779,7 +4779,7 @@ What each part takes: [blocks/create/create-drawer.md](blocks/create/create-draw
 
 The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the environments and certificates the block renders when those props are left out.
 
-The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
+The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error` (a danger `Alert` with Retry replaces the form); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
 Prop: `environments`, `connectedEnvironments`, `certificates`, `defaultValues`, `title`, `description`, `submitLabel`, `open` (`v-model:open`), `defaultOpen`, `environmentOpen` (`v-model:environment-open`), `loading`, `error`.
 
@@ -4836,6 +4836,8 @@ On the block page: [blocks/create/create-drawer.md](blocks/create/create-drawer.
 - CreateEnvironment: Create environment with General, Settings, Protection and Branch tracking sections; the IP allowlist and Branch tracking switches each reveal their fields, a duplicate name or an invalid address is…
 - SaveError: Add domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Retry above the footer.
 - FunctionInstance: Add function instance (or Edit from a row) with a Function `Select`, a Name, and the arguments as a `SchemaForm` of the chosen function's schema with a Fields or JSON `ToggleGroup`; the JSON `CodeEdi…
+- InstanceLoading: Edit function instance while the instance loads (`edit-key`, `instance-loading`): skeletons in a busy status region hold the form and Save is disabled with its reason.
+- InstanceError: the same drawer after the load failed (`instance-error`): a danger Alert with Retry replaces the form; Retry emits `retry`, and the form fills from `instances` once loading ends.
 
 ## Related
 
@@ -4843,7 +4845,7 @@ On the block page: [blocks/create/create-drawer.md](blocks/create/create-drawer.
 
 ## Variants
 
-`Default` (primary) · `AddEnvironment` · `EditDomain` · `AddRecord` · `ItemRows` · `NestedDrawer` · `DeploymentSettings` · `Certificate` · `CreateEnvironment` · `FunctionInstance` · `SaveError`. Code: [blocks/create/create-drawer.md](blocks/create/create-drawer.md), `get_block("create/create-drawer", { variant })`.
+`Default` (primary) · `AddEnvironment` · `EditDomain` · `AddRecord` · `ItemRows` · `NestedDrawer` · `DeploymentSettings` · `Certificate` · `CreateEnvironment` · `FunctionInstance` · `InstanceLoading` · `InstanceError` · `SaveError`. Code: [blocks/create/create-drawer.md](blocks/create/create-drawer.md), `get_block("create/create-drawer", { variant })`.
 
 ---
 
@@ -7227,7 +7229,7 @@ On the block page: [blocks/detail/detail-domains-card.md](blocks/detail/detail-d
 
 ## Asked as
 
-environment page; environment overview; environment settings; environment detail; one environment; staging environment; production environment; deployment environment; edit environment; delete environment; ip allowlist; branch tracking; robots policy; página do ambiente; visão geral do ambiente; configurações do ambiente; excluir ambiente; página del entorno; resumen del entorno; configuración del entorno; eliminar entorno
+environment page; environment overview; environment settings; environment detail; one environment; staging environment; production environment; deployment environment
 
 The page of one environment of a service (staging, production, a preview). The person lands here from the service's environment switch or a deployment to answer three questions: what is serving here now, who can reach it and how it gets new versions, and which addresses point at it. Overview answers them on one screen; Settings changes them; the Danger zone removes the environment. It is the page the create-drawer's Create environment leads to once the environment exists.
 
@@ -7276,18 +7278,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-envir
 
 ## Live on API v6
 
-Not pinned yet: the console review names no environment path in the v6 contract, so no request here is tied to an endpoint. When one is pinned, map it like this and keep the page as it is:
-
-| Block | API v6 | When the API has no such field |
-| --- | --- | --- |
-| `environment` | not pinned yet | Required; render `notFound` on a 404. |
-| `deploymentPolicy`, `robotsPolicy`, `ipAllowlist`, `branchTracking` | not pinned yet | Use the create-drawer's values (`single_version`, `versioned_urls`; `preserve_origin`, `index`, `noindex`; `branch_is`, `branch_starts_with`, `branch_ends_with`). |
-| `deploymentSetting` | not pinned yet | Pass `null` and the summary says None. |
-| `deployments` | not pinned yet | Query the deployments list filtered by environment; the block takes the result as is. |
-| `domains` | not pinned yet | Query the domains filtered by environment, or by the workload's routes to it. |
-| `save`, `delete` | not pinned yet | Send `values` as one update; send the delete by ID. |
-
-The gaps (no environment path, no environment filter on deployments and domains) are recorded as decision F12-BC-3 in `contributing/docs/DECISIONS.md`; the page keeps every band because of them.
+On the block page: [blocks/detail/detail-environment.md](blocks/detail/detail-environment.md).
 
 ## Do
 
@@ -7307,19 +7298,13 @@ The gaps (no environment path, no environment filter on deployments and domains)
 
 ## Copy
 
-- **Tabs:** "Overview", "Settings".
-- **Status:** "Serving AZ4K2MNB", "Deploying AZ4K9QPL", "No deployment".
-- **Bands:** "Deployments" ("The latest runs to staging."), "Domains" ("The addresses that route to staging."), "General", "Settings", "Protection", "Branch tracking", "Danger zone".
-- **Empty:** "Nothing deployed to staging yet"; "No domains route to staging".
-- **Errors:** "Enter a name for the environment.", "The service already has an environment named production.", "192.0.2.300 is not an IPv4 address or CIDR range, such as 203.0.113.0/24.", "Enter the branch to track, such as main."
-- **Not found:** "Environment not found", "No environment has the ID 4417299. It may have been deleted, or it belongs to another account."
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+On the block page: [blocks/detail/detail-environment.md](blocks/detail/detail-environment.md).
 
 ## Accessibility
 
 - The layout owns `main`; the hidden `h1` names the environment, and the not-found title is the `h1` there.
 - The tabs are `PageTabs`: arrow keys move between them, and the dirty dot has a text equivalent.
-- Every control in a `SettingsRow` takes the row title as its `aria-label` (the Branch match row names its pattern field "Branch match pattern"); Name is `required` on the control; errors are tied with `aria-describedby` and focus moves to the first one on Save.
+- Every control in a `SettingsRow` takes the row title as its `aria-label` (the Branch match row names its pattern field "Branch match pattern"); Name is `required` on the control; errors are tied with `aria-describedby…
 - ⌘ S saves only while keyboard shortcuts are on; the Save button carries `aria-keyshortcuts` then.
 - The delete dialog traps focus, is named by its title and labels its input by the prompt; a disabled Delete stays focusable and reads its reason.
 - Statuses are words, never colour alone.
@@ -7337,11 +7322,7 @@ The gaps (no environment path, no environment filter on deployments and domains)
 
 ## Related
 
-- `create/create-drawer` — Create environment and Add domain, opened from this page.
-- `detail/detail-resource` — the service the environment belongs to.
-- `view/view-table` — its Deployments state is where View all leads.
-- `account/account-deployment-settings` — the Deployment Settings an environment builds with.
-- `edit/edit-delete-dialog` — the confirmation behind Delete.
+`create/create-drawer`, `detail/detail-resource`, `view/view-table`, `account/account-deployment-settings`, `edit/edit-delete-dialog`.
 
 ## Variants
 
@@ -7921,7 +7902,7 @@ One version of a resource, opened from its Versions tab. The user is here to cha
 - A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `Tag`, `IconButton`, `Tooltip` (required)
 - B. Workspace — `Resizable` (required)
 - C. Version tab bar — `PageTabs`, `Tabs`, `Tag`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
-- D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Link` (required)
+- D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `StatusIndicator`, `Alert`, `Tooltip`, `Skeleton`, `Link` (required)
 - E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 - F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
 - G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version)
@@ -7965,7 +7946,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 
 ## Don't
 
-- Don't let a built version look editable; disable the fieldset and say Read-only.
+- Don't let a built version look editable, and don't show it as disabled controls; draw its values as text and say Read-only once, with the reason.
 - Don't size the body with `calc(100dvh - …)`.
 - Don't put Save or Deploy in the tab row or the page header.
 - Don't name a tab in the breadcrumb.
@@ -7995,7 +7976,8 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 ## States
 
 - Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
-- Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add version and Redeploy.
+- Deployed: `version-id` on the version with `state: 'deployed'`, the read-only Settings tab and the version bar offering Add version and Redeploy.
+- UnknownState: a version whose state the app could not map (`state: 'unknown'`) with a `readonly-reason`: the read-only Settings tab with that reason, a neutral Unknown state tag and no deploy action.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments.
@@ -8014,7 +7996,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 
 ## Variants
 
-`Draft` (primary) · `Deployed` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
+`Draft` (primary) · `Deployed` · `UnknownState` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
 
 ---
 
@@ -11510,7 +11492,7 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 
 ## Asked as
 
-certificate revocation lists; certificate revocation list; revocation list; revocation lists; crl; crls; upload crl; replace crl; revoked certificates; mutual tls revocation; mtls crl; client certificate revocation; lista de revogação de certificados; listas de revogação; certificados revogados; enviar crl; substituir crl; lista de revocación de certificados; listas de revocación; certificados revocados; subir crl; reemplazar crl
+certificate revocation lists; certificate revocation list; revocation list; revocation lists; crl; crls; upload crl; replace crl
 
 The list of certificate revocation lists (CRLs) an account has uploaded, and the page of one list. A workload with mutual TLS rejects every client certificate a list names, so the person here has three jobs: keep each list current before its issuer's next update, see which workloads a list protects, and find out whether one certificate is revoked. The list page answers the first two at a glance (Status and Used by); the detail page answers the third with the revoked certificates in their own table. Create and Replace share one drawer that reads the list in the browser, so a wrong file, an expired list or a list from another issuer is refused before anything is sent.
 
@@ -11562,19 +11544,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-revocatio
 
 ## Live on API v6
 
-Not pinned yet: the console review names no CRL path in the v6 contract, so no request here is tied to an endpoint. When one is pinned, map it like this and keep the page as it is:
-
-| Block | API v6 | When the API has no such field |
-| --- | --- | --- |
-| list, `fetch` | not pinned yet | Pass `revocationLists`; the page filters and pages in the browser. |
-| `create` | not pinned yet | Send `values.pem`; `issuer`, the dates and the count were read by the browser and need no upload. |
-| `replace` | not pinned yet | Send the new PEM for the list's ID. |
-| `delete` | not pinned yet | No change. |
-| `row-action` Download, detail `download` | not pinned yet | Build the file from the PEM the app keeps. |
-| `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | not pinned yet | Read them from the stored PEM with `parsePemRevocationList`; never drop the columns. |
-| `usedBy` | not pinned yet | Compute it from the workloads whose mutual TLS names the list; keep the column and the consequence sentence. |
-
-The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the API must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render. The gaps (no CRL path, no entries list, no reverse reference to workloads) are recorded as decision F12-BC-3 in `contributing/docs/DECISIONS.md`; the screen does not lose a column or a check because of them.
+On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revocation-lists.md).
 
 ## Do
 
@@ -11594,13 +11564,7 @@ The drawer checks the name only against the rows it has loaded, and the issuer b
 
 ## Copy
 
-- **Title:** "Certificate Revocation Lists", the product name. Description: "Lists of revoked client certificates that workloads reject during mutual TLS."
-- **Actions:** "Create revocation list", "Replace list", "Download", "Delete revocation list".
-- **Statuses:** "Current", "Expiring soon", "Expired"; on the detail page "Expires in 5 days", "Expired 3 days ago".
-- **Notices:** "Acme Devices CA publishes the next list on Nov 15, 2026. Replace this one when it does, or it expires."; "This list expired on Nov 15, 2026. Certificates Acme Devices CA revoked since then are still accepted. Replace it with the latest list."
-- **Field errors:** "Paste or upload the revocation list.", "This is not a certificate revocation list. A PEM list starts with -----BEGIN X509 CRL----- and ends with -----END X509 CRL-----.", "This list expired on Nov 1, 2026. Download the latest list from Acme Contractors CA and upload it.", "This list is issued by Acme Devices CA, not Acme Partners CA. Upload a list from Acme Partners CA, or create a new revocation list.", "This list is older than the one in use, published on Oct 25, 2026. Upload the latest list from Acme Partners CA."
-- **Empty:** "No revocation lists yet"; "No revoked certificates"; no match "No matching revocation lists".
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revocation-lists.md).
 
 ## Accessibility
 
@@ -11613,7 +11577,7 @@ The drawer checks the name only against the rows it has loaded, and the issuer b
 
 ## States
 
-- Default: the sample lists, one of each status; the filter, sort, pages, Refresh, Download CSV and preferences work, and Create adds a sample row, Replace updates one and Delete removes one after the confirmation; with records or `fetch` passed, they only emit.
+- Default: the sample lists, one of each status; the filter, sort, pages, Refresh, Download CSV and preferences work, and Create adds a sample row, Replace updates one and Delete removes one after the confirmation; with…
 - Empty: `revocationLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create revocation list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
 - Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
@@ -11629,11 +11593,7 @@ The drawer checks the name only against the rows it has loaded, and the issuer b
 
 ## Related
 
-- `create/create-drawer` — its `Certificate` state adds the server and trusted CA certificates these lists go with.
-- `edit/edit-resource` — the workload settings where mutual TLS chooses its trusted CA.
-- `view/view-table` — the list shape this page follows.
-- `edit/edit-delete-dialog` — the confirmation behind Delete.
-- `@aziontech/ui/utils/pem` — the parser the drawer uses, for the app's own checks.
+`create/create-drawer`, `edit/edit-resource`, `view/view-table`, `edit/edit-delete-dialog`, `@aziontech/ui/utils/pem`.
 
 ## Variants
 

@@ -251,3 +251,41 @@ test('the Vite plugin writes <srcDir>/azion-ui.sources.css by default, whatever 
     cleanup(dir)
   }
 })
+
+test('doctor warns when defineProps takes a type imported through a Nuxt alias', async () => {
+  const { aliasedPropsTypes } = await import('../../src/cli/doctor/nuxt-checks.js')
+  const aliased =
+    "<script setup lang=\"ts\">\nimport type { FieldProps } from '~/types/field'\nimport { type RowProps as Row } from '@/types/row'\nconst props = defineProps<FieldProps>()\ndefineProps<Row>()\n</script>\n"
+  assert.deepEqual(aliasedPropsTypes(aliased), [
+    { name: 'FieldProps', from: '~/types/field' },
+    { name: 'Row', from: '@/types/row' }
+  ])
+  const relative =
+    "<script setup lang=\"ts\">\nimport type { FieldProps } from '../types/field'\nimport { useThing } from '~/composables/thing'\nwithDefaults(defineProps<FieldProps>(), {})\n</script>\n"
+  assert.deepEqual(aliasedPropsTypes(relative), [])
+
+  const dir = nuxt4({ 'app/components/field-row.vue': aliased })
+  try {
+    const warned = find(planDoctor(dir), 'props type imports')
+    assert.equal(warned.status, 'warn')
+    assert.match(
+      warned.detail,
+      /app\/components\/field-row\.vue \(FieldProps from ~\/types\/field\)/
+    )
+    assert.match(warned.detail, /relative path/)
+  } finally {
+    cleanup(dir)
+  }
+  const clean = nuxt4({ 'app/components/field-row.vue': relative })
+  try {
+    assert.equal(find(planDoctor(clean), 'props type imports').status, 'ok')
+  } finally {
+    cleanup(clean)
+  }
+  const vite = makeProject({ 'src/components/field-row.vue': aliased })
+  try {
+    assert.equal(find(planDoctor(vite), 'props type imports'), undefined)
+  } finally {
+    cleanup(vite)
+  }
+})

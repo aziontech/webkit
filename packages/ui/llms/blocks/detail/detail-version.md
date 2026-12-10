@@ -10,7 +10,7 @@
 
 ## Asked as
 
-version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função; version loading; version load error; carregando versão; erro ao carregar versão
+version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função; version loading; version load error; carregando versão; erro ao carregar versão; read-only version; read-only settings; versão somente leitura
 
 One version of a resource, opened from its Versions tab. The user is here to change a draft and ship it, or to read what a built version holds and redeploy it or branch a new version from it. The page keeps the version they are on in the breadcrumb, where they can switch to another, puts the version's settings in tabs, pins the state and the save or deploy action to the bottom, and opens the version history beside the work when they need to see what changed. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`. The workspace pins its own bars, so its root carries `data-layout-fill`: the layout's `main` stops scrolling, the root fills it (`h-dvh` only sizes a standalone preview) and its panes scroll.
 
@@ -43,9 +43,9 @@ A horizontal `Resizable` named "Version workspace": the version settings pane, a
 
 `PageTabs` with one `Tabs.Trigger` per area: Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `Tag` and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is a view of the version page, addressed by `?tab=`: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), and a tab with no slot shows an `EmptyState` with an Open link to its `?tab=` address.
 
-### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Link` (required)
+### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `StatusIndicator`, `Alert`, `Tooltip`, `Skeleton`, `Link` (required)
 
-The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact keeps its `Switch` `readonly` (focusable, so the reason is reachable), explained by a `Tooltip` that opens on hover, focus and long-press. On a built version the whole fieldset is disabled. While `creating`, `Skeleton` wires take the sections' place.
+The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact keeps its `Switch` `readonly` (focusable, so the reason is reachable), explained by a `Tooltip` that opens on hover, focus and long-press. A version that is not a draft is read-only, and its controls are removed, not disabled (a tab of disabled switches reads as broken): a Read-only `Tag` with a lock beside the heading, an info `Alert` with the reason (`readonlyReason`, or a line for its state), the name as text and each switch as a `StatusIndicator` (Active or Inactive, On or Off); no form or fieldset remains. While `creating`, `Skeleton` wires take the sections' place.
 
 ### E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 
@@ -182,7 +182,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Don't
 
-- Don't let a built version look editable; disable the fieldset and say Read-only.
+- Don't let a built version look editable, and don't show it as disabled controls; draw its values as text and say Read-only once, with the reason.
 - Don't size the body with `calc(100dvh - …)`.
 - Don't put Save or Deploy in the tab row or the page header.
 - Don't name a tab in the breadcrumb.
@@ -222,7 +222,8 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 ## States
 
 - Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
-- Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add version and Redeploy.
+- Deployed: `version-id` on the version with `state: 'deployed'`, the read-only Settings tab and the version bar offering Add version and Redeploy.
+- UnknownState: a version whose state the app could not map (`state: 'unknown'`) with a `readonly-reason`: the read-only Settings tab with that reason, a neutral Unknown state tag and no deploy action.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
@@ -250,7 +251,8 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 ## Variants
 
 - `Draft` — primary (the code below)
-- `Deployed` — The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.
+- `Deployed` — The deployed version, read-only: the creation date beside the Deployed Tag, the Settings tab read-only (a Read-only `Tag`, an info `Alert` with the reason, the name as text and each switch as a `StatusIndicator`, no disabled controls), and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.
+- `UnknownState` — A version whose state the app could not map (`state: 'unknown'`), with `readonly-reason`: the read-only Settings tab carries that reason in its notice, the tag reads Unknown state, and the version bar offers no deploy action.
 - `VersionHistory` — The draft with Version history open beside it: the current version with its description, author and the pencil that edits it in place, the empty changes entry, and the five newest earlier versions with Show older for the rest.
 - `Revert` — An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers Add version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.
 - `EnvironmentCrumb` — The same version page reached from an environment: the trail reads Resources, the resource, then two `Select` crumbs (the page's `ConsoleLayout.Breadcrumb` from md up, the body's own row below md). The environment crumb searches the environments, tags each with its deployment policy and offers Add environment at its foot; picking one moves the version crumb to the version that environment serves. The version crumb marks each version with the environments it is live in, beside its state `Tag`.
@@ -269,11 +271,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
 
 ```vue
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -283,6 +283,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   import { ADD_ENVIRONMENT, ADD_VERSION, VERSION_TABS as tabs } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
+  import ExternalTab from './parts/external-tab.vue'
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
@@ -406,6 +407,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     loading?: boolean
     /** The message the failed state shows, with Retry; empty when the load did not fail. */
     error?: string
+    /** Why the viewed version cannot change, shown in the read-only Settings tab; empty uses a line for its state. */
+    readonlyReason?: string
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -418,7 +421,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     reverting: false,
     now: undefined,
     loading: false,
-    error: ''
+    error: '',
+    readonlyReason: ''
   })
 
   const emit = defineEmits<{
@@ -469,7 +473,6 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
       }
   )
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
-  const isDraft = computed(() => viewed.value.state === 'draft')
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
     viewed.value.state === 'ready' ? (deployed.value ?? viewed.value) : viewed.value
@@ -655,7 +658,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                     :form="form"
                     :resource-name="resource.name"
                     :version-name="viewed.name"
-                    :is-draft="isDraft"
+                    :state="viewed.state"
+                    :readonly-reason="readonlyReason"
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
@@ -671,31 +675,13 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                       :label="tabLabel"
                     />
                   </section>
-                  <section
+                  <ExternalTab
                     v-else
                     :key="`external-${activeTab}`"
                     :class="TAB_PANEL_CLASS"
-                  >
-                    <div class="layout-column layout-boundary flex min-w-0 flex-col">
-                      <div class="layout-section-start">
-                        <EmptyState
-                          size="medium"
-                          icon="az az-external-link"
-                          :title="tabLabel"
-                          :description="`${tabLabel} loads when you open its tab.`"
-                        >
-                          <template #actions>
-                            <Button
-                              :label="`Open ${tabLabel}`"
-                              variant="outline"
-                              size="small"
-                              :href="`?tab=${activeTab}`"
-                            />
-                          </template>
-                        </EmptyState>
-                      </div>
-                    </div>
-                  </section>
+                    :label="tabLabel"
+                    :href="`?tab=${activeTab}`"
+                  />
                 </Transition>
 
                 <VersionBar
@@ -1233,6 +1219,19 @@ export const VERSION_TABS: { value: VersionDetailTab; label: string }[] = [
 
 export const ADD_VERSION = '__create-version__'
 export const ADD_ENVIRONMENT = '__create-environment__'
+
+const READONLY_NOTICES: Record<VersionDetailState, string> = {
+  draft: '',
+  deployed:
+    'This version is deployed, so its settings are read-only. Add a version to change them, then deploy it.',
+  ready:
+    'This is an earlier version, so its settings are read-only. Add a version to change them, or revert to this one.',
+  unknown:
+    'The state of this version is not known, so its settings are read-only. Add a version to change them.'
+}
+
+export const readonlyNotice = (state: VersionDetailState, reason: string): string =>
+  reason || READONLY_NOTICES[state]
 ```
 
 ## `azion-version.ts`
@@ -1489,6 +1488,48 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
 </template>
 ```
 
+## `parts/external-tab.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import EmptyState from '@aziontech/ui/empty-state'
+
+  export interface ExternalTabProps {
+    /** The tab name. */
+    label: string
+    /** Link that opens the tab, a `?tab=` query on the same page. */
+    href: string
+  }
+
+  defineProps<ExternalTabProps>()
+</script>
+
+<template>
+  <section>
+    <div class="layout-column layout-boundary flex min-w-0 flex-col">
+      <div class="layout-section-start">
+        <EmptyState
+          size="medium"
+          icon="az az-external-link"
+          :title="label"
+          :description="`${label} loads when you open its tab.`"
+        >
+          <template #actions>
+            <Button
+              :label="`Open ${label}`"
+              variant="outline"
+              size="small"
+              :href="href"
+            />
+          </template>
+        </EmptyState>
+      </div>
+    </div>
+  </section>
+</template>
+```
+
 ## `parts/revert-diff.vue`
 
 ```ts
@@ -1550,6 +1591,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
 
 ```ts
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -1558,21 +1600,30 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   import ScrollArea from '@aziontech/ui/scroll-area'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Switch from '@aziontech/ui/switch'
+  import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
-  import type { VersionDetailSettings } from '../detail-version.vue'
+  import type { VersionDetailSettings, VersionDetailState } from '../detail-version.vue'
+  import { readonlyNotice } from '../detail-version-states'
 
   export interface SettingsPanelProps {
     /** Resource name, read in the fieldset legend. */
     resourceName: string
     /** Version name, read in the fieldset legend. */
     versionName: string
-    /** Whether the version is an editable draft. */
-    isDraft: boolean
+    /** Lifecycle state of the version; anything but a draft is read-only. */
+    state: VersionDetailState
+    /** Why the version cannot change, shown in the read-only notice; empty uses a line for its state. */
+    readonlyReason?: string
   }
 
-  defineProps<SettingsPanelProps>()
+  const props = withDefaults(defineProps<SettingsPanelProps>(), { readonlyReason: '' })
+
+  const isDraft = computed(() => props.state === 'draft')
+  const notice = computed(() => readonlyNotice(props.state, props.readonlyReason))
 
   const form = defineModel<VersionDetailSettings>('form', { required: true })
 
@@ -1616,129 +1667,181 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
       fade
     >
       <div class="flex min-h-full flex-col">
-        <fieldset
-          :disabled="!isDraft"
-          class="contents"
+        <component
+          :is="isDraft ? 'form' : 'div'"
+          class="flex min-h-full flex-col"
+          :aria-label="isDraft ? 'Main settings' : undefined"
+          :novalidate="isDraft || undefined"
+          :data-readonly="isDraft ? null : ''"
+          @submit.prevent
         >
-          <legend class="sr-only">
-            {{ resourceName }} {{ versionName }}{{ isDraft ? '' : ', read-only' }}
-          </legend>
-          <form
-            class="flex min-h-full flex-col"
-            aria-label="Main settings"
-            novalidate
-            @submit.prevent
+          <div
+            class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
-            <div
-              class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+            <PageHeader
+              title="Settings"
+              :description="
+                isDraft
+                  ? 'Core configuration for this resource.'
+                  : 'Core configuration this version runs with.'
+              "
+              size="small"
+              :heading-level="2"
             >
-              <PageHeader
-                title="Settings"
-                description="Core configuration for this resource."
-                size="small"
-                :heading-level="2"
-              />
+              <template
+                v-if="!isDraft"
+                #meta
+              >
+                <Tag
+                  label="Read-only"
+                  icon="az az-lock"
+                  severity="neutral"
+                  size="small"
+                />
+              </template>
+            </PageHeader>
 
-              <fieldset class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0">
-                <legend class="sr-only">Main settings</legend>
+            <Alert
+              v-if="!isDraft"
+              class="mt-(--layout-group-gap)"
+              severity="info"
+              icon="az az-lock"
+              :label="notice"
+            />
 
-                <SettingsGroup
-                  label="General"
-                  hint="How this resource is identified across the console, and whether it is serving traffic."
-                  anchor="general"
-                >
-                  <Card :padded="false">
-                    <template #default>
-                      <Item.List>
-                        <SettingsRow
-                          title="Name"
-                          description="A unique and descriptive name to identify the resource."
+            <component
+              :is="isDraft ? 'fieldset' : 'div'"
+              class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
+            >
+              <legend
+                v-if="isDraft"
+                class="sr-only"
+              >
+                {{ resourceName }} {{ versionName }} main settings
+              </legend>
+
+              <SettingsGroup
+                label="General"
+                hint="How this resource is identified across the console, and whether it is serving traffic."
+                anchor="general"
+              >
+                <Card :padded="false">
+                  <template #default>
+                    <Item.List>
+                      <SettingsRow
+                        title="Name"
+                        description="A unique and descriptive name to identify the resource."
+                      >
+                        <span
+                          v-if="!isDraft"
+                          class="min-w-0 break-words text-body-md text-(--text-default)"
+                          >{{ form.name }}</span
                         >
-                          <Input
-                            v-model="form.name"
-                            size="large"
-                            class="w-full"
-                            aria-label="Name"
-                          />
-                        </SettingsRow>
-                        <SettingsRow
-                          title="Active"
-                          description="When disabled, the resource stops serving traffic."
-                          variant="compact"
+                        <Input
+                          v-else
+                          v-model="form.name"
+                          size="large"
+                          class="w-full"
+                          aria-label="Name"
+                        />
+                      </SettingsRow>
+                      <SettingsRow
+                        title="Active"
+                        description="When disabled, the resource stops serving traffic."
+                        variant="compact"
+                      >
+                        <StatusIndicator
+                          v-if="!isDraft"
+                          :severity="form.active ? 'success' : 'neutral'"
+                          :label="form.active ? 'Active' : 'Inactive'"
+                        />
+                        <Switch
+                          v-else
+                          v-model="form.active"
+                          aria-label="Active"
+                        />
+                      </SettingsRow>
+                    </Item.List>
+                  </template>
+                </Card>
+              </SettingsGroup>
+
+              <SettingsGroup
+                label="Modules"
+                hint="The capabilities this resource runs with, each of which can be toggled here."
+                anchor="modules"
+              >
+                <Card :padded="false">
+                  <template #default>
+                    <Item.List>
+                      <SettingsRow
+                        v-for="mod in defaultModules"
+                        :key="mod.key"
+                        :title="mod.title"
+                        :description="mod.description"
+                        variant="compact"
+                      >
+                        <StatusIndicator
+                          v-if="!isDraft"
+                          :severity="form.modules[mod.key] ? 'success' : 'neutral'"
+                          :label="form.modules[mod.key] ? 'On' : 'Off'"
+                        />
+                        <Switch
+                          v-else
+                          v-model="form.modules[mod.key]"
+                          :aria-label="mod.title"
+                        />
+                      </SettingsRow>
+                    </Item.List>
+                  </template>
+                </Card>
+              </SettingsGroup>
+
+              <SettingsGroup
+                label="Subscription modules"
+                hint="Paid add-ons that are activated with sales, not from this page."
+                anchor="subscription-modules"
+              >
+                <Card :padded="false">
+                  <template #default>
+                    <Item.List>
+                      <SettingsRow
+                        title="WebSocket Proxy"
+                        variant="compact"
+                      >
+                        <template #description>
+                          Enhance real-time data exchange between your resource and backend services
+                          using the WebSocket protocol.
+                          <Link
+                            href="https://example.com/contact-sales"
+                            target="_blank"
+                            inline
+                            >Contact sales</Link
+                          >
+                        </template>
+                        <StatusIndicator
+                          v-if="!isDraft"
+                          :severity="form.modules.web_socket_proxy ? 'success' : 'neutral'"
+                          :label="form.modules.web_socket_proxy ? 'On' : 'Off'"
+                        />
+                        <Tooltip
+                          v-else
+                          content="Contact sales to activate this module."
                         >
                           <Switch
-                            v-model="form.active"
-                            aria-label="Active"
+                            v-model="form.modules.web_socket_proxy"
+                            readonly
+                            aria-label="WebSocket Proxy"
                           />
-                        </SettingsRow>
-                      </Item.List>
-                    </template>
-                  </Card>
-                </SettingsGroup>
-
-                <SettingsGroup
-                  label="Modules"
-                  hint="The capabilities this resource runs with, each of which can be toggled here."
-                  anchor="modules"
-                >
-                  <Card :padded="false">
-                    <template #default>
-                      <Item.List>
-                        <SettingsRow
-                          v-for="mod in defaultModules"
-                          :key="mod.key"
-                          :title="mod.title"
-                          :description="mod.description"
-                          variant="compact"
-                        >
-                          <Switch
-                            v-model="form.modules[mod.key]"
-                            :aria-label="mod.title"
-                          />
-                        </SettingsRow>
-                      </Item.List>
-                    </template>
-                  </Card>
-                </SettingsGroup>
-
-                <SettingsGroup
-                  label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
-                  anchor="subscription-modules"
-                >
-                  <Card :padded="false">
-                    <template #default>
-                      <Item.List>
-                        <SettingsRow
-                          title="WebSocket Proxy"
-                          variant="compact"
-                        >
-                          <template #description>
-                            Enhance real-time data exchange between your resource and backend
-                            services using the WebSocket protocol.
-                            <Link
-                              href="https://example.com/contact-sales"
-                              target="_blank"
-                              inline
-                              >Contact sales</Link
-                            >
-                          </template>
-                          <Tooltip content="Contact sales to activate this module.">
-                            <Switch
-                              v-model="form.modules.web_socket_proxy"
-                              readonly
-                              aria-label="WebSocket Proxy"
-                            />
-                          </Tooltip>
-                        </SettingsRow>
-                      </Item.List>
-                    </template>
-                  </Card>
-                </SettingsGroup>
-              </fieldset>
-            </div>
-          </form>
-        </fieldset>
+                        </Tooltip>
+                      </SettingsRow>
+                    </Item.List>
+                  </template>
+                </Card>
+              </SettingsGroup>
+            </component>
+          </div>
+        </component>
       </div>
     </ScrollArea>
   </section>

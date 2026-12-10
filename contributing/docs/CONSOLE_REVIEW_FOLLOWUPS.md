@@ -426,6 +426,23 @@ Still open from V1.2 and V2.3: the read-only version of a resource whose editing
 Settings tab, the FunctionInstance drawer's pending and load-error states, and the V2.3 tooling
 items (the Nuxt `~` type import, stale checksums, baselines of the non-default states).
 
+## Status after the block-states-2 lane (2026-12-10)
+
+Done (decisions F12-BS2-1 to F12-BS2-5 in `DECISIONS.md`):
+
+- **Read-only version settings (V1.2 read-only).** `detail/detail-version` draws the Settings tab of
+  a version that is not a draft as values with a Read-only tag and a notice (`readonlyReason`), not
+  as disabled controls (variants Deployed, UnknownState).
+- **FunctionInstance drawer (V1.2 loading).** `create/create-drawer` takes `edit-key`,
+  `instance-loading` and `instance-error` and emits `edit` and `retry`: skeletons, or a danger
+  alert with Retry, and Save disabled with its reason (variants InstanceLoading, InstanceError).
+- **V2.3 tooling.** `doctor` warns on a `defineProps` type imported through a Nuxt alias; `check`
+  ignores a copy already equal to the canonical block, and `diff --accept` refreshes the recorded
+  checksums; a variant marked `"visual": true` gets styled baselines at light 1280 and dark 390.
+  Left: the baselines of the 28 marked states are recorded only by `/baselines-regenerate` on a
+  pushed branch (until then those shots report as pending, not failed), and the other non-default
+  states wait to be marked.
+
 ## Status after the console-calls lane (2026-12-10)
 
 Decided by the best recommendation and built (decisions F12-CC-1 to F12-CC-7 in `DECISIONS.md`);
@@ -440,5 +457,4 @@ the matching rows of "P1: decisions for maintainers":
 - Validation timing (F12-CC-5): `SchemaForm` validates on submit by default; the earlier recommendation (keep `blur`, state the exception) was not taken, because the form pattern's own timing is the better default and SchemaForm is unreleased.
 - Rail depth (F12-CC-6): the sample conforms; the rule now says a group title is a category and the threshold counts one product's resources.
 - `TableCellStatus` against `StatusIndicator` (F12-CC-7): `TableCellStatus` renders a `StatusIndicator`, gains `loading` (the V2.1 "`TableCellStatus` loading" item) and drops `icon`; a category is a `Tag`. A job outcome is a status too, so the earlier split (a `Tag` for a job outcome) was not kept: one look per fact.
-
-Not done here: `useReferenceLabels` / `TableCellReference` / `TableCellCategory`, the shell regions, the block copy catalogs, the axe `region` row, the consumer preset, skill reference files and the other V2.1 and V1.2 rows stay as listed above. The visual baselines of the tabbed blocks (screen-reader headings only, no pixel change expected) and of every status column (dot instead of chip) need a refresh after merge.
+  Not done here: `useReferenceLabels` / `TableCellReference` / `TableCellCategory`, the shell regions, the block copy catalogs, the axe `region` row, the consumer preset, skill reference files and the other V2.1 and V1.2 rows stay as listed above. The visual baselines of the tabbed blocks (screen-reader headings only, no pixel change expected) and of every status column (dot instead of chip) need a refresh after merge.
