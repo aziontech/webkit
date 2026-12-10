@@ -94,6 +94,7 @@ files (`<src>` is the app's `srcDir`: `app/` in Nuxt 4):
 | `azionUi()` in `vite.config`                      | `vite.plugins` in `nuxt.config`: the Tailwind plugin and `azionUi({ file: 'azion-ui.sources.css' })` (the path is relative to `<src>`), plus `vite.ssr.noExternal: ['@aziontech/ui']`              |
 | `add` into the views folder, then a route entry   | `add <block-id> --dest <src>/<a folder outside pages/>`; the file in `pages/` is the routed page that feeds the block, and file routing needs no route entry                                       |
 | `<html data-theme>`, the page language            | `app.head.htmlAttrs` in `nuxt.config`, or `useHead({ htmlAttrs: { lang } })` when the locale can change; every page needs `lang`                                                                   |
+| `defineProps<T>()` with `T` from another file     | import `T` by a relative path, never `~/` or `@/`: the SFC compiler cannot resolve the alias, so the component fails at run time while `vue-tsc` passes (`doctor` warns)                           |
 | Focus on the `h1` or the first field on each page | one place for every route (a plugin on `page:finish`, or the layout), not an `onMounted` per page                                                                                                  |
 
 Server rendering: leave `now` unset on `ConfigProvider` or pass one fixed moment from the server,
