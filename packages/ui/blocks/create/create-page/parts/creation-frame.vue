@@ -6,7 +6,9 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+  import { computed } from 'vue'
 
+  import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
   import CreationHeader from './creation-header.vue'
   import DiscardDialog from './discard-dialog.vue'
 
@@ -42,10 +44,13 @@
     >
     /** Receives the form element, which the submit shortcut belongs to. */
     bindForm: (element: HTMLFormElement | null) => void
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageCopy>
   }
 
-  withDefaults(defineProps<CreationFrameProps>(), {
-    accountLabel: 'name@example.com',
+  const props = withDefaults(defineProps<CreationFrameProps>(), {
+    labels: () => ({}),
+    accountLabel: '',
     failure: '',
     failureTitle: '',
     lockCancel: false
@@ -62,6 +67,8 @@
     /** Content at the start of the save bar. */
     'save-bar-leading'(): unknown
   }>()
+
+  const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -70,6 +77,7 @@
       :back-label="backLabel"
       :breadcrumb="breadcrumb"
       :account-label="accountLabel"
+      :labels="labels"
       @back="(event: MouseEvent) => emit('leave', event)"
     />
 
@@ -98,7 +106,7 @@
               severity="danger"
               :title="failureTitle"
               :label="failure"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => emit('submit', event)"
             />
             <fieldset
@@ -119,7 +127,7 @@
             <template #actions>
               <Button
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 :disabled="lockCancel && submitting"

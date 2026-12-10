@@ -4,7 +4,6 @@
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
   "create/create-drawer",
-  "create/create-page",
   "create/create-wizard",
   "detail/detail-customer",
   "detail/detail-deployment-logs",

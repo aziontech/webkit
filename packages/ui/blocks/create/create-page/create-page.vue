@@ -26,9 +26,10 @@
   } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import { type CreatePageDomainErrors, validateDomainForm } from './domain-validation'
+  import { PAGE_COPY, type PageCopy } from './lib/page-copy'
 
   /** The values of the Create domain form. */
   export interface CreatePageValues {
@@ -44,6 +45,9 @@
     tags: { key: string; value: string }[]
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type CreatePageLabels = Partial<PageCopy>
+
   export interface CreatePageProps {
     /** The values the form starts from; each field falls back to empty, DNSSEC off and Active on. */
     defaultValues?: Partial<CreatePageValues>
@@ -51,12 +55,15 @@
     loading?: boolean
     /** Why the create request failed, shown in an inline error with Retry under the page title. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreatePageLabels
   }
 
   const props = withDefaults(defineProps<CreatePageProps>(), {
     defaultValues: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -65,7 +72,11 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const breadcrumb = [{ label: 'Domains', href: '/domains' }, { label: 'Create domain' }]
+  const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
+  const breadcrumb = computed(() => [
+    { label: copy.value.domains, href: '/domains' },
+    { label: copy.value.createDomain }
+  ])
 
   const form = reactive<Omit<CreatePageValues, 'tags'> & { tags: TagEditorTag[] }>({
     name: '',
@@ -86,7 +97,7 @@
   const advancedOpen = ref(false)
 
   const validate = () => {
-    const fieldsValid = validateDomainForm(form, errors)
+    const fieldsValid = validateDomainForm(form, errors, copy.value)
     const tagsValid = tagEditorEl.value?.validate() ?? true
     return fieldsValid && tagsValid
   }
@@ -118,8 +129,8 @@
   useShortcuts(
     ['meta+enter', 'meta+s'].map((keys) => ({
       keys,
-      label: 'Create domain',
-      group: 'Page',
+      label: () => copy.value.createDomain,
+      group: () => copy.value.shortcutGroup,
       element: formEl,
       when: () => !props.loading,
       handler: () => formEl.value?.requestSubmit()
@@ -151,25 +162,22 @@
     await nextTick()
     formEl.value?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
   })
-
-  const DNSSEC_DESCRIPTION =
-    "Signs this domain's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider."
 </script>
 
 <template>
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.console">
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to domains"
+          :aria-label="copy.backToDomains"
           variant="outline"
           size="small"
           @click="onCancel"
         />
         <AppHeader.Brand
           href="/home"
-          aria-label="Azion home"
+          :aria-label="copy.home"
         >
           <Brand
             variant="default"
@@ -183,8 +191,8 @@
       <AppHeader.Center />
       <AppHeader.End>
         <AppHeaderAccount
-          name="name@example.com"
-          aria-label="Account settings"
+          :name="copy.account"
+          :aria-label="copy.accountSettings"
         />
       </AppHeader.End>
     </AppHeader>
@@ -202,8 +210,8 @@
             class="layout-column-form-single layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create domain"
-              description="A domain holds the DNS records that answer authoritatively for a hostname."
+              :title="copy.createDomain"
+              :description="copy.domainDescription"
               size="small"
               title-id="create-domain-title"
             />
@@ -213,20 +221,20 @@
               :key="attempt"
               class="mt-(--layout-section-gap)"
               severity="danger"
-              title="Could not create the domain."
+              :title="copy.domainError"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="submit"
             />
             <fieldset
               :disabled="loading"
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
             >
-              <legend class="sr-only">Create domain</legend>
+              <legend class="sr-only">{{ copy.createDomain }}</legend>
 
               <SettingsGroup
-                label="General"
-                hint="The two fields this endpoint requires: what the domain is called here, and the hostname it answers for."
+                :label="copy.general"
+                :hint="copy.domainGeneralHint"
               >
                 <Card :padded="false">
                   <template #default>
@@ -234,16 +242,16 @@
                       <SettingsRow
                         required
                         stackable
-                        title="Name"
-                        description="Identifies the domain in this list. It is not the hostname."
+                        :title="copy.nameTitle"
+                        :description="copy.domainNameDescription"
                       >
                         <Input
                           ref="nameEl"
                           v-model="form.name"
                           size="large"
                           class="w-full"
-                          aria-label="Name"
-                          placeholder="My domain"
+                          :aria-label="copy.nameTitle"
+                          :placeholder="copy.domainNamePlaceholder"
                           autocomplete="off"
                           required
                           :invalid="!!errors.name"
@@ -259,15 +267,15 @@
                       <SettingsRow
                         required
                         stackable
-                        title="Domain name"
-                        description="The root hostname this domain answers for, without a subdomain."
+                        :title="copy.domainName"
+                        :description="copy.domainHostDescription"
                       >
                         <Input
                           v-model="form.domain"
                           size="large"
                           class="w-full"
-                          aria-label="Domain name"
-                          placeholder="example.com"
+                          :aria-label="copy.domainName"
+                          :placeholder="copy.domainPlaceholder"
                           autocomplete="off"
                           required
                           :invalid="!!errors.domain"
@@ -288,8 +296,8 @@
               </SettingsGroup>
 
               <SettingsGroup
-                label="Tags"
-                hint="Labels for ownership, cost and search. The same keys across resources keep them easy to find."
+                :label="copy.tags"
+                :hint="copy.tagsHint"
               >
                 <Card>
                   <template #default>
@@ -298,14 +306,14 @@
                       v-model:tags="form.tags"
                       :key-suggestions="tagKeySuggestions"
                       :disabled="loading"
-                      aria-label="Domain tags"
+                      :aria-label="copy.domainTags"
                     />
                   </template>
                 </Card>
               </SettingsGroup>
 
               <SettingsGroup
-                label="Advanced"
+                :label="copy.advanced"
                 v-model:open="advancedOpen"
                 icon="az az-settings"
                 collapsible
@@ -314,23 +322,23 @@
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="DNSSEC"
-                        :description="DNSSEC_DESCRIPTION"
+                        :title="copy.dnssec"
+                        :description="copy.domainDnssecDescription"
                         variant="compact"
                       >
                         <Switch
                           v-model="form.dnssec"
-                          aria-label="Enable DNSSEC"
+                          :aria-label="copy.enableDnssec"
                         />
                       </SettingsRow>
                       <SettingsRow
-                        title="Active"
-                        description="When active, the domain answers authoritative DNS queries for its hostname."
+                        :title="copy.active"
+                        :description="copy.domainActiveDescription"
                         variant="compact"
                       >
                         <Switch
                           v-model="form.active"
-                          aria-label="Active"
+                          :aria-label="copy.active"
                         />
                       </SettingsRow>
                     </Item.List>
@@ -343,7 +351,7 @@
             <template #actions>
               <Button
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 @click="onCancel"
@@ -359,7 +367,7 @@
                     : undefined
                 "
               >
-                Save
+                {{ copy.save }}
                 <Kbd
                   meta
                   key-name="enter"

@@ -24,6 +24,18 @@ afterEach(() => {
 const recordRows = () =>
   within(screen.getByRole('list', { name: 'Imported records' })).queryAllByRole('listitem')
 describe('create-page', () => {
+  it('renames its title, fields and save through labels', () => {
+    const view = render(SinglePageCreate, {
+      props: {
+        labels: { createDomain: 'Criar domínio', domainName: 'Nome do domínio', save: 'Salvar' }
+      }
+    })
+    expect(view.getByRole('heading', { name: 'Criar domínio' })).toBeTruthy()
+    expect(view.getByRole('textbox', { name: 'Nome do domínio' })).toBeTruthy()
+    expect(view.getByRole('button', { name: /Salvar/ })).toBeTruthy()
+    expect(view.getByRole('textbox', { name: 'Name' })).toBeTruthy()
+  })
+
   it('emits submit with the trimmed values, and offers no inert Import', async () => {
     const view = render(SinglePageCreate)
     expect(screen.queryByRole('button', { name: 'Import' })).toBeNull()

@@ -4,28 +4,37 @@
   import NumberInput from '@aziontech/ui/number-input'
   import RadioGroup from '@aziontech/ui/radio-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { computed } from 'vue'
 
-  import {
-    browserCacheOptions,
-    cacheOptions,
-    MAXIMUM_TTL_DESCRIPTION
-  } from '../lib/service-options'
+  import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
+  import { browserCacheOptions, cacheOptions } from '../lib/service-options'
+
+  export interface ServiceCacheSectionProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageCopy>
+  }
+
+  const props = withDefaults(defineProps<ServiceCacheSectionProps>(), { labels: () => ({}) })
 
   const browserCache = defineModel<string>('browserCache', { required: true })
   const browserMaxTtl = defineModel<number>('browserMaxTtl', { required: true })
   const cache = defineModel<string>('cache', { required: true })
   const cacheMaxTtl = defineModel<number>('cacheMaxTtl', { required: true })
+
+  const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
+  const browserOptions = computed(() => browserCacheOptions(copy.value))
+  const cacheChoices = computed(() => cacheOptions(copy.value))
 </script>
 
 <template>
   <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-    <h2 class="text-title-sm text-(--text-default)">Cache expiration policies</h2>
+    <h2 class="text-title-sm text-(--text-default)">{{ copy.cacheExpiration }}</h2>
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
             variant="stacked"
-            title="Browser cache settings"
+            :title="copy.browserCacheSettings"
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <RadioGroup
@@ -33,10 +42,10 @@
                 variant="card"
                 class="w-full"
                 name="browserCache"
-                aria-label="Browser cache settings"
+                :aria-label="copy.browserCacheSettings"
               >
                 <RadioGroup.Item
-                  v-for="option in browserCacheOptions"
+                  v-for="option in browserOptions"
                   :key="option.value"
                   :value="option.value"
                   :description="option.description"
@@ -47,8 +56,8 @@
           </SettingsRow>
           <SettingsRow
             stackable
-            title="Maximum TTL"
-            description="In seconds."
+            :title="copy.maximumTtl"
+            :description="copy.inSeconds"
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <NumberInput
@@ -56,13 +65,13 @@
                 size="large"
                 class="w-full"
                 :min="0"
-                aria-label="Browser maximum TTL in seconds"
+                :aria-label="copy.browserMaxTtl"
               />
             </div>
           </SettingsRow>
           <SettingsRow
             variant="stacked"
-            title="Cache Settings"
+            :title="copy.cacheSettings"
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <RadioGroup
@@ -70,10 +79,10 @@
                 variant="card"
                 class="w-full"
                 name="cache"
-                aria-label="Cache Settings"
+                :aria-label="copy.cacheSettings"
               >
                 <RadioGroup.Item
-                  v-for="option in cacheOptions"
+                  v-for="option in cacheChoices"
                   :key="option.value"
                   :value="option.value"
                   :description="option.description"
@@ -84,8 +93,8 @@
           </SettingsRow>
           <SettingsRow
             stackable
-            title="Maximum TTL"
-            :description="MAXIMUM_TTL_DESCRIPTION"
+            :title="copy.maximumTtl"
+            :description="copy.maximumTtlDescription"
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <NumberInput
@@ -93,7 +102,7 @@
                 size="large"
                 class="w-full"
                 :min="0"
-                aria-label="Cache maximum TTL in seconds"
+                :aria-label="copy.cacheMaxTtl"
               />
             </div>
           </SettingsRow>

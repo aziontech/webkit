@@ -12,6 +12,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, onMounted, reactive, ref } from 'vue'
 
+  import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
   import { useCreateForm } from '../use-create-form'
   import CreationFrame from './creation-frame.vue'
 
@@ -28,80 +29,87 @@
     options: { value: string; label: string }[]
   }
 
-  const breadcrumb = [{ label: 'Organizations' }, { label: 'Create organization' }]
+  export interface CreateOrganizationFormProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageCopy>
+  }
+
+  const props = withDefaults(defineProps<CreateOrganizationFormProps>(), { labels: () => ({}) })
+
+  const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
+  const breadcrumb = computed(() => [
+    { label: copy.value.organizations },
+    { label: copy.value.createOrganization }
+  ])
   const OWNER = { name: 'Jane Doe', email: 'jane.doe@example.com' }
   const EXISTING_ORGANIZATIONS = ['Acme Inc.', 'Acme Labs']
-  const DEFAULT_WORKSPACE = 'Default workspace'
 
-  const MARKS: MarkOption[] = [
-    {
-      value: 'orange',
-      label: 'Orange',
-      ariaLabel: 'Orange mark',
-      colors: ['var(--primary)', 'var(--warning)', 'var(--brand-blue)']
-    },
-    {
-      value: 'yellow',
-      label: 'Yellow',
-      ariaLabel: 'Yellow mark',
-      colors: ['var(--warning-border)', 'var(--warning)', 'var(--warning-foreground)']
-    },
-    {
-      value: 'red',
-      label: 'Red',
-      ariaLabel: 'Red mark',
-      colors: ['var(--danger-border)', 'var(--danger)', 'var(--danger-foreground)']
-    },
-    {
-      value: 'green',
-      label: 'Green',
-      ariaLabel: 'Green mark',
-      colors: ['var(--success-border)', 'var(--success)', 'var(--success-foreground)']
-    },
-    {
-      value: 'blue',
-      label: 'Blue',
-      ariaLabel: 'Blue mark',
-      colors: ['var(--info-border)', 'var(--info)', 'var(--accent)']
-    },
-    {
-      value: 'gray',
-      label: 'Gray',
-      ariaLabel: 'Gray mark',
-      colors: ['var(--border-strong)', 'var(--text-muted)', 'var(--text-default)']
-    }
-  ]
+  const mark = (value: string, label: string, colors: string[]): MarkOption => ({
+    value,
+    label,
+    ariaLabel: copy.value.markLabel(label),
+    colors
+  })
 
-  const EXTRA: ExtraQuestion[] = [
+  const MARKS = computed<MarkOption[]>(() => [
+    mark('orange', copy.value.markOrange, [
+      'var(--primary)',
+      'var(--warning)',
+      'var(--brand-blue)'
+    ]),
+    mark('yellow', copy.value.markYellow, [
+      'var(--warning-border)',
+      'var(--warning)',
+      'var(--warning-foreground)'
+    ]),
+    mark('red', copy.value.markRed, [
+      'var(--danger-border)',
+      'var(--danger)',
+      'var(--danger-foreground)'
+    ]),
+    mark('green', copy.value.markGreen, [
+      'var(--success-border)',
+      'var(--success)',
+      'var(--success-foreground)'
+    ]),
+    mark('blue', copy.value.markBlue, ['var(--info-border)', 'var(--info)', 'var(--accent)']),
+    mark('gray', copy.value.markGray, [
+      'var(--border-strong)',
+      'var(--text-muted)',
+      'var(--text-default)'
+    ])
+  ])
+
+  const EXTRA = computed<ExtraQuestion[]>(() => [
     {
       key: 'companySize',
-      label: 'Company size',
+      label: copy.value.companySize,
       options: [
-        { value: '1-10', label: '1 to 10 people' },
-        { value: '11-50', label: '11 to 50 people' },
-        { value: '51-200', label: '51 to 200 people' },
-        { value: '201-1000', label: '201 to 1,000 people' },
-        { value: '1000+', label: 'More than 1,000 people' }
+        { value: '1-10', label: copy.value.size1to10 },
+        { value: '11-50', label: copy.value.size11to50 },
+        { value: '51-200', label: copy.value.size51to200 },
+        { value: '201-1000', label: copy.value.size201to1000 },
+        { value: '1000+', label: copy.value.sizeOver1000 }
       ]
     },
     {
       key: 'industry',
-      label: 'Industry',
+      label: copy.value.industry,
       options: [
-        { value: 'ecommerce', label: 'Ecommerce and retail' },
-        { value: 'financial', label: 'Financial services' },
-        { value: 'media', label: 'Media and streaming' },
-        { value: 'saas', label: 'Software and technology' },
-        { value: 'gaming', label: 'Gaming' },
-        { value: 'other', label: 'Other' }
+        { value: 'ecommerce', label: copy.value.industryEcommerce },
+        { value: 'financial', label: copy.value.industryFinancial },
+        { value: 'media', label: copy.value.industryMedia },
+        { value: 'saas', label: copy.value.industrySaas },
+        { value: 'gaming', label: copy.value.industryGaming },
+        { value: 'other', label: copy.value.industryOther }
       ]
     }
-  ]
+  ])
 
   const form = reactive({
     name: '',
     mark: 'orange',
-    workspace: DEFAULT_WORKSPACE,
+    workspace: copy.value.defaultWorkspace,
     companySize: '',
     industry: ''
   })
@@ -125,9 +133,9 @@
       .join('')
       .toUpperCase()
 
-  const previewName = computed(() => form.name.trim() || 'New organization')
+  const previewName = computed(() => form.name.trim() || copy.value.newOrganization)
   const markColors = computed(
-    () => (MARKS.find((mark) => mark.value === form.mark) ?? MARKS[0]).colors
+    () => (MARKS.value.find((option) => option.value === form.mark) ?? MARKS.value[0]).colors
   )
   const optionLabel = (question: ExtraQuestion) => (value: string) =>
     question.options.find((option) => option.value === value)?.label ?? ''
@@ -136,14 +144,14 @@
     const name = form.name.trim()
     if (!name) {
       errors.nameKind = 'required'
-      errors.name = 'This field is required.'
+      errors.name = copy.value.required
     } else if (EXISTING_ORGANIZATIONS.some((org) => org.toLowerCase() === name.toLowerCase())) {
       errors.nameKind = 'invalid'
-      errors.name = 'You already belong to an organization with this name.'
+      errors.name = copy.value.organizationNameTaken
     } else {
       errors.name = ''
     }
-    errors.workspace = form.workspace.trim() ? '' : 'This field is required.'
+    errors.workspace = form.workspace.trim() ? '' : copy.value.required
     return !errors.name && !errors.workspace
   }
 
@@ -154,11 +162,12 @@
   const { guard, failure, submitting, submitButton, leave, submit } = useCreateForm({
     source: () => form,
     formEl,
-    shortcutLabel: 'Create organization',
+    shortcutLabel: () => copy.value.createOrganization,
+    copy,
     validate,
     onCreated: () =>
-      toast.success(`${form.name.trim()} created.`, {
-        description: `You are now in it, as its owner. ${form.workspace.trim()} is ready for your first deploy.`
+      toast.success(copy.value.created(form.name.trim()), {
+        description: copy.value.organizationCreated(form.workspace.trim())
       })
   })
 
@@ -171,16 +180,17 @@
 
 <template>
   <CreationFrame
-    back-label="Back to console"
+    :back-label="copy.backToConsole"
     :breadcrumb="breadcrumb"
-    account-label="JD"
-    title="Create organization"
-    description="An organization is the outermost space you work in: it owns the workspaces and every resource deployed in them."
+    :account-label="initials(OWNER.name)"
+    :title="copy.createOrganization"
+    :description="copy.organizationDescription"
     title-id="create-organization-title"
-    submit-label="Save"
+    :submit-label="copy.save"
     :submitting="submitting"
     :failure="failure"
-    failure-title="Could not create the organization."
+    :failure-title="copy.organizationError"
+    :labels="labels"
     lock-cancel
     :submit-button="submitButton"
     :guard="guard"
@@ -189,8 +199,8 @@
     @submit="submit"
   >
     <SettingsGroup
-      label="General"
-      hint="The mark identifies the organization in the header and the switcher, next to its name."
+      :label="copy.general"
+      :hint="copy.organizationGeneralHint"
     >
       <Card :padded="false">
         <template #default>
@@ -198,16 +208,16 @@
             <SettingsRow
               required
               stackable
-              title="Name"
-              description="Usually your company's name. Everyone you invite sees it."
+              :title="copy.nameTitle"
+              :description="copy.organizationNameDescription"
             >
               <Input
                 ref="nameEl"
                 v-model="form.name"
                 size="large"
                 class="w-full"
-                aria-label="Name"
-                placeholder="Acme Studio"
+                :aria-label="copy.nameTitle"
+                :placeholder="copy.organizationNamePlaceholder"
                 autocomplete="off"
                 :disabled="submitting"
                 required
@@ -222,8 +232,8 @@
               >
             </SettingsRow>
             <SettingsRow
-              title="Mark"
-              description="How the organization is identified in the header and the switcher."
+              :title="copy.mark"
+              :description="copy.markDescription"
               variant="stacked"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
@@ -236,7 +246,7 @@
                     orientation="horizontal"
                     :options="MARKS"
                     :disabled="submitting"
-                    aria-label="Organization mark"
+                    :aria-label="copy.organizationMark"
                     class="w-full"
                     data-testid="create-organization__marks"
                   >
@@ -256,7 +266,7 @@
                   </RadioGroup>
                 </div>
                 <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-                  <p class="m-0 text-label-sm text-(--text-muted)">In the header</p>
+                  <p class="m-0 text-label-sm text-(--text-muted)">{{ copy.inTheHeader }}</p>
                   <span
                     :class="HEADER_PREVIEW_CLASS"
                     data-testid="create-organization__preview"
@@ -286,8 +296,8 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Owner"
-      hint="You create it, so you own it. Only an owner can delete an organization."
+      :label="copy.owner"
+      :hint="copy.ownerHint"
     >
       <Card :padded="false">
         <template #default>
@@ -307,13 +317,13 @@
               </Item.Content>
               <Item.Actions>
                 <Tag
-                  label="Owner"
+                  :label="copy.owner"
                   variant="primary"
                   size="medium"
                   icon="az az-key"
                 />
                 <Tag
-                  label="Active"
+                  :label="copy.active"
                   severity="success"
                   size="medium"
                 />
@@ -325,8 +335,8 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="First workspace"
-      hint="A workspace groups the resources of one context, such as a team, an environment or a kind of application."
+      :label="copy.firstWorkspace"
+      :hint="copy.workspaceHint"
     >
       <Card :padded="false">
         <template #default>
@@ -334,15 +344,15 @@
             <SettingsRow
               required
               stackable
-              title="Name"
-              description="Where the organization's first workloads and resources live. You can add more workspaces once the organization exists."
+              :title="copy.nameTitle"
+              :description="copy.workspaceDescription"
             >
               <Input
                 v-model="form.workspace"
                 size="large"
                 class="w-full"
-                aria-label="Workspace name"
-                :placeholder="DEFAULT_WORKSPACE"
+                :aria-label="copy.workspaceName"
+                :placeholder="copy.defaultWorkspace"
                 autocomplete="off"
                 :disabled="submitting"
                 required
@@ -365,8 +375,8 @@
 
     <SettingsGroup
       v-model:open="advancedOpen"
-      label="Advanced"
-      hint="Stored with the organization and used to shape what we recommend inside it."
+      :label="copy.advanced"
+      :hint="copy.organizationAdvancedHint"
       icon="az az-settings"
       collapsible
     >
@@ -383,7 +393,7 @@
                 :options="question.options"
                 v-model="form[question.key]"
                 size="large"
-                placeholder="Select an option"
+                :placeholder="copy.selectOption"
                 :disabled="submitting"
                 :display-value="optionLabel(question)"
               >
