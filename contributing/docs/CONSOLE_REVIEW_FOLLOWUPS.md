@@ -359,3 +359,33 @@ Left:
 | Visual baselines of the touched screens | Regenerate with `baselines-regenerate` once the branch is pushed: the CellPresets example and the eleven blocks changed pixels (F12-NP-6).                 |
 | Recorded block copies in `apps/demos`   | `apps/demos/src/blocks/table-view.deployments.ts` still maps `environmentSeverity`; re-record the demos from the blocks when the lane merges.              |
 | Raises of `config-provider` and pt-BR   | The two `referenceLabels` strings raise `config-provider` and `locales-pt-BR` by 0.1 KB each; the `Budget-raise:` lines wait for the owner (R4-OD-3).      |
+
+## Status after lane PV (2026-12-10)
+
+Done (decisions F12-PV-1 to F12-PV-13 in `DECISIONS.md`):
+
+- V2.1 components: `CodeEditor` emits `submit` on Ctrl or Cmd Enter, inside Monaco too (F12-PV-1);
+  a closed `Select` or `MultiSelect` trigger passes Ctrl or Cmd Enter to the page instead of opening
+  (F12-PV-2); `PropertyFilter` closes its list after a token is added, and Enter on a whole property
+  name starts a filter on that property (F12-PV-3); `useCollection` with `routerAdapter` fetches once
+  per change (F12-PV-9); `StatTile` with no trend values reads as a dash, with no chart band
+  (F12-PV-4); `LanguageSelect` shows search only past seven options (F12-PV-5); `TableCellStatus`
+  takes `loading` (F12-PV-6); `SettingsGroup` names its button "Copy section link", described by the
+  heading (F12-PV-7); `PageHeader` takes `headingLevel` (F12-PV-8).
+- P2 "blocks hard-code English copy": `auth/auth-sign-in`, its token card and
+  `dashboard/dashboard-home` read every string from a typed catalog and take `labels` (F12-PV-13).
+- `azion-ui/prefer-table-cell-category` flags a `Tag` that is the whole content of a table cell and
+  has no or a constant severity (F12-PV-11).
+- `sync` and `init` ship every Markdown file of a skill's folder, so a skill can keep reference
+  files beside `SKILL.md` (F12-PV-12).
+- `apps/demos/src/blocks/table-view.deployments.ts` is re-recorded from the block (F12-PV-10).
+
+Left:
+
+| Item                                       | Recommendation                                                                                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Product map as a reference file            | `skills/azion-ui-azion-resources` stays a skill: the docs site renders only `SKILL.md`, so a reference file would drop off its page. Move it once the site renders references. |
+| Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one.                                                                                                 |
+| `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                                              |
+| `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                                            |
+| Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, CellPresets, the three blocks).                                                              |
