@@ -12,7 +12,8 @@
   import Wizard from '@aziontech/ui/wizard'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
-  import { accents, blankAddress, blankCard } from './onboarding-form-data'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form-copy'
+  import { accentColorsOf, blankAddress, blankCard } from './onboarding-form-data'
   import OrganizationPreview from './parts/organization-preview.vue'
   import OrganizationStep from './parts/organization-step.vue'
   import ProfileStep from './parts/profile-step.vue'
@@ -110,6 +111,9 @@
     >
   >
 
+  /** The form's own copy; any key replaces the English default. */
+  export type OnboardingFormLabels = Partial<OnboardingFormCopy>
+
   export interface OnboardingFormProps {
     /** The signed-in account. Left out, the sample renders. */
     account?: OnboardingFormAccount
@@ -123,6 +127,8 @@
     error?: string
     /** Focus the open step's first field when the screen mounts; turn off when the form is embedded in a longer page. */
     autofocus?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: OnboardingFormLabels
   }
 
   const props = withDefaults(defineProps<OnboardingFormProps>(), {
@@ -131,7 +137,8 @@
     defaultValues: () => ({}),
     loading: false,
     error: '',
-    autofocus: true
+    autofocus: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -140,6 +147,8 @@
   }>()
 
   const step = defineModel<number>('step', { default: 0 })
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
   const account = computed(() => props.account ?? sampleAccount)
   const plans = computed(() => props.plans ?? samplePlans)
@@ -150,11 +159,9 @@
   const accent = ref(props.defaultValues.accent ?? 'orange')
   const organizationSubmitted = ref(false)
 
-  const previewName = computed(() => organizationName.value.trim() || 'Your organization')
+  const previewName = computed(() => organizationName.value.trim() || copy.value.previewName)
   const ownerName = computed(() => fullName.value.trim())
-  const accentColors = computed(
-    () => (accents.find((item) => item.value === accent.value) ?? accents[0]).colors
-  )
+  const accentColors = computed(() => accentColorsOf(accent.value))
 
   const plan = ref<string | undefined>(props.defaultValues.plan)
   const pendingPlanId = ref('')
@@ -283,12 +290,12 @@
 <template>
   <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
     <AppHeader
-      aria-label="Console"
+      :aria-label="copy.headerLabel"
       class="shrink-0"
     >
       <AppHeader.Brand
         href="/"
-        aria-label="Azion home"
+        :aria-label="copy.homeLabel"
       >
         <Brand
           variant="default"
@@ -298,7 +305,7 @@
       <AppHeader.Center />
       <AppHeader.End>
         <Button
-          label="Documentation"
+          :label="copy.documentation"
           variant="outline"
           size="medium"
           icon="az az-book"
@@ -323,19 +330,19 @@
                 ref="wizardEl"
                 class="p-(--spacing-md) [--wizard-footer-background:var(--bg-surface)]"
               >
-                <h1 class="sr-only">Set up your organization</h1>
+                <h1 class="sr-only">{{ copy.heading }}</h1>
                 <Wizard
                   v-model="step"
-                  aria-label="Set up your organization"
-                  submit-label="Create organization"
+                  :aria-label="copy.heading"
+                  :submit-label="copy.createOrganization"
                   :loading="creating"
                   @next="onNext"
                   @submit="createOrganization"
                   @cancel="startOver"
                 >
                   <Wizard.Step
-                    title="Create your organization"
-                    description="Everything you deploy lives inside an organization. Yours is created once, here, and you can invite people into it afterwards."
+                    :title="copy.organizationStepTitle"
+                    :description="copy.organizationStepDescription"
                   >
                     <OrganizationStep
                       v-model:full-name="fullName"
@@ -343,14 +350,15 @@
                       v-model:accent="accent"
                       :submitted="organizationSubmitted"
                       :preview-name="previewName"
+                      :labels="labels"
                     />
                   </Wizard.Step>
                   <Wizard.Step
-                    title="Select your plan"
-                    description="What you are building decides the plan. You can change it later from Billing. Nothing here is locked in."
+                    :title="copy.planStepTitle"
+                    :description="copy.planStepDescription"
                   >
                     <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-                      <legend class="sr-only">Select your plan</legend>
+                      <legend class="sr-only">{{ copy.planStepTitle }}</legend>
 
                       <div>
                         <div class="flex flex-col gap-(--spacing-xs)">
@@ -359,7 +367,7 @@
                             variant="card"
                             orientation="horizontal"
                             :options="plans"
-                            aria-label="Plan"
+                            :aria-label="copy.planLabel"
                             @update:model-value="selectPlan"
                           >
                             <template #tag="{ option }">
@@ -380,9 +388,9 @@
                             </template>
                           </RadioGroup>
 
-                          <FieldError v-if="planSubmitted && !plan"
-                            >Select a plan to continue.</FieldError
-                          >
+                          <FieldError v-if="planSubmitted && !plan">{{
+                            copy.planRequired
+                          }}</FieldError>
 
                           <UpgradeDrawer
                             v-model:period="period"
@@ -391,6 +399,7 @@
                             v-model:address="address"
                             :open="upgradeOpen"
                             :upgrade="upgrade"
+                            :labels="labels"
                             @update:open="onOpenChange"
                             @confirm="confirmUpgrade"
                           />
@@ -399,8 +408,8 @@
                     </fieldset>
                   </Wizard.Step>
                   <Wizard.Step
-                    title="Tell us about your work"
-                    description="Two answers, and they only shape what we recommend you next. Neither changes your plan or what you can do."
+                    :title="copy.profileStepTitle"
+                    :description="copy.profileStepDescription"
                   >
                     <Alert
                       v-if="outcome === 'failed'"
@@ -411,7 +420,7 @@
                     >
                       <template #actions>
                         <Button
-                          label="Retry"
+                          :label="copy.retry"
                           variant="secondary"
                           size="small"
                           @click="createOrganization"
@@ -423,7 +432,7 @@
                       key="created"
                       severity="success"
                       size="small"
-                      label="Organization created."
+                      :label="copy.created"
                     />
 
                     <ProfileStep
@@ -432,6 +441,7 @@
                       v-model:session="session"
                       :submitted="profileSubmitted"
                       :creating="creating"
+                      :labels="labels"
                     />
                   </Wizard.Step>
                 </Wizard>
@@ -445,6 +455,7 @@
           :owner-name="ownerName"
           :email="email"
           :accent-colors="accentColors"
+          :labels="labels"
         />
       </div>
     </main>

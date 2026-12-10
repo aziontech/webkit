@@ -2,26 +2,38 @@
   import Card from '@aziontech/ui/card'
   import Separator from '@aziontech/ui/separator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
   import type {
     OnboardingFormBillingPeriod,
     OnboardingFormCharge
   } from '../account-onboarding-form.vue'
-  import { periods } from '../onboarding-form-data'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
+  import { periodsOf } from '../onboarding-form-data'
 
-  defineProps<{ charge: OnboardingFormCharge | null }>()
+  const props = withDefaults(
+    defineProps<{
+      charge: OnboardingFormCharge | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const period = defineModel<OnboardingFormBillingPeriod>('period', { required: true })
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
+  const periods = computed(() => periodsOf(copy.value))
 </script>
 
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="text-label-lg text-(--text-default)">Summary</p>
+      <p class="text-label-lg text-(--text-default)">{{ copy.summary }}</p>
       <ToggleGroup
         v-model="period"
         :options="periods"
-        aria-label="Billing period"
+        :aria-label="copy.billingPeriod"
       />
     </template>
 
@@ -53,7 +65,7 @@
         <div
           class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm) px-(--spacing-lg) py-(--spacing-lg)"
         >
-          <span class="text-title-sm text-(--text-default)">Total</span>
+          <span class="text-title-sm text-(--text-default)">{{ copy.total }}</span>
           <span class="flex items-baseline gap-(--spacing-xs)">
             <span class="text-heading-xs text-(--text-default)">{{ charge.total.value }}</span>
             <span class="text-body-sm text-(--text-muted)">{{ charge.total.suffix }}</span>

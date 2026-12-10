@@ -3,13 +3,31 @@ import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import AccountOnboardingForm from '../../../../blocks/account/account-onboarding-form/account-onboarding-form.vue'
-import { accents } from '../../../../blocks/account/account-onboarding-form/onboarding-form-data'
+import { ONBOARDING_FORM_COPY } from '../../../../blocks/account/account-onboarding-form/onboarding-form-copy'
+import { accentsOf } from '../../../../blocks/account/account-onboarding-form/onboarding-form-data'
 import Plan from '../../../../blocks/account/account-onboarding-form/variants/plan.vue'
 import Profile from '../../../../blocks/account/account-onboarding-form/variants/profile.vue'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
+const accents = accentsOf(ONBOARDING_FORM_COPY)
 describe('account/account-onboarding-form', () => {
+  it('rewords its steps and fields through labels', () => {
+    const view = render(AccountOnboardingForm, {
+      props: {
+        labels: {
+          organizationStepTitle: 'Crie sua organização',
+          fullName: 'Seu nome completo',
+          accentOrange: 'Laranja'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Crie sua organização')
+    expect(view.container.textContent).toContain('Seu nome completo')
+    expect(view.getByRole('radio', { name: 'Laranja mark' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Organization name')
+  })
+
   it('lays the marks, the usage and the roles out in columns instead of one card per row', () => {
     const marks = render(AccountOnboardingForm)
     const markGroup = marks.getByRole('radiogroup', { name: 'Organization mark' })
