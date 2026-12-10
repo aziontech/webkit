@@ -223,9 +223,7 @@
   const welcome = computed(() => !turns.value.length && !props.hydrating)
   const last = computed(() => turns.value[turns.value.length - 1])
   const failure = computed(() => failureText(props.error))
-  const waiting = computed(
-    () => (props.loading || Boolean(failure.value)) && last.value?.role === 'user'
-  )
+  const waiting = computed(() => (props.loading || !!failure.value) && last.value?.role === 'user')
 
   function statusOf(turn: AiChatMessage): ChatMessageStatus {
     if (turn.role === 'user' || turn !== last.value) return 'success'

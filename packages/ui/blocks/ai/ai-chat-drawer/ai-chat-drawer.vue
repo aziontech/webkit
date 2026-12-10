@@ -223,9 +223,7 @@
     if (typeof props.error === 'string') return props.error
     return 'The connection was interrupted before the response finished.'
   })
-  const waiting = computed(
-    () => (props.loading || Boolean(failure.value)) && last.value?.role === 'user'
-  )
+  const waiting = computed(() => (props.loading || !!failure.value) && last.value?.role === 'user')
 
   function statusOf(turn: AiChatMessage): ChatMessageStatus {
     if (turn.role === 'user' || turn !== last.value) return 'success'

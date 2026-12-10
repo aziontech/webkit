@@ -181,12 +181,7 @@
         ? `${teamsLabel(next)}. Access changes on their next request.`
         : 'They keep their seat but lose every permission until a team is added.',
       id: `teams-${user.id}`,
-      actions: [
-        {
-          label: 'Undo',
-          onClick: () => changeTeams(user.id, before)
-        }
-      ]
+      actions: [{ label: 'Undo', onClick: () => changeTeams(user.id, before) }]
     })
   }
 

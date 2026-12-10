@@ -76,7 +76,6 @@
   const baseline = ref(JSON.stringify(record.value))
   Object.assign(form, copyOf({ ...record.value, ...props.defaultDraft }))
   const dirty = computed(() => JSON.stringify(form) !== baseline.value)
-  const SAVE_TOAST = 'resource-save'
 
   const freshness = ref<'conflict' | 'reloaded' | null>(props.stale ? 'conflict' : null)
   const overwriteOpen = ref(false)
@@ -137,7 +136,7 @@
   }
 
   const submit = async (event: Event) => {
-    toast.dismiss(SAVE_TOAST)
+    toast.dismiss('resource-save')
     emit('submit', event, copyOf(form))
     await nextTick()
     if (props.loading || props.error) return
@@ -152,7 +151,7 @@
 
   const showFailure = () => {
     toast.error("The project settings weren't saved.", {
-      id: SAVE_TOAST,
+      id: 'resource-save',
       description: props.error,
       action: { label: 'Retry', onClick: (event: MouseEvent) => save(event) }
     })

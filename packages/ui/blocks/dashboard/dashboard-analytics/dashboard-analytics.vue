@@ -165,17 +165,10 @@
   const statusCodes = computed(() => fallback(props.statusSeries, sampleStatusSeries, []))
   const countryRows = computed(() => fallback(props.countries, sampleCountries, []))
   const countryLabels = computed(() => countryRows.value.map((row) => row.country))
-  const countryRequests = computed<ChartSeries[]>(() =>
-    countryRows.value.length
-      ? [
-          {
-            id: 'requests',
-            name: 'Requests by country',
-            values: countryRows.value.map((row) => row.requests)
-          }
-        ]
-      : []
-  )
+  const countryRequests = computed<ChartSeries[]>(() => {
+    const values = countryRows.value.map((row) => row.requests)
+    return values.length ? [{ id: 'requests', name: 'Requests by country', values }] : []
+  })
   const hosts = computed(() => fallback(props.hosts, sampleHosts, []))
   const range = computed(() => props.range ?? sampleRange)
 

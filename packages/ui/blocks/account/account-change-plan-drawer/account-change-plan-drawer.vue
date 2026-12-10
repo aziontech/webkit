@@ -299,8 +299,6 @@
     clearCardErrors()
   })
 
-  const UPGRADE_TOAST = 'upgrade-result'
-
   const submitUpgrade = (event: Event) => {
     if (submitting.value) return
     cardDeclined.value = false
@@ -310,7 +308,7 @@
       nextTick(() => document.getElementById('checkout-terms')?.focus())
       return
     }
-    toast.dismiss(UPGRADE_TOAST)
+    toast.dismiss('upgrade-result')
     emit('upgrade', event, {
       period: upgradePeriod.value,
       card: editingCard.value ? { ...cardForm } : null,
@@ -342,7 +340,7 @@
     (message) => {
       if (!message) return
       toast.error('The upgrade failed. The account is still on Free.', {
-        id: UPGRADE_TOAST,
+        id: 'upgrade-result',
         description: message,
         action: { label: 'Retry', onClick: (event: MouseEvent) => submitUpgrade(event) }
       })
@@ -359,7 +357,7 @@
       }
       upgradeOpen.value = false
       changePlanOpen.value = false
-      toast.success('The account was upgraded to Pro.', { id: UPGRADE_TOAST })
+      toast.success('The account was upgraded to Pro.', { id: 'upgrade-result' })
     }
   )
 
