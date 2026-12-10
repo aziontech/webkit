@@ -310,24 +310,7 @@ after them each name the workaround the console carries today.
 | `ConsoleLayout`                                   | Navigation header, footer and account sit outside a landmark (axe `region`, 48 screens)                                           | Done (F12-KF-3, the Sidebar `nav` landmark); the re-run of F12-AX finds no `region` |
 | `DataTable`                                       | The action column `th` has no accessible name (axe `empty-table-header`); `TableBody` warns "Transition renders non-element root" | Header named (F12-KF-3); the Transition warning is not an axe finding               |
 | Focused bar account button                        | axe `label-content-name-mismatch`                                                                                                 | Done (F12-AX-1)                                                                     |
-| Monaco theme                                      | One token fails contrast (axe `color-contrast`)                                                                                   | Done (F12-AX-3)                                                                     |
-| Component                                         | Problem                                                                                                                           | In the console                                           |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `PageHeader`                                      | Always renders an `h1`; no way to use it as a tab heading under the page's own `h1`                                               | A tab has the tab name as its `h1`                       |
-| `Toast` in a Vite dev server                      | The app's `toast()` and the mounted region load two copies of the store (prebundled and source), so no toast renders              | Worked around: `optimizeDeps.exclude: ['@aziontech/ui']` |
-| `CodeEditor`                                      | An app shortcut such as Ctrl Enter never fires with focus in Monaco; there is no `submit` hook                                    | Worked around: a Monaco command registered on `ready`    |
-| `Select`                                          | Ctrl Enter on a focused trigger opens the list instead of submitting the form                                                     | Open                                                     |
-| `Select.Item`                                     | An icon in the footer slot never renders                                                                                          | Open                                                     |
-| `PropertyFilter`                                  | After a token is added the suggestion list reopens over the token row; Enter on a typed property name makes a free-text token     | Open                                                     |
-| `useCollection` with `routerAdapter`, server mode | Every sort or filter change fetches twice                                                                                         | Open                                                     |
-| `StatTile` in a chartless group                   | A `null` value draws a "No data" chart band and grows the tile; the guideline says it reads as a dash                             | Open                                                     |
-| `LanguageSelect`                                  | Always shows search, against the rule that search starts past 7 options                                                           | Open                                                     |
-| `TableCellStatus`                                 | No loading state                                                                                                                  | Open                                                     |
-| `SettingsGroup`                                   | The copy-link button is named "Copy link to Advanced", colliding with the "Advanced" disclosure by accessible name                | Open                                                     |
-| `ConsoleLayout`                                   | Navigation header, footer and account sit outside a landmark (axe `region`, 48 screens)                                           | Open                                                     |
-| `DataTable`                                       | The action column `th` has no accessible name (axe `empty-table-header`); `TableBody` warns "Transition renders non-element root" | Open                                                     |
-| Focused bar account button                        | axe `label-content-name-mismatch`                                                                                                 | Open                                                     |
-| Monaco theme                                      | One token fails contrast (axe `color-contrast`)                                                                                   | Done (lane MK, F12-MK-2, F12-MK-3)                       |
+| Monaco theme                                      | One token fails contrast (axe `color-contrast`)                                                                                   | Done (lane MK, F12-MK-2, F12-MK-3; lane a11y-sweep, F12-AX-3)                       |
 
 ### V2.2 Blocks
 
@@ -416,6 +399,50 @@ Left:
 | Recorded block copies in `apps/demos`   | `apps/demos/src/blocks/table-view.deployments.ts` still maps `environmentSeverity`; re-record the demos from the blocks when the lane merges.              |
 | Raises of `config-provider` and pt-BR   | The two `referenceLabels` strings raise `config-provider` and `locales-pt-BR` by 0.1 KB each; the `Budget-raise:` lines wait for the owner (R4-OD-3).      |
 
+## Status after lane PV (2026-12-10)
+
+Done (decisions F12-PV-1 to F12-PV-13 in `DECISIONS.md`):
+
+- V2.1 components: `CodeEditor` emits `submit` on Ctrl or Cmd Enter, inside Monaco too (F12-PV-1);
+  a closed `Select` or `MultiSelect` trigger passes Ctrl or Cmd Enter to the page instead of opening
+  (F12-PV-2); `PropertyFilter` closes its list after a token is added, and Enter on a whole property
+  name starts a filter on that property (F12-PV-3); `useCollection` with `routerAdapter` fetches once
+  per change (F12-PV-9); `StatTile` with no trend values reads as a dash, with no chart band
+  (F12-PV-4); `LanguageSelect` shows search only past seven options (F12-PV-5); `TableCellStatus`
+  `loading` comes from lane console-calls (F12-CC-7), so this lane's own version is reverted (F12-PV-6); `SettingsGroup` names its button "Copy section link", described by the
+  heading (F12-PV-7); `PageHeader` takes `headingLevel` (F12-PV-8).
+- P2 "blocks hard-code English copy": `auth/auth-sign-in`, its token card and
+  `dashboard/dashboard-home` read every string from a typed catalog and take `labels` (F12-PV-13).
+- `azion-ui/prefer-table-cell-category` flags a `Tag` that is the whole content of a table cell and
+  has no or a constant severity (F12-PV-11).
+- `sync` and `init` ship every Markdown file of a skill's folder, so a skill can keep reference
+  files beside `SKILL.md` (F12-PV-12).
+- `apps/demos/src/blocks/table-view.deployments.ts` is re-recorded from the block (F12-PV-10).
+
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Product map as a reference file | Done in lane SR (F12-SR-1, F12-SR-2): the docs site renders reference files, and the map is `skills/azion-ui-product-screens/references/console-screens.md`. |
+| Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one. |
+| `labels` on the other blocks | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`). |
+| `MultiSelect` Ctrl Enter | Covered by the shared trigger composable and the `Select` test; no test of its own. |
+| Visual baselines of the touched screens | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks). |
+
+## Status after lane MK (2026-12-10)
+
+Done (decisions F12-MK-1 to F12-MK-3 in `DECISIONS.md`):
+
+- V1.2 "Shortcuts and editors": `edit/edit-rule-builder` runs Save on Ctrl or Cmd Enter pressed
+  inside a Monaco `CodeEditor` placed in its form, once and without a new line, through the press
+  `CodeEditor` hands on (F12-PV-1); the guidelines say not to bind `submit` to Save as well
+  (F12-MK-1). A real Monaco test proves it.
+- V2.1 "Monaco theme": the failing token was Monaco's own `operator.sql` (`#778899`, 3.64:1 on the
+  light editor), inherited from the base theme because it is more specific than our `operator`
+  rule; the theme now overrides it and every other base rule under WCAG AA, and a test checks every
+  token in both themes (F12-MK-2, F12-MK-3).
+
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| APCA of the dark code colours | Dark `--code-syntax-function` (brand orange) and `--code-syntax-comment` are Lc 44 to 47, under Lc 60: owner call. |
+| `view/view-query-editor` Ctrl Enter in Monaco | Its own item (FU V1.1), after lanes block-states and console-calls merge. |
+
 ## Status after the CLI leftovers lane (2026-12-10)
 
 Done (decisions F12-CL-1 to F12-CL-5 in `DECISIONS.md`): the pre-commit hook `init` writes lints the
@@ -424,6 +451,46 @@ there; the Vite plugin's default sources file is `<src>/azion-ui.sources.css` of
 Nuxt takes `azionUi()`; `init` edits a plain `nuxt.config` (with a dry-run diff) and refuses any
 other shape with the lines to merge; `require-authoring-standards` stays in the consumer presets
 and accepts a tagged file header; `apps/icons-gallery` passes its own lint.
+
+## Status after the a11y-sweep lane (2026-12-10)
+
+Done (decisions F12-AX-1 to F12-AX-12 in `DECISIONS.md`): the a11y harness now also runs axe
+`label-content-name-mismatch` (label in name, WCAG 2.5.3), which axe marks experimental and the tag
+filter had skipped. The sweep over every block and example, light and dark, found that rule on the
+focused bar account button, the Sources and Citation chips, the LogViewer level toggles, the
+ConversationHistory group headers, the Trace timeline bars, the story card links of
+`StoryIndexSection` and `ClientStoryColumnsSection` and the `+N` hostnames button of
+`detail/detail-resource`, and `color-contrast` on the Monaco bracket colours and on a Meter value
+past its limit. Each is fixed in the component or block, with a test that fails without the fix.
+
+- Keyboard: focus reaches the page heading after a route change from the command palette or the
+  compact drawer (F12-CS-1), immediate or late; a row menu's Delete confirmation closes on `Esc` and
+  focus returns to the row's actions trigger; tabs follow the shared tabs pattern check; dialogs and
+  drawers return focus to their trigger.
+- The `region` and `empty-table-header` rows were fixed by lane kit-fixes (F12-KF-3); the re-run finds
+  neither.
+
+What the harness does not count as a finding, and why (F12-AX-8, F12-AX-12):
+
+| Case                                                                      | Reason                                                                                                                             |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| A tree parent row                                                         | axe reads the child rows inside it as its label; the row's own words are in its name                                               |
+| A conversation row with its metadata                                      | the metadata is the row's `aria-describedby` description, not its label                                                            |
+| A link around an illustration (`MediaSplit` media link)                   | the words drawn in the `svg` or `role=img` are part of a picture, not the link's label                                             |
+| A media link around an inert console mock-up (`MediaSplitSection` widget) | the mock-up is an `inert`, `aria-hidden` picture of a console; the link repeats the band's primary action and takes no focus       |
+| The account switcher of `shell/shell-console`                             | the initials belong to the `Avatar`, a `role=img` already named by the account; the account name it shows is in the button's name  |
+| Monaco view lines reported `incomplete` for contrast                      | the layered DOM defeats axe's background lookup; `code-editor-monaco.test.ts` measures every token at 4.5:1 in both themes instead |
+| A middle dot between two words                                            | axe keeps `·` as text, so the dot is drawn as generated content                                                                    |
+
+## Status after the followups-sweep lane (2026-12-10)
+
+Every item still open in this file, in ROADMAP and in the lanes not merged yet is now one list,
+classified, in `contributing/docs/reviews/f12-open-items.md` (decisions F12-FU-1 to F12-FU-4). Done
+here: the shell's Create links to the create hub, and its guidelines name the source of Create,
+Agent and the status foot (the P2 row "Shell regions marked required"); the first-use command size,
+Home's loading owner, the drawer opened from a URL flag, two breadcrumbs on one page and the
+`fieldset` wrapper (V1.1 and V1.2). The account button's initials against its name (V2.1) was tried
+and left for the owner: axe compares the visible text, so hiding the avatar does not satisfy it.
 
 ## Status after the block-states lane (2026-12-10)
 
@@ -475,100 +542,3 @@ the matching rows of "P1: decisions for maintainers":
 - Rail depth (F12-CC-6): the sample conforms; the rule now says a group title is a category and the threshold counts one product's resources.
 - `TableCellStatus` against `StatusIndicator` (F12-CC-7): `TableCellStatus` renders a `StatusIndicator`, gains `loading` (the V2.1 "`TableCellStatus` loading" item) and drops `icon`; a category is a `Tag`. A job outcome is a status too, so the earlier split (a `Tag` for a job outcome) was not kept: one look per fact.
   Not done here: `useReferenceLabels` / `TableCellReference` / `TableCellCategory`, the shell regions, the block copy catalogs, the axe `region` row, the consumer preset, skill reference files and the other V2.1 and V1.2 rows stay as listed above. The visual baselines of the tabbed blocks (screen-reader headings only, no pixel change expected) and of every status column (dot instead of chip) need a refresh after merge.
-
-## Status after lane PV (2026-12-10)
-
-Done (decisions F12-PV-1 to F12-PV-13 in `DECISIONS.md`):
-
-- V2.1 components: `CodeEditor` emits `submit` on Ctrl or Cmd Enter, inside Monaco too (F12-PV-1);
-  a closed `Select` or `MultiSelect` trigger passes Ctrl or Cmd Enter to the page instead of opening
-  (F12-PV-2); `PropertyFilter` closes its list after a token is added, and Enter on a whole property
-  name starts a filter on that property (F12-PV-3); `useCollection` with `routerAdapter` fetches once
-  per change (F12-PV-9); `StatTile` with no trend values reads as a dash, with no chart band
-  (F12-PV-4); `LanguageSelect` shows search only past seven options (F12-PV-5); `TableCellStatus`
-  `loading` comes from lane console-calls (F12-CC-7), so this lane's own version is reverted (F12-PV-6); `SettingsGroup` names its button "Copy section link", described by the
-  heading (F12-PV-7); `PageHeader` takes `headingLevel` (F12-PV-8).
-- P2 "blocks hard-code English copy": `auth/auth-sign-in`, its token card and
-  `dashboard/dashboard-home` read every string from a typed catalog and take `labels` (F12-PV-13).
-- `azion-ui/prefer-table-cell-category` flags a `Tag` that is the whole content of a table cell and
-  has no or a constant severity (F12-PV-11).
-- `sync` and `init` ship every Markdown file of a skill's folder, so a skill can keep reference
-  files beside `SKILL.md` (F12-PV-12).
-- `apps/demos/src/blocks/table-view.deployments.ts` is re-recorded from the block (F12-PV-10).
-
-Left:
-
-| Item                                       | Recommendation                                                                                                                                                                 |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Product map as a reference file            | `skills/azion-ui-azion-resources` stays a skill: the docs site renders only `SKILL.md`, so a reference file would drop off its page. Move it once the site renders references. |
-| Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one.                                                                                                 |
-| `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                                              |
-| `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                                            |
-| Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks).                                                                           |
-
-## Status after the followups-sweep lane (2026-12-10)
-
-Every item still open in this file, in ROADMAP and in the lanes not merged yet is now one list,
-classified, in `contributing/docs/reviews/f12-open-items.md` (decisions F12-FU-1 to F12-FU-4). Done
-here: the shell's Create links to the create hub, and its guidelines name the source of Create,
-Agent and the status foot (the P2 row "Shell regions marked required"); the first-use command size,
-Home's loading owner, the drawer opened from a URL flag, two breadcrumbs on one page and the
-`fieldset` wrapper (V1.1 and V1.2). The account button's initials against its name (V2.1) was tried
-and left for the owner: axe compares the visible text, so hiding the avatar does not satisfy it.
-
-## Status after the a11y-sweep lane (2026-12-10)
-
-Done (decisions F12-AX-1 to F12-AX-12 in `DECISIONS.md`): the a11y harness now also runs axe
-`label-content-name-mismatch` (label in name, WCAG 2.5.3), which axe marks experimental and the tag
-filter had skipped. The sweep over every block and example, light and dark, found that rule on the
-focused bar account button, the Sources and Citation chips, the LogViewer level toggles, the
-ConversationHistory group headers, the Trace timeline bars, the story card links of
-`StoryIndexSection` and `ClientStoryColumnsSection` and the `+N` hostnames button of
-`detail/detail-resource`, and `color-contrast` on the Monaco bracket colours and on a Meter value
-past its limit. Each is fixed in the component or block, with a test that fails without the fix.
-
-- Keyboard: focus reaches the page heading after a route change from the command palette or the
-  compact drawer (F12-CS-1), immediate or late; a row menu's Delete confirmation closes on `Esc` and
-  focus returns to the row's actions trigger; tabs follow the shared tabs pattern check; dialogs and
-  drawers return focus to their trigger.
-- The `region` and `empty-table-header` rows were fixed by lane kit-fixes (F12-KF-3); the re-run finds
-  neither.
-
-What the harness does not count as a finding, and why (F12-AX-8, F12-AX-12):
-
-| Case                                                                      | Reason                                                                                                                             |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| A tree parent row                                                         | axe reads the child rows inside it as its label; the row's own words are in its name                                               |
-| A conversation row with its metadata                                      | the metadata is the row's `aria-describedby` description, not its label                                                            |
-| A link around an illustration (`MediaSplit` media link)                   | the words drawn in the `svg` or `role=img` are part of a picture, not the link's label                                             |
-| A media link around an inert console mock-up (`MediaSplitSection` widget) | the mock-up is an `inert`, `aria-hidden` picture of a console; the link repeats the band's primary action and takes no focus       |
-| The account switcher of `shell/shell-console`                             | the initials belong to the `Avatar`, a `role=img` already named by the account; the account name it shows is in the button's name  |
-| Monaco view lines reported `incomplete` for contrast                      | the layered DOM defeats axe's background lookup; `code-editor-monaco.test.ts` measures every token at 4.5:1 in both themes instead |
-| A middle dot between two words                                            | axe keeps `·` as text, so the dot is drawn as generated content                                                                    |
-
-## Status after lane MK (2026-12-10)
-
-Done (decisions F12-MK-1 to F12-MK-3 in `DECISIONS.md`):
-
-- V1.2 "Shortcuts and editors": `edit/edit-rule-builder` runs Save on Ctrl or Cmd Enter pressed
-  inside a Monaco `CodeEditor` placed in its form, once and without a new line, through the press
-  `CodeEditor` hands on (F12-PV-1); the guidelines say not to bind `submit` to Save as well
-  (F12-MK-1). A real Monaco test proves it.
-- V2.1 "Monaco theme": the failing token was Monaco's own `operator.sql` (`#778899`, 3.64:1 on the
-  light editor), inherited from the base theme because it is more specific than our `operator`
-  rule; the theme now overrides it and every other base rule under WCAG AA, and a test checks every
-  token in both themes (F12-MK-2, F12-MK-3).
-
-Left:
-
-| Item                                          | Recommendation                                                                                                     |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| APCA of the dark code colours                 | Dark `--code-syntax-function` (brand orange) and `--code-syntax-comment` are Lc 44 to 47, under Lc 60: owner call. |
-| `view/view-query-editor` Ctrl Enter in Monaco | Its own item (FU V1.1), after lanes block-states and console-calls merge.                                          |
-| Item                                       | Recommendation                                                                                                                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Product map as a reference file            | Done in lane SR (F12-SR-1, F12-SR-2): the docs site renders reference files, and the map is `skills/azion-ui-product-screens/references/console-screens.md`. |
-| Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one.                                                                               |
-| `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                            |
-| `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                          |
-| Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks).                                                         |
