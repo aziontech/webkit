@@ -27,6 +27,20 @@ const toRgb = (color: string): string => {
   return value
 }
 
+const luminance = (color: string): number => {
+  const channels = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((value) => {
+    const unit = Number(value) / 255
+    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4
+  })
+  const [red = 0, green = 0, blue = 0] = channels
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+const contrast = (foreground: string, background: string): number => {
+  const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+
 const mounted = async () => {
   render(Monaco)
   await waitFor(
@@ -143,6 +157,35 @@ describe('CodeEditor', () => {
       await waitFor(() => expect(background()).toBe(expected), { timeout: 5_000 })
       expect(expected).not.toBe(toRgb('#ffffff'))
     }, 60_000)
+
+    it.each(['light', 'dark'])(
+      'draws every token, brackets included, at 4.5:1 or more on the %s editor surface',
+      async (theme) => {
+        document.documentElement.dataset['theme'] = theme
+        await mounted()
+        const [main] = editors()
+        const surface = main!.host.querySelector<HTMLElement>('.monaco-editor-background')!
+        const expected = toRgb(getComputedStyle(main!.root).getPropertyValue('--bg-surface').trim())
+        await waitFor(() => expect(getComputedStyle(surface).backgroundColor).toBe(expected), {
+          timeout: 5_000
+        })
+        await waitFor(
+          () => expect(main!.host.querySelector('[class*="bracket-highlighting-"]')).not.toBeNull(),
+          { timeout: 5_000 }
+        )
+        const background = getComputedStyle(surface).backgroundColor
+        const low = [...main!.host.querySelectorAll<HTMLElement>('.view-lines span span')]
+          .filter((span) => span.textContent?.trim())
+          .map((span) => {
+            const color = getComputedStyle(span).color
+            return { text: `${span.className} ${color}`, ratio: contrast(color, background) }
+          })
+          .filter((entry) => entry.ratio < 4.5)
+          .map((entry) => `${entry.text} ${entry.ratio.toFixed(2)}`)
+        expect([...new Set(low)]).toEqual([])
+      },
+      60_000
+    )
 
     it('names both sides of the diff editor', async () => {
       await mounted()
