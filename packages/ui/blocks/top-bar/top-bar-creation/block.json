@@ -38,7 +38,7 @@
     "name": "Default",
     "file": "top-bar-creation.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "creation-copy.ts"],
   "variants": [
     {
       "name": "CreateHub",

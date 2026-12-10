@@ -9,7 +9,6 @@
   "state/state-first-use",
   "state/state-form-validation",
   "state/state-project-intake",
-  "top-bar/top-bar-creation",
   "view/view-card",
   "view/view-events-explorer",
   "view/view-file-browser",

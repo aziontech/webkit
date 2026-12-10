@@ -8,7 +8,11 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
+  import { CREATION_COPY, type CreationCopy } from './creation-copy'
   import { sampleAccount } from './sample'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type CreationBarLabels = Partial<CreationCopy>
 
   /** The signed-in user shown on the avatar and in the account menu. */
   export interface CreationBarAccount {
@@ -32,14 +36,17 @@
     homeHref?: string
     /** The trail beside the brand; empty hides it. */
     breadcrumb?: CreationBarCrumb[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreationBarLabels
   }
 
   const props = withDefaults(defineProps<CreationBarProps>(), {
     account: undefined,
     backHref: '/resources',
-    backLabel: 'Back to resources',
+    backLabel: '',
     homeHref: '/home',
-    breadcrumb: () => [{ label: 'Resources', href: '/resources' }, { label: 'Create resource' }]
+    breadcrumb: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -47,21 +54,33 @@
     navigate: [event: MouseEvent, href: string]
   }>()
 
+  const copy = computed<CreationCopy>(() => ({ ...CREATION_COPY, ...props.labels }))
+
   const account = computed(() => props.account ?? sampleAccount)
+
+  const back = computed(() => props.backLabel || copy.value.backToResources)
+
+  const crumbs = computed<CreationBarCrumb[]>(
+    () =>
+      props.breadcrumb ?? [
+        { label: copy.value.resources, href: '/resources' },
+        { label: copy.value.createResource }
+      ]
+  )
 </script>
 
 <template>
   <div class="w-full bg-(--bg-canvas)">
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.headerLabel">
       <AppHeader.Start>
         <Tooltip
           v-if="backHref"
-          :content="backLabel"
+          :content="back"
           side="bottom"
         >
           <IconButton
             icon="az az-chevron-left"
-            :aria-label="backLabel"
+            :aria-label="back"
             variant="outline"
             size="small"
             :href="backHref"
@@ -69,7 +88,7 @@
         </Tooltip>
         <AppHeader.Brand
           :href="homeHref"
-          aria-label="Azion home"
+          :aria-label="copy.homeLabel"
         >
           <span class="flex max-sm:hidden">
             <Brand
@@ -85,20 +104,20 @@
           </span>
         </AppHeader.Brand>
         <div
-          v-if="breadcrumb.length > 0"
+          v-if="crumbs.length > 0"
           class="min-w-0 max-sm:hidden"
         >
           <Breadcrumb
-            :items="breadcrumb"
+            :items="crumbs"
             @navigate="(event, href) => emit('navigate', event, href)"
           />
         </div>
         <div
-          v-if="breadcrumb.length > 0"
+          v-if="crumbs.length > 0"
           class="min-w-0 sm:hidden"
         >
           <Breadcrumb
-            :items="breadcrumb.slice(-1)"
+            :items="crumbs.slice(-1)"
             @navigate="(event, href) => emit('navigate', event, href)"
           />
         </div>
@@ -113,7 +132,7 @@
           <DropdownMenu.Trigger>
             <AppHeaderAccount
               :name="account.name"
-              aria-label="Account menu"
+              :aria-label="copy.accountMenu"
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Group>
@@ -125,7 +144,7 @@
             </template>
             <DropdownMenu.Item
               value="settings"
-              label="Account settings"
+              :label="copy.accountSettings"
             >
               <template #trailing>
                 <i
@@ -138,7 +157,7 @@
           <DropdownMenu.Group>
             <DropdownMenu.Item
               value="docs"
-              label="Docs"
+              :label="copy.docs"
             >
               <template #trailing>
                 <i
@@ -149,7 +168,7 @@
             </DropdownMenu.Item>
             <DropdownMenu.Item
               value="logout"
-              label="Log out"
+              :label="copy.logOut"
             >
               <template #trailing>
                 <i
