@@ -20,12 +20,15 @@
     selected: QueryEditorTable | null
     /** The tables are loading: skeleton lines hold the panel. */
     loading?: boolean
+    /** The tables cannot be listed: the panel says so, the search turns off and Create table leaves. */
+    unavailable?: boolean
     /** The table search the panel opens with. */
     defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<TablesSidebarProps>(), {
     loading: false,
+    unavailable: false,
     defaultSearch: ''
   })
 
@@ -76,7 +79,10 @@
                   @click="(event: MouseEvent) => emit('refresh-tables', event)"
                 />
               </Tooltip>
-              <Tooltip content="Create table">
+              <Tooltip
+                v-if="!unavailable"
+                content="Create table"
+              >
                 <IconButton
                   icon="az az-plus"
                   variant="outline"
@@ -93,6 +99,7 @@
             class="w-full"
             placeholder="Search tables"
             aria-label="Search tables"
+            :disabled="unavailable"
           >
             <template #leading>
               <i
@@ -117,6 +124,12 @@
             height="1.5rem"
           />
         </div>
+        <p
+          v-else-if="unavailable"
+          class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
+        >
+          Tables not available
+        </p>
         <p
           v-else-if="!tables.length"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
