@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
@@ -23,7 +24,6 @@
   import { computed, ref, watch } from 'vue'
 
   import type { NetworkListRecord, NetworkListType } from './network-lists.sample'
-  import CollectionControls from './table-view-collection-controls.vue'
 
   export type NetworkListStatus = 'Active' | 'Inactive'
 
@@ -124,7 +124,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     loading: fetching
   } = useCollection({
@@ -204,7 +203,6 @@
             label="Filter network lists"
             :loading="loading"
             :disabled="blocked"
-            :download-disabled="blocked || !matchingItems.length"
             @refresh="(event: MouseEvent) => emit('refresh', event)"
             @download="exportCsv"
           />
