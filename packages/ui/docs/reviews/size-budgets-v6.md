@@ -5816,3 +5816,21 @@ Budget-raise: unpacked package 38,310,000 → 38,340,000 bytes (measured 38,294,
 Budget-raise: new entry agent-setup-card 45.75 KB (measured 45.67 KB, entry and its static imports: CodeBlock, RadioGroup, CopyPromptButton, StatusIndicator, IconButton and Tooltip, the agent list and its snippets); config-provider 15.7 KB → 16.2 KB (measured 16.16 KB), locales-pt-BR 14.05 KB → 14.6 KB (measured 14.54 KB), locales-es 14.2 KB → 14.75 KB (measured 14.68 KB): the agentSetupCard strings (headings, one setup sentence per agent, the status row and Dismiss) in the three catalogs (DECISIONS AOB-1). The package stays within its unpacked budget because the create-agent-onboarding block leaves with it. Owner approved on 2026-12-09 (R4-OD-3).
 
 Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config-provider 16.2 KB → 16.45 KB (measured 16.40 KB), locales-pt-BR 14.6 KB → 14.85 KB (measured 14.80 KB), locales-es 14.75 KB → 15 KB (measured 14.93 KB): AgentSetupCard follows the Azion docs (decision AOB-4): a personal token step with its Link, a snippet per agent with two tabs for Codex and OpenCode, and the longer how-to and token strings in the three locale catalogs. Owner approved raises for this work (R4-OD-3).
+
+## The English catalog, one module per component (2026-12-10, ROADMAP row 54)
+
+The English strings moved out of the single `src/locales/en.ts` module into one module per component namespace, `src/locales/en/<component>.ts`; `en.ts` re-exports every group and still builds the whole `en` catalog for `ConfigProvider` (decision F12-EN-1). The bundler places a module in one chunk, so the single module put the strings of every lazy widget into the chunk each ConsoleMockup host loads first. Now each component's strings go where that component goes. The seven entries ASSET-10 raised on 2026-12-06 drop below the budgets they had before it, and the budgets follow:
+
+| Entry                   | Before ASSET-10 | ASSET-10 budget | Measured now | New budget |
+| ----------------------- | --------------- | --------------- | ------------ | ---------- |
+| doc-markdown            | 45 KB           | 47.05 KB        | 39.04 KB     | 39.15 KB   |
+| media-split-section     | 22.3 KB         | 24.45 KB        | 16.90 KB     | 17 KB      |
+| feature-scroll-section  | 25.75 KB        | 28 KB           | 22.99 KB     | 23.1 KB    |
+| feature-widgets-section | 21.55 KB        | 23.65 KB        | 16.29 KB     | 16.4 KB    |
+| cli-terminal-section    | 45.6 KB         | 48.2 KB         | 43.99 KB     | 44.1 KB    |
+| feature-tabs-section    | 57.65 KB        | 59.9 KB         | 55.13 KB     | 55.25 KB   |
+| generative-view         | 20 KB           | 22.05 KB        | 12.63 KB     | 12.75 KB   |
+
+The other two budgets ASSET-10 raised, `locales-console-mockup-pt-BR` and `locales-console-mockup-es` (2.75 KB, measured 2.71 KB), hold the 38 strings the rebuilt visuals added; those are opt-in catalogs a page loads whole, so the split does not shrink them. `config-provider` carries the whole English catalog and stays within its budget (16.45 KB, measured 16.45 KB; 16.40 KB before, the import list now sorted for lint).
+
+Budget-raise: console-trace-scene 78.8 KB → 78.95 KB (measured 78.90 KB): with one module per component namespace, the `copyButton` and `common` strings that the scene shares with its lazy chunks land in chunks of their own instead of the one shared `en` chunk, and each chunk adds its own gzip overhead (F12-EN-1); the seven ConsoleMockup hosts above lose 2.5 to 9.4 KB each from the same change.
