@@ -25,6 +25,7 @@
  "guidelinesFile": "blocks/dashboard/dashboard-home/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "home-copy.ts",
   "home-metrics.ts",
   "parts/home-domain-check.vue",
   "parts/home-first-access.vue",

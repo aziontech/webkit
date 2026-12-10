@@ -181,6 +181,11 @@
    "name": "markers-change",
    "payload": "CodeEditorMarker[]",
    "notes": "The diagnostics Monaco's language services (JSON syntax and `schema`, TypeScript) put on the value, as markers sorted by line, each time they change. The `markers` prop is not echoed back; the plain editor never fires it."
+  },
+  {
+   "name": "submit",
+   "payload": "(event: KeyboardEvent)",
+   "notes": "`⌘ Enter` (`Ctrl Enter` off Apple) in either editor, while the keyboard-shortcuts switch is on (`useShortcutsEnabled`) and the editor is not disabled: run the action the editor's form or page submits (Run, Save, Create). In Monaco the press no longer inserts a line below; the editor stops Monaco's binding and dispatches a copy of the press from its root, so a page shortcut bound with `useShortcuts('meta+enter')` (a form dialog, a drawer, a query editor) runs as it does from any other field. Bind `submit` or the page shortcut, not both."
   }
  ],
  "slots": [

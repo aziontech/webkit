@@ -119,7 +119,7 @@
 - `table-live-button/table-live-button.vue` — context-aware live-tail toggle (a `Button`, outlined, label from the catalog `Live` with a leading dot that turns success-coloured and pulses while live, `motion-reduce:animate-none`). Reads and drives the table's live tail through the injected context; `v-model` (`boolean`, default `false`, emits `update:modelValue`) holds it, and `aria-pressed` mirrors it. Disabled while the table is `loading`. Prop `disabled?: boolean`. The app starts and stops its stream on `update:modelValue`; the table never fetches.
 - `table-cell-link/table-cell-link.vue` — cross-resource link preset. Props `label?: string`, `href?: string` (outside the app: an absolute address with a scheme or a leading `//` opens in a new tab with the external mark and a visually hidden `(opens in a new tab)`; a relative address is an in-app link in the same tab, with no mark), `to?: string | Record<string, unknown>` (in-app; the app's registered `RouterLink`, else a plain `href`; never the external mark), `destination?: string` (tooltip `Open <label> in <destination>`), `icon?: string` (default `''`; a glyph class drawn before the name in `var(--text-muted)`, outside the link and `aria-hidden`, naming the provider or the resource type: `az az-github` for a repository, `az az-workloads` for a workload), `copyable?: boolean` (a small copy button right after the label and its `+N` count, never pushed to the far end of a wide cell), `copyValue?: string`, `more?: OverflowCountItem[]`, `noun?: OverflowCountNoun` (default `undefined`; what the `more` values are, the same name as `TableCellTags`). `description?: string` (default `''`; a muted `text-body-xs` second line under the name, outside the link so the link's name stays the label, `__description`: the requester under a ticket subject). `wrapLines?: boolean` (default `false`, the same name as DataTable's; the name wraps onto two lines and breaks a long address where it must, instead of truncating to one, so a list of similar domains or subjects stays tell-apart on a phone; A7-265, A7-056). Clicks stop at the link so a row click does not also fire. No `href`/`to` renders plain truncating text with no mark and no tooltip.
 - `table-cell-id/table-cell-id.vue` — identifier preset: the value (`dir="ltr"`, tabular numbers, truncating) and a `CopyButton` pinned to the end edge named `Copy <resource> ID`. Props `value?: string | number`, `resource?: string`.
-- `table-cell-status/table-cell-status.vue` — status preset: one `Tag` (`size="medium"`, truncating, the label text `dir="auto"`). Props `label?: string` (empty renders a muted dash), `severity?: TagSeverity` (default `neutral`), `icon?: string`. Use it over a bare `Tag` in a cell: it is the shared empty-dash rule. Use `status-indicator` for a live dot plus text, and `severity-tag` for a log severity.
+- `table-cell-status/table-cell-status.vue` — status preset: one `Tag` (`size="medium"`, truncating, the label text `dir="auto"`). Props `label?: string` (empty renders a muted dash), `severity?: TagSeverity` (default `neutral`), `icon?: string`, `loading?: boolean` (default `false`; a `Skeleton` the width of a short tag in place of the tag, with `data-loading` and `aria-busy` on the preset and the visually hidden text `Loading` (`listState.loading`, the key the list states already use) so a screen reader does not meet an empty cell, for a status that is still being fetched while the row itself is on screen: a deploy whose state loads after the list, F12-PV-6). Use it over a bare `Tag` in a cell: it is the shared empty-dash rule. Use `status-indicator` for a live dot plus text, and `severity-tag` for a log severity.
 - `table-cell-category/table-cell-category.vue` — category preset: renders `TableCellStatus` with `severity="neutral"` fixed, so it is one neutral `Tag` (`size="medium"`, truncating) or a muted dash, with `data-slot="table-cell-category"` and the testid fallback `table-cell-category` (passed to `TableCellStatus` as its `data-testid`, so a consumer's `data-testid` still wins). Exports `TableCellCategoryProps`. Props `label?: string` (default `''`; the category text, empty renders the dash), `icon?: string` (default `''`; a leading glyph class shared by every value of the column, or one per value from a shared map). No severity prop: a category says which kind, not how it is going, so its colour is a constant (decision F12-NP-1). Its part word `category` is a table domain part (`DOMAIN_PARTS.table` in `packages/ui/scripts/lib/naming-rules.mjs`). Use `TableCellStatus` for a status, and `TableCellTags` for several labels.
 - `table-cell-tags/table-cell-tags.vue` — tag list preset: neutral tags, as many as fit the cell (measured with a `ResizeObserver` against a hidden ruler), the rest behind an `OverflowCount`. Props `items?: string[]` (empty renders a muted dash), `icon?: string`, `noun?: OverflowCountNoun` (default `tag` / `tags` from the catalog).
 - `table-cell-time/table-cell-time.vue` — last-modified preset: the author's `Avatar` (name on its tooltip; an email reads as a name) and a `<time datetime>` with the relative time (`just now` under 45 s), the absolute time on its tooltip and in visually hidden text. One shared minute clock re-renders every mounted cell; under a `ConfigProvider` with `now` set, every cell reads that reference time instead, so an example, a test or a server render prints the same text wherever and whenever it renders. Props `value?: string | number | Date` (an epoch with 15 digits or more reads as microseconds, like `Timestamp`, with which it shares parsing and relative phrasing; empty or unparseable renders a muted dash), `author?: string`, `avatarSrc?: string`.
@@ -167,21 +167,21 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ## Internationalization
 
-| Key                                                                                          | English source                                                                         | Override prop                  |
-| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------ |
-| `listState.loading` / `listState.loadingMore`                                               | `Loading` · `Loading more`                                                             | —                              |
-| `listState.errorTitle` / `listState.retry`                                                  | `Could not load the list` · `Try again` (the root's `error` message shows under it)   | —                              |
-| `listState.emptyTitle` / `listState.noMatch`                                                | `No items` · `No matches`                                                              | `emptyTitle`, `noMatch`        |
-| `listState.loadMore`, `listState.count`                                                     | `Load more` · `{count} result` / `{count} results` (spoken)                            | —                              |
-| `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted`              | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column`                   | —                              |
-| `tableSearch.placeholder` / `label` / `focusShortcut`                                        | `Search` · `Search the table` · `Focus search`                                         | `placeholder`, `aria-label`    |
-| `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label`               | `Export CSV` · `Refresh` · `Live`                                                      | —                              |
-| `tableCellLink.open` / `openIn` / `openInNewTab` / `copy`                                    | `Open {label}` · `Open {label} in {destination}` · `Open {label} in a new tab` · `Copy {label}` | —                     |
-| `tableCellId.copy` / `copyResource`                                                          | `Copy ID` · `Copy {resource} ID` (`resource` fills the blank)                          | —                              |
-| `tableCellTags.noun`                                                                         | `tag` / `tags` (plural)                                                                | `noun`                         |
-| `tableCellTime.justNow`                                                                      | `just now`                                                                             | —                              |
-| `common.newTab`                                                                              | `(opens in a new tab)`, after an external `TableCellLink`                              | —                              |
-| `tableCellActions.label` / `labelFor`                                                        | `Row actions` · `Actions for {name}`                                                   | `name`                         |
+| Key                                                                             | English source                                                                                  | Override prop               |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------- |
+| `listState.loading` / `listState.loadingMore`                                   | `Loading` · `Loading more` (`Loading` is also the hidden text of a loading `TableCellStatus`)   | —                           |
+| `listState.errorTitle` / `listState.retry`                                      | `Could not load the list` · `Try again` (the root's `error` message shows under it)             | —                           |
+| `listState.emptyTitle` / `listState.noMatch`                                    | `No items` · `No matches`                                                                       | `emptyTitle`, `noMatch`     |
+| `listState.loadMore`, `listState.count`                                         | `Load more` · `{count} result` / `{count} results` (spoken)                                     | —                           |
+| `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted` | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column`                            | —                           |
+| `tableSearch.placeholder` / `label` / `focusShortcut`                           | `Search` · `Search the table` · `Focus search`                                                  | `placeholder`, `aria-label` |
+| `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label`  | `Export CSV` · `Refresh` · `Live`                                                               | —                           |
+| `tableCellLink.open` / `openIn` / `openInNewTab` / `copy`                       | `Open {label}` · `Open {label} in {destination}` · `Open {label} in a new tab` · `Copy {label}` | —                           |
+| `tableCellId.copy` / `copyResource`                                             | `Copy ID` · `Copy {resource} ID` (`resource` fills the blank)                                   | —                           |
+| `tableCellTags.noun`                                                            | `tag` / `tags` (plural)                                                                         | `noun`                      |
+| `tableCellTime.justNow`                                                         | `just now`                                                                                      | —                           |
+| `common.newTab`                                                                 | `(opens in a new tab)`, after an external `TableCellLink`                                       | —                           |
+| `tableCellActions.label` / `labelFor`                                           | `Row actions` · `Actions for {name}`                                                            | `name`                      |
 
 - The list states of a hand-composed `Table` render through `ListState`, so they read the `listState` keys; the `table.*` keys (`Select all rows`, `No data yet`, `Could not load the data`, …) are read by `DataTable` and listed in [`data-table`](data-table.md).
 - The strings come from the locale catalog with the locale of the nearest `ConfigProvider`: `TableCellTime` reads them and its `Intl` formatters through `useLocale`, every other part through `useTranslate`. `TableCellStatus` and `TableCellCategory` render only the label the app passes and have no built-in strings.
@@ -294,6 +294,18 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
       tags: [],
       updatedAt: new Date(NOW - 9 * 24 * HOUR),
       updatedBy: 'john.smith@example.com'
+    },
+    {
+      id: '1726542',
+      name: 'edge-router',
+      repository: 'example/edge-router',
+      status: '',
+      statusLoading: true,
+      environment: 'Production',
+      domains: ['router.example.com'],
+      tags: ['routing'],
+      updatedAt: new Date(NOW - 5 * 60 * 1000),
+      updatedBy: 'priya.patel@example.com'
     }
   ]
 
@@ -352,10 +364,11 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
           >—</span
         >
       </template>
-      <template #cell-status="{ value }">
+      <template #cell-status="{ value, row }">
         <TableCellStatus
           :label="value"
           :severity="statusSeverity(value)"
+          :loading="row.statusLoading"
         />
       </template>
       <template #cell-domains="{ row }">

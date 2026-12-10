@@ -27,6 +27,13 @@
    "default": "''",
    "required": "false",
    "doc": "Id set on the h1, so a landmark or form can name itself with aria-labelledby."
+  },
+  {
+   "name": "headingLevel",
+   "type": "`PageHeaderHeadingLevel` (`1 | 2`)",
+   "default": "1",
+   "required": "false",
+   "doc": "Level of the title heading: 1 for the page's own h1, 2 for the heading of a tab or section under a page that already draws its h1 (a tabbed detail page's Settings tab)."
   }
  ],
  "slots": [
@@ -82,7 +89,7 @@
   "`button` — the usual content of the `actions` slot (`size=\"medium\"`; the create action primary, the others outlined)."
  ],
  "bestPractices": [
-  "One PageHeader per page; it renders the page's only h1.",
+  "One PageHeader per page; it renders the page's only h1. Inside a tab of a detail page whose h1 is the resource name (in `PageTabs`' heading row), set `heading-level=\"2\"` so the tab's header draws an h2 and the page keeps one h1.",
   "Put the Documentation link first and the create action on the outer edge. Every action is `size=\"medium\"`, so the row keeps one height; the create action is `variant=\"primary\"`, Documentation and the others `variant=\"outline\"` (`azion-ui/consistent-header-action-size`).",
   "Do not set `class=\"w-full\"` on the action buttons; the header makes them full width on a phone.",
   "Set `titleId` when a form or landmark names itself with `aria-labelledby`.",

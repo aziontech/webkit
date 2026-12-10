@@ -268,6 +268,7 @@ To go live, render the block from the route that owns the session and pass what 
 
 ## Copy
 
+- **Translate or reword through `labels`:** the card's strings live in `lib/sign-in-copy.ts` (English, Portuguese (Brazil), Spanish, chosen by the Azion UI locale) and the token screen's in `lib/token-sign-in-copy.ts`; pass `labels` with any key (`{ title: 'Welcome to Acme' }`) to replace that string, and leave the rest to the catalog.
 - **Card heading:** names the step, sentence case, no punctuation: `Welcome back`, `Reset your password`, `Check your inbox`, `Sign up for a free account`. The lead under it is one full sentence: `Sign in to your account.`
 - **Primary action:** a verb for what happens: `Continue with email`, `Sign in`, `Send reset link`, `Reset password`, `Return to sign in`.
 - **Field labels:** one to two words, no colon, no parentheses: `Email`, `Work email`, `Password`, `New password`, `Confirm password`.
@@ -406,6 +407,9 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
   /** A neutral or success outcome with its own copy. */
   export type SignInNoticeKind = 'session-expired' | 'signed-in' | 'password-updated'
 
+  /** The card's copy; pass any key to translate or reword it over the locale default. */
+  export type SignInLabels = Partial<SignInCopy>
+
   /** The credentials the form sends. */
   export interface SignInValues {
     /** The account email. */
@@ -439,6 +443,8 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
     privacyHref?: string
     /** Focus the step's field when the screen mounts; turn off when the screen is embedded in a longer page. */
     autofocus?: boolean
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: SignInLabels
   }
 
   const props = withDefaults(defineProps<SignInProps>(), {
@@ -453,7 +459,8 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
     signUpHref: '/signup',
     termsHref: 'https://example.com/terms',
     privacyHref: 'https://example.com/privacy',
-    autofocus: true
+    autofocus: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -468,7 +475,10 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
   const step = defineModel<SignInStep>('step', { default: 'email' })
 
   const { locale } = useLocale()
-  const copy = computed<SignInCopy>(() => resolveSignInCopy(locale.value))
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const badCredentials = () => props.error === 'bad-credentials'
   const noticeFromProps = () =>
@@ -842,10 +852,14 @@ export const recoveryCodes = [
   import PasswordInput from '@aziontech/ui/password-input'
   import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+  import { TOKEN_SIGN_IN_COPY, type TokenSignInCopy } from './lib/token-sign-in-copy'
   import SignInFrame from './parts/sign-in-frame.vue'
 
   /** Why the API did not let the token in, each with its own copy, severity and Retry rule. */
   export type TokenSignInFailure = 'rejected' | 'no-access' | 'rate-limited' | 'unreachable'
+
+  /** The screen's copy; pass any key to translate or reword it. */
+  export type TokenSignInLabels = Partial<TokenSignInCopy>
 
   export interface TokenSignInProps {
     /** The token is being checked against the API: the field locks and Sign in spins. */
@@ -856,6 +870,8 @@ export const recoveryCodes = [
     homeHref?: string
     /** Where the Documentation button leads. */
     docsHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TokenSignInLabels
   }
 
   interface CardNotice {
@@ -868,7 +884,8 @@ export const recoveryCodes = [
     loading: false,
     error: '',
     homeHref: '/home',
-    docsHref: '/docs'
+    docsHref: '/docs',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ 'sign-in': [event: Event, token: string] }>()
@@ -877,44 +894,28 @@ export const recoveryCodes = [
 
   const TOKEN_DOCS = 'https://www.azion.com/en/documentation/products/accounts/personal-tokens/'
 
-  const failures: Record<TokenSignInFailure, CardNotice> = {
-    rejected: {
-      severity: 'danger',
-      label:
-        'Azion did not accept this token. Check that you copied all of it and that it has not expired or been revoked.',
-      retry: false
-    },
-    'no-access': {
-      severity: 'danger',
-      label:
-        'This token is valid but cannot read what this app needs. Create a token with access to the account and paste it here.',
-      retry: false
-    },
-    'rate-limited': {
-      severity: 'warning',
-      label: 'Azion is limiting requests from this token. Wait a moment and retry.',
-      retry: true
-    },
-    unreachable: {
-      severity: 'warning',
-      label: 'We could not reach Azion to check the token. Your entry is kept.',
-      retry: true
-    }
-  }
+  const copy = computed<TokenSignInCopy>(() => ({ ...TOKEN_SIGN_IN_COPY, ...props.labels }))
+
+  const failures = computed<Record<TokenSignInFailure, CardNotice>>(() => ({
+    rejected: { severity: 'danger', label: copy.value.rejected, retry: false },
+    'no-access': { severity: 'danger', label: copy.value.noAccess, retry: false },
+    'rate-limited': { severity: 'warning', label: copy.value.rateLimited, retry: true },
+    unreachable: { severity: 'warning', label: copy.value.unreachable, retry: true }
+  }))
 
   const token = ref('')
   const clearsEntry = (error: string) => error === 'rejected' || error === 'no-access'
 
   const tokenError = ref(
     !props.loading && clearsEntry(props.error)
-      ? failures[props.error as TokenSignInFailure].label
+      ? failures.value[props.error as TokenSignInFailure].label
       : ''
   )
 
   const notice = computed<CardNotice | null>(() => {
     if (!props.error || props.loading || clearsEntry(props.error)) return null
     return (
-      failures[props.error as TokenSignInFailure] ?? {
+      failures.value[props.error as TokenSignInFailure] ?? {
         severity: 'danger',
         label: props.error,
         retry: true
@@ -931,7 +932,7 @@ export const recoveryCodes = [
     ([error, loading]) => {
       if (loading || !clearsEntry(error)) return
       token.value = ''
-      tokenError.value = failures[error as TokenSignInFailure].label
+      tokenError.value = failures.value[error as TokenSignInFailure].label
       focusToken()
     }
   )
@@ -939,9 +940,8 @@ export const recoveryCodes = [
   const signIn = (event: Event) => {
     if (props.loading) return
     const candidate = token.value.trim()
-    if (!candidate) tokenError.value = 'Paste your personal token.'
-    else if (/\s/.test(candidate))
-      tokenError.value = 'A token has no spaces. Copy it again from Personal tokens.'
+    if (!candidate) tokenError.value = copy.value.tokenRequired
+    else if (/\s/.test(candidate)) tokenError.value = copy.value.tokenSpaces
     else tokenError.value = ''
     if (tokenError.value) {
       focusToken()
@@ -964,14 +964,14 @@ export const recoveryCodes = [
         <div class="p-(--spacing-lg)">
           <form
             class="flex flex-col gap-(--spacing-lg)"
-            aria-label="Sign in with a personal token"
+            :aria-label="copy.form"
             :aria-busy="loading || undefined"
             novalidate
             @submit.prevent="signIn"
           >
             <PageHeader
-              title="Sign in with a personal token"
-              description="Paste a personal token from your Azion account. It is sent only to the Azion API."
+              :title="copy.title"
+              :description="copy.description"
               size="large"
             />
 
@@ -987,7 +987,7 @@ export const recoveryCodes = [
                 #actions
               >
                 <Button
-                  label="Retry"
+                  :label="copy.retry"
                   variant="secondary"
                   size="small"
                   @click="signIn"
@@ -999,12 +999,12 @@ export const recoveryCodes = [
               class="m-0 flex min-w-0 flex-col gap-(--spacing-md) border-0 p-0"
               :disabled="loading"
             >
-              <legend class="sr-only">Personal token</legend>
+              <legend class="sr-only">{{ copy.legend }}</legend>
               <Field
                 required
                 :invalid="!!tokenError"
               >
-                <Field.Label for="personal-token">Personal token</Field.Label>
+                <Field.Label for="personal-token">{{ copy.tokenLabel }}</Field.Label>
                 <PasswordInput
                   id="personal-token"
                   v-model="token"
@@ -1012,16 +1012,16 @@ export const recoveryCodes = [
                   autocomplete="off"
                   spellcheck="false"
                   monospace
-                  placeholder="Paste your token"
+                  :placeholder="copy.tokenPlaceholder"
                   @update:model-value="tokenError = ''"
                 />
                 <Field.Description>
-                  Create one in Account settings, Personal tokens.
+                  {{ copy.tokenHelp }}
                   <Link
                     inline
                     :href="TOKEN_DOCS"
                     target="_blank"
-                    >How to create a personal token</Link
+                    >{{ copy.tokenDocs }}</Link
                   >
                 </Field.Description>
                 <Field.Error v-if="tokenError">{{ tokenError }}</Field.Error>
@@ -1032,15 +1032,15 @@ export const recoveryCodes = [
                   name="remember"
                 />
                 <Field.Content>
-                  <Field.Label>Remember for this tab</Field.Label>
-                  <Field.Description>Closing the tab signs you out.</Field.Description>
+                  <Field.Label>{{ copy.remember }}</Field.Label>
+                  <Field.Description>{{ copy.rememberHelp }}</Field.Description>
                 </Field.Content>
               </Field>
             </fieldset>
 
             <Button
               type="submit"
-              label="Sign in"
+              :label="copy.signIn"
               variant="primary"
               size="large"
               class="w-full"
@@ -1052,8 +1052,7 @@ export const recoveryCodes = [
     </Card>
 
     <p class="max-w-(--container-sm) text-center text-body-xs text-(--text-muted)">
-      Use a token with only the permissions this app needs, and revoke it in Personal tokens when
-      you are done.
+      {{ copy.footnote }}
     </p>
   </SignInFrame>
 </template>
@@ -1260,6 +1259,37 @@ export const resolveSignInCopy = (tag: string): SignInCopy => {
 }
 
 export const fillEmail = (template: string, email: string) => template.replace('{email}', email)
+```
+
+## `lib/token-sign-in-copy.ts`
+
+```ts
+export const TOKEN_SIGN_IN_COPY = {
+  form: 'Sign in with a personal token',
+  title: 'Sign in with a personal token',
+  description: 'Paste a personal token from your Azion account. It is sent only to the Azion API.',
+  retry: 'Retry',
+  legend: 'Personal token',
+  tokenLabel: 'Personal token',
+  tokenPlaceholder: 'Paste your token',
+  tokenHelp: 'Create one in Account settings, Personal tokens.',
+  tokenDocs: 'How to create a personal token',
+  remember: 'Remember for this tab',
+  rememberHelp: 'Closing the tab signs you out.',
+  signIn: 'Sign in',
+  footnote:
+    'Use a token with only the permissions this app needs, and revoke it in Personal tokens when you are done.',
+  tokenRequired: 'Paste your personal token.',
+  tokenSpaces: 'A token has no spaces. Copy it again from Personal tokens.',
+  rejected:
+    'Azion did not accept this token. Check that you copied all of it and that it has not expired or been revoked.',
+  noAccess:
+    'This token is valid but cannot read what this app needs. Create a token with access to the account and paste it here.',
+  rateLimited: 'Azion is limiting requests from this token. Wait a moment and retry.',
+  unreachable: 'We could not reach Azion to check the token. Your entry is kept.'
+}
+
+export type TokenSignInCopy = typeof TOKEN_SIGN_IN_COPY
 ```
 
 ## `lib/sign-in-rules.ts`

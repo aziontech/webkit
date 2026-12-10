@@ -228,6 +228,7 @@ First access reads only the lists that have a source: with `projects` and `domai
 
 ## Copy
 
+- **Translate or reword through `labels`:** tile names and definitions, panel titles and the load error live in `home-copy.ts`; pass `labels` with any key (`{ dataTransferred: 'Dados transferidos' }`) to replace it. The greeting and the comparison are props of their own (`greeting`, `comparison`).
 - **Greeting:** time of day and first name. `Good morning, Alex`.
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
@@ -282,6 +283,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import Alert from '@aziontech/ui/alert'
   import { computed } from 'vue'
 
+  import { HOME_COPY, type HomeCopy, metricCopy } from './home-copy'
   import { homeMetricDefinitions } from './home-metrics'
   import HomeFirstAccess from './parts/home-first-access.vue'
   import HomePanels from './parts/home-panels.vue'
@@ -334,6 +336,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     registered: boolean
   }
 
+  /** Home's own copy (tile names and definitions, panel titles, the load error); any key replaces the English default. */
+  export type HomeDashboardLabels = Partial<HomeCopy>
+
   export interface HomeDashboardProps {
     /** First name in the greeting. Left out, the sample name renders. */
     userName?: string
@@ -359,6 +364,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: HomeDashboardLabels
   }
 
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
@@ -373,7 +380,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     domainAvailability: undefined,
     agentConnection: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -390,18 +398,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   type PanelKey = 'projects' | 'resources' | 'domains' | 'recents'
 
-  const panelDefinitions: {
-    key: PanelKey
-    label: string
-    path: string
-    recent: boolean
-    marked: boolean
-  }[] = [
-    { key: 'projects', label: 'Projects', path: '/projects', recent: false, marked: true },
-    { key: 'resources', label: 'Resources', path: '/resources', recent: false, marked: false },
-    { key: 'domains', label: 'Domains', path: '', recent: false, marked: false },
-    { key: 'recents', label: 'Recents', path: '', recent: true, marked: false }
+  const panelDefinitions: { key: PanelKey; path: string; recent: boolean; marked: boolean }[] = [
+    { key: 'projects', path: '/projects', recent: false, marked: true },
+    { key: 'resources', path: '/resources', recent: false, marked: false },
+    { key: 'domains', path: '', recent: false, marked: false },
+    { key: 'recents', path: '', recent: true, marked: false }
   ]
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const failed = computed(() => props.error !== '')
   const blank = computed(() => props.loading || failed.value)
@@ -413,6 +417,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const tiles = computed(() =>
     homeMetricDefinitions.map((definition) => ({
       ...definition,
+      ...metricCopy(copy.value, definition.id),
       ...(metricValues.value[definition.id] ?? { value: null, delta: null })
     }))
   )
@@ -431,7 +436,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const panels = computed(() =>
     panelDefinitions.flatMap((definition) => {
       const resources = lists.value[definition.key]
-      return resources ? [{ ...definition, resources }] : []
+      return resources ? [{ ...definition, label: copy.value[definition.key], resources }] : []
     })
   )
   const firstAccess = computed(
@@ -457,8 +462,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     <Alert
       v-if="error"
       severity="danger"
-      :label="`Couldn't load your usage and resources. ${error}`"
-      action-label="Retry"
+      :label="`${copy.loadError} ${error}`"
+      :action-label="copy.retry"
       data-testid="dashboard-home__error"
       class="mt-(--layout-group-gap)"
       @action="(event: MouseEvent) => emit('retry', event)"
@@ -748,10 +753,48 @@ export const sampleSummaryTemplates: SummaryTemplate[] = [
 ]
 ```
 
+## `home-copy.ts`
+
+```ts
+import type { HomeDashboardMetricId } from './dashboard-home.vue'
+
+export const HOME_COPY = {
+  dataTransferred: 'Data transferred',
+  dataTransferredHint: 'Total bytes delivered across all your resources.',
+  requestsPerSecond: 'Requests per second',
+  requestsPerSecondHint: 'Average requests handled per second in the selected window.',
+  bandwidthSaving: 'Bandwidth saving',
+  bandwidthSavingHint: 'Bytes served from cache instead of your origin.',
+  dataOffload: 'Data offload',
+  dataOffloadHint: 'Share of traffic served from cache instead of your origin.',
+  projects: 'Projects',
+  resources: 'Resources',
+  domains: 'Domains',
+  recents: 'Recents',
+  loadError: "Couldn't load your usage and resources.",
+  retry: 'Retry'
+}
+
+export type HomeCopy = typeof HOME_COPY
+
+const METRIC_KEYS = {
+  'data-transferred': 'dataTransferred',
+  'requests-per-second': 'requestsPerSecond',
+  'bandwidth-saving': 'bandwidthSaving',
+  'data-offload': 'dataOffload'
+} as const satisfies Record<HomeDashboardMetricId, keyof HomeCopy>
+
+export const metricCopy = (copy: HomeCopy, id: HomeDashboardMetricId) => {
+  const key = METRIC_KEYS[id]
+  return { label: copy[key], hint: copy[`${key}Hint`] }
+}
+```
+
 ## `home-metrics.ts`
 
 ```ts
 import type { HomeDashboardMetricId } from './dashboard-home.vue'
+import { HOME_COPY, metricCopy } from './home-copy'
 
 /** The fixed part of one usage tile. */
 export interface HomeMetricDefinition {
@@ -766,30 +809,10 @@ export interface HomeMetricDefinition {
 }
 
 export const homeMetricDefinitions: HomeMetricDefinition[] = [
-  {
-    label: 'Data transferred',
-    id: 'data-transferred',
-    unit: 'GB',
-    hint: 'Total bytes delivered across all your resources.'
-  },
-  {
-    label: 'Requests per second',
-    id: 'requests-per-second',
-    unit: '/s',
-    hint: 'Average requests handled per second in the selected window.'
-  },
-  {
-    label: 'Bandwidth saving',
-    id: 'bandwidth-saving',
-    unit: 'GB',
-    hint: 'Bytes served from cache instead of your origin.'
-  },
-  {
-    label: 'Data offload',
-    id: 'data-offload',
-    unit: '%',
-    hint: 'Share of traffic served from cache instead of your origin.'
-  }
+  { id: 'data-transferred', unit: 'GB', ...metricCopy(HOME_COPY, 'data-transferred') },
+  { id: 'requests-per-second', unit: '/s', ...metricCopy(HOME_COPY, 'requests-per-second') },
+  { id: 'bandwidth-saving', unit: 'GB', ...metricCopy(HOME_COPY, 'bandwidth-saving') },
+  { id: 'data-offload', unit: '%', ...metricCopy(HOME_COPY, 'data-offload') }
 ]
 ```
 
