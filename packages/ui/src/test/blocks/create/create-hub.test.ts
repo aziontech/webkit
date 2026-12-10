@@ -97,4 +97,20 @@ describe('create-hub', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Continue with GitHub' }))
     expect(view.emitted<unknown[]>('connect')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
+
+  it('renames its headings and import buttons through labels', () => {
+    render(CreateHub, {
+      props: {
+        accounts: sampleAccounts,
+        labels: {
+          title: 'Comece um novo projeto',
+          import: 'Importar',
+          importRepository: (name: string) => `Importar ${name}`
+        }
+      }
+    })
+    expect(screen.getByRole('heading', { name: 'Comece um novo projeto' })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /^Importar / }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: 'Start from template' })).toBeTruthy()
+  })
 })

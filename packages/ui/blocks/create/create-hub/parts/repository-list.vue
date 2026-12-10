@@ -8,6 +8,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { HUB_COPY, type HubCopy } from '../hub-copy'
   import type { CreateHubRepository } from '../types'
 
   export interface RepositoryListProps {
@@ -21,15 +22,23 @@
     loading?: boolean
     /** Why the repositories failed to load. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HubCopy>
   }
 
-  const props = withDefaults(defineProps<RepositoryListProps>(), { loading: false, error: '' })
+  const props = withDefaults(defineProps<RepositoryListProps>(), {
+    loading: false,
+    error: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     import: [event: MouseEvent, repository: CreateHubRepository]
     retry: [event: MouseEvent]
     'clear-search': []
   }>()
+
+  const copy = computed<HubCopy>(() => ({ ...HUB_COPY, ...props.labels }))
 
   const REPO_PAGE = 10
   const skeletonRows = 6
@@ -71,7 +80,7 @@
             <Alert
               severity="danger"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => emit('retry', event)"
             />
           </div>
@@ -84,7 +93,7 @@
               role="status"
               class="sr-only"
             >
-              Loading repositories
+              {{ copy.loadingRepositories }}
             </p>
             <Item.List aria-hidden="true">
               <Item
@@ -124,7 +133,7 @@
             v-else-if="repositories.length"
             key="repos-list"
           >
-            <Item.List :aria-label="`Repositories in ${scope}`">
+            <Item.List :aria-label="copy.repositoriesIn(scope)">
               <Item
                 v-for="repo in shown"
                 :key="repo.name"
@@ -155,10 +164,10 @@
                 </Item.Content>
                 <Item.Actions>
                   <Button
-                    label="Import"
+                    :label="copy.import"
                     variant="outline"
                     size="small"
-                    :aria-label="`Import ${repo.name}`"
+                    :aria-label="copy.importRepository(repo.name)"
                     @click="(event: MouseEvent) => emit('import', event, repo)"
                   />
                 </Item.Actions>
@@ -169,7 +178,7 @@
               class="flex justify-center border-t border-(--border-muted) p-(--spacing-sm)"
             >
               <Button
-                :label="`Load more (${hidden})`"
+                :label="copy.loadMore(hidden)"
                 variant="ghost"
                 size="small"
                 @click="showMore"
@@ -180,12 +189,12 @@
             v-else
             size="small"
             icon="az az-search"
-            title="No repositories match"
-            :description="`Nothing in ${scope} is named like “${query}”.`"
+            :title="copy.noRepositories"
+            :description="copy.noRepositoriesDescription(scope, query)"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="emit('clear-search')"
