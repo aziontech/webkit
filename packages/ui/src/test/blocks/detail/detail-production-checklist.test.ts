@@ -63,4 +63,18 @@ describe('detail/detail-production-checklist', () => {
       rows.findIndex((row) => !row.hasAttribute('data-done'))
     )
   })
+
+  it('rewords its title and progress through labels', () => {
+    const view = render(DetailProductionChecklist, {
+      props: {
+        labels: {
+          title: 'Levar para produção',
+          progress: (done: number, total: number) => `${done} de ${total}`
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Levar para produção')
+    expect(view.container.textContent).toMatch(/\d de \d/)
+    expect(view.getByRole('button', { name: 'Expand the production checklist' })).toBeTruthy()
+  })
 })
