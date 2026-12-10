@@ -204,4 +204,16 @@ describe('settings/settings-api-key', () => {
     await waitFor(() => expect(statusRegion(view.container).textContent).toContain('No key saved'))
     expect(view.queryByRole('button', { name: 'Remove key' })).toBeNull()
   })
+
+  it('rewords its headings, status and actions through labels', () => {
+    const view = render(SettingsApiKey, {
+      props: {
+        labels: { connection: 'Conexão', replaceKey: 'Substituir chave', statusSaved: 'Salva' }
+      }
+    })
+    expect(view.getByRole('heading', { level: 2, name: 'Conexão' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Substituir chave' })).toBeTruthy()
+    expect(statusRegion(view.container).textContent).toContain('Salva')
+    expect(view.getByRole('heading', { level: 1, name: 'Integration keys' })).toBeTruthy()
+  })
 })

@@ -3,6 +3,7 @@
   import StatusIndicator, { type Severity } from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
+  import { API_KEY_COPY, type ApiKeyCopy } from '../api-key-copy'
   import type { SettingsApiKeySavedKey, SettingsApiKeyStatus } from '../settings-api-key.vue'
 
   export interface ApiKeyStatusRowProps {
@@ -10,25 +11,33 @@
     saved?: SettingsApiKeySavedKey
     /** The test of the saved key. */
     status: SettingsApiKeyStatus
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ApiKeyCopy>
   }
 
-  const props = defineProps<ApiKeyStatusRowProps>()
+  const props = withDefaults(defineProps<ApiKeyStatusRowProps>(), {
+    saved: undefined,
+    labels: () => ({})
+  })
+
+  const copy = computed<ApiKeyCopy>(() => ({ ...API_KEY_COPY, ...props.labels }))
 
   const state = computed<{ severity: Severity; label: string; loading: boolean }>(() => {
-    if (!props.saved) return { severity: 'neutral', label: 'No key saved', loading: false }
-    if (props.status === 'running') return { severity: 'info', label: 'Testing', loading: true }
+    if (!props.saved) return { severity: 'neutral', label: copy.value.statusNoKey, loading: false }
+    if (props.status === 'running')
+      return { severity: 'info', label: copy.value.statusTesting, loading: true }
     if (props.status === 'success')
-      return { severity: 'success', label: 'Connected', loading: false }
+      return { severity: 'success', label: copy.value.statusConnected, loading: false }
     if (props.status === 'error')
-      return { severity: 'danger', label: 'Connection failed', loading: false }
-    return { severity: 'info', label: 'Saved', loading: false }
+      return { severity: 'danger', label: copy.value.statusFailed, loading: false }
+    return { severity: 'info', label: copy.value.statusSaved, loading: false }
   })
 </script>
 
 <template>
   <SettingsRow
-    title="Status"
-    description="Whether a key is saved for this provider and if it works."
+    :title="copy.statusTitle"
+    :description="copy.statusDescription"
   >
     <div
       role="status"
