@@ -58,7 +58,6 @@
   "settings/settings-form",
   "shell/shell-console",
   "shell/shell-docs",
-  "shell/shell-site",
   "state/state-async-submit",
   "state/state-edge-error-page",
   "state/state-error-page",

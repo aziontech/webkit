@@ -11,32 +11,41 @@
   import Spacer from '@aziontech/ui/spacer'
   import Stats from '@aziontech/ui/stats'
   import Texture from '@aziontech/ui/texture'
+  import { computed } from 'vue'
 
   import { sampleFigures, sampleFooter, sampleNavigation } from './sample'
+  import { SITE_COPY, type SiteCopy } from './site-copy'
+
+  export type ShellSiteLabels = Partial<SiteCopy>
 
   export interface ShellSiteProps {
     /** The header's menus and actions. Left out, the sample azion.com navigation renders. */
     navigation?: SiteLayoutNavigation
     /** The footer's columns, socials and status line. Left out, the sample footer renders. */
     footer?: SiteLayoutFooter
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ShellSiteLabels
   }
 
-  withDefaults(defineProps<ShellSiteProps>(), {
+  const props = withDefaults(defineProps<ShellSiteProps>(), {
     navigation: () => sampleNavigation,
-    footer: () => sampleFooter
+    footer: () => sampleFooter,
+    labels: () => ({})
   })
 
   defineSlots<{
     /** The page's sections: the route's view; a sample landing page stands in for RouterView. */
     default(): unknown
   }>()
+
+  const copy = computed<SiteCopy>(() => ({ ...SITE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SiteLayout
     :navigation="navigation"
     :footer="footer"
-    search-placeholder="Search azion.com"
+    :search-placeholder="copy.searchPlaceholder"
   >
     <slot>
       <Hero
@@ -46,20 +55,20 @@
       >
         <Hero.Title
           :align="'center'"
-          eyebrow="Functions"
+          :eyebrow="copy.heroEyebrow"
           eyebrow-prefix="//"
-          title="Run serverless code at the edge"
-          description="Functions execute on 100+ data centers worldwide, with no servers to provision and nothing to scale by hand."
+          :title="copy.heroTitle"
+          :description="copy.heroDescription"
         >
           <template #actions>
             <Button
-              label="Start for free"
+              :label="copy.startForFree"
               variant="primary"
               size="large"
               href="https://console.azion.com/signup"
             />
             <Button
-              label="Talk to sales"
+              :label="copy.talkToSales"
               variant="outline"
               size="large"
               href="/en/contact/"

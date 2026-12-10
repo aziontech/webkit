@@ -3,6 +3,5 @@
   "page/page-contact:no-test",
   "page/page-home:no-test",
   "page/page-pricing:no-test",
-  "page/page-product:no-test",
-  "shell/shell-site:no-test"
+  "page/page-product:no-test"
 ]
