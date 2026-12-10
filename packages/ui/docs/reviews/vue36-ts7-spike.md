@@ -39,9 +39,33 @@ a peer.
 
 ### Before adopting 3.6
 
-Wait for 3.6.0 final; guard the twelve cleanup sites and `use-has-listener` (both are also
-correct on 3.5); then run the full browser suite, the SSR test and the visual suite on 3.6.
-The `vue` peer range of `@aziontech/ui` (`^3.5.29`) already admits 3.6 once it is final.
+Wait for 3.6.0 final; then run the full browser suite, the SSR test and the visual suite on 3.6.
+The `vue` peer range of `@aziontech/ui` (`^3.5.29`) already admits 3.6 once it is final. The
+cleanup sites and `use-has-listener` are fixed (next section).
+
+### Ready for 3.6, still on 3.5 (lane vue36-prep, 2026-12-10)
+
+Decisions F12-V36-1 and F12-V36-2. The repository stays on Vue 3.5.47.
+
+- **Cleanup guards.** Sixteen files: the twelve above, and four that failed behind them once
+  those were fixed (`use-data-table-row-heights`, `use-flow-diagram-fit`,
+  `use-flow-diagram-paths`, the console mockup's `code-scroll-fragment`). A frame cleanup
+  cancels only a frame it scheduled (`if (frame) cancelAnimationFrame(frame)`); a listener
+  cleanup removes only what it added (`use-inline-code-copy` returns early when it never
+  bound, `use-listbox-content` and `SiteHeaderSection` call the remover through an optional
+  chain). The `onBeforeUnmount` cleanups (the spinning globe) never run on the server, on 3.5
+  or 3.6, and the other cleanups were already guarded.
+- **The SSR test catches it on 3.5.** `src/test/ssr.test.mjs` collects every component's effect
+  scope during the render and stops them afterwards, as the 3.6 server renderer does. Before the
+  guards it failed the same 528 SFCs on 3.5 that the spike found on 3.6, so a new unguarded
+  cleanup fails the gate now, not at the 3.6 upgrade.
+- **`use-has-listener`** reads `instance?.vnode?.props`, which type-checks on both.
+
+| Check (scratch worktree, override `vue: 3.6.0-rc.18`) | Before                         | After          |
+| ----------------------------------------------------- | ------------------------------ | -------------- |
+| `test:ssr` on 3.6.0-rc.18                             | 5 of 7; 528 of 1,743 SFCs fail | 7 of 7; 0 fail |
+| `test:ssr` on 3.5.47 (with the scope stop)            | 5 of 7; the same 528 SFCs fail | 7 of 7; 0 fail |
+| `pnpm typecheck:ui` on 3.6.0-rc.18                    | 1 error (TS18048)              | 0 errors       |
 
 ## TypeScript 7
 

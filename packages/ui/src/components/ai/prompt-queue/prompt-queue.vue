@@ -123,7 +123,7 @@
     { flush: 'post' }
   )
   onScopeDispose(() => {
-    cancelAnimationFrame(frame)
+    if (frame) cancelAnimationFrame(frame)
     observer?.disconnect()
   })
   watch(

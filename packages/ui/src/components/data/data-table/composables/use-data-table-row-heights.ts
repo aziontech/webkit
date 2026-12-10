@@ -72,7 +72,7 @@ export function useDataTableRowHeights(
 
   onScopeDispose(() => {
     tracker.disconnect()
-    globalThis.cancelAnimationFrame(heightsFrame)
+    if (heightsFrame) globalThis.cancelAnimationFrame(heightsFrame)
   })
 
   return {

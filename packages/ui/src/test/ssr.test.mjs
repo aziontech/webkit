@@ -1,6 +1,8 @@
 // Server rendering (M1.7): every block and example renders with vue/server-renderer in Node, where
 // window and document do not exist. A component that touches a browser API during setup or render
-// fails here; move that access into onMounted or a guarded handler.
+// fails here; move that access into onMounted or a guarded handler. After the render the test stops
+// every component's effect scope, as the Vue 3.6 server renderer does, so an onScopeDispose cleanup
+// that touches the browser fails here too.
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -86,8 +88,15 @@ describe('every block and example renders on the server', () => {
         app.config.errorHandler = (err) => {
           thrown ??= err
         }
+        const scopes = []
+        app.mixin({
+          created() {
+            scopes.push(this.$.scope)
+          }
+        })
         const html = await renderToString(app)
         if (thrown) throw thrown
+        for (const scope of scopes) scope.stop()
         assert.equal(typeof html, 'string')
       } catch (err) {
         const frame = String(err?.stack ?? '')
