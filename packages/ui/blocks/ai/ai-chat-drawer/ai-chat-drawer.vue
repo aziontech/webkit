@@ -35,9 +35,11 @@
     interruptErrorText,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
-  import { computed, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
+  import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
+  import { useDrawerWide } from './composables/use-drawer-wide'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
   import DrawerChatComposer from './parts/drawer-chat-composer.vue'
@@ -190,16 +192,7 @@
   const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
   const versions = useAiChatVersions(() => props.messages)
 
-  const wide = ref(true)
-  const wideQuery = globalThis.matchMedia?.('(min-width: 64rem)') ?? null
-  const onWideChange = (event: MediaQueryListEvent) => {
-    wide.value = event.matches
-  }
-  onMounted(() => {
-    wide.value = wideQuery?.matches ?? true
-    wideQuery?.addEventListener('change', onWideChange)
-  })
-  onScopeDispose(() => wideQuery?.removeEventListener('change', onWideChange))
+  const wide = useDrawerWide()
 
   const prompt = ref('')
   const files = ref<PromptInputFile[]>([])
@@ -266,22 +259,7 @@
     return turn.createdAt ? formatDate(turn.createdAt, { hour: '2-digit', minute: '2-digit' }) : ''
   }
 
-  watch(
-    () => props.loading,
-    (now, before) => {
-      if (before && !now) composerEl.value?.focus()
-    }
-  )
-
-  watch(
-    open,
-    async (isOpen) => {
-      if (!isOpen) return
-      await nextTick()
-      composerEl.value?.focus()
-    },
-    { flush: 'post' }
-  )
+  useDrawerComposerFocus(composerEl, () => props.loading, open)
 
   async function send(event: MouseEvent | KeyboardEvent, text: string) {
     const attached = files.value
