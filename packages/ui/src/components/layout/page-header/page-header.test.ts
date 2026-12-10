@@ -21,6 +21,17 @@ describe('PageHeader', () => {
     expect(getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Resources')
   })
 
+  it('draws an h2 with no tabindex under a page that owns its h1', () => {
+    const { getByRole, queryByRole } = within(
+      render(PageHeader, { props: { title: 'Settings', headingLevel: 2 } }).container as HTMLElement
+    )
+    const heading = getByRole('heading', { level: 2 })
+    expect(heading.textContent?.trim()).toBe('Settings')
+    expect(heading.hasAttribute('tabindex')).toBe(false)
+    expect(heading.getAttribute('data-heading-level')).toBe('2')
+    expect(queryByRole('heading', { level: 1 })).toBeNull()
+  })
+
   it('honours a consumer data-testid across the subtree', () => {
     const { getByTestId } = within(
       render(PageHeader, {
