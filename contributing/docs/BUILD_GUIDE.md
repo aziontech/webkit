@@ -118,8 +118,8 @@ spec, phase by phase, through isolated sub-agents; for a block, write `block.jso
 `variants/` and `guidelines.md`, in that order ([`blocks`](../rules/blocks.md)). Write the root `.vue` first
 and its `<name>.test.ts` right after: `validate-references` blocks a test whose import does not exist
 yet, and `enforce-test-exists` reports the `.vue` until its test is there. Built-in strings go in
-`en.ts` twice (the `export const <namespace>` and its entry in the catalog object at the end of the
-file) and once in `pt-BR.ts` and `es.ts`. When the component is written, the spec moves from
+their own `src/locales/en/<component>.ts` (one group), which `en.ts` imports, re-exports and adds
+to its catalog object, and once in `pt-BR.ts` and `es.ts`. When the component is written, the spec moves from
 `approved` to `implemented` (`spec-integrity` fails a shipped component whose spec is still
 `approved`). The write-time
 hooks do not type-check a prop value (`<Input type="url">` passes them), so run
