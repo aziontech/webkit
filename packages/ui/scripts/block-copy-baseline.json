@@ -8,7 +8,6 @@
   "state/state-error-page",
   "state/state-first-use",
   "state/state-form-validation",
-  "state/state-project-intake",
   "view/view-card",
   "view/view-events-explorer",
   "view/view-file-browser",

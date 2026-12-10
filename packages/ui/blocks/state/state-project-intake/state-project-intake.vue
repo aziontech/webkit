@@ -7,6 +7,11 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { PROJECT_INTAKE_COPY, type ProjectIntakeCopy } from './project-intake-copy'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type ProjectIntakeLabels = Partial<ProjectIntakeCopy>
+
   /** One file of the upload, with its state and progress. */
   export type ProjectIntakeUpload = UploadProgressItem
 
@@ -17,12 +22,15 @@
     title?: string
     /** What the drop target accepts. */
     description?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ProjectIntakeLabels
   }
 
   const props = withDefaults(defineProps<ProjectIntakeProps>(), {
     uploads: undefined,
-    title: 'Drop or choose your project to deploy it',
-    description: 'A project folder, or the files inside one. We detect what it is built with.'
+    title: '',
+    description: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -32,6 +40,8 @@
   }>()
 
   const MAX_ROWS = 50
+
+  const copy = computed<ProjectIntakeCopy>(() => ({ ...PROJECT_INTAKE_COPY, ...props.labels }))
 
   const folderPicker = useFilePicker({ directory: true, multiple: true })
   const filePicker = useFilePicker({ multiple: true })
@@ -57,14 +67,10 @@
 
   const pausedTitle = computed(() => {
     const uploaded = files.value.filter((file) => file.status === 'success').length
-    return `Paused: ${uploaded} of ${files.value.length} uploaded, ${failedCount.value} failed`
+    return copy.value.pausedTitle(uploaded, files.value.length, failedCount.value)
   })
 
-  const failedLabel = computed(() =>
-    failedCount.value === 1
-      ? '1 file could not be uploaded. Retry it, or remove it from the folder and drop the project again.'
-      : `${failedCount.value} files could not be uploaded. Retry them, or remove them from the folder and drop the project again.`
-  )
+  const failedLabel = computed(() => copy.value.failedFiles(failedCount.value))
 
   const choose = async (event: MouseEvent, picker: typeof folderPicker) => {
     const chosen = await picker.open()
@@ -111,13 +117,13 @@
       >
         <header class="flex flex-col items-center gap-(--spacing-2xs) text-center">
           <h1 class="text-title-md text-(--text-default)">
-            {{ failedCount ? 'Upload paused' : 'Initializing' }}
+            {{ failedCount ? copy.uploadPaused : copy.initializing }}
           </h1>
           <p
             v-if="!failedCount"
             class="text-body-sm text-(--text-muted)"
           >
-            Setting up your deployment.
+            {{ copy.settingUp }}
           </p>
         </header>
 
@@ -127,7 +133,7 @@
           size="small"
           class="w-full max-w-(--container-md)"
           :label="failedLabel"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => retry(event)"
         />
 
@@ -141,7 +147,7 @@
         />
 
         <p class="text-body-xs text-(--text-muted)">
-          {{ files.length }} files, {{ formatFileSize(totalSize) }}
+          {{ copy.filesSummary(files.length, formatFileSize(totalSize)) }}
         </p>
       </div>
     </div>
@@ -151,15 +157,15 @@
     >
       <FileDropzone
         directories
-        :title="title"
-        :description="description"
+        :title="title || copy.title"
+        :description="description || copy.description"
         class="flex-1"
         @drop="onDrop"
       >
         <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
           <span class="contents pointer-coarse:hidden">
             <Button
-              label="Choose a folder"
+              :label="copy.chooseFolder"
               variant="outline"
               size="medium"
               icon="az az-folder-open"
@@ -167,7 +173,7 @@
             />
           </span>
           <Button
-            label="Choose files"
+            :label="copy.chooseFiles"
             variant="outline"
             size="medium"
             icon="az az-file"
@@ -179,7 +185,7 @@
         class="sr-only"
         role="status"
       >
-        {{ received ? `${received} files received.` : '' }}
+        {{ received ? copy.filesReceived(received) : '' }}
       </p>
     </div>
   </Transition>

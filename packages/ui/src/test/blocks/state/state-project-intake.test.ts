@@ -103,4 +103,19 @@ describe('state/state-project-intake', () => {
     expect(selected[0][1].map((f) => f.name)).toEqual(['package.json'])
     await waitFor(() => expect(view.container.textContent).toContain('1 files received.'))
   })
+
+  it('rewords its drop target and overlay through labels', () => {
+    const view = render(StateProjectIntake, {
+      props: { labels: { chooseFiles: 'Escolher arquivos', title: 'Solte seu projeto' } }
+    })
+    expect(view.getByRole('button', { name: 'Escolher arquivos' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Solte seu projeto')
+    expect(view.getByRole('button', { name: 'Choose a folder' })).toBeTruthy()
+    cleanup()
+    const busy = render(StateProjectIntake, {
+      props: { uploads: sampleUploads, labels: { initializing: 'Inicializando' } }
+    })
+    expect(busy.container.textContent).toContain('Inicializando')
+    expect(busy.container.textContent).toContain('Setting up your deployment.')
+  })
 })

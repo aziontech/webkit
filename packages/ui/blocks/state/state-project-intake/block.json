@@ -24,7 +24,7 @@
     "name": "DropZone",
     "file": "state-project-intake.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "project-intake-copy.ts"],
   "variants": [
     {
       "name": "Initializing",
