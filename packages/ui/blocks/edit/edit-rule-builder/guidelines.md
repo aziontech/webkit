@@ -104,6 +104,7 @@ With no `loading` set during the `submit` handler the block treats the save as d
 - Don't let the user switch an existing rule's phase; tell them to create a rule in the other phase.
 - Don't open the drawer in a medium size; condition rows need three columns side by side.
 - Don't clear the form while the drawer is closing.
+- Don't bind a `CodeEditor`'s `submit` to Save; the form's ⌘ Enter shortcut already receives the press from Monaco.
 
 ## Copy
 
@@ -123,6 +124,7 @@ With no `loading` set during the `submit` handler the block treats the save as d
 - Decorative icons carry `aria-hidden="true"`.
 - The drawer traps focus while open and returns it to the trigger on close; motion respects reduced motion.
 - ⌘ Enter (`Ctrl Enter` off Apple) submits the rule from any field, the same as Save; it does nothing while saving. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- A `CodeEditor` added to the form (an argument written as code in your copy) keeps that promise inside Monaco with no wiring: its `submit` press stops Monaco's insert-line binding and hands the press on to the form's shortcut, which runs Save once and adds no line. Do not also bind `@submit` to Save, or the rule is sent twice.
 
 ## States
 
