@@ -180,6 +180,23 @@ describe('view/view-query-editor block', () => {
     expect(view.queryByRole('button', { name: 'Insert' })).toBeNull()
     expect(view.queryByRole('navigation', { name: 'Results pagination' })).toBeNull()
   })
+
+  it('translates the page and its parts through labels', () => {
+    const view = render(ViewQueryEditor, {
+      props: {
+        labels: {
+          tabEditor: 'Consultas',
+          tablesTitle: 'Tabelas',
+          actionsFor: (name: string) => `Ações de ${name}`
+        }
+      }
+    })
+    expect(view.getByText('Consultas')).toBeTruthy()
+    expect(view.getByText('Tabelas')).toBeTruthy()
+    expect(view.container.querySelector('[aria-label="Ações de customers"]')).not.toBeNull()
+    expect(view.container.querySelector('[aria-label="Actions for customers"]')).toBeNull()
+    expect(view.getByRole('button', { name: 'Refresh tables' })).toBeTruthy()
+  })
 })
 
 describe('view/view-query-editor data contract', () => {

@@ -10,7 +10,17 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import { computed, ref, watch } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import { type QueryEditorTemplate, sampleTemplates } from '../sample'
+
+  export interface TemplatesDrawerProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
+  }
+
+  const props = withDefaults(defineProps<TemplatesDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** A template was picked; carries its SQL. */
@@ -19,6 +29,8 @@
 
   /** Whether the drawer is open. */
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
   const templateQuery = ref('')
   const filteredTemplates = computed(() => {
@@ -52,8 +64,8 @@
           tabindex="-1"
           data-autofocus
         >
-          <DrawerTitle>SQL quick templates</DrawerTitle>
-          <p class="text-body-sm text-(--text-muted)">Pick a snippet to load it into the editor.</p>
+          <DrawerTitle>{{ copy.templatesTitle }}</DrawerTitle>
+          <p class="text-body-sm text-(--text-muted)">{{ copy.templatesDescription }}</p>
         </div>
       </PanelHeader>
 
@@ -63,8 +75,8 @@
             v-model="templateQuery"
             size="large"
             class="w-full"
-            placeholder="Search templates"
-            aria-label="Search templates"
+            :placeholder="copy.searchTemplatesPlaceholder"
+            :aria-label="copy.searchTemplatesAriaLabel"
           >
             <template #leading>
               <i
@@ -103,12 +115,12 @@
             v-else
             size="small"
             icon="az az-search"
-            :title="`No templates match “${templateQuery}”`"
-            description="Try another name or statement."
+            :title="copy.noTemplatesMatch(templateQuery)"
+            :description="copy.noTemplatesDescription"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="templateQuery = ''"

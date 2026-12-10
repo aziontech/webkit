@@ -8,6 +8,7 @@
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, ref, watch } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './lib/query-editor-copy'
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
   import NoTablesState from './parts/no-tables-state.vue'
@@ -37,6 +38,9 @@
     QueryEditorTableView
   } from './types'
 
+  /** The page's copy; any key replaces the English default. */
+  export type QueryEditorLabels = Partial<QueryEditorCopy>
+
   export interface QueryEditorProps {
     /** The database tables with their rows. Left out, the sample renders; pass an empty list for a database with none. */
     tables?: QueryEditorTable[]
@@ -60,6 +64,8 @@
     defaultSearch?: string
     /** The row filter the Data view opens with. */
     defaultRowFilter?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: QueryEditorLabels
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
@@ -73,7 +79,8 @@
     defaultSelectedKeys: () => [],
     defaultTemplatesOpen: false,
     defaultSearch: '',
-    defaultRowFilter: ''
+    defaultRowFilter: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -95,10 +102,12 @@
   const selectedTableId = defineModel<string | null>('table', { default: null })
   const editorSql = defineModel<string>('sql', { default: sampleSql })
 
-  const tabs = [
-    { value: 'tables', label: 'Tables' },
-    { value: 'editor', label: 'Editor' }
-  ]
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+
+  const tabs = computed(() => [
+    { value: 'tables', label: copy.value.tabTables },
+    { value: 'editor', label: copy.value.tabEditor }
+  ])
 
   const tableSource = computed<QueryEditorTable[]>(
     () => props.tables ?? (props.loading || props.error ? [] : sampleTables)
@@ -143,10 +152,10 @@
   })
 
   const tableView = ref<QueryEditorTableView>(props.defaultTableView)
-  const tableViewOptions = [
-    { label: 'Data', value: 'data' },
-    { label: 'Definition', value: 'definition' }
-  ]
+  const tableViewOptions = computed(() => [
+    { label: copy.value.viewData, value: 'data' },
+    { label: copy.value.viewDefinition, value: 'definition' }
+  ])
 
   const selectedKeys = ref<string[]>([...props.defaultSelectedKeys])
   watch(selectedTableId, () => {
@@ -166,7 +175,6 @@
   const rowsPendingDelete = ref<string[]>([])
   const rowsDeleteOpen = ref(false)
   const rowsDeleteCount = computed(() => rowsPendingDelete.value.length)
-  const rowsDeleteNoun = computed(() => (rowsDeleteCount.value === 1 ? 'row' : 'rows'))
   const askDeleteRows = (keys: string[]) => {
     if (!keys.length) return
     rowsPendingDelete.value = keys
@@ -212,11 +220,10 @@
   }
 
   const resultStatus = computed(() => {
-    if (running.value) return 'Running the query.'
+    if (running.value) return copy.value.runningQuery
     if (!results.value) return ''
     if (results.value.type !== 'rows') return results.value.text
-    const count = results.value.rows.length
-    return `${count} ${count === 1 ? 'row' : 'rows'} returned.`
+    return copy.value.rowsReturned(results.value.rows.length)
   })
 
   const runQuery = (event: Event) => {
@@ -226,8 +233,8 @@
   }
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Run query',
-    group: 'Page',
+    label: copy.value.runQuery,
+    group: copy.value.shortcutPageGroup,
     when: () => !running.value,
     handler: (event) => runQuery(event)
   })
@@ -274,6 +281,7 @@
           :selected="selectedTable"
           :loading="loading"
           :default-search="defaultSearch"
+          :labels="labels"
           @select="selectTable"
           @table-action="onTableAction"
           @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"
@@ -283,6 +291,7 @@
         <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
           <NoTablesState
             v-if="!selectedTable"
+            :labels="labels"
             @create-table="(event: MouseEvent) => emit('create-table', event)"
           />
 
@@ -299,7 +308,7 @@
                   class="flex shrink-0 md:hidden"
                 >
                   <Button
-                    label="Tables"
+                    :label="copy.showTables"
                     icon="az az-table"
                     variant="outline"
                     size="small"
@@ -318,7 +327,7 @@
                 <ToggleGroup
                   v-model="tableView"
                   :options="tableViewOptions"
-                  aria-label="Table view"
+                  :aria-label="copy.tableViewAriaLabel"
                 />
               </div>
             </div>
@@ -330,6 +339,7 @@
               :loading="loading"
               :error="error"
               :default-filter="defaultRowFilter"
+              :labels="labels"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
               @retry="(event: MouseEvent) => emit('retry', event)"
               @insert-row="
@@ -345,6 +355,7 @@
             <TableDefinition
               v-else
               :table="selectedTable"
+              :labels="labels"
               @add-column="
                 (event: MouseEvent, table: QueryEditorTable) => emit('add-column', event, table)
               "
@@ -362,6 +373,7 @@
           v-model:width="leftWidth"
           v-model:open="leftOpen"
           :history="historyList"
+          :labels="labels"
           @load="loadFromHistory"
           @history-action="onHistoryAction"
         />
@@ -370,6 +382,7 @@
           <EditorToolbar
             :running="running"
             :history-open="leftOpen"
+            :labels="labels"
             @run="runQuery"
             @templates="templatesOpen = true"
             @show-history="leftOpen = true"
@@ -383,13 +396,14 @@
             :bordered="false"
             :readonly="running"
             :markers="editorMarkers"
-            aria-label="SQL editor"
+            :aria-label="copy.sqlEditorAriaLabel"
           />
 
           <QueryResults
             :results="results"
             :running="running"
             :result-status="resultStatus"
+            :labels="labels"
             @run="runQuery"
             @download="downloadResults"
           />
@@ -399,23 +413,24 @@
 
     <TemplatesDrawer
       v-model:open="templatesOpen"
+      :labels="labels"
       @choose="applyTemplate"
     />
 
     <ConfirmDialog
       v-model:open="rowsDeleteOpen"
-      :title="rowsDeleteCount === 1 ? 'Delete row' : `Delete ${rowsDeleteCount} rows`"
-      :description="`${rowsDeleteCount === 1 ? 'The row is' : `${rowsDeleteCount} rows are`} deleted from ${selectedTable?.name ?? 'the table'}. This can't be undone.`"
-      :confirm-label="`Delete ${rowsDeleteNoun}`"
+      :title="copy.deleteRowsTitle(rowsDeleteCount)"
+      :description="copy.deleteRowsDescription(rowsDeleteCount, selectedTable?.name)"
+      :confirm-label="copy.deleteRowsConfirm(rowsDeleteCount)"
       size="small"
       @confirm="confirmRowsDelete"
     />
 
     <ConfirmDialog
       v-model:open="tableDeleteOpen"
-      title="Delete table"
-      :description="`${tablePendingDelete?.name ?? 'The table'} and its ${tablePendingDelete?.rows.length ?? 0} rows are deleted. This can't be undone.`"
-      confirm-label="Delete table"
+      :title="copy.deleteTable"
+      :description="copy.deleteTableDescription(tablePendingDelete)"
+      :confirm-label="copy.deleteTable"
       :confirmation-phrase="tablePendingDelete?.name ?? ''"
       size="medium"
       @confirm="confirmTableDelete"

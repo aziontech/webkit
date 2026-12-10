@@ -10,6 +10,7 @@
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import type { QueryEditorRow, QueryEditorTable } from '../types'
 
   export interface TableDataViewProps {
@@ -21,12 +22,15 @@
     error?: string
     /** The row filter the view opens with. */
     defaultFilter?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<TableDataViewProps>(), {
     loading: false,
     error: '',
-    defaultFilter: ''
+    defaultFilter: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -41,18 +45,22 @@
   /** The selected rows, by row key. */
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const rowFilter = ref(props.defaultFilter)
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: 'Focus search',
+    label: copy.value.focusSearch,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     handler: () => searchEl.value?.focus()
   })
   const filterPlaceholder = computed(() => {
     const names = (props.table?.columns ?? []).map((column) => column.name)
-    return names.length ? `Filter by ${names.slice(0, 3).join(', ')}` : 'Filter rows'
+    return names.length
+      ? copy.value.filterBy(names.slice(0, 3).join(', '))
+      : copy.value.filterRowsPlaceholder
   })
   const tableRows = computed(() => props.table?.rows ?? [])
   const filteredRows = computed(() => {
@@ -95,7 +103,7 @@
           :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
           class="w-full"
           :placeholder="filterPlaceholder"
-          aria-label="Filter rows"
+          :aria-label="copy.filterRowsAriaLabel"
         >
           <template #leading>
             <i
@@ -107,22 +115,22 @@
       </div>
       <div class="ms-auto flex items-center gap-(--spacing-xs)">
         <Button
-          label="Sort"
+          :label="copy.sort"
           variant="outline"
           size="medium"
           icon="az az-sort"
         />
-        <Tooltip content="Refresh">
+        <Tooltip :content="copy.refresh">
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />
         </Tooltip>
         <Button
-          label="Insert"
+          :label="copy.insert"
           variant="primary"
           size="medium"
           icon="az az-plus"
@@ -135,16 +143,18 @@
       v-if="selectedKeys.length && !error"
       class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
     >
-      <span class="text-label-sm text-(--text-default)">{{ selectedKeys.length }} selected</span>
+      <span class="text-label-sm text-(--text-default)">{{
+        copy.selectedCount(selectedKeys.length)
+      }}</span>
       <Button
-        label="Clear selection"
+        :label="copy.clearSelection"
         variant="ghost"
         size="small"
         @click="selectedKeys = []"
       />
       <div class="ms-auto flex items-center gap-(--spacing-xs)">
         <Button
-          :label="`Delete ${selectedKeys.length} ${selectedKeys.length === 1 ? 'row' : 'rows'}`"
+          :label="copy.deleteSelectedRows(selectedKeys.length)"
           variant="outline"
           size="small"
           icon="az az-trash"
@@ -159,7 +169,7 @@
       <Alert
         severity="danger"
         :label="error"
-        action-label="Retry"
+        :action-label="copy.retry"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
     </div>
@@ -177,7 +187,7 @@
         density="compact"
         :loading="loading"
         :bordered="false"
-        :aria-label="`Rows of ${table.name}`"
+        :aria-label="copy.rowsOf(table.name)"
       >
         <template
           v-for="column in table.columns"
@@ -191,7 +201,7 @@
               v-if="column.primaryKey"
               class="az az-key shrink-0 text-(--primary)"
               role="img"
-              aria-label="Primary key"
+              :aria-label="copy.primaryKey"
             />
           </span>
         </template>
@@ -207,12 +217,12 @@
           >
         </template>
         <template #cell-__actions="{ row }">
-          <Tooltip :content="`Delete row ${row['id'] ?? row.__k}`">
+          <Tooltip :content="copy.deleteRow(String(row['id'] ?? row.__k))">
             <IconButton
               icon="az az-trash"
               variant="ghost"
               size="small"
-              :aria-label="`Delete row ${row['id'] ?? row.__k}`"
+              :aria-label="copy.deleteRow(String(row['id'] ?? row.__k))"
               @click="(event: MouseEvent) => emit('delete-row', event, row)"
             />
           </Tooltip>
@@ -225,20 +235,20 @@
             @dragover.prevent
             @drop.prevent="(event: DragEvent) => emit('import-csv', event, table)"
             icon="az az-table"
-            title="This table is empty"
-            description="Insert a row, import a CSV file or drop one here."
+            :title="copy.emptyTableTitle"
+            :description="copy.emptyTableDescription"
           >
             <template #actions>
               <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
                 <Button
-                  label="Insert row"
+                  :label="copy.insertRow"
                   variant="secondary"
                   size="medium"
                   icon="az az-plus"
                   @click="(event: MouseEvent) => emit('insert-row', event, table)"
                 />
                 <Button
-                  label="Import data from CSV"
+                  :label="copy.importCsv"
                   variant="outline"
                   size="medium"
                   icon="az az-upload"
@@ -252,12 +262,12 @@
             v-else
             size="small"
             icon="az az-search"
-            :title="`No rows match “${rowFilter}”`"
-            description="Change the filter to see the rows."
+            :title="copy.noRowsMatch(rowFilter)"
+            :description="copy.noRowsMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filter"
+                :label="copy.clearFilter"
                 variant="outline"
                 size="small"
                 @click="rowFilter = ''"

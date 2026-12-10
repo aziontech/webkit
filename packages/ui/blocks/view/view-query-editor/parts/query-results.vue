@@ -11,6 +11,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import type { QueryEditorResult, QueryEditorResultRow } from '../types'
 
   export interface QueryResultsProps {
@@ -20,14 +21,21 @@
     running?: boolean
     /** The status line read by screen readers. */
     resultStatus: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
-  const props = withDefaults(defineProps<QueryResultsProps>(), { running: false })
+  const props = withDefaults(defineProps<QueryResultsProps>(), {
+    running: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     run: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
   const resultColumns = computed<TableColumn[]>(() => {
     if (props.results?.type !== 'rows') return []
@@ -38,10 +46,10 @@
     }))
   })
   const resultView = ref('table')
-  const resultViewOptions = [
-    { label: 'Table', value: 'table' },
-    { label: 'JSON', value: 'json' }
-  ]
+  const resultViewOptions = computed(() => [
+    { label: copy.value.resultViewTable, value: 'table' },
+    { label: copy.value.resultViewJson, value: 'json' }
+  ])
   const resultSearch = ref('')
   const resultRows = computed<QueryEditorResultRow[]>(() =>
     props.results?.type === 'rows' ? props.results.rows : []
@@ -69,7 +77,7 @@
     <div
       class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
     >
-      <span class="shrink-0 text-heading-2xs text-(--text-default)"> Results </span>
+      <span class="shrink-0 text-heading-2xs text-(--text-default)">{{ copy.results }}</span>
       <div
         class="flex min-w-36 grow basis-(--container-2xs) md:ms-(--spacing-sm) md:max-w-(--container-sm)"
       >
@@ -77,8 +85,8 @@
           v-model="resultSearch"
           size="medium"
           class="w-full"
-          placeholder="Search"
-          aria-label="Search results"
+          :placeholder="copy.searchResultsPlaceholder"
+          :aria-label="copy.searchResultsAriaLabel"
           :disabled="!resultRows.length"
         >
           <template #leading>
@@ -93,34 +101,34 @@
         <ToggleGroup
           v-model="resultView"
           :options="resultViewOptions"
-          aria-label="Result view"
+          :aria-label="copy.resultViewAriaLabel"
         />
-        <Tooltip content="Refresh results">
+        <Tooltip :content="copy.refreshResults">
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh results"
+            :aria-label="copy.refreshResults"
             :loading="running"
             @click="(event: MouseEvent) => emit('run', event)"
           />
         </Tooltip>
-        <Tooltip content="Download results">
+        <Tooltip :content="copy.downloadResults">
           <IconButton
             icon="az az-download"
             variant="outline"
             size="medium"
-            aria-label="Download results"
+            :aria-label="copy.downloadResults"
             :disabled="!resultRows.length"
             @click="(event: MouseEvent) => emit('download', event)"
           />
         </Tooltip>
-        <Tooltip content="Toggle columns">
+        <Tooltip :content="copy.toggleColumns">
           <IconButton
             icon="az az-table"
             variant="outline"
             size="medium"
-            aria-label="Toggle columns"
+            :aria-label="copy.toggleColumns"
             :disabled="!resultRows.length"
           />
         </Tooltip>
@@ -163,7 +171,7 @@
         v-else-if="resultRows.length && resultView === 'json'"
         :code="resultJson"
         language="json"
-        copy-aria-label="Copy the results as JSON"
+        :copy-aria-label="copy.copyResultsJson"
         :bordered="false"
       />
       <div
@@ -180,8 +188,8 @@
         class="flex min-h-(--container-3xs) items-center justify-center p-(--spacing-lg)"
       >
         <EmptyState
-          title="Ready to execute"
-          description="Execute a query to see the results here."
+          :title="copy.readyTitle"
+          :description="copy.readyDescription"
         />
       </div>
     </div>

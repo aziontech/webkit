@@ -2,8 +2,10 @@
   import Alert from '@aziontech/ui/alert'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import { computed } from 'vue'
 
   import type { CheckedRow } from '../lib/csv-import'
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
 
   export interface ImportPreviewProps {
     /** The first rows that will be inserted, keyed by table column. */
@@ -20,36 +22,41 @@
     submitted?: boolean
     /** Why the column mapping cannot import. */
     mappingError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
-  withDefaults(defineProps<ImportPreviewProps>(), { submitted: false, mappingError: '' })
+  const props = withDefaults(defineProps<ImportPreviewProps>(), {
+    submitted: false,
+    mappingError: '',
+    labels: () => ({})
+  })
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Check rows"
-    hint="Each value is checked against its column's type, and required columns against empty values."
+    :label="copy.checkRows"
+    :hint="copy.checkRowsHint"
   >
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
       <p
         class="m-0 text-body-sm text-(--text-default)"
         aria-live="polite"
       >
-        {{ validCount }} of {{ total }} {{ total === 1 ? 'row is' : 'rows are' }} ready to insert.
-        <template v-if="failedRows.length"
-          >{{ failedRows.length }} {{ failedRows.length === 1 ? 'row has' : 'rows have' }} errors
-          and will be skipped.</template
-        >
+        {{ copy.readyToInsert(validCount, total) }}
+        <template v-if="failedRows.length">{{ copy.rowsSkipped(failedRows.length) }}</template>
       </p>
       <Alert
         v-if="submitted && !mappingError && !validCount"
         severity="danger"
         size="small"
-        label="Every row has an error, so there is nothing to insert. Fix the file or the mapping."
+        :label="copy.everyRowFails"
       />
       <ul
         v-if="failedRows.length"
-        aria-label="Rows with errors"
+        :aria-label="copy.rowsWithErrorsAriaLabel"
         class="m-0 flex list-none flex-col gap-(--spacing-2xs) rounded-(--shape-control) border border-(--danger-border) p-(--spacing-sm)"
       >
         <li
@@ -62,7 +69,7 @@
             aria-hidden="true"
           />
           <span
-            ><span class="text-label-sm">Line {{ row.line }}:</span>
+            ><span class="text-label-sm">{{ copy.lineLabel(row.line) }}</span>
             {{ row.problems.join(' ') }}</span
           >
         </li>
@@ -70,12 +77,12 @@
           v-if="failedRows.length > 10"
           class="text-body-xs text-(--text-muted)"
         >
-          And {{ failedRows.length - 10 }} more.
+          {{ copy.andMore(failedRows.length - 10) }}
         </li>
       </ul>
       <template v-if="preview.length">
         <p class="m-0 text-body-sm text-(--text-muted)">
-          The first {{ preview.length }} rows as they will be inserted.
+          {{ copy.firstRows(preview.length) }}
         </p>
         <DataTable
           :data="preview"
@@ -83,7 +90,7 @@
           row-key="__row"
           :bordered="true"
           density="compact"
-          aria-label="Import preview"
+          :aria-label="copy.importPreviewAriaLabel"
         />
       </template>
     </div>

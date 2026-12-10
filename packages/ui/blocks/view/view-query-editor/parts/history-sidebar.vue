@@ -7,15 +7,20 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import { SIDEBAR_FRAME_CLASS } from '../lib/sidebar-frame'
   import type { QueryEditorHistoryEntry } from '../types'
 
   export interface HistorySidebarProps {
     /** Past queries, newest first. */
     history: QueryEditorHistoryEntry[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
-  const props = defineProps<HistorySidebarProps>()
+  const props = withDefaults(defineProps<HistorySidebarProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     load: [item: QueryEditorHistoryEntry]
@@ -27,6 +32,8 @@
 
   /** Whether the panel is open. */
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
   const historySearch = ref('')
   const filteredHistory = computed(() => {
@@ -44,20 +51,20 @@
       v-model:open="open"
       resizable
       collapsible
-      aria-label="Query history"
-      collapse-aria-label="Hide the query history"
-      expand-aria-label="Show the query history"
-      resize-aria-label="Resize the query history panel"
+      :aria-label="copy.historyAriaLabel"
+      :collapse-aria-label="copy.historyCollapseAriaLabel"
+      :expand-aria-label="copy.historyExpandAriaLabel"
+      :resize-aria-label="copy.historyResizeAriaLabel"
     >
       <template #header>
         <div class="flex flex-col gap-(--spacing-sm) px-(--spacing-xs)">
-          <span class="text-heading-2xs text-(--text-default)">Query history</span>
+          <span class="text-heading-2xs text-(--text-default)">{{ copy.historyTitle }}</span>
           <Input
             v-model="historySearch"
             size="medium"
             class="w-full"
-            placeholder="Search queries"
-            aria-label="Search queries"
+            :placeholder="copy.searchQueriesPlaceholder"
+            :aria-label="copy.searchQueriesAriaLabel"
           >
             <template #leading>
               <i
@@ -73,7 +80,7 @@
           v-if="!filteredHistory.length"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
         >
-          No queries yet
+          {{ copy.noQueries }}
         </p>
         <div
           v-else
@@ -101,19 +108,19 @@
               @select="(event, value) => emit('history-action', event, value, item)"
             >
               <DropdownMenu.Trigger>
-                <Tooltip :content="`Actions for ${oneLine(item.sql)}`">
+                <Tooltip :content="copy.actionsFor(oneLine(item.sql))">
                   <IconButton
                     icon="az az-ellipsis"
                     variant="ghost"
                     size="small"
-                    :aria-label="`Actions for ${oneLine(item.sql)}`"
+                    :aria-label="copy.actionsFor(oneLine(item.sql))"
                   />
                 </Tooltip>
               </DropdownMenu.Trigger>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="run"
-                  label="Run query"
+                  :label="copy.runQuery"
                 >
                   <template #leading
                     ><i
@@ -123,7 +130,7 @@
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   value="delete"
-                  label="Delete query"
+                  :label="copy.deleteQuery"
                   severity="danger"
                 >
                   <template #leading
