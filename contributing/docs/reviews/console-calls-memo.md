@@ -7,6 +7,9 @@ F12-CC-1 to F12-CC-7 in `contributing/docs/DECISIONS.md`. Every paragraph below 
 why, and how to revert it. Each call is its own commit on `fase12/console-calls`, so a revert is
 one `git revert`.
 
+**Status: confirmed (2026-12-10).** All seven calls are confirmed as built (F12-OC-2). The revert
+notes below stay as the way back if a later review reverses one.
+
 ## Detail page header (F12-CC-1)
 
 **What.** A tabbed detail page has one `h1`, the resource name, before its tabs. It is

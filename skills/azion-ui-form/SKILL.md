@@ -573,6 +573,11 @@ owns the cell recipes.
 - Ask a person to type a date, a time, an enum value or another resource's ID.
 - Put a format in the placeholder (`YYYY-MM-DD`, `org_…`) as the only guidance; the right control
   makes the format disappear.
+- Put a `Field.Label` beside its control (a side-label grid), in `SchemaForm` or in a form built by
+  hand. The label sits above the control, the one form layout: it is the fastest to complete, it
+  survives a narrow drawer and a long translation (pt-BR), and GOV.UK, Material, Cloudscape and
+  Polaris use it. `SchemaForm` builds no side layout; its `rows` put whole fields side by side,
+  each with its label on top.
 
 The consumer lint backs this section beyond `prefer-value-control`: `azion-ui/prefer-date-picker` warns on a text field that holds a
 date or time by its key (`*_at` / `*At` / `*date` / `*time`) or label (`Start date`), or a `Textarea` or native input with a date format, and
