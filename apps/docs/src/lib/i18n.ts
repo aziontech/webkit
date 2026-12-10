@@ -472,6 +472,11 @@ export const en = {
       title: 'Client logos',
       summary: 'Logos of Azion clients, for the Azion team.',
       lead: 'The logos of Azion clients, in color, one-ink and reversed versions. They are for the Azion team only and are kept apart from the public brand marks.'
+    },
+    templatesRecognitions: {
+      title: 'Recognitions',
+      summary: 'Analyst firms, review sites and their badges, for the Azion team.',
+      lead: 'The logos of the analyst firms and review sites that recognize Azion, and their badges, for a light and a dark surface. They are for the Azion team only and are kept apart from the public brand marks.'
     }
   },
   logo: 'Logo',

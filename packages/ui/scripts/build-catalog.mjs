@@ -554,6 +554,8 @@ export async function build() {
   }
 }
 
+const RECOGNITION_NAMES_FILE = 'src/assets/logos/recognitions/names.ts'
+
 const ASSET_KINDS = {
   illustrations: {
     title: 'Illustrations',
@@ -578,7 +580,7 @@ const ASSET_KINDS = {
   brandMarks: {
     title: 'Brand marks',
     summary:
-      'Client, analyst and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.',
+      'Client, analyst, partner and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (Marketing › Recognitions, `@aziontech/ui/assets/recognition-registry`) and it stays out of the public Brand marks gallery; a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.',
     markers: ['assets/logos/marks/registry.ts'],
     registry: 'src/assets/logos/marks/registry.ts',
     unknown:
@@ -931,18 +933,28 @@ export function buildAssets(imports) {
         )
       )
       const client = (name) => (clients.has(name) ? { client: true } : {})
+      const recognitions = new Map(
+        objectKeys(RECOGNITION_NAMES_FILE, 'RECOGNITION_NAMES').map((e) => [e.name, e.value])
+      )
+      const recognition = (name) => (recognitions.has(name) ? { recognition: true } : {})
+      const drawn = objectKeys(ASSET_KINDS.brandMarks.registry, 'brandMarks').map(
+        ({ name }) => name
+      )
       return [
-        ...objectKeys(ASSET_KINDS.brandMarks.registry, 'brandMarks').map(({ name }) => ({
+        ...drawn.map((name) => ({
           name,
           label: labels.get(name) ?? name,
-          ...client(name)
+          ...client(name),
+          ...recognition(name)
         })),
-        ...objectKeys(ASSET_KINDS.brandMarks.registry, 'brandWordmarks').map(({ name, value }) => ({
-          name,
-          label: value ?? name,
-          wordmark: true,
-          ...client(name)
-        }))
+        ...[...recognitions]
+          .filter(([name]) => !drawn.includes(name))
+          .map(([name, label]) => ({
+            name,
+            label: label ?? name,
+            wordmark: true,
+            recognition: true
+          }))
       ].sort((a, b) => a.name.localeCompare(b.name))
     })(),
     productVisuals: [

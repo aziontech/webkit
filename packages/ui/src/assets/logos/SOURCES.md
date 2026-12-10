@@ -21,9 +21,66 @@ onto the 14×14 canvas, with a black ink part turned into `currentColor` so it f
 - **Terms (datadoghq.com/about/resources):** "Please don't invert the colors of the logo or modify
   the logo in the other ways outlined below." … "Don't modify color of logo" … "Don't contain logo
   in a box" … "Don't outline logo". The page publishes the files with no permission requirement.
-- **Use:** the purple file as is, on light backgrounds. Do not recolour it. This is why Datadog is
-  **not** in the `Marquee` brand-mark registry (`src/assets/logos/marks/registry.ts`): those marks are
-  drawn in `currentColor`, which recolours them.
+- **Use:** the purple file as is, on light backgrounds. Do not recolour it.
+
+## Brand marks with the owner's consent
+
+Owner decision of 2026-12-10: Azion has the consent of Splunk, Google, Amazon Web Services, the Rust
+Foundation and Datadog; consent confirmed by the owner 2026-12-10 (F12-ZC-2). Each mark is a
+`src/assets/logos/marks/<name>.vue` entry of `brandMarks`, under the name its text wordmark had
+(A15), so call sites did not change. Fetched 2026-12-10. The path data is the source's, never
+redrawn; the only changes are SVG optimization, the fill moved to `currentColor` so the mark takes
+the row's ink (all but Datadog), and a `viewBox` cropped to the drawing where the source has a
+padded canvas.
+
+### Splunk — `marks/splunk.vue` (`splunk`)
+
+- **Source:** Splunk media kit, https://www.splunk.com/en_us/newsroom/media-kit.html → Splunk Logos,
+  https://www.splunk.com/content/dam/splunk-conf/2026/media-kit/splunk-logos.zip, file
+  `Splunk Logo, Black/logo_splunk-by-cisco_rgb_k.svg` (the "splunk> by cisco" lockup).
+- **Terms:** consent confirmed by the owner 2026-12-10.
+
+### Google BigQuery — `marks/bigquery.vue` (`bigquery`)
+
+- **Source:** Google Cloud icons, https://cloud.google.com/icons → core products,
+  https://services.google.com/fh/files/misc/core-products-icons.zip, file
+  `Unique Icons/BigQuery/SVG/BigQuery-512-color.svg`.
+- **Changes:** the four colour fills become one `currentColor` ink; the empty bounding box is left out.
+- **Terms:** consent confirmed by the owner 2026-12-10.
+
+### Amazon S3 — `marks/amazon-s3.vue` (`amazon-s3`)
+
+- **Source:** AWS Architecture Icons, https://aws.amazon.com/architecture/icons/ → Icon package
+  (07/31/2026), file
+  `Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_Amazon-Simple-Storage-Service_64.svg`.
+- **Changes:** the service glyph only, in `currentColor`; the green category tile is left out, so a
+  one-ink row does not draw a solid square.
+- **Terms:** consent confirmed by the owner 2026-12-10.
+
+### Amazon Kinesis — `marks/amazon-kinesis.vue` (`amazon-kinesis`)
+
+- **Source:** the same AWS icon package, file
+  `Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-Kinesis_64.svg`.
+- **Changes:** as Amazon S3: the glyph without its purple tile, in `currentColor`.
+- **Terms:** consent confirmed by the owner 2026-12-10.
+
+### Rust — `marks/rust.vue` (`rust`)
+
+- **Source:** the Rust logo the Rust Foundation's trademark policy covers
+  (https://rustfoundation.org/policy/rust-trademark-policy/), from the Rust project's artwork
+  repository, https://github.com/rust-lang/rust-artwork, file `logo/rust-logo-single-path.svg`.
+- **Terms:** the artwork is CC-BY (credit: the Rust Foundation and the Rust project); trademark use
+  consent confirmed by the owner 2026-12-10.
+
+### Datadog — `marks/datadog.vue` (`datadog`)
+
+- **Source:** the Datadog press kit above, files
+  `Logo Assets/DD Vector Logos/Horizontal/SVG/dd_logo_h_rgb.svg` (purple) and
+  `dd_logo_h_white.svg` (white).
+- **Changes:** none to either artwork. The mark carries both and shows one by colour scheme, with
+  `fill: light-dark(…)`: the purple file on a light theme, Datadog's own white file on a dark one.
+  It never takes the row's ink, because Datadog forbids recolouring (F12-ZC-5).
+- **Terms:** consent confirmed by the owner 2026-12-10.
 
 ### Nitro — `@aziontech/icons`, `packages/icons/src/svg-raw/ai/az-nitro.svg` (`az az-nitro`)
 
@@ -127,49 +184,35 @@ parts used). Each mark is drawn edge to edge on the 14×14 canvas, centred on it
 
 ## Not added
 
-Each needs the owner's permission or a licence Azion UI does not have, or has no official source.
-Checked on 2026-11-12.
+Each needs a file Azion UI cannot fetch from a public source, or has no official vector. Checked on
+2026-11-12; the brands that consented on 2026-12-10 moved to Shipped.
 
-| Mark                                | Why not                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Owner's terms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Datadog (monochrome `Marquee` mark) | The brand-mark registry draws in `currentColor`; Datadog forbids recolouring.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | "Don't modify color of logo" — https://www.datadoghq.com/about/resources/                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Splunk                              | Logo use needs partner status or written consent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | "Use of our logos are not allowed unless you are a Splunk partner or you have obtained prior written consent from Splunk Legal." — https://www.splunk.com/en_us/legal/trademark-usage-guidelines.html                                                                                                                                                                                                                                                                                                                                                                                            |
-| Google BigQuery                     | The public icon library grants use for diagrams and documentation only; the brand rules are behind the partner sign-in.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | "Here you can find the Google Cloud product icons you need for your diagrams, technical documentation, and more." — https://cloud.google.com/icons; "If your business has an official co-branding relationship with Google, sign in to Partner Marketing Hub" — https://partnermarketinghub.withgoogle.com/brands/google/overview/                                                                                                                                                                                                                                                               |
-| Amazon S3                           | Not in Simple Icons. AWS allows its service icons for architecture diagrams and its marks in plain text only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | "We allow customers and partners to use these toolkits and assets to create architecture diagrams." — https://aws.amazon.com/architecture/icons/; "Any such use should be in plain text only (no logos)" — https://aws.amazon.com/trademark-guidelines/                                                                                                                                                                                                                                                                                                                                          |
-| Amazon Kinesis                      | Same as Amazon S3.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Same as Amazon S3.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| G2 Leader / High Performer badges   | Only the awardee may republish an earned badge, on its own website, with a backlink; redistributing badge files is not licensed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | "If Client has earned a G2 Badge, Client may republish the badge on Client's website, provided that such republication contains a backlink to the G2 page for Client's applicable product or service." "Except as expressly permitted herein, G2 grants no license or right to Client to republish, share, duplicate, abridge or otherwise modify any G2 Content." — https://legal.g2.com/g2-profile-free-service-description; businesses must not "Republish, in whole or in part, any G2 Badge (except 'Users Love Us' badges) without a license." — https://legal.g2.com/community-guidelines |
-| Rust                                | The logo is CC-BY, but trademark use in commercial material needs permission (trademark@rust-lang.org).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | "Most non-commercial uses of the Rust/Cargo names and logos are allowed and do not require permission; most commercial uses require permission." — https://github.com/rust-lang/rust-artwork/blob/master/logo/README.md                                                                                                                                                                                                                                                                                                                                                                          |
-| Emscripten (`emscripten` preset)    | Rechecked 2026-12-04: Azion has the Emscripten team's consent (owner, 2026-12-04, R3-LOGO-1), but no vector mark exists. The official files (https://github.com/emscripten-core/emscripten/tree/main/media, `logo.svg`, `switch_logo.svg`, `powered_by_logo.svg`, `powered_by_logo_mini.svg`) are bitmaps wrapped in SVG (`<image>`, masks, filters), and so is the Wikimedia Commons copy (https://commons.wikimedia.org/wiki/File:Emscripten_logo.svg, 11 embedded images). Needs a vector logo from the Emscripten team; the `emscripten-starter` template keeps the `az az-microchip` glyph until then. | Code under MIT or NCSA; the repository states no terms for the logo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Mark                              | Why not                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Owner's terms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G2 Leader / High Performer badges | Only the awardee may republish an earned badge, on its own website, with a backlink; redistributing badge files is not licensed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | "If Client has earned a G2 Badge, Client may republish the badge on Client's website, provided that such republication contains a backlink to the G2 page for Client's applicable product or service." "Except as expressly permitted herein, G2 grants no license or right to Client to republish, share, duplicate, abridge or otherwise modify any G2 Content." — https://legal.g2.com/g2-profile-free-service-description; businesses must not "Republish, in whole or in part, any G2 Badge (except 'Users Love Us' badges) without a license." — https://legal.g2.com/community-guidelines |
+| Emscripten (`emscripten` preset)  | Rechecked 2026-12-04: Azion has the Emscripten team's consent (owner, 2026-12-04, R3-LOGO-1), but no vector mark exists. The official files (https://github.com/emscripten-core/emscripten/tree/main/media, `logo.svg`, `switch_logo.svg`, `powered_by_logo.svg`, `powered_by_logo_mini.svg`) are bitmaps wrapped in SVG (`<image>`, masks, filters), and so is the Wikimedia Commons copy (https://commons.wikimedia.org/wiki/File:Emscripten_logo.svg, 11 embedded images). Needs a vector logo from the Emscripten team; the `emscripten-starter` template keeps the `az az-microchip` glyph until then. | Code under MIT or NCSA; the repository states no terms for the logo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
-## Text wordmarks
+G2 Leader and G2 High Performer are recognitions, not brand marks (F12-ZC-4). Their badge files are
+in G2's vendor portal (my.G2, Marketing Content › G2 Badges), behind a signed-in account on a paid
+plan since the Summer 2025 reports; no public press or badge kit carries them (checked 2026-12-10:
+https://company.g2.com/brand-resources offers the G2 logo only). Until the Azion team downloads
+them there, `g2-leader` and `g2-high-performer` render as their names in plain text, from
+`RECOGNITION_NAMES` in `src/assets/logos/recognitions/names.ts`. A badge file joins
+`recognitions/` with a row under Shipped and an artwork entry in `recognitions/registry.ts`; call
+sites do not change.
 
-Owner decision of 2026-11-17: until a brand above grants its logo, Azion UI names it in plain text.
-Each is an entry of `brandWordmarks` in `src/assets/logos/marks/registry.ts`, offered under the same
-names as the marks with artwork (`Marquee` `marks`, `QuoteTabs` `mark`, the catalog's brand-mark
-list, where it carries `wordmark: true`). A wordmark is the brand's name set in Azion UI's own font,
-type scale and text colour (`text-heading-2xs`, `var(--text-default)` in `Marquee`): it copies
-none of the brand's typeface, colours or shapes, so it ships no artwork and needs no licence. The
-name is used only to refer to the product, as each owner's terms allow.
+## Recognitions
 
-**Status: pending permission; the decision is final (A15, closed by F12-ZC-2).** No licence is
-being sought. When an owner grants its logo, the file joins its registry with a
-row under Shipped and the name leaves `brandWordmarks`; call sites do not change.
+Analyst firms, review sites and their badges (Forrester, Frost & Sullivan, Gartner, GigaOm, G2) are
+the Recognitions group (F12-ZC-3): the files in `recognitions/` (formerly `analysts/`), indexed by
+`recognitions/registry.ts` (`@aziontech/ui/assets/recognition-registry`). Like the client logos,
+they are for the Azion team (Marketing › Recognitions) and stay out of the public Brand marks
+gallery; their brand-mark names (`gigaom`, `forrester`, …) keep working wherever a component asks
+for a mark.
 
-| Name                | Label             | Why text                                                     |
-| ------------------- | ----------------- | ------------------------------------------------------------ |
-| `splunk`            | Splunk            | Logo use needs partner status or written consent.            |
-| `bigquery`          | Google BigQuery   | Icons are licensed for diagrams and documentation only.      |
-| `amazon-s3`         | Amazon S3         | AWS allows its marks in plain text only.                     |
-| `amazon-kinesis`    | Amazon Kinesis    | Same as Amazon S3.                                           |
-| `g2-leader`         | G2 Leader         | Only the awardee may republish a badge, on its own website.  |
-| `g2-high-performer` | G2 High Performer | Same as G2 Leader.                                           |
-| `rust`              | Rust              | Commercial use of the logo needs permission.                 |
-| `datadog`           | Datadog           | One-ink rows recolour the mark; Datadog forbids recolouring. |
+## Clients
 
-The colour Datadog file under Shipped is unchanged; the wordmarks cover only the places that
-file cannot go.
-
-Zoop is not on this list: it is an Azion client, not a partner or an integration (owner decision of
-2026-12-10, F12-ZC-1). Its logo is the client file `clients/zoop-extended-color.svg`
+Zoop is an Azion client, not a partner or an integration (owner decision of 2026-12-10,
+F12-ZC-1). Its logo is the client file `clients/zoop-extended-color.svg`
 (`@aziontech/ui/assets/zoop-extended-color.svg`), listed in `clients/registry.ts` and used on the
-azion.com customer pages; it has no brand-mark or wordmark name.
+azion.com customer pages; it has no brand-mark name.

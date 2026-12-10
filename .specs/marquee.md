@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: e61d888020fa097af09f0cc00b6638ab669902b55e34f8d8f4ca46a74a16e839
+checksum: 33560e81355c5174d3d0e18088a27c1a8637a111835eb661bf2f1bacc020481f
 created: 2026-09-23
 last_updated: 2026-12-10
 ---
@@ -13,7 +13,7 @@ last_updated: 2026-12-10
 
 ## Purpose
 
-An endlessly looping row of brand marks — the trust strip that names the companies running on the platform, and the stack strip that names the frameworks and clouds a workload already uses. The marks come from the package's own registry and are drawn in one ink, so a strip reads as a list rather than as a dozen competing palettes. The same strip can instead print short claims, each with an optional leading icon, for the benefits line that floors a closing band. Its loop (the travelling track, the duplicate copy hidden from assistive technology, hover/focus pause and the pause control) is an internal part shared with `recognition-marquee-section` and `photo-marquee-section`.
+An endlessly looping row of brand marks — the trust strip that names the companies running on the platform, and the stack strip that names the frameworks and clouds a workload already uses. The marks come from the package's own registry and are drawn in one ink (the one exception is a brand that forbids recolouring, Datadog, which keeps its own colours), so a strip reads as a list rather than as a dozen competing palettes. The same strip can instead print short claims, each with an optional leading icon, for the benefits line that floors a closing band. Its loop (the travelling track, the duplicate copy hidden from assistive technology, hover/focus pause and the pause control) is an internal part shared with `recognition-marquee-section` and `photo-marquee-section`.
 
 ## When to use
 
@@ -39,7 +39,7 @@ An endlessly looping row of brand marks — the trust strip that names the compa
 
 ## Best practices
 
-- Name marks from the registry rather than passing artwork: the registry is what keeps one company's mark identical on every surface, and a name with no entry still renders as its own wordmark so a strip is never incomplete. A brand whose terms refuse its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, G2 badges, Rust, Datadog in one ink) is a registered text wordmark: name it like any mark (`splunk`, `amazon-s3`) and the row writes its proper name in the same fallback type, never the raw id.
+- Name marks from the registry rather than passing artwork: the registry is what keeps one company's mark identical on every surface, and a name with no entry still renders as its own wordmark so a strip is never incomplete. Splunk, Google BigQuery, Amazon S3 and Kinesis, Rust and Datadog are registered marks, shipped with their owners' consent; Datadog keeps its own colours (its purple file on a light theme, its white file on a dark one), because its owner forbids recolouring. The G2 Leader and High Performer badges are recognitions: until their badge files ship, the row writes their proper names (`g2-leader` → G2 Leader) in the same fallback type, never the raw id.
 - Let `duration` derive itself. The component holds speed constant rather than duration (two seconds per mark, six per item, since a claim is read and a mark is not), so an eleven-mark strip and a thirty-mark strip advance at the same rate; pass a number only to slow one deliberately.
 - Keep `label` to the claim the row makes, not to a heading — the strip sits under a hero, and a second heading competes with the one above it.
 - The strip has one scale, the scale of the Azion site's logo row: marks are 24 px tall at their own width, one fixed gap apart. It is proof under a claim, never the loudest thing on the page, so there is no larger size.
@@ -149,7 +149,7 @@ An endlessly looping row of brand marks — the trust strip that names the compa
 - Frameworks — the stack strip rather than the client strip (justified: the two registries are the component's whole reason for existing, and no arg on the Default story shows that a framework mark resolves the same way a client mark does)
 - Benefits — `items` instead of `marks` (justified: the claim row is a different cell shape, and no arg on the Default story reaches it without also swapping `marks`)
 - Fallback — a row mixing registered names with an unregistered one (justified: the typographic wordmark is a rendered state no prop can reach, and it is what lets a page name a company whose artwork has not landed)
-- Integrations — the Data Stream connectors, registered marks beside the text wordmarks of brands whose terms refuse their logo (justified: the wordmark entries are a registry population no other story shows, and they must read as a complete row)
+- Integrations — the Data Stream connectors, every one a registered mark, Datadog in its own colours (justified: the consented partner marks and the one mark that keeps its colours are a registry population no other story shows, and they must read as a complete row)
 
 ## Constraints — DO NOT
 

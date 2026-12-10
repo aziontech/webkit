@@ -89,7 +89,7 @@
     ]
   }
 
-  const publicMarks = assets.brandMarks.filter((mark) => !mark.client)
+  const publicMarks = assets.brandMarks.filter((mark) => !mark.client && !mark.recognition)
 
   const counts: Record<AssetKind, number> = {
     illustrations: assets.illustrations.length,

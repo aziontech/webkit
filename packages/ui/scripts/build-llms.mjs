@@ -545,7 +545,7 @@ function assetRows(kind, items) {
       items.map((i) => [
         `\`${i.name}\``,
         i.label ?? '',
-        `${i.wordmark ? 'Text wordmark' : 'Mark'}${i.client ? ' (client, Azion team only)' : ''}`
+        `${i.wordmark ? 'Text wordmark' : 'Mark'}${i.client ? ' (client, Azion team only)' : ''}${i.recognition ? ' (recognition, Azion team only)' : ''}`
       ])
     )
   return table(

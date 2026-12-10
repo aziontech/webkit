@@ -176,24 +176,48 @@ describe('Marquee', () => {
     ['bigquery', 'Google BigQuery'],
     ['amazon-s3', 'Amazon S3'],
     ['amazon-kinesis', 'Amazon Kinesis'],
-    ['g2-leader', 'G2 Leader'],
     ['rust', 'Rust'],
     ['datadog', 'Datadog']
-  ])('writes the %s wordmark as its brand name in text, with no artwork', async (name, label) => {
+  ])('draws the %s mark from the registry and names it in text', async (name, label) => {
+    const { container } = render(Marquee, { props: { marks: ['magalu', name] } })
+
+    await markFor(container, name)
+    expect(container.querySelector(`li[title="${label}"] .sr-only`)).toHaveTextContent(label)
+  })
+
+  it('draws the Datadog mark in its own colours, never in the row ink', async () => {
+    const { container } = render(Marquee, { props: { marks: ['datadog'] } })
+    await markFor(container, 'datadog')
+
+    const artwork = container.querySelectorAll('[data-slot="marquee-symbols"] [data-artwork]')
+    expect([...artwork].map((node) => node.getAttribute('data-artwork'))).toEqual([
+      'color',
+      'reversed'
+    ])
+    for (const shape of container.querySelectorAll('[data-slot="marquee-symbols"] path')) {
+      expect(shape.getAttribute('style')).toContain('light-dark(')
+    }
+  })
+
+  it.each([
+    ['g2-leader', 'G2 Leader'],
+    ['g2-high-performer', 'G2 High Performer']
+  ])('writes the %s recognition as its name in text until its badge ships', async (name, label) => {
     const { container, getAllByText } = render(Marquee, { props: { marks: ['magalu', name] } })
     await markFor(container, 'magalu')
 
     expect(container.querySelector(`[data-mark="${name}"]`)).toBeNull()
-    expect(container.querySelector(`li[title="${label}"] svg, li[title="${label}"] img`)).toBeNull()
     expect(getAllByText(label).length).toBeGreaterThan(0)
     expect(container.textContent).not.toContain(name)
   })
 
-  it('sets a typed wordmark on the heading step that matches the drawn marks', async () => {
-    const { container, getAllByText } = render(Marquee, { props: { marks: ['magalu', 'splunk'] } })
+  it('sets a typed name on the heading step that matches the drawn marks', async () => {
+    const { container, getAllByText } = render(Marquee, {
+      props: { marks: ['magalu', 'g2-leader'] }
+    })
     await markFor(container, 'magalu')
 
-    const wordmark = getAllByText('Splunk')[0]?.classList
+    const wordmark = getAllByText('G2 Leader')[0]?.classList
     expect(wordmark?.contains('text-heading-xs')).toBe(true)
     expect(wordmark?.contains('text-heading-2xs')).toBe(false)
   })

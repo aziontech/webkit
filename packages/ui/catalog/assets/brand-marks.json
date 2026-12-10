@@ -7,13 +7,11 @@
   },
   {
    "name": "amazon-kinesis",
-   "label": "Amazon Kinesis",
-   "wordmark": true
+   "label": "Amazon Kinesis"
   },
   {
    "name": "amazon-s3",
-   "label": "Amazon S3",
-   "wordmark": true
+   "label": "Amazon S3"
   },
   {
    "name": "america-movil",
@@ -47,8 +45,7 @@
   },
   {
    "name": "bigquery",
-   "label": "Google BigQuery",
-   "wordmark": true
+   "label": "Google BigQuery"
   },
   {
    "name": "caixa",
@@ -76,8 +73,7 @@
   },
   {
    "name": "datadog",
-   "label": "Datadog",
-   "wordmark": true
+   "label": "Datadog"
   },
   {
    "name": "docusaurus",
@@ -106,7 +102,8 @@
   },
   {
    "name": "forrester",
-   "label": "Forrester"
+   "label": "Forrester",
+   "recognition": true
   },
   {
    "name": "fourbank",
@@ -115,25 +112,30 @@
   },
   {
    "name": "frost-and-sullivan",
-   "label": "Frost & Sullivan"
+   "label": "Frost & Sullivan",
+   "recognition": true
   },
   {
    "name": "g2",
-   "label": "G2"
+   "label": "G2",
+   "recognition": true
   },
   {
    "name": "g2-high-performer",
    "label": "G2 High Performer",
-   "wordmark": true
+   "wordmark": true,
+   "recognition": true
   },
   {
    "name": "g2-leader",
    "label": "G2 Leader",
-   "wordmark": true
+   "wordmark": true,
+   "recognition": true
   },
   {
    "name": "gartner",
-   "label": "Gartner"
+   "label": "Gartner",
+   "recognition": true
   },
   {
    "name": "gatsby",
@@ -145,7 +147,8 @@
   },
   {
    "name": "gigaom",
-   "label": "GigaOm"
+   "label": "GigaOm",
+   "recognition": true
   },
   {
    "name": "github",
@@ -272,13 +275,11 @@
   },
   {
    "name": "rust",
-   "label": "Rust",
-   "wordmark": true
+   "label": "Rust"
   },
   {
    "name": "splunk",
-   "label": "Splunk",
-   "wordmark": true
+   "label": "Splunk"
   },
   {
    "name": "sqlite",

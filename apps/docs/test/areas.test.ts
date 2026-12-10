@@ -203,7 +203,8 @@ const PROPOSAL = {
     '/marketing/spreadsheets',
     '/marketing/social',
     '/marketing/events',
-    '/marketing/client-logos'
+    '/marketing/client-logos',
+    '/marketing/recognitions'
   ],
   ai: ['/ai', '/ai/generative-ui']
 } as const
@@ -237,7 +238,7 @@ test('every page the areas proposal lists is built, in its area and in its sideb
 
 // Team pages the owner opened before the SSO gate (ROADMAP 2.23): they show their content,
 // still noindex and out of search, until the gate covers them.
-const TEAM_OPEN = new Set(['/marketing/client-logos'])
+const TEAM_OPEN = new Set(['/marketing/client-logos', '/marketing/recognitions'])
 
 test('a page still being written has its own body file with a Coming soon state', () => {
   for (const path of PLANNED_PAGES.map((page) => page.path)) {
@@ -248,6 +249,10 @@ test('a page still being written has its own body file with a Coming soon state'
   assert.match(
     read('src/pages/planned/marketing-client-logos.vue'),
     /logos\/clients\/\*\.\{svg,png,webp\}/
+  )
+  assert.match(
+    read('src/pages/planned/marketing-recognitions.vue'),
+    /from '@aziontech\/ui\/assets\/recognition-registry'/
   )
   assert.match(read('src/pages/brand-page.vue'), /from '\.\/planned\/brand\.vue'/)
   assert.match(read('src/pages/brand-voice-page.vue'), /from '\.\/planned\/brand-voice\.vue'/)
@@ -395,6 +400,7 @@ test('Brand and the English-only pages elsewhere: no translated strings, pages r
       '/marketing/client-logos',
       '/marketing/documents',
       '/marketing/events',
+      '/marketing/recognitions',
       '/marketing/slides',
       '/marketing/social',
       '/marketing/spreadsheets'

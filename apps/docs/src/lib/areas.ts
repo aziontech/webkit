@@ -365,6 +365,7 @@ export type PlannedKey =
   | 'templatesSocial'
   | 'templatesEvents'
   | 'templatesClientLogos'
+  | 'templatesRecognitions'
 
 export type PlannedPage = {
   path: string
@@ -389,7 +390,8 @@ export const PLANNED_PAGES: PlannedPage[] = [
   { path: '/marketing/website/page-files', area: 'marketing', key: 'websitePageFiles' },
   template('social', 'templatesSocial'),
   template('events', 'templatesEvents'),
-  template('client-logos', 'templatesClientLogos')
+  template('client-logos', 'templatesClientLogos'),
+  template('recognitions', 'templatesRecognitions')
 ]
 
 export type MenuArea = 'brand' | 'product-ui' | 'marketing' | 'ai'
@@ -511,7 +513,7 @@ export const ASSET_KIND_COPY: Record<
   'brand-marks': {
     title: 'Brand marks',
     summary:
-      'Analyst, partner, framework and certification marks, drawn theme-aware. Client logos are for the Azion team, in Marketing › Client logos.',
+      'Partner, framework and certification marks, drawn theme-aware. Client logos and analyst recognitions are for the Azion team, in Marketing › Client logos and Marketing › Recognitions.',
     catalog: 'brandMarks',
     renderer: 'Marquee, QuoteTabs, LogoWall'
   },

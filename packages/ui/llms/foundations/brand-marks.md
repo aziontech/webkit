@@ -1,8 +1,8 @@
 # Brand marks
 
-> Client, analyst and framework marks drawn as theme-aware SVG.
+> Client, analyst, partner and framework marks drawn as theme-aware SVG.
 
-Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.
+Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (Marketing › Recognitions, `@aziontech/ui/assets/recognition-registry`) and it stays out of the public Brand marks gallery; a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.
 
 68 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
 
@@ -25,8 +25,8 @@ Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](.
 | Name | Description | Drawn as |
 | --- | --- | --- |
 | `agibank` | Agibank | Mark (client, Azion team only) |
-| `amazon-kinesis` | Amazon Kinesis | Text wordmark |
-| `amazon-s3` | Amazon S3 | Text wordmark |
+| `amazon-kinesis` | Amazon Kinesis | Mark |
+| `amazon-s3` | Amazon S3 | Mark |
 | `america-movil` | América Móvil | Mark (client, Azion team only) |
 | `angular` | Angular | Mark |
 | `anthropic` | Anthropic | Mark |
@@ -34,29 +34,29 @@ Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](.
 | `aws` | AWS | Mark |
 | `axur` | Axur | Mark (client, Azion team only) |
 | `azure` | Azure | Mark |
-| `bigquery` | Google BigQuery | Text wordmark |
+| `bigquery` | Google BigQuery | Mark |
 | `caixa` | Caixa | Mark (client, Azion team only) |
 | `cloudflare-workers` | Cloudflare Workers | Mark |
 | `coca-cola` | Coca-Cola | Mark (client, Azion team only) |
 | `contabilizei` | Contabilizei | Mark (client, Azion team only) |
 | `dafiti` | Dafiti | Mark (client, Azion team only) |
-| `datadog` | Datadog | Text wordmark |
+| `datadog` | Datadog | Mark |
 | `docusaurus` | Docusaurus | Mark |
 | `drizzle` | Drizzle | Mark |
 | `elastic` | Elastic | Mark |
 | `eleventy` | Eleventy | Mark |
 | `equinix` | Equinix | Mark |
 | `exame` | Exame | Mark (client, Azion team only) |
-| `forrester` | Forrester | Mark |
+| `forrester` | Forrester | Mark (recognition, Azion team only) |
 | `fourbank` | Fourbank | Mark (client, Azion team only) |
-| `frost-and-sullivan` | Frost & Sullivan | Mark |
-| `g2` | G2 | Mark |
-| `g2-high-performer` | G2 High Performer | Text wordmark |
-| `g2-leader` | G2 Leader | Text wordmark |
-| `gartner` | Gartner | Mark |
+| `frost-and-sullivan` | Frost & Sullivan | Mark (recognition, Azion team only) |
+| `g2` | G2 | Mark (recognition, Azion team only) |
+| `g2-high-performer` | G2 High Performer | Text wordmark (recognition, Azion team only) |
+| `g2-leader` | G2 Leader | Text wordmark (recognition, Azion team only) |
+| `gartner` | Gartner | Mark (recognition, Azion team only) |
 | `gatsby` | Gatsby | Mark |
 | `gcp` | Google Cloud | Mark |
-| `gigaom` | GigaOm | Mark |
+| `gigaom` | GigaOm | Mark (recognition, Azion team only) |
 | `github` | GitHub | Mark |
 | `global-fashion-group` | Global Fashion Group | Mark (client, Azion team only) |
 | `gpa` | GPA | Mark (client, Azion team only) |
@@ -85,8 +85,8 @@ Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](.
 | `react` | React | Mark |
 | `remix` | Remix | Mark |
 | `renner` | Renner | Mark (client, Azion team only) |
-| `rust` | Rust | Text wordmark |
-| `splunk` | Splunk | Text wordmark |
+| `rust` | Rust | Mark |
+| `splunk` | Splunk | Mark |
 | `sqlite` | SQLite | Mark |
 | `terraform` | Terraform | Mark |
 | `vite` | Vite | Mark |
