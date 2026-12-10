@@ -34392,6 +34392,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 | `closeDelay` | `number` | `300` | false | Hover-close delay in milliseconds. |
 | `orientation` | `NavigationMenuOrientation` | `'horizontal'` | false | Menu orientation. |
 | `ariaLabel` | `string` | `''` | false | Accessible name for the root navigation landmark. Empty uses the locale catalog (`Main`). |
+| `activeKey` | `string` | `''` | false | Value of the item whose link is the current page. Empty leaves it to each link's `active`. |
 | `modelValue` | `NavigationMenuValue \| undefined` | `undefined` | false | Two-way value (`v-model`). |
 
 ## Events

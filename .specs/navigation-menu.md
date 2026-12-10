@@ -3,11 +3,11 @@ name: navigation-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: d69b820c67e5dfa597714b1bea3c3c8d34f821a4fae8dd7e8dad2ec23899d4d3
+checksum: aceee4841b0cce1f6905df13f04efe311ec054112cf314ac7557fa8c21eb71bd
 created: 2026-05-22
 last_updated: 2026-12-10
 ---
@@ -62,6 +62,7 @@ The top bar of a site: a row of links and triggers whose items open large panels
 <template>
   <NavigationMenu
     aria-label="Primary"
+    active-key="pricing"
     :delay="50"
     :close-delay="300"
   >
@@ -92,7 +93,7 @@ The top bar of a site: a row of links and triggers whose items open large panels
           </NavigationMenu.List>
         </NavigationMenu.Content>
       </NavigationMenu.Item>
-      <NavigationMenu.Item>
+      <NavigationMenu.Item value="pricing">
         <NavigationMenu.Link href="/pricing">Pricing</NavigationMenu.Link>
       </NavigationMenu.Item>
     </NavigationMenu.List>
@@ -113,7 +114,7 @@ The top bar of a site: a row of links and triggers whose items open large panels
 Every part is attached to the compound (`NavigationMenu.List`, …) and importable on its own as `@aziontech/ui/navigation-menu-<part>`; `@aziontech/ui/navigation-menu-root` is the root file (`navigation-menu.vue`) alone.
 
 - `navigation-menu-list.vue` — Public sub-component `navigation-menu-list`; `show-highlight` (default `true`) shows the sliding highlight on the root horizontal list.
-- `navigation-menu-item.vue` — Public sub-component `navigation-menu-item`.
+- `navigation-menu-item.vue` — Public sub-component `navigation-menu-item`. Its `value` is the item's key: the panel it opens, and the current page when it equals the root's `activeKey`; then its `Link` (a root item) or its own anchor (`layout="entry"`) gets `aria-current="page"` and `data-active`, as with `active`. Each item compares its own `value`, so moving `activeKey` re-renders only the item that loses the current page and the one that gets it (F12-NV-1). A `Content` hides the key of its item from the links inside it, so the links of a panel never take the current page from the panel's item.
 - `navigation-menu-trigger.vue` — Public sub-component `navigation-menu-trigger`. A panel trigger (no `href`) renders a trailing `az az-chevron-down` in an `aria-hidden` span (`__icon`) whose `data-state="open|closed"` follows its panel and turns 180° when open; a link trigger (`href`) has no chevron.
 - `navigation-menu-content.vue` — Public sub-component `navigation-menu-content`.
 - `navigation-menu-link.vue` — Public sub-component `navigation-menu-link`, reached as `NavigationMenu.Link`: a top-level link of the bar (`href`, `active`, `close-on-click`) that renders the same anchor as a trigger with an `href`. Attributes it does not declare still flow to the trigger it renders, so a `NavigationMenu.Link` written as a panel trigger keeps working.
@@ -124,13 +125,14 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 
 ## Props
 
-| Prop           | Type                        | Default        | Required | JSDoc                                                                                     |
-| -------------- | --------------------------- | -------------- | -------- | ----------------------------------------------------------------------------------------- |
-| `defaultValue` | `NavigationMenuValue`       | `null`         | false    | Uncontrolled initial open item value.                                                     |
-| `delay`        | `number`                    | `50`           | false    | Hover-open delay in milliseconds.                                                         |
-| `closeDelay`   | `number`                    | `300`          | false    | Hover-close delay in milliseconds.                                                        |
-| `orientation`  | `NavigationMenuOrientation` | `'horizontal'` | false    | Menu orientation.                                                                         |
-| `ariaLabel`    | `string`                    | `''`           | false    | Accessible name for the root navigation landmark. Empty uses the locale catalog (`Main`). |
+| Prop           | Type                        | Default        | Required | JSDoc                                                                                      |
+| -------------- | --------------------------- | -------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `defaultValue` | `NavigationMenuValue`       | `null`         | false    | Uncontrolled initial open item value.                                                      |
+| `delay`        | `number`                    | `50`           | false    | Hover-open delay in milliseconds.                                                          |
+| `closeDelay`   | `number`                    | `300`          | false    | Hover-close delay in milliseconds.                                                         |
+| `orientation`  | `NavigationMenuOrientation` | `'horizontal'` | false    | Menu orientation.                                                                          |
+| `ariaLabel`    | `string`                    | `''`           | false    | Accessible name for the root navigation landmark. Empty uses the locale catalog (`Main`).  |
+| `activeKey`    | `string`                    | `''`           | false    | Value of the item whose link is the current page. Empty leaves it to each link's `active`. |
 
 ## v-model
 
