@@ -10,7 +10,6 @@
   "state/state-form-validation",
   "state/state-page-skeleton",
   "state/state-project-intake",
-  "top-bar/top-bar-auth",
   "top-bar/top-bar-creation",
   "view/view-card",
   "view/view-events-explorer",

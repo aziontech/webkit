@@ -2,33 +2,44 @@
   import AppHeader from '@aziontech/ui/app-header'
   import Brand from '@aziontech/ui/brand'
   import Button from '@aziontech/ui/button'
+  import { computed } from 'vue'
+
+  import { AUTH_COPY, type AuthCopy } from './auth-copy'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type AuthBarLabels = Partial<AuthCopy>
 
   export interface AuthBarProps {
     /** Where the brand goes. */
     homeHref?: string
     /** Where Documentation goes. */
     docsHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AuthBarLabels
   }
 
-  withDefaults(defineProps<AuthBarProps>(), {
+  const props = withDefaults(defineProps<AuthBarProps>(), {
     homeHref: '/home',
-    docsHref: '/docs'
+    docsHref: '/docs',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     docs: [event: MouseEvent]
   }>()
+
+  const copy = computed<AuthCopy>(() => ({ ...AUTH_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="w-full bg-(--bg-canvas)">
     <AppHeader
-      aria-label="Console"
+      :aria-label="copy.headerLabel"
       class="shrink-0"
     >
       <AppHeader.Brand
         :href="homeHref"
-        aria-label="Azion home"
+        :aria-label="copy.homeLabel"
       >
         <Brand
           variant="default"
@@ -38,7 +49,7 @@
       <AppHeader.Center />
       <AppHeader.End>
         <Button
-          label="Documentation"
+          :label="copy.documentation"
           variant="outline"
           size="medium"
           icon="az az-book"

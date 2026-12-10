@@ -29,5 +29,6 @@
     "name": "Default",
     "file": "top-bar-auth.vue"
   },
+  "files": ["auth-copy.ts"],
   "variants": []
 }
