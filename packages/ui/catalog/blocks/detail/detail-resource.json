@@ -82,6 +82,7 @@
   "parts/resource-get-started.vue",
   "parts/resource-load-state.vue",
   "parts/resource-summary-card.vue",
+  "parts/summary-modified.vue",
   "parts/resource-tab-bar.vue",
   "parts/summary-fact.vue",
   "parts/summary-facts.vue",
