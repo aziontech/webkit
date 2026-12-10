@@ -66,6 +66,7 @@ const THEME_GLOBALS_CANDIDATES = [
 const THEME_TEXTS = resolve(REPO_ROOT, 'packages/theme/src/tokens/semantic/typography.js')
 const SRC = resolve(PKG_ROOT, 'src')
 const ASSET_PART_DIR = 'catalog/assets'
+const TOKEN_VALUES_FILE = 'catalog/tokens.json'
 
 const PKG_NAME = '@aziontech/ui'
 
@@ -1140,7 +1141,10 @@ export function splitCatalog(full) {
     if (docsFiles.has(subpath)) meta.docsFile = docsFiles.get(subpath)
     imports[subpath] = meta
   }
-  return { catalog: { ...full, imports, assets, blocks }, files }
+  const { values, ...tokenMeta } = full.tokens || {}
+  const tokens = values ? { ...tokenMeta, valuesFile: TOKEN_VALUES_FILE } : full.tokens
+  if (values) files[TOKEN_VALUES_FILE] = { values }
+  return { catalog: { ...full, tokens, imports, assets, blocks }, files }
 }
 
 const serialize = (value) => JSON.stringify(value, null, 1) + '\n'

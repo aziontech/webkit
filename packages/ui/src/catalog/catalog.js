@@ -88,7 +88,14 @@ export function hydratePart(part, readText) {
   return out
 }
 
-function catalogFields(json) {
+function tokensOf(json, baseDir) {
+  const tokens = json.tokens || { cssVars: [], typography: [], groups: {} }
+  if (!tokens.valuesFile) return tokens
+  const { valuesFile, ...rest } = tokens
+  return { ...rest, values: readPart(baseDir, valuesFile)?.values || {} }
+}
+
+function catalogFields(json, baseDir) {
   const pkg = json.package || DEFAULT_PKG
   return {
     available: true,
@@ -102,7 +109,7 @@ function catalogFields(json) {
       re: new RegExp(r.pattern, (r.flags || '').replace('g', '')),
       message: r.message
     })),
-    tokens: json.tokens || { cssVars: [], typography: [], groups: {} },
+    tokens: tokensOf(json, baseDir),
     vocabulary: json.vocabulary || null,
     aliases: json.aliases || {},
     renamed: json.renamed || {},
@@ -201,7 +208,7 @@ function build(json, baseDir) {
   const assets = json.assets || {}
   const subpaths = Object.keys(imports)
   return {
-    ...catalogFields(json),
+    ...catalogFields(json, baseDir),
     subpaths,
     imports,
     blocks,
