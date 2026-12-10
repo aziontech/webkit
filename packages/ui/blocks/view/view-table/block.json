@@ -119,12 +119,12 @@
     },
     {
       "name": "NoExport",
-      "summary": "Server mode for an endpoint that cannot hand over the whole result: no `exportAll`, so Download CSV stays in the controls row, disabled but focusable, and its tooltip and description say the list loads one page at a time, so it can't download every matching resource. It never writes the loaded page as if it were the list; filter, sort, pages and Refresh keep working.",
+      "summary": "Server mode with no `exportAll`: Download CSV stays, disabled but focusable, and says the list loads one page at a time; it never writes the loaded page as the list.",
       "file": "variants/no-export.vue"
     },
     {
       "name": "NoDomainFilter",
-      "summary": "Server mode for an endpoint that filters by Name, Author and Status but not by Domain: `filterableKeys` leaves Domain out of the PropertyFilter, the Domains column stays in the table, and one muted line under the controls, led by an info glyph, says Domain can't be filtered on this list and to filter by Name, Author, or Status.",
+      "summary": "Server mode with `filterableKeys` Name, Author and Status: Domain leaves the filter, its column stays, and a muted line under the controls says Domain can't be filtered and what can.",
       "file": "variants/no-domain-filter.vue"
     }
   ]

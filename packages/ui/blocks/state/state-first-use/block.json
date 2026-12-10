@@ -46,7 +46,7 @@
     },
     {
       "name": "SingleMethod",
-      "summary": "A resource kind with one way in and no promotion: `methods` holds only `scratch` and `promos` is empty, so the card keeps the EmptyState and one method row whose Create becomes the primary, the lead says which ways in this kind does not have (no GitHub import, no CLI, no template), and the promo row is not drawn. Nothing reads as missing: the page names what it cannot do and offers what it can.",
+      "summary": "One way in and no promotion: `methods` is `['scratch']`, so Create is the primary of a one-row list, the lead names the ways in the kind lacks, and no promo row is drawn.",
       "file": "variants/single-method.vue"
     }
   ]

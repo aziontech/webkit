@@ -61,35 +61,35 @@ While Add version copies a built version into a new draft (`creating`), the work
 
 ## Data
 
-The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert (or Deploy, when no version is known to serve traffic), and `unknown` (a state the app's mapping does not know) is read-only with a neutral tag and no action.
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert (Deploy when none is known to serve), and `unknown` (a state the app's mapping does not know) is read-only with a neutral tag and no action.
 
-| Prop / model           | Type                         | What it does                                                                                                                                                                          |
-| ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                                                                                                      |
-| `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one.                                                                          |
-| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                                                                                                  |
-| `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                                                                                            |
-| `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.                                                                                   |
-| `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                                      |
-| `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                                       |
-| `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text).         |
-| `loading`              | `boolean`                    | The versions are loading: with no `versions`, the trail stays and the page draws the Creating skeleton with its own label.                                                            |
-| `error`                | `string`                     | Why the version failed to load: a danger `Alert` with Retry under the trail.                                                                                                          |
-| `liveUnknownReason`    | `string`                     | Why the page cannot tell which version serves traffic. A built version then reads Viewing a built version with this line, and offers Deploy behind a confirmation in place of Revert. |
-| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                                                                                               |
-| `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                             |
-| `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                             |
-| `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                                 |
+| Prop / model           | Type                         | What it does                                                                                                                                                                  |
+| ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                                                                                              |
+| `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one.                                                                  |
+| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                                                                                          |
+| `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                                                                                    |
+| `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.                                                                           |
+| `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                              |
+| `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                               |
+| `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
+| `loading`              | `boolean`                    | The versions are loading: with no `versions`, the trail stays and the page draws the Creating skeleton with its own label.                                                    |
+| `error`                | `string`                     | Why the version failed to load: a danger `Alert` with Retry under the trail.                                                                                                  |
+| `liveUnknownReason`    | `string`                     | Why the page cannot tell which version serves; a built version offers Deploy in place of Revert.                                                                              |
+| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                                                                                       |
+| `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                     |
+| `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
+| `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                         |
 
-| Event              | Payload                         | When                                                                                                          |
-| ------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `deploy`, `build` or `save`.                                    |
-| `save-description` | `(event, description)`          | Save under the description editor in the history.                                                             |
-| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                                                          |
-| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                                                             |
-| `redeploy`         | `(event)`                       | Redeploy on a deployed version, or the confirmed Deploy on a built version when no version is known to serve. |
-| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                                                              |
-| `retry`            | `(event)`                       | Retry in the load error `Alert`.                                                                              |
+| Event              | Payload                         | When                                                                       |
+| ------------------ | ------------------------------- | -------------------------------------------------------------------------- |
+| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `deploy`, `build` or `save`. |
+| `save-description` | `(event, description)`          | Save under the description editor in the history.                          |
+| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                       |
+| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                          |
+| `redeploy`         | `(event)`                       | Redeploy, or the confirmed Deploy of LiveUnknown.                          |
+| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                           |
+| `retry`            | `(event)`                       | Retry in the load error `Alert`.                                           |
 
 To go live, render the block from the version route and pass what the API returns:
 
@@ -145,13 +145,7 @@ The ten state names and which lifecycle model a resource follows are not pinned 
 passes them (`AzionVersionStates`, one set per lifecycle model). `deployed` is never read from a
 state: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`).
 When the app cannot tell which version is live, it passes no `liveVersionId` and every built
-version reads as `ready`; the page never calls a version deployed on a guess. It also passes
-`liveUnknownReason`, the sentence the version bar shows (the LiveUnknown state): with no deployed
-version there is nothing to revert from, so a built version reads Viewing a built version, keeps
-Read-only, and offers Deploy <id> behind a confirmation that says the version serving now stays in
-history, never Revert against a version it cannot name. The history labels its first entry
-Selected version, not Current version. A list with no deployed version and no reason reads the same,
-with "This page can't tell which version serves traffic." as the line.
+version reads as `ready`; the page never calls a version deployed on a guess. It also passes `liveUnknownReason`: a built version then offers Deploy, never a Revert against a version it cannot name.
 
 | Block field (`VersionDetailVersion`)     | v6 field                                                       | When v6 has no such field               |
 | ---------------------------------------- | -------------------------------------------------------------- | --------------------------------------- |
@@ -194,7 +188,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 - **Version state tags:** one word, e.g. "Draft", "Deployed", "Ready", "Editable", "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
 - **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
-- **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>"; when no version is known to serve, "Deploy <id>" with the dialog "Deploy <id>?" and "Deploying makes <id> the version that serves traffic. The version serving now stays in the version history, so you can redeploy it later."
+- **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>"; with no known live version "Deploy <id>"
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
 - **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
 - **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
@@ -222,7 +216,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
-- LiveUnknown: `live-unknown-reason` set and no version deployed in `versions`, for an API that cannot say which version serves. The bar reads Viewing a built version with the reason, keeps Read-only, and offers Add version and a primary Deploy <id> behind a confirmation; no Revert, no Deployed tag, and the history starts on Selected version.
+- LiveUnknown: `live-unknown-reason` set and no deployed version; Deploy <id> behind a confirmation in place of Revert.
 - NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
 - Loading: `loading` with no `versions` yet. The trail keeps Resources, the resource (when `resource` is set) and the version id, and the workspace is drawn as the Creating `Skeleton` wires in a busy status region named "Loading the version."; the sample never shows.
 - Error: `error` set to the message. The same trail, then a danger `Alert` with the message and Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
