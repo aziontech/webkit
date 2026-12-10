@@ -2291,7 +2291,7 @@ export interface QueryEditorHistoryEntry {
 ## `composables/use-query-editor-deletes.ts`
 
 ```ts
-import { computed, ref, type Ref, type WritableComputedRef } from 'vue'
+import { computed, type Ref, ref, type WritableComputedRef } from 'vue'
 
 import type { QueryEditorRow, QueryEditorTable } from '../types'
 

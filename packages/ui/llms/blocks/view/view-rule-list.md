@@ -3493,9 +3493,9 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import Accordion from '@aziontech/ui/accordion'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import type { TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import Skeleton from '@aziontech/ui/skeleton'
-  import type { TableColumn } from '@aziontech/ui/data-table'
 
   import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
   import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
