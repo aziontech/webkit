@@ -407,3 +407,13 @@ there; the Vite plugin's default sources file is `<src>/azion-ui.sources.css` of
 Nuxt takes `azionUi()`; `init` edits a plain `nuxt.config` (with a dry-run diff) and refuses any
 other shape with the lines to merge; `require-authoring-standards` stays in the consumer presets
 and accepts a tagged file header; `apps/icons-gallery` passes its own lint.
+
+## Status after the followups-sweep lane (2026-12-10)
+
+Every item still open in this file, in ROADMAP and in the lanes not merged yet is now one list,
+classified, in `contributing/docs/reviews/f12-open-items.md` (decisions F12-FU-1 to F12-FU-4). Done
+here: the shell's Create links to the create hub, and its guidelines name the source of Create,
+Agent and the status foot (the P2 row "Shell regions marked required"); the first-use command size,
+Home's loading owner, the drawer opened from a URL flag, two breadcrumbs on one page and the
+`fieldset` wrapper (V1.1 and V1.2). The account button's initials against its name (V2.1) was tried
+and left for the owner: axe compares the visible text, so hiding the avatar does not satisfy it.
