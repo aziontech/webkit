@@ -101,7 +101,7 @@ Every `<script setup lang="ts">` reads top-to-bottom in this fixed order. Omit a
 ## Enforcement
 
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** already enforces `defineOptions.name` = PascalCase(spec name) and the folder/testid derivation; a `.vue` off-layout is blocked at write.
-- **`vue/component-tags-order`** (ESLint) keeps SFC blocks ordered; the `<script setup>` internal order is checked by the component-scaffolder skeleton and `echo-reporter`.
+- **`vue/block-order`** (ESLint) keeps SFC blocks ordered; the `<script setup>` internal order is checked by the component-scaffolder skeleton and `echo-reporter`.
 - The component-scaffolder writes the layout and the section order verbatim from the skeleton in [`component-scaffold`](../skills/component-scaffold/SKILL.md); this rule is the human-readable form of that skeleton. See also [`COMPONENT_REQUIREMENTS.md`](../docs/COMPONENT_REQUIREMENTS.md) § "Component Structure Order".
 
 ## Why this rule exists

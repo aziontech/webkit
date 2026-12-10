@@ -378,29 +378,29 @@ The `lint-canaries/` fixtures each violate exactly one lint rule on purpose. The
 
 All governance dependencies installed at root level (`pnpm add -D -w`):
 
-| Package                               | Version | Purpose                          |
-| ------------------------------------- | ------- | -------------------------------- |
-| **eslint**                            | ^9.39.3 | Core linter (v9 for flat config) |
-| **@eslint/js**                        | ^9.x    | ESLint recommended config        |
-| **eslint-plugin-vue**                 | ^9      | Vue 3 linting rules              |
-| **@typescript-eslint/parser**         | ^8.58.2 | TypeScript parser for ESLint     |
-| **@typescript-eslint/eslint-plugin**  | ^8.58.2 | TypeScript linting rules         |
-| **@vue/eslint-config-typescript**     | ^14.7.0 | Vue + TypeScript preset config   |
-| **eslint-plugin-import**              | ^2.32.0 | Import/export validation         |
-| **eslint-plugin-simple-import-sort**  | ^13.0.0 | Alphabetical import sorting      |
-| **eslint-plugin-unused-imports**      | ^4.4.1  | Remove unused imports            |
-| **eslint-plugin-vuejs-accessibility** | ^2.5.0  | Vue a11y linting                 |
-| **eslint-import-resolver-typescript** | ^4.4.4  | Resolve TypeScript imports       |
-| **vue-eslint-parser**                 | ^10.4.0 | Parse `.vue` files               |
-| **stylelint**                         | ^17.7.0 | CSS/SCSS linter                  |
-| **stylelint-config-standard-scss**    | ^17.0.0 | SCSS standard rules              |
-| **stylelint-config-recommended-vue**  | ^1.6.1  | Vue CSS rules                    |
-| **stylelint-order**                   | ^8.1.1  | CSS property ordering            |
-| **prettier**                          | ^3.9.4  | Formatting                       |
-| **@commitlint/cli**                   | ^21.0.2 | Conventional Commit validation   |
-| **husky**                             | ^9.1.7  | Git hooks                        |
-| **lint-staged**                       | ^16.4.0 | Lint only staged files           |
-| **type-coverage**                     | ^2.29.7 | Type coverage measurement        |
+| Package                               | Version  | Purpose                        |
+| ------------------------------------- | -------- | ------------------------------ |
+| **eslint**                            | ^10.16.0 | Core linter (flat config)      |
+| **@eslint/js**                        | ^10.x    | ESLint recommended config      |
+| **eslint-plugin-vue**                 | ^10.13.0 | Vue 3 linting rules            |
+| **@typescript-eslint/parser**         | ^8.75.0  | TypeScript parser for ESLint   |
+| **@typescript-eslint/eslint-plugin**  | ^8.75.0  | TypeScript linting rules       |
+| **@vue/eslint-config-typescript**     | ^14.7.0  | Vue + TypeScript preset config |
+| **eslint-plugin-import-x**            | ^4.19.0  | Import/export validation       |
+| **eslint-plugin-simple-import-sort**  | ^13.0.0  | Alphabetical import sorting    |
+| **eslint-plugin-unused-imports**      | ^4.4.1   | Remove unused imports          |
+| **eslint-plugin-vuejs-accessibility** | ^2.6.3   | Vue a11y linting               |
+| **eslint-import-resolver-typescript** | ^4.4.6   | Resolve TypeScript imports     |
+| **vue-eslint-parser**                 | ^10.5.1  | Parse `.vue` files             |
+| **stylelint**                         | ^17.7.0  | CSS/SCSS linter                |
+| **stylelint-config-standard-scss**    | ^17.0.0  | SCSS standard rules            |
+| **stylelint-config-recommended-vue**  | ^1.6.1   | Vue CSS rules                  |
+| **stylelint-order**                   | ^8.1.1   | CSS property ordering          |
+| **prettier**                          | ^3.9.4   | Formatting                     |
+| **@commitlint/cli**                   | ^21.0.2  | Conventional Commit validation |
+| **husky**                             | ^9.1.7   | Git hooks                      |
+| **lint-staged**                       | ^16.4.0  | Lint only staged files         |
+| **type-coverage**                     | ^2.29.7  | Type coverage measurement      |
 
 ### Why Root Level Installation
 

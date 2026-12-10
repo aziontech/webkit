@@ -1545,6 +1545,16 @@ A component joins when a model can draw it from JSON alone and the view only sho
 
 **Result (run R4, 2026-12-05).** 29 components (46 names) joined; the catalog holds 96 names (R4-GU-1). Three stayed out: `CardList` (its cards draw only through scoped slots), `PlanFeatureList` (renders nothing with no items, so it fails the required-props test) and the `ItemSeparator` part (an `li role="none"` axe reports inside `ItemGroup`) (R4-GU-2). Wave B changes stayed in the chat entry and `GenerativeView` (R4-GU-4), apart from two additive props, `MapChart` `valueFormat` and `IntegrationCard` `logoName` (R4-GU-5). A2UI `Row` maps to `BentoGrid` or `CardGrid` (R4-GU-7). "Show every component" draws all 46 names in the demos assistant; its end-to-end test is written, not yet run (R4-GU-8).
 
+## F12 — Lint toolchain (owner, 2026-12-09)
+
+**Why.** ESLint 9 reached end of life on 2026-08-06, and Oxlint and Oxfmt promise much faster lint and format passes.
+
+| Item | What                                                                                                                                        | Status                                                                                                                                                                                       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | ESLint 9 → 10 and eslint-plugin-vue 9 → 10 across the repo, the published plugin and the `init` template, ESLint 9 still supported for apps | Done in lane `lint-toolchain` (F12-LT-1 to F12-LT-4)                                                                                                                                         |
+| 2    | Oxlint as a first lint pass for the JS and TS rules                                                                                         | Measured, not adopted: −8.5 % on `packages/ui` (F12-LT-5, `packages/ui/docs/reviews/oxlint-first-pass.md`). Open: retry when Oxlint runs JS plugins or Vue templates, or Oxfmt sorts imports |
+| 3    | Oxfmt in place of Prettier                                                                                                                  | Spike done, not switched (F12-LT-6, `packages/ui/docs/reviews/oxfmt-spike.md`). Open: the owner decides; the switch plan is in the report                                                    |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in

@@ -73,7 +73,7 @@
     }
 
     const last = MODES.length - 1
-    let target: number | null = null
+    let target: number
 
     switch (logicalArrowKey(event.key, dir.value)) {
       case 'ArrowRight':

@@ -197,7 +197,7 @@ export function rawColourStylesheets(projectDir) {
   const styleEntry = styleEntryPath(layout)
   const found = []
   const walk = (rel) => {
-    let entries = []
+    let entries
     try {
       entries = readdirSync(join(projectDir, rel), { withFileTypes: true })
     } catch {

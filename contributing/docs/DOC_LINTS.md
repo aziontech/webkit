@@ -83,7 +83,7 @@ Component tags in templates are PascalCase. Native HTML elements stay lowercase 
 </template>
 ```
 
-### `vue/component-tags-order` — `script[setup]` → `template` → `style`
+### `vue/block-order` — `script[setup]` → `template` → `style`
 
 Every SFC reads in the same order.
 

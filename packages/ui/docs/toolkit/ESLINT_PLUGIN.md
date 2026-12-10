@@ -12,7 +12,7 @@ The import prefix the rules match is read from the resolved catalog, so it alway
 npm i -D eslint vue-eslint-parser @typescript-eslint/parser
 ```
 
-The plugin itself comes with `@aziontech/ui`. `eslint` (>=9, flat config) is a peer dependency. `vue-eslint-parser` (+ `@typescript-eslint/parser` for `<script setup lang="ts">`) lints `<template>` blocks in `.vue` files — the config `npx @aziontech/ui init` generates wires both.
+The plugin itself comes with `@aziontech/ui`. `eslint` 9 or 10 (flat config, peer range `^9.0.0 || ^10.0.0`) is a peer dependency: `init` adds ESLint 10 to a new app and keeps an app that is already on ESLint 9, and the rules and presets give the same findings on both. `vue-eslint-parser` (+ `@typescript-eslint/parser` for `<script setup lang="ts">`) lints `<template>` blocks in `.vue` files — the config `npx @aziontech/ui init` generates wires both.
 
 ## Usage (flat config)
 
