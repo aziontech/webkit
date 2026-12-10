@@ -54,6 +54,19 @@ test('init never rewrites the vue-tsc version and advises the known-good pin ins
   }
 })
 
+test('the vue-tsc note names each known bug once, with every release it affects', () => {
+  const dir = makeProject({ devDependencies: { 'vue-tsc': '^3.2.6' } })
+  try {
+    const note = planInit(dir, { wireEntry: false }).find(
+      (a) => a.type === 'advise' && a.message.includes('vue-tsc')
+    )
+    assert.match(note.message, /vue-tsc 3\.3\.12 and 3\.3\.13: /)
+    assert.equal(note.message.split('drops the loop variable').length, 2)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('init leaves a safe vue-tsc pin alone', () => {
   const dir = makeProject({ devDependencies: { 'vue-tsc': '3.3.11' } })
   try {

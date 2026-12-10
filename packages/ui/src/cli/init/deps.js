@@ -82,8 +82,14 @@ function depAction(pkg, dep, version, dev) {
 function vueTscActions(projectDir) {
   const state = vueTscState(projectDir)
   if (!state.typescript) return []
-  const why = (versions) =>
-    versions.map((version) => `vue-tsc ${version}: ${VUE_TSC_BROKEN[version]}`).join('; ')
+  const why = (versions) => {
+    const byText = new Map()
+    for (const version of versions) {
+      const text = VUE_TSC_BROKEN[version]
+      byText.set(text, [...(byText.get(text) ?? []), version])
+    }
+    return [...byText].map(([text, same]) => `vue-tsc ${same.join(' and ')}: ${text}`).join('; ')
+  }
   if (!state.declared) {
     return [
       {
