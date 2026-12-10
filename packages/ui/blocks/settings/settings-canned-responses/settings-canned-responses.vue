@@ -257,7 +257,10 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="settings/settings-canned-responses"
+    :now="clock"
+  >
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader

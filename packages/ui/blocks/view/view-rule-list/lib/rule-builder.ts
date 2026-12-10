@@ -34,6 +34,7 @@ export interface SelectArgument {
   field: ArgumentField
   source: OptionSource
   label: string
+  placeholder: string
 }
 
 export interface GroupField {
@@ -170,12 +171,14 @@ export const moveItem = <T>(list: T[], index: number, direction: number) => {
   const target = index + direction
   if (target < 0 || target >= list.length) return
   const [moved] = list.splice(index, 1)
+  if (moved === undefined) return
   list.splice(target, 0, moved)
 }
 
 export const reorderItem = <T>(list: T[], from: number, to: number) => {
   if (from < 0 || to < 0 || from === to || from >= list.length || to >= list.length) return
   const [moved] = list.splice(from, 1)
+  if (moved === undefined) return
   list.splice(to, 0, moved)
 }
 

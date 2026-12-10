@@ -222,7 +222,7 @@ describe('NetworkSection', () => {
     expect(getByTestId('stats')).toBeInTheDocument()
     const figures = Array.from(container.querySelectorAll('figure'))
     expect(figures).toHaveLength(stats.length)
-    figures.forEach((figure, index) => expect(figure).toHaveTextContent(stats[index]!.label))
+    figures.forEach((figure, index) => expect(figure).toMatchTextContent(stats[index]!.label))
     expect(container.querySelectorAll('blockquote')).toHaveLength(0)
   })
 

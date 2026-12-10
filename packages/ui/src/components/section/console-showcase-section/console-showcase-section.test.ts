@@ -62,19 +62,19 @@ describe('ConsoleShowcaseSection', () => {
 
   it('hands the first tab to the scene slot', () => {
     const { getByTestId } = panel()
-    expect(getByTestId('probe')).toHaveTextContent('a')
+    expect(getByTestId('probe')).toMatchTextContent('a')
   })
 
   it('switches the scene beat when another tab is chosen, by keyboard', async () => {
     const { getByRole, getByTestId } = panel()
     const beta = getByRole('radio', { name: 'Beta' })
     await userEvent.click(beta)
-    expect(getByTestId('probe')).toHaveTextContent('b')
+    expect(getByTestId('probe')).toMatchTextContent('b')
   })
 
   it('passes no tab without tabs', () => {
     const { getByTestId } = panel({ tabs: [] })
-    expect(getByTestId('probe')).toHaveTextContent('none')
+    expect(getByTestId('probe')).toMatchTextContent('none')
   })
 
   it('names the tab control with the built-in string or the override', () => {

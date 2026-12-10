@@ -3,6 +3,7 @@
 
   import { cn } from '../../../utils/cn'
   import {
+    provideNavigationMenuPanelContext,
     useNavigationMenuContext,
     useNavigationMenuItemContext
   } from './composables/use-navigation-menu-context'
@@ -30,6 +31,7 @@
 
   const root = useNavigationMenuContext()
   const item = useNavigationMenuItemContext()
+  provideNavigationMenuPanelContext(item)
   const contentEl = ref<HTMLElement | null>(null)
 
   const contentOpen = computed(() => root.menuPopupMounted.value && item.itemOpen.value)

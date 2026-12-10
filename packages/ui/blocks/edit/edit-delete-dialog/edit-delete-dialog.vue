@@ -74,6 +74,7 @@
 
 <template>
   <ConfirmDialog
+    data-block="edit/edit-delete-dialog"
     v-model:open="open"
     :title="copy.title"
     size="medium"

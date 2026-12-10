@@ -77,7 +77,7 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the environments and certificates the block renders when those props are left out.
 
-The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
+The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error` (a danger `Alert` with Retry replaces the form); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
 | Prop                                           | Type                          | What it does                                                                                                                                        |
 | ---------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -165,13 +165,13 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `lib/drawer-copy.ts`; pass `labels` with any key (`{ title: 'Adicionar domínio' }`) to replace it. Every part of the block (the record, certificate, environment, deployment settings, function instance, origins and rules drawers) takes the same `labels`.
-- **Trigger, title, commit:** one string, `Add <Product Module>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
+- **Trigger, title, commit:** one string, `Add <object>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
 - **Description:** one or two muted sentences with a period under the title, e.g. "A domain is what puts an environment on this resource. Say where it answers, and name the address."
 - **Section hints:** one sentence on what the section decides, e.g. "Where the domain answers."
 - **Options:** labels name the choice, descriptions one sentence, e.g. "Use your own DNS and point it to this resource."
 - **Helper text:** states the consequence of the current value, e.g. "Production publishes with the Deployment Settings set to Single."
 - **Required:** "This field is required."
-- **Create option:** `Create <Object>` at the foot of the select, e.g. "Create environment".
+- **Create option:** `Create <object>` at the foot of the select, e.g. "Create environment".
 - Follow `skills/azion-ui-microcopy` and `skills/azion-ui-errors`: sentence case, no em dash, no "please", select rather than pick.
 
 ## Accessibility
@@ -198,6 +198,8 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 - CreateEnvironment: Create environment with General, Settings, Protection and Branch tracking sections; the IP allowlist and Branch tracking switches each reveal their fields, a duplicate name or an invalid address is flagged only after Create environment. Opened from Add domain's Environment select it stacks at medium size above that drawer and selects the new environment back.
 - SaveError: Add domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Retry above the footer.
 - FunctionInstance: Add function instance (or Edit from a row) with a Function `Select`, a Name, and the arguments as a `SchemaForm` of the chosen function's schema with a Fields or JSON `ToggleGroup`; the JSON `CodeEditor` marks a parse error, and required arguments are flagged only after submit.
+- InstanceLoading: Edit function instance while the instance loads (`edit-key`, `instance-loading`): skeletons in a busy status region hold the form and Save is disabled with its reason.
+- InstanceError: the same drawer after the load failed (`instance-error`): a danger Alert with Retry replaces the form; Retry emits `retry`, and the form fills from `instances` once loading ends.
 
 ## Related
 

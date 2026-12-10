@@ -33,7 +33,7 @@ import {
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import type { Messages } from '../src/lib/i18n.ts'
 import { areaCards } from '../src/lib/nav-build.ts'
-import { PATTERN_SLUGS } from '../src/lib/patterns.ts'
+import { PATTERN_REFERENCES, PATTERN_SLUGS } from '../src/lib/patterns.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -51,7 +51,8 @@ const prerendered = new Set([
   '/patterns',
   ...AREA_ROUTES,
   ...FOUNDATION_SLUGS.map((slug) => `/foundations/${slug}`),
-  ...PATTERN_SLUGS.map((slug) => `/patterns/${slug}`)
+  ...PATTERN_SLUGS.map((slug) => `/patterns/${slug}`),
+  ...PATTERN_REFERENCES.map((reference) => reference.path)
 ])
 
 test('the header carries the five areas in order', () => {

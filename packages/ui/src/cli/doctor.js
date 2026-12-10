@@ -2,6 +2,7 @@ import { join } from 'node:path'
 
 import { appLayout, inSrc } from './app-layout.js'
 import { configProviderCheck, entryImportChecks, toastCheck } from './doctor/app-checks.js'
+import { blocksFileCheck } from './doctor/blocks-check.js'
 import { bundleCheck } from './doctor/bundle-check.js'
 import {
   buildOutputCheck,
@@ -20,6 +21,7 @@ import {
   themeImportCheck
 } from './doctor/css-checks.js'
 import { gitHooksCheck } from './doctor/git-hooks.js'
+import { nuxtPropsTypeCheck } from './doctor/nuxt-checks.js'
 import { listSrcFiles, parsedPackage, readText } from './doctor/project.js'
 import {
   dependencyVersionsCheck,
@@ -38,6 +40,7 @@ import {
 
 const CHECKS = [
   catalogCheck,
+  blocksFileCheck,
   eslintConfigCheck,
   stylelintConfigCheck,
   sourceRegistrationCheck,
@@ -55,6 +58,7 @@ const CHECKS = [
   lintPluginCheck,
   configProviderCheck,
   toastCheck,
+  nuxtPropsTypeCheck,
   dependencyVersionsCheck,
   typescriptCheck,
   vueTscCheck,

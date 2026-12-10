@@ -32,7 +32,10 @@
 </script>
 
 <template>
-  <div class="w-full bg-(--bg-canvas)">
+  <div
+    data-block="top-bar/top-bar-auth"
+    class="w-full bg-(--bg-canvas)"
+  >
     <AppHeader
       :aria-label="copy.headerLabel"
       class="shrink-0"

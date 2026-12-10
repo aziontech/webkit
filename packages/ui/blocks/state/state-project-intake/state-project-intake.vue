@@ -105,6 +105,7 @@
 
 <template>
   <Transition
+    data-block="state/state-project-intake"
     mode="out-in"
     leave-active-class="animate-fade-out motion-reduce:animate-none"
   >

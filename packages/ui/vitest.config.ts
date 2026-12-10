@@ -44,7 +44,7 @@ export default defineConfig({
   },
   server: { forwardConsole: false },
   optimizeDeps: {
-    include: ['monaco-editor', 'katex']
+    include: ['monaco-editor', 'monaco-editor/editor/standalone/common/themes.js', 'katex']
   },
   test: {
     include: ['src/**/*.test.{ts,js}'],
@@ -61,11 +61,11 @@ export default defineConfig({
     ],
     sequence: { sequencer: DurationSequencer },
     provide: { perfOnCi: Boolean(process.env.CI) },
+    api: { host: '127.0.0.1', port: browserPort },
     browser: {
       enabled: true,
       provider: playwright({ contextOptions: { locale: 'en-US', timezoneId: 'UTC' } }),
       headless: true,
-      api: { host: '127.0.0.1', port: browserPort },
       instances: [{ browser: 'chromium' }],
       commands: {
         ariaSnapshot,

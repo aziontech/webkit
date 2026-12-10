@@ -1379,8 +1379,7 @@
     {
       "tool": "suggest",
       "query": "format bytes",
-      "top1": "(none)",
-      "none": true
+      "top1": "file-size"
     },
     {
       "tool": "suggest",

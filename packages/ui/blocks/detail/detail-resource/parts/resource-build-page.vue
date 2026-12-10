@@ -15,7 +15,7 @@
   import { computed, reactive, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
-  import { buildToken } from '../sample'
+  import { buildToken, sampleResource } from '../sample'
   import ResourceBuildRepository from './resource-build-repository.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
   import TabRouteEmpty from './tab-route-empty.vue'
@@ -76,9 +76,13 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="detail/detail-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <ResourceTabBar
       v-model="activeTab"
+      :heading="sampleResource.name"
       :tabs="tabs"
     />
 
@@ -98,6 +102,7 @@
                   connected ? copy.resourceBuildDescription : copy.resourceBuildNoRepository
                 "
                 size="small"
+                :heading-level="2"
               >
                 <template #actions>
                   <Button
@@ -295,7 +300,7 @@
     >
       <TabRouteEmpty
         :label="tabLabel"
-        :href="`/resources/analytics-app/${activeTab}`"
+        :href="`/resources/analytics-app?tab=${activeTab}`"
         :labels="labels"
       />
     </div>

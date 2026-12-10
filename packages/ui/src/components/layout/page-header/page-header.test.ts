@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import Default from '../../../../examples/page-header/default.vue'
 import DetailPage from '../../../../examples/page-header/detail-page.vue'
 import RichDescription from '../../../../examples/page-header/rich-description.vue'
+import SettingsPage from '../../../../examples/page-header/settings-page.vue'
 import Sizes from '../../../../examples/page-header/sizes.vue'
 import WithInfo from '../../../../examples/page-header/with-info.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -102,6 +103,14 @@ describe('PageHeader', () => {
     )
 
     expect(getByRole('heading', { level: 1 }).id).toBe('profile-title')
+  })
+
+  it('renders the title as an h2 with headingLevel 2, for a tab under the page h1', () => {
+    const { getByTestId, queryByRole } = within(render(SettingsPage).container as HTMLElement)
+
+    expect(getByTestId('page-header__title').tagName).toBe('H2')
+    expect(queryByRole('heading', { level: 1 })).toBeNull()
+    expect(getByTestId('page-header__title').getAttribute('data-size')).toBe('small')
   })
 
   it('takes programmatic focus on the h1 without a tab stop or a ring', () => {

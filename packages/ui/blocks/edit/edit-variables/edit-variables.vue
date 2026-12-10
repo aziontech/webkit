@@ -220,7 +220,7 @@
   const finishSave = ({ variable, values }: VariablesSavePayload) => {
     if (variable) {
       rows.value = updateRow(copy.value, rows.value, variable.id, values)
-      toast.success(copy.value.variableUpdated(values[0].key))
+      toast.success(copy.value.variableUpdated(values[0]?.key ?? ''))
     } else {
       rows.value = [
         ...values.map((value) => touched(copy.value, { ...value, id: newVariableId() })),
@@ -228,7 +228,7 @@
       ]
       toast.success(
         values.length === 1
-          ? copy.value.variableCreated(values[0].key)
+          ? copy.value.variableCreated(values[0]?.key ?? '')
           : copy.value.variablesCreated(values.length)
       )
     }
@@ -276,7 +276,10 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="edit/edit-variables"
+    :now="clock"
+  >
     <div class="layout-column layout-boundary flex flex-col">
       <PageHeader
         :title="copy.pageTitle"

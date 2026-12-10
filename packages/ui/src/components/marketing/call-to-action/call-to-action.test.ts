@@ -55,7 +55,7 @@ describe('CallToAction', () => {
     const { getByRole } = render(CallToAction, { props: { title: TITLE } })
     const heading = getByRole('heading', { level: 2 })
 
-    expect(heading).toHaveTextContent(TITLE)
+    expect(heading).toMatchTextContent(TITLE)
   })
 
   it('labels the section with its heading', () => {
@@ -64,7 +64,7 @@ describe('CallToAction', () => {
 
     expect(root.tagName).toBe('SECTION')
     expect(getByRole('region', { name: TITLE })).toBe(root)
-    expect(getByRole('heading', { level: 2 })).toHaveTextContent(TITLE)
+    expect(getByRole('heading', { level: 2 })).toMatchTextContent(TITLE)
   })
 
   it('exposes the panel as a named landmark', () => {
@@ -160,8 +160,8 @@ describe('CallToAction', () => {
     })
     const headings = getByRole('heading', { level: 2 })
 
-    expect(headings).toHaveTextContent('Build once.')
-    expect(headings).toHaveTextContent('Run anywhere.')
+    expect(headings).toMatchTextContent('Build once.')
+    expect(headings).toMatchTextContent('Run anywhere.')
   })
 
   it('renders no muted line when titleMuted is not set', () => {
@@ -224,8 +224,8 @@ describe('CallToAction', () => {
     })
     const heading = getByRole('heading', { level: 2 })
 
-    expect(heading).toHaveTextContent('Built by you,')
-    expect(heading).toHaveTextContent('or your agents.')
+    expect(heading).toMatchTextContent('Built by you,')
+    expect(heading).toMatchTextContent('or your agents.')
     expect(heading.querySelectorAll('span')).toHaveLength(2)
   })
 
@@ -337,7 +337,7 @@ describe('CallToAction', () => {
         props: { title: TITLE, description: DESCRIPTION, variant: 'primary' }
       })
 
-      expect(getByRole('heading', { level: 2 })).toHaveTextContent(TITLE)
+      expect(getByRole('heading', { level: 2 })).toMatchTextContent(TITLE)
       expect(getByText(DESCRIPTION)).toBeInTheDocument()
     })
 

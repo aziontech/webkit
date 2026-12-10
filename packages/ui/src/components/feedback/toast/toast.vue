@@ -70,12 +70,6 @@
   const store = useToastStore()
   provide(ToastInjectionKey, store)
 
-  watch(
-    () => props.duration,
-    (ms: number) => store.setDefaultDuration(ms),
-    { immediate: true }
-  )
-
   const portalLocale = usePortalLocale()
   const documentDirection = useDirection(() =>
     typeof document === 'undefined' ? null : document.body
@@ -84,6 +78,14 @@
 
   const toasterReg = registerToaster()
   const isActive = computed(() => toasterReg.isActive())
+
+  watch(
+    () => (isActive.value ? props.duration : null),
+    (ms) => {
+      if (ms !== null) store.setDefaultDuration(ms)
+    },
+    { immediate: true }
+  )
 
   const attrs = useAttrs()
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'toast')

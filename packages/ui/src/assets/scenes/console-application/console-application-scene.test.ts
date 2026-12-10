@@ -61,17 +61,17 @@ describe('ConsoleApplicationScene', () => {
     )
 
     expect(selected).toHaveLength(1)
-    expect(selected[0]).toHaveTextContent('Cache settings')
+    expect(selected[0]).toMatchTextContent('Cache settings')
   })
 
   it('draws a list tab as a table with its rows and opens its create drawer when settled', () => {
     const { getByTestId, container } = render(host({ tab: 'device-groups', animated: false }))
     const table = getByTestId(`${TESTID}__table`)
 
-    expect(table).toHaveTextContent('mobiledevices')
-    expect(table).toHaveTextContent('consoles')
-    expect(drawer(container)).toHaveTextContent('Add device group')
-    expect(drawer(container)).toHaveTextContent('Regular expression')
+    expect(table).toMatchTextContent('mobiledevices')
+    expect(table).toMatchTextContent('consoles')
+    expect(drawer(container)).toMatchTextContent('Add device group')
+    expect(drawer(container)).toMatchTextContent('Regular expression')
     expect(saveBar(container)).toBeNull()
   })
 
@@ -79,8 +79,8 @@ describe('ConsoleApplicationScene', () => {
     const { getByTestId, container } = render(host({ tab: 'main-settings', animated: false }))
     const page = getByTestId(`${TESTID}__page`)
 
-    expect(page).toHaveTextContent('Subscription modules')
-    expect(saveBar(container)).toHaveTextContent('Application settings changed.')
+    expect(page).toMatchTextContent('Subscription modules')
+    expect(saveBar(container)).toMatchTextContent('Application settings changed.')
     expect(drawer(container)).toBeNull()
   })
 
@@ -96,9 +96,9 @@ describe('ConsoleApplicationScene', () => {
     const panel = drawer(container)
 
     for (const label of ['Name', 'Description', 'Variable', 'Operator', 'Argument', 'Active']) {
-      expect(panel).toHaveTextContent(label)
+      expect(panel).toMatchTextContent(label)
     }
-    expect(panel).toHaveTextContent('Response phase')
+    expect(panel).toMatchTextContent('Response phase')
   })
 
   it('plays the second move after the page settles', async () => {

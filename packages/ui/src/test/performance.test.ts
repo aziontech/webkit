@@ -67,6 +67,7 @@ import DropdownMenu, {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '../components/navigation/dropdown-menu'
+import NavigationMenu from '../components/navigation/navigation-menu'
 import Command, {
   CommandGroup,
   CommandInput,
@@ -78,6 +79,7 @@ import ListingTableSection from '../components/section/listing-table-section/lis
 import { useCollection, type UseCollectionReturn } from '../composables/use-collection'
 import type { AiChatMessage } from '../utils/ai-chat'
 import { hostable } from './hostable'
+import { fixtureCase } from './performance-lists-cases'
 
 const DataGrid = hostable(DataGridRoot)
 const DataTable = hostable(DataTableRoot)
@@ -1362,6 +1364,34 @@ function trackerCase(): Case {
   }
 }
 
+function navigationMenuHoverCase(): Case {
+  const links = Array.from({ length: 200 }, (_, i) => `l${i}`)
+  const hover = (index: number) => {
+    const shown = document.querySelectorAll('[data-slot="navigation-menu-link"]')
+    shown[index]?.dispatchEvent(new PointerEvent('pointerenter'))
+  }
+  return {
+    mount: () => ({
+      render: () =>
+        h(NavigationMenu, { ariaLabel: 'Primary', orientation: 'vertical' }, () =>
+          h(NavigationMenu.List, null, () =>
+            links.map((id) =>
+              h(NavigationMenu.Item, { key: id }, () =>
+                h(NavigationMenu.Link, { href: `/${id}`, active: id === 'l0' }, () => id)
+              )
+            )
+          )
+        )
+    }),
+    update: async () => {
+      for (let i = 1; i <= 20; i++) {
+        hover(i * 9)
+        await nextTick()
+      }
+    }
+  }
+}
+
 function traceCase(): Case {
   const spans = Array.from({ length: 1000 }, (_, i) => ({
     id: `s${i}`,
@@ -1684,6 +1714,48 @@ describe('runtime budgets (perf-budgets.json)', { timeout: 60_000 }, () => {
   })
   it('Tracker with 1k items: mount and move', async () => {
     check('tracker-1k', await measure(trackerCase))
+  })
+  it('NavigationMenu with 200 links: hover 20 of them', async () => {
+    check('navigation-menu-200-hover', await measure(navigationMenuHoverCase))
+  })
+  it('NavigationMenu with 200 links: move the current page by activeKey 20 times', async () => {
+    check(
+      'navigation-menu-200-active',
+      await measure(() => fixtureCase('navigation-menu-200-active'))
+    )
+  })
+  it('SidebarMenu with 1k rows in 10 groups: move the current page 20 times', async () => {
+    check('sidebar-menu-1k-active', await measure(() => fixtureCase('sidebar-menu-1k-active')))
+  })
+  it('Timeline with 1k items in 10 groups: change one item 20 times', async () => {
+    check('timeline-1k-update', await measure(() => fixtureCase('timeline-1k-update')))
+  })
+  it('Timeline with 1k event records in 10 groups: change one event 20 times', async () => {
+    check('timeline-1k-update-event', await measure(() => fixtureCase('timeline-1k-update-event')))
+  })
+  it('SparkChart x100: change one chart 20 times', async () => {
+    check('spark-chart-100-update', await measure(() => fixtureCase('spark-chart-100-update')))
+  })
+  it('DocTableOfContents with 1k headings: move the active heading 20 times', async () => {
+    check(
+      'doc-table-of-contents-1k-active',
+      await measure(() => fixtureCase('doc-table-of-contents-1k-active'))
+    )
+  })
+  it('DocTableOfContents with 1k headings: hover 20 of them', async () => {
+    check(
+      'doc-table-of-contents-1k-hover',
+      await measure(() => fixtureCase('doc-table-of-contents-1k-hover'))
+    )
+  })
+  it('Table with 1k composed rows memoized: select another row 20 times', async () => {
+    check('table-1k-select', await measure(() => fixtureCase('table-1k-select')))
+  })
+  it('DropdownMenu with 1k composed items: open and move down 20 rows', async () => {
+    check('dropdown-menu-1k-move', await measure(() => fixtureCase('dropdown-menu-1k-move')))
+  })
+  it('ContextMenu with 1k composed items: open and move down 20 rows', async () => {
+    check('context-menu-1k-move', await measure(() => fixtureCase('context-menu-1k-move')))
   })
   it('Trace with 1k spans: mount and search', async () => {
     check('trace-1k', await measure(traceCase))

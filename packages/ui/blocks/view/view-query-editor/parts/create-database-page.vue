@@ -127,7 +127,10 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="view/view-query-editor"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <AppHeader :aria-label="copy.consoleAriaLabel">
       <AppHeader.Start>
         <IconButton
@@ -164,9 +167,9 @@
         novalidate
         @submit.prevent="submit"
       >
-        <div class="min-h-0 flex-1 overflow-auto">
+        <div class="flex min-h-0 flex-1 flex-col overflow-auto">
           <div
-            class="layout-column-form layout-boundary-inline flex flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+            class="layout-column-form-single layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
               :title="copy.createDatabase"
@@ -191,6 +194,7 @@
                       <SettingsRow
                         :title="copy.name"
                         required
+                        stackable
                         :description="copy.nameDescription"
                       >
                         <Input

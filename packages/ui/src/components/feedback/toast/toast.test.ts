@@ -480,6 +480,30 @@ describe('Toast', () => {
         await nextTick()
         expect(document.body.querySelector('[data-azion-toaster]')).toBeNull()
       })
+
+      it('a second Toaster beside the plugin adds no region and leaves the plugin defaults alone', async () => {
+        const app = createApp(defineComponent({ template: '<div />' }))
+        app.use(ToastPlugin, { position: 'bottom-end', duration: 6000 })
+        const root = document.createElement('div')
+        document.body.appendChild(root)
+        app.mount(root)
+        const second = render(Toaster, { props: { position: 'top-start', duration: 1000 } })
+        await nextTick()
+        await nextTick()
+
+        toast('One region')
+        await regionFor('bottom-end')
+        expect(document.body.querySelectorAll('[data-testid="toast__live-polite"]')).toHaveLength(1)
+        expect(
+          document.body.querySelectorAll('[data-testid="toast__live-assertive"]')
+        ).toHaveLength(1)
+        expect(document.body.querySelectorAll('[data-toast-region][role="region"]')).toHaveLength(1)
+        expect(useToastStore().toasts[0]?.duration).toBe(6000)
+
+        second.unmount()
+        app.unmount()
+        root.remove()
+      })
     })
   })
 

@@ -39,6 +39,8 @@ A docked `SaveBar` slides up at the bottom of the form on the first edit, with t
 
 ### F. Records heading — `PageHeader`, `Button` (required)
 
+The Records `PageHeader` is the tab's heading, an `h2` (`heading-level="2"`) under the page's only `h1`, the zone name, which is visually hidden before the tabs because the layout's breadcrumb shows it.
+
 The Records tab opens with a small `PageHeader` titled Records with a one-sentence description, and two outlined medium actions: Documentation and Add record. Inside a resource no action is primary and the create verb is Add.
 
 ### G. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)

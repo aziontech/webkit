@@ -1,0 +1,58 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+   "file": "blocks/view/view-custom-pages/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The custom pages could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place.",
+   "file": "blocks/view/view-custom-pages/variants/error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "An account with no custom pages left: the heading keeps Documentation, and a flush Card with one medium EmptyState holds the only Create custom page.",
+   "file": "blocks/view/view-custom-pages/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "A search that matches no custom page: the token stays in the filter and the table's empty slot says No matching custom pages with Clear filters.",
+   "file": "blocks/view/view-custom-pages/variants/no-match.vue"
+  },
+  {
+   "name": "Create",
+   "summary": "The create page body: Create custom page with a blank name and one 404 row, the persistent centred SaveBar with Cancel and Create custom page; a save press flags the empty Name and the row with no connector, and emits submit only once the form is valid.",
+   "file": "blocks/view/view-custom-pages/variants/create.vue"
+  },
+  {
+   "name": "Settings",
+   "summary": "A custom page set's settings, titled with its name, its Active tag and ID: five rows (404, 500, 502, 503 and 504) served from the site-assets connector, the 404 cached for 300 seconds and two codes answered as 503; Discard and Save appear only once a field changes.",
+   "products": [
+    "Custom Pages",
+    "Connectors"
+   ],
+   "file": "blocks/view/view-custom-pages/variants/settings.vue"
+  },
+  {
+   "name": "SettingsLoading",
+   "summary": "The custom page set is still arriving: the settings heading stays and skeleton bands stand in for the form.",
+   "file": "blocks/view/view-custom-pages/variants/settings-loading.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "A create that failed: a danger Alert under the title says the custom page was not created, with Retry, and every row stays as typed.",
+   "file": "blocks/view/view-custom-pages/variants/save-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-custom-pages/view-custom-pages.vue",
+ "guidelinesFile": "blocks/view/view-custom-pages/guidelines.md",
+ "fileSources": [
+  "sample.ts",
+  "lib/custom-page-resource.ts",
+  "lib/custom-pages-copy.ts",
+  "parts/custom-page-row-actions.vue",
+  "parts/custom-page-form.vue",
+  "parts/custom-page-entries-group.vue"
+ ]
+}

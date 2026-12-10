@@ -4,17 +4,16 @@ import { nextTick, reactive } from 'vue'
 
 import budgets from '../../perf-budgets.json'
 import Fixture from './render-updates.fixture.vue'
-import { type RenderUpdatesState, RenderUpdatesStateKey } from './render-updates-state'
+import ListsFixture from './render-updates-lists.fixture.vue'
+import { LIST_CASES, type ListScenario } from './render-updates-lists-cases'
+import {
+  type RenderUpdatesState,
+  RenderUpdatesStateKey,
+  type UpdateCase
+} from './render-updates-state'
 
 type Scenario = Exclude<keyof typeof budgets.renderUpdates, 'note'>
-
-interface UpdateCase {
-  view: string
-  state?: Partial<RenderUpdatesState>
-  open?: (state: RenderUpdatesState) => Promise<void> | void
-  change: (state: RenderUpdatesState) => void
-  changed?: () => boolean
-}
+type CoreScenario = Exclude<Scenario, ListScenario>
 
 const settle = async () => {
   await nextTick()
@@ -49,7 +48,7 @@ async function countUpdates(c: UpdateCase): Promise<number> {
     value: '',
     ...c.state
   })
-  render(Fixture, {
+  render(c.lists ? ListsFixture : Fixture, {
     props: { scenario: c.view },
     global: {
       provide: { [RenderUpdatesStateKey as symbol]: state },
@@ -78,7 +77,7 @@ async function countUpdates(c: UpdateCase): Promise<number> {
   return counter.updates
 }
 
-const CASES: Record<Scenario, UpdateCase> = {
+const CASES: Record<CoreScenario, UpdateCase> = {
   'tree-1k-select': {
     view: 'tree',
     state: { selectedKey: 'f0/c1' },
@@ -162,6 +161,15 @@ const CASES: Record<Scenario, UpdateCase> = {
     },
     changed: () => shownBefore > 0 && optionCount() > shownBefore
   },
+  'select-1k-reposition': {
+    view: 'select',
+    state: { value: 'v1' },
+    open: async (state) => {
+      state.open = true
+      await settle()
+    },
+    change: () => window.dispatchEvent(new Event('resize'))
+  },
   'data-table-500-select-one': {
     view: 'data-table',
     state: { selectedKeys: ['r1'] },
@@ -235,7 +243,8 @@ const KNOWN_GAPS: Partial<Record<Scenario, string>> = {}
 afterEach(() => cleanup())
 
 describe('render updates: changing one item of a large list re-renders only that item', () => {
-  for (const [name, scenario] of Object.entries(CASES) as [Scenario, UpdateCase][]) {
+  const all: Record<Scenario, UpdateCase> = { ...CASES, ...LIST_CASES }
+  for (const [name, scenario] of Object.entries(all) as [Scenario, UpdateCase][]) {
     const test = name in KNOWN_GAPS ? it.skip : it
     test(name, async () => {
       const updates = await countUpdates(scenario)

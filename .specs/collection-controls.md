@@ -1,0 +1,215 @@
+---
+name: collection-controls
+category: data
+structure: monolithic
+status: implemented
+stability: preview
+spec_version: 1
+template: 2
+checksum: 8a6163f30323f307bb8d466eb193f23815ae0ce17a0b8f3c2b5b55ee276f4160
+created: 2026-12-10
+last_updated: 2026-12-10
+---
+
+# CollectionControls — Component Spec
+
+## Purpose
+
+The controls row above a collection: a `PropertyFilter` that takes the free width, then Refresh, Download CSV and the `CollectionPreferences` cog, in that order. It binds the two `useCollection` bindings (`propertyFilterProps`, `preferencesProps`) and reports Refresh and Download as events, so the host decides what a refresh fetches and how the CSV is written (`DataTable`'s `exportCsv`, `exportItems`).
+
+It works in both modes of `useCollection`. In client mode every control acts on the whole list. In server mode the host says what the server cannot do, and the row shows the reduced control instead of dropping it: `downloadScope="page"` labels Download "Download this page as CSV" (no `exportAll`, so only the loaded page is written), `downloadScope="none"` keeps the button disabled and focusable with the reason, and `filterableKeys` takes the properties the server cannot filter out of the suggestions and names them in a note under the row. It never edits the query: a token already on such a property (from the URL or a default query) stays visible, so nothing the person set disappears without a word. It replaces the controls part four blocks copied (`view/view-table`, `view/view-connectors`, `view/view-custom-pages`, `edit/edit-variables`); `TableToolbar`, `TableRefreshButton` and `TableExportButton` stay the controls that sit inside a `DataTable` toolbar and read its context.
+
+## When to use
+
+- The filter, refresh, download and preferences row above a table or card list driven by `useCollection`.
+- A list read from a paged API (server mode) that cannot export every match or filter every property, and must say so.
+- A console list page that needs the standard collection controls without wiring four components.
+
+## When NOT to use
+
+- Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.
+- A list with one free-text search and no properties → use `table-search` or `search-input`.
+- A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly.
+
+## Related
+
+- `use-collection` — supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export).
+- `property-filter` — the filter field this row places first.
+- `collection-preferences` — the cog this row places last.
+- `table-export-button` — the export control for inside a `DataTable` toolbar.
+- `data-table` — the table this row usually sits above; its `exportCsv` writes the CSV on `download`.
+
+## Best practices
+
+- Name the filter after the list (`label="Filter connectors"`): it is the placeholder and the accessible name.
+- In server mode, pass `downloadScope="page"` when the API has no `exportAll`, and `filterableKeys` with the properties the API filters; never let a control promise what the server does not do.
+- Set `disabled` while the first load runs or after it fails; Refresh stays enabled so the person can try again.
+
+## Usage
+
+```vue
+<script setup>
+  import CollectionControls from '@aziontech/ui/collection-controls'
+  import DataTable from '@aziontech/ui/data-table'
+  import { useCollection } from '@aziontech/ui/use-collection'
+  import { ref } from 'vue'
+
+  const columns = [
+    { accessorKey: 'name', header: 'Name', hideable: false },
+    { accessorKey: 'status', header: 'Status' }
+  ]
+  const items = [
+    { name: 'production', status: 'Live' },
+    { name: 'staging', status: 'Inactive' }
+  ]
+  const { propertyFilterProps, preferencesProps, tableProps } = useCollection({
+    items,
+    columns,
+    propertyFiltering: { properties: [{ key: 'status', label: 'Status' }] },
+    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] }
+  })
+  const tableEl = ref(null)
+</script>
+
+<template>
+  <CollectionControls
+    :property-filter-props="propertyFilterProps"
+    :preferences-props="preferencesProps"
+    label="Filter applications"
+    @download="tableEl?.exportCsv({ filename: 'applications.csv' })"
+  />
+  <DataTable
+    ref="tableEl"
+    v-bind="tableProps"
+  />
+</template>
+```
+
+## Props
+
+| Prop                  | Type                                | Default     | Required | JSDoc                                                                                                                                                  |
+| --------------------- | ----------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `propertyFilterProps` | `CollectionPropertyFilterProps`     | —           | true     | The `propertyFilterProps` of `useCollection`, bound to the filter; its `totalCount` of zero disables Download.                                         |
+| `preferencesProps`    | `CollectionPreferencesProps`        | —           | true     | The `preferencesProps` of `useCollection`, bound to the preferences dialog.                                                                            |
+| `label`               | `string`                            | `''`        | false    | Placeholder and accessible name of the filter. Empty uses the filter's own locale text.                                                                |
+| `loading`             | `boolean`                           | `false`     | false    | A request is in flight: Refresh spins and cannot fire again.                                                                                           |
+| `disabled`            | `boolean`                           | `false`     | false    | The list cannot be filtered yet (first load, failed load): disables the filter, Download and the preferences; Refresh stays enabled.                  |
+| `downloadScope`       | `'filtered' \| 'page' \| 'none'`    | `'filtered'` | false    | What Download writes: every item that matches the filters, only the loaded page (server mode without `exportAll`), or nothing (the server cannot export).                      |
+| `filterableKeys`      | `string[]`                          | undefined   | false    | Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters. |
+
+The root is a `div` that carries `data-slot="collection-controls"`, the `data-testid` fallback `collection-controls` (inner parts `__filter`, `__refresh`, `__download`, `__preferences`, `__note`), every attribute the consumer passes and the consumer `class` merged with `cn`; `CollectionControlsProps` and `CollectionControlsDownloadScope` are exported.
+
+Types: `CollectionControlsDownloadScope = 'filtered' | 'page' | 'none'`; `CollectionPropertyFilterProps` and `CollectionPreferencesProps` come from `@aziontech/ui/use-collection`.
+
+## Events
+
+| Event      | Payload               | Notes                                                                                         |
+| ---------- | --------------------- | --------------------------------------------------------------------------------------------- |
+| `refresh`  | `(event: MouseEvent)` | Refresh was activated; the host calls `refresh()` (server mode) or reloads its items.         |
+| `download` | `(event: MouseEvent)` | Download was activated while enabled; the host writes the CSV (`exportCsv`, `exportItems`). |
+
+## Slots
+
+_none_
+
+## States
+
+- Visual states: `default`, `loading` (Refresh spins), `disabled` (filter, Download and preferences disabled), reduced download (`page`, `none`), reduced filter (the note under the row)
+- `data-disabled` on the root mirrors `disabled`
+- `data-loading` on the root mirrors `loading`
+- `data-download-scope` on the root mirrors `downloadScope`
+- Download is disabled with a reason when `disabled`, when `downloadScope` is `none`, or when `propertyFilterProps.totalCount` is `0`; it stays focusable (`aria-disabled`) and carries the reason in `title`
+- Download stays enabled while `loading` (a refresh with rows on screen): it writes the rows the person sees
+- A property outside `filterableKeys` is not offered and the note names it; a token already on it stays in the field and is never removed by the row
+
+## Motion & Animations
+
+_none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `collection-preferences`.
+
+## Tokens
+
+| Region                 | Token (TOKENS.md)          |
+| ---------------------- | -------------------------- |
+| gap filter → buttons   | `var(--layout-group-gap)`  |
+| gap between buttons    | `var(--spacing-xs)`        |
+| gap row → note         | `var(--spacing-2xs)`       |
+| note text              | `.text-body-sm`            |
+| note colour            | `var(--text-muted)`        |
+
+## Theme gaps
+
+| Figma variable | Temporary primitive | Follow-up |
+| -------------- | ------------------- | --------- |
+| —              | —                   | —         |
+
+## Accessibility (WCAG 2.1 AA)
+
+- Visible focus: owned by `property-filter`, `icon-button` and `collection-preferences` (`focus-ring`).
+- Keyboard map: `Tab` moves filter → Refresh → Download → preferences; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions or the preferences dialog (owned by them).
+- ARIA: the filter is named by `label`; Refresh and Download are icon buttons named by their locale text, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region.
+- Contrast ≥4.5:1: the note is `--text-muted` on the page surface, a documented pair.
+- Touch target ≥44×44 px on a coarse pointer: owned by `icon-button` and the filter field.
+
+## Internationalization
+
+| Key                                     | English source                                           | Override prop |
+| --------------------------------------- | -------------------------------------------------------- | ------------- |
+| `tableRefreshButton.label` (reused)     | Refresh                                                  | —             |
+| `collectionControls.download`           | Download CSV                                             | —             |
+| `collectionControls.downloadPage`       | Download this page as CSV                                | —             |
+| `collectionControls.downloadUnavailable`| This list cannot be downloaded.                          | —             |
+| `collectionControls.downloadEmpty`      | Nothing to download.                                     | —             |
+| `collectionControls.downloadDisabled`   | Available once the list loads.                           | —             |
+| `collectionControls.filterUnavailable`  | Filtering by {properties} is not available for this list. | —             |
+
+- Formatting: the names in `filterUnavailable` join with `Intl.ListFormat` (conjunction, the locale from `useTranslate`) in the active locale; the filter's own strings come from `propertyFilter`, the cog's from `collectionPreferences`.
+
+## Right-to-left
+
+- Layout: logical flex order only; the filter sits at the start, the buttons at the end, and both flip under `dir="rtl"`; the note is `text-start`.
+- Icons: `az-refresh`, `az-download` and the cog are not directional and are not mirrored.
+- Keyboard: no arrow-key navigation of its own.
+- User data: property labels in the note are plain text from the host; the filter isolates its tokens itself.
+
+## Responsive
+
+- Container queries: none: the row is a flex line where the filter takes the free width (`min-w-0 grow`) and the buttons keep their size.
+- Narrow (≤ 640 px or a narrow container): the filter shrinks first and its tokens wrap under the field (owned by `property-filter`); the three buttons stay on the row; the note wraps.
+- Touch: the buttons are 32 px with a 44 px hit area on `pointer: coarse` (`icon-button`); the tooltips repeat the accessible name and nothing depends on hover.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom.
+
+## Performance
+
+- Bundle budget: 54 KB gzip for `./collection-controls`, `entryOnly` (the tooltip loads in its own lazy chunk), in `.size-limit.json`; measured 53.6 KB. It is the sum of what it composes: `property-filter` alone is about 36.5 KB and `collection-preferences` (with its dialog and drawer) about 35 KB, much of it shared; every block that copied the row already paid it.
+- Runtime budget: none: the row renders four controls; the filtered property list is one `computed`.
+- Heavy parts: none of its own; the preferences dialog code ships in the entry and renders only while open, the tooltip loads lazily.
+
+## Examples
+
+- Default — bound to `useCollection` in client mode over a short list.
+- Server — `useCollection` in server mode with `downloadScope="page"` and `filterableKeys`; justified because the reduced states are what server mode changes, and the docs must show them.
+- Loading — `loading`: Refresh spins.
+- Disabled — `disabled`: the first load has not finished.
+
+## Constraints — DO NOT
+
+<!-- This block is injected VERBATIM into every sub-agent prompt.
+     spec-validator rejects the spec if this block is missing or shorter than the template. -->
+
+- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
+- Do not add events beyond the Events table above. Same rule for slots and sub-components.
+- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
+- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
+- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
+- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
+- Do not add examples beyond Default + Variants + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
+- Do not edit the root `package.json` or `.github/workflows/*`.
+- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
+- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
+- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
+- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
+- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.

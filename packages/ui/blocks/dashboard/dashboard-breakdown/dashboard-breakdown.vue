@@ -240,7 +240,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="dashboard/dashboard-breakdown"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col gap-(--spacing-lg)">
       <PageHeader
         :title="copy.title"

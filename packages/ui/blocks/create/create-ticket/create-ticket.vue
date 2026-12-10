@@ -290,7 +290,10 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-ticket"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <TicketCreationHeader
       :labels="labels"
       @back="onCancel"

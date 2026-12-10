@@ -111,7 +111,7 @@ tmp
 # Vitest browser-mode failure screenshots (regenerated on demand)
 **/__screenshots__/
 # Vitest browser-mode attachments (failure artifacts, same nature as __screenshots__)
-packages/ui/.vitest-attachments/
+packages/ui/.vitest/
 
 # Visual regression (Playwright, apps/visual) — the baselines in apps/visual/baselines
 # are the CI contract and ARE committed; results and reports are local-only.

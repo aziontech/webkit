@@ -171,7 +171,7 @@
                     :display-value="labelFor(field.options)"
                     required
                     :invalid="!!errors['origin.' + field.name]"
-                    :placeholder="copy.selectPlaceholder(field.label)"
+                    :placeholder="field.placeholder"
                   >
                     <Select.Trigger
                       :id="'origin-' + field.name"

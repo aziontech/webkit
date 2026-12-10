@@ -61,9 +61,9 @@
     schema: SchemaFormSchema
     /** Server or external messages by field path; a field shows its message until it is edited. */
     errors?: SchemaFormErrors
-    /** Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options and sections. */
+    /** Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options, sections and rows. */
     ui?: Record<string, SchemaFormUi>
-    /** When fields first show their validation message: on leaving the field, or only after `validate()`. */
+    /** When fields first show their validation message: only after `validate()` (the default), or also on leaving the field. */
     validateOn?: SchemaFormValidateOn
     /** Disables every field. */
     disabled?: boolean
@@ -86,7 +86,7 @@
   const props = withDefaults(defineProps<SchemaFormProps>(), {
     errors: () => ({}),
     ui: () => ({}),
-    validateOn: 'blur',
+    validateOn: 'submit',
     disabled: false,
     readonly: false
   })

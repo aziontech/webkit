@@ -5,5 +5,8 @@
 </script>
 
 <template>
-  <ProfilePage v-bind="props" />
+  <ProfilePage
+    data-block="settings/settings-form"
+    v-bind="props"
+  />
 </template>

@@ -114,6 +114,7 @@
 
 <template>
   <div
+    data-block="dashboard/dashboard-service-monitoring"
     data-layout-fill
     class="relative flex h-dvh min-w-0 flex-col overflow-y-auto xl:flex-row"
   >

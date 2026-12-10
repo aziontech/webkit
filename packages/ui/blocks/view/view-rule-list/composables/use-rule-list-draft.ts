@@ -66,8 +66,8 @@ export function useRuleListDraft(
   const discard = () => {
     for (const { value } of toValue(phases)) {
       const byId = Object.fromEntries(draft[value].map((item) => [item.id, item]))
-      draft[value] = saved.value.order[value].map((id) => byId[id]).filter(Boolean)
-      for (const item of draft[value]) item.active = saved.value.active[item.id]
+      draft[value] = (saved.value.order[value] ?? []).flatMap((id) => byId[id] ?? [])
+      for (const item of draft[value]) item.active = saved.value.active[item.id] ?? false
     }
   }
 

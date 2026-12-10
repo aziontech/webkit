@@ -54,6 +54,10 @@ export function useNavigationMenuItemContext(): UseNavigationMenuItemContextRetu
   }
 }
 
+export function provideNavigationMenuPanelContext(item: NavigationMenuItemContext): void {
+  provide(NavigationMenuItemInjectionKey, { ...item, active: computed(() => false) })
+}
+
 export function useOptionalNavigationMenuItemContext(): NavigationMenuItemContext | null {
   return inject(NavigationMenuItemInjectionKey, null)
 }

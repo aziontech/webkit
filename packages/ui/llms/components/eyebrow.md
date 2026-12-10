@@ -74,49 +74,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Eyebrow from '@aziontech/ui/eyebrow'
-</script>
-
-<template>
-  <Eyebrow>Platform</Eyebrow>
-</template>
-```
-
-### Prefixes
-
-```vue
-<script setup>
-  import Eyebrow from '@aziontech/ui/eyebrow'
-</script>
-
-<template>
-  <div class="flex flex-col items-start gap-(--spacing-md)">
-    <Eyebrow prefix="//">Functions</Eyebrow>
-    <Eyebrow prefix="<>">Open source</Eyebrow>
-    <Eyebrow prefix="</>">Built for developers</Eyebrow>
-  </div>
-</template>
-```
-
-### Cursor
-
-```vue
-<script setup>
-  import Eyebrow from '@aziontech/ui/eyebrow'
-</script>
-
-<template>
-  <div class="flex flex-col items-start gap-(--spacing-md)">
-    <Eyebrow
-      cursor
-      prefix="//"
-      >Developer platform</Eyebrow
-    >
-    <Eyebrow cursor>Pricing</Eyebrow>
-  </div>
-</template>
-```
+- Default: `examples/eyebrow/default.vue`
+- Prefixes: `examples/eyebrow/prefixes.vue`
+- Cursor: `examples/eyebrow/cursor.vue`

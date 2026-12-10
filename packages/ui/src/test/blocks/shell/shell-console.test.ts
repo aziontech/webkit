@@ -8,6 +8,7 @@ import AccountSwitchError from '../../../../blocks/shell/shell-console/variants/
 import DetailPage from '../../../../blocks/shell/shell-console/variants/detail-page.vue'
 import Notifications from '../../../../blocks/shell/shell-console/variants/notifications.vue'
 import PageHelp from '../../../../blocks/shell/shell-console/variants/page-help.vue'
+import { toast } from '../../../components/feedback/toast'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -139,6 +140,14 @@ describe('shell/shell-console', () => {
     const view = render(ConsoleShell)
     expect(view.getByRole('link', { name: 'Agent' })).toHaveAttribute('href', '/assistant')
     expect(view.queryByRole('button', { name: 'Agent' })).toBeNull()
+  })
+
+  it('mounts no toast region of its own: the app plugin region is the only one', async () => {
+    render(ConsoleShell)
+    toast.info('Shell toast')
+    await waitFor(() => expect(document.body.textContent).toContain('Shell toast'))
+    expect(document.body.querySelectorAll('[data-testid="toast__live-polite"]')).toHaveLength(1)
+    expect(document.body.querySelectorAll('[data-toast-region][role="region"]')).toHaveLength(1)
   })
 
   it('Notifications: Clear all can be undone from the toast', async () => {
@@ -282,7 +291,7 @@ describe('shell/shell-console states render the shell', () => {
   it('AccountSwitch: the stand-in body and the actions come from the shell', () => {
     const view = at(AccountSwitch, 1280)
     expect(view.getByRole('heading', { level: 1, name: 'Applications' })).toBeTruthy()
-    expect(buttonByText('Create', view.container as HTMLElement)).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Create' }).getAttribute('href')).toBe('/create')
   })
 })
 

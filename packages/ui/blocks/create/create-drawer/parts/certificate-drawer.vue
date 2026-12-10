@@ -10,11 +10,11 @@
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { parsePemCertificate } from '@aziontech/ui/utils/pem'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
-  import { parseCertificates } from '../lib/pem-certificate'
   import { sampleCertificatePem } from '../sample'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
@@ -94,7 +94,7 @@
     nextTick(() => guard.commit())
   })
 
-  const parsed = computed(() => parseCertificates(form.certificate))
+  const parsed = computed(() => parsePemCertificate(form.certificate))
   const daysLeft = computed(() =>
     parsed.value?.notAfter ? Math.floor((parsed.value.notAfter.getTime() - NOW) / DAY) : null
   )
@@ -167,6 +167,7 @@
 
 <template>
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     :title="copy.createCertificate"
     :description="copy.certificateDescription"
@@ -320,6 +321,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

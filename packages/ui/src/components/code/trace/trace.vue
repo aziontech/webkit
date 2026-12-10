@@ -185,6 +185,8 @@
   })
 
   const rowLabel = (row: TracePlaced): string => spanLabel(row, slowestId.value, t, formatDuration)
+  const barLabel = (row: TracePlaced): string =>
+    spanLabel(row, slowestId.value, t, formatDuration, true)
 
   const { toggle, close } = useTraceNavigation({
     gridEl,
@@ -390,7 +392,7 @@
         :slowest-id="slowestId"
         :label="ariaLabel || t('trace.label')"
         :described-by="detail ? detailId : ''"
-        :span-label="rowLabel"
+        :span-label="barLabel"
         :format="formatDuration"
         :dimmed="dimmed"
         :test-id="testId"

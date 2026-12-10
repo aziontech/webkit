@@ -59,50 +59,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import CurrencyAmount from '@aziontech/ui/currency-amount'
-</script>
-
-<template>
-  <CurrencyAmount
-    value="20"
-    prefix="$"
-    suffix="per month"
-    size="small"
-  />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import CurrencyAmount from '@aziontech/ui/currency-amount'
-</script>
-
-<template>
-  <div class="flex flex-col items-start gap-6">
-    <CurrencyAmount
-      value="20"
-      prefix="$"
-      suffix="per month"
-      size="small"
-    />
-    <CurrencyAmount
-      value="20"
-      prefix="$"
-      suffix="per month"
-      size="medium"
-    />
-    <CurrencyAmount
-      value="20"
-      prefix="$"
-      suffix="per month"
-      size="large"
-    />
-  </div>
-</template>
-```
+- Default: `examples/currency-amount/default.vue`
+- Sizes: `examples/currency-amount/sizes.vue`

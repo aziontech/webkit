@@ -175,7 +175,7 @@ const reorderOf = (
   const { core, props } = host
   return useDataTableReorder({
     active: () => parts.reorderActive.value,
-    locked: () => core.table.getState().sorting.length > 0,
+    locked: () => core.state.sorting.value.value.length > 0,
     frozen: parts.layout.reorderHandleFrozen,
     data: host.data,
     rowKeyOf: core.rowKeyOf,

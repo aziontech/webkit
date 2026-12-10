@@ -25,7 +25,7 @@
     "lint:style": "stylelint \"src/**/*.{css,scss,vue}\"",
     "lint:style:fix": "stylelint \"src/**/*.{css,scss,vue}\" --fix",
     "typecheck": "vue-tsc --noEmit",
-    "typecheck:tests": "vue-tsc --noEmit -p tsconfig.test.json",
+    "typecheck:tests": "node scripts/typecheck-tests.mjs",
     "check:type-coverage": "type-coverage -p . --at-least 95 --detail",
     "build:catalog": "node scripts/build-catalog.mjs",
     "check:catalog": "node scripts/build-catalog.mjs --check && node scripts/build-llms.mjs --check",
@@ -78,6 +78,7 @@
     "check:generative": "node scripts/check-generative.mjs",
     "test:generative-live": "node scripts/test-generative-live.mjs",
     "test:consume": "node scripts/test-consume.mjs",
+    "test:starter-e2e": "node scripts/test-starter-e2e.mjs",
     "check:consumer-types": "node scripts/check-consumer-types.mjs",
     "check:usage": "node scripts/check-usage.mjs",
     "gates": "node scripts/run-gates.mjs",
@@ -96,8 +97,8 @@
     "azion-ui": "./src/cli/cli.js"
   },
   "dependencies": {
-    "@tanstack/vue-table": "^8.21.3",
-    "@vueuse/core": "^10.11.1",
+    "@tanstack/vue-table": "^9.3.1",
+    "@vueuse/core": "^15.1.0",
     "clsx": "^2.1.1",
     "katex": "^0.19.1",
     "tailwind-merge": "^3.6.0"
@@ -106,11 +107,11 @@
     "@aziontech/icons": "^4.4.0 || ^5.0.0 || ^6.0.0",
     "@aziontech/theme": "^5.2.2 || ^6.0.0",
     "@tanstack/ai": "^1.5.0",
-    "eslint": ">=9",
+    "eslint": "^9.0.0 || ^10.0.0",
     "monaco-editor": ">=0.50",
     "stylelint": ">=16",
     "vue": "^3.5.29",
-    "vue-eslint-parser": ">=9"
+    "vue-eslint-parser": "^9.0.0 || ^10.0.0"
   },
   "peerDependenciesMeta": {
     "@tanstack/ai": {
@@ -133,31 +134,31 @@
     "@aziontech/icons": "workspace:*",
     "@aziontech/theme": "workspace:*",
     "@figma/code-connect": "^2.1.0",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/ai": "1.5.0",
     "@testing-library/user-event": "^14.5.2",
     "@testing-library/vue": "^8.1.0",
-    "@typescript-eslint/parser": "^8.65.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "@vitejs/plugin-vue": "^6.0.11",
-    "@vitest/browser": "^4.1.12",
-    "@vitest/browser-playwright": "^4.1.12",
-    "@vitest/coverage-v8": "^4.1.12",
-    "@vitest/ui": "^4.1.12",
+    "@vitest/browser": "^5.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
     "astro-eslint-parser": "^3.1.0",
     "axe-core": "^4.12.1",
     "esbuild": "^0.25.12",
-    "eslint": "^9.39.3",
+    "eslint": "^10.16.0",
     "jscpd": "^4.3.0",
     "monaco-editor": "0.57.0",
     "playwright": "1.65.2",
-    "stylelint": "^17.7.0",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.4.1",
-    "vitest": "^4.1.12",
-    "vue": "^3.5.29",
-    "vue-eslint-parser": "^10.4.0",
-    "vue-router": "^4.6.4",
-    "vue-tsc": ">=3.2.5 <3.3.12 || >=3.3.15 <4.0.0"
+    "stylelint": "^18.2.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.34",
+    "vue-eslint-parser": "^10.5.1",
+    "vue-router": "^5.6.1",
+    "vue-tsc": "^3.4.1"
   },
   "files": [
     "src",
@@ -917,6 +918,10 @@
     "./property-filter": {
       "types": "./types/components/data/property-filter/property-filter.vue.d.ts",
       "default": "./src/components/data/property-filter/property-filter.vue"
+    },
+    "./collection-controls": {
+      "types": "./types/components/data/collection-controls/collection-controls.vue.d.ts",
+      "default": "./src/components/data/collection-controls/collection-controls.vue"
     },
     "./collection-preferences": {
       "types": "./types/components/data/collection-preferences/collection-preferences.vue.d.ts",
@@ -2357,10 +2362,6 @@
     "./assets/sky-extended-mono.svg": "./src/assets/logos/clients/sky-extended-mono.svg",
     "./assets/sky-extended-reversed.svg": "./src/assets/logos/clients/sky-extended-reversed.svg",
     "./assets/soc-symbol-color.svg": "./src/assets/logos/certifications/soc-symbol-color.svg",
-    "./assets/spinning-globe": {
-      "types": "./types/assets/globe/spinning-globe.vue.d.ts",
-      "default": "./src/assets/globe/spinning-globe.vue"
-    },
     "./assets/sqlite-symbol-mono.svg": "./src/assets/logos/frameworks/sqlite-symbol-mono.svg",
     "./assets/stone-extended-color.svg": "./src/assets/logos/clients/stone-extended-color.svg",
     "./assets/stripe-extended-color.svg": "./src/assets/logos/frameworks/stripe-extended-color.svg",
@@ -2629,6 +2630,14 @@
       "types": "./types/utils/leave-link.d.ts",
       "default": "./src/utils/leave-link.ts"
     },
+    "./utils/resource-definition": {
+      "types": "./types/utils/resource-definition.d.ts",
+      "default": "./src/utils/resource-definition.ts"
+    },
+    "./utils/pem": {
+      "types": "./types/utils/pem.d.ts",
+      "default": "./src/utils/pem.ts"
+    },
     "./utils/radio-list": {
       "types": "./types/utils/radio-list.d.ts",
       "default": "./src/utils/radio-list.ts"
@@ -2772,6 +2781,10 @@
     "./file-preview": {
       "types": "./types/components/content/file-preview/file-preview.vue.d.ts",
       "default": "./src/components/content/file-preview/file-preview.vue"
+    },
+    "./file-size": {
+      "types": "./types/components/content/file-size/file-size.vue.d.ts",
+      "default": "./src/components/content/file-size/file-size.vue"
     },
     "./audio-player": {
       "types": "./types/components/content/audio-player/audio-player.vue.d.ts",
@@ -3365,6 +3378,9 @@
       ],
       "property-filter": [
         "./types/components/data/property-filter/property-filter.vue.d.ts"
+      ],
+      "collection-controls": [
+        "./types/components/data/collection-controls/collection-controls.vue.d.ts"
       ],
       "collection-preferences": [
         "./types/components/data/collection-preferences/collection-preferences.vue.d.ts"
@@ -4212,9 +4228,6 @@
       "assets/runtime-api-scene": [
         "./types/assets/scenes/runtime-api/runtime-api-scene.vue.d.ts"
       ],
-      "assets/spinning-globe": [
-        "./types/assets/globe/spinning-globe.vue.d.ts"
-      ],
       "architecture-tabs-section": [
         "./types/components/section/architecture-tabs-section/architecture-tabs-section.vue.d.ts"
       ],
@@ -4380,6 +4393,12 @@
       "utils/leave-link": [
         "./types/utils/leave-link.d.ts"
       ],
+      "utils/resource-definition": [
+        "./types/utils/resource-definition.d.ts"
+      ],
+      "utils/pem": [
+        "./types/utils/pem.d.ts"
+      ],
       "utils/radio-list": [
         "./types/utils/radio-list.d.ts"
       ],
@@ -4487,6 +4506,9 @@
       ],
       "file-preview": [
         "./types/components/content/file-preview/file-preview.vue.d.ts"
+      ],
+      "file-size": [
+        "./types/components/content/file-size/file-size.vue.d.ts"
       ],
       "audio-player": [
         "./types/components/content/audio-player/audio-player.vue.d.ts"

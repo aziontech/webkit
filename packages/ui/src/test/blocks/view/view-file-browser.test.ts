@@ -192,6 +192,8 @@ describe('view/view-file-browser block', () => {
       const view = render(ViewFileBrowser)
       const size = await waitFor(() => view.getAllByText('64 B')[0]!)
       expect(readsLeftToRight(size, '64', 'B')).toBe(true)
+      expect(size.getAttribute('data-slot')).toBe('file-size')
+      expect(size.getAttribute('value')).toBe('64')
       const time = view.container.querySelector('time')!
       expect(time.getAttribute('dir')).toBe('auto')
       const folder = view.getAllByRole('button').find((b) => b.textContent?.trim().endsWith('/'))!

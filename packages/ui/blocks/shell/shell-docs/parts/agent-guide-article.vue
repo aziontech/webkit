@@ -46,6 +46,7 @@
 
 <template>
   <article
+    data-block="shell/shell-docs"
     class="layout-column-content layout-boundary-inline flex flex-col gap-(--spacing-lg) pt-(--spacing-md) pb-(--spacing-2xl)"
   >
     <DocPageHeader
@@ -155,8 +156,8 @@
         >MCP server</DocHeading
       >
       <p>
-        One HTTP endpoint at <code>{{ MCP_SERVER_URL }}</code
-        >, authenticated with your Personal Token. It exposes these tools:
+        One HTTP endpoint at <code>{{ MCP_SERVER_URL }}</code>, authenticated with your Personal
+        Token. It exposes these tools:
       </p>
       <div
         data-doc-block

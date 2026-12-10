@@ -99,10 +99,10 @@
   const copy = computed<WafTuningCopy>(() => ({ ...WAF_TUNING_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const ranges = computed<{ value: WafTuningRange; label: string }[]>(() => [
-    { value: '1h', label: copy.value.rangeLastHour },
-    { value: '24h', label: copy.value.rangeLast24Hours },
-    { value: '7d', label: copy.value.rangeLast7Days }
+  const ranges = computed<{ value: WafTuningRange; label: string; noun: string }[]>(() => [
+    { value: '1h', label: copy.value.rangeLastHour, noun: copy.value.rangeLastHourNoun },
+    { value: '24h', label: copy.value.rangeLast24Hours, noun: copy.value.rangeLast24HoursNoun },
+    { value: '7d', label: copy.value.rangeLast7Days, noun: copy.value.rangeLast7DaysNoun }
   ])
   const WIDEST_RANGE: WafTuningRange = '7d'
 
@@ -144,6 +144,7 @@
 
   const rangeLabel = (value: string) =>
     ranges.value.find((item) => item.value === value)?.label ?? ''
+  const rangeNoun = (value: string) => ranges.value.find((item) => item.value === value)?.noun ?? ''
   const minimumHits = computed(() => threshold.value)
 
   const rows = computed(() => source.value.filter((row) => row.hits >= minimumHits.value))
@@ -196,7 +197,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-waf-tuning"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         :title="copy.title"
@@ -302,15 +306,15 @@
             <EmptyState
               v-if="noMatches"
               icon="az az-shield"
-              :title="copy.noMatchesTitle(rangeLabel(range).toLowerCase())"
-              :description="copy.noMatchesDescription(rangeLabel(range).toLowerCase())"
+              :title="copy.noMatchesTitle(rangeNoun(range))"
+              :description="copy.noMatchesDescription(rangeNoun(range))"
             >
               <template
                 v-if="range !== WIDEST_RANGE"
                 #actions
               >
                 <Button
-                  :label="copy.showRange(rangeLabel(WIDEST_RANGE).toLowerCase())"
+                  :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
                   variant="outline"
                   size="small"
                   @click="range = WIDEST_RANGE"
@@ -379,10 +383,7 @@
                   size="small"
                   :title="copy.belowMinimumTitle"
                   :description="
-                    copy.belowMinimumDescription(
-                      formatHits(minimumHits),
-                      rangeLabel(range).toLowerCase()
-                    )
+                    copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
                   "
                 />
               </template>

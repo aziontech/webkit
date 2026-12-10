@@ -47,7 +47,7 @@ const ESLINT_CANARIES = [
     file: 'eslint/vue-correctness/component-name-in-template-casing.vue',
     rule: 'vue/component-name-in-template-casing'
   },
-  { file: 'eslint/vue-correctness/component-tags-order.vue', rule: 'vue/component-tags-order' },
+  { file: 'eslint/vue-correctness/block-order.vue', rule: 'vue/block-order' },
   {
     file: 'eslint/vue-correctness/no-arrow-functions-in-watch.vue',
     rule: 'vue/no-arrow-functions-in-watch'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -65,6 +65,19 @@
   const RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA', 'PTR', 'NS', 'SOA']
   const KEPT_BY_PROVIDER = ['SOA', 'NS']
 
+  const readRecord = (parts: string[], typeAt: number, ttl: number): ZoneRecord | null => {
+    const [name] = parts
+    const type = parts[typeAt]
+    if (!name || !type || KEPT_BY_PROVIDER.includes(type)) return null
+    const recordTtl = parts.slice(1, typeAt).find((part) => /^\d+$/.test(part))
+    return {
+      name,
+      type,
+      value: parts.slice(typeAt + 1).join(' '),
+      ttl: recordTtl ? Number(recordTtl) : ttl
+    }
+  }
+
   const parseZoneFile = (text: string): ParsedZone => {
     let origin = ''
     let ttl = 3600
@@ -83,15 +96,8 @@
       }
       const typeAt = parts.findIndex((part, index) => index > 0 && RECORD_TYPES.includes(part))
       if (typeAt < 1) continue
-      const type = parts[typeAt]
-      if (KEPT_BY_PROVIDER.includes(type)) continue
-      const recordTtl = parts.slice(1, typeAt).find((part) => /^\d+$/.test(part))
-      parsed.push({
-        name: parts[0],
-        type,
-        value: parts.slice(typeAt + 1).join(' '),
-        ttl: recordTtl ? Number(recordTtl) : ttl
-      })
+      const record = readRecord(parts, typeAt, ttl)
+      if (record) parsed.push(record)
     }
     return { origin, records: parsed }
   }
@@ -193,6 +199,7 @@
 
 <template>
   <CreationFrame
+    data-block="create/create-page"
     :back-label="copy.backToEdgeDns"
     :breadcrumb="breadcrumb"
     :title="copy.createZone"
@@ -222,24 +229,20 @@
               :title="copy.nameTitle"
               :description="copy.zoneNameDescription"
             >
-              <Input
-                ref="nameEl"
-                v-model="form.name"
-                size="large"
-                class="w-full"
-                :aria-label="copy.nameTitle"
-                :placeholder="copy.zoneNamePlaceholder"
-                autocomplete="off"
-                required
-                :invalid="!!errors.name"
-                :aria-describedby="errors.name ? 'create-zone-name-message' : undefined"
-                @update:model-value="errors.name = ''"
-              />
-              <FieldError
-                v-if="errors.name"
-                id="create-zone-name-message"
-                >{{ errors.name }}</FieldError
-              >
+              <Field :invalid="!!errors.name">
+                <Input
+                  ref="nameEl"
+                  v-model="form.name"
+                  size="large"
+                  class="w-full"
+                  :aria-label="copy.nameTitle"
+                  :placeholder="copy.zoneNamePlaceholder"
+                  autocomplete="off"
+                  required
+                  @update:model-value="errors.name = ''"
+                />
+                <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+              </Field>
             </SettingsRow>
             <SettingsRow
               required
@@ -247,24 +250,20 @@
               :title="copy.domainName"
               :description="copy.zoneDomainDescription"
             >
-              <Input
-                v-model="form.domain"
-                size="large"
-                class="w-full"
-                :aria-label="copy.domainName"
-                :placeholder="copy.domainPlaceholder"
-                autocomplete="off"
-                required
-                :invalid="!!errors.domain"
-                :aria-describedby="errors.domain ? 'create-zone-domain-message' : undefined"
-                @update:model-value="errors.domain = ''"
-                @paste="onDomainPaste"
-              />
-              <FieldError
-                v-if="errors.domain"
-                id="create-zone-domain-message"
-                >{{ errors.domain }}</FieldError
-              >
+              <Field :invalid="!!errors.domain">
+                <Input
+                  v-model="form.domain"
+                  size="large"
+                  class="w-full"
+                  :aria-label="copy.domainName"
+                  :placeholder="copy.domainPlaceholder"
+                  autocomplete="off"
+                  required
+                  @update:model-value="errors.domain = ''"
+                  @paste="onDomainPaste"
+                />
+                <Field.Error v-if="errors.domain">{{ errors.domain }}</Field.Error>
+              </Field>
             </SettingsRow>
           </Item.List>
         </template>

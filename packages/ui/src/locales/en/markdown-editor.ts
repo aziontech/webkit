@@ -1,0 +1,22 @@
+export const markdownEditor = {
+  label: 'Message',
+  write: 'Write',
+  preview: 'Preview',
+  toolbar: 'Formatting',
+  bold: 'Bold',
+  italic: 'Italic',
+  link: 'Link',
+  bulletedList: 'Bulleted list',
+  numberedList: 'Numbered list',
+  quote: 'Quote',
+  code: 'Code',
+  shortcut: '{label} ({keys})',
+  linkPlaceholder: 'url',
+  emptyTitle: 'Nothing to preview',
+  previewLoading: 'Loading preview',
+  mentionMenu: 'People',
+  mentionResults: {
+    one: '{count} person',
+    other: '{count} people'
+  }
+} as const

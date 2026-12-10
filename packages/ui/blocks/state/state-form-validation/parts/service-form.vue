@@ -139,7 +139,10 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="state/state-form-validation"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <ServiceHeader :labels="labels" />
     <main class="animate-page-enter motion-reduce:animate-none min-h-0 flex-1 overflow-auto">
       <form

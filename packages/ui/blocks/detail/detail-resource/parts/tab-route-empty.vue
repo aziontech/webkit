@@ -8,7 +8,7 @@
   export interface TabRouteEmptyProps {
     /** The tab label. */
     label: string
-    /** The route the tab opens on. */
+    /** The address of the tab, the page with its `?tab=` query. */
     href: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
@@ -26,7 +26,7 @@
         size="medium"
         icon="az az-external-link"
         :title="label"
-        :description="copy.tabOpensOwnPage(label)"
+        :description="copy.tabLoadsOnOpen(label)"
       >
         <template #actions>
           <Button

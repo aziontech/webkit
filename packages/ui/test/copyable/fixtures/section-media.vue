@@ -7,7 +7,11 @@
   import NetworkSection, { type NetworkSectionBenefit } from '@aziontech/ui/network-section'
 
   const bands: MediaSplitStackSectionBand[] = [
-    { title: 'Scene', description: 'A live scene.', scene: { component: 'SpinningGlobe' } },
+    {
+      title: 'Scene',
+      description: 'A live scene.',
+      scene: { component: 'NetworkMap', props: { projection: 'globe' } }
+    },
     { title: 'Widget', description: 'The console.', widget: 'data-stream-source' },
     { title: 'Art', description: 'An illustration.', illustration: 'ai-applications' }
   ]

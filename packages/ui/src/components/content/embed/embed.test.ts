@@ -135,7 +135,7 @@ describe('Embed', () => {
     const { container, getByTestId } = render(Embed, { props: { ...props, src } })
 
     expect(container.querySelector('iframe')).toBeNull()
-    expect(getByTestId(`${TESTID}__unavailable`)).toHaveTextContent(props.title)
+    expect(getByTestId(`${TESTID}__unavailable`)).toMatchTextContent(props.title)
   })
 
   it('has no a11y violations', async () => {

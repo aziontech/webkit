@@ -150,7 +150,6 @@ export const WIZARD_COPY = {
     'Where the project fetches from when the cache does not already hold the answer. Add one now, or bind one later.',
   originTypeHint:
     'Decides what the origin is addressed by: a host, a storage location, or a region.',
-  selectPlaceholder: (label: string) => `Select a ${label.toLowerCase()}`,
 
   advanced: 'Advanced',
   advancedHint:

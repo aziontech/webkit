@@ -7,7 +7,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -165,7 +165,10 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-page"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <AppHeader :aria-label="copy.console">
       <AppHeader.Start>
         <IconButton
@@ -245,24 +248,20 @@
                         :title="copy.nameTitle"
                         :description="copy.domainNameDescription"
                       >
-                        <Input
-                          ref="nameEl"
-                          v-model="form.name"
-                          size="large"
-                          class="w-full"
-                          :aria-label="copy.nameTitle"
-                          :placeholder="copy.domainNamePlaceholder"
-                          autocomplete="off"
-                          required
-                          :invalid="!!errors.name"
-                          :aria-describedby="errors.name ? 'create-domain-name-message' : undefined"
-                          @update:model-value="errors.name = ''"
-                        />
-                        <FieldError
-                          v-if="errors.name"
-                          id="create-domain-name-message"
-                          >{{ errors.name }}</FieldError
-                        >
+                        <Field :invalid="!!errors.name">
+                          <Input
+                            ref="nameEl"
+                            v-model="form.name"
+                            size="large"
+                            class="w-full"
+                            :aria-label="copy.nameTitle"
+                            :placeholder="copy.domainNamePlaceholder"
+                            autocomplete="off"
+                            required
+                            @update:model-value="errors.name = ''"
+                          />
+                          <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+                        </Field>
                       </SettingsRow>
                       <SettingsRow
                         required
@@ -270,25 +269,19 @@
                         :title="copy.domainName"
                         :description="copy.domainHostDescription"
                       >
-                        <Input
-                          v-model="form.domain"
-                          size="large"
-                          class="w-full"
-                          :aria-label="copy.domainName"
-                          :placeholder="copy.domainPlaceholder"
-                          autocomplete="off"
-                          required
-                          :invalid="!!errors.domain"
-                          :aria-describedby="
-                            errors.domain ? 'create-domain-domain-message' : undefined
-                          "
-                          @update:model-value="errors.domain = ''"
-                        />
-                        <FieldError
-                          v-if="errors.domain"
-                          id="create-domain-domain-message"
-                          >{{ errors.domain }}</FieldError
-                        >
+                        <Field :invalid="!!errors.domain">
+                          <Input
+                            v-model="form.domain"
+                            size="large"
+                            class="w-full"
+                            :aria-label="copy.domainName"
+                            :placeholder="copy.domainPlaceholder"
+                            autocomplete="off"
+                            required
+                            @update:model-value="errors.domain = ''"
+                          />
+                          <Field.Error v-if="errors.domain">{{ errors.domain }}</Field.Error>
+                        </Field>
                       </SettingsRow>
                     </Item.List>
                   </template>

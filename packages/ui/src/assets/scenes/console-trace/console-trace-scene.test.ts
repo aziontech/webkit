@@ -26,8 +26,8 @@ describe('ConsoleTraceScene', () => {
     expect(root.tagName).toBe('FIGURE')
     expect(root.hasAttribute('inert')).toBe(true)
     expect(root.getAttribute('aria-hidden')).toBe('true')
-    expect(root).toHaveTextContent('image-optimizer')
-    expect(root).toHaveTextContent('Completed in 412 ms')
+    expect(root).toMatchTextContent('image-optimizer')
+    expect(root).toMatchTextContent('Completed in 412 ms')
   })
 
   it('lets a consumer data-testid win over the fallback', () => {
@@ -47,7 +47,7 @@ describe('ConsoleTraceScene', () => {
   it('draws the span waterfall by default and for an unknown tab', () => {
     const empty = render(host())
     expect(empty.getByTestId(TESTID).getAttribute('data-tab')).toBe('trace')
-    expect(empty.getByTestId('trace')).toHaveTextContent('fetch-origin')
+    expect(empty.getByTestId('trace')).toMatchTextContent('fetch-origin')
     empty.unmount()
 
     const unknown = render(host({ tab: 'nope' }))
@@ -57,7 +57,7 @@ describe('ConsoleTraceScene', () => {
   it('draws the run logs on the logs tab', () => {
     const { getByTestId, queryByTestId } = render(host({ tab: 'logs', animated: false }))
 
-    expect(getByTestId('log-viewer')).toHaveTextContent('Invocation completed · 200')
+    expect(getByTestId('log-viewer')).toMatchTextContent('Invocation completed · 200')
     expect(queryByTestId('trace')).toBeNull()
   })
 
@@ -67,7 +67,7 @@ describe('ConsoleTraceScene', () => {
 
     expect(flow.querySelectorAll('[data-slot="flow-diagram-node"]')).toHaveLength(4)
     for (const hop of ['storefront-prod', 'storefront', 'image-optimizer', 'origin-assets']) {
-      expect(flow).toHaveTextContent(hop)
+      expect(flow).toMatchTextContent(hop)
     }
   })
 
@@ -78,7 +78,7 @@ describe('ConsoleTraceScene', () => {
     )
 
     expect(selected).toHaveLength(1)
-    expect(selected[0]).toHaveTextContent('Request path')
+    expect(selected[0]).toMatchTextContent('Request path')
   })
 
   it('has no accessibility violations on each document', async () => {

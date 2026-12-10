@@ -127,7 +127,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="dashboard/dashboard-scan-results"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
         :title="copy.title"

@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
+import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -38,13 +39,13 @@ describe('Citation', () => {
   it('shows the site name and its mark on the chip, the site first in the name', () => {
     const { getByRole } = render(Citation, { props: { indexes: [1], sources } })
     const chip = getByRole('button', { name: 'Source 1, Azion: Real-Time Purge' })
-    expect(chip).toHaveTextContent('Azion')
-    expect(chip.querySelector('[data-testid="sources-mark"]')).toHaveTextContent('A')
+    expect(chip).toMatchTextContent('Azion')
+    expect(chip.querySelector('[data-testid="sources-mark"]')).toHaveAttribute('data-letter', 'A')
   })
 
   it('falls back to the host without www when the source has no site name', () => {
     const { getByRole } = render(Citation, { props: { indexes: [3], sources } })
-    expect(getByRole('button', { name: 'Source 3, w3.org: HTTP Caching' })).toHaveTextContent(
+    expect(getByRole('button', { name: 'Source 3, w3.org: HTTP Caching' })).toMatchTextContent(
       'w3.org'
     )
   })
@@ -52,7 +53,7 @@ describe('Citation', () => {
   it('renders an unresolved number as a plain note', () => {
     const { getByRole, queryByRole } = render(Citation, { props: { indexes: [4], sources } })
     expect(queryByRole('button')).toBeNull()
-    expect(getByRole('note', { name: 'Source 4' })).toHaveTextContent('4')
+    expect(getByRole('note', { name: 'Source 4' })).toMatchTextContent('4')
   })
 
   it('opens a card with the mark, the linked title and the site, publisher and date on click', async () => {
@@ -61,14 +62,14 @@ describe('Citation', () => {
     await userEvent.click(chip)
     expect(chip).toHaveAttribute('aria-expanded', 'true')
     const panel = card()!
-    expect(panel).toHaveTextContent('Azion')
-    expect(panel.querySelector('[data-testid="citation__item__meta"]')).toHaveTextContent(
+    expect(panel).toMatchTextContent('Azion')
+    expect(panel.querySelector('[data-testid="citation__item__meta"]')).toMatchTextContent(
       'Azion · Acme Inc. · Jun 16, 2019'
     )
     expect(
       panel.querySelector('[data-testid="citation__item"] [data-size="medium"]')
     ).not.toBeNull()
-    expect(panel).not.toHaveTextContent('Removes cached objects')
+    expect(panel).not.toMatchTextContent('Removes cached objects')
     const link = panel.querySelector('a')!
     expect(link).toHaveAttribute('href', 'https://www.azion.com/en/documentation/')
     expect(link).toHaveAttribute('target', '_blank')
@@ -79,7 +80,7 @@ describe('Citation', () => {
     const { getByRole } = render(Citation, { props: { indexes: [2], sources } })
     await userEvent.hover(getByRole('button'))
     await waitFor(() => expect(card()).not.toBeNull())
-    expect(card()).toHaveTextContent('aziontech/azion')
+    expect(card()).toMatchTextContent('aziontech/azion')
   })
 
   it('closes on Escape and on a press outside', async () => {
@@ -100,14 +101,14 @@ describe('Citation', () => {
       props: { indexes: [1, 2, 3], sources }
     })
     const chip = getByRole('button', { name: 'Azion +2, sources 1, 2, 3' })
-    expect(getByTestId('citation__more')).toHaveTextContent('+2')
+    expect(getByTestId('citation__more')).toMatchTextContent('+2')
     await fireEvent.click(chip)
     const panel = card()!
     const items = panel.querySelectorAll('li [data-testid="citation__item"]')
     expect(items).toHaveLength(3)
-    expect(items[0]).toHaveTextContent('Real-Time Purge')
-    expect(items[1]).toHaveTextContent('github.com')
-    expect(items[2]).toHaveTextContent('w3.org')
+    expect(items[0]).toMatchTextContent('Real-Time Purge')
+    expect(items[1]).toMatchTextContent('github.com')
+    expect(items[2]).toMatchTextContent('w3.org')
     expect(panel.querySelectorAll('a')).toHaveLength(3)
     expect(panel.querySelector('[data-testid^="citation__p"]')).toBeNull()
     expect(panel.querySelectorAll('button')).toHaveLength(0)
@@ -118,8 +119,8 @@ describe('Citation', () => {
     await fireEvent.click(getByRole('button'))
     const metas = card()!.querySelectorAll('[data-testid="citation__item__meta"]')
     expect(metas).toHaveLength(2)
-    expect(metas[0]).toHaveTextContent(/^github\.com · Acme Inc\.$/)
-    expect(metas[1]).toHaveTextContent(/^w3\.org$/)
+    expect(metas[0]).toMatchTextContent(/^github\.com · Acme Inc\.$/)
+    expect(metas[1]).toMatchTextContent(/^w3\.org$/)
   })
 
   it('draws the rows with the menu row type and no hover fill or underline', async () => {
@@ -152,8 +153,20 @@ describe('Citation', () => {
     })
     await fireEvent.click(getByRole('button'))
     expect(card()!.querySelector('a')).toBeNull()
-    expect(card()).toHaveTextContent('Poisoned')
+    expect(card()).toMatchTextContent('Poisoned')
   })
+
+  it.each([[[1]], [[3]], [[1, 2, 3]]])(
+    'keeps the visible chip text inside its name, the letter mark drawn as a picture (%o)',
+    async (indexes) => {
+      const { container } = render(Citation, { props: { indexes, sources } })
+      const results = await axe.run(container, {
+        runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+      })
+      expect(results.violations).toEqual([])
+      expect(results.passes.map((rule) => rule.id)).toContain('label-content-name-mismatch')
+    }
+  )
 
   it('has no axe violations, closed and open', async () => {
     const { container, getByRole } = render(Citation, { props: { indexes: [1, 2], sources } })

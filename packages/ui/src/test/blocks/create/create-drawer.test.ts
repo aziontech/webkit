@@ -4,9 +4,12 @@ import { userEvent } from 'vitest/browser'
 
 import CreateInDrawer from '../../../../blocks/create/create-drawer/create-drawer.vue'
 import AddRecordDrawer from '../../../../blocks/create/create-drawer/parts/add-record-drawer.vue'
+import FunctionInstanceDrawer from '../../../../blocks/create/create-drawer/parts/function-instance-drawer.vue'
 import Certificate from '../../../../blocks/create/create-drawer/variants/certificate.vue'
 import CreateEnvironment from '../../../../blocks/create/create-drawer/variants/create-environment.vue'
 import FunctionInstance from '../../../../blocks/create/create-drawer/variants/function-instance.vue'
+import InstanceError from '../../../../blocks/create/create-drawer/variants/instance-error.vue'
+import InstanceLoading from '../../../../blocks/create/create-drawer/variants/instance-loading.vue'
 import CreateInDrawerSaveFailed from '../../../../blocks/create/create-drawer/variants/save-error.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
@@ -385,6 +388,60 @@ describe('create-drawer#FunctionInstance', () => {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(dialogs()).toHaveLength(0), wait)
     expect(document.querySelector('[role="alertdialog"]')).toBeNull()
+  })
+})
+
+describe('create-drawer#FunctionInstance load states', () => {
+  it('holds the Edit form with skeletons and keeps Save off while the instance loads', async () => {
+    render(InstanceLoading)
+    const drawer = await waitFor(() => {
+      expect(dialogs()).toHaveLength(1)
+      return lastDialog()
+    })
+    const panel = within(drawer)
+    expect(panel.getByRole('status', { name: 'Loading resize-product-images' })).toBeTruthy()
+    expect(panel.queryByRole('combobox', { name: /^Function\b/ })).toBeNull()
+    const save = panel.getByRole('button', { name: /^Save/ })
+    expect(save.getAttribute('aria-disabled')).toBe('true')
+    expect(save.getAttribute('title')).toBe('The instance is still loading.')
+    await expectNoA11yViolations(drawer)
+  })
+
+  it('replaces the form with a danger alert and Retry when the instance fails to load', async () => {
+    render(InstanceError)
+    const drawer = await waitFor(() => {
+      expect(dialogs()).toHaveLength(1)
+      return lastDialog()
+    })
+    const panel = within(drawer)
+    expect(panel.getByText("Couldn't load resize-product-images")).toBeTruthy()
+    expect(panel.getByText(/The request timed out/)).toBeTruthy()
+    await fireEvent.click(panel.getByRole('button', { name: 'Retry' }))
+    expect(panel.getByRole('status', { name: 'Loading resize-product-images' })).toBeTruthy()
+    await waitFor(
+      () => expect((panel.getByLabelText(/Width/) as HTMLInputElement).value).toBe('800'),
+      wait
+    )
+    await expectNoA11yViolations(drawer)
+  })
+
+  it('emits edit with the instance and fills the form once the load ends', async () => {
+    const view = render(FunctionInstanceDrawer)
+    await fireEvent.click(screen.getByRole('button', { name: 'Edit eu-storefront' }))
+    const [event, instance] = view.emitted<unknown[]>('edit')?.[0] ?? []
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(instance).toMatchObject({ id: 'instance-2', name: 'eu-storefront' })
+    expect(view.emitted<string[]>('update:editKey')?.[0]).toEqual(['instance-2'])
+    await view.rerender({ editKey: 'instance-2', open: true, instanceLoading: true })
+    const panel = within(lastDialog())
+    expect(panel.getByRole('status', { name: 'Loading eu-storefront' })).toBeTruthy()
+    await fireEvent.submit(lastDialog().querySelector('form') as HTMLFormElement)
+    expect(view.emitted('submit')).toBeUndefined()
+    await view.rerender({ instanceLoading: false })
+    await waitFor(() => expect(panel.getByRole('textbox', { name: /^Name\b/ })).toBeTruthy())
+    expect((panel.getByRole('textbox', { name: /^Name\b/ }) as HTMLInputElement).value).toBe(
+      'eu-storefront'
+    )
   })
 })
 

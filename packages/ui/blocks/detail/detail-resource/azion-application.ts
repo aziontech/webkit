@@ -12,7 +12,7 @@ export interface AzionApplication {
   last_modified: string
 }
 
-export const AZION_APPLICATION_UNAVAILABLE: readonly ResourceDetailFact[] = [
+const AZION_APPLICATION_UNAVAILABLE: readonly ResourceDetailFact[] = [
   'deployment',
   'domains',
   'status',

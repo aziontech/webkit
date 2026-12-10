@@ -207,6 +207,67 @@ describe('NavigationMenu', () => {
       })
     })
 
+    describe('current page by activeKey (navigation-menu.vue)', () => {
+      const ActiveKeyMenu = defineComponent({
+        components: COMPONENTS,
+        setup: () => ({ current: ref('pricing') }),
+        template: `
+          <div>
+            <button type="button" data-testid="go-docs" @click="current = 'docs'">Docs page</button>
+            <button type="button" data-testid="go-products" @click="current = 'products'">Products page</button>
+            <NavigationMenu aria-label="Primary" :active-key="current" :model-value="'products'">
+              <NavigationMenuList>
+                <NavigationMenuItem value="products">
+                  <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+                  <NavigationMenuContent keep-mounted>
+                    <NavigationMenuLink href="/products/functions">Functions</NavigationMenuLink>
+                    <NavigationMenuItem layout="entry" value="docs" href="/docs">Docs entry</NavigationMenuItem>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem value="pricing">
+                  <NavigationMenuLink href="/pricing">Pricing</NavigationMenuLink>
+                </NavigationMenuItem>
+                <NavigationMenuItem value="docs">
+                  <NavigationMenuLink href="/docs">Docs</NavigationMenuLink>
+                </NavigationMenuItem>
+              </NavigationMenuList>
+              <NavigationMenuViewport />
+            </NavigationMenu>
+          </div>
+        `
+      })
+
+      const currentPages = () =>
+        Array.from(document.querySelectorAll('[aria-current="page"]')).map((el) =>
+          el.textContent?.trim()
+        )
+
+      it('marks the link of the item whose value matches activeKey, and moves it', async () => {
+        const view = render(ActiveKeyMenu)
+
+        await waitFor(() => expect(currentPages()).toEqual(['Pricing']), {
+          timeout: OPEN_TIMEOUT
+        })
+
+        await fireEvent.click(view.getByTestId('go-docs'))
+
+        await waitFor(() => expect(currentPages().sort()).toEqual(['Docs', 'Docs entry']), {
+          timeout: OPEN_TIMEOUT
+        })
+      })
+
+      it('never marks the links of an open panel through the panel item value', async () => {
+        const view = render(ActiveKeyMenu)
+
+        await fireEvent.click(view.getByTestId('go-products'))
+
+        await waitFor(() => expect(document.body.textContent).toContain('Functions'), {
+          timeout: OPEN_TIMEOUT
+        })
+        await waitFor(() => expect(currentPages()).toEqual([]), { timeout: OPEN_TIMEOUT })
+      })
+    })
+
     describe('overlay open via injected root state + Teleport', () => {
       it('clicking a submenu trigger opens the menu, flips aria-expanded/data-state, and teleports the panel to body', async () => {
         const { getByRole, getByTestId } = renderTree(COMPOSED)

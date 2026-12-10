@@ -11,7 +11,6 @@
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import { Toaster } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
   import { computed } from 'vue'
@@ -90,6 +89,7 @@
 
 <template>
   <ConsoleLayoutRoot
+    data-block="shell/shell-console"
     :navigation="navigation"
     :account="account"
     active-id="applications"
@@ -129,6 +129,7 @@
             variant="primary"
             size="medium"
             :aria-label="copy.create"
+            href="/create"
           />
         </Tooltip>
         <Tooltip
@@ -150,6 +151,7 @@
           variant="primary"
           size="medium"
           icon="az az-circle-plus"
+          href="/create"
         />
         <HighlightButton
           :label="copy.agent"
@@ -377,6 +379,5 @@
         </div>
       </div>
     </slot>
-    <Toaster position="bottom-end" />
   </ConsoleLayoutRoot>
 </template>

@@ -83,6 +83,7 @@
 
 <template>
   <Card
+    data-block="account/account-payment-method-card"
     :title="copy.title"
     :padded="false"
     class="w-full max-w-(--layout-measure-form)"

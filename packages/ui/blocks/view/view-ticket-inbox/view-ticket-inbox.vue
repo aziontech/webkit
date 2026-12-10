@@ -294,7 +294,10 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="view/view-ticket-inbox"
+    :now="clock"
+  >
     <div class="layout-boundary">
       <div class="layout-column flex min-h-full flex-col">
         <PageHeader

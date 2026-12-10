@@ -1,7 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
-import { gitState, LEGACY_HUSKY_HOOK_MARKER, wantsGitHooks } from '../init/git-hooks.js'
+import { appLayout, srcLabel } from '../app-layout.js'
+import {
+  gitState,
+  HUSKY_HOOK_MARKER,
+  LEGACY_HUSKY_HOOK_MARKER,
+  stylelintLine,
+  wantsGitHooks
+} from '../init/git-hooks.js'
 import { read } from '../init/project-files.js'
 
 function gitRootDir(projectDir, git) {
@@ -78,7 +85,16 @@ function preCommitCheck(hooks, found) {
       'warn',
       `${prefix}.husky/pre-commit lints the whole tree, build output included (\`npx ` +
         `stylelint "**/*…"\`), so the first commit after a build fails on compiled CSS — re-run ` +
-        `\`npx @aziontech/ui init\` to lint \`src/\` only.`
+        `\`npx @aziontech/ui init\` to lint the app source only.`
+    ]
+  }
+  const layout = appLayout(hooks.projectDir)
+  const wanted = stylelintLine(layout.srcDir)
+  if (found.hook.includes(HUSKY_HOOK_MARKER) && !found.hook.includes(wanted)) {
+    return [
+      'warn',
+      `${prefix}.husky/pre-commit lints src/, but the app source is ${srcLabel(layout)} ` +
+        `(${layout.srcReason}) — re-run \`npx @aziontech/ui init\` to point it there.`
     ]
   }
   return ['ok', `${prefix}.husky/pre-commit lints on commit`]

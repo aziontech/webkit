@@ -53,8 +53,10 @@ gate with the `validate-naming` hook.
 
 Read the benchmarks for anatomy, props, states and the keyboard map (Cloudscape
 `index.html.md`, shadcn, the UI SDK behaviour notes in `packages/ui/docs/reviews/ui-sdk-behavior.md`).
-Then look for what already does the job: the [`reuse-audit`](../skills/reuse-audit/SKILL.md) skill,
-the MCP `search_components`, `suggest_component` and `search_blocks`, and `catalog.json#aliases`.
+Then look for what already does the job: the [`reuse-audit`](../skills/reuse-audit/SKILL.md) skill
+(here on the issue's intent and acceptance criteria; `/component-create` runs it again on the spec),
+the shared composables in `packages/ui/src/composables/` (a formatter such as `useLocale().formatFileSize`
+is a reason to wrap, not to write again), the MCP `search_components`, `suggest_component` and `search_blocks`, and `catalog.json#aliases`.
 From a shell with no MCP client the CLI reads the same catalog:
 `node packages/ui/src/cli/cli.js search "<words>"` (blocks, components and examples) and
 `node packages/ui/src/cli/cli.js view <id>` (a block or a component, as `get_block` and
@@ -74,7 +76,8 @@ A component starts as `.specs/<name>.md` in `status: draft` and `stability: prev
 [`spec-create`](../skills/spec-create/SKILL.md) from [`.specs/_template.md`](../../.specs/_template.md)
 (template 2: Internationalization, Right-to-left, Responsive and Performance are required). The
 spec is the contract ([`no-invention`](../rules/no-invention.md)): its Props, Events, Slots, States
-and Accessibility tables are what the code and the tests must match. Its Purpose, When to use and
+and Accessibility tables are what the code and the tests must match. Its `## Examples` section holds
+the example list and nothing else: `check:complete` counts every bullet there as an example. Its Purpose, When to use and
 When not to use feed the catalog. A block starts as a brief instead, written to
 `contributing/logs/<block-id>-brief.md` (gitignored; [`/block-new`](../commands/block-new.md)
 step 3): the draft `block.json`, one line per region naming its components, the variant list, the
@@ -92,7 +95,13 @@ component file is written before the spec is approved).
 A second agent, [`spec-reviewer`](../agents/spec-reviewer.md), runs its fixed checklist on the
 spec, the issue and the research notes, never on the author's conversation (block mode for a
 brief). On `approve`, [`spec-validate`](../skills/spec-validate/SKILL.md) writes the checksum and
-moves the spec to `approved`; a brief has no checksum, so `spec-validate` does not run on it. The
+moves the spec to `approved`; a brief has no checksum, so `spec-validate` does not run on it. Do not
+reformat a spec after its checksum (Prettier on `.specs/` realigns its tables, and neither the
+`format` gate nor the commit hook touches the folder): any byte of the body changed fails
+`spec-integrity`. A change to an approved
+spec (a review finding, a measured budget) bumps `spec_version`, goes back to a fresh reviewer when it
+changes the API, and gets a new checksum from `bodyChecksum` in
+[`spec.mjs`](../hooks/lib/spec.mjs), the function the hooks compare against. The
 third `return` on the same spec or brief stops the run; an `approve` on the third review passes.
 
 - **Do:** spawn a fresh reviewer after each revision.
@@ -106,7 +115,13 @@ pull request.
 [`/component-create`](../commands/component-create.md) writes the component from the approved
 spec, phase by phase, through isolated sub-agents; for a block, write `block.json`, `sample.ts`
 (it may import its record types from the page before the page exists), `parts/`, the page SFC,
-`variants/` and `guidelines.md`, in that order ([`blocks`](../rules/blocks.md)). The write-time
+`variants/` and `guidelines.md`, in that order ([`blocks`](../rules/blocks.md)). Write the root `.vue` first
+and its `<name>.test.ts` right after: `validate-references` blocks a test whose import does not exist
+yet, and `enforce-test-exists` reports the `.vue` until its test is there. Built-in strings go in
+their own `src/locales/en/<component>.ts` (one group), which `en.ts` imports, re-exports and adds
+to its catalog object, and once in `pt-BR.ts` and `es.ts`. When the component is written, the spec moves from
+`approved` to `implemented` (`spec-integrity` fails a shipped component whose spec is still
+`approved`). The write-time
 hooks do not type-check a prop value (`<Input type="url">` passes them), so run
 `pnpm typecheck:ui:tests` (the `types-tests` gate) on a block before step 8. The code follows the
 checklist of its kind below. Tokens come from [`TOKENS.md`](./TOKENS.md) and
@@ -131,7 +146,9 @@ is `src/test/blocks/<group>/<block>.test.ts` and every block has one (`check:blo
 is a wrapper, so `emitted()` on it sees nothing: render the page with the variant's props to
 assert its events. Vitest in the
 browser, every state, the keyboard map, axe, focus trap and return for an overlay, and the
-`dir="rtl"` case. Every row of the spec's Props, v-model, Events, Slots, the `data-*` attributes of
+`dir="rtl"` case. A test in another language renders under `ConfigProvider` with
+`catalogs: LOCALES` (from `src/test/locales`); without the catalogs every locale falls back to
+English. Every row of the spec's Props, v-model, Events, Slots, the `data-*` attributes of
 its States and the keys of its Accessibility section is named by a test.
 
 - **Do:** query by role and accessible name, and run the shared WAI-ARIA pattern check where the
@@ -152,7 +169,10 @@ spec lists, the first `default.vue`. The set is the default, one composite examp
 `@aziontech/ui/*`, `@aziontech/icons` and `vue`, uses the sample data of
 [`example-data`](../rules/example-data.md), and starts closed when the component opens and closes
 ([`azion-ui-overlays-closed-on-load`](../../rules/azion-ui-overlays-closed-on-load.md)). The docs
-page, the catalog, the MCP and the visual test of the first example all follow from these files.
+page, the catalog, the MCP and the visual test of the first example all follow from these files; the
+visual baseline of the first example does not: it comes from the Visual baselines workflow on the
+pushed branch ([`/baselines-regenerate`](../commands/baselines-regenerate.md)), so `complete` stays
+red on a branch that was never pushed.
 
 - **Do:** show the component in its resting state and let the reader open it.
 - **Don't:** add a Figma link, a docs-only helper or a permutation the spec did not list.
@@ -164,11 +184,15 @@ the `examples-lint` gate and the `overlays-closed-on-load` test.
 
 Regenerate what the files feed (`pnpm --filter @aziontech/ui build:exports` and `build:catalog`,
 which writes `catalog.json`, `catalog/` and `llms/`), add the `.size-limit.json` entry
-([`bundle-budget`](../rules/bundle-budget.md)) and run every gate:
+([`bundle-budget`](../rules/bundle-budget.md)) at the measured size plus about 10 % (measure one
+entry with `node scripts/check-size.mjs <name>`; it counts every shared module the entry imports,
+`useLocale` and `cn` included) and run every gate:
 `pnpm --filter @aziontech/ui run gates`, with lint, types, format, size, the server render and the
 Vitest browser run of the new files. To replay the write-time hooks on this change only, pass the
 base: `node contributing/scripts/hooks-on-diff.mjs --base HEAD` (uncommitted work) or
-`--base <first commit>^`; the default diffs the whole branch against `main`. A new block adds
+`--base <first commit>^`; the default diffs the whole branch against `main`. Add `--pipeline` for a
+new component: outside a Claude Code session `enforce-component-create` has no transcript to read
+and blocks every new `.vue` without it. A new block adds
 about 100 KB to the npm package (its files, `llms/blocks/` and the catalog), which the `toolkit`
 gate holds to `scripts/package-size-budget.json`; raise it only with a `Budget-raise:` line in
 `packages/ui/docs/reviews/size-budgets-v6.md` ([`bundle-budget`](../rules/bundle-budget.md)).
@@ -231,8 +255,8 @@ block is a block.
 
 ### Component
 
-- Spec approved, template 2, `stability: preview` ([`no-invention`](../rules/no-invention.md);
-  `spec-integrity`, `spec-template`).
+- Spec approved before the build and `implemented` once the component is written, template 2,
+  `stability: preview` ([`no-invention`](../rules/no-invention.md); `spec-integrity`, `spec-template`).
 - Name, part words and file names ([`naming`](../rules/naming.md); `naming`), prop names and
   values from [`prop-vocabulary`](../rules/prop-vocabulary.md) (`naming`, `authoring`).
 - Folder and script order ([`component-structure`](../rules/component-structure.md)); flat
@@ -242,7 +266,10 @@ block is a block.
   `(event, item)` payloads ([`event-payloads`](../rules/event-payloads.md)), typed slots
   ([`slots`](../rules/slots.md)), composables that return `readonly`
   ([`composables`](../rules/composables.md)); `validate-spec-compliance`, `authoring`.
-- Own root, `href` switches link and button, `$attrs` merged with `cn`, no `as` prop
+- Own root, `href` switches link and button, `$attrs` on the root (merged with `cn` only when a
+  consumer class must override a utility of the root: `cn` adds tailwind-merge, about 10 KB, to the
+  entry), the `data-testid` fallback read with a `typeof` check, not an `as` cast (`assertions`), no
+  `as` prop
   ([`root-element`](../rules/root-element.md)); state on `data-*`
   ([`component-states`](../rules/component-states.md)); `data-testid` is its own name
   ([`testid`](../rules/testid.md)).
@@ -260,7 +287,7 @@ block is a block.
 - Motion from the theme with `motion-reduce:`, a decorative loop that settles
   ([`azion-ui-motion`](../../rules/azion-ui-motion.md); `validate-spec-compliance`); logical sides
   and no double flip under `dir="rtl"` ([`azion-ui-direction`](../../rules/azion-ui-direction.md)).
-- Every built-in string in `src/locales/en.ts`, `pt-BR.ts` and `es.ts`
+- Every built-in string in `src/locales/en/<component>.ts` (listed in `en.ts`), `pt-BR.ts` and `es.ts`
   ([`azion-ui-strings`](../../rules/azion-ui-strings.md); `toolkit`).
 - An owner in `src/eslint-plugin/owners.json` for each native control or widget role it renders
   (`quality-lint`).
@@ -271,7 +298,9 @@ block is a block.
 - Files, functions and props inside the [`CODE_QUALITY.md`](./CODE_QUALITY.md) § 3.1 limits and no
   new look-alike pair (`maintainability`, `look-alikes`, `duplication`, `assertions`).
 - `catalog.json`, `catalog/` and `llms/` regenerated (`catalog`, `llms`) and the visual baseline of
-  the first example committed (`complete`; the `visual` job compares light and dark).
+  the first example committed from the Visual baselines workflow
+  ([`/baselines-regenerate`](../commands/baselines-regenerate.md); `complete`; the `visual` job
+  compares light and dark).
 
 ### Composition component
 
@@ -288,7 +317,11 @@ Only when the reader must reorder or leave out parts; otherwise stay one compone
 
 ### Content component
 
-A diagram, table, callout, card, stats, quote, logos, code or chart is used in three channels.
+A diagram, table, callout, card, stats, quote, logos, code or chart is used in three channels. The
+word means the channel registry, not the `content` folder: every component in `chart/`, `code/`,
+`docs/` and `marketing/` and each entry of `CONTENT_CHANNELS` in
+`packages/ui/scripts/lib/content-channels.mjs`. An inline atom in `content/` (a size, an amount, a
+timestamp) is not one; its spec says so in Purpose or Best practices.
 
 - Works through `app` (Vue import), `docs` (a `DocMarkdown` tag) and `site` (a page JSON entry),
   unless the channel registry in `packages/ui/scripts/lib/content-channels.mjs` records why not
@@ -326,7 +359,8 @@ A piece readers see on the docs site.
 A screen an agent copies with `azion-ui add` ([`blocks`](../rules/blocks.md)).
 
 - `packages/ui/blocks/<group>/<group>-<what>/` with `block.json` (intents in English and pt-BR,
-  skills, `stability: "preview"`), the page SFC, `sample.ts`, `variants/` and `guidelines.md`
+  skills, `stability: "preview"`, the official Azion `products` the block and each variant draw,
+  and `aliases` for a generic variant named after a product, such as `Workload` for `Service`), the page SFC, `sample.ts`, `variants/` and `guidelines.md`
   (`blocks`, `naming`).
 - The page takes its data through typed props, a left-out prop renders `sample.ts`, and it fakes
   no backend; a variant imports the page and passes props (`blocks`, `duplication`).

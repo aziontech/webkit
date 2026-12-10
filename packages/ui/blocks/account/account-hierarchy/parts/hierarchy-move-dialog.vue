@@ -71,7 +71,9 @@
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
-            moving.length === 1 ? copy.moveTitle(moving[0].name) : copy.moveManyTitle(moving.length)
+            moving.length === 1
+              ? copy.moveTitle(moving[0]?.name ?? '')
+              : copy.moveManyTitle(moving.length)
           }}</DialogTitle>
           <DialogDescription>
             {{ copy.moveDescription }}

@@ -3,7 +3,7 @@ name: settings-row
 category: layout
 structure: monolithic
 status: implemented
-checksum: 18370650a3bf4566eb28670517b35bc29e2831a995c8f0d5319f25ec222906f0
+checksum: 0b021c5c4f4e5787719f1a73ce8f2c91f80f0559fdf8b972d23cd8b5e2715c53
 spec_version: 10
 created: 2026-11-10
 last_updated: 2026-11-25
@@ -18,7 +18,7 @@ One setting inside a flush `Card`: an `Item` whose content carries the title and
 ## When to use
 
 - Every row of a settings card: account settings, build settings, create pages, resource settings.
-- A field with a validation message under it (put the `FieldError` in the default slot after the control).
+- A field with a validation message under it (put a `Field` holding the control and its `Field.Error` in the default slot; the row title stays the label).
 
 ## When NOT to use
 
@@ -30,7 +30,7 @@ One setting inside a flush `Card`: an `Item` whose content carries the title and
 
 - `settings-group` — the band the card of rows sits in.
 - `item` — the row primitive it renders; place rows in an `Item.List` inside the card.
-- `field-error` — the required or invalid message under the control.
+- `field` — wraps a validated control and its `Field.Error` message under it.
 
 ## Best practices
 

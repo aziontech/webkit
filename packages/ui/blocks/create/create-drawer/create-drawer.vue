@@ -175,7 +175,7 @@
 
   watch(
     () => [fullDomain.value, form.kind],
-    ([host, kind]) => {
+    ([host = '', kind]) => {
       if (kind === 'free') {
         form.certificate = ''
         return
@@ -268,6 +268,7 @@
   </slot>
 
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     :title="drawerTitle"
     :description="description || copy.intro"
@@ -413,6 +414,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

@@ -18,17 +18,17 @@
   },
   "dependencies": {
     "@aziontech/icons": "workspace:*",
-    "vue": "^3.5.29",
+    "vue": "^3.5.34",
     "vue3-colorpicker": "^2.3.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-vue": "^6.0.11",
-    "eslint": "^9.39.3",
+    "eslint": "^10.16.0",
     "happy-dom": "^21.0.4",
-    "prettier": "^3.9.4",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.4.1",
-    "vitest": "^4.1.12"
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -4,6 +4,7 @@
 
 <template>
   <div
+    data-block="state/state-page-skeleton"
     aria-busy="true"
     class="layout-column layout-boundary relative flex min-h-full flex-col"
   >

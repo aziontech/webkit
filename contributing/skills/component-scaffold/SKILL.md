@@ -107,7 +107,10 @@ packages/ui/src/components/<category>/<name>/
      }>()
 
      const attrs = useAttrs()
-     const testId = computed<string>(() => (attrs['data-testid'] as string | undefined) ?? '<name>')
+     const testId = computed<string>(() => {
+       const id = attrs['data-testid']
+       return typeof id === 'string' ? id : '<name>'
+     })
 
      const ROOT_CLASS =
        'relative inline-flex items-center justify-center whitespace-nowrap rounded-(--shape-button) ' +

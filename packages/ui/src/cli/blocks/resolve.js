@@ -11,7 +11,10 @@ function findVariant(meta, wanted) {
   if (n === normalize(meta.primary?.name) || n === 'primary') return null
   return (
     (meta.variants || []).find(
-      (v) => normalize(v.name) === n || normalize(basename(v.file, '.vue')) === n
+      (v) =>
+        normalize(v.name) === n ||
+        normalize(basename(v.file, '.vue')) === n ||
+        (v.aliases || []).some((alias) => normalize(alias) === n)
     ) || undefined
   )
 }

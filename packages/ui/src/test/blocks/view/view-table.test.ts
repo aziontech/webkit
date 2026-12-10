@@ -1,13 +1,17 @@
+import { userEvent } from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import { sampleFetch } from '../../../../blocks/view/view-table/lib/sample-fetch'
 import { sampleResources } from '../../../../blocks/view/view-table/sample'
 import TableViewDeployments from '../../../../blocks/view/view-table/variants/deployments.vue'
 import TableViewEmpty from '../../../../blocks/view/view-table/variants/empty.vue'
 import TableViewFailed from '../../../../blocks/view/view-table/variants/error.vue'
 import TableViewLoading from '../../../../blocks/view/view-table/variants/loading.vue'
+import TableViewServer from '../../../../blocks/view/view-table/variants/server.vue'
 import ViewTable from '../../../../blocks/view/view-table/view-table.vue'
+import type { CollectionFetchParams } from '../../../composables/use-collection'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -57,7 +61,9 @@ describe('view/view-table block', () => {
   it('shows the skeleton table with the filter disabled while loading', () => {
     const view = render(TableViewLoading)
     expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()
-    expect(view.getByRole('button', { name: 'Download CSV' }).hasAttribute('disabled')).toBe(true)
+    const download = view.getByRole('button', { name: 'Download CSV' })
+    expect(download.getAttribute('aria-disabled')).toBe('true')
+    expect(download.getAttribute('title')).toBe('Available once the list loads.')
   })
 
   it('keeps the rows on screen while a refresh loads, and spins only the Refresh button', async () => {
@@ -156,6 +162,25 @@ describe('view/view-table block', () => {
         expect(document.activeElement?.textContent).toContain(nextName)
       })
       expect(view.emitted<unknown[]>('delete')).toHaveLength(1)
+    })
+
+    it('reaches the row menu by keyboard and returns focus to its trigger when the delete is canceled', async () => {
+      const user = userEvent.setup()
+      render(ViewTable)
+      await waitFor(() => expect(bodyRows().length).toBeGreaterThan(2))
+      const row = bodyRows()[1]!
+      const trigger = row.querySelector<HTMLElement>('[data-testid="table-cell-actions__trigger"]')!
+      row.focus()
+      for (let step = 0; step < 8 && document.activeElement !== trigger; step++)
+        await user.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(trigger)
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(document.body.querySelector('[role=menu]')).not.toBeNull())
+      await user.keyboard('{End}{Enter}')
+      await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).not.toBeNull())
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
+      await waitFor(() => expect(document.activeElement).toBe(trigger))
     })
 
     it('opens the focused row on Enter as View details does', async () => {
@@ -267,5 +292,45 @@ describe('view/view-table delete with app-owned resources (A7-R6-4)', () => {
     await view.rerender({ resources: resources.slice(1), deleting: false })
     await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
     expect(resourceNames(document.body)).not.toContain(doomed)
+  })
+})
+
+describe('view/view-table#Server', () => {
+  it('pages, sorts and filters through fetch and counts the server total', async () => {
+    const calls: CollectionFetchParams[] = []
+    const answer = sampleFetch(sampleResources)
+    const fetch = (params: CollectionFetchParams) => {
+      calls.push(params)
+      return answer(params)
+    }
+    const view = render(ViewTable, { props: { fetch } })
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
+    expect(calls[0]).toMatchObject({ page: 1, pageSize: 10 })
+    expect(view.container.textContent).toContain(String(sampleResources.length))
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    await waitFor(() => expect(calls.length).toBeGreaterThan(1))
+    expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
+  })
+
+  it('renders the Server variant from the sample answer', async () => {
+    const view = render(TableViewServer)
+    await waitFor(() =>
+      expect(resourceNames(view.container as HTMLElement)[0]).toMatch(/resource-/)
+    )
+  })
+
+  it('shows the error alert when fetch rejects, and Retry fetches again', async () => {
+    let attempts = 0
+    const fetch = async () => {
+      attempts += 1
+      throw new Error('503')
+    }
+    const view = render(ViewTable, { props: { fetch } })
+    await waitFor(() =>
+      expect(view.container.textContent).toContain('The resources could not load.')
+    )
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(attempts).toBe(2))
+    expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 })

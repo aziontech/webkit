@@ -1,6 +1,6 @@
 # Story Index Section
 
-> Every success story of a company as one filterable library. A left-aligned title sits over a toolbar — a search field and one select per facet (industry, solution, product) on one row, each starting with an option that clears it — then a grid of story cards and a load-more button that reveals the next page. Below `lg` the toolbar folds to the search field (with its shorter placeholder) and a filter button that reveals the selects, with each applied facet listed under it as a removable chip. A select with more than seven options gains an option search. Each card is one link named by its company: the client mark in a single ink, the story's category as an overline, its description and a read cue whose arrow nudges on hover. The grid runs one column on phones, two from `sm` and three from `lg`. Search and facets combine; when nothing matches, an empty state offers to clear every filter. With no story published at all (`items` empty) the toolbar is not drawn, since a search or a filter could only return nothing. It is a page section — the site places it from a `{ _id: 'story-index-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `input`, `select`, `chip`, `button` and `empty-state`; the search, the facet selections, each select's own option search and the page count are local state, and facets can be seeded from the URL query.
+> Every success story of a company as one filterable library. A left-aligned title sits over a toolbar — a search field and one select per facet (industry, solution, product) on one row, each starting with an option that clears it — then a grid of story cards and a load-more button that reveals the next page. Below `lg` the toolbar folds to the search field (with its shorter placeholder) and a filter button that reveals the selects, with each applied facet listed under it as a removable chip. A select with more than seven options gains an option search. Each card is one link named by its company and the words it shows: the client mark in a single ink, the story's category as an overline, its description and a read cue whose arrow nudges on hover. The grid runs one column on phones, two from `sm` and three from `lg`. Search and facets combine; when nothing matches, an empty state offers to clear every filter. With no story published at all (`items` empty) the toolbar is not drawn, since a search or a filter could only return nothing. It is a page section — the site places it from a `{ _id: 'story-index-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `input`, `select`, `chip`, `button` and `empty-state`; the search, the facet selections, each select's own option search and the page count are local state, and facets can be seeded from the URL query.
 
 - Import: `import StoryIndexSection from '@aziontech/ui/story-index-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -42,7 +42,7 @@
 | `defaultQuery` | `string` | `''` | false | Seeds the search field on first render; the visitor can edit or clear it like a typed search. |
 | `emptyTitle` | `string` | `''` | false | Message of the no-match state; the state renders only with it. |
 | `emptyActionLabel` | `string` | `''` | false | Label of the no-match state's button that clears every filter; no button renders without it. |
-| `linkLabel` | `string` | `''` | false | Read cue at the foot of each card, also the lead of its accessible name. |
+| `linkLabel` | `string` | `''` | false | Read cue at the foot of each card, also the end of its accessible name. |
 | `moreLabel` | `string` | `''` | false | Label of the load-more button under the grid; without it every match is listed and no button renders. |
 | `pageSize` | `number` | `12` | false | Stories listed per page when `moreLabel` is set; the load-more button reveals the next page. |
 | `filterLabel` | `string` | `''` | false | Label of the filter button below `lg`; empty uses the locale catalog (`Filters`). |
@@ -68,7 +68,7 @@
 
 - Visible focus: every card shows an inset `focus-visible` ring; the field, selects and buttons own theirs.
 - Keyboard map: `Tab` moves through the filter button (below `lg`), the search field, each select, the applied-filter chips, the cards and the load-more button; the selects own their keyboard map.
-- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `search` landmark; the field is named by `searchAriaLabel` and each select trigger by its facet `label`; the list is named by `ariaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; each card link is named `linkLabel: client name`, followed by `(opens in a new tab)` when its `target` is `_blank`, its mark decorative (`alt=""`) and its read cue `aria-hidden`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
+- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `search` landmark; the field is named by `searchAriaLabel` and each select trigger by its facet `label`; the list is named by `ariaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; each card link is named `client name, category, description, linkLabel`, which holds the words the card shows in their order so speech input reaches it by what it reads, followed by `(opens in a new tab)` when its `target` is `_blank`, its mark decorative (`alt=""`) and its read cue `aria-hidden`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
 - Touch target ≥40×40 px — every card is a full-cell link.
@@ -104,199 +104,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import axurExtendedReversed from '@aziontech/ui/assets/axur-extended-reversed.svg'
-  import exameExtendedReversed from '@aziontech/ui/assets/exame-extended-reversed.svg'
-  import gpaExtendedReversed from '@aziontech/ui/assets/gpa-extended-reversed.svg'
-  import StoryIndexSection from '@aziontech/ui/story-index-section'
-</script>
-
-<template>
-  <StoryIndexSection
-    anchor="cases"
-    title="Companies building with Azion"
-    aria-label="Success stories"
-    link-label="Read story"
-    more-label="Load more"
-    :items="[
-      {
-        id: 'case-gpa',
-        href: '/site/success-cases/gpa',
-        client: { name: 'GPA', logo: gpaExtendedReversed },
-        category: 'Retail',
-        description:
-          'Grupo Pão de Açúcar (GPA) solved a targeted DNS attack, secured 100+ critical applications in 15 days, and reduced costs by 30%.',
-        facets: { industry: ['Retail'], solution: ['Secure'] }
-      },
-      {
-        id: 'case-axur',
-        href: '/site/success-cases/axur',
-        client: { name: 'Axur', logo: axurExtendedReversed },
-        category: 'Tech',
-        description:
-          'See how moving AI inference off managed infrastructure unlocked the fastest automatic takedown in the market.',
-        facets: { industry: ['Tech'], solution: ['Build', 'Secure'] }
-      },
-      {
-        id: 'case-exame',
-        href: '/site/success-cases/exame',
-        client: { name: 'Exame', logo: exameExtendedReversed },
-        category: 'Media',
-        description:
-          'Faster content delivery and resilient infrastructure enabled Exame to handle large traffic spikes during major news events.',
-        facets: { industry: ['Media'], solution: ['Build', 'Deploy'] }
-      }
-    ]"
-    :facets="[
-      {
-        id: 'industry',
-        label: 'Industry',
-        allLabel: 'All industries',
-        options: [
-          { value: 'Media', label: 'Media' },
-          { value: 'Retail', label: 'Retail' },
-          { value: 'Tech', label: 'Tech' }
-        ]
-      },
-      {
-        id: 'solution',
-        label: 'Solution',
-        allLabel: 'All solutions',
-        options: [
-          { value: 'Build', label: 'Build' },
-          { value: 'Deploy', label: 'Deploy' },
-          { value: 'Secure', label: 'Secure' }
-        ]
-      }
-    ]"
-    search-placeholder="Search by company or story"
-    search-aria-label="Search success stories"
-    empty-title="No stories match these filters."
-    empty-action-label="View all success stories"
-  />
-</template>
-```
-
-### NoResults
-
-```vue
-<script setup>
-  import StoryIndexSection from '@aziontech/ui/story-index-section'
-</script>
-
-<template>
-  <StoryIndexSection
-    anchor="cases"
-    title="Companies building with Azion"
-    aria-label="Success stories"
-    :items="[]"
-    :facets="[
-      {
-        id: 'industry',
-        label: 'Industry',
-        allLabel: 'All industries',
-        options: [
-          { value: 'Media', label: 'Media' },
-          { value: 'Retail', label: 'Retail' },
-          { value: 'Tech', label: 'Tech' }
-        ]
-      },
-      {
-        id: 'solution',
-        label: 'Solution',
-        allLabel: 'All solutions',
-        options: [
-          { value: 'Build', label: 'Build' },
-          { value: 'Deploy', label: 'Deploy' },
-          { value: 'Secure', label: 'Secure' }
-        ]
-      }
-    ]"
-    search-placeholder="Search by company or story"
-    search-short-placeholder="Search stories"
-    search-aria-label="Search success stories"
-    empty-title="No success stories published yet."
-  />
-</template>
-```
-
-### Paged
-
-```vue
-<script setup>
-  import axurExtendedReversed from '@aziontech/ui/assets/axur-extended-reversed.svg'
-  import exameExtendedReversed from '@aziontech/ui/assets/exame-extended-reversed.svg'
-  import gpaExtendedReversed from '@aziontech/ui/assets/gpa-extended-reversed.svg'
-  import StoryIndexSection from '@aziontech/ui/story-index-section'
-</script>
-
-<template>
-  <StoryIndexSection
-    anchor="cases"
-    title="Companies building with Azion"
-    aria-label="Success stories"
-    link-label="Read story"
-    more-label="Load more"
-    :page-size="2"
-    :items="[
-      {
-        id: 'case-gpa',
-        href: '/site/success-cases/gpa',
-        client: { name: 'GPA', logo: gpaExtendedReversed },
-        category: 'Retail',
-        description:
-          'Grupo Pão de Açúcar (GPA) solved a targeted DNS attack, secured 100+ critical applications in 15 days, and reduced costs by 30%.',
-        facets: { industry: ['Retail'], solution: ['Secure'] }
-      },
-      {
-        id: 'case-axur',
-        href: '/site/success-cases/axur',
-        client: { name: 'Axur', logo: axurExtendedReversed },
-        category: 'Tech',
-        description:
-          'See how moving AI inference off managed infrastructure unlocked the fastest automatic takedown in the market.',
-        facets: { industry: ['Tech'], solution: ['Build', 'Secure'] }
-      },
-      {
-        id: 'case-exame',
-        href: '/site/success-cases/exame',
-        client: { name: 'Exame', logo: exameExtendedReversed },
-        category: 'Media',
-        description:
-          'Faster content delivery and resilient infrastructure enabled Exame to handle large traffic spikes during major news events.',
-        facets: { industry: ['Media'], solution: ['Build', 'Deploy'] }
-      }
-    ]"
-    :facets="[
-      {
-        id: 'industry',
-        label: 'Industry',
-        allLabel: 'All industries',
-        options: [
-          { value: 'Media', label: 'Media' },
-          { value: 'Retail', label: 'Retail' },
-          { value: 'Tech', label: 'Tech' }
-        ]
-      },
-      {
-        id: 'solution',
-        label: 'Solution',
-        allLabel: 'All solutions',
-        options: [
-          { value: 'Build', label: 'Build' },
-          { value: 'Deploy', label: 'Deploy' },
-          { value: 'Secure', label: 'Secure' }
-        ]
-      }
-    ]"
-    search-placeholder="Search by company or story"
-    search-short-placeholder="Search stories"
-    search-aria-label="Search success stories"
-    empty-title="No stories match these filters."
-    empty-action-label="View all success stories"
-  />
-</template>
-```
+- Default: `examples/story-index-section/default.vue`
+- NoResults: `examples/story-index-section/no-results.vue`
+- Paged: `examples/story-index-section/paged.vue`

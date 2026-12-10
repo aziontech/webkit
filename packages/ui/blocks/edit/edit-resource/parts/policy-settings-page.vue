@@ -50,8 +50,10 @@
 
 <template>
   <SettingsTabPage
+    data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="samplePolicyTabs"
+    :name="samplePolicy.name"
     :title="copy.settingsTitle"
     :description="copy.policyDescription"
     docs-href="https://example.com/docs/security-policies"

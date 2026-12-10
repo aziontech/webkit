@@ -15,7 +15,8 @@ export const inferType = (values: string[]) => {
 
 export const parseCsv = (text: string): { headers: string[]; rows: CsvRow[] } | null => {
   const lines = text.split(/\r?\n/).filter((line) => line.trim())
-  const headers = lines.length ? splitCsvLine(lines[0]) : []
+  const [first] = lines
+  const headers = first ? splitCsvLine(first) : []
   if (!headers.length || headers.some((header) => !header)) return null
   const rows = lines
     .slice(1)

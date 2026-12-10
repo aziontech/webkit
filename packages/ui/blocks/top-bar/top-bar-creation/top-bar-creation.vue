@@ -70,7 +70,10 @@
 </script>
 
 <template>
-  <div class="w-full bg-(--bg-canvas)">
+  <div
+    data-block="top-bar/top-bar-creation"
+    class="w-full bg-(--bg-canvas)"
+  >
     <AppHeader :aria-label="copy.headerLabel">
       <AppHeader.Start>
         <Tooltip

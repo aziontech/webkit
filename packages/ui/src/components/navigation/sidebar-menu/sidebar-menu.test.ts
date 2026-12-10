@@ -241,6 +241,30 @@ describe('SidebarMenu', () => {
       ).toBeNull()
     })
 
+    it('moves the current page when activeId changes', async () => {
+      const view = render(SidebarMenu, { props: { groups: GROUPS, activeId: 'end-user' } })
+
+      await view.rerender({ groups: GROUPS, activeId: 'web-browser' })
+
+      expect(view.getByRole('link', { name: 'End User' }).getAttribute('aria-current')).toBeNull()
+      expect(view.getByRole('link', { name: 'Web Browser' }).getAttribute('aria-current')).toBe(
+        'page'
+      )
+    })
+
+    it('shows the new rows when the groups are replaced under the same labels', async () => {
+      const view = render(SidebarMenu, { props: { groups: GROUPS } })
+      const renamed = GROUPS.map((group) => ({
+        ...group,
+        items: group.items.map((item) => ({ ...item, label: `${item.label} v2` }))
+      }))
+
+      await view.rerender({ groups: renamed })
+
+      expect(view.getByRole('link', { name: 'End User v2' })).toBeTruthy()
+      expect(view.queryByRole('link', { name: 'End User' })).toBeNull()
+    })
+
     it('emits navigate with the DOM event first and the activated node second', async () => {
       const events: Array<[globalThis.MouseEvent, SidebarMenuNode]> = []
       const view = render(SidebarMenu, {

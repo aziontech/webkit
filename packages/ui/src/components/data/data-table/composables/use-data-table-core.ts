@@ -1,9 +1,8 @@
-import type { Table as TanstackTable } from '@tanstack/vue-table'
-import { computed, type Ref, type Slots } from 'vue'
+import { computed, type Ref, type ShallowRef, shallowRef, type Slots } from 'vue'
 
 import { useHasListener } from '../../../../composables/use-has-listener'
 import type { TableAppliedFilter, TableColumn, TableDensity } from '../../table/injection-key'
-import type { DataTableRecord, DataTableRow } from '../injection-key'
+import type { DataTableEngine, DataTableRecord, DataTableRow } from '../injection-key'
 import { toColumnDefs } from '../lib/column-meta'
 import { useDataTableEngine } from './use-data-table-engine'
 import { type DataTableExportCsv, useDataTableExport } from './use-data-table-export'
@@ -70,7 +69,7 @@ export interface UseDataTableCoreReturn extends UseDataTableRowsReturn {
   state: UseDataTableStateReturn
   filters: UseDataTableFiltersReturn
   paging: UseDataTablePagingReturn
-  table: TanstackTable<DataTableRecord>
+  table: DataTableEngine
   records: () => DataTableRecord[]
   lean: () => boolean
   tree: () => boolean
@@ -83,7 +82,7 @@ export interface UseDataTableCoreReturn extends UseDataTableRowsReturn {
 
 interface LateBound {
   paging?: UseDataTablePagingReturn
-  leanSlice?: () => DataTableRecord[]
+  leanSlice: ShallowRef<(() => DataTableRecord[]) | undefined>
 }
 
 interface CoreBase {
@@ -95,15 +94,11 @@ interface CoreBase {
   lean: () => boolean
 }
 
-const createTable = (
-  host: DataTableHost,
-  base: CoreBase,
-  late: LateBound
-): TanstackTable<DataTableRecord> => {
+const createTable = (host: DataTableHost, base: CoreBase, late: LateBound): DataTableEngine => {
   const { props } = host
   const columnDefs = computed(() => toColumnDefs(props.columns, props.sortable))
   return useDataTableEngine({
-    data: () => (base.lean() && late.leanSlice ? late.leanSlice() : base.records()),
+    data: () => (base.lean() && late.leanSlice.value ? late.leanSlice.value() : base.records()),
     columns: () => columnDefs.value,
     rowKeyOf: base.rowKeyOf,
     canSelect: (row) => props.selectable && base.isSelectable(row),
@@ -145,7 +140,7 @@ const createBase = (host: DataTableHost, late: LateBound): CoreBase => {
 export function useDataTableCore(host: DataTableHost): UseDataTableCoreReturn {
   const { props, emit } = host
   const hasListener = useHasListener()
-  const late: LateBound = {}
+  const late: LateBound = { leanSlice: shallowRef() }
   const base = createBase(host, late)
   const { records, lean } = base
   const tree = (): boolean => Boolean(props.getSubRows)
@@ -183,7 +178,7 @@ export function useDataTableCore(host: DataTableHost): UseDataTableCoreReturn {
       emit: emit.export
     }),
     hasListener,
-    setLeanSlice: (slice) => (late.leanSlice = slice),
+    setLeanSlice: (slice) => (late.leanSlice.value = slice),
     activateRow: (event, row) => {
       if (props.selectOnRowClick && props.selectable && row.getCanSelect()) row.toggleSelected()
       emit.rowClick(event, row.original)

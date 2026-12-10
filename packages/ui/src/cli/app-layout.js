@@ -26,7 +26,7 @@ const readText = (path) => {
   }
 }
 
-export function normalizeSrcDir(raw) {
+function normalizeSrcDir(raw) {
   const dir = String(raw)
     .trim()
     .replace(/\\/g, '/')

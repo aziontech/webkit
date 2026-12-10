@@ -108,74 +108,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Alert from '@aziontech/ui/alert'
-</script>
-
-<template>
-  <Alert
-    severity="info"
-    label="Your workload finished deploying in 42 seconds."
-    action-label="View workload"
-  />
-</template>
-```
-
-### Severities
-
-```vue
-<script setup>
-  import Alert from '@aziontech/ui/alert'
-</script>
-
-<template>
-  <div class="flex w-full flex-col gap-(--spacing-md)">
-    <Alert
-      severity="info"
-      label="Your workload finished deploying in 42 seconds."
-      action-label="View workload"
-    />
-    <Alert
-      severity="success"
-      label="The certificate was issued and is now serving traffic."
-      action-label="View certificate"
-    />
-    <Alert
-      severity="warning"
-      label="This function is close to its execution time limit."
-      action-label="View limits"
-    />
-    <Alert
-      severity="danger"
-      label="The last deploy failed before reaching the edge."
-      action-label="View logs"
-    />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Alert from '@aziontech/ui/alert'
-</script>
-
-<template>
-  <div class="flex w-full flex-col gap-(--spacing-md)">
-    <Alert
-      severity="info"
-      size="small"
-      label="A small note."
-    />
-    <Alert
-      severity="info"
-      size="medium"
-      label="A medium note."
-    />
-  </div>
-</template>
-```
+- Default: `examples/alert/default.vue`
+- Severities: `examples/alert/severities.vue`
+- Sizes: `examples/alert/sizes.vue`

@@ -39,8 +39,12 @@
     "version loading",
     "version load error",
     "carregando versão",
-    "erro ao carregar versão"
+    "erro ao carregar versão",
+    "read-only version",
+    "read-only settings",
+    "versão somente leitura"
   ],
+  "products": ["Applications"],
   "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
   "primary": {
     "name": "Draft",
@@ -53,6 +57,7 @@
     "azion-version.ts",
     "parts/creating-wire.vue",
     "parts/environment-switcher.vue",
+    "parts/external-tab.vue",
     "parts/revert-diff.vue",
     "parts/settings-panel.vue",
     "parts/version-load-state.vue",
@@ -67,8 +72,15 @@
   "variants": [
     {
       "name": "Deployed",
-      "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.",
-      "file": "variants/deployed.vue"
+      "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the Settings tab read-only (a Read-only `Tag`, an info `Alert` with the reason, the name as text and each switch as a `StatusIndicator`, no disabled controls), and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.",
+      "file": "variants/deployed.vue",
+      "visual": true
+    },
+    {
+      "name": "UnknownState",
+      "summary": "A version whose state the app could not map (`state: 'unknown'`), with `readonly-reason`: the read-only Settings tab carries that reason in its notice, the tag reads Unknown state, and the version bar offers no deploy action.",
+      "file": "variants/unknown-state.vue",
+      "visual": true
     },
     {
       "name": "VersionHistory",
@@ -98,12 +110,14 @@
     {
       "name": "Loading",
       "summary": "The first paint of a version page (`loading` with no `versions`): the trail keeps the resource and the version id, and the workspace is drawn as the `Skeleton` wires of Creating inside a busy status region; the sample never shows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "A version that failed to load (`error`): the same trail, then a danger `Alert` with the message and Retry, which emits `retry`.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Source",
@@ -113,17 +127,20 @@
     {
       "name": "DeviceGroups",
       "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.",
-      "file": "variants/device-groups.vue"
+      "file": "variants/device-groups.vue",
+      "products": ["Applications"]
     },
     {
       "name": "CacheSettings",
       "summary": "The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `Tag`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.",
-      "file": "variants/cache-settings.vue"
+      "file": "variants/cache-settings.vue",
+      "products": ["Cache"]
     },
     {
       "name": "FunctionsInstances",
       "summary": "The draft on its Functions Instances tab: the instances table with the runtime glyph and a link to each function, its arguments and status, and the add or edit `Drawer` with the Name, a function `Select` whose footer is Create function, and the arguments as a `SchemaForm` when the function declares a schema or a JSON `CodeEditor` when it does not.",
-      "file": "variants/functions-instances.vue"
+      "file": "variants/functions-instances.vue",
+      "products": ["Functions"]
     }
   ]
 }

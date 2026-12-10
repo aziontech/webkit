@@ -6,7 +6,7 @@ export const RESOURCE_COPY = {
   tabVersions: 'Versions',
   tabBuild: 'Build',
   tabDeployments: 'Deployments',
-  tabOpensOwnPage: (tab: string) => `${tab} opens on its own page.`,
+  tabLoadsOnOpen: (tab: string) => `${tab} loads when you open its tab.`,
   openTab: (tab: string) => `Open ${tab}`,
   retry: 'Retry',
   loadingResource: 'Loading the resource.',
@@ -48,7 +48,7 @@ export const RESOURCE_COPY = {
   addCustomDomain: 'Add a custom domain',
   serviceId: 'Service ID',
   copyServiceId: 'Copy service ID',
-  showAllHostnames: (count: number) => `Show all ${count} generated hostnames`,
+  showAllHostnames: (count: number) => `+${count - 1}, show all ${count} generated hostnames`,
   generatedHostnames: (count: number) =>
     count === 1 ? '1 generated hostname' : `${count} generated hostnames`,
   environmentMenuHint:

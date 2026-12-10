@@ -212,7 +212,7 @@
     globalThis.addEventListener('resize', readColumnInset, { passive: true })
   })
 
-  onScopeDispose(() => globalThis.removeEventListener('resize', readColumnInset))
+  onScopeDispose(() => globalThis.removeEventListener?.('resize', readColumnInset))
 
   const HOME_LINK_CLASS =
     'relative inline-flex shrink-0 items-center self-center rounded-(--shape-control) transition-opacity duration-fast-02 ease-productive-entrance ' +

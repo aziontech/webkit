@@ -35,13 +35,16 @@
     submitting.value = false
     drawerOpen.value = false
     toast.success(
-      `${created.length === 1 ? created[0].key : plural(created.length, 'variable', 'variables')} created.`
+      `${created.length === 1 ? created[0]?.key : plural(created.length, 'variable', 'variables')} created.`
     )
   }
 </script>
 
 <template>
-  <div class="layout-column layout-boundary flex flex-col">
+  <div
+    data-block="edit/edit-variables"
+    class="layout-column layout-boundary flex flex-col"
+  >
     <PageHeader
       title="Variables"
       description="Configure variable names, values, and settings for use across your projects."

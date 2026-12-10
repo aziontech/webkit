@@ -162,16 +162,16 @@ describe('StreamingResponse', () => {
       props: { content: rich }
     })
     expect(getByRole('heading', { level: 4, name: 'Purge' })).toBeTruthy()
-    expect(container.querySelector('strong')).toHaveTextContent('Real-Time Purge')
-    expect(container.querySelector('em')).toHaveTextContent('URL')
-    expect(container.querySelector('p code')).toHaveTextContent('ttl')
+    expect(container.querySelector('strong')).toMatchTextContent('Real-Time Purge')
+    expect(container.querySelector('em')).toMatchTextContent('URL')
+    expect(container.querySelector('p code')).toMatchTextContent('ttl')
     expect(container.querySelector('ul')?.children).toHaveLength(2)
     expect(container.querySelector('ol')).toHaveAttribute('start', '3')
     expect(getAllByRole('columnheader').map((th) => th.textContent?.trim())).toEqual([
       'Type',
       'When'
     ])
-    expect(container.querySelector('blockquote')).toHaveTextContent('A quote')
+    expect(container.querySelector('blockquote')).toMatchTextContent('A quote')
     expect(container.querySelector('[role="separator"]')).toBeTruthy()
     expect(container.querySelector('[data-testid="code-block"], pre')).toBeTruthy()
   })
@@ -196,7 +196,7 @@ describe('StreamingResponse', () => {
     expect(outer.children).toHaveLength(2)
     const nested = outer.querySelector('li > ul[data-nested]')!
     expect(nested.children).toHaveLength(2)
-    expect(nested).toHaveTextContent('PurgeRules')
+    expect(nested).toMatchTextContent('PurgeRules')
   })
 
   it('renders every heading bold with a step above it and a tight one below, # the largest', () => {
@@ -219,7 +219,7 @@ describe('StreamingResponse', () => {
     expect(block.hasAttribute('data-bordered')).toBe(false)
     expect(block).toHaveAttribute('data-size', 'medium')
     expect(block.classList.contains('rounded-(--shape-card)')).toBe(true)
-    expect(getByTestId('code-block__label-text')).toHaveTextContent('Shell')
+    expect(getByTestId('code-block__label-text')).toMatchTextContent('Shell')
     expect(getByTestId('code-block__label').querySelector('button')).toBeTruthy()
   })
 
@@ -229,7 +229,7 @@ describe('StreamingResponse', () => {
     const { container, getByRole, queryByRole } = render(StreamingResponse, { props: { content } })
     expect(container.querySelector('script')).toBeNull()
     expect(container.querySelector('img')).toBeNull()
-    expect(container).toHaveTextContent('<script>window.pwnedFlag = true</script>')
+    expect(container).toMatchTextContent('<script>window.pwnedFlag = true</script>')
     expect(queryByRole('link', { name: 'click' })).toBeNull()
     const ok = getByRole('link', { name: 'ok (opens in a new tab)' })
     expect(ok).toHaveAttribute('href', 'https://a.b')
@@ -292,9 +292,9 @@ describe('StreamingResponse', () => {
     const { getByTestId, queryByTestId, rerender } = render(StreamingResponse, {
       props: { content: '```bash\nazion purge', streaming: true }
     })
-    expect(getByTestId('streaming-response__pending-code')).toHaveTextContent('azion purge')
+    expect(getByTestId('streaming-response__pending-code')).toMatchTextContent('azion purge')
     expect(getByTestId('streaming-response__pending-code')).toHaveAttribute('dir', 'ltr')
-    expect(getByTestId('streaming-response__pending-code')).toHaveTextContent('Shell')
+    expect(getByTestId('streaming-response__pending-code')).toMatchTextContent('Shell')
     await rerender({ content: '```bash\nazion purge\n```', streaming: false })
     expect(queryByTestId('streaming-response__pending-code')).toBeNull()
   })
@@ -327,7 +327,7 @@ describe('StreamingResponse', () => {
     const { getByRole } = render(StreamingResponse, {
       props: { content: 'Fast [1].', sources: [{ title: 'Real-Time Purge' }] }
     })
-    expect(getByRole('button', { name: 'Source 1: Real-Time Purge' })).toHaveTextContent(
+    expect(getByRole('button', { name: 'Source 1: Real-Time Purge' })).toMatchTextContent(
       'Real-Time Purge'
     )
   })
@@ -339,7 +339,7 @@ describe('StreamingResponse', () => {
         sources: [{ title: 'Cache settings', href: 'https://www.azion.com/en/documentation/' }]
       }
     })
-    expect(getByRole('button', { name: 'Source 1, azion.com: Cache settings' })).toHaveTextContent(
+    expect(getByRole('button', { name: 'Source 1, azion.com: Cache settings' })).toMatchTextContent(
       'azion.com'
     )
   })
@@ -356,7 +356,7 @@ describe('StreamingResponse', () => {
     })
     const chips = getAllByRole('button', { name: 'Azion +1, sources 1, 2' })
     expect(chips).toHaveLength(2)
-    expect(chips[0]).toHaveTextContent('Azion+1')
+    expect(chips[0]).toMatchTextContent('Azion+1')
   })
 
   it('parses citation markers into one node per run of numbers', () => {
@@ -468,7 +468,7 @@ describe('StreamingResponse', () => {
       const { getByTestId, queryByTestId, container, rerender } = render(StreamingResponse, {
         props: { content: 'Here:\n\n$$\n\\sqrt{2', streaming: true }
       })
-      expect(getByTestId('streaming-response__pending-math')).toHaveTextContent('\\sqrt{2')
+      expect(getByTestId('streaming-response__pending-math')).toMatchTextContent('\\sqrt{2')
       expect(container.querySelector('[data-slot="math"]')).toBeNull()
       await rerender({ content: 'Here:\n\n$$\n\\sqrt{2}\n$$', streaming: true })
       expect(queryByTestId('streaming-response__pending-math')).toBeNull()

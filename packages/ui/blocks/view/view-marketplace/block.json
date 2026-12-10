@@ -25,6 +25,7 @@
     "instalar integração",
     "loja de extensões"
   ],
+  "products": ["Marketplace"],
   "skills": ["azion-ui-lists", "azion-ui-form", "azion-ui-errors", "azion-ui-states"],
   "primary": {
     "name": "Default",

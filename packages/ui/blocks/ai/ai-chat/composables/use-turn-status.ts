@@ -43,7 +43,7 @@ export function useTurnStatus(options: UseTurnStatusOptions): UseTurnStatusRetur
   })
   const failure = computed(() => failureText(toValue(options.error), toValue(options.copy)))
   const waiting = computed(
-    () => (toValue(options.loading) || Boolean(failure.value)) && last.value?.role === 'user'
+    () => (toValue(options.loading) || !!failure.value) && last.value?.role === 'user'
   )
 
   const statusOf = (turn: AiChatMessage): ChatMessageStatus => {

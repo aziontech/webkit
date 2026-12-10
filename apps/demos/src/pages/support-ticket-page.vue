@@ -142,6 +142,7 @@
   <SupportNotFound
     v-else
     label="Ticket"
+    noun="ticket"
     :id="String(route.params.id)"
   />
   <ConfirmDialog

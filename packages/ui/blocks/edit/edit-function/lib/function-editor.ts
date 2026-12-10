@@ -1,6 +1,6 @@
 import type { CodeEditorMonacoModule } from '@aziontech/ui/code-editor'
 
-import type { FunctionEditorField } from '../edit-function.vue'
+import type { FunctionEditorField, FunctionEditorService } from '../edit-function.vue'
 import type { FunctionCopy } from './function-copy'
 
 export const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
@@ -43,6 +43,13 @@ export const itemTypes = (copy: FunctionCopy) => [
 ]
 
 export const cleanSchema = JSON.stringify({ type: 'object', properties: {} }, null, 2)
+export const emptyService: FunctionEditorService = {
+  name: '',
+  executionEnvironment: 'request',
+  active: true,
+  code: '',
+  schema: cleanSchema
+}
 
 export const fieldTypeLabel = (copy: FunctionCopy, type: string) =>
   fieldTypes(copy).find((option) => option.value === type)?.label ?? type

@@ -86,6 +86,7 @@
   <SupportNotFound
     v-else
     label="Customer"
+    noun="customer"
     :id="String(route.params.id)"
   />
 </template>

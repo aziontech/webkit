@@ -84,6 +84,13 @@
    "doc": "Accessible name for the root navigation landmark. Empty uses the locale catalog (`Main`)."
   },
   {
+   "name": "activeKey",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Value of the item whose link is the current page. Empty leaves it to each link's `active`."
+  },
+  {
    "name": "modelValue",
    "type": "NavigationMenuValue | undefined",
    "default": "undefined",

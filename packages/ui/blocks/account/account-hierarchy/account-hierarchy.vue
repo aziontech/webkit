@@ -139,7 +139,9 @@
     items.value.filter((item) => selectedKeys.value.includes(item.id))
   )
   const selectedCount = computed(() => selectedResources.value.length)
-  const focused = computed(() => (selectedCount.value === 1 ? selectedResources.value[0] : null))
+  const focused = computed(() =>
+    selectedCount.value === 1 ? (selectedResources.value[0] ?? null) : null
+  )
 
   const descendantsOf = (id: string): Resource[] => descendantsIn(items.value, id)
 
@@ -290,7 +292,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-hierarchy"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col">
       <PageHeader
         :title="copy.title"
@@ -377,7 +382,7 @@
       v-model:open="deleteOpen"
       :title="
         deleting.length === 1
-          ? copy.deleteTitle(deleting[0].name)
+          ? copy.deleteTitle(deleting[0]?.name ?? '')
           : copy.deleteManyTitle(deleting.length)
       "
       :description="

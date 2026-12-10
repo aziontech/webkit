@@ -197,7 +197,7 @@
   })
   onScopeDispose(() => {
     sizeObserver?.disconnect()
-    cancelAnimationFrame(sizeFrame)
+    if (sizeFrame) cancelAnimationFrame(sizeFrame)
   })
   const SPLIT_MIN_WIDTH = 640
   const { isSplit, showDiffGutter, displayLines, splitRows } = useCodeBlockLines(

@@ -51,7 +51,7 @@ const ACCENTS: { value: string; key: keyof OnboardingFormCopy; colors: string[] 
 ]
 
 export const accentColorsOf = (value: string) =>
-  (ACCENTS.find((item) => item.value === value) ?? ACCENTS[0]).colors
+  (ACCENTS.find((item) => item.value === value) ?? ACCENTS[0])?.colors ?? []
 
 export const accentsOf = (copy: OnboardingFormCopy): Accent[] =>
   ACCENTS.map(({ value, key, colors }) => {
@@ -64,8 +64,9 @@ export const accountInitials = (name: string) => {
     .trim()
     .split(/\s+/)
     .filter((word) => /^[\p{L}\p{N}]/u.test(word))
-  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase()
-  return (words[0] ?? '').slice(0, 2).toUpperCase()
+  const [first = '', second] = words
+  if (second) return (first.charAt(0) + second.charAt(0)).toUpperCase()
+  return first.slice(0, 2).toUpperCase()
 }
 
 export const pricingLinksOf = (copy: OnboardingFormCopy) => [

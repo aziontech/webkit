@@ -28,7 +28,7 @@ describe('CopyPromptButton', () => {
     expect(button).toHaveAttribute('type', 'button')
     expect(button).toHaveAttribute('data-theme', 'dark')
     expect(button).toHaveAttribute('data-state', 'idle')
-    expect(getByTestId('copy-prompt-button__label')).toHaveTextContent('Copy prompt')
+    expect(getByTestId('copy-prompt-button__label')).toMatchTextContent('Copy prompt')
   })
 
   it('draws the default agent marks, hidden from the name and named in the description', () => {
@@ -83,7 +83,7 @@ describe('CopyPromptButton', () => {
     expect(getByTestId('copy-prompt-button__tooltip')).toContainElement(getByRole('button'))
     await user.hover(getByRole('button'))
     await waitFor(() =>
-      expect(document.body.querySelector('[role="tooltip"]')).toHaveTextContent(
+      expect(document.body.querySelector('[role="tooltip"]')).toMatchTextContent(
         'Copies a setup prompt for your AI coding tool'
       )
     )
@@ -140,10 +140,10 @@ describe('CopyPromptButton', () => {
     expect(spy).toHaveBeenCalledWith(PROMPT)
     const button = getByRole('button', { name: 'Copied' })
     expect(button).toHaveAttribute('data-state', 'copied')
-    expect(getByTestId('copy-prompt-button__status')).toHaveTextContent('Copied')
+    expect(getByTestId('copy-prompt-button__status')).toMatchTextContent('Copied')
     await vi.advanceTimersByTimeAsync(2100)
     await waitFor(() => expect(button).toHaveAttribute('data-state', 'idle'))
-    expect(getByTestId('copy-prompt-button__status')).toHaveTextContent('')
+    expect(getByTestId('copy-prompt-button__status')).toMatchTextContent('')
     vi.useRealTimers()
   })
 

@@ -34,7 +34,7 @@ describe('SubagentCard', () => {
       props: { name: 'researcher', status }
     })
     expect(getByTestId('subagent-card')).toHaveAttribute('data-status', status)
-    expect(getByRole('status')).toHaveTextContent(text)
+    expect(getByRole('status')).toMatchTextContent(text)
   })
 
   it('shows the name as code, the title and the summary line', async () => {
@@ -47,7 +47,9 @@ describe('SubagentCard', () => {
     })
     expect(getByText('researcher').tagName).toBe('CODE')
     expect(getByText('Comparing cache plans')).toBeTruthy()
-    expect(getByTestId('subagent-card__description')).toHaveTextContent('Reading the pricing page.')
+    expect(getByTestId('subagent-card__description')).toMatchTextContent(
+      'Reading the pricing page.'
+    )
     await rerender({ name: 'researcher', description: '' })
     expect(queryByTestId('subagent-card__description')).toBeNull()
   })
@@ -56,9 +58,9 @@ describe('SubagentCard', () => {
     const { getByTestId, rerender } = render(SubagentCard, {
       props: { name: 'reviewer', status: 'success', duration: 95 }
     })
-    expect(getByTestId('subagent-card__elapsed')).toHaveTextContent('1m 35s')
+    expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('1m 35s')
     await rerender({ name: 'reviewer', status: 'success', duration: 3720 })
-    expect(getByTestId('subagent-card__elapsed')).toHaveTextContent('1h 2m')
+    expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('1h 2m')
   })
 
   it('hides the elapsed time when it is unknown', () => {
@@ -73,18 +75,18 @@ describe('SubagentCard', () => {
       props: { name: 'researcher', status: 'running' }
     })
     await nextTick()
-    expect(getByTestId('subagent-card__elapsed')).toHaveTextContent('0s')
+    expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('0s')
     await wait(1100)
-    expect(getByTestId('subagent-card__elapsed')).toHaveTextContent('1s')
+    expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('1s')
     await rerender({ name: 'researcher', status: 'pending' })
     await wait(1100)
-    expect(getByTestId('subagent-card__elapsed')).toHaveTextContent('1s')
+    expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('1s')
     await rerender({ name: 'researcher', status: 'running' })
     await wait(1100)
-    expect(getByTestId('subagent-card__elapsed')).toHaveTextContent('2s')
+    expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('2s')
     await rerender({ name: 'researcher', status: 'success' })
     await wait(1100)
-    expect(getByTestId('subagent-card__elapsed')).toHaveTextContent('2s')
+    expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('2s')
   })
 
   it('keeps the ticking time out of the status region', () => {
@@ -115,8 +117,8 @@ describe('SubagentCard', () => {
     await userEvent.keyboard('{Enter}')
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     expect(getByTestId('subagent-card')).toHaveAttribute('data-state', 'open')
-    expect(getByRole('region', { name: 'Task' })).toHaveTextContent('Compare Starter and Business')
-    expect(getByRole('region', { name: 'Activity' })).toHaveTextContent('Business keeps 30 days')
+    expect(getByRole('region', { name: 'Task' })).toMatchTextContent('Compare Starter and Business')
+    expect(getByRole('region', { name: 'Activity' })).toMatchTextContent('Business keeps 30 days')
     expect(emitted('update:open')?.[0]).toEqual([true])
   })
 
@@ -183,7 +185,7 @@ describe('SubagentCard', () => {
     await userEvent.keyboard('{Enter}')
     await nextTick()
     await nextTick()
-    expect(getByRole('status')).toHaveTextContent('Stopped')
+    expect(getByRole('status')).toMatchTextContent('Stopped')
     expect(document.activeElement).toBe(getByTestId('subagent-card__trigger'))
   })
 
@@ -221,7 +223,7 @@ describe('SubagentCard', () => {
     const { getAllByTestId, getAllByRole } = render(WithMessages)
     await userEvent.click(getAllByTestId('subagent-card__stop')[0] as HTMLElement)
     expect(getAllByTestId('subagent-card')[0]).toHaveAttribute('data-status', 'canceled')
-    expect(getAllByRole('status')[0]).toHaveTextContent('Stopped')
+    expect(getAllByRole('status')[0]).toMatchTextContent('Stopped')
   })
 
   it('has no axe violations', async () => {

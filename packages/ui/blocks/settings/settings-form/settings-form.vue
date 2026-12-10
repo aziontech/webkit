@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
@@ -141,6 +141,7 @@
 
 <template>
   <form
+    data-block="settings/settings-form"
     class="flex flex-1 flex-col"
     aria-labelledby="profile-title"
     novalidate
@@ -173,53 +174,41 @@
                   required
                   :description="copy.fullNameDescription"
                 >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <div class="flex w-full flex-col gap-(--spacing-xs)">
-                      <Input
-                        id="full-name"
-                        v-model="form.fullName"
-                        size="large"
-                        :disabled="submitting"
-                        class="w-full"
-                        :aria-label="copy.fullName"
-                        required
-                        :invalid="submitted && nameEmpty"
-                        :aria-describedby="submitted && nameEmpty ? 'full-name-error' : undefined"
-                      />
-                      <FieldError
-                        v-if="submitted && nameEmpty"
-                        id="full-name-error"
-                        >{{ copy.fieldRequired }}</FieldError
-                      >
-                    </div>
-                  </div>
+                  <Field :invalid="submitted && nameEmpty">
+                    <Input
+                      id="full-name"
+                      v-model="form.fullName"
+                      size="large"
+                      :disabled="submitting"
+                      class="w-full"
+                      :aria-label="copy.fullName"
+                      required
+                    />
+                    <Field.Error v-if="submitted && nameEmpty">{{
+                      copy.fieldRequired
+                    }}</Field.Error>
+                  </Field>
                 </SettingsRow>
                 <SettingsRow
                   :title="copy.email"
                   required
                   :description="copy.emailDescription"
                 >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <div class="flex w-full flex-col gap-(--spacing-xs)">
-                      <Input
-                        id="email"
-                        v-model="form.email"
-                        type="email"
-                        size="large"
-                        :disabled="submitting"
-                        class="w-full"
-                        :aria-label="copy.email"
-                        required
-                        :invalid="submitted && (emailEmpty || emailInvalid)"
-                        :aria-describedby="submitted && emailInvalid ? 'email-error' : undefined"
-                      />
-                      <FieldError
-                        v-if="submitted && emailInvalid"
-                        id="email-error"
-                        >{{ emailEmpty ? copy.fieldRequired : copy.emailInvalid }}</FieldError
-                      >
-                    </div>
-                  </div>
+                  <Field :invalid="submitted && (emailEmpty || emailInvalid)">
+                    <Input
+                      id="email"
+                      v-model="form.email"
+                      type="email"
+                      size="large"
+                      :disabled="submitting"
+                      class="w-full"
+                      :aria-label="copy.email"
+                      required
+                    />
+                    <Field.Error v-if="submitted && emailInvalid">{{
+                      emailEmpty ? copy.fieldRequired : copy.emailInvalid
+                    }}</Field.Error>
+                  </Field>
                 </SettingsRow>
               </Item.List>
             </template>

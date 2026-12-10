@@ -67,6 +67,7 @@ export function useRuleListReorder(
     const target = Math.min(Math.max(to, head), list.length - 1)
     if (from < head || target === from || !canReorder(phase)) return
     const [moved] = list.splice(from, 1)
+    if (!moved) return
     list.splice(target, 0, moved)
     const text = toValue(copy)
     announce(text.movedAnnouncement(moved.name, target + 1, list.length, phaseLabel(phase, text)))

@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { checkBlockCodeNames } from './lib/block-code-names.mjs'
 import { blockTestKeys, checkDataContract } from './lib/block-data.mjs'
+import { checkBlockMarks } from './lib/block-root.mjs'
 import { readBlocks } from './lib/blocks.mjs'
 import {
   checkGuidelines,
@@ -163,12 +164,17 @@ async function consumerLinter() {
 
 const LINTED_LOCAL = /\.(vue|ts|js|mjs)$/
 
+function sourceFile(id, name, path) {
+  const real = path ? resolve(SCRIPT_DIR, '..', path) : ''
+  return real && existsSync(real) ? real : `${id.replace(/\//g, '__')}__${name}.vue`
+}
+
 export function blockSources(id, p) {
   const sources = [
-    { name: p.primary, file: `${id.replace(/\//g, '__')}__${p.primary}.vue`, sfc: p.sfc },
+    { name: p.primary, file: sourceFile(id, p.primary, p.source), sfc: p.sfc },
     ...(p.variants || []).map((v) => ({
       name: v.name,
-      file: `${id.replace(/\//g, '__')}__${v.name}.vue`,
+      file: sourceFile(id, v.name, v.file),
       sfc: v.sfc
     }))
   ]
@@ -222,7 +228,8 @@ async function main() {
     ...guidelines.errors,
     ...checkSummaryComponents(blocks),
     ...checkToastRegions(blocks),
-    ...checkBlockCodeNames(blocks)
+    ...checkBlockCodeNames(blocks),
+    ...checkBlockMarks(blocks)
   ]
   if (warnIntents) {
     for (const w of metadata.warnings) process.stdout.write(`⚠ ${w}\n`)

@@ -21,6 +21,8 @@
     selected: QueryEditorTable | null
     /** The tables are loading: skeleton lines hold the panel. */
     loading?: boolean
+    /** The tables cannot be listed: the panel says so, the search turns off and Create table leaves. */
+    unavailable?: boolean
     /** The table search the panel opens with. */
     defaultSearch?: string
     /** Copy that replaces the English defaults, key by key. */
@@ -29,6 +31,7 @@
 
   const props = withDefaults(defineProps<TablesSidebarProps>(), {
     loading: false,
+    unavailable: false,
     defaultSearch: '',
     labels: () => ({})
   })
@@ -82,7 +85,10 @@
                   @click="(event: MouseEvent) => emit('refresh-tables', event)"
                 />
               </Tooltip>
-              <Tooltip :content="copy.createTable">
+              <Tooltip
+                v-if="!unavailable"
+                :content="copy.createTable"
+              >
                 <IconButton
                   icon="az az-plus"
                   variant="outline"
@@ -99,6 +105,7 @@
             class="w-full"
             :placeholder="copy.searchTablesPlaceholder"
             :aria-label="copy.searchTablesAriaLabel"
+            :disabled="unavailable"
           >
             <template #leading>
               <i
@@ -123,6 +130,12 @@
             height="1.5rem"
           />
         </div>
+        <p
+          v-else-if="unavailable"
+          class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
+        >
+          {{ copy.tablesUnavailableTitle }}
+        </p>
         <p
           v-else-if="!tables.length"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"

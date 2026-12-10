@@ -17,7 +17,9 @@ Refresh the baselines that the `governance.yml` `visual` job compares every PR a
 suite lives in `apps/visual` (Playwright, `pnpm test:visual`): it serves the built docs site
 (`apps/docs/dist`) and demos (`apps/demos/dist`) and screenshots, with the real theme CSS, the
 first example of every component (`/frame/example/<dir>/<file>`), the primary state of every block
-(`/frame/block/<id>/<state>`), every state of the AI blocks, every demo route, and the geometry checks
+(`/frame/block/<id>/<state>`), each block variant marked `"visual": true` in its `block.json`
+(light 1280 and dark 390; a shot with no baseline yet reports as pending, `fixme`, until this flow
+records it), every state of the AI blocks, every demo route, and the geometry checks
 in `tests/geometry.spec.ts`. Baselines live in `apps/visual/baselines/` and are valid only when
 rendered in `mcr.microsoft.com/playwright:v1.65.2-noble` (the CI job runs in that image), so a run
 on a laptop outside the container would poison the folder. Regeneration happens in CI through the

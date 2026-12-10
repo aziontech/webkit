@@ -146,22 +146,25 @@ function slugify(value: string): string {
     .replace(/^-|-$/g, '')
 }
 
-export type Block = { id: string; states: { name: string; slug: string }[] }
+export type Block = { id: string; states: { name: string; slug: string; visual: boolean }[] }
 
 export function blocks(): Block[] {
   return walk(join(AZION_UI, 'blocks'), (name) => name === 'block.json').map((file) => {
     const manifest = JSON.parse(readFileSync(file, 'utf8')) as {
       id?: string
       primary: { name: string }
-      variants?: { name: string }[]
+      variants?: { name: string; visual?: boolean }[]
     }
     const dir = relative(join(AZION_UI, 'blocks'), dirname(file))
     return {
       id: manifest.id ?? dir,
-      states: [manifest.primary, ...(manifest.variants ?? [])].map((state) => ({
-        name: state.name,
-        slug: slugify(state.name)
-      }))
+      states: [{ ...manifest.primary, visual: true }, ...(manifest.variants ?? [])].map(
+        (state) => ({
+          name: state.name,
+          slug: slugify(state.name),
+          visual: state.visual === true
+        })
+      )
     }
   })
 }

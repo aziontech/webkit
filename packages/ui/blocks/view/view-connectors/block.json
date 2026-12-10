@@ -1,0 +1,114 @@
+{
+  "id": "view/view-connectors",
+  "name": "ViewConnectors",
+  "title": "Blocks/View/ViewConnectors",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The Connectors screens of the console, driven by one resource definition (`lib/connector-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with the connector's own columns: a medium `PageHeader` (Connectors, its one-line description, the outlined medium Documentation and the primary medium Create connector), the `CollectionControls` row (its filter over Name, Type, Status and Target, with the API codes read through the definition's labels: HTTP, Object Storage, Live Ingest; Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection` (Name as a `TableCellLink` to the connector, Type, Status as `TableCellStatus`, a hidden ID as `TableCellId`, Target as a `TableCellLink` with its glyph: the bucket links to Object Storage, the addresses copy and show the rest behind `+N`, and Last modified as `TableCellTime`), the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` whose sentence of consequence comes from the definition. Loading keeps the heading and shows skeleton rows; a failed load swaps the table for a danger `Alert` with Retry; no match fills the table with Clear filters; an account with none shows a flush `Card` with one medium `EmptyState` and the only Create connector. The form (`parts/connector-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create connector, Escape cancels through the unsaved-changes guard), and settings, titled with the connector's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s: General (Name, the type as card radios, locked once created, and Active), Origin (by type: an `AttributeEditor` of addresses with port, Primary or Backup role and weight, plus the load balancer switch with its method and retries; an Object Storage bucket `Select` and prefix; or the Live Ingest endpoint) and Connection, a collapsed Advanced band (transport policy, host header, path prefix, timeouts, follow redirects). Fields turn invalid only after a save press, with a `FieldError` under each and focus on the first; the block emits `submit` with the typed values and the app passes `saving` or `saveError`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "connectors",
+    "connector list",
+    "connectors page",
+    "origin connectors",
+    "create connector",
+    "connector settings",
+    "edit connector",
+    "http origin",
+    "origin addresses",
+    "load balancer origin",
+    "object storage connector",
+    "bucket connector",
+    "live ingest connector",
+    "origin failover",
+    "backup origin",
+    "lista de conectores",
+    "conectores",
+    "criar conector",
+    "configurações do conector",
+    "origem http",
+    "balanceamento de origem",
+    "conector de bucket",
+    "lista de conectores de origen",
+    "conectores de origen",
+    "crear conector",
+    "configuración del conector",
+    "origen http",
+    "balanceo de carga de origen"
+  ],
+  "products": ["Connectors"],
+  "skills": [
+    "azion-ui-azion-resources",
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+  ],
+  "primary": {
+    "name": "List",
+    "file": "view-connectors.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/connectors-copy.ts",
+    "lib/connector-resource.ts",
+    "parts/connector-row-actions.vue",
+    "parts/connector-form.vue",
+    "parts/connector-general-group.vue",
+    "parts/connector-origin-group.vue",
+    "parts/connector-connection-group.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "The connectors could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "An account with no connectors left: the heading keeps Documentation, and a flush Card with one medium EmptyState holds the only Create connector.",
+      "file": "variants/empty.vue"
+    },
+    {
+      "name": "NoMatch",
+      "summary": "A search that matches no connector: the token stays in the filter and the table's empty slot says No matching connectors with Clear filters.",
+      "file": "variants/no-match.vue"
+    },
+    {
+      "name": "Create",
+      "summary": "The create page body: Create connector with a blank HTTP connector (one primary address on port 443, Active on), the Origin band of addresses and the collapsed Connection band, and the persistent centred SaveBar with Cancel and Create connector; a save press flags the empty Name and the address, and emits submit only once the form is valid.",
+      "file": "variants/create.vue"
+    },
+    {
+      "name": "Settings",
+      "summary": "An HTTP connector's settings page, titled with its name, its Active tag and ID: three addresses (two primaries with weights 3 and 1, a backup on port 8443), the load balancer on with Least connections, HTTPS only under Connection; the type is locked, and Discard and Save appear only once a field changes.",
+      "file": "variants/settings.vue",
+      "products": ["Connectors", "Load Balancer"]
+    },
+    {
+      "name": "StorageSettings",
+      "summary": "An Object Storage connector's settings: the Origin band holds the bucket Select and the /public prefix in place of the addresses and the load balancer.",
+      "file": "variants/storage-settings.vue",
+      "products": ["Connectors", "Object Storage"]
+    },
+    {
+      "name": "SettingsLoading",
+      "summary": "The connector is still arriving: the settings heading stays and skeleton bands stand in for the form.",
+      "file": "variants/settings-loading.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "A create that failed: a danger Alert under the title says the connector was not created, with Retry, and every value stays as typed.",
+      "file": "variants/save-error.vue"
+    }
+  ]
+}

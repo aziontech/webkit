@@ -750,7 +750,12 @@ const BACKDROP_ITEMS = [
     label: 'The dotted world map with the Azion network, full-bleed and decorative',
     component: 'NetworkMap'
   },
-  { name: 'spinning-globe', label: 'The spinning globe disc', component: 'SpinningGlobe' }
+  {
+    name: 'network-globe',
+    label: 'The dotted globe with the Azion network, turning into place once',
+    component: 'NetworkMap',
+    projection: 'globe'
+  }
 ]
 
 function objectKeys(file, variable) {
@@ -1087,7 +1092,11 @@ export function splitCatalog(full) {
       delete part.files
     }
     part.variants = (p.variants || []).map(({ sfc, ...v }) => v)
-    meta.variants = (p.variants || []).map((v) => ({ name: v.name }))
+    meta.variants = (p.variants || []).map(({ name, products, aliases }) => ({
+      name,
+      ...(products ? { products } : {}),
+      ...(aliases ? { aliases } : {})
+    }))
     meta.file = file
     blocks[id] = meta
     files[file] = part

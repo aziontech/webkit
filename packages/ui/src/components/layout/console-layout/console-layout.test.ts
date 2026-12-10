@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
+import { page } from 'vitest/browser'
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, onMounted, ref } from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
 
@@ -809,6 +810,142 @@ describe('ConsoleLayout', () => {
     })
   })
 
+  describe('focus on route change', () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+
+    const Page = defineComponent({
+      props: { title: { type: String, required: true } },
+      setup: (props) => () => h('h1', props.title)
+    })
+
+    it('leaves focus alone on the first render and moves it to the new page h1 on a path change', async () => {
+      const router = fakeRouter('/workloads')
+      const title = ref('Workloads')
+      const { getByRole } = mount(
+        {},
+        { router },
+        { default: () => h(Page, { title: title.value }) }
+      )
+      await frame()
+      expect(document.activeElement).toBe(document.body)
+      title.value = 'Firewall'
+      router.currentRoute.value = { path: '/firewall' }
+      await waitFor(() =>
+        expect(document.activeElement).toBe(getByRole('heading', { level: 1, name: 'Firewall' }))
+      )
+      expect(document.activeElement?.getAttribute('tabindex')).toBe('-1')
+    })
+
+    it('keeps focus the page body took itself and ignores a query change', async () => {
+      const router = fakeRouter('/workloads')
+      const FieldPage = defineComponent({
+        setup() {
+          const fieldEl = ref<HTMLInputElement | null>(null)
+          onMounted(() => fieldEl.value?.focus())
+          return () => [
+            h('h1', 'Create workload'),
+            h('input', { ref: fieldEl, 'aria-label': 'Name' })
+          ]
+        }
+      })
+      const { getByRole } = mount({}, { router }, { default: () => h(FieldPage) })
+      router.currentRoute.value = { path: '/workloads/new' }
+      await nextTick()
+      await frame()
+      await frame()
+      expect(document.activeElement).toBe(getByRole('textbox', { name: 'Name' }))
+    })
+
+    it('waits for a heading that renders after the route change', async () => {
+      const router = fakeRouter('/workloads')
+      const loaded = ref(true)
+      const { getByRole } = mount(
+        {},
+        { router },
+        { default: () => (loaded.value ? h('h1', 'Workloads') : h('p', 'Loading')) }
+      )
+      loaded.value = false
+      router.currentRoute.value = { path: '/firewall' }
+      await nextTick()
+      await frame()
+      await frame()
+      expect(document.activeElement).toBe(document.body)
+      loaded.value = true
+      await waitFor(() =>
+        expect(document.activeElement).toBe(getByRole('heading', { level: 1, name: 'Workloads' }))
+      )
+    })
+  })
+
+  describe('focus on route change from an overlay', () => {
+    const titles: Record<string, string> = { '/': 'Home', '/workloads': 'Workloads' }
+    const lateRouter = (delay: number) => {
+      const currentRoute = ref({ path: '/' })
+      const push = (to: string) => {
+        setTimeout(() => {
+          currentRoute.value = { path: to }
+        }, delay)
+      }
+      return { currentRoute, push }
+    }
+    const mountRouted = (router: ReturnType<typeof lateRouter>, width: number) =>
+      render(
+        defineComponent({
+          render: () =>
+            h('div', { style: { width: `${width}px` } }, [
+              h(
+                ConsoleLayout,
+                { navigation },
+                {
+                  default: () => h('h1', titles[router.currentRoute.value.path])
+                }
+              )
+            ])
+        }),
+        { global: { config: { globalProperties: { $router: router } } } }
+      )
+    const workloadsHeading = () =>
+      within(document.body).getByRole('heading', { level: 1, name: 'Workloads' })
+
+    it.each([0, 120])(
+      'ends on the new page h1 after a palette pick, the route committing %i ms later',
+      async (delay) => {
+        const user = userEvent.setup()
+        const router = lateRouter(delay)
+        mountRouted(router, 1200)
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+        await user.keyboard('{Control>}k{/Control}')
+        await waitFor(() => within(document.body).getByRole('dialog'))
+        await user.keyboard('Workl')
+        await user.keyboard('{Enter}')
+        await waitFor(() => expect(document.activeElement).toBe(workloadsHeading()))
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(document.activeElement).toBe(workloadsHeading())
+      }
+    )
+
+    it.each([0, 120])(
+      'ends on the new page h1 after a compact drawer row, the route committing %i ms later',
+      async (delay) => {
+        const user = userEvent.setup()
+        const router = lateRouter(delay)
+        const { getByRole } = mountRouted(router, 480)
+        const open = await waitFor(() =>
+          within(getByRole('banner')).getByRole('button', { name: 'Open navigation' })
+        )
+        await user.click(open)
+        const row = await waitFor(() =>
+          within(document.body).getAllByRole('link', { name: 'Workloads' }).at(-1)!
+        )
+        row.focus()
+        await user.keyboard('{Enter}')
+        await waitFor(() => expect(document.activeElement).toBe(workloadsHeading()))
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(document.activeElement).toBe(workloadsHeading())
+      }
+    )
+  })
+
   describe('navigation rail state', () => {
     const rail = (view: ReturnType<typeof render>) => view.getByTestId('console-layout__navigation')
 
@@ -1263,6 +1400,55 @@ describe('ConsoleLayout', () => {
     })
   })
 
+  describe('one-crumb trail in development', () => {
+    const loneCrumbWarnings = (spy: ReturnType<typeof vi.spyOn>) =>
+      spy.mock.calls
+        .map((call: unknown[]) => String(call[0]))
+        .filter((message: string) => message.includes('<ConsoleLayout.Breadcrumb>'))
+
+    it('warns once when a page trail holds a single crumb', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        const items = ref([{ label: 'Workloads' }])
+        mount({}, {}, { default: () => h(ConsoleLayoutBreadcrumb, { items: items.value }) })
+        await nextTick()
+        expect(loneCrumbWarnings(warn)).toHaveLength(1)
+        expect(loneCrumbWarnings(warn)[0]).toContain('"Workloads"')
+        items.value = [{ label: 'Firewall' }]
+        await nextTick()
+        expect(loneCrumbWarnings(warn)).toHaveLength(1)
+      } finally {
+        warn.mockRestore()
+      }
+    })
+
+    it('stays silent for a trail of two crumbs or one crumb ending on a control', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        mount(
+          {},
+          {},
+          {
+            default: () => [
+              h(ConsoleLayoutBreadcrumb, {
+                items: [{ label: 'Workloads', href: '/workloads' }, { label: 'workload_01' }]
+              }),
+              h(
+                ConsoleLayoutBreadcrumb,
+                { items: [{ label: 'workload_01', href: '/workloads/1' }] },
+                { default: () => h('button', 'Production') }
+              )
+            ]
+          }
+        )
+        await nextTick()
+        expect(loneCrumbWarnings(warn)).toEqual([])
+      } finally {
+        warn.mockRestore()
+      }
+    })
+  })
+
   describe('duplicate destinations in development', () => {
     const pageMenu = (href: string) =>
       h(SidebarMenu, {
@@ -1478,6 +1664,30 @@ describe('ConsoleLayout', () => {
       await userEvent.click(getByRole('button', { name: 'Close help' }))
       await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'))
       await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('landmarks', () => {
+    const outsideLandmarks = async () => {
+      const results = await axe.run(document, { runOnly: { type: 'rule', values: ['region'] } })
+      return results.violations.flatMap((rule) => rule.nodes.map((node) => node.target.join(' ')))
+    }
+
+    it('keeps the rail header, the account footer and the resize handle inside the navigation', async () => {
+      await page.viewport(1280, 900)
+      try {
+        const { getByTestId, getByRole } = render(SidebarHeaderExample)
+        await waitFor(() => expect(getByTestId('console-layout__navigation')).toBeTruthy())
+        const nav = getByRole('navigation', { name: 'Main navigation' })
+        expect(nav).toBe(getByTestId('console-layout__navigation'))
+        expect(nav.contains(getByTestId('console-layout__navigation__header'))).toBe(true)
+        expect(nav.contains(getByTestId('console-layout__navigation__handle'))).toBe(true)
+        expect(await outsideLandmarks()).toEqual([])
+        await fireEvent.click(getByTestId('console-layout__navigation__collapse'))
+        await waitFor(async () => expect(await outsideLandmarks()).toEqual([]))
+      } finally {
+        await page.viewport(414, 896)
+      }
     })
   })
 })

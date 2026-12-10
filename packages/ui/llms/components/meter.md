@@ -76,76 +76,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Meter from '@aziontech/ui/meter'
-
-  const bytes = (value) => `${(value / 1e9).toLocaleString('en', { maximumFractionDigits: 1 })} GB`
-</script>
-
-<template>
-  <Meter
-    class="max-w-md"
-    label="Storage used"
-    :value="7.2e9"
-    :max="10e9"
-    :format-value="bytes"
-    description="The account limit is 10 GB. Uploads fail once the bucket is full."
-  />
-</template>
-```
-
-### Thresholds
-
-```vue
-<script setup>
-  import Meter from '@aziontech/ui/meter'
-
-  const bands = [
-    { value: 75, severity: 'warning', label: 'Near the limit' },
-    { value: 90, severity: 'danger', label: 'At the limit' }
-  ]
-  const quotas = [
-    { label: 'Requests this month', value: 42 },
-    { label: 'Data transfer', value: 81 },
-    { label: 'Function invocations', value: 96 },
-    { label: 'AI tokens', value: 112 }
-  ]
-  const percent = (value) => `${value}%`
-</script>
-
-<template>
-  <div class="flex max-w-md flex-col gap-(--spacing-md)">
-    <Meter
-      v-for="quota in quotas"
-      :key="quota.label"
-      :label="quota.label"
-      :value="quota.value"
-      :thresholds="bands"
-      :format-value="percent"
-    />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Meter from '@aziontech/ui/meter'
-</script>
-
-<template>
-  <div class="flex max-w-md flex-col gap-(--spacing-md)">
-    <Meter
-      v-for="size in ['small', 'medium', 'large']"
-      :key="size"
-      :label="`Size ${size}`"
-      :value="60"
-      :size="size"
-    />
-  </div>
-</template>
-```
+- Default: `examples/meter/default.vue`
+- Thresholds: `examples/meter/thresholds.vue`
+- Sizes: `examples/meter/sizes.vue`

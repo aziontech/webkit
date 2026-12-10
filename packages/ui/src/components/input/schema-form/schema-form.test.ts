@@ -116,13 +116,23 @@ describe('SchemaForm', () => {
     expect(lastValue(view.emitted())).not.toHaveProperty('name')
   })
 
-  it('shows a field message after the field is left, not before', async () => {
+  it('shows no message on leaving a field by default, only after validate()', async () => {
+    const view = render(SchemaForm, { props: { schema, modelValue: {} } })
+    const name = view.getByLabelText(/Name/)
+    await fireEvent.update(name, 'ab')
+    await fireEvent.focusOut(name)
+    expect(view.queryByText('Use at least 3 characters.')).toBeNull()
+    expect(name.getAttribute('aria-invalid')).toBeNull()
+  })
+
+  it('shows a field message after the field is left, not before, with validate-on blur', async () => {
     const model = ref<Record<string, unknown>>({})
     const view = render(
       defineComponent(
         () => () =>
           h(SchemaForm, {
             schema,
+            validateOn: 'blur',
             modelValue: model.value,
             'onUpdate:modelValue': (v: Record<string, unknown>) => (model.value = v)
           })
@@ -140,7 +150,7 @@ describe('SchemaForm', () => {
 
   it('keeps unparsable number text and reports it', async () => {
     const view = render(SchemaForm, {
-      props: { schema, modelValue: { timeout: 3000, debug: false } }
+      props: { schema, validateOn: 'blur', modelValue: { timeout: 3000, debug: false } }
     })
     const timeout = view.getByLabelText(/Timeout/) as HTMLInputElement
     await fireEvent.update(timeout, '12x')
@@ -150,12 +160,10 @@ describe('SchemaForm', () => {
     expect(lastValue(view.emitted())).not.toHaveProperty('timeout')
   })
 
-  it('validate() shows every message in submit mode and focuses the first invalid field', async () => {
+  it('validate() shows every message in the default submit mode and focuses the first invalid field', async () => {
     const form = ref<InstanceType<typeof SchemaForm> | null>(null)
     const view = render(
-      defineComponent(
-        () => () => h(SchemaForm, { ref: form, schema, validateOn: 'submit', modelValue: {} })
-      )
+      defineComponent(() => () => h(SchemaForm, { ref: form, schema, modelValue: {} }))
     )
     await fireEvent.focusOut(view.getByLabelText(/Name/))
     expect(view.queryByText('This field is required.')).toBeNull()
@@ -260,7 +268,7 @@ describe('SchemaForm', () => {
   it('uses the locale catalog for built-in messages', async () => {
     const Wrapper = defineComponent(() => {
       provideLocale({ locale: 'pt-BR', catalogs: { en, ...LOCALES } })
-      return () => h(SchemaForm, { schema, modelValue: {} })
+      return () => h(SchemaForm, { schema, validateOn: 'blur', modelValue: {} })
     })
     const view = render(Wrapper)
     await fireEvent.focusOut(view.getByLabelText(/Name/))
@@ -650,6 +658,79 @@ describe('SchemaForm', () => {
     })
   })
 
+  describe('labelled choices and JSON', () => {
+    const choices = {
+      type: 'object' as const,
+      properties: {
+        layer: {
+          type: 'string' as const,
+          title: 'Layer',
+          enum: ['edge_cache', 'tiered_cache'],
+          'x-enum-labels': { edge_cache: 'Edge cache', tiered_cache: 'Tiered cache' }
+        },
+        mode: {
+          type: 'string' as const,
+          title: 'Mode',
+          enum: ['block_all', 'learn'],
+          'x-enum-labels': ['Block all', 'Learn']
+        },
+        action: {
+          type: 'string' as const,
+          title: 'Action',
+          oneOf: [
+            { const: 'deny_request', title: 'Deny the request' },
+            { const: 'allow_request', title: 'Allow the request' }
+          ]
+        }
+      }
+    }
+
+    it('labels enum values from x-enum-labels, ui labels and a oneOf of consts', () => {
+      const [layer, mode, action] = buildNodes(choices, { mode: { labels: { learn: 'Learning' } } })
+      expect(layer!.optionLabels).toEqual({
+        edge_cache: 'Edge cache',
+        tiered_cache: 'Tiered cache'
+      })
+      expect(mode!.optionLabels).toEqual({ block_all: 'Block all', learn: 'Learning' })
+      expect(action!.widget).toBe('select')
+      expect(action!.options).toEqual(['deny_request', 'allow_request'])
+      expect(action!.optionLabels.deny_request).toBe('Deny the request')
+      expect(validateNode(action!, 'deny_request')).toBeNull()
+      expect(validateNode(action!, 'other')).toEqual({ key: 'enum' })
+    })
+
+    it('shows the label of each choice and keeps the code in the value', async () => {
+      const { view, model } = bound({ schema: choices })
+      await nextTick()
+      await fireEvent.click(view.getByRole('combobox', { name: /Action/ }))
+      const deny = await waitFor(() => {
+        const options = Array.from(document.querySelectorAll('[role="option"]'))
+        expect(options.map((el) => el.textContent?.trim())).toContain('Deny the request')
+        expect(options.some((el) => el.textContent?.includes('_'))).toBe(false)
+        return options.find((el) => el.textContent?.includes('Deny')) as HTMLElement
+      })
+      await fireEvent.click(deny)
+      await waitFor(() => expect(model.value.action).toBe('deny_request'))
+      expect(view.getByRole('combobox', { name: /Action/ }).textContent).toContain(
+        'Deny the request'
+      )
+    })
+
+    it('edits a free-form object in the code editor and parses its JSON', async () => {
+      const { view, model } = bound({
+        schema: { type: 'object', properties: { headers: { type: 'object', title: 'Headers' } } }
+      })
+      const editor = await waitFor(() => {
+        const box = view.container.querySelector('[data-testid="code-editor"] textarea')
+        expect(box).toBeTruthy()
+        return box as HTMLTextAreaElement
+      })
+      expect(view.getByLabelText(/Headers/)).toBe(editor)
+      await fireEvent.update(editor, '{ "x-env": "prod" }')
+      await waitFor(() => expect(model.value.headers).toEqual({ 'x-env': 'prod' }))
+    })
+  })
+
   describe('sections', () => {
     const sectioned = {
       type: 'object' as const,
@@ -688,6 +769,90 @@ describe('SchemaForm', () => {
       const result = await form.value!.validate()
       expect(Object.keys(result.errors)).toEqual(['retries'])
       await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/Retries/)))
+    })
+  })
+  describe('rows', () => {
+    const rowed = {
+      type: 'object' as const,
+      required: ['port'],
+      properties: {
+        name: { type: 'string' as const, title: 'Name' },
+        host: { type: 'string' as const, title: 'Host' },
+        tls: { type: 'boolean' as const, title: 'TLS' },
+        port: { type: 'integer' as const, title: 'Port', minimum: 1 },
+        origin: {
+          type: 'object' as const,
+          title: 'Origin',
+          properties: { path: { type: 'string' as const, title: 'Path' } }
+        },
+        retries: { type: 'integer' as const, title: 'Retries' },
+        timeout: { type: 'integer' as const, title: 'Timeout' }
+      }
+    }
+    const ui = {
+      '': {
+        rows: [
+          ['port', 'host'],
+          ['name', 'origin'],
+          ['retries', 'timeout']
+        ]
+      }
+    }
+
+    it('places a row of plain fields at its first key, in its own order', () => {
+      const nodes = buildNodes(rowed, ui)
+      expect(nodes.map((node) => node.key)).toEqual(['name', '#row-0', 'tls', 'origin', '#row-2'])
+      expect(nodes[1]!.widget).toBe('row')
+      expect(nodes[1]!.children.map((node) => node.key)).toEqual(['port', 'host'])
+    })
+
+    it('builds rows inside a section and never across sections', () => {
+      const nodes = buildNodes(rowed, {
+        '': { sections: [{ title: 'Limits', keys: ['retries'] }], rows: [['retries', 'timeout']] }
+      })
+      expect(nodes.map((node) => node.widget)).not.toContain('row')
+      const inside = buildNodes(rowed, {
+        '': {
+          sections: [{ title: 'Limits', keys: ['retries', 'timeout'] }],
+          rows: [['retries', 'timeout']]
+        }
+      })
+      const section = inside.find((node) => node.widget === 'section')!
+      expect(section.children.map((node) => node.widget)).toEqual(['row'])
+    })
+
+    it('renders the row as a grid that goes side by side on a wide form', async () => {
+      const view = render(SchemaForm, { props: { schema: rowed, ui } })
+      await nextTick()
+      const [row] = view.getAllByTestId('schema-form__row')
+      expect(row!.getAttribute('data-widget')).toBe('row')
+      expect(row!.classList).toContain('@sm/schema-form:grid-flow-col')
+      const labels = [...row!.querySelectorAll('label')].map((label) => label.textContent)
+      expect(labels[0]).toMatch(/Port/)
+      expect(labels[1]).toMatch(/Host/)
+    })
+
+    it('keeps a field of a row in the value, validation and when', async () => {
+      const { view, form, model } = bound({
+        schema: rowed,
+        ui: { ...ui, host: { when: (value: Record<string, unknown>) => value.tls === true } }
+      })
+      await nextTick()
+      const [row] = view.getAllByTestId('schema-form__row')
+      expect(row!.querySelectorAll('[data-path]')).toHaveLength(1)
+      const result = await form.value!.validate()
+      expect(Object.keys(result.errors)).toEqual(['port'])
+      await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/Port/)))
+      await fireEvent.update(view.getByLabelText(/Port/), '8080')
+      await waitFor(() => expect(model.value.port).toBe(8080))
+    })
+
+    it('puts Host and Port side by side in the WithValidation example', async () => {
+      const view = render(WithValidation)
+      await nextTick()
+      const row = view.getByTestId('schema-form__row')
+      expect(row.getAttribute('data-path')).toBe('origin.#row-0')
+      expect(row.textContent).toMatch(/Host.*Port/s)
     })
   })
 })

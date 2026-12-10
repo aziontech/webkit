@@ -6,7 +6,7 @@ export const VERSION_COPY = {
   settingsPaneLabel: 'Version settings',
   historyPaneLabel: 'Version history',
   resizeHistory: 'Resize the version history',
-  externalTabDescription: (tab: string) => `${tab} opens on its own page.`,
+  externalTabDescription: (tab: string) => `${tab} loads when you open its tab.`,
   openExternalTab: (tab: string) => `Open ${tab}`,
 
   tabMainSettings: 'Settings',
@@ -85,10 +85,20 @@ export const VERSION_COPY = {
   viewing: 'Viewing',
   showOlder: 'Show older',
 
-  readOnlyLegend: ', read-only',
   mainSettings: 'Main settings',
+  mainSettingsLegend: (resource: string, version: string) => `${resource} ${version} main settings`,
   settingsTitle: 'Settings',
   settingsDescription: 'Core configuration for this resource.',
+  settingsDescriptionReadonly: 'Core configuration this version runs with.',
+  moduleOn: 'On',
+  moduleOff: 'Off',
+  readonlyDraft: '',
+  readonlyDeployed:
+    'This version is deployed, so its settings are read-only. Add a version to change them, then deploy it.',
+  readonlyReady:
+    'This is an earlier version, so its settings are read-only. Add a version to change them, or revert to this one.',
+  readonlyUnknown:
+    'The state of this version is not known, so its settings are read-only. Add a version to change them.',
   generalGroup: 'General',
   generalHint:
     'How this resource is identified across the console, and whether it is serving traffic.',

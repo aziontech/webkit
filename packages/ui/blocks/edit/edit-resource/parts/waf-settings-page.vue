@@ -137,8 +137,10 @@
 
 <template>
   <SettingsTabPage
+    data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="tabs"
+    :name="record.name"
     :title="copy.wafTabMainSettings"
     :description="copy.wafDescription"
     docs-href="https://example.com/docs/waf-rule-sets"

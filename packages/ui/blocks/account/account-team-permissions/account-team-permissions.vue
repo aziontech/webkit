@@ -179,7 +179,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-team-permissions"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col">
       <PageHeader
         :title="copy.title"

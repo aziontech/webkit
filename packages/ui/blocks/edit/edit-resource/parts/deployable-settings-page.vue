@@ -82,8 +82,12 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <DeployableEnvironmentSwitcher :labels="labels" />
+    <h1 class="sr-only">{{ record.name }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -112,6 +116,7 @@
             :title="copy.settingsTitle"
             :description="copy.deployableDescription"
             size="small"
+            :heading-level="2"
           />
 
           <form

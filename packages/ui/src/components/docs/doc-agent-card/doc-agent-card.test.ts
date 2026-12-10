@@ -23,7 +23,7 @@ describe('DocAgentCard', () => {
     expect(root.tagName).toBe('SECTION')
     expect(getByRole('region', { name: 'Your AI agent, fluent in Azion' })).toBe(root)
     expect(getByRole('heading', { level: 3, name: 'Your AI agent, fluent in Azion' })).toBeTruthy()
-    expect(root).toHaveTextContent('Prefer the guided route?')
+    expect(root).toMatchTextContent('Prefer the guided route?')
     expect(getByRole('button', { name: 'Agent setup' })).toBeTruthy()
     expect(getByRole('button', { name: 'Copy prompt' })).toBeTruthy()
   })

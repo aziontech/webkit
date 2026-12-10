@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
+import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Component, defineComponent, h } from 'vue'
 
@@ -66,7 +67,7 @@ describe('detail-resource#ResourceBuild', () => {
 })
 
 describe('detail/detail-resource', () => {
-  it('gives Visit the live address and links the tabs that live on another route', async () => {
+  it('gives Visit the live address and links each tab the variant does not draw to its ?tab= address', async () => {
     const view = render(DetailsPage)
     const visit = view.getByRole('link', { name: /Visit/ })
     expect(visit.getAttribute('href')).toBe('https://analytics-app-z1x2c3.example.com')
@@ -75,7 +76,7 @@ describe('detail/detail-resource', () => {
     )
     await fireEvent.click(view.getByRole('tab', { name: 'Versions' }))
     const open = await waitFor(() => view.getByRole('link', { name: 'Open Versions' }))
-    expect(open.getAttribute('href')).toBe('/resources/analytics-app/versions')
+    expect(open.getAttribute('href')).toBe('/resources/analytics-app?tab=versions')
   })
 
   it('renders the resource it is given, follows the tab model and emits its actions', async () => {
@@ -113,7 +114,7 @@ describe('detail/detail-resource', () => {
     expect(view.emitted('update:tab')).toEqual([['build']])
     await view.rerender({ tab: 'build' })
     const open = await waitFor(() => view.getByRole('link', { name: 'Open Build' }))
-    expect(open.getAttribute('href')).toBe('/resources/acme-store/build')
+    expect(open.getAttribute('href')).toBe('/resources/acme-store?tab=build')
   })
 
   it('names the page with an h1 and shows a resource that was never deployed', () => {
@@ -164,10 +165,20 @@ describe('detail/detail-resource', () => {
 
   it('opens the other domains from a native button with the touch layer', () => {
     const view = render(Service)
-    const more = view.getByRole('button', { name: 'Show all 8 generated hostnames' })
+    const more = view.getByRole('button', { name: '+7, show all 8 generated hostnames' })
     expect(more.textContent).toContain('+7')
     expect(more.tagName).toBe('BUTTON')
     expect(more.querySelector('[data-slot="touch-target"]')).toBeTruthy()
+  })
+
+  it('names the other domains button starting with the count it shows', async () => {
+    const view = render(Service)
+    const more = view.getByRole('button', { name: /generated hostnames$/ })
+    const results = await axe.run(more, {
+      runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+    })
+    expect(results.violations).toEqual([])
+    expect(results.passes.map((rule) => rule.id)).toContain('label-content-name-mismatch')
   })
 })
 

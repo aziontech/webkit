@@ -4573,6 +4573,7 @@
   "assets/rocketchat-extended-color.svg": "assets/rocket-chat-extended-color.svg",
   "assets/rocketchat-extended-mono.svg": "assets/rocket-chat-extended-mono.svg",
   "assets/rocketchat-extended-reversed.svg": "assets/rocket-chat-extended-reversed.svg",
+  "assets/spinning-globe": "network-map",
   "assets/todocartoes-extended-mono.svg": "assets/todo-cartoes-extended-mono.svg",
   "assets/todocartoes-extended-reversed.svg": "assets/todo-cartoes-extended-reversed.svg",
   "band-stack": "split-stack",
@@ -6768,6 +6769,18 @@
    "surface": "app",
    "examplesFile": "catalog/examples/property-filter.json",
    "docsFile": "catalog/components/property-filter.json"
+  },
+  "collection-controls": {
+   "import": "@aziontech/ui/collection-controls",
+   "target": "./src/components/data/collection-controls/collection-controls.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/collection-controls",
+   "category": "data",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/collection-controls.json",
+   "docsFile": "catalog/components/collection-controls.json"
   },
   "collection-preferences": {
    "import": "@aziontech/ui/collection-preferences",
@@ -12092,13 +12105,6 @@
    "treeShakeableImport": "@aziontech/ui/assets/soc-symbol-color.svg",
    "surface": "site"
   },
-  "assets/spinning-globe": {
-   "import": "@aziontech/ui/assets/spinning-globe",
-   "target": "./src/assets/globe/spinning-globe.vue",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/spinning-globe",
-   "surface": "site"
-  },
   "assets/sqlite-symbol-mono.svg": {
    "import": "@aziontech/ui/assets/sqlite-symbol-mono.svg",
    "target": "./src/assets/logos/frameworks/sqlite-symbol-mono.svg",
@@ -12996,6 +13002,18 @@
    "kind": "util",
    "treeShakeableImport": "@aziontech/ui/utils/leave-link"
   },
+  "utils/resource-definition": {
+   "import": "@aziontech/ui/utils/resource-definition",
+   "target": "./src/utils/resource-definition.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/resource-definition"
+  },
+  "utils/pem": {
+   "import": "@aziontech/ui/utils/pem",
+   "target": "./src/utils/pem.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/pem"
+  },
   "utils/radio-list": {
    "import": "@aziontech/ui/utils/radio-list",
    "target": "./src/utils/radio-list.ts",
@@ -13282,6 +13300,18 @@
    "surface": "app",
    "examplesFile": "catalog/examples/file-preview.json",
    "docsFile": "catalog/components/file-preview.json"
+  },
+  "file-size": {
+   "import": "@aziontech/ui/file-size",
+   "target": "./src/components/content/file-size/file-size.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/file-size",
+   "category": "content",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/file-size.json",
+   "docsFile": "catalog/components/file-size.json"
   },
   "audio-player": {
    "import": "@aziontech/ui/audio-player",
@@ -13937,6 +13967,9 @@
     "padrões de deploy",
     "política de deploy",
     "vincular ambiente"
+   ],
+   "products": [
+    "Deployments"
    ],
    "skills": [
     "azion-ui-form",
@@ -15685,6 +15718,9 @@
     "implantar serviço",
     "escolher versão"
    ],
+   "products": [
+    "Deployments"
+   ],
    "skills": [
     "azion-ui-create-surface",
     "azion-ui-navigation",
@@ -15813,6 +15849,7 @@
     "Dialog",
     "DialogTitle",
     "EmptyState",
+    "FileSize",
     "Item",
     "OutcomeIcon",
     "PanelBody",
@@ -15832,6 +15869,7 @@
     "@aziontech/ui/dialog-root",
     "@aziontech/ui/dialog-title",
     "@aziontech/ui/empty-state",
+    "@aziontech/ui/file-size",
     "@aziontech/ui/item",
     "@aziontech/ui/outcome-icon",
     "@aziontech/ui/panel-body",
@@ -15966,6 +16004,7 @@
     "ConfirmDialog",
     "EmptyState",
     "Field",
+    "FileSize",
     "IconButton",
     "Input",
     "InputGroupAddon",
@@ -15998,6 +16037,7 @@
     "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/empty-state",
     "@aziontech/ui/field",
+    "@aziontech/ui/file-size",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
     "@aziontech/ui/input-group-addon",
@@ -16119,7 +16159,10 @@
     "function arguments",
     "schema form in drawer",
     "criar ambiente",
-    "instância de função"
+    "instância de função",
+    "edit loading",
+    "load error in drawer",
+    "carregando instância"
    ],
    "skills": [
     "azion-ui-create-surface",
@@ -16161,6 +16204,7 @@
     "Select",
     "SettingsGroup",
     "SettingsRow",
+    "Skeleton",
     "StatusIndicator",
     "Switch",
     "Textarea",
@@ -16171,7 +16215,8 @@
     "use-locale",
     "use-shortcuts",
     "use-unsaved-changes",
-    "utils/focus-invalid"
+    "utils/focus-invalid",
+    "utils/pem"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -16207,6 +16252,7 @@
     "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/switch",
     "@aziontech/ui/textarea",
@@ -16217,19 +16263,26 @@
     "@aziontech/ui/use-locale",
     "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/use-unsaved-changes",
-    "@aziontech/ui/utils/focus-invalid"
+    "@aziontech/ui/utils/focus-invalid",
+    "@aziontech/ui/utils/pem"
    ],
    "primary": "Default",
    "guidelinesSummary": "The right-side drawer that adds or edits something that only exists inside another resource: a domain, a DNS record, an environment, a variable, a rule. The user is working on the resource behind it and must keep it in view, so the form slides over the page instead of replacing it. They fill a few sections, press the one commit button and land back where they were, with the new item in the list. The drawer opens over a console page: ItemRows and NestedDrawer draw that page as a page body for `ConsoleLayout` (the layout owns the rail, the header and the `main`).",
    "variants": [
     {
-     "name": "AddEnvironment"
+     "name": "AddEnvironment",
+     "products": [
+      "Environments"
+     ]
     },
     {
      "name": "EditDomain"
     },
     {
-     "name": "AddRecord"
+     "name": "AddRecord",
+     "products": [
+      "Edge DNS"
+     ]
     },
     {
      "name": "ItemRows"
@@ -16238,16 +16291,34 @@
      "name": "NestedDrawer"
     },
     {
-     "name": "DeploymentSettings"
+     "name": "DeploymentSettings",
+     "products": [
+      "Deployments"
+     ]
     },
     {
-     "name": "Certificate"
+     "name": "Certificate",
+     "products": [
+      "Certificates"
+     ]
     },
     {
-     "name": "CreateEnvironment"
+     "name": "CreateEnvironment",
+     "products": [
+      "Environments"
+     ]
     },
     {
-     "name": "FunctionInstance"
+     "name": "FunctionInstance",
+     "products": [
+      "Functions"
+     ]
+    },
+    {
+     "name": "InstanceLoading"
+    },
+    {
+     "name": "InstanceError"
     },
     {
      "name": "SaveError"
@@ -16351,7 +16422,7 @@
    "title": "Blocks/Create/CreatePage",
    "source": "blocks/create/create-page/create-page.vue",
    "surface": "app",
-   "summary": "The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button. The same page covers a resource with a General section, a Tags section (`TagEditor`) and a collapsed Advanced section, and an action whose submit label follows what it does: Save stores the new resource, Purge runs one. A long create such as Create service groups `Item` rows under small headings under the same centred bar. Fields flag required or invalid only after the submit Button is pressed, and each error clears as soon as its field is edited. CreateZone imports a zone file into a Records section with Remove per row and Discard import, and CreateOrganization picks the organization's marble mark color and shows its owner and first workspace. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `AppHeader`, `IconButton`, `Breadcrumb`, `Avatar`, `Card`, `Item`, `Input`, `FieldError`, `Switch`, `RadioGroup` (`variant=\"card\"`), `Textarea`, `Alert`, `MultiSelect`, `NumberInput`, `Select`, `Tag`, `toast` and `Button`.",
+   "summary": "The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button. The same page covers a resource with a General section, a Tags section (`TagEditor`) and a collapsed Advanced section, and an action whose submit label follows what it does: Save stores the new resource, Purge runs one. A long create such as Create service groups `Item` rows under small headings under the same centred bar. Fields flag required or invalid only after the submit Button is pressed, and each error clears as soon as its field is edited. CreateZone imports a zone file into a Records section with Remove per row and Discard import, and CreateOrganization picks the organization's marble mark color and shows its owner and first workspace. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `AppHeader`, `IconButton`, `Breadcrumb`, `Avatar`, `Card`, `Item`, `Field`, `Input`, `Switch`, `RadioGroup` (`variant=\"card\"`), `Textarea`, `Alert`, `MultiSelect`, `NumberInput`, `Select`, `Tag`, `toast` and `Button`.",
    "intents": [
     "create page",
     "create resource page",
@@ -16398,8 +16469,8 @@
     "Button",
     "Card",
     "ConfirmDialog",
+    "Field",
     "FieldDescription",
-    "FieldError",
     "IconButton",
     "Input",
     "Item",
@@ -16434,8 +16505,8 @@
     "@aziontech/ui/button",
     "@aziontech/ui/card",
     "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/field",
     "@aziontech/ui/field-description",
-    "@aziontech/ui/field-error",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
     "@aziontech/ui/item",
@@ -16461,19 +16532,31 @@
     "@aziontech/ui/utils/focus-invalid"
    ],
    "primary": "Default",
-   "guidelinesSummary": "The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.",
+   "guidelinesSummary": "The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.",
    "variants": [
     {
-     "name": "CreateZone"
+     "name": "CreateZone",
+     "products": [
+      "Edge DNS"
+     ]
     },
     {
      "name": "CreateOrganization"
     },
     {
-     "name": "CreatePurge"
+     "name": "CreatePurge",
+     "products": [
+      "Real-Time Purge"
+     ]
     },
     {
-     "name": "CreateService"
+     "name": "CreateService",
+     "products": [
+      "Workloads"
+     ],
+     "aliases": [
+      "CreateWorkload"
+     ]
     },
     {
      "name": "RequiredFields"
@@ -17040,6 +17123,9 @@
     "painel de dados",
     "painel de uso",
     "traffic and usage dashboard"
+   ],
+   "products": [
+    "Real-Time Metrics"
    ],
    "skills": [
     "azion-ui-data-viz",
@@ -17612,6 +17698,7 @@
     "DataTablePagination",
     "DonutChart",
     "EmptyState",
+    "FileSize",
     "Hint",
     "IconButton",
     "Input",
@@ -17634,6 +17721,7 @@
     "@aziontech/ui/data-table-pagination",
     "@aziontech/ui/donut-chart",
     "@aziontech/ui/empty-state",
+    "@aziontech/ui/file-size",
     "@aziontech/ui/hint",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
@@ -18085,6 +18173,9 @@
     "página da implantação",
     "implantação na fila"
    ],
+   "products": [
+    "Deployments"
+   ],
    "skills": [
     "azion-ui-states",
     "azion-ui-errors",
@@ -18182,6 +18273,9 @@
     "import dns records",
     "importar arquivo de zona",
     "importar registros dns"
+   ],
+   "products": [
+    "Edge DNS"
    ],
    "skills": [
     "azion-ui-tables",
@@ -18324,6 +18418,9 @@
     "related resources table",
     "recursos vinculados"
    ],
+   "products": [
+    "Workloads"
+   ],
    "skills": [
     "azion-ui-tables"
    ],
@@ -18363,6 +18460,140 @@
     }
    ],
    "file": "catalog/blocks/detail/detail-domains-card.json"
+  },
+  "detail/detail-environment": {
+   "name": "DetailEnvironment",
+   "title": "Blocks/Detail/DetailEnvironment",
+   "source": "blocks/detail/detail-environment/detail-environment.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The page of one environment of a service, such as production or staging: a visually hidden page heading with its name over sticky `PageTabs` (Overview, Settings; Settings carries the unsaved-changes dot while the form holds edits, and the edits survive switching tabs). Overview opens on a summary `Card`: the name, its description and a `StatusIndicator` (Serving the current version, or No deployment, with a second Deploying indicator and a spinner while a run builds), then a three-column `KeyValueList` with the service as a link, the deployment policy and the robots policy each with its one-line meaning, Access (Public, or the IP allowlist with its entries), Branch tracking, the Deployment Setting as a link, the ID with copy and Created. Under it, Deployments (a `Subheader` with View all over a `DataTable` of the latest runs: version with a Current `Tag`, status with the duration, author and time) and Domains (a `Subheader` with Add domain over a `DataTable`: domain link, certificate, `TableCellStatus`), each with its own empty card and action. Settings edits the same fields in `SettingsGroup` bands of `SettingsRow`s: Name and Description; deployment policy and robots policy `Select`s with a warning `Alert` when the policy changes; an IP allowlist `Switch` that reveals a monospace `Textarea` checked for IPv4 addresses and CIDR ranges; a Branch tracking `Switch` that reveals the branch match and its pattern. A floating `SaveBar` with Discard and Save (⌘ S) appears while the form is dirty, a failed save keeps the edits with a danger Alert, and leaving with edits asks first through the exposed `confirmLeave()`. The Danger zone deletes the environment behind a `ConfirmDialog` with its name as the typed phrase and the domains that stop resolving, or explains with `disabledReason` why it cannot. Loading shows skeletons under the tabs, a failed load a danger Alert with Retry, and an unknown ID an Environment not found page. A page body for the default slot of ConsoleLayout.",
+   "intents": [
+    "environment page",
+    "environment overview",
+    "environment settings",
+    "environment detail",
+    "one environment",
+    "staging environment",
+    "production environment",
+    "deployment environment",
+    "edit environment",
+    "delete environment",
+    "ip allowlist",
+    "branch tracking",
+    "robots policy",
+    "página do ambiente",
+    "visão geral do ambiente",
+    "configurações do ambiente",
+    "excluir ambiente",
+    "página del entorno",
+    "resumen del entorno",
+    "configuración del entorno",
+    "eliminar entorno"
+   ],
+   "products": [
+    "Environments"
+   ],
+   "skills": [
+    "azion-ui-navigation",
+    "azion-ui-form",
+    "azion-ui-states",
+    "azion-ui-tables"
+   ],
+   "components": [
+    "Alert",
+    "Button",
+    "Card",
+    "ConfirmDialog",
+    "CopyText",
+    "DataTable",
+    "EmptyState",
+    "FieldError",
+    "Input",
+    "Item",
+    "Kbd",
+    "KeyValueList",
+    "Link",
+    "PageTabs",
+    "SaveBar",
+    "Select",
+    "SettingsGroup",
+    "SettingsRow",
+    "Skeleton",
+    "StatusIndicator",
+    "Subheader",
+    "Switch",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTime",
+    "Tabs",
+    "Tag",
+    "Textarea",
+    "use-locale",
+    "use-shortcuts",
+    "use-unsaved-changes",
+    "utils/focus-invalid"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/copy-text",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/field-error",
+    "@aziontech/ui/input",
+    "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
+    "@aziontech/ui/key-value-list",
+    "@aziontech/ui/link",
+    "@aziontech/ui/page-tabs",
+    "@aziontech/ui/save-bar",
+    "@aziontech/ui/select",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
+    "@aziontech/ui/status-indicator",
+    "@aziontech/ui/subheader",
+    "@aziontech/ui/switch",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/tabs",
+    "@aziontech/ui/tag",
+    "@aziontech/ui/textarea",
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts",
+    "@aziontech/ui/use-unsaved-changes",
+    "@aziontech/ui/utils/focus-invalid"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The page of one environment of a service (staging, production, a preview). The person lands here from the service's environment switch or a deployment to answer three questions: what is serving here now, who can reach it and how it gets new versions, and which addresses point at it. Overview answers them on one screen; Settings changes them; the Danger zone removes the environment. It is the page the create-drawer's Create environment leads to once the environment exists. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The service page (`detail/detail-resource`) links each environment here at `/workloads/:service/environments/:id`.",
+   "variants": [
+    {
+     "name": "Settings"
+    },
+    {
+     "name": "SaveError"
+    },
+    {
+     "name": "NoDeployments"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "NotFound"
+    },
+    {
+     "name": "Delete"
+    }
+   ],
+   "file": "catalog/blocks/detail/detail-environment.json"
   },
   "detail/detail-get-started": {
    "name": "DetailGetStarted",
@@ -18431,6 +18662,9 @@
     "invocation summary",
     "function invocation",
     "invocação de função"
+   ],
+   "products": [
+    "Functions"
    ],
    "skills": [
     "azion-ui-layout",
@@ -18714,34 +18948,67 @@
      "name": "Resource"
     },
     {
-     "name": "Service"
+     "name": "Service",
+     "products": [
+      "Workloads"
+     ],
+     "aliases": [
+      "Workload"
+     ]
     },
     {
-     "name": "Policy"
+     "name": "Policy",
+     "products": [
+      "Firewall"
+     ],
+     "aliases": [
+      "Firewall"
+     ]
     },
     {
-     "name": "ResourceVersions"
+     "name": "ResourceVersions",
+     "products": [
+      "Applications"
+     ]
     },
     {
      "name": "ResourceBuild"
     },
     {
-     "name": "ServiceOverview"
+     "name": "ServiceOverview",
+     "products": [
+      "Workloads"
+     ],
+     "aliases": [
+      "WorkloadOverview"
+     ]
     },
     {
-     "name": "Application"
+     "name": "Application",
+     "products": [
+      "Applications"
+     ]
     },
     {
-     "name": "NoDeployment"
+     "name": "NoDeployment",
+     "products": [
+      "Applications"
+     ]
     },
     {
-     "name": "FirstDeploy"
+     "name": "FirstDeploy",
+     "products": [
+      "Applications"
+     ]
     },
     {
      "name": "ResourceBuildConnected"
     },
     {
-     "name": "ApplicationBuild"
+     "name": "ApplicationBuild",
+     "products": [
+      "Applications"
+     ]
     },
     {
      "name": "Loading"
@@ -18916,7 +19183,13 @@
     "version loading",
     "version load error",
     "carregando versão",
-    "erro ao carregar versão"
+    "erro ao carregar versão",
+    "read-only version",
+    "read-only settings",
+    "versão somente leitura"
+   ],
+   "products": [
+    "Applications"
    ],
    "skills": [
     "azion-ui-layout",
@@ -18943,6 +19216,7 @@
     "EmptyState",
     "Field",
     "FieldError",
+    "FileSize",
     "IconButton",
     "Input",
     "Item",
@@ -18999,6 +19273,7 @@
     "@aziontech/ui/empty-state",
     "@aziontech/ui/field",
     "@aziontech/ui/field-error",
+    "@aziontech/ui/file-size",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
     "@aziontech/ui/item",
@@ -19042,6 +19317,9 @@
      "name": "Deployed"
     },
     {
+     "name": "UnknownState"
+    },
+    {
      "name": "VersionHistory"
     },
     {
@@ -19066,13 +19344,22 @@
      "name": "Source"
     },
     {
-     "name": "DeviceGroups"
+     "name": "DeviceGroups",
+     "products": [
+      "Applications"
+     ]
     },
     {
-     "name": "CacheSettings"
+     "name": "CacheSettings",
+     "products": [
+      "Cache"
+     ]
     },
     {
-     "name": "FunctionsInstances"
+     "name": "FunctionsInstances",
+     "products": [
+      "Functions"
+     ]
     }
    ],
    "file": "catalog/blocks/detail/detail-version.json"
@@ -19182,6 +19469,9 @@
     "edit function code",
     "function arguments page"
    ],
+   "products": [
+    "Functions"
+   ],
    "skills": [
     "azion-ui-layout",
     "azion-ui-navigation",
@@ -19213,6 +19503,7 @@
     "Select",
     "SettingsGroup",
     "SettingsRow",
+    "Skeleton",
     "StatusIndicator",
     "Switch",
     "Tabs",
@@ -19252,6 +19543,7 @@
     "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/switch",
     "@aziontech/ui/tabs",
@@ -19282,6 +19574,12 @@
     },
     {
      "name": "Saving"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "LoadError"
     }
    ],
    "file": "catalog/blocks/edit/edit-function.json"
@@ -19460,13 +19758,28 @@
    "guidelinesSummary": "The settings page of one existing resource. The user comes here to change how the resource is named, what it runs with and whether it is active, review the change, and commit it or throw it away. Every field sits in a labeled section of the form column, and one save band appears only once something has changed, so the page reads as the resource's current state until the user edits it. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the resource breadcrumb, the ⌘K palette and the `main`; the save band sticks to the bottom of the layout's scrolling region.",
    "variants": [
     {
-     "name": "DeployableSettings"
+     "name": "DeployableSettings",
+     "products": [
+      "Workloads"
+     ],
+     "aliases": [
+      "WorkloadSettings"
+     ]
     },
     {
-     "name": "PolicySettings"
+     "name": "PolicySettings",
+     "products": [
+      "Firewall"
+     ],
+     "aliases": [
+      "FirewallSettings"
+     ]
     },
     {
-     "name": "WafSettings"
+     "name": "WafSettings",
+     "products": [
+      "Web Application Firewall (WAF)"
+     ]
     },
     {
      "name": "ResourceSettings"
@@ -19478,10 +19791,16 @@
      "name": "Saving"
     },
     {
-     "name": "DataStream"
+     "name": "DataStream",
+     "products": [
+      "Data Stream"
+     ]
     },
     {
-     "name": "DestinationError"
+     "name": "DestinationError",
+     "products": [
+      "Data Stream"
+     ]
     },
     {
      "name": "StaleRecord"
@@ -19490,10 +19809,17 @@
      "name": "DangerZone"
     },
     {
-     "name": "CacheSettings"
+     "name": "CacheSettings",
+     "products": [
+      "Cache",
+      "Applications"
+     ]
     },
     {
-     "name": "Protocols"
+     "name": "Protocols",
+     "products": [
+      "Workloads"
+     ]
     }
    ],
    "file": "catalog/blocks/edit/edit-resource.json"
@@ -19515,6 +19841,10 @@
     "motor de regras",
     "criar regra",
     "regras condicionais"
+   ],
+   "products": [
+    "Applications",
+    "Firewall"
    ],
    "skills": [
     "azion-ui-form",
@@ -19603,6 +19933,9 @@
     "alterar coluna",
     "esvaziar tabela",
     "esquema do banco"
+   ],
+   "products": [
+    "SQL Database"
    ],
    "skills": [
     "azion-ui-form",
@@ -19712,7 +20045,7 @@
    "title": "Blocks/Edit/EditVariables",
    "source": "blocks/edit/edit-variables/edit-variables.vue",
    "surface": "app",
-   "summary": "A key/value editor, drawn as a variables list page and the Create variable drawer its heading action opens. The list follows the view-table recipe: one client-mode `useCollection` drives a `PropertyFilter`, `CollectionPreferences` and a data-driven `DataTable`, with a state-first-use and a no-match `EmptyState`; each row's Edit opens the drawer on that variable, Clone inserts a copy below it, and Delete opens the typed `ConfirmDialog` of edit-delete-dialog. In the drawer the variables are an `AttributeEditor` (add, remove, focus, announcements, minimum one row) whose `row` slot draws each variable as a pair of `InputGroupRoot` rows with `InputGroupInput` fields, a Key row with a Remove button and a Value row with a show-value button and a Secret checkbox, beside a Form or JSON view and an Upload of a .env file; every scope is an `InputGroupRoot` joining its label, a `MultiSelect` of resources and an enable `Switch`, with Global giving way to any specific scope. Required and invalid states appear only after Save is pressed; every create, edit, clone and delete raises a success toast, and a save that fails keeps the drawer open with a danger `Alert`. Built from `AttributeEditor`, `PageHeader`, `PropertyFilter`, `CollectionPreferences`, `SettingsGroup`, `DataTable`, `Card`, `EmptyState`, `TableCellId`, `TableCellLink`, `TableCellActions`, `TableCellTime`, `DropdownMenu`, `ConfirmDialog`, `Alert`, `Input`, `IconButton`, `Tooltip`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Checkbox`, `ToggleGroup`, `MultiSelect`, `Switch`, `FieldError` and `Button`; the JSON view is an Azion UI `Textarea`. A page body for ConsoleLayout.",
+   "summary": "A key/value editor, drawn as a variables list page and the Create variable drawer its heading action opens. The list follows the view-table recipe: one client-mode `useCollection` drives the `CollectionControls` row and a data-driven `DataTable`, with a state-first-use and a no-match `EmptyState`; each row's Edit opens the drawer on that variable, Clone inserts a copy below it, and Delete opens the typed `ConfirmDialog` of edit-delete-dialog. In the drawer the variables are an `AttributeEditor` (add, remove, focus, announcements, minimum one row) whose `row` slot draws each variable as a pair of `InputGroupRoot` rows with `InputGroupInput` fields, a Key row with a Remove button and a Value row with a show-value button and a Secret checkbox, beside a Form or JSON view and an Upload of a .env file; every scope is an `InputGroupRoot` joining its label, a `MultiSelect` of resources and an enable `Switch`, with Global giving way to any specific scope. Required and invalid states appear only after Save is pressed; every create, edit, clone and delete raises a success toast, and a save that fails keeps the drawer open with a danger `Alert`. Built from `AttributeEditor`, `PageHeader`, `CollectionControls`, `SettingsGroup`, `DataTable`, `Card`, `EmptyState`, `TableCellId`, `TableCellLink`, `TableCellActions`, `TableCellTime`, `DropdownMenu`, `ConfirmDialog`, `Alert`, `Input`, `IconButton`, `Tooltip`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Checkbox`, `ToggleGroup`, `MultiSelect`, `Switch`, `FieldError` and `Button`; the JSON view is an Azion UI `Textarea`. A page body for ConsoleLayout.",
    "intents": [
     "variables",
     "environment variables",
@@ -19751,6 +20084,9 @@
     "list of variables",
     "página de variáveis"
    ],
+   "products": [
+    "Variables"
+   ],
    "skills": [
     "azion-ui-lists",
     "azion-ui-tables",
@@ -19763,7 +20099,7 @@
     "Button",
     "Card",
     "Checkbox",
-    "CollectionPreferences",
+    "CollectionControls",
     "ConfigProvider",
     "ConfirmDialog",
     "DataTable",
@@ -19788,7 +20124,6 @@
     "PanelBody",
     "PanelFooter",
     "PanelHeader",
-    "PropertyFilter",
     "SettingsGroup",
     "Switch",
     "TableCellActions",
@@ -19809,7 +20144,7 @@
     "@aziontech/ui/button",
     "@aziontech/ui/card",
     "@aziontech/ui/checkbox",
-    "@aziontech/ui/collection-preferences",
+    "@aziontech/ui/collection-controls",
     "@aziontech/ui/config-provider",
     "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/data-table",
@@ -19834,7 +20169,6 @@
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-footer",
     "@aziontech/ui/panel-header",
-    "@aziontech/ui/property-filter",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/switch",
     "@aziontech/ui/table-cell-actions",
@@ -19859,7 +20193,10 @@
      "name": "PasteEnv"
     },
     {
-     "name": "NetworkList"
+     "name": "NetworkList",
+     "products": [
+      "Network Lists"
+     ]
     }
    ],
    "file": "catalog/blocks/edit/edit-variables.json"
@@ -20250,7 +20587,7 @@
    "title": "Blocks/Settings/SettingsForm",
    "source": "blocks/settings/settings-form/settings-form.vue",
    "surface": "app",
-   "summary": "A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.",
+   "summary": "A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.",
    "intents": [
     "account settings form",
     "organization or account settings",
@@ -20311,7 +20648,6 @@
     "ConfirmDialog",
     "CopyButton",
     "Field",
-    "FieldError",
     "Input",
     "Item",
     "Kbd",
@@ -20338,7 +20674,6 @@
     "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/copy-button",
     "@aziontech/ui/field",
-    "@aziontech/ui/field-error",
     "@aziontech/ui/input",
     "@aziontech/ui/item",
     "@aziontech/ui/kbd",
@@ -20396,7 +20731,7 @@
    "title": "Blocks/Shell/ShellConsole",
    "source": "blocks/shell/shell-console/shell-console.vue",
    "surface": "app",
-   "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell mounts the app's one `Toaster`, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
+   "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
    "intents": [
     "platform shell",
     "console shell",
@@ -20474,7 +20809,6 @@
     "Select",
     "StatusIndicator",
     "TableCellId",
-    "TableCellStatus",
     "Tabs",
     "Tag",
     "toast",
@@ -20514,7 +20848,6 @@
     "@aziontech/ui/select",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/table-cell-id",
-    "@aziontech/ui/table-cell-status",
     "@aziontech/ui/tabs",
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
@@ -21458,6 +21791,319 @@
    ],
    "file": "catalog/blocks/view/view-card.json"
   },
+  "view/view-connectors": {
+   "name": "ViewConnectors",
+   "title": "Blocks/View/ViewConnectors",
+   "source": "blocks/view/view-connectors/view-connectors.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The Connectors screens of the console, driven by one resource definition (`lib/connector-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with the connector's own columns: a medium `PageHeader` (Connectors, its one-line description, the outlined medium Documentation and the primary medium Create connector), the `CollectionControls` row (its filter over Name, Type, Status and Target, with the API codes read through the definition's labels: HTTP, Object Storage, Live Ingest; Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection` (Name as a `TableCellLink` to the connector, Type, Status as `TableCellStatus`, a hidden ID as `TableCellId`, Target as a `TableCellLink` with its glyph: the bucket links to Object Storage, the addresses copy and show the rest behind `+N`, and Last modified as `TableCellTime`), the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` whose sentence of consequence comes from the definition. Loading keeps the heading and shows skeleton rows; a failed load swaps the table for a danger `Alert` with Retry; no match fills the table with Clear filters; an account with none shows a flush `Card` with one medium `EmptyState` and the only Create connector. The form (`parts/connector-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create connector, Escape cancels through the unsaved-changes guard), and settings, titled with the connector's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s: General (Name, the type as card radios, locked once created, and Active), Origin (by type: an `AttributeEditor` of addresses with port, Primary or Backup role and weight, plus the load balancer switch with its method and retries; an Object Storage bucket `Select` and prefix; or the Live Ingest endpoint) and Connection, a collapsed Advanced band (transport policy, host header, path prefix, timeouts, follow redirects). Fields turn invalid only after a save press, with a `FieldError` under each and focus on the first; the block emits `submit` with the typed values and the app passes `saving` or `saveError`.",
+   "intents": [
+    "connectors",
+    "connector list",
+    "connectors page",
+    "origin connectors",
+    "create connector",
+    "connector settings",
+    "edit connector",
+    "http origin",
+    "origin addresses",
+    "load balancer origin",
+    "object storage connector",
+    "bucket connector",
+    "live ingest connector",
+    "origin failover",
+    "backup origin",
+    "lista de conectores",
+    "conectores",
+    "criar conector",
+    "configurações do conector",
+    "origem http",
+    "balanceamento de origem",
+    "conector de bucket",
+    "lista de conectores de origen",
+    "conectores de origen",
+    "crear conector",
+    "configuración del conector",
+    "origen http",
+    "balanceo de carga de origen"
+   ],
+   "products": [
+    "Connectors"
+   ],
+   "skills": [
+    "azion-ui-azion-resources",
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+   ],
+   "components": [
+    "Alert",
+    "AttributeEditor",
+    "Button",
+    "Card",
+    "CollectionControls",
+    "ConfirmDialog",
+    "DataTable",
+    "DataTablePagination",
+    "DropdownMenuGroup",
+    "DropdownMenuItem",
+    "EmptyState",
+    "FieldError",
+    "Input",
+    "Item",
+    "Kbd",
+    "NumberInput",
+    "PageHeader",
+    "RadioGroup",
+    "SaveBar",
+    "Select",
+    "SettingsGroup",
+    "SettingsRow",
+    "Skeleton",
+    "Switch",
+    "TableCellActions",
+    "TableCellId",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTime",
+    "Tag",
+    "use-collection",
+    "use-escape-to-cancel",
+    "use-unsaved-changes",
+    "utils/focus-invalid",
+    "utils/resource-definition"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/attribute-editor",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/collection-controls",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/data-table-pagination",
+    "@aziontech/ui/dropdown-menu-group",
+    "@aziontech/ui/dropdown-menu-item",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/field-error",
+    "@aziontech/ui/input",
+    "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
+    "@aziontech/ui/number-input",
+    "@aziontech/ui/page-header",
+    "@aziontech/ui/radio-group-root",
+    "@aziontech/ui/save-bar",
+    "@aziontech/ui/select",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
+    "@aziontech/ui/switch",
+    "@aziontech/ui/table-cell-actions",
+    "@aziontech/ui/table-cell-id",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/tag",
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-escape-to-cancel",
+    "@aziontech/ui/use-unsaved-changes",
+    "@aziontech/ui/utils/focus-invalid",
+    "@aziontech/ui/utils/resource-definition"
+   ],
+   "primary": "List",
+   "guidelinesSummary": "The Connectors screens of the console: the list of connectors and the page that creates or edits one. A connector is where an application sends the requests it does not answer itself: HTTP origins (with load balancing and backups), an Object Storage bucket or a Live Ingest endpoint. Both screens read one typed `ResourceDefinition` (`lib/connector-resource.ts`), written by a person and checked by `defineResource`, so the noun, the columns, the labels of the API codes, the filters, the row menu, the empty sentence and the delete consequence live in one place. Both are page bodies for `ConsoleLayout`; the create page is rendered by the app's creation layout, without the rail.",
+   "variants": [
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "Empty"
+    },
+    {
+     "name": "NoMatch"
+    },
+    {
+     "name": "Create"
+    },
+    {
+     "name": "Settings",
+     "products": [
+      "Connectors",
+      "Load Balancer"
+     ]
+    },
+    {
+     "name": "StorageSettings",
+     "products": [
+      "Connectors",
+      "Object Storage"
+     ]
+    },
+    {
+     "name": "SettingsLoading"
+    },
+    {
+     "name": "SaveError"
+    }
+   ],
+   "file": "catalog/blocks/view/view-connectors.json"
+  },
+  "view/view-custom-pages": {
+   "name": "ViewCustomPages",
+   "title": "Blocks/View/ViewCustomPages",
+   "source": "blocks/view/view-custom-pages/view-custom-pages.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The Custom Pages screens of the console, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with its own columns: a medium `PageHeader` (Custom Pages, its one-line description, the outlined medium Documentation and the primary medium Create custom page), the `CollectionControls` row (its filter over Name, Status and Connector, Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection`: Name as a `TableCellLink`, Status as `TableCellStatus`, the status codes each set replaces as `TableCellTags` with `+N`, the connector that serves them as a `TableCellLink` to Connectors, a hidden ID and Last modified as `TableCellTime`; the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` with the definition's sentence of consequence. Loading, failed load with Retry, no match with Clear filters and the empty card with the only Create custom page follow `view/view-table`. The form (`parts/custom-page-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create custom page, Escape cancels through the unsaved-changes guard), and settings, titled with the set's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Two `SettingsGroup` bands: General (Name and Active) and Pages, an `AttributeEditor` with one row per status code: the code (a `Select` of the error codes plus Any other error), the connector that serves the file (a `Select` of the account's connectors), the path, the edge cache TTL and an optional response code that replaces the one the visitor receives. A repeated code, a relative path or a missing connector turn the row invalid after a save press, with a `FieldError` under the band and focus on the first; the block emits `submit` with the typed values.",
+   "intents": [
+    "custom pages",
+    "custom error pages",
+    "error pages",
+    "custom 404 page",
+    "custom 500 page",
+    "error page list",
+    "create custom page",
+    "custom page settings",
+    "branded error page",
+    "maintenance page",
+    "status code pages",
+    "páginas customizadas",
+    "páginas de erro",
+    "página de erro personalizada",
+    "página 404",
+    "criar página customizada",
+    "configurações da página de erro",
+    "páginas personalizadas",
+    "páginas de error",
+    "página de error personalizada",
+    "crear página personalizada",
+    "configuración de páginas de error"
+   ],
+   "products": [
+    "Custom Pages"
+   ],
+   "skills": [
+    "azion-ui-azion-resources",
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+   ],
+   "components": [
+    "Alert",
+    "AttributeEditor",
+    "Button",
+    "Card",
+    "CollectionControls",
+    "ConfirmDialog",
+    "DataTable",
+    "DataTablePagination",
+    "DropdownMenuGroup",
+    "DropdownMenuItem",
+    "EmptyState",
+    "FieldError",
+    "Input",
+    "Item",
+    "Kbd",
+    "NumberInput",
+    "PageHeader",
+    "SaveBar",
+    "Select",
+    "SettingsGroup",
+    "SettingsRow",
+    "Skeleton",
+    "Switch",
+    "TableCellActions",
+    "TableCellId",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTags",
+    "TableCellTime",
+    "Tag",
+    "use-collection",
+    "use-escape-to-cancel",
+    "use-unsaved-changes",
+    "utils/focus-invalid",
+    "utils/resource-definition"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/attribute-editor",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/collection-controls",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/data-table-pagination",
+    "@aziontech/ui/dropdown-menu-group",
+    "@aziontech/ui/dropdown-menu-item",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/field-error",
+    "@aziontech/ui/input",
+    "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
+    "@aziontech/ui/number-input",
+    "@aziontech/ui/page-header",
+    "@aziontech/ui/save-bar",
+    "@aziontech/ui/select",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
+    "@aziontech/ui/switch",
+    "@aziontech/ui/table-cell-actions",
+    "@aziontech/ui/table-cell-id",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-tags",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/tag",
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-escape-to-cancel",
+    "@aziontech/ui/use-unsaved-changes",
+    "@aziontech/ui/utils/focus-invalid",
+    "@aziontech/ui/utils/resource-definition"
+   ],
+   "primary": "List",
+   "guidelinesSummary": "The Custom Pages screens of the console: the list of custom pages and the page that creates or edits one. A custom page tells an application what to answer when a request ends in an error: for each status code (400 to 504, or any other error), the connector and path that serve the page, how long it is cached and the response code sent back. Both screens read one typed `ResourceDefinition` (`lib/custom-page-resource.ts`), written by a person and checked by `defineResource`. Both are page bodies for `ConsoleLayout`; the create page is rendered by the app's creation layout, without the rail.",
+   "variants": [
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "Empty"
+    },
+    {
+     "name": "NoMatch"
+    },
+    {
+     "name": "Create"
+    },
+    {
+     "name": "Settings",
+     "products": [
+      "Custom Pages",
+      "Connectors"
+     ]
+    },
+    {
+     "name": "SettingsLoading"
+    },
+    {
+     "name": "SaveError"
+    }
+   ],
+   "file": "catalog/blocks/view/view-custom-pages.json"
+  },
   "view/view-events-explorer": {
    "name": "ViewEventsExplorer",
    "title": "Blocks/View/ViewEventsExplorer",
@@ -21495,6 +22141,9 @@
     "consulta de eventos",
     "buscas salvas",
     "intervalo de datas"
+   ],
+   "products": [
+    "Real-Time Events"
    ],
    "skills": [
     "azion-ui-data-viz",
@@ -21616,7 +22265,7 @@
    "title": "Blocks/View/ViewFileBrowser",
    "source": "blocks/view/view-file-browser/view-file-browser.vue",
    "surface": "app",
-   "summary": "The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header. The toolbar stacks the storage name beside the storage glyph, a large row of the table’s own search plus the refresh and download IconButtons and the `CollectionPreferences` (columns section), then a `Breadcrumb` of the folder path beside the Add to files `SplitButton` (Upload file, Add folder). Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a search that matches nothing shows No matching files with Clear search; inside a folder the .. row always remains. Built from `Card`, `DataTable` with `TableSearch`, `IconButton`, `Tooltip`, `CollectionPreferences` (columns section), `Breadcrumb`, `SplitButton`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+   "summary": "The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header. The toolbar stacks the storage name beside the storage glyph, a large row of the table’s own search plus the refresh and download IconButtons and the `CollectionPreferences` (columns section), then a `Breadcrumb` of the folder path beside the Add to files `SplitButton` (Upload file, Add folder). Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a search that matches nothing shows No matching files with Clear search; inside a folder the .. row always remains. Built from `Card`, `DataTable` with `TableSearch`, `IconButton`, `Tooltip`, `CollectionPreferences` (columns section), `Breadcrumb`, `SplitButton`, `TableCellTime`, `FileSize`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": [
     "file browser",
     "file manager",
@@ -21638,6 +22287,9 @@
     "preview a file",
     "object preview",
     "visualizar arquivo"
+   ],
+   "products": [
+    "Object Storage"
    ],
    "skills": [
     "azion-ui-tables",
@@ -21663,6 +22315,7 @@
     "EmptyState",
     "Field",
     "FileDropzone",
+    "FileSize",
     "FileTokenGroup",
     "IconButton",
     "Input",
@@ -21701,6 +22354,7 @@
     "@aziontech/ui/empty-state",
     "@aziontech/ui/field",
     "@aziontech/ui/file-dropzone",
+    "@aziontech/ui/file-size",
     "@aziontech/ui/file-token-group",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
@@ -21769,6 +22423,9 @@
     "catálogo de integrações",
     "instalar integração",
     "loja de extensões"
+   ],
+   "products": [
+    "Marketplace"
    ],
    "skills": [
     "azion-ui-lists",
@@ -21909,7 +22566,11 @@
     "import data",
     "csv import",
     "importar csv",
-    "importar dados"
+    "importar dados",
+    "tables not available"
+   ],
+   "products": [
+    "SQL Database"
    ],
    "skills": [
     "azion-ui-layout",
@@ -22020,6 +22681,9 @@
      "name": "NoTables"
     },
     {
+     "name": "TablesUnavailable"
+    },
+    {
      "name": "NoMatch"
     },
     {
@@ -22049,6 +22713,182 @@
    ],
    "file": "catalog/blocks/view/view-query-editor.json"
   },
+  "view/view-revocation-lists": {
+   "name": "ViewRevocationLists",
+   "title": "Blocks/View/ViewRevocationLists",
+   "source": "blocks/view/view-revocation-lists/view-revocation-lists.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The Certificate Revocation Lists page and its detail page. The list page is the console list shape: a medium `PageHeader` with Documentation and Create revocation list, then a controls row (a `PropertyFilter` over Name, Issuer and Status, Refresh, Download CSV and `CollectionPreferences`) over a `DataTable` run by `useCollection`: Name links to the list's page, Status is a `TableCellStatus` read from the next update (Current, Expiring soon within seven days, Expired), then Issuer, Revoked, Used by (the workloads whose mutual TLS checks it), Next update and a hidden ID; the row menu holds View details, Replace, Download and Delete. Create revocation list and Replace open one `Drawer`: paste the PEM or upload a PEM or DER file, and the browser reads the list before anything is sent, showing its issuer, last and next update, CRL number and revoked count, refusing a list that is not a CRL, already expired, from another issuer or older than the one it replaces, and keeping the values with a danger Alert when the save fails; ⌘ Enter submits and closing with changes asks first. Delete asks in a `ConfirmDialog` that names the workloads still using the list and takes the list's name as its confirmation phrase. The detail page (the revocation-list-detail part) shows the facts in a `KeyValueList` card, a warning or danger `Alert` with Replace list when the list is about to expire or has expired, the revoked certificates in their own filterable, sortable table (serial number with copy, revocation date, RFC 5280 reason), and a Danger zone with Delete. The parser is the shared `@aziontech/ui/utils/pem`. Laid out with the theme's `layout-boundary`, `layout-column` and `layout-section-start`; a page body for the default slot of ConsoleLayout.",
+   "intents": [
+    "certificate revocation lists",
+    "certificate revocation list",
+    "revocation list",
+    "revocation lists",
+    "crl",
+    "crls",
+    "upload crl",
+    "replace crl",
+    "revoked certificates",
+    "mutual tls revocation",
+    "mtls crl",
+    "client certificate revocation",
+    "lista de revogação de certificados",
+    "listas de revogação",
+    "certificados revogados",
+    "enviar crl",
+    "substituir crl",
+    "lista de revocación de certificados",
+    "listas de revocación",
+    "certificados revocados",
+    "subir crl",
+    "reemplazar crl"
+   ],
+   "products": [
+    "Certificate Revocation Lists"
+   ],
+   "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+   ],
+   "components": [
+    "Alert",
+    "Button",
+    "Card",
+    "CollectionPreferences",
+    "ConfirmDialog",
+    "CopyText",
+    "DataTable",
+    "DataTablePagination",
+    "DrawerContent",
+    "Drawer",
+    "DrawerTitle",
+    "DropdownMenuGroup",
+    "DropdownMenuItem",
+    "EmptyState",
+    "Field",
+    "IconButton",
+    "Input",
+    "Item",
+    "Kbd",
+    "KeyValueList",
+    "Link",
+    "PageHeader",
+    "PanelBody",
+    "PanelFooter",
+    "PanelHeader",
+    "PropertyFilter",
+    "SettingsGroup",
+    "SettingsRow",
+    "StatusIndicator",
+    "Subheader",
+    "TableCellActions",
+    "TableCellId",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTime",
+    "Textarea",
+    "Tooltip",
+    "use-announcer",
+    "use-collection",
+    "use-file-picker",
+    "use-locale",
+    "use-shortcuts",
+    "use-unsaved-changes",
+    "utils/focus-invalid",
+    "utils/pem"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/collection-preferences",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/copy-text",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/data-table-pagination",
+    "@aziontech/ui/drawer-content",
+    "@aziontech/ui/drawer-root",
+    "@aziontech/ui/drawer-title",
+    "@aziontech/ui/dropdown-menu-group",
+    "@aziontech/ui/dropdown-menu-item",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/field",
+    "@aziontech/ui/icon-button",
+    "@aziontech/ui/input",
+    "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
+    "@aziontech/ui/key-value-list",
+    "@aziontech/ui/link",
+    "@aziontech/ui/page-header",
+    "@aziontech/ui/panel-body",
+    "@aziontech/ui/panel-footer",
+    "@aziontech/ui/panel-header",
+    "@aziontech/ui/property-filter",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/status-indicator",
+    "@aziontech/ui/subheader",
+    "@aziontech/ui/table-cell-actions",
+    "@aziontech/ui/table-cell-id",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/textarea",
+    "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-announcer",
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-file-picker",
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts",
+    "@aziontech/ui/use-unsaved-changes",
+    "@aziontech/ui/utils/focus-invalid",
+    "@aziontech/ui/utils/pem"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The list of certificate revocation lists (CRLs) an account has uploaded, and the page of one list. A workload with mutual TLS rejects every client certificate a list names, so the person here has three jobs: keep each list current before its issuer's next update, see which workloads a list protects, and find out whether one certificate is revoked. The list page answers the first two at a glance (Status and Used by); the detail page answers the third with the revoked certificates in their own table. Create and Replace share one drawer that reads the list in the browser, so a wrong file, an expired list or a list from another issuer is refused before anything is sent. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The detail page is the part `parts/revocation-list-detail.vue`, rendered at `/certificate-revocation-lists/:id`.",
+   "variants": [
+    {
+     "name": "Empty"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "NoMatch"
+    },
+    {
+     "name": "Create"
+    },
+    {
+     "name": "CreateError"
+    },
+    {
+     "name": "Replace"
+    },
+    {
+     "name": "Detail"
+    },
+    {
+     "name": "DetailExpired"
+    },
+    {
+     "name": "DetailLoading"
+    },
+    {
+     "name": "DetailError"
+    },
+    {
+     "name": "DetailDelete"
+    }
+   ],
+   "file": "catalog/blocks/view/view-revocation-lists.json"
+  },
   "view/view-rule-list": {
    "name": "ViewRuleList",
    "title": "Blocks/View/ViewRuleList",
@@ -22071,7 +22911,13 @@
     "regras do firewall",
     "fases de requisição e resposta",
     "lista de reglas",
-    "reordenar reglas"
+    "reordenar reglas",
+    "read-only rules",
+    "locked version rules",
+    "regras somente leitura"
+   ],
+   "products": [
+    "Applications"
    ],
    "skills": [
     "azion-ui-lists",
@@ -22112,6 +22958,7 @@
     "SettingsGroup",
     "SettingsRow",
     "Skeleton",
+    "StatusIndicator",
     "Switch",
     "TableCellTime",
     "Tag",
@@ -22152,6 +22999,7 @@
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
     "@aziontech/ui/skeleton",
+    "@aziontech/ui/status-indicator",
     "@aziontech/ui/switch",
     "@aziontech/ui/table-cell-time",
     "@aziontech/ui/tag",
@@ -22163,7 +23011,10 @@
    "guidelinesSummary": "An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only). Order is behavior here, so the list is built to change the order safely: drag, keys, a typed position or Move up and Move down move a rule, every move is announced, and nothing runs in the new order until the user reviews the changes and saves. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
     {
-     "name": "Firewall"
+     "name": "Firewall",
+     "products": [
+      "Firewall"
+     ]
     },
     {
      "name": "ReviewChanges"
@@ -22188,6 +23039,9 @@
     },
     {
      "name": "EditRule"
+    },
+    {
+     "name": "Readonly"
     }
    ],
    "file": "catalog/blocks/view/view-rule-list.json"
@@ -22197,7 +23051,7 @@
    "title": "Blocks/View/ViewTable",
    "source": "blocks/view/view-table/view-table.vue",
    "surface": "app",
-   "summary": "The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: a `PropertyFilter` grows to fill the controls row and turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row) and `CollectionPreferences`, a dialog for the page size, the columns (shown, hidden and ordered; Name always shows), wrapped lines, striped rows and density, saved in localStorage. Any resource index takes this shape with its own columns and properties. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `EmptyState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+   "summary": "The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: the `CollectionControls` row, whose filter grows to fill it, turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row; the loaded page in server mode) and the preferences dialog for the page size, the columns (shown, hidden and ordered; Name always shows), wrapped lines, striped rows and density, saved in localStorage. Any resource index takes this shape with its own columns and properties. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `EmptyState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": [
     "list",
     "list page",
@@ -22258,16 +23112,14 @@
     "Alert",
     "Button",
     "Card",
-    "CollectionPreferences",
+    "CollectionControls",
     "ConfirmDialog",
     "DataTable",
     "DataTablePagination",
     "DropdownMenuGroup",
     "DropdownMenuItem",
     "EmptyState",
-    "IconButton",
     "PageHeader",
-    "PropertyFilter",
     "StatusIndicator",
     "TableCellActions",
     "TableCellCategory",
@@ -22277,23 +23129,20 @@
     "TableCellTime",
     "Tag",
     "toast",
-    "Tooltip",
     "use-collection"
    ],
    "imports": [
     "@aziontech/ui/alert",
     "@aziontech/ui/button",
     "@aziontech/ui/card",
-    "@aziontech/ui/collection-preferences",
+    "@aziontech/ui/collection-controls",
     "@aziontech/ui/confirm-dialog",
     "@aziontech/ui/data-table",
     "@aziontech/ui/data-table-pagination",
     "@aziontech/ui/dropdown-menu-group",
     "@aziontech/ui/dropdown-menu-item",
     "@aziontech/ui/empty-state",
-    "@aziontech/ui/icon-button",
     "@aziontech/ui/page-header",
-    "@aziontech/ui/property-filter",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/table-cell-actions",
     "@aziontech/ui/table-cell-category",
@@ -22303,7 +23152,6 @@
     "@aziontech/ui/table-cell-time",
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
-    "@aziontech/ui/tooltip",
     "@aziontech/ui/use-collection"
    ],
    "primary": "Default",
@@ -22322,7 +23170,13 @@
      "name": "NoMatch"
     },
     {
-     "name": "Deployments"
+     "name": "Deployments",
+     "products": [
+      "Deployments"
+     ]
+    },
+    {
+     "name": "Server"
     }
    ],
    "file": "catalog/blocks/view/view-table.json"
@@ -22548,6 +23402,9 @@
     "permitir regras",
     "ajuste de waf",
     "falsos positivos waf"
+   ],
+   "products": [
+    "Web Application Firewall (WAF)"
    ],
    "skills": [
     "azion-ui-tables",

@@ -14,6 +14,8 @@
     key: string
     /** The panel heading. */
     label: string
+    /** The heading as a noun inside a sentence, written by hand. */
+    noun: string
     /** The page the heading links to; empty shows plain text. */
     path: string
     /** The panel lists recently opened resources. */
@@ -70,7 +72,7 @@
           v-if="panel.path"
           :href="panel.path"
           :label="copy.viewAll"
-          :aria-label="copy.viewAllAriaLabel(panel.label)"
+          :aria-label="copy.viewAllAriaLabel(panel.noun)"
           size="small"
           icon="az az-chevron-right"
         />
@@ -155,7 +157,7 @@
           <EmptyState
             v-else
             size="small"
-            :title="panel.recent ? copy.recentsEmptyTitle : copy.panelEmptyTitle(panel.label)"
+            :title="panel.recent ? copy.recentsEmptyTitle : copy.panelEmptyTitle(panel.noun)"
             :description="
               panel.recent ? copy.recentsEmptyDescription : copy.panelEmptyDescription(panel.label)
             "

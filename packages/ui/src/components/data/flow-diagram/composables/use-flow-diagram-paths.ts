@@ -109,7 +109,9 @@ const useRowFit = (
 
 const useFrame = (run: () => void): (() => void) => {
   let pending = 0
-  onScopeDispose(() => globalThis.cancelAnimationFrame(pending))
+  onScopeDispose(() => {
+    if (pending) globalThis.cancelAnimationFrame(pending)
+  })
   return () => {
     globalThis.cancelAnimationFrame(pending)
     pending = globalThis.requestAnimationFrame(run)

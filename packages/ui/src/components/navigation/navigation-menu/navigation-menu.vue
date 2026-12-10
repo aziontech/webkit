@@ -28,6 +28,8 @@
     orientation?: NavigationMenuOrientation
     /** Accessible name for the root navigation landmark. Empty uses the locale catalog (`Main`). */
     ariaLabel?: string
+    /** Value of the item whose link is the current page. Empty leaves it to each link's `active`. */
+    activeKey?: string
   }
 
   const props = withDefaults(defineProps<NavigationMenuProps>(), {
@@ -35,7 +37,8 @@
     delay: 50,
     closeDelay: 300,
     orientation: 'horizontal',
-    ariaLabel: ''
+    ariaLabel: '',
+    activeKey: ''
   })
 
   defineEmits<{
@@ -80,7 +83,7 @@
     rootEmit
   )
 
-  provideNavigationMenuContext(rootState)
+  provideNavigationMenuContext({ ...rootState, activeKey: computed(() => props.activeKey) })
 
   const navEl = ref<HTMLElement | null>(null)
 

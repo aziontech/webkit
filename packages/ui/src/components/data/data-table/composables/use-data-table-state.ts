@@ -1,19 +1,19 @@
 import type {
   ColumnOrderState,
+  ColumnVisibilityState,
   PaginationState,
   RowSelectionState,
-  SortingState,
-  VisibilityState
+  SortingState
 } from '@tanstack/vue-table'
 import { computed, type ComputedRef, type Ref, shallowRef, watch } from 'vue'
 
 import type { TableAppliedFilter, TableStateSnapshot } from '../../table/injection-key'
-import { keysToRecord } from '../lib/table-state'
+import { keysToRecord, sameFilters } from '../lib/table-state'
 
 export interface DataTableStateModels {
   sorting: Ref<SortingState | undefined>
   selectedKeys: Ref<string[] | undefined>
-  columnVisibility: Ref<VisibilityState | undefined>
+  columnVisibility: Ref<ColumnVisibilityState | undefined>
   openKeys: Ref<string[] | undefined>
 }
 
@@ -26,7 +26,7 @@ export interface DataTableCell<T> {
 export interface UseDataTableStateReturn {
   sorting: DataTableCell<SortingState>
   rowSelection: DataTableCell<RowSelectionState>
-  columnVisibility: DataTableCell<VisibilityState>
+  columnVisibility: DataTableCell<ColumnVisibilityState>
   globalFilter: DataTableCell<string>
   pagination: DataTableCell<PaginationState>
   writePagination: (next: PaginationState) => void
@@ -45,6 +45,16 @@ const cell = <T>(initial: T): DataTableCell<T> & { raw: Ref<T> } => {
   return { raw, value: computed(() => raw.value), set: (next) => (raw.value = next) }
 }
 
+const filtersCell = (): DataTableCell<TableAppliedFilter[]> => {
+  const own = cell<TableAppliedFilter[]>([])
+  return {
+    value: own.value,
+    set: (next) => {
+      if (!sameFilters(next, own.value.value)) own.set(next)
+    }
+  }
+}
+
 const modelCell = <T>(model: Ref<T | undefined>, fallback: T): DataTableCell<T> => {
   const own = cell<T>(model.value ?? fallback)
   watch(model, (v) => v !== undefined && own.set(v))
@@ -57,9 +67,12 @@ const modelCell = <T>(model: Ref<T | undefined>, fallback: T): DataTableCell<T> 
   }
 }
 
-const keyCell = (model: Ref<string[] | undefined>): DataTableCell<Record<string, boolean>> => {
-  const own = cell<Record<string, boolean>>(keysToRecord(model.value ?? []))
-  watch(model, (v) => v !== undefined && own.set(keysToRecord(v)))
+const keyCell = <T extends Record<string, boolean>>(
+  model: Ref<string[] | undefined>,
+  toRecord: (keys: string[]) => T
+): DataTableCell<T> => {
+  const own = cell<T>(toRecord(model.value ?? []))
+  watch(model, (v) => v !== undefined && own.set(toRecord(v)))
   return { value: own.value, set: own.set }
 }
 
@@ -102,7 +115,7 @@ export function useDataTableState(models: DataTableStateModels): UseDataTableSta
   const pagination = cell<PaginationState>({ pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE })
   const state: SnapshotState = {
     sorting: modelCell(models.sorting, []),
-    rowSelection: keyCell(models.selectedKeys),
+    rowSelection: keyCell<RowSelectionState>(models.selectedKeys, keysToRecord),
     columnVisibility: modelCell(models.columnVisibility, {}),
     globalFilter: cell(''),
     pagination,
@@ -113,8 +126,8 @@ export function useDataTableState(models: DataTableStateModels): UseDataTableSta
           : { pageIndex: 0, pageSize: next.pageSize }
       ),
     columnOrder: cell<ColumnOrderState>([]),
-    filters: cell<TableAppliedFilter[]>([]),
-    expanded: keyCell(models.openKeys),
+    filters: filtersCell(),
+    expanded: keyCell<Record<string, boolean>>(models.openKeys, keysToRecord),
     live: cell(false)
   }
   return { ...state, ...createSnapshot(state) }

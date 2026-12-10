@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import LanguageSelect from '@aziontech/ui/language-select'
@@ -94,28 +94,20 @@
               required
               :description="copy.fullNameDescription"
             >
-              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                <div class="flex w-full flex-col gap-(--spacing-xs)">
-                  <Input
-                    id="group-full-name"
-                    v-model="general.fullName"
-                    size="large"
-                    :disabled="submitting"
-                    class="w-full"
-                    :aria-label="copy.fullName"
-                    required
-                    :invalid="generalSubmitted && nameEmpty"
-                    :aria-describedby="
-                      generalSubmitted && nameEmpty ? 'group-full-name-error' : undefined
-                    "
-                  />
-                  <FieldError
-                    v-if="generalSubmitted && nameEmpty"
-                    id="group-full-name-error"
-                    >{{ copy.fieldRequired }}</FieldError
-                  >
-                </div>
-              </div>
+              <Field :invalid="generalSubmitted && nameEmpty">
+                <Input
+                  id="group-full-name"
+                  v-model="general.fullName"
+                  size="large"
+                  :disabled="submitting"
+                  class="w-full"
+                  :aria-label="copy.fullName"
+                  required
+                />
+                <Field.Error v-if="generalSubmitted && nameEmpty">{{
+                  copy.fieldRequired
+                }}</Field.Error>
+              </Field>
             </SettingsRow>
 
             <SettingsRow

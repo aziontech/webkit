@@ -7,7 +7,7 @@
   },
   {
    "name": "SettingsPage",
-   "summary": "A settings sub-page or a detail tab: small title and description, no actions.",
+   "summary": "A settings sub-page or the heading of a tab: small title and description, no actions. On a tab of a tabbed resource page the page's h1 is the resource name, so the tab's title is an h2 (`heading-level=\"2\"`).",
    "file": "examples/page-header/settings-page.vue"
   },
   {

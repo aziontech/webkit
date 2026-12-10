@@ -105,7 +105,7 @@ Then delete `sample.ts` and its import.
 
 - **Translate or reword through `labels`:** every string lives in `domains-card-copy.ts`; pass `labels` with any key (`{ addDomain: 'Adicionar domínio' }`) to replace it.
 - **Column headers:** short nouns without punctuation, e.g. "Domain", "Environment", "Policy", "Certificate".
-- **Add action:** `Add <Module>` with the entity's capitalization, e.g. "Add domain"; never "Create" inside a resource.
+- **Add action:** `Add <object>` in sentence case, e.g. "Add domain"; never "Create" inside a resource.
 - **Count:** a number and the noun, singular or plural, e.g. "1 domain", "3 domains".
 - **Row menu:** single verbs, e.g. "Edit", "Delete"; the trigger tooltip reads "Row actions".
 - **Attribute values:** the value as the product names it, e.g. "Production", "Managed".

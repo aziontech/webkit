@@ -127,6 +127,7 @@
           size="tiny"
         />
         <span class="truncate">{{ text }}</span>
+        <template v-if="more > 0">{{ ' ' }}</template>
         <span
           v-if="more > 0"
           :data-testid="`${testId}__more`"

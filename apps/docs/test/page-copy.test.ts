@@ -62,12 +62,15 @@ test('the not-found page offers search and the site areas, not only the start', 
 test('a rule or skill the docs site renders speaks as a page and spells Azion UI', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const patterns = JSON.parse(readFileSync(`${root}skills/patterns.json`, 'utf8')) as {
-    patterns: { skill: string }[]
+    patterns: { skill: string; references?: { file: string }[] }[]
   }
   const sources = [
     ...[...read('lib/foundations.ts').matchAll(/markdown: '([^']+)'/g)].map((m) => m[1]),
     ...[...read('lib/areas.ts').matchAll(/markdown: '([^']+)'/g)].map((m) => m[1]),
-    ...patterns.patterns.map((page) => `skills/${page.skill}/SKILL.md`)
+    ...patterns.patterns.flatMap((page) => [
+      `skills/${page.skill}/SKILL.md`,
+      ...(page.references ?? []).map((reference) => `skills/${page.skill}/${reference.file}`)
+    ])
   ]
   assert.ok(sources.length > 5)
   const leaks = sources.filter((path) =>

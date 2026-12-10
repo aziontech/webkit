@@ -2,7 +2,7 @@
 name: azion-ui-form
 description: Accessible forms on @aziontech/ui, and which control each kind of value takes (a date or date and time is DatePicker, a range DateRangePicker, a number NumberInput, a phone PhoneInput, a secret PasswordInput — never a text Input that asks for a format). Use for any field, even one. Also: one Form Layout spacing reference (xs inside a field, lg between fields/rows) shared by five form types (Drawer, nested Drawer, Dialog, ItemGroup settings, Card with independent saves) that differ only in container + save model, with two internal layouts (Cards + ItemGroups / Fields separated) composing inside each. Every field carries a real label (never a placeholder-as-label), errors are tied to the control via aria-describedby, and related fields group in a real <fieldset>/<legend>; validated only on submit with the field's own invalid state as the feedback (required is static and draws no colour) — no custom error-summary block, no Alert callout for field validation. The a11y companion to /azion-ui-ux-heuristics (states) and /azion-ui-states (locking + toast).
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-10
 scope: general
 enforced_by: [azion-ui-accessibility, azion-ui-component-states, ui-verify]
 ---
@@ -296,7 +296,7 @@ run-time form needs better:
 | `title` missing                                 | the key as the label                                      | a label that names the thing            | a `title` on every property                                               |
 | `description`                                   | printed as the helper text                                | help written for the reader             | a schema whose descriptions are interface text, translated                |
 | Layout                                          | one column of stacked fields, sections as fieldsets       | `SettingsGroup` bands of `SettingsRow`s | none: a screen with that layout is composed by hand                       |
-| When messages show                              | on leaving the field (`validate-on="blur"`)               | on submit                               | `validate-on="submit"`                                                    |
+| When messages show                              | on submit (`validate-on="submit"`, the default)           | on submit                               | none                                                                      |
 | `$ref`, `anyOf`, `allOf`, `if` / `then`         | ignored                                                   |                                         | resolve the schema first; `ui[path].when` for a condition                 |
 
 A form that needs most of these repairs is a designed form: compose it by hand.
@@ -573,6 +573,11 @@ owns the cell recipes.
 - Ask a person to type a date, a time, an enum value or another resource's ID.
 - Put a format in the placeholder (`YYYY-MM-DD`, `org_…`) as the only guidance; the right control
   makes the format disappear.
+- Put a `Field.Label` beside its control (a side-label grid), in `SchemaForm` or in a form built by
+  hand. The label sits above the control, the one form layout: it is the fastest to complete, it
+  survives a narrow drawer and a long translation (pt-BR), and GOV.UK, Material, Cloudscape and
+  Polaris use it. `SchemaForm` builds no side layout; its `rows` put whole fields side by side,
+  each with its label on top.
 
 The consumer lint backs this section beyond `prefer-value-control`: `azion-ui/prefer-date-picker` warns on a text field that holds a
 date or time by its key (`*_at` / `*At` / `*date` / `*time`) or label (`Start date`), or a `Textarea` or native input with a date format, and
@@ -597,7 +602,7 @@ its state, and the group it belongs to. The mechanics differ per approach, the c
   `aria-describedby` at it, so it is announced when focus lands; `required` / `:invalid` set
   `aria-required` / `aria-invalid` — don't hand-roll them. Inside a `Field`, `Field.Description` /
   `Field.Error` register themselves and the control is described by them automatically; in an ItemGroup
-  you set `aria-describedby` on the control and the `id` on the `<FieldError>` yourself.
+  row the control and its `Field.Error` sit in a `Field` too, without a `Field.Label`.
 - **Groups in `<fieldset>` + `<legend>`.** Each section is a native `<fieldset>` with a `<legend>`
   (`sr-only` when a visible title already names it); a radio/checkbox set is its own `<fieldset>` whose
   `<legend>` is the question.
@@ -901,8 +906,8 @@ Canonical pattern:
 A drawer form whose `Select` points at a resource or an item that the user may not have created yet. Rather than sending them away to make it — and losing everything they've typed in the parent —
 a "Create …" affordance in the `Select`'s footer opens a **second, smaller drawer** on top. The child
 creates the item, appends it to the `Select`'s options, selects it back into the parent, and closes; the
-parent form is exactly as the user left it. This is the pattern behind _Rules Engine → Add Rule → Origin →
-Create Origin_ on a resource (`create/create-drawer`, variant `NestedDrawer`): the rule and the
+parent form is exactly as the user left it. This is the pattern behind _Rules Engine → Add rule → Origin →
+Create origin_ on a resource (`create/create-drawer`, variant `NestedDrawer`): the rule and the
 origin both live inside the storefront resource, so both create in a drawer.
 
 **First-level resources too.** When the missing thing is a first-level resource (a Certificate, a
@@ -1002,7 +1007,7 @@ Canonical pattern:
         <Select.Item
           :value="CREATE_ORIGIN"
           icon="az az-circle-plus"
-          >Create Origin</Select.Item
+          >Create origin</Select.Item
         >
       </template>
     </Select.Content>
@@ -1017,7 +1022,7 @@ Canonical pattern:
     <DrawerContent>
       <form
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Create Origin"
+        aria-label="Create origin"
         novalidate
         @submit.prevent="submitChild"
       >
@@ -1028,7 +1033,7 @@ Canonical pattern:
           <legend class="sr-only">Create origin</legend>
           <!-- Approach A ItemGroup sections here: Name, Address -->
         </fieldset>
-        <!-- PanelFooter: Cancel + Create Origin type="submit" :loading="childSubmitting" -->
+        <!-- PanelFooter: Cancel + Create origin type="submit" :loading="childSubmitting" -->
       </form>
     </DrawerContent>
   </Drawer>
@@ -1092,7 +1097,7 @@ Canonical pattern:
 ```vue
 <script setup>
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import SettingsRow from '@aziontech/ui/settings-row'
@@ -1113,24 +1118,20 @@ Canonical pattern:
             title="Name"
             description="A unique, descriptive name for the application."
           >
-            <!-- Control + feedback stack in the row's control column: `required` is static
-                 from the first render; a failed submit sets `invalid` for an empty or a
-                 malformed value, and the FieldError renders UNDER the control. -->
-            <Input
-              v-model="form.name"
-              size="large"
-              class="w-full"
-              aria-label="Name"
-              required
-              :invalid="!!errors.name"
-              :aria-describedby="errors.name ? 'name-error' : undefined"
-              @update:model-value="errors.name = ''"
-            />
-            <FieldError
-              v-if="errors.name"
-              id="name-error"
-              >{{ errors.name }}</FieldError
-            >
+            <!-- The Field holds the control and its message in the row's control column:
+                 `required` is static from the first render; a failed submit sets the Field's
+                 `invalid`, and Field.Error renders UNDER the control, tied to it by the Field. -->
+            <Field :invalid="!!errors.name">
+              <Input
+                v-model="form.name"
+                size="large"
+                class="w-full"
+                aria-label="Name"
+                required
+                @update:model-value="errors.name = ''"
+              />
+              <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+            </Field>
           </SettingsRow>
           <SettingsRow
             title="Active"
@@ -1158,15 +1159,17 @@ Rules:
 - **`title` is the label; the control takes an `aria-label`** with the same text. No `<Field.Label>` inside a
   row — the control takes `required` from the first render, and validation feedback is its own
   `:invalid` on submit.
-- **The validation message renders as a `FieldError` under the control**, in the row's default slot
-  after the control, shown only after a failed submit and linked to the control via
-  `aria-describedby`. This is still the field saying what it needs, on the field — **not** a summary
+- **A validated control sits in a `Field` inside the row, and its message is a `Field.Error`** under
+  the control, shown only after a failed submit. The `Field` (no `Field.Label`: the row title is the
+  label) gives the message its id and points the control's `aria-describedby` and `aria-invalid` at it,
+  so nothing is wired by hand. `Select` and `MultiSelect` read the `Field` like `Input` does: put
+  the trigger's `aria-label` on the trigger and nothing else. This is still the field saying what it needs, on the field — **not** a summary
   block or a `Alert` callout. `description` stays as the always-on guidance on the left.
 - **`required` is static; `invalid` is the only error state.** Set `required` on the control from the
   first render (it sets `aria-required` and draws no colour). A failed submit sets `:invalid` for any
   blocking problem — an empty required value or a malformed one — and the `<FieldError>` says what to
   enter (`Enter a name.`, `This field is required.`). Only then does the field turn red. The same holds
-  for `Select` / `MultiSelect`: static `required`, `:invalid` bound to the error.
+  for `Select` / `MultiSelect`: static `required`, the `Field`'s `invalid` bound to the error.
 - **Richer controls that don't fit a one-line row** (a radio group, a block of `Field` choice cards,
   a list editor) use `variant="stacked"`, not a squeezed right column.
 
@@ -1329,6 +1332,10 @@ attribute, which is how you lock the scope on submit.
 Rules:
 
 - **`<legend>` is the fieldset's first child**, and `sr-only` when a visible title already shows it.
+- **Wrap the sections in one `div` inside the `fieldset`.** A `SettingsGroup` inserted or removed by
+  `v-if` as a direct child of a `fieldset`, in the same frame as a text change inside a container
+  query, can lose its layout box in Chromium, and its fields vanish; the wrapper keeps them
+  (`create/create-drawer` does this).
 - **Related radios/checkboxes are their own group** — a set of checkboxes is a `<fieldset>` whose
   `<legend>` is the question; the choice cards are the options. A set of radios is one `RadioGroup`
   (a `radiogroup` named by `aria-label`, or by the `Field.Legend` of the `Field.Set` around it). `Field.Set` + `Field.Legend` render that
@@ -1434,9 +1441,9 @@ Rules:
   appearing only after a failed submit and clearing as the user edits
   (`@update:model-value="errors.x = ''"`). `required` is static and draws no colour. Colour is never the
   only signal — the error icon and message text are the non-colour cue.
-- **The message lives on the field, as a `FieldError`.** In **Fields separated** it is a `Field.Error`
-  inside the Field; in an **ItemGroup** it is a `<FieldError>` rendered under the control (see
-  Approach A). Its text is its default slot, in `--text-danger` after an `az az-circle-alert` icon.
+- **The message lives on the field, as a `Field.Error`.** In **Fields separated** it is a `Field.Error`
+  inside the Field; in an **ItemGroup** it is a `Field.Error` in a `Field` around the
+  control inside the row (see Approach A). Its text is its default slot, in `--text-danger` after an `az az-circle-alert` icon.
   Either way it is `aria-describedby`-linked to the control and appears only after a failed submit.
 - **No custom error-summary block** (`role="alert"` list of links) and **no `Alert` callout** for
   field validation. Those were removed on purpose: the field's own state + its `FieldError` is the feedback.
@@ -1708,8 +1715,8 @@ End with: `form is accessible` or `N gaps — fix before polish`.
   `Field`), so a `Field.Label` shows the Required marker before any submit; it draws no colour.
 - Each section is a native `<fieldset>` with an `sr-only` `<legend>`.
 - Validation runs on submit only; feedback is the field's state **and** an on-field `FieldError`
-  message (`Field.Description` / `Field.Error` in Fields separated; a `<FieldError>` under the control in an
-  ItemGroup), bound to the error and cleared on edit. A failed submit sets `invalid` for an empty
+  message (`Field.Description` / `Field.Error` in Fields separated; a `Field` with its `Field.Error` around the
+  control in an ItemGroup row), bound to the error and cleared on edit. A failed submit sets `invalid` for an empty
   required value or a malformed one, and the message says what to enter. No error-summary block,
   no `Alert` callout for field validation.
 - Native hints on the `<input>`: `type`, `autocomplete` + `name`, `spellcheck="false"` on

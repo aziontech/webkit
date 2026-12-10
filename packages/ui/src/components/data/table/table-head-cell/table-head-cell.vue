@@ -162,7 +162,10 @@
     :aria-sort="ariaSort"
     :class="ROOT_CLASS"
   >
-    <slot v-if="type === 'checkbox' || type === 'action'" />
+    <slot v-if="type === 'checkbox'" />
+    <slot v-else-if="type === 'action'">
+      <span class="sr-only">{{ t('tableHeadCell.actions') }}</span>
+    </slot>
     <template v-else>
       <span
         :id="labelId"

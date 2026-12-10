@@ -7,7 +7,7 @@ type ArgumentInput = {
 }
 export type BehaviorArgument =
   | ({ kind: 'text' } & ArgumentInput)
-  | { kind: 'select'; field: string; source: string; labelKey: RuleBuilderTextKey }
+  | ({ kind: 'select'; field: string; source: string } & Omit<ArgumentInput, 'field'>)
   | { kind: 'group'; fields: ArgumentInput[] }
 type BehaviorDefinition = {
   value: string
@@ -85,7 +85,13 @@ export const catalog: BehaviorDefinition[] = [
     value: 'apply-policy',
     labelKey: 'behaviorApplyPolicy',
     phases: ['request', 'response'],
-    argument: { kind: 'select', field: 'policyId', source: 'policies', labelKey: 'argumentPolicy' }
+    argument: {
+      kind: 'select',
+      field: 'policyId',
+      source: 'policies',
+      labelKey: 'argumentPolicy',
+      placeholderKey: 'placeholderPolicy'
+    }
   },
   {
     value: 'bypass-cache',
@@ -237,7 +243,8 @@ export const catalog: BehaviorDefinition[] = [
       kind: 'select',
       field: 'serviceId',
       source: 'services',
-      labelKey: 'argumentService'
+      labelKey: 'argumentService',
+      placeholderKey: 'placeholderService'
     }
   },
   {
@@ -248,7 +255,8 @@ export const catalog: BehaviorDefinition[] = [
       kind: 'select',
       field: 'cacheId',
       source: 'cache-settings',
-      labelKey: 'argumentCachePolicy'
+      labelKey: 'argumentCachePolicy',
+      placeholderKey: 'placeholderCachePolicy'
     }
   }
 ]

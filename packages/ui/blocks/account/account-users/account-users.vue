@@ -158,7 +158,7 @@
   const usersTableEl = ref<InstanceType<typeof UsersTable> | null>(null)
   const exportCsv = () => usersTableEl.value?.exportCsv()
 
-  const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0].owner)
+  const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0]?.owner)
 
   const replaceUser = (id: string, patch: Partial<UsersUser>): UsersUser | undefined => {
     let updated: UsersUser | undefined
@@ -184,12 +184,7 @@
         ? copy.value.teamsUpdatedDescription(teamsLabel(next))
         : copy.value.teamsRemovedDescription,
       id: `teams-${user.id}`,
-      actions: [
-        {
-          label: copy.value.undo,
-          onClick: () => changeTeams(user.id, before)
-        }
-      ]
+      actions: [{ label: copy.value.undo, onClick: () => changeTeams(user.id, before) }]
     })
   }
 
@@ -287,7 +282,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-users"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col">
       <PageHeader
         :title="copy.title"

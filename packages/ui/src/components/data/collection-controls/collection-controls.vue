@@ -1,0 +1,165 @@
+<script setup lang="ts">
+  import { computed, useAttrs } from 'vue'
+
+  import type {
+    CollectionPreferencesProps,
+    CollectionPropertyFilterProps
+  } from '../../../composables/use-collection/lib/types'
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
+  import { cn } from '../../../utils/cn'
+  import IconButton from '../../action/icon-button/icon-button.vue'
+  import { LazyTooltip } from '../../overlay/tooltip/lib/lazy-tooltip'
+  import CollectionPreferences from '../collection-preferences/collection-preferences.vue'
+  import PropertyFilter from '../property-filter/property-filter.vue'
+
+  defineOptions({ name: 'CollectionControls', inheritAttrs: false })
+
+  /** What Download writes: every item that matches the filters, only the loaded page, or nothing. */
+  export type CollectionControlsDownloadScope = 'filtered' | 'page' | 'none'
+
+  export interface CollectionControlsProps {
+    /** The `propertyFilterProps` of `useCollection`, bound to the filter; its `totalCount` of zero disables Download. */
+    propertyFilterProps: CollectionPropertyFilterProps
+    /** The `preferencesProps` of `useCollection`, bound to the preferences dialog. */
+    preferencesProps: CollectionPreferencesProps
+    /** Placeholder and accessible name of the filter. Empty uses the filter's own locale text. */
+    label?: string
+    /** A request is in flight: Refresh spins and cannot fire again. */
+    loading?: boolean
+    /** The list cannot be filtered yet (first load, failed load): disables the filter, Download and the preferences; Refresh stays enabled. */
+    disabled?: boolean
+    /** What Download writes: every item that matches the filters, only the loaded page (server mode without `exportAll`), or nothing (the server cannot export). */
+    downloadScope?: CollectionControlsDownloadScope
+    /** Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters. */
+    filterableKeys?: string[]
+  }
+
+  const props = withDefaults(defineProps<CollectionControlsProps>(), {
+    label: '',
+    loading: false,
+    disabled: false,
+    downloadScope: 'filtered',
+    filterableKeys: undefined
+  })
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    download: [event: MouseEvent]
+  }>()
+
+  const attrs = useAttrs()
+  const { t, locale } = useTranslate({
+    collectionControls: en.collectionControls,
+    tableRefreshButton: en.tableRefreshButton
+  })
+
+  const testId = computed<string>(
+    () => (attrs['data-testid'] as string | undefined) ?? 'collection-controls'
+  )
+
+  const filterable = (key: string): boolean =>
+    !props.filterableKeys || props.filterableKeys.includes(key)
+
+  const filterBinding = computed<CollectionPropertyFilterProps>(() =>
+    props.filterableKeys
+      ? {
+          ...props.propertyFilterProps,
+          properties: props.propertyFilterProps.properties.filter((p) => filterable(p.key))
+        }
+      : props.propertyFilterProps
+  )
+
+  const unavailable = computed<string>(() => {
+    const labels = props.propertyFilterProps.properties
+      .filter((p) => !filterable(p.key))
+      .map((p) => p.label)
+    if (!labels.length) return ''
+    return t('collectionControls.filterUnavailable', {
+      properties: new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(labels)
+    })
+  })
+
+  const downloadLabel = computed<string>(() =>
+    t(
+      props.downloadScope === 'page'
+        ? 'collectionControls.downloadPage'
+        : 'collectionControls.download'
+    )
+  )
+
+  const downloadReason = computed<string>(() => {
+    if (props.downloadScope === 'none') return t('collectionControls.downloadUnavailable')
+    if (props.disabled) return t('collectionControls.downloadDisabled')
+    if (props.propertyFilterProps.totalCount === 0) return t('collectionControls.downloadEmpty')
+    return ''
+  })
+
+  const onRefresh = (event: MouseEvent): void => emit('refresh', event)
+
+  const onDownload = (event: MouseEvent): void => {
+    if (!downloadReason.value) emit('download', event)
+  }
+</script>
+
+<template>
+  <div
+    data-slot="collection-controls"
+    v-bind="$attrs"
+    :data-testid="testId"
+    :data-disabled="disabled || null"
+    :data-loading="loading || null"
+    :data-download-scope="downloadScope"
+    :class="cn('flex min-w-0 flex-col gap-(--spacing-2xs)', attrs.class as string)"
+  >
+    <div class="flex min-w-0 items-start gap-(--layout-group-gap)">
+      <div class="flex min-w-0 grow">
+        <PropertyFilter
+          v-bind="filterBinding"
+          :data-testid="`${testId}__filter`"
+          :show-clear="loading || propertyFilterProps.totalCount > 0"
+          :placeholder="label"
+          :aria-label="label"
+          :disabled="disabled"
+        />
+      </div>
+      <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+        <LazyTooltip :content="t('tableRefreshButton.label')">
+          <IconButton
+            :data-testid="`${testId}__refresh`"
+            icon="az az-refresh"
+            variant="outline"
+            size="medium"
+            :loading="loading"
+            :aria-label="t('tableRefreshButton.label')"
+            @click="onRefresh"
+          />
+        </LazyTooltip>
+        <LazyTooltip :content="downloadLabel">
+          <IconButton
+            :data-testid="`${testId}__download`"
+            icon="az az-download"
+            variant="outline"
+            size="medium"
+            :disabled="downloadReason !== ''"
+            :disabled-reason="downloadReason"
+            :aria-label="downloadLabel"
+            @click="onDownload"
+          />
+        </LazyTooltip>
+        <CollectionPreferences
+          v-bind="preferencesProps"
+          :data-testid="`${testId}__preferences`"
+          :disabled="disabled"
+        />
+      </div>
+    </div>
+    <p
+      v-if="unavailable"
+      :data-testid="`${testId}__note`"
+      class="text-start text-body-sm text-(--text-muted)"
+    >
+      {{ unavailable }}
+    </p>
+  </div>
+</template>

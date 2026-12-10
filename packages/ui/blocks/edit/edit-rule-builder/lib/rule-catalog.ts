@@ -33,7 +33,8 @@ export const behaviorArgumentText = (copy: RuleBuilderCopy, value: string) => {
       kind: argument.kind,
       field: argument.field,
       source: argument.source,
-      label: copy[argument.labelKey]
+      label: copy[argument.labelKey],
+      placeholder: copy[argument.placeholderKey]
     }
   }
   const resolve = (part: {
@@ -64,6 +65,6 @@ export const behaviorOptions = (source: string, phase: string): SelectOptionItem
 export const behaviorArgumentNote = (copy: RuleBuilderCopy, source: string, phase: string) =>
   source === 'policies' && phase === 'response' ? copy.responsePoliciesNote : ''
 export const variablesFor = (phase: string) =>
-  [...variables, ...phaseVariables[phase]]
+  [...variables, ...(phaseVariables[phase] ?? [])]
     .sort((a, b) => a.localeCompare(b))
     .map((value) => ({ value }))

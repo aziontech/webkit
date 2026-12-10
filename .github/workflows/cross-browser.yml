@@ -79,6 +79,15 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
 
+      - name: Upload the failure screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: vitest-failures-${{ matrix.browser }}-shard-${{ matrix.shard }}
+          path: packages/ui/.vitest/attachments/
+          retention-days: 7
+          if-no-files-found: ignore
+
   site:
     name: Build the docs site
     runs-on: ubuntu-latest

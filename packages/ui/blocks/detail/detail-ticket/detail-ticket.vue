@@ -285,7 +285,10 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="detail/detail-ticket"
+    :now="clock"
+  >
     <div class="layout-boundary">
       <div class="layout-column flex min-h-full min-w-0 flex-col">
         <PageHeader

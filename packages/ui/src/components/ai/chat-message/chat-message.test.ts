@@ -49,7 +49,7 @@ describe('ChatMessage', () => {
     })
     expect(getByRole('article', { name: 'Jane Doe at 10:42' })).toBeTruthy()
     expect(queryByRole('img')).toBeNull()
-    expect(getByTestId('chat-message__author')).toHaveTextContent('Jane Doe at 10:42')
+    expect(getByTestId('chat-message__author')).toMatchTextContent('Jane Doe at 10:42')
     expect(getByTestId('chat-message__author')).toHaveClass('sr-only')
   })
 
@@ -82,17 +82,17 @@ describe('ChatMessage', () => {
       slots: { default: () => 'Answer', actions: () => h('button', 'Copy') }
     })
     expect(getByRole('article')).toHaveAttribute('aria-busy', 'true')
-    expect(getByTestId('chat-message__loading')).toHaveTextContent('Generating a response')
+    expect(getByTestId('chat-message__loading')).toMatchTextContent('Generating a response')
     expect(queryByTestId('chat-message__content')).toBeNull()
     expect(queryByTestId('chat-message__actions')).toBeNull()
     await rerender({ status: 'streaming' })
     expect(getByRole('article')).toHaveAttribute('aria-busy', 'true')
-    expect(getByTestId('chat-message__content')).toHaveTextContent('Answer')
+    expect(getByTestId('chat-message__content')).toMatchTextContent('Answer')
     expect(queryByTestId('chat-message__actions')).toBeNull()
     await rerender({ status: 'success' })
     expect(getByRole('article')).not.toHaveAttribute('aria-busy')
     expect(getByRole('article')).toHaveAttribute('data-status', 'success')
-    expect(getByTestId('chat-message__actions')).toHaveTextContent('Copy')
+    expect(getByTestId('chat-message__actions')).toMatchTextContent('Copy')
   })
 
   it('shows the error line and emits retry', async () => {
@@ -100,8 +100,8 @@ describe('ChatMessage', () => {
       props: { status: 'error', errorMessage: 'Connection lost.' },
       slots: { default: () => 'Partial' }
     })
-    expect(getByTestId('chat-message__content')).toHaveTextContent('Partial')
-    expect(getByTestId('chat-message__error')).toHaveTextContent('Connection lost.')
+    expect(getByTestId('chat-message__content')).toMatchTextContent('Partial')
+    expect(getByTestId('chat-message__error')).toMatchTextContent('Connection lost.')
     await userEvent.click(getByRole('button', { name: 'Try again' }))
     expect(emitted('retry')).toHaveLength(1)
     expect(emitted<unknown[]>('retry')![0]![0]).toBeInstanceOf(MouseEvent)
@@ -211,14 +211,14 @@ describe('ChatMessage', () => {
     await userEvent.click(await menuItem('Bad response'))
     expect(value.value).toBe('down')
     expect(getByTestId('chat-message-feedback')).toHaveAttribute('data-value', 'down')
-    expect(getByTestId('chat-message-feedback__status')).toHaveTextContent('Submitting feedback')
+    expect(getByTestId('chat-message-feedback__status')).toMatchTextContent('Submitting feedback')
     expect(getByTestId('chat-message-feedback__trigger')).toHaveAttribute('data-loading')
     loading.value = false
     await nextTick()
     const trigger = getByRole('button', { name: 'Feedback' })
     expect(trigger).toHaveAttribute('data-selected')
     expect(trigger.querySelector('.az-thumbs-down-fill')).not.toBeNull()
-    expect(getByTestId('chat-message-feedback__status')).toHaveTextContent(
+    expect(getByTestId('chat-message-feedback__status')).toMatchTextContent(
       'Thanks for your feedback'
     )
     expect(getByTestId('chat-message-feedback__status')).toHaveClass('sr-only')
@@ -231,7 +231,7 @@ describe('ChatMessage', () => {
     loading.value = false
     await nextTick()
     expect(getByRole('button', { name: 'Feedback' })).not.toHaveAttribute('data-selected')
-    expect(getByTestId('chat-message-feedback__status')).toHaveTextContent('')
+    expect(getByTestId('chat-message-feedback__status')).toMatchTextContent('')
   })
 
   it('opens with the keyboard, moves with the arrows, chooses with Enter, and returns focus on Escape', async () => {

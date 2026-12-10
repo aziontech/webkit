@@ -141,6 +141,7 @@
 
 <template>
   <Drawer
+    data-block="detail/detail-dns-zone"
     v-model:open="importOpen"
     side="end"
     size="large"
@@ -221,7 +222,7 @@
               v-if="errorLines.length"
               severity="danger"
             >
-              {{ copy.linesBlocked(errorLines.length, errorLines[0].line) }}
+              {{ copy.linesBlocked(errorLines.length, errorLines[0]?.line) }}
               {{ copy.linesBlockedHint }}
             </Alert>
             <Card :padded="false">

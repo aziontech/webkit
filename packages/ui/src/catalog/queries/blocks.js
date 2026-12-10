@@ -63,7 +63,7 @@ export function searchBlocks(catalog, query, { surface, fragments } = {}) {
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
     .slice(0, 5)
-    .map((r) => blockCard(r.id, r.p, r.score))
+    .map((r) => blockCard(r.id, r.p, r.score, expanded.q))
   return {
     ...head,
     count: matches.length,
@@ -139,6 +139,7 @@ function blockBasics(p) {
     name: p.name,
     summary: p.summary,
     intents: p.intents || [],
+    ...(p.products?.length ? { products: p.products } : {}),
     ...(p.steps ? { steps: p.steps } : {}),
     components: p.components || [],
     imports: p.imports || [],
@@ -170,7 +171,12 @@ function blockContent(p, chosen, wanted) {
     ...sourceFields(p, chosen, wanted),
     variants: [
       { name: p.primary, summary: 'primary' },
-      ...(p.variants || []).map((v) => ({ name: v.name, summary: v.summary }))
+      ...(p.variants || []).map((v) => ({
+        name: v.name,
+        summary: v.summary,
+        ...(v.aliases ? { aliases: v.aliases } : {}),
+        ...(v.products ? { products: v.products } : {})
+      }))
     ],
     ...(p.guidelines && wanted.includes('guidelines') ? { guidelines: p.guidelines } : {}),
     ...omittedFields(omitted),
@@ -180,7 +186,10 @@ function blockContent(p, chosen, wanted) {
 
 function chosenVariant(p, variant) {
   if (!variant || sameVariant(variant, p.primary)) return { chosen: null, missing: false }
-  const chosen = (p.variants || []).find((v) => sameVariant(v.name, variant)) ?? null
+  const chosen =
+    (p.variants || []).find(
+      (v) => sameVariant(v.name, variant) || (v.aliases || []).some((a) => sameVariant(a, variant))
+    ) ?? null
   return { chosen, missing: !chosen }
 }
 

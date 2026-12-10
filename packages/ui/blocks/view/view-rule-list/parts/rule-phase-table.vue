@@ -3,6 +3,7 @@
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Switch from '@aziontech/ui/switch'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
@@ -10,7 +11,7 @@
 
   import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
   import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
-  import type { RuleListPhaseOption } from '../lib/rule-list'
+  import { phaseNoun, type RuleListPhaseOption } from '../lib/rule-list'
   import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListRule } from '../view-rule-list.vue'
   import RuleMoveCell from './rule-move-cell.vue'
@@ -36,6 +37,8 @@
     narrow: boolean
     /** The search text. */
     search: string
+    /** The rules cannot change: names read as text and status as a status dot. */
+    readonly?: boolean
     /** Moving rules within their phase. */
     reorder: UseRuleListReorderReturn
     /** The typed position and the Move menu. */
@@ -44,7 +47,10 @@
     labels?: Partial<RuleListCopy>
   }
 
-  const props = withDefaults(defineProps<RulePhaseTableProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<RulePhaseTableProps>(), {
+    readonly: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     edit: [event: MouseEvent, rule: RuleListRule]
@@ -79,7 +85,7 @@
     row-key="id"
     :bordered="false"
     :loading="loading"
-    :reorderable="!narrow"
+    :reorderable="!narrow && !readonly"
     :row-reorderable="reorderable(group.value)"
     :aria-label="copy.tableAriaLabel(group.label)"
     @update:data="(next: RuleListRule[]) => reorderRows(group.value, next)"
@@ -108,7 +114,14 @@
     </template>
     <template #cell-name="{ row }">
       <div class="flex min-w-0 items-center gap-(--spacing-2xs)">
+        <span
+          v-if="readonly"
+          class="min-w-0 truncate text-label-md text-(--text-default)"
+          data-rule-name
+          >{{ row.name }}</span
+        >
         <Button
+          v-else
           variant="link"
           :label="row.name"
           data-rule-name
@@ -129,7 +142,15 @@
     </template>
     <template #cell-status="{ row }">
       <div class="flex min-h-10 min-w-0 items-center">
-        <Field orientation="horizontal">
+        <StatusIndicator
+          v-if="readonly"
+          :severity="row.active ? 'success' : 'neutral'"
+          :label="row.active ? copy.active : copy.inactive"
+        />
+        <Field
+          v-else
+          orientation="horizontal"
+        >
           <Switch
             :model-value="row.active"
             :disabled="row.locked || saving"
@@ -157,7 +178,7 @@
         :heading-level="3"
         size="small"
         icon="az az-search"
-        :title="copy.noMatchTitle(group.label.toLowerCase(), search.trim())"
+        :title="copy.noMatchTitle(phaseNoun(group.value, copy), search.trim())"
       >
         <template #actions>
           <Button

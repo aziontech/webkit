@@ -3,12 +3,15 @@ import type { FilteringProperty } from '@aziontech/ui/use-collection'
 
 import type { TableCopy } from './table-copy'
 
-export const resourcePropertiesOf = (copy: TableCopy, owners: string[]): FilteringProperty[] => [
+export const resourcePropertiesOf = (
+  copy: TableCopy,
+  owners: string[] | undefined
+): FilteringProperty[] => [
   { key: 'name', label: copy.propertyName },
   {
     key: 'owner',
     label: copy.propertyAuthor,
-    options: [...new Set(owners)].map((value) => ({ value }))
+    options: owners ? [...new Set(owners)].map((value) => ({ value })) : undefined
   },
   {
     key: 'status',

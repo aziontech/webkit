@@ -39,6 +39,8 @@ export const QUERY_EDITOR_COPY = {
 
   noTablesTitle: 'No tables yet',
   noTablesDescription: 'Create your first table to store your data.',
+  tablesUnavailableTitle: 'Tables not available',
+  openEditor: 'Open editor',
   createTable: 'Create table',
 
   results: 'Results',

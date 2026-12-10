@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import MultiSelect from '@aziontech/ui/multi-select'
@@ -100,7 +100,10 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-page"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <CreationHeader
       :back-label="copy.backToServices"
       :breadcrumb="breadcrumb"
@@ -148,27 +151,19 @@
                       :title="copy.nameTitle"
                       :description="copy.serviceNameDescription"
                     >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <div class="flex w-full flex-col gap-(--spacing-xs)">
-                          <Input
-                            ref="nameEl"
-                            v-model="form.name"
-                            size="large"
-                            class="w-full"
-                            :aria-label="copy.nameTitle"
-                            :placeholder="copy.serviceNamePlaceholder"
-                            required
-                            :invalid="!!errors.name"
-                            :aria-describedby="errors.name ? 'app-name-error' : undefined"
-                            @update:model-value="errors.name = ''"
-                          />
-                          <FieldError
-                            v-if="errors.name"
-                            id="app-name-error"
-                            >{{ errors.name }}</FieldError
-                          >
-                        </div>
-                      </div>
+                      <Field :invalid="!!errors.name">
+                        <Input
+                          ref="nameEl"
+                          v-model="form.name"
+                          size="large"
+                          class="w-full"
+                          :aria-label="copy.nameTitle"
+                          :placeholder="copy.serviceNamePlaceholder"
+                          required
+                          @update:model-value="errors.name = ''"
+                        />
+                        <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+                      </Field>
                     </SettingsRow>
                   </Item.List>
                 </template>
@@ -207,35 +202,22 @@
                       stackable
                       :title="copy.httpPorts"
                     >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <div class="flex w-full flex-col gap-(--spacing-xs)">
-                          <MultiSelect
-                            :options="httpPorts"
-                            v-model="form.httpPorts"
-                            size="large"
-                            class="w-full"
-                            :placeholder="copy.selectPorts"
-                            required
-                            :invalid="!!errors.httpPorts"
-                            :display-value="portsLabel(httpPorts)"
-                            @update:model-value="errors.httpPorts = ''"
-                          >
-                            <MultiSelect.Trigger
-                              id="app-httpPorts"
-                              :aria-label="copy.httpPorts"
-                              :aria-describedby="
-                                errors.httpPorts ? 'app-httpPorts-error' : undefined
-                              "
-                            />
-                            <MultiSelect.Content />
-                          </MultiSelect>
-                          <FieldError
-                            v-if="errors.httpPorts"
-                            id="app-httpPorts-error"
-                            >{{ errors.httpPorts }}</FieldError
-                          >
-                        </div>
-                      </div>
+                      <Field :invalid="!!errors.httpPorts">
+                        <MultiSelect
+                          :options="httpPorts"
+                          v-model="form.httpPorts"
+                          size="large"
+                          class="w-full"
+                          :placeholder="copy.selectPorts"
+                          required
+                          :display-value="portsLabel(httpPorts)"
+                          @update:model-value="errors.httpPorts = ''"
+                        >
+                          <MultiSelect.Trigger :aria-label="copy.httpPorts" />
+                          <MultiSelect.Content />
+                        </MultiSelect>
+                        <Field.Error v-if="errors.httpPorts">{{ errors.httpPorts }}</Field.Error>
+                      </Field>
                     </SettingsRow>
                     <SettingsRow
                       stackable
@@ -310,26 +292,18 @@
                       :title="copy.address"
                       :description="copy.addressDescription"
                     >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <div class="flex w-full flex-col gap-(--spacing-xs)">
-                          <Input
-                            v-model="form.address"
-                            size="large"
-                            class="w-full"
-                            :aria-label="copy.address"
-                            :placeholder="copy.domainPlaceholder"
-                            required
-                            :invalid="!!errors.address"
-                            :aria-describedby="errors.address ? 'app-address-error' : undefined"
-                            @update:model-value="errors.address = ''"
-                          />
-                          <FieldError
-                            v-if="errors.address"
-                            id="app-address-error"
-                            >{{ errors.address }}</FieldError
-                          >
-                        </div>
-                      </div>
+                      <Field :invalid="!!errors.address">
+                        <Input
+                          v-model="form.address"
+                          size="large"
+                          class="w-full"
+                          :aria-label="copy.address"
+                          :placeholder="copy.domainPlaceholder"
+                          required
+                          @update:model-value="errors.address = ''"
+                        />
+                        <Field.Error v-if="errors.address">{{ errors.address }}</Field.Error>
+                      </Field>
                     </SettingsRow>
                     <SettingsRow
                       required
@@ -337,27 +311,17 @@
                       :title="copy.hostHeader"
                       :description="copy.hostHeaderDescription"
                     >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <div class="flex w-full flex-col gap-(--spacing-xs)">
-                          <Input
-                            v-model="form.hostHeader"
-                            size="large"
-                            class="w-full"
-                            :aria-label="copy.hostHeader"
-                            required
-                            :invalid="!!errors.hostHeader"
-                            :aria-describedby="
-                              errors.hostHeader ? 'app-hostHeader-error' : undefined
-                            "
-                            @update:model-value="errors.hostHeader = ''"
-                          />
-                          <FieldError
-                            v-if="errors.hostHeader"
-                            id="app-hostHeader-error"
-                            >{{ errors.hostHeader }}</FieldError
-                          >
-                        </div>
-                      </div>
+                      <Field :invalid="!!errors.hostHeader">
+                        <Input
+                          v-model="form.hostHeader"
+                          size="large"
+                          class="w-full"
+                          :aria-label="copy.hostHeader"
+                          required
+                          @update:model-value="errors.hostHeader = ''"
+                        />
+                        <Field.Error v-if="errors.hostHeader">{{ errors.hostHeader }}</Field.Error>
+                      </Field>
                     </SettingsRow>
                   </Item.List>
                 </template>

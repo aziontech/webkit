@@ -116,7 +116,8 @@ describe('create-deploy-progress-dialog', () => {
   it('Drop: confirms the dropped folder, then runs it in the progress dialog with no toast while it shows', async () => {
     render(DeployProgressDrop)
     const confirm = await screen.findByRole('dialog', { name: 'New production deployment' })
-    expect(within(confirm).getByRole('list', { name: 'Dropped files' })).toBeTruthy()
+    const dropped = within(confirm).getByRole('list', { name: 'Dropped files' })
+    expect(dropped.querySelectorAll('[data-slot="file-size"]').length).toBeGreaterThan(0)
     expect(screen.queryByText(/It keeps running if you leave/, visible)).toBeNull()
     await fireEvent.click(within(confirm).getByRole('button', { name: 'Deploy to production' }))
     const progress = await screen.findByRole('dialog', { name: /Deploying… 0 of 2 done/ }, wait)

@@ -7,6 +7,7 @@
 
 <template>
   <Card
+    data-block="detail/detail-deployment-logs"
     :padded="false"
     class="w-full"
   >

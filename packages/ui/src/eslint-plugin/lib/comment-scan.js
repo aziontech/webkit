@@ -6,6 +6,7 @@ const JS_EXT = /\.(js|jsx|mjs|cjs)$/
 
 const DIRECTIVE =
   /^(!|eslint-|eslint\s|global\s|@ts-|prettier-ignore|@vite-ignore|@vue-ignore|v8\s+ignore|c8\s+ignore|istanbul\s+ignore|[#@]__PURE__|[#@]__NO_SIDE_EFFECTS__|#\s*source(Mapping)?URL|#(end)?region\b|webpack[A-Z]|azion-ui-migrate-ok$)/
+const TRIPLE_SLASH_DIRECTIVE = /^\/\/\/\s*<(reference|amd-module|amd-dependency)\s/
 const HTML_DIRECTIVE = /^(eslint-|prettier-ignore|azion-ui-migrate-ok$)/
 const CODE_CONNECT_FILE = /\.figma\.(ts|js)$/
 const CODE_CONNECT_DIRECTIVE = /^\/\/\s*(url|source|component)=\S/
@@ -86,10 +87,12 @@ function commentInner(body) {
   return inner.trim()
 }
 
+const isDirective = (body, inner) => DIRECTIVE.test(inner) || TRIPLE_SLASH_DIRECTIVE.test(body)
+
 function classify(text, cm) {
   const body = text.slice(cm.start, cm.end)
   const inner = commentInner(body)
-  if (DIRECTIVE.test(inner)) return 'directive'
+  if (isDirective(body, inner)) return 'directive'
   if (!body.startsWith('/**')) return 'prose'
   if (DEPRECATED_TAG.test(body)) return 'directive'
   if (cm.js && JS_TYPE_TAG.test(body)) {

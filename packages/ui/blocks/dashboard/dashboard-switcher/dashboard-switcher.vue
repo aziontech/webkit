@@ -123,7 +123,7 @@
   const data = computed<DashboardSwitcherData | null>(
     () =>
       props.data ??
-      (props.loading || props.error
+      (props.loading || props.error || !active.value
         ? null
         : sampleViewData(active.value.value, period.value, quarter.value))
   )
@@ -150,7 +150,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="dashboard/dashboard-switcher"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
         :title="copy.title"
@@ -170,7 +173,7 @@
         v-model:quarter="quarter"
         v-model:filters="filters"
         :groups="groups"
-        :own-period="Boolean(active.ownPeriod)"
+        :own-period="Boolean(active?.ownPeriod)"
         :filter-fields="filterFields"
         :quarters="quarters"
         :refetching="refetching"
@@ -179,6 +182,7 @@
       />
 
       <section
+        v-if="active"
         :key="active.value"
         :aria-label="active.label"
         :aria-busy="loading || undefined"

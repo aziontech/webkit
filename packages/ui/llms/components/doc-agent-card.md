@@ -92,60 +92,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocAgentCard from '@aziontech/ui/doc-agent-card'
-
-  const prompt =
-    'Set up the Azion CLI, connect the Azion docs over MCP and link this project to my Azion account.'
-</script>
-
-<template>
-  <DocAgentCard
-    :prompt="prompt"
-    action-href="/docs/agent-setup"
-  />
-</template>
-```
-
-### Narrow
-
-```vue
-<script setup>
-  import DocAgentCard from '@aziontech/ui/doc-agent-card'
-
-  const prompt = 'Set up the Azion CLI and link this project to my Azion account.'
-</script>
-
-<template>
-  <div class="w-full max-w-(--container-sm)">
-    <DocAgentCard
-      :prompt="prompt"
-      action-href="/docs/agent-setup"
-    />
-  </div>
-</template>
-```
-
-### Markdown
-
-```vue
-<script setup>
-  import DocMarkdown from '@aziontech/ui/doc-markdown'
-  import DocProse from '@aziontech/ui/doc-prose'
-
-  const source = [
-    '## Set up with an agent',
-    '',
-    '<AgentCard prompt="Set up the Azion CLI, connect the Azion docs over MCP and link this project to my Azion account." action-href="/docs/agent-setup" />'
-  ].join('\n')
-</script>
-
-<template>
-  <DocProse>
-    <DocMarkdown :source="source" />
-  </DocProse>
-</template>
-```
+- Default: `examples/doc-agent-card/default.vue`
+- Narrow: `examples/doc-agent-card/narrow.vue`
+- Markdown: `examples/doc-agent-card/markdown.vue`

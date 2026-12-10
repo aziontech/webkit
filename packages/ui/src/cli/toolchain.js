@@ -1,9 +1,17 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const VUE_TSC_KNOWN_GOOD = '3.3.11'
+export const VUE_TSC_KNOWN_GOOD = '3.4.1'
 
 export const TYPESCRIPT_RANGE = '^6.0.3'
+
+export const STYLELINT_RANGE = '^18.2.0'
+
+export const STYLELINT_LEGACY_RANGE = '^17.7.0'
+
+export const STYLELINT_NODE = '^22.22.2 || ^24.15.0 || >=26.0.0'
+
+const NODE_VERSION_FILES = ['.nvmrc', '.node-version']
 
 const DOUBLE_SLASH_SCOPE =
   'a static attribute containing "//" on a component inside a v-for (href="https://…", eyebrow-prefix="//") drops the loop variable from type-checking (TS2304 / TS2552); vuejs/language-tools#6240'
@@ -117,4 +125,31 @@ export function depDecision(declared, wanted) {
   if (compare(highest.version, want.version) > 0) return 'keep'
   if (have.some((h) => h.op === '>=')) return 'keep'
   return 'upgrade'
+}
+
+function nodeVersionFile(projectDir) {
+  for (const file of NODE_VERSION_FILES) {
+    const path = join(projectDir, file)
+    if (!existsSync(path)) continue
+    const text = readFileSync(path, 'utf8').trim().replace(/^v/, '')
+    const m = /^(\d+)(?:\.(\d+)\.(\d+))?$/.exec(text)
+    if (!m) continue
+    return { node: m[2] == null ? `${m[1]}.9999.9999` : text, source: file }
+  }
+  return null
+}
+
+export function appNode(projectDir, pkg) {
+  const engines = pkg?.engines?.node
+  if (engines) return { node: String(engines), source: 'engines.node' }
+  return (
+    nodeVersionFile(projectDir) ?? { node: process.versions.node, source: 'the Node running init' }
+  )
+}
+
+export function stylelintRangeFor(node) {
+  const floors = rangeFloors(node)
+  if (!floors?.length) return STYLELINT_LEGACY_RANGE
+  const admitted = floors.every((floor) => rangeAdmits(STYLELINT_NODE, floor.version.join('.')))
+  return admitted ? STYLELINT_RANGE : STYLELINT_LEGACY_RANGE
 }

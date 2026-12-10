@@ -4,7 +4,7 @@
   /** Heading scale of the page title: small for detail tabs and settings sub-pages, medium for first-level pages, large for a creation hub headline or the card of a sign-in screen. */
   export type PageHeaderSize = 'small' | 'medium' | 'large'
 
-  /** Level of the title heading: 1 for the page h1, 2 under a page that already draws its h1. */
+  /** Level of the title heading: 1 for the page's h1, 2 for a tab heading under the page's own h1. */
   export type PageHeaderHeadingLevel = 1 | 2
 
   defineOptions({
@@ -21,7 +21,7 @@
     size?: PageHeaderSize
     /** Id set on the h1, so a landmark or form can name itself with aria-labelledby. */
     titleId?: string
-    /** Level of the title heading; 2 for the header of a tab under a page that draws its own h1. */
+    /** Level of the title heading: 1 for the page's h1, 2 for the heading of a tab under the page's own h1. */
     headingLevel?: PageHeaderHeadingLevel
   }
 

@@ -53,29 +53,6 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Field from '@aziontech/ui/field'
-  import PasswordInput from '@aziontech/ui/password-input'
-  import PasswordRequirements from '@aziontech/ui/password-requirements-root'
-  import { ref } from 'vue'
-
-  const password = ref('')
-</script>
-
-<template>
-  <Field
-    required
-    class="max-w-(--container-xs)"
-  >
-    <Field.Label>Password</Field.Label>
-    <PasswordInput
-      v-model="password"
-      autocomplete="new-password"
-    />
-    <PasswordRequirements :value="password" />
-  </Field>
-</template>
-```
+- Default: `examples/password-requirements/default.vue`

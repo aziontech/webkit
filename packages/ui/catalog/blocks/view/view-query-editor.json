@@ -11,6 +11,11 @@
    "file": "blocks/view/view-query-editor/variants/no-tables.vue"
   },
   {
+   "name": "TablesUnavailable",
+   "summary": "A database whose tables cannot be listed (it does not answer the schema catalog query): the side panel says Tables not available with its search off and no Create table, and the pane says the same with the reason, Open editor (which switches to the Editor tab, where queries still run) and Retry. It never claims No tables yet.",
+   "file": "blocks/view/view-query-editor/variants/tables-unavailable.vue"
+  },
+  {
    "name": "NoMatch",
    "summary": "A table search that matches no table: the side panel keeps its search and says no tables match with Clear search, while the selected table's rows stay in the pane.",
    "file": "blocks/view/view-query-editor/variants/no-match.vue"
@@ -70,6 +75,7 @@
   "parts/tables-sidebar.vue",
   "parts/templates-drawer.vue",
   "types.ts",
-  "parts/no-tables-state.vue"
+  "parts/no-tables-state.vue",
+  "composables/use-query-editor-deletes.ts"
  ]
 }

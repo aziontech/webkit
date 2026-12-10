@@ -3,9 +3,9 @@ name: code-editor
 category: code
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
-checksum: 5765f602f545326dd8d3962ac5b17644069bb7ebd5e3201c244762afd329dda9
+checksum: e55266d4b35f7ddd92c8b067503f6b918da107a760df1f4a0d4e597847a0839d
 created: 2026-11-11
 last_updated: 2026-12-10
 ---
@@ -178,7 +178,7 @@ Types: `CodeEditorMarker = { line: number; column?: number; endLine?: number; en
 | code typography          | `.text-body-code-sm`                                                                                                                                                                                                                                                                                                                                                                       |
 | Monaco line height       | `var(--code-editor-line-height)` (16 px, `1rem`); font family and size from `.text-body-code-sm`                                                                                                                                                                                                                                                                                           |
 | code text                | `var(--code-syntax-identifier)`                                                                                                                                                                                                                                                                                                                                                            |
-| Monaco syntax            | `--code-syntax-keyword`, `-string`, `-type`, `-function` (function and method calls), `-punctuation`, `-identifier`, `--code-syntax-comment`                                                                                                                                                                                                                                               |
+| Monaco syntax            | `--code-syntax-keyword`, `-string`, `-type`, `-function` (function and method calls), `-punctuation` (also every bracket-pair colour, Monaco's own palette missing 4.5:1 on the light surface), `-identifier`, `--code-syntax-comment`                                                                                                                                                     |
 | Monaco chrome            | `--bg-surface`, `--bg-surface-raised`, `--bg-hover`, `--bg-selected`, `--border-default`, `--text-default`, `--ring-color`                                                                                                                                                                                                                                                                 |
 | marker colours           | marks on the page (Monaco squiggles and overview ruler, problem icons): `var(--danger-mark)`, `var(--warning-mark)`, `var(--info-mark)`; text: a gutter number with a diagnostic `var(--text-danger)` (error) or `var(--text-default)` (warning, info) at medium weight, an `invalid` token `var(--text-danger)`; `-foreground` only on the diff fills (`var(--success)`, `var(--danger)`) |
 | toolbar / problems bands | `var(--bg-surface-raised)`, `var(--border-default)`, `.text-body-xs`, `.text-label-sm`                                                                                                                                                                                                                                                                                                     |

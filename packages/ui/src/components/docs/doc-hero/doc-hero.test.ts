@@ -16,7 +16,7 @@ describe('DocHero', () => {
     expect(root.tagName).toBe('HEADER')
     expect(root).toHaveAttribute('data-doc-chrome')
     expect(getByRole('heading', { level: 1, name: 'Welcome to Azion Docs' })).toBeTruthy()
-    expect(getByTestId('doc-hero__description')).toHaveTextContent('Fast and reliable.')
+    expect(getByTestId('doc-hero__description')).toMatchTextContent('Fast and reliable.')
   })
 
   it('renders only the parts it receives', () => {
@@ -37,7 +37,7 @@ describe('DocHero', () => {
         })
     })
     const { getByTestId, getByRole } = render(Composed)
-    expect(getByRole('heading', { level: 1 })).toHaveTextContent('Slotted title')
+    expect(getByRole('heading', { level: 1 })).toMatchTextContent('Slotted title')
     const actions = getByTestId('doc-hero__actions')
     const note = getByTestId('doc-hero__note')
     expect(actions).toContainElement(getByRole('button', { name: 'Get started' }))
@@ -49,7 +49,7 @@ describe('DocHero', () => {
       props: { title: 'A' },
       attrs: { 'data-testid': 'home-hero' }
     })
-    expect(getByTestId('home-hero__title')).toHaveTextContent('A')
+    expect(getByTestId('home-hero__title')).toMatchTextContent('A')
   })
 
   it('renders under dir="rtl"', () => {

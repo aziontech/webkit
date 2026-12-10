@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A function's arguments from a JSON schema: a text field with a default, an `enum` as a `Select`, an integer with `minimum` and `maximum`, a boolean as a `Switch` and a list of paths, one per line. Defaults seed the value, required fields carry the marker, and each field checks itself when the user leaves it.",
+      "summary": "A function's arguments from a JSON schema: a text field with a default, an `enum` as a `Select`, an integer with `minimum` and `maximum`, a boolean as a `Switch` and a list of paths, one per line. Defaults seed the value, required fields carry the marker, and nothing turns red until the form is submitted.",
       "file": "default.vue"
     },
     {
       "name": "WithValidation",
-      "summary": "`validate-on=\"submit\"`: nothing turns red until Save calls `validate()`, which shows every message and focuses the first invalid field. A nested object renders as a fieldset with its own legend, and a server message passed in `errors` by path (`origin.host`) stays on its field until the field is edited.",
+      "summary": "The default submit timing: nothing turns red until Save calls `validate()`, which shows every message and focuses the first invalid field. A nested object renders as a fieldset with its own legend, its Host and Port side by side (`ui[path].rows`, one column on a narrow form), and a server message passed in `errors` by path (`origin.host`) stays on its field until the field is edited.",
       "file": "with-validation.vue"
     },
     {
@@ -24,7 +24,7 @@
     },
     {
       "name": "RequestSchema",
-      "summary": "An OpenAPI request body: `oneOf` with a `discriminator` becomes a choice and the chosen variant's fields, `writeOnly` strings become password fields that keep the stored secret when left empty, `format` checks the email, URL and date, a string map (`additionalProperties`) is edited as key/value rows, and `ui[''].sections` folds the rest under Advanced settings.",
+      "summary": "The OpenAPI keywords a run-time schema may carry: `oneOf` with a `discriminator` becomes a choice and the chosen variant's fields, `writeOnly` strings become password fields that keep the stored secret when left empty, `format` checks the email, URL and date, a string map (`additionalProperties`) is edited as key/value rows, and `ui[''].sections` folds the rest under Advanced settings.",
       "file": "request-schema.vue"
     }
   ]

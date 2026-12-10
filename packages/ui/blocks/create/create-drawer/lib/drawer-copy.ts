@@ -226,6 +226,11 @@ export const DRAWER_COPY = {
   jsonEditsNote: 'Edits here update the fields.',
   jsonNotObject: 'The arguments must be a JSON object.',
   jsonNotValid: 'This is not valid JSON.',
+  instanceFallbackName: 'the instance',
+  instanceNotLoaded: 'The instance did not load. Retry to edit it.',
+  instanceStillLoading: 'The instance is still loading.',
+  instanceLoadFailed: (name: string) => `Couldn't load ${name}`,
+  instanceLoading: (name: string) => `Loading ${name}`,
 
   origins: 'Origins',
   originsDescription: 'Where storefront fetches the content it serves.',

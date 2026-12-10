@@ -224,9 +224,7 @@
     if (typeof props.error === 'string') return props.error
     return copy.value.connectionInterrupted
   })
-  const waiting = computed(
-    () => (props.loading || Boolean(failure.value)) && last.value?.role === 'user'
-  )
+  const waiting = computed(() => (props.loading || !!failure.value) && last.value?.role === 'user')
 
   function statusOf(turn: AiChatMessage): ChatMessageStatus {
     if (turn.role === 'user' || turn !== last.value) return 'success'
@@ -301,6 +299,7 @@
 
 <template>
   <div
+    data-block="ai/ai-chat-drawer"
     :data-drawer-open="open || null"
     class="w-full lg:data-drawer-open:pe-[max(30vw,var(--container-md))]"
   >

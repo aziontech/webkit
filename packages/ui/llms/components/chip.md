@@ -95,77 +95,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Chip from '@aziontech/ui/chip'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-xs)">
-    <Chip
-      label="Production"
-      variant="filled"
-      size="medium"
-    />
-    <Chip
-      label="us-east-1"
-      variant="filled"
-      size="medium"
-    />
-  </div>
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import Chip from '@aziontech/ui/chip'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <Chip
-      label="Production"
-      variant="filled"
-      size="medium"
-      removable
-    />
-    <Chip
-      label="Status"
-      variant="outline"
-      size="medium"
-      clickable
-    />
-    <Chip
-      label="Add filter"
-      variant="dashed"
-      size="medium"
-      clickable
-    />
-  </div>
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import Chip from '@aziontech/ui/chip'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <Chip
-      label="Small"
-      size="small"
-    />
-    <Chip
-      label="Medium"
-      size="medium"
-    />
-  </div>
-</template>
-```
+- Default: `examples/chip/default.vue`
+- Variants: `examples/chip/variants.vue`
+- Sizes: `examples/chip/sizes.vue`

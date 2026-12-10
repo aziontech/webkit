@@ -81,6 +81,7 @@
         :title="copy.recordsTitle"
         :description="copy.recordsDescription"
         size="small"
+        :heading-level="2"
       >
         <template #actions>
           <Button

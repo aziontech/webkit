@@ -32,6 +32,8 @@
     spaced?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DrawerCopy>
+    /** Why the form has nothing to submit yet, such as its record still loading; set, submit is off. */
+    submitDisabledReason?: string
   }
 
   const props = withDefaults(defineProps<FormDrawerProps>(), {
@@ -40,7 +42,8 @@
     busy: false,
     size: 'large',
     spaced: false,
-    labels: () => ({})
+    labels: () => ({}),
+    submitDisabledReason: ''
   })
 
   const emit = defineEmits<{
@@ -65,6 +68,7 @@
   const formEl = ref<HTMLFormElement | null>(null)
 
   const onSubmit = (event: Event) => {
+    if (props.submitDisabledReason) return
     emit('submit', event)
     focusFirstInvalid(formEl.value)
   }
@@ -74,7 +78,7 @@
     label: () => props.shortcutLabel,
     group: () => copy.value.shortcutGroup,
     element: formEl,
-    when: () => props.open && !props.busy,
+    when: () => props.open && !props.busy && !props.submitDisabledReason,
     handler: () => formEl.value?.requestSubmit()
   })
 </script>
@@ -126,7 +130,11 @@
               :disabled="busy"
               @click="emit('update:open', false)"
             />
-            <SubmitButton :loading="busy">{{ submitLabel || title }}</SubmitButton>
+            <SubmitButton
+              :loading="busy"
+              :disabled-reason="submitDisabledReason"
+              >{{ submitLabel || title }}</SubmitButton
+            >
           </div>
         </PanelFooter>
       </form>

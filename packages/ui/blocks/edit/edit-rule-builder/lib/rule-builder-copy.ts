@@ -57,7 +57,6 @@ export const RULE_BUILDER_COPY = {
   removeBehavior: 'Remove behavior',
   searchBehaviors: 'Search behaviors',
   behaviorNoMatch: (query: string) => `No behavior matches “${query}”.`,
-  selectArgument: (label: string) => `Select a ${label.toLowerCase()}`,
   endsRule: (behavior: string) => `${behavior} ends the rule. Nothing after it runs.`,
   responsePoliciesNote: 'Only policies scoped to any phase run in the response phase.',
 
@@ -95,6 +94,9 @@ export const RULE_BUILDER_COPY = {
   argumentPath: 'Path',
   argumentService: 'Service',
   argumentCachePolicy: 'Cache policy',
+  placeholderPolicy: 'Select a policy',
+  placeholderService: 'Select a service',
+  placeholderCachePolicy: 'Select a cache policy',
   placeholderCookie: 'cookie-name=value',
   placeholderHeader: 'header-name: value',
   placeholderCookieFilter: 'cookie-name or cookie-name=cookie-value',

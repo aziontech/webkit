@@ -57,12 +57,17 @@ const periodValues = Object.keys(PERIOD_LABEL_KEYS) as DashboardSwitcherPeriod[]
 
 const defaultPeriod: DashboardSwitcherPeriod = '24h'
 
+const periodOf = (
+  copy: SwitcherCopy,
+  value: DashboardSwitcherPeriod
+): DashboardSwitcherPeriodInfo => ({
+  value,
+  label: copy[PERIOD_LABEL_KEYS[value]],
+  comparison: copy[COMPARISON_KEYS[value]]
+})
+
 const periodsOf = (copy: SwitcherCopy): DashboardSwitcherPeriodInfo[] =>
-  periodValues.map((value) => ({
-    value,
-    label: copy[PERIOD_LABEL_KEYS[value]],
-    comparison: copy[COMPARISON_KEYS[value]]
-  }))
+  periodValues.map((value) => periodOf(copy, value))
 
 const quartersOf = (copy: SwitcherCopy): ToggleGroupOption[] => [
   { label: copy.quarterQ2, value: 'q2' },
@@ -99,7 +104,8 @@ export function useDashboardSwitcher(
   })
   const periods = computed(() => periodsOf(copy()))
   const periodInfo = computed(
-    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]
+    () =>
+      periods.value.find((entry) => entry.value === period.value) ?? periodOf(copy(), defaultPeriod)
   )
   const quarters = computed(() => quartersOf(copy()))
   const filterFields = computed(() => filterFieldsOf(copy()))

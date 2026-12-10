@@ -48,7 +48,7 @@ export const routes: RouteRecordRaw[] = [
   { path: '/ai', name: 'ai', component: () => import('./pages/ai-page.vue') },
   { path: '/patterns', name: 'patterns', component: () => import('./pages/patterns-page.vue') },
   {
-    path: '/patterns/:slug',
+    path: '/patterns/:slug/:reference?',
     name: 'pattern',
     component: () => import('./pages/pattern-page.vue')
   },

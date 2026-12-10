@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import RadioGroup from '@aziontech/ui/radio-group-root'
@@ -135,7 +135,7 @@
 
   const previewName = computed(() => form.name.trim() || copy.value.newOrganization)
   const markColors = computed(
-    () => (MARKS.value.find((option) => option.value === form.mark) ?? MARKS.value[0]).colors
+    () => (MARKS.value.find((option) => option.value === form.mark) ?? MARKS.value[0])?.colors ?? []
   )
   const optionLabel = (question: ExtraQuestion) => (value: string) =>
     question.options.find((option) => option.value === value)?.label ?? ''
@@ -180,6 +180,7 @@
 
 <template>
   <CreationFrame
+    data-block="create/create-page"
     :back-label="copy.backToConsole"
     :breadcrumb="breadcrumb"
     :account-label="initials(OWNER.name)"
@@ -211,25 +212,21 @@
               :title="copy.nameTitle"
               :description="copy.organizationNameDescription"
             >
-              <Input
-                ref="nameEl"
-                v-model="form.name"
-                size="large"
-                class="w-full"
-                :aria-label="copy.nameTitle"
-                :placeholder="copy.organizationNamePlaceholder"
-                autocomplete="off"
-                :disabled="submitting"
-                required
-                :invalid="!!errors.name"
-                :aria-describedby="errors.name ? 'create-organization-name-message' : undefined"
-                @update:model-value="errors.name = ''"
-              />
-              <FieldError
-                v-if="errors.name"
-                id="create-organization-name-message"
-                >{{ errors.name }}</FieldError
-              >
+              <Field :invalid="!!errors.name">
+                <Input
+                  ref="nameEl"
+                  v-model="form.name"
+                  size="large"
+                  class="w-full"
+                  :aria-label="copy.nameTitle"
+                  :placeholder="copy.organizationNamePlaceholder"
+                  autocomplete="off"
+                  :disabled="submitting"
+                  required
+                  @update:model-value="errors.name = ''"
+                />
+                <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+              </Field>
             </SettingsRow>
             <SettingsRow
               :title="copy.mark"
@@ -347,26 +344,20 @@
               :title="copy.nameTitle"
               :description="copy.workspaceDescription"
             >
-              <Input
-                v-model="form.workspace"
-                size="large"
-                class="w-full"
-                :aria-label="copy.workspaceName"
-                :placeholder="copy.defaultWorkspace"
-                autocomplete="off"
-                :disabled="submitting"
-                required
-                :invalid="!!errors.workspace"
-                :aria-describedby="
-                  errors.workspace ? 'create-organization-workspace-message' : undefined
-                "
-                @update:model-value="errors.workspace = ''"
-              />
-              <FieldError
-                v-if="errors.workspace"
-                id="create-organization-workspace-message"
-                >{{ errors.workspace }}</FieldError
-              >
+              <Field :invalid="!!errors.workspace">
+                <Input
+                  v-model="form.workspace"
+                  size="large"
+                  class="w-full"
+                  :aria-label="copy.workspaceName"
+                  :placeholder="copy.defaultWorkspace"
+                  autocomplete="off"
+                  :disabled="submitting"
+                  required
+                  @update:model-value="errors.workspace = ''"
+                />
+                <Field.Error v-if="errors.workspace">{{ errors.workspace }}</Field.Error>
+              </Field>
             </SettingsRow>
           </Item.List>
         </template>

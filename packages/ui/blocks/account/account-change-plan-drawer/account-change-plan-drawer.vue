@@ -292,8 +292,6 @@
     clearCardErrors()
   })
 
-  const UPGRADE_TOAST = 'upgrade-result'
-
   const submitUpgrade = (event: Event) => {
     if (submitting.value) return
     cardDeclined.value = false
@@ -303,7 +301,7 @@
       nextTick(() => document.getElementById('checkout-terms')?.focus())
       return
     }
-    toast.dismiss(UPGRADE_TOAST)
+    toast.dismiss('upgrade-result')
     emit('upgrade', event, {
       period: upgradePeriod.value,
       card: editingCard.value ? { ...cardForm } : null,
@@ -335,7 +333,7 @@
     (message) => {
       if (!message) return
       toast.error(copy.value.upgradeFailed, {
-        id: UPGRADE_TOAST,
+        id: 'upgrade-result',
         description: message,
         action: {
           label: copy.value.retry,
@@ -355,7 +353,7 @@
       }
       upgradeOpen.value = false
       changePlanOpen.value = false
-      toast.success(copy.value.upgraded, { id: UPGRADE_TOAST })
+      toast.success(copy.value.upgraded, { id: 'upgrade-result' })
     }
   )
 
@@ -371,6 +369,7 @@
 
 <template>
   <Button
+    data-block="account/account-change-plan-drawer"
     :label="copy.changePlan"
     variant="outline"
     size="medium"
@@ -378,6 +377,7 @@
   />
 
   <ChangePlanCompare
+    data-block="account/account-change-plan-drawer"
     v-model:open="changePlanOpen"
     v-model:period="changePlanPeriod"
     :plans="planCards"
@@ -387,6 +387,7 @@
   />
 
   <Drawer
+    data-block="account/account-change-plan-drawer"
     v-model:open="upgradeOpen"
     size="large"
     side="end"

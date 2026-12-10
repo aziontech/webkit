@@ -55,3 +55,16 @@ export const versionTabs = (copy: VersionCopy): { value: VersionDetailTab; label
 
 export const ADD_VERSION = '__create-version__'
 export const ADD_ENVIRONMENT = '__create-environment__'
+
+const READONLY_NOTICES = {
+  draft: 'readonlyDraft',
+  deployed: 'readonlyDeployed',
+  ready: 'readonlyReady',
+  unknown: 'readonlyUnknown'
+} as const satisfies Record<VersionDetailState, keyof VersionCopy>
+
+export const readonlyNotice = (
+  state: VersionDetailState,
+  reason: string,
+  copy: VersionCopy
+): string => reason || copy[READONLY_NOTICES[state]]

@@ -23,7 +23,7 @@ describe('create-deploy-template#Upload', () => {
     const list = within(region).getByRole('list', { name: 'Files in acme-landing' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(7)
     expect(screen.getByText('4.2 kB')).toBeTruthy()
-    expect(screen.getByText('68 B')).toBeTruthy()
+    expect(screen.getByText('68 B').getAttribute('data-slot')).toBe('file-size')
     await expectNoA11yViolations(view.container as HTMLElement)
   })
 })

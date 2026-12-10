@@ -1,4 +1,3 @@
-import { useLocale } from '@aziontech/ui/use-locale'
 import {
   computed,
   type ComputedRef,
@@ -160,7 +159,6 @@ const entryDialogs = (
 
 export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewFileBrowserReturn {
   const { path, selectedKeys } = options
-  const { formatFileSize } = useLocale()
 
   const rootName = computed(() => toValue(options.storageName) ?? sampleStorageName)
   const folderPath = computed(() => path.value.match(/[^/]+\//g) ?? [])
@@ -175,9 +173,7 @@ export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewF
     items.value = [...source.value]
   })
 
-  const rows = computed<FileRow[]>(() =>
-    listRows(items.value, folderPath.value.length > 0, formatFileSize)
-  )
+  const rows = computed<FileRow[]>(() => listRows(items.value, folderPath.value.length > 0))
   const sortedRows = computed<FileRow[]>(() => sortRows(rows.value, toValue(options.sorting)[0]))
 
   const openFolder = (target: string) => {

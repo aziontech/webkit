@@ -151,7 +151,8 @@
   )
 
   const blocker = computed(() => {
-    if (missing.value.length) return copy.value.missingVersion(missing.value[0].name)
+    const [firstMissing] = missing.value
+    if (firstMissing) return copy.value.missingVersion(firstMissing.name)
     if (impactState.value === 'loading') return copy.value.computingImpact
     return ''
   })
@@ -241,7 +242,10 @@
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-release-impact"
+    class="flex min-h-dvh flex-col bg-(--bg-canvas)"
+  >
     <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
       <div
         class="layout-column-focused layout-boundary flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
@@ -301,10 +305,11 @@
             <ReleaseResourceCard
               v-for="(card, index) in cards"
               :key="card.type"
-              v-model:card="cards[index]"
+              :card="card"
               :deploying="deploying"
               :failure="refused && card.name === failedResource ? failedReason : ''"
               :labels="labels"
+              @update:card="(next) => (cards[index] = next)"
             />
           </section>
 

@@ -7,7 +7,6 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellId from '@aziontech/ui/table-cell-id'
-  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import Tag, { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
@@ -115,11 +114,12 @@
           </div>
         </template>
         <template #cell-typeLabel="{ row }">
-          <TableCellStatus
+          <Tag
             :label="row.typeLabel"
             :icon="row.typeIcon"
             :variant="row.typeVariant"
             :severity="row.typeSeverity"
+            size="medium"
           />
         </template>
         <template #cell-id="{ value }">

@@ -19,7 +19,7 @@ describe('ModuleHeader', () => {
     const { getByTestId, getByRole } = render(ModuleHeader, { props })
 
     expect(getByTestId(TESTID)).toBeInTheDocument()
-    expect(getByRole('heading', { level: 2 })).toHaveTextContent('Everything runs at the edge')
+    expect(getByRole('heading', { level: 2 })).toMatchTextContent('Everything runs at the edge')
   })
 
   it('renders inside a flush frame that keeps only its two dividing rules', () => {
@@ -88,7 +88,7 @@ describe('ModuleHeader', () => {
     (size) => {
       const { getByRole } = render(ModuleHeader, { props: { ...props, size } })
 
-      expect(getByRole('heading', { level: 2 })).toHaveTextContent('Everything runs at the edge')
+      expect(getByRole('heading', { level: 2 })).toMatchTextContent('Everything runs at the edge')
     }
   )
 
@@ -102,8 +102,8 @@ describe('ModuleHeader', () => {
       const heading = container.querySelector('h2')
       const paragraph = container.querySelector('p:last-of-type')
 
-      expect(heading).toHaveTextContent('Everything runs at the edge')
-      expect(paragraph).toHaveTextContent('One platform.')
+      expect(heading).toMatchTextContent('Everything runs at the edge')
+      expect(paragraph).toMatchTextContent('One platform.')
       expect(heading!.compareDocumentPosition(paragraph as HTMLElement) & 4).toBe(4)
     }
   )
@@ -180,7 +180,7 @@ describe('ModuleHeader', () => {
       const { getByTestId, getByRole } = render(Default)
 
       expect(getByTestId(TESTID)).toHaveAttribute('data-align', 'center')
-      expect(getByRole('heading', { level: 2 })).toHaveTextContent('Everything runs at the edge')
+      expect(getByRole('heading', { level: 2 })).toMatchTextContent('Everything runs at the edge')
     })
 
     it('renders the Kinds story with one header per layout', () => {

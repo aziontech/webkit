@@ -5,6 +5,7 @@
   import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
+  import FileSize from '@aziontech/ui/file-size'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { toast } from '@aziontech/ui/toast'
@@ -35,7 +36,7 @@
     name: string
     kind: 'folder' | 'file' | 'parent'
     icon: string
-    size: string
+    bytes: number | null
     modifiedAt: string
     author: string
   }
@@ -58,7 +59,7 @@
       hideable: false,
       grow: 3
     },
-    { accessorKey: 'size', header: copy.value.columnSize, minWidth: 80 },
+    { accessorKey: 'bytes', header: copy.value.columnSize, minWidth: 80 },
     { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
   ])
 
@@ -81,7 +82,7 @@
         name,
         kind: 'folder',
         icon: 'az az-folder',
-        size: '-',
+        bytes: null,
         modifiedAt: '',
         author: ''
       }))
@@ -94,7 +95,7 @@
               name,
               kind: 'file',
               icon: GLYPHS[entry.ext] ?? 'az az-file',
-              size: entry.size,
+              bytes: entry.bytes,
               modifiedAt: entry.modifiedAt,
               author: entry.author
             }
@@ -107,7 +108,7 @@
             name: '..',
             kind: 'parent',
             icon: 'az az-folder-open',
-            size: '-',
+            bytes: null,
             modifiedAt: '',
             author: ''
           }
@@ -212,8 +213,14 @@
                     >
                   </div>
                 </template>
-                <template #cell-size="{ value }">
-                  <span class="text-body-sm text-(--text-muted)">{{ value }}</span>
+                <template #cell-bytes="{ row }">
+                  <span class="text-body-sm text-(--text-muted)">
+                    <FileSize
+                      v-if="row.bytes !== null"
+                      :bytes="row.bytes"
+                    />
+                    <template v-else>-</template>
+                  </span>
                 </template>
                 <template #cell-modifiedAt="{ row }">
                   <TableCellTime

@@ -29,7 +29,7 @@ function walkMarkdown(dir) {
   const stack = [dir]
   while (stack.length) {
     const current = stack.pop()
-    let entries = []
+    let entries
     try {
       entries = readdirSync(current, { withFileTypes: true })
     } catch {

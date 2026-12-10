@@ -29,7 +29,7 @@ describe('DocAccordionGroup', () => {
     const { getAllByRole } = render(Default)
     const triggers = getAllByRole('button')
     expect(triggers).toHaveLength(3)
-    expect(triggers[0]).toHaveTextContent('Why does my first request miss the cache?')
+    expect(triggers[0]).toMatchTextContent('Why does my first request miss the cache?')
     expect(getAllByRole('heading', { level: 3 })).toHaveLength(3)
   })
 

@@ -33,7 +33,12 @@ test('every rule ships in recommended or strict, never as warn except the layout
       'no-output-in-command',
       'no-page-navigation-menu',
       'prefer-date-picker',
-      'no-raw-id-input'
+      'no-raw-id-input',
+      'no-case-in-label',
+      'no-schema-form-page',
+      'no-tabs-in-page-header',
+      'require-confirm-destructive',
+      'require-tag-severity'
     ]
   )
   for (const preset of [recommended, strict, performance]) {

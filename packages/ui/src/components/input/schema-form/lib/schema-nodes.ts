@@ -7,14 +7,8 @@ import type {
   SchemaFormVariant,
   SchemaFormWidget
 } from '../schema'
+import { discriminatorOf, withChoices } from './schema-choices'
 import { isRecord } from './schema-paths'
-
-const discriminatorOf = (schema: SchemaFormSchema): string => {
-  const discriminator = schema.discriminator
-  if (!Array.isArray(schema.oneOf) || !isRecord(discriminator)) return ''
-  const name = discriminator['propertyName']
-  return typeof name === 'string' ? name : ''
-}
 
 const isStringMap = (schema: SchemaFormSchema) => {
   const extra = schema.additionalProperties
@@ -85,6 +79,27 @@ const pickWidget = (
   if (asked === 'map') return type === 'object' ? 'map' : natural
   return asked
 }
+
+const schemaLabels = (schema: SchemaFormSchema): Record<string, string> => {
+  const labels = schema['x-enum-labels']
+  if (Array.isArray(labels))
+    return Object.fromEntries(
+      (schema.enum ?? [])
+        .map((value, index) => [String(value), labels[index]])
+        .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    )
+  if (!isRecord(labels)) return {}
+  return Object.fromEntries(
+    Object.entries(labels).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string'
+    )
+  )
+}
+
+const enumLabels = (schema: SchemaFormSchema, ui: SchemaFormUi): Record<string, string> => ({
+  ...schemaLabels(schema),
+  ...(ui.labels ?? {})
+})
 
 const orderedKeys = (keys: string[], order: string[] | undefined) => {
   if (!order?.length) return keys
@@ -214,9 +229,39 @@ function sectioned(
   ]
 }
 
+const ROW_WIDGETS = new Set(['fieldset', 'section', 'repeat', 'map'])
+
+const fitsRow = (node: SchemaFormNode | undefined): node is SchemaFormNode =>
+  node !== undefined && !ROW_WIDGETS.has(node.widget) && node.variants.length === 0
+
+function placeRow(nodes: SchemaFormNode[], keys: string[], path: string): SchemaFormNode[] {
+  const members = keys.map((name) => nodes.find((node) => node.key === name)).filter(fitsRow)
+  if (members.length < 2) return nodes
+  const first = nodes.find((node) => members.includes(node))
+  const row: SchemaFormNode = { ...blankNode(path, path, path), widget: 'row', children: members }
+  return nodes.flatMap((node) => {
+    if (node === first) return [row]
+    return members.includes(node) ? [] : [node]
+  })
+}
+
+function rowed(
+  nodes: SchemaFormNode[],
+  rows: string[][] | undefined,
+  base: string
+): SchemaFormNode[] {
+  if (!rows?.length) return nodes
+  return rows.reduce(
+    (list, keys, index) => placeRow(list, keys, joinPath(base, `#row-${index}`)),
+    nodes.map((node) =>
+      node.widget === 'section' ? { ...node, children: rowed(node.children, rows, base) } : node
+    )
+  )
+}
+
 function fieldNode(
   key: string,
-  child: SchemaFormSchema,
+  raw: SchemaFormSchema,
   ui: Record<string, SchemaFormUi>,
   path: string,
   uiPath: string,
@@ -225,6 +270,7 @@ function fieldNode(
 ): SchemaFormNode | null {
   const options = pathUi(ui, path, uiPath) ?? {}
   if (options.hidden === true) return null
+  const child = withChoices(raw)
   const type = resolveType(child)
   const widget = pickWidget(widgetOf(child, type), type, child, options)
   const readOnly = parentReadOnly || child.readOnly === true
@@ -241,6 +287,7 @@ function fieldNode(
     format: typeof child.format === 'string' ? child.format : '',
     placeholder: options.placeholder ?? '',
     options: Array.isArray(child.enum) ? child.enum : [],
+    optionLabels: enumLabels(child, options),
     itemType: itemTypeOf(child) ?? 'string',
     children: widget === 'fieldset' ? buildNodes(child, ui, path, readOnly, uiPath) : [],
     when: options.when,
@@ -276,5 +323,5 @@ export function buildNodes(
           )
     )
     .filter((node): node is SchemaFormNode => node !== null)
-  return sectioned(nodes, objectUi.sections, base)
+  return rowed(sectioned(nodes, objectUi.sections, base), objectUi.rows, base)
 }

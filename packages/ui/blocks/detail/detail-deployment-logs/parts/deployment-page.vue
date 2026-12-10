@@ -52,7 +52,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary flex min-h-0 w-full flex-1 flex-col">
+  <div
+    data-block="detail/detail-deployment-logs"
+    class="layout-boundary flex min-h-0 w-full flex-1 flex-col"
+  >
     <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
       <div class="animate-fade-in motion-reduce:animate-none">
         <Alert

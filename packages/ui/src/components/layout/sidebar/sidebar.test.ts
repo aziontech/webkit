@@ -95,10 +95,10 @@ describe('Sidebar', () => {
       const { getByTestId } = render(Sidebar)
 
       const root = getByTestId('sidebar')
-      expect(root.tagName).toBe('DIV')
+      expect(root.tagName).toBe('NAV')
 
       const nav = getByTestId('sidebar__nav')
-      expect(nav.tagName).toBe('NAV')
+      expect(nav.tagName).toBe('DIV')
       expect(getByTestId('sidebar__scroll')).toBeTruthy()
     })
 
@@ -137,15 +137,26 @@ describe('Sidebar', () => {
   describe('ariaLabel prop -> aria-label on the nav landmark, the only landmark', () => {
     it('defaults the aria-label to "Sidebar"', () => {
       const { getByTestId } = render(Sidebar)
-      expect(getByTestId('sidebar__nav').getAttribute('aria-label')).toBe('Sidebar')
+      expect(getByTestId('sidebar').getAttribute('aria-label')).toBe('Sidebar')
     })
 
     it('applies a custom ariaLabel to the nav and adds no second landmark', () => {
       const { getByTestId, getByRole, queryByRole } = render(Sidebar, {
         props: { ariaLabel: 'Application' }
       })
-      expect(getByRole('navigation', { name: 'Application' })).toBe(getByTestId('sidebar__nav'))
+      expect(getByRole('navigation', { name: 'Application' })).toBe(getByTestId('sidebar'))
       expect(queryByRole('complementary')).toBeNull()
+    })
+
+    it('holds the header, the footer and the resize handle inside the landmark', () => {
+      const { getByRole, getByTestId } = render(Sidebar, {
+        props: { resizable: true },
+        slots: { header: 'Acme', footer: 'Jane Doe', default: 'Build' }
+      })
+      const nav = getByRole('navigation', { name: 'Sidebar' })
+      expect(nav.contains(getByTestId('sidebar__header'))).toBe(true)
+      expect(nav.contains(getByTestId('sidebar__footer'))).toBe(true)
+      expect(nav.contains(getByTestId('sidebar__handle'))).toBe(true)
     })
   })
 
@@ -159,7 +170,7 @@ describe('Sidebar', () => {
         }
       })
 
-      expect(getByTestId('my-sidebar').tagName).toBe('DIV')
+      expect(getByTestId('my-sidebar').tagName).toBe('NAV')
       expect(getByTestId('my-sidebar__header')).toBeTruthy()
       expect(getByTestId('my-sidebar__nav')).toBeTruthy()
       expect(getByTestId('my-sidebar__scroll')).toBeTruthy()
@@ -243,7 +254,7 @@ describe('Sidebar', () => {
   describe('documented example (the story fixtures run in-test)', () => {
     it('Default story renders the console rail: header, nav and footer regions', () => {
       const { getByTestId } = render(Default)
-      expect(getByTestId('sidebar').tagName).toBe('DIV')
+      expect(getByTestId('sidebar').tagName).toBe('NAV')
       expect(getByTestId('sidebar__header')).toBeTruthy()
       expect(getByTestId('sidebar__nav')).toBeTruthy()
       expect(getByTestId('sidebar__footer')).toBeTruthy()

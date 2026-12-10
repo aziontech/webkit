@@ -67,6 +67,11 @@ copies the `files` beside the SFC (a part SFC as kebab `<stem>-<part>.vue`, or `
 its name already starts with `<stem>-`; data and helpers as `<stem>.<file>`) and rewrites the
 local imports, and `get_block` returns them under `files`.
 
+A state that agents judge by its look (a loading, empty, failed, no-match, read-only or leave
+state) carries `"visual": true` on its variant in `block.json`: the styled visual suite then
+shoots it at light 1280 and dark 390, and reports it pending until `/baselines-regenerate` records
+its baseline on a pushed branch.
+
 Every block has a test, `src/test/blocks/<group>/<block>.test.ts`
 ([`testing`](testing.md) § Conventions). A variant is a wrapper, so the test renders the page
 with the variant's props to assert its events.

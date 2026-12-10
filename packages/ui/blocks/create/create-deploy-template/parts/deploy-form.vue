@@ -154,6 +154,7 @@
 
 <template>
   <CreateDeployTemplate
+    data-block="create/create-deploy-template"
     :crumb="crumb"
     :template="template"
     :labels="labels"
@@ -415,6 +416,7 @@
     </div>
   </CreateDeployTemplate>
   <DiscardDialog
+    data-block="create/create-deploy-template"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

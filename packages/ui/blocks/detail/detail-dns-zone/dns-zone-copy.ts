@@ -88,7 +88,7 @@ export const DNS_ZONE_COPY = {
   previewHeading: 'Preview',
   previewSummary: (ready: number, skipped: number, errors: number) =>
     `${ready} ready, ${skipped} skipped, ${errors} ${errors === 1 ? 'error' : 'errors'}`,
-  linesBlocked: (count: number, firstLine: number) =>
+  linesBlocked: (count: number, firstLine: number | undefined) =>
     count === 1 ? `Line ${firstLine} cannot be imported.` : `${count} lines cannot be imported.`,
   linesBlockedHint: 'The ready records still import; fix the rest in the file and import it again.',
   previewLabel: 'Zone file preview',

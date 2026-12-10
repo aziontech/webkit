@@ -110,7 +110,10 @@
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="create/create-hub"
+    :now="clock"
+  >
     <div class="flex h-dvh flex-col bg-(--bg-canvas)">
       <AppHeader :aria-label="copy.headerLabel">
         <AppHeader.Start>

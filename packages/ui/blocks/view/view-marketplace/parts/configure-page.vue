@@ -104,7 +104,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-marketplace"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <nav
         :aria-label="copy.breadcrumb"

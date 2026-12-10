@@ -59,7 +59,7 @@ describe('MediaSplit', () => {
   it('renders the title as the band heading', () => {
     const { getByRole } = render(MediaSplit, { props: { title: TITLE } })
 
-    expect(getByRole('heading', { level: 2 })).toHaveTextContent(TITLE)
+    expect(getByRole('heading', { level: 2 })).toMatchTextContent(TITLE)
   })
 
   it('exposes the band as a landmark named by its heading', () => {
@@ -68,7 +68,7 @@ describe('MediaSplit', () => {
 
     expect(root.tagName).toBe('SECTION')
     expect(getByRole('region', { name: TITLE })).toBe(root)
-    expect(getByRole('heading', { level: 2 })).toHaveTextContent(TITLE)
+    expect(getByRole('heading', { level: 2 })).toMatchTextContent(TITLE)
   })
 
   it('renders the description under the headline', () => {
@@ -604,13 +604,13 @@ describe('MediaSplit', () => {
   it('opens the band with an h2 by default', () => {
     const { getByRole } = render(MediaSplit, { props: { title: TITLE } })
 
-    expect(getByRole('heading', { level: 2 })).toHaveTextContent(TITLE)
+    expect(getByRole('heading', { level: 2 })).toMatchTextContent(TITLE)
   })
 
   it('drops the headline to an h3 for a sub-band', () => {
     const { getByRole } = render(MediaSplit, { props: { title: TITLE, headingLevel: 3 } })
 
-    expect(getByRole('heading', { level: 3 })).toHaveTextContent(TITLE)
+    expect(getByRole('heading', { level: 3 })).toMatchTextContent(TITLE)
   })
 
   describe('slot presence', () => {

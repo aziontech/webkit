@@ -96,6 +96,7 @@
 
 <template>
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     :submit-label="copy.createDeploymentSettings"
     :title="copy.createDeploymentSettings"
@@ -245,6 +246,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

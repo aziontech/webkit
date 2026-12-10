@@ -223,7 +223,7 @@ const FIXTURES = {
     )
   ],
   'i18n-key': [
-    'packages/ui/src/locales/en.ts',
+    'packages/ui/src/locales/en/kbd.ts',
     "export const kbd = {\n  'arrow-up': 'Up'\n} as const\nexport const Feedback = {\n  Close: 'x'\n} as const\n",
     "export const kbd = {\n  arrowUp: 'Up'\n} as const\nexport const commandGroup = {\n  label: 'x'\n} as const\n"
   ],

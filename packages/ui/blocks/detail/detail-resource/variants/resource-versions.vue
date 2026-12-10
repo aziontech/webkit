@@ -7,7 +7,7 @@
   import ResourceTabBar from '../parts/resource-tab-bar.vue'
   import ResourceVersionsTable from '../parts/resource-versions-table.vue'
   import TabRouteEmpty from '../parts/tab-route-empty.vue'
-  import { resourceTabs as tabs, sampleNow } from '../sample'
+  import { resourceTabs as tabs, sampleNow, sampleResource } from '../sample'
 
   const activeTab = ref('versions')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
@@ -15,12 +15,14 @@
 
 <template>
   <ConfigProvider
+    data-block="detail/detail-resource"
     :now="sampleNow"
     class="min-h-0 flex-1"
   >
     <div class="flex h-full min-h-0 flex-col">
       <ResourceTabBar
         v-model="activeTab"
+        :heading="sampleResource.name"
         :tabs="tabs"
       />
 
@@ -35,6 +37,7 @@
                 title="Versions"
                 description="Each version is an isolated snapshot of this resource's configuration. Open one to view it, or deploy a Ready version."
                 size="small"
+                :heading-level="2"
               >
                 <template #actions>
                   <Button
@@ -57,7 +60,7 @@
       >
         <TabRouteEmpty
           :label="tabLabel"
-          :href="`/resources/analytics-app/${activeTab}`"
+          :href="`/resources/analytics-app?tab=${activeTab}`"
         />
       </div>
     </div>

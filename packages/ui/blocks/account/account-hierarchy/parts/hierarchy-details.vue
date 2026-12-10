@@ -41,7 +41,9 @@
 
   const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
 
-  const openLabels = ([resource]: AccountHierarchyResource[]) => emit('edit-labels', resource)
+  const openLabels = ([resource]: AccountHierarchyResource[]) => {
+    if (resource) emit('edit-labels', resource)
+  }
 </script>
 
 <template>

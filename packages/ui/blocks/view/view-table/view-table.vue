@@ -2,27 +2,29 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import { useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type CollectionFetchParams,
+    type CollectionFetchResult,
+    useCollection
+  } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
   import { resourceColumnsOf, resourcePropertiesOf } from './lib/resource-table'
   import { TABLE_COPY, type TableCopy } from './lib/table-copy'
-  import CollectionControls from './parts/collection-controls.vue'
+  import ResourceRowActions from './parts/resource-row-actions.vue'
   import { sampleResources } from './sample'
 
   /** Whether a resource serves traffic. */
@@ -62,6 +64,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in a danger alert in place of the warning; the dialog stays open and the row stays. */
     deleteError?: string
+    /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejected promise shows the error alert. */
+    fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<TableViewResource>>
     /** Copy that replaces the English defaults, key by key. */
     labels?: TableViewLabels
   }
@@ -73,6 +77,7 @@
     defaultText: '',
     deleting: false,
     deleteError: '',
+    fetch: undefined,
     labels: () => ({})
   })
 
@@ -90,7 +95,7 @@
   const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
   const source = computed<TableViewResource[]>(
-    () => props.resources ?? (props.loading || props.error ? [] : sampleResources)
+    () => props.resources ?? (props.fetch || props.loading || props.error ? [] : sampleResources)
   )
   const items = ref<TableViewResource[]>([])
   watch(
@@ -101,13 +106,10 @@
     { immediate: true }
   )
 
-  const firstLoad = computed(() => props.loading && items.value.length === 0)
-  const blocked = computed(() => firstLoad.value || props.error !== '')
-
   const properties = computed(() =>
     resourcePropertiesOf(
       copy.value,
-      items.value.map((item) => item.owner)
+      props.fetch ? undefined : items.value.map((item) => item.owner)
     )
   )
   const columns = computed(() => resourceColumnsOf(copy.value))
@@ -118,11 +120,12 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
+    refresh,
+    error: fetchError,
     loading: fetching
   } = useCollection({
-    items,
+    ...(props.fetch ? { fetch: props.fetch } : { items }),
     columns,
     filtering: { fields: ['name', 'id', 'domain', 'owner', 'status'] },
     propertyFiltering: {
@@ -139,6 +142,24 @@
     },
     url: true
   })
+
+  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
+
+  const failure = computed(() =>
+    props.error || fetchError.value ? props.error || copy.value.loadError : ''
+  )
+  const firstLoad = computed(
+    () =>
+      (props.loading && items.value.length === 0) ||
+      (fetching.value && !tableProps.value.data.length)
+  )
+  const blocked = computed(() => firstLoad.value || failure.value !== '')
+
+  const reload = (event: MouseEvent, name: 'refresh' | 'retry') => {
+    if (props.fetch) void refresh()
+    if (name === 'refresh') emit('refresh', event)
+    else emit('retry', event)
+  }
 
   const resourcesTableEl = ref<TableExposed<TableViewResource> | null>(null)
   const exportCsv = () => resourcesTableEl.value?.exportCsv({ filename: 'resources.csv' })
@@ -167,7 +188,7 @@
     const resource = pending.value
     if (!resource || props.deleting) return
     emit('delete', event, resource)
-    if (props.resources !== undefined) return
+    if (props.resources !== undefined || props.fetch) return
     items.value = items.value.filter((item) => item.id !== resource.id)
     deleteOpen.value = false
   }
@@ -175,13 +196,18 @@
   watch(
     () => props.deleting,
     (now, before) => {
-      if (before && !now && !props.deleteError) deleteOpen.value = false
+      if (!before || now || props.deleteError) return
+      deleteOpen.value = false
+      if (props.fetch) void refresh()
     }
   )
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-table"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         :title="copy.title"
@@ -198,7 +224,7 @@
             target="_blank"
           />
           <Button
-            v-if="error || loading || status !== 'empty'"
+            v-if="failure || loading || status !== 'empty'"
             :label="copy.createResource"
             icon="az az-plus"
             variant="primary"
@@ -213,20 +239,19 @@
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
             :label="copy.filterResources"
-            :labels="labels"
-            :loading="loading"
+            :loading="loading || fetching"
             :disabled="blocked"
-            :download-disabled="blocked || !matchingItems.length"
-            @refresh="(event: MouseEvent) => emit('refresh', event)"
+            :download-scope="downloadScope"
+            @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />
           <section class="flex min-h-0 flex-col">
             <Alert
-              v-if="error"
+              v-if="failure"
               severity="danger"
-              :label="error"
+              :label="failure"
               :action-label="copy.retry"
-              @action="(event: MouseEvent) => emit('retry', event)"
+              @action="(event: MouseEvent) => reload(event, 'retry')"
             />
             <Card
               key="card-1"
@@ -305,56 +330,11 @@
                     />
                   </template>
                   <template #cell-actions="{ row }">
-                    <TableCellActions
+                    <ResourceRowActions
                       :name="row.name"
+                      :labels="labels"
                       @select="(event, value) => onRowAction(event, value, row)"
-                    >
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="deploy"
-                          :label="copy.deploy"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-cloud-upload"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          value="view"
-                          :label="copy.viewDetails"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-eye"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          value="duplicate"
-                          :label="copy.clone"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-copy"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="delete"
-                          :label="copy.delete"
-                          severity="danger"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-trash"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                    </TableCellActions>
+                    />
                   </template>
                   <template #empty>
                     <EmptyState

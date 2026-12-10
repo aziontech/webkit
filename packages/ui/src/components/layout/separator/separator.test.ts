@@ -56,7 +56,7 @@ describe('Separator', () => {
 
     expect(root).toHaveAttribute('data-labelled', 'true')
     expect(label).toBeInTheDocument()
-    expect(label).toHaveTextContent('OR')
+    expect(label).toMatchTextContent('OR')
   })
 
   it('names a labelled separator by its label for assistive technology', () => {
@@ -73,8 +73,8 @@ describe('Separator', () => {
     const label = getByTestId(`${TESTID}__label`)
 
     expect(root).toHaveAttribute('data-labelled', 'true')
-    expect(label).toHaveTextContent('sliced')
-    expect(label).not.toHaveTextContent('ignored')
+    expect(label).toMatchTextContent('sliced')
+    expect(label).not.toMatchTextContent('ignored')
   })
 
   it('forwards consumer data-testid onto the root and derives the label testid from it', () => {
@@ -85,7 +85,7 @@ describe('Separator', () => {
 
     const root = getByTestId('my-divider')
     expect(root).toHaveAttribute('role', 'separator')
-    expect(getByTestId('my-divider__label')).toHaveTextContent('OR')
+    expect(getByTestId('my-divider__label')).toMatchTextContent('OR')
   })
 
   it('has no a11y violations without a label (horizontal)', async () => {
@@ -118,7 +118,7 @@ describe('Separator', () => {
 
       expect(root).toHaveAttribute('data-orientation', 'horizontal')
       expect(root).toHaveAttribute('data-labelled', 'true')
-      expect(getByTestId(`${TESTID}__label`)).toHaveTextContent('OR')
+      expect(getByTestId(`${TESTID}__label`)).toMatchTextContent('OR')
     })
 
     it('renders the Orientations story with one horizontal and one vertical divider', () => {

@@ -37,8 +37,10 @@
     "import data",
     "csv import",
     "importar csv",
-    "importar dados"
+    "importar dados",
+    "tables not available"
   ],
+  "products": ["SQL Database"],
   "skills": ["azion-ui-layout", "azion-ui-tables", "azion-ui-states"],
   "primary": {
     "name": "Tables",
@@ -56,7 +58,8 @@
     "parts/tables-sidebar.vue",
     "parts/templates-drawer.vue",
     "types.ts",
-    "parts/no-tables-state.vue"
+    "parts/no-tables-state.vue",
+    "composables/use-query-editor-deletes.ts"
   ],
   "variants": [
     {
@@ -68,6 +71,12 @@
       "name": "NoTables",
       "summary": "A database with no tables yet: the side panel says so and the working pane shows the Create table empty state.",
       "file": "variants/no-tables.vue"
+    },
+    {
+      "name": "TablesUnavailable",
+      "summary": "A database whose tables cannot be listed (it does not answer the schema catalog query): the side panel says Tables not available with its search off and no Create table, and the pane says the same with the reason, Open editor (which switches to the Editor tab, where queries still run) and Retry. It never claims No tables yet.",
+      "file": "variants/tables-unavailable.vue",
+      "visual": true
     },
     {
       "name": "NoMatch",
@@ -82,7 +91,8 @@
     {
       "name": "Query",
       "summary": "The Editor tab after the Select all query ran: the query history in the side panel, the statement in the editor, and its three rows in the Results band, switchable to JSON.",
-      "file": "variants/query.vue"
+      "file": "variants/query.vue",
+      "visual": true
     },
     {
       "name": "Templates",
@@ -92,12 +102,14 @@
     {
       "name": "Loading",
       "summary": "The tables and the selected table's rows are loading: Skeleton lines hold the side panel and the rows DataTable shows its loading state.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "The rows of the selected table failed to load: the Tables tab keeps the side panel and the table toolbar, and the Data view shows a danger Alert that names the table and offers Retry.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "TableData",

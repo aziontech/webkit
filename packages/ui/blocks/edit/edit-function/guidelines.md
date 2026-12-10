@@ -65,9 +65,15 @@ The form column with four `SettingsGroup`s: General (Name, required on Save), Ru
 
 ### J. Save bar — `SaveBar`, `Button`, `Alert` (required)
 
-A `SaveBar` slides up on the first change to code, arguments or settings, with an outlined Discard and a primary Save, both medium. If Save finds Name empty, it switches to the Settings tab and moves focus to Name; an empty Code document takes focus on the Code tab. Save emits `submit` with the values and the page sets `loading`. While the save runs, Save shows its loading state, Discard, the field list and the Settings fields are disabled, and both editors turn read-only; when `loading` ends with no `error`, a success toast says "image-optimizer saved." and the bar leaves. A failed save (`error` set) keeps the bar and every change, and puts a small danger `Alert` with the message in its leading region ("Not saved. You are offline; check your connection and save again."); Save retries, and Discard emits `discard` so the page clears the error. The dirty state comes from `useUnsavedChanges`, which also asks the browser to confirm a reload or a tab close while code, arguments or settings hold unsaved edits. With unsaved edits, a click on any link on the page that leaves it in the same tab (the breadcrumb, the sidebar, a back button; `leavingLink` from `@aziontech/ui/utils/leave-link` skips new-tab, download and in-page links) first opens the guard's `Unsaved changes` `ConfirmDialog` (Keep editing or Discard changes), as `account/account-team-permissions` does in Edit team; nothing typed is lost silently.
+A `SaveBar` slides up on the first change to code, arguments or settings, with an outlined Discard and a primary Save, both medium. If Save finds Name empty, it switches to the Settings tab and moves focus to Name; an empty Code document takes focus on the Code tab. Save emits `submit` with the values and the page sets `saving`. While the save runs, Save shows its loading state, Discard, the field list and the Settings fields are disabled, and both editors turn read-only; when `saving` ends with no `saveError`, a success toast says "image-optimizer saved." and the bar leaves. A failed save (`saveError` set) keeps the bar and every change, and puts a small danger `Alert` with the message in its leading region ("Not saved. You are offline; check your connection and save again."); Save retries, and Discard emits `discard` so the page clears the error. The dirty state comes from `useUnsavedChanges`, which also asks the browser to confirm a reload or a tab close while code, arguments or settings hold unsaved edits. With unsaved edits, a click on any link on the page that leaves it in the same tab (the breadcrumb, the sidebar, a back button; `leavingLink` from `@aziontech/ui/utils/leave-link` skips new-tab, download and in-page links) first opens the guard's `Unsaved changes` `ConfirmDialog` (Keep editing or Discard changes), as `account/account-team-permissions` does in Edit team; nothing typed is lost silently.
 
-### K. Shortcut keycap — `Kbd` (optional)
+### K. Load states — `Skeleton`, `Alert` (required)
+
+While the service loads (`loading`), the `PageTabs` stay so the page keeps its frame, and the open tab is held by skeletons shaped like what is coming: on Code, the toolbar's document switch and a column of code lines with a line-number gutter; on Settings, two settings groups in the form column. Each skeleton is a `role="status"` region named "Loading the source code" or "Loading the settings" with `aria-busy`. No `CodeEditor` mounts (Monaco loads only once there is code to show), no save bar can rise, and the sample never shows. A failed load (`error`) puts a danger `Alert` with the message and Retry (`retry`) in the form column instead.
+
+The page's one `h1` is visually hidden at the top of the page body, above the tabs: the tabs head the page and the layout's breadcrumb already shows the name. It reads the service name, and "Function" while the service loads or failed, so the heading never names the sample or a blank.
+
+### L. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
@@ -75,21 +81,24 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the saved service and the request state through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorField`, `FunctionEditorValues` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service and fields the block renders when `service` or `fields` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue` with `function-field-item.vue` and `function-field-settings.vue`, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `composables/use-function-fields.ts` the field list behavior (names, expand, add, duplicate, remove, move), `composables/use-function-test-run.ts` the TestRun run and save simulation, and `lib/function-editor.ts` the Monaco loader, the option lists and the field helpers. `azion-ui add` copies them all.
 
-| Prop               | Type                             | What it does                                                                                        |
-| ------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and argument schema (JSON text).                |
-| `fields`           | `FunctionEditorField[]`          | The saved argument fields, in order. Pass `[]` for a service with no form.                          |
-| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                         |
-| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                               |
-| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.              |
-| `defaultOpenKeys`  | `string[]`                       | Ids of the fields that open expanded.                                                               |
-| `loading`          | `boolean`                        | The save is in flight; when it ends with no `error` the editor takes the draft as saved and toasts. |
-| `error`            | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                   |
+| Prop               | Type                             | What it does                                                                                            |
+| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and argument schema (JSON text).                    |
+| `fields`           | `FunctionEditorField[]`          | The saved argument fields, in order. Pass `[]` for a service with no form.                              |
+| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                             |
+| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                                   |
+| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.                  |
+| `defaultOpenKeys`  | `string[]`                       | Ids of the fields that open expanded.                                                                   |
+| `loading`          | `boolean`                        | The service is loading: skeletons hold the open tab, and no editor or save bar mounts.                  |
+| `error`            | `string`                         | Why the service failed to load, shown in a danger `Alert` with Retry in place of the tab.               |
+| `saving`           | `boolean`                        | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts. |
+| `saveError`        | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                       |
 
 | Event          | Payload           | When                                                                                   |
 | -------------- | ----------------- | -------------------------------------------------------------------------------------- |
 | `submit`       | `(event, values)` | Save, once Name and Code are filled; `values` holds the fields too.                    |
 | `discard`      | `(event)`         | Discard; the draft is already back to the saved props.                                 |
+| `retry`        | `(event)`         | Retry in the load error alert.                                                         |
 | `editor-ready` | `(editor)`        | The Code document's Monaco editor mounted; add commands to it, such as Run on ⌘ Enter. |
 
 | Slot             | What it holds                                                                                                                    |
@@ -103,7 +112,7 @@ To go live, render the block from a page that owns the request:
 <script setup lang="ts">
   import EditFunction from './edit-function.vue'
 
-  const { service, fields } = useFunction()
+  const { service, fields, pending: loading, error: loadError, refresh } = useFunction()
   const { run, pending, error, reset } = useSaveFunction()
 </script>
 
@@ -111,8 +120,11 @@ To go live, render the block from a page that owns the request:
   <EditFunction
     :service="service"
     :fields="fields"
-    :loading="pending"
-    :error="error ? 'Not saved. Check your connection and save again.' : ''"
+    :loading="loading"
+    :error="loadError ? `Couldn't load the function. Check your connection and retry.` : ''"
+    :saving="pending"
+    :save-error="error ? 'Not saved. Check your connection and save again.' : ''"
+    @retry="refresh"
     @submit="(event, values) => run(values)"
     @discard="reset"
   />
@@ -176,7 +188,9 @@ Then delete `sample.ts` and its import.
 - NoArguments: a `service` with an empty schema and `fields` `[]`: the Arguments document of a service with no form, the empty schema and the no fields empty state.
 - TestRun: the Code document with a finished test run of image-optimizer under it, the origin fetch selected in the trace; Run test shows the running state.
 - Settings: `tab` `settings`: the Settings tab with General, Runtime, Execution environment and Status; editing raises the save bar.
-- Saving: `loading` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the fields are disabled and the editors are read-only.
+- Loading: `loading`: the service is loading; skeleton toolbar and code lines hold the Code tab (two skeleton settings groups on Settings), the `h1` reads Function, and no editor or save bar mounts.
+- LoadError: `error`: the service failed to load; a danger `Alert` with the message and Retry holds the open tab.
+- Saving: `saving` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the fields are disabled and the editors are read-only.
 
 ## Related
 

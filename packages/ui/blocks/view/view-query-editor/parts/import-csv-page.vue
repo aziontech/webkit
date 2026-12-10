@@ -67,10 +67,12 @@
     () =>
       tables.value.find((table) => table.id === selectedTableId.value) ?? tables.value[0] ?? null
   )
+
   const onDeleteRows = (
     event: Event,
     payload: { table: QueryEditorTable; rows: QueryEditorRow[] }
   ) => emit('delete-rows', event, payload)
+
   const onDeleteTable = (event: Event, table: QueryEditorTable) =>
     emit('delete-table', event, table)
   const importOpen = ref(props.defaultOpen)
@@ -141,11 +143,15 @@
   const mappedHeaders = computed(() =>
     importHeaders.value.filter((header) => importMapping.value[header] !== SKIP)
   )
-  const targetOf = (header: string) => columnByName(importMapping.value[header])
+  const targetOf = (header: string) => {
+    const name = importMapping.value[header]
+    return name === undefined ? null : columnByName(name)
+  }
   const duplicateTargets = computed(() => {
     const seen = new Map<string, string[]>()
     for (const header of mappedHeaders.value) {
       const target = importMapping.value[header]
+      if (target === undefined) continue
       seen.set(target, [...(seen.get(target) ?? []), header])
     }
     return [...seen].filter(([, headers]) => headers.length > 1).map(([target]) => target)
@@ -216,6 +222,7 @@
 
 <template>
   <ViewQueryEditor
+    data-block="view/view-query-editor"
     v-model:table="selectedTableId"
     :tables="tables"
     :labels="labels"
@@ -225,6 +232,7 @@
   />
 
   <Drawer
+    data-block="view/view-query-editor"
     v-model:open="importOpen"
     size="large"
     side="end"
@@ -311,7 +319,7 @@
                           header
                         }}</span>
                         <span class="truncate text-body-xs text-(--text-muted)">{{
-                          copy.example(importRows[0].cells[header] || copy.emptyValue)
+                          copy.example(importRows[0]?.cells[header] || copy.emptyValue)
                         }}</span>
                       </span>
                       <i

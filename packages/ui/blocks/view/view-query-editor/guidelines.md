@@ -32,6 +32,8 @@ A resizable, collapsible start `Sidebar` named Tables, 288px at rest. Below `md`
 
 A database with no tables replaces the pane with a `Card` holding an `EmptyState` (No tables yet) and a secondary Create table `Button`. The side panel says the same thing in its own words; the tabs stay.
 
+A database whose tables cannot be listed (`tablesUnavailableReason` set; the database does not answer the schema catalog query) is a different fact, drawn differently: the pane's `EmptyState` reads Tables not available with the reason as its description, a secondary Open editor `Button` that switches to the Editor tab (queries still run there) and an outlined Retry that emits `refresh-tables`. The side panel says Tables not available, its search turns off and its Create table leaves, because a table created from here could not be shown. Never pass `tables` `[]` for this case: No tables yet and Create table would claim a fact the page does not know.
+
 ### D. Table data — `ToggleGroup`, `Input`, `Button`, `Tooltip`, `IconButton`, `DataTable` (required)
 
 The pane opens with the table name and a `ToggleGroup` switching Data and Definition. Data has a Filter rows `Input`, an outlined Sort `Button`, a Refresh `IconButton` and the primary Insert `Button`, over the rows. The rows are a compact `DataTable` (`row-key="__k"`, `selectable`, `sortable`, `paginated` at 25 rows with 25, 50 and 100 per page) named `Rows of <table>`: one column per table column with a `header-<name>` slot that shows the name, its type muted and a key on the primary key, a `cell-<name>` slot that renders values in the code font and `NULL` in muted italics, and a trailing action column with a Delete row `IconButton` that asks in a small `ConfirmDialog` (`Delete row`, the table named in the sentence) before the row goes. Sorting by a header sorts the loaded rows; selection resets when another table is picked. An empty table fills the `#empty` slot with a small `EmptyState` holding Insert row and Import data from CSV, and a CSV dropped on it emits `import-csv` with the drop event (the files are on `event.dataTransfer`), as the button does with its click; a filter that matches nothing shows a small `EmptyState` named with the filter text and a Clear filter button. Each Delete row button names its row (`Delete row 3`).
@@ -64,7 +66,7 @@ On a narrow table (below `--container-sm`) the row Delete column is `narrow: fal
 
 Variant CreateDatabase only; it is its own focused page outside `ConsoleLayout`, with the creation header (`AppHeader` with `Breadcrumb`), and adds `PageHeader`, `SettingsGroup`, `SettingsRow`, `Item`, `FieldDescription`, `Switch` and `SaveBar`, and leaves its toasts to the app: `parts/create-database-page.vue` takes `saving`, `nameError` (a refused name, shown under Name) and `error`, and emits `submit` with `CreateDatabaseValues`; the variant runs the stand-in request and raises the toasts with `toast`. Being outside `ConsoleLayout` does not make it an app root: it is still a route of the same app, so its toasts ride the app's one region like every other page's.
 
-The page the Databases list's Create opens, taken from the design sample's create database page: a back `IconButton` and the `Databases / Create database` crumb, a small `PageHeader` (`Create database`, `A SQL database that applications, functions and APIs can query at the edge.`), a General section with one Name row (6 to 50 letters, numbers and hyphens; it cannot be changed later) and a collapsible Advanced section with the Active `Switch`. The `SaveBar` is `variant="centered"`, the create-page footer: a raised card centred over the bottom of the scroll region, always shown, that says `Unsaved changes` while the form differs from its last saved state and holds Cancel and the primary `Create database` (`:loading` while it runs; the fieldset is disabled meanwhile). Validation runs on submit: an empty or malformed name turns the field invalid with its reason and focus returns to it. The server's answer follows the state-form-validation rule: a name that already exists comes back on the field (`A database named acme-store already exists. Pick another name.`); a request that never arrived is a danger toast with Retry that keeps the entries. Success is a toast `Database orders-eu created.` with the actions that fit a new, empty database: Open database and Create table. Provisioning a database is not a deploy, so Edit and Redeploy do not apply.
+The page the Databases list's Create opens, taken from the design sample's create database page: a back `IconButton` and the `Databases / Create database` crumb, a small `PageHeader` (`Create database`, `A SQL database that applications, functions and APIs can query at the edge.`) at the top of the same single-column measure as `create/create-page` (`layout-column-form-single`), a General section with one `stackable` Name row (6 to 50 letters, numbers and hyphens; it cannot be changed later) and a collapsible Advanced section with the Active `Switch`. The `SaveBar` is `variant="centered"`, the create-page footer: the last child of the scroll region, so the column grows and the bar sits at the bottom of the page even when the form is short, a raised card centred there, always shown, that says `Unsaved changes` while the form differs from its last saved state and holds Cancel and the primary `Create database` (`:loading` while it runs; the fieldset is disabled meanwhile). Validation runs on submit: an empty or malformed name turns the field invalid with its reason and focus returns to it. The server's answer follows the state-form-validation rule: a name that already exists comes back on the field (`A database named acme-store already exists. Pick another name.`); a request that never arrived is a danger toast with Retry that keeps the entries. Success is a toast `Database orders-eu created.` with the actions that fit a new, empty database: Open database and Create table. Provisioning a database is not a deploy, so Edit and Redeploy do not apply.
 
 ### L. Import data from CSV — `Drawer`, `Alert`, `DataTable`, `Button` (optional)
 
@@ -82,27 +84,29 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the sample tables, history and statement the block renders when `tables`, `history` or `sql` is left out (the tables and history never while `loading` or `error` is set).
 
-| Prop                   | Type                        | What it does                                                                                                        |
-| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `tables`               | `QueryEditorTable[]`        | The tables with their columns and rows. Pass `[]` for a database with none.                                         |
-| `history`              | `QueryEditorHistoryEntry[]` | Past queries, newest first.                                                                                         |
-| `result`               | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute. |
-| `loading`              | `boolean`                   | The tables and rows are loading: `Skeleton` lines hold the side panel and the rows table shows its loading state.   |
-| `running`              | `boolean`                   | A query is in flight: Run query spins, the editor locks and `Skeleton` lines hold Results.                          |
-| `error`                | `string`                    | Why the selected table's rows failed to load, shown in the danger `Alert` with Retry.                               |
-| `defaultTableView`     | `'data' \| 'definition'`    | The view of the selected table the pane opens on.                                                                   |
-| `defaultSelectedKeys`  | `string[]`                  | Rows selected when the page opens, by row key.                                                                      |
-| `defaultTemplatesOpen` | `boolean`                   | The SQL quick templates drawer starts open.                                                                         |
-| `v-model:tab`          | `'tables' \| 'editor'`      | The open tab.                                                                                                       |
-| `v-model:table`        | `string \| null`            | The id of the open table; the first table when `null`.                                                              |
-| `v-model:sql`          | `string`                    | The statement in the editor.                                                                                        |
-| `defaultSearch`        | `string`                    | The table search the side panel opens with.                                                                         |
-| `defaultRowFilter`     | `string`                    | The row filter the Data view opens with.                                                                            |
+| Prop                      | Type                        | What it does                                                                                                                         |
+| ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`                    | `string`                    | The database name, the page's visually hidden `h1` above the tabs (a tab heading is an `h2`).                                        |
+| `tables`                  | `QueryEditorTable[]`        | The tables with their columns and rows. Pass `[]` for a database with none.                                                          |
+| `history`                 | `QueryEditorHistoryEntry[]` | Past queries, newest first.                                                                                                          |
+| `result`                  | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute.                  |
+| `loading`                 | `boolean`                   | The tables and rows are loading: `Skeleton` lines hold the side panel and the rows table shows its loading state.                    |
+| `running`                 | `boolean`                   | A query is in flight: Run query spins, the editor locks and `Skeleton` lines hold Results.                                           |
+| `error`                   | `string`                    | Why the selected table's rows failed to load, shown in the danger `Alert` with Retry.                                                |
+| `tablesUnavailableReason` | `string`                    | Why the tables cannot be listed; set, the Tables tab draws Tables not available with Open editor and Retry, and `tables` is ignored. |
+| `defaultTableView`        | `'data' \| 'definition'`    | The view of the selected table the pane opens on.                                                                                    |
+| `defaultSelectedKeys`     | `string[]`                  | Rows selected when the page opens, by row key.                                                                                       |
+| `defaultTemplatesOpen`    | `boolean`                   | The SQL quick templates drawer starts open.                                                                                          |
+| `v-model:tab`             | `'tables' \| 'editor'`      | The open tab.                                                                                                                        |
+| `v-model:table`           | `string \| null`            | The id of the open table; the first table when `null`.                                                                               |
+| `v-model:sql`             | `string`                    | The statement in the editor.                                                                                                         |
+| `defaultSearch`           | `string`                    | The table search the side panel opens with.                                                                                          |
+| `defaultRowFilter`        | `string`                    | The row filter the Data view opens with.                                                                                             |
 
 | Event              | Payload                    | When                                                                                 |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------------------ |
 | `run`              | `(event, sql)`             | Run query, Refresh results, or Run query in a history row's menu.                    |
-| `refresh-tables`   | `(event)`                  | Refresh tables in the side panel.                                                    |
+| `refresh-tables`   | `(event)`                  | Refresh tables in the side panel, or Retry in the Tables not available state.        |
 | `create-table`     | `(event)`                  | Create table, in the side panel or the empty database.                               |
 | `delete-table`     | `(event, table)`           | Delete table in a table's menu, once the table name is typed in its `ConfirmDialog`. |
 | `refresh`          | `(event)`                  | Refresh in the Data toolbar.                                                         |
@@ -175,10 +179,11 @@ the page runs through that same endpoint.
 
 **No v6 source: database tables.** v6 lists no tables. When the database answers the schema
 catalog statement, the side panel lists what it returns. When it does not, the Tables tab has no
-honest source: open the page on the Editor tab (`v-model:tab="editor"`) and keep the editor and
-its history working. Do not pass `[]` as if the database were empty, because No tables yet and
-Create table would claim a fact the page does not know. The block has no "tables not available"
-state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+honest source: pass `tables-unavailable-reason` (TablesUnavailable) so the tab says the tables
+are not available, and open the page on the Editor tab (`v-model:tab="editor"`) so the editor and
+its history work at once. Do not pass `[]` as if the database were empty, because No tables yet
+and Create table would claim a fact the page does not know. The gap is in the API v6 gaps list
+(`API_V6_GAPS.md` in the Azion UI repository).
 
 ## Do
 
@@ -204,7 +209,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 
 - **Translate or reword through `labels`:** every string lives in `lib/query-editor-copy.ts`; pass `labels` with any key (`{ tabEditor: 'Consultas' }`) to replace it.
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
-- **Create action:** `Create <Object>`, e.g. "Create table", the same in the panel and the empty state.
+- **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
 - **Editor placeholder:** one instruction, e.g. "Write your SQL query here".
 - **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".
@@ -223,7 +228,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 - `ToggleGroup`s are named ("Table view", "Result view") and each paged table names its own pagination.
 - The templates drawer traps focus while open and closes on Escape.
 - In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and the ready count is a polite live region, so changing a mapping announces the new count.
-- `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, where a bare `Enter` stays a new line; it does nothing while a query runs. Run query carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, plain or Monaco (CodeEditor stops Monaco's own binding and hands the press to the page, so the one `useShortcuts` binding runs; do not also bind the editor's `submit`), where a bare `Enter` stays a new line; it does nothing while a query runs. Run query carries `aria-keyshortcuts` and a `Kbd` keycap.
 - Create database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Import data drawer, the same as Insert rows, and does nothing while the rows are inserted; Insert rows carries `aria-keyshortcuts` and a `Kbd` keycap.
 
@@ -232,6 +237,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 - Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (the sample, or `tables`).
 - Schema: `defaultTableView="definition"`, the Definition view of customers, with the Columns heading, Add column and a card of column name, type and constraints.
 - NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create table empty state.
+- TablesUnavailable: `tablesUnavailableReason` set, the tables cannot be listed; the side panel and the pane say Tables not available, the pane gives the reason with Open editor and Retry, and nothing offers Create table.
 - Query: `tab="editor"` with `sql`, `history` and `result`, the Editor tab after a query ran, with the history in the side panel, the statement in the editor and its rows in Results.
 - Templates: `tab="editor"` and `defaultTemplatesOpen`, the Editor tab before anything ran, with Results ready to execute and the SQL quick templates drawer open over it.
 - Loading: `loading`, the tables list and the selected table's rows are loading; `Skeleton` lines hold the side panel and the rows table shows its loading state.

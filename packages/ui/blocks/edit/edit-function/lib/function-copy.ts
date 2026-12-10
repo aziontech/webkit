@@ -12,6 +12,10 @@ export const FUNCTION_COPY = {
   sourceCode: 'Source code',
   required: 'This field is required.',
   savedToast: (name: string) => `${name} saved.`,
+  functionHeading: 'Function',
+  retry: 'Retry',
+  loadingSource: 'Loading the source code',
+  loadingSettings: 'Loading the settings',
 
   fieldTypeText: 'Text',
   fieldTypeInteger: 'Integer',

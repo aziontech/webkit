@@ -12,7 +12,9 @@
   export interface SettingsTabPageProps {
     /** The tabs of the resource; the settings page is one of them. */
     tabs: { value: string; label: string }[]
-    /** The page heading. */
+    /** The resource name, the page's visually hidden h1 above the tabs. */
+    name: string
+    /** The heading of the settings tab. */
     title: string
     /** The sentence under the heading. */
     description: string
@@ -67,7 +69,11 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <h1 class="sr-only">{{ name }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -88,6 +94,7 @@
               :title="title"
               :description="description"
               size="small"
+              :heading-level="2"
             >
               <template #actions>
                 <Button

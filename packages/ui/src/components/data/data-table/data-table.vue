@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TRow extends object = Record<string, unknown>">
-  import type { SortingState, VisibilityState } from '@tanstack/vue-table'
+  import type { ColumnVisibilityState, SortingState } from '@tanstack/vue-table'
   import { computed, onBeforeUpdate, type Ref, ref, type Slots, useAttrs, useSlots } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
@@ -130,8 +130,8 @@
   const sorting = defineModel<SortingState>('sorting')
   /** Keys of the selected rows, read from `rowKey` (v-model:selectedKeys). */
   const selectedKeys = defineModel<string[]>('selectedKeys')
-  /** TanStack VisibilityState (v-model:columnVisibility). */
-  const columnVisibility = defineModel<VisibilityState>('columnVisibility')
+  /** TanStack ColumnVisibilityState (v-model:columnVisibility). */
+  const columnVisibility = defineModel<ColumnVisibilityState>('columnVisibility')
   /** Keys of the open tree rows (v-model:openKeys). */
   const openKeys = defineModel<string[]>('openKeys')
 

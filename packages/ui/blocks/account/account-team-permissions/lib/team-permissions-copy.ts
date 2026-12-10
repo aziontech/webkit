@@ -113,8 +113,8 @@ export const TEAM_PERMISSIONS_COPY = {
   resource: 'Resource',
   view: 'View',
   editAction: 'Edit',
-  viewResource: (resource: string) => `View ${resource.toLowerCase()}`,
-  editResource: (resource: string) => `Edit ${resource.toLowerCase()}`,
+  viewResource: (noun: string) => `View ${noun}`,
+  editResource: (noun: string) => `Edit ${noun}`,
   notAvailable: 'Not available',
   editIncludesView: 'Edit includes View: checking Edit checks View, and clearing View clears Edit.',
   groupApplications: 'Applications',
@@ -132,7 +132,17 @@ export const TEAM_PERMISSIONS_COPY = {
   resourceLogs: 'Logs',
   resourceBilling: 'Billing',
   resourceUsers: 'Users',
-  resourceTokens: 'Personal tokens'
+  resourceTokens: 'Personal tokens',
+  nounApplications: 'applications',
+  nounDomains: 'domains',
+  nounFirewall: 'firewall',
+  nounCertificates: 'certificates',
+  nounStorage: 'storage',
+  nounMetrics: 'metrics',
+  nounLogs: 'logs',
+  nounBilling: 'billing',
+  nounUsers: 'users',
+  nounTokens: 'personal tokens'
 }
 
 export type TeamPermissionsCopy = typeof TEAM_PERMISSIONS_COPY

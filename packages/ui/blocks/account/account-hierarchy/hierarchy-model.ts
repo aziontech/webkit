@@ -63,7 +63,7 @@ export const initials = (name: string): string =>
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
+    .map((word) => word.charAt(0).toUpperCase())
     .join('')
 
 export const buildTree = (items: AccountHierarchyResource[]): ResourceNode[] => {

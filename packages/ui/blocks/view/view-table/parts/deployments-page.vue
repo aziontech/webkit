@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -12,7 +13,6 @@
   import { type Deployment, deploymentColumnsOf, deploymentPropertiesOf } from '../lib/deployments'
   import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
   import { deploymentsReferenceTime, sampleDeployments } from '../sample'
-  import CollectionControls from './collection-controls.vue'
   import DeploymentsTable from './deployments-table.vue'
 
   export interface DeploymentsPageProps {
@@ -34,7 +34,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     loading: fetching
   } = useCollection({
@@ -115,7 +114,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-table"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         :title="copy.deploymentsTitle"
@@ -139,9 +141,7 @@
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
             :label="copy.filterDeployments"
-            :labels="labels"
-            :loading="loading"
-            :download-disabled="!matchingItems.length"
+            :loading="loading || fetching"
             @refresh="refresh"
             @download="exportCsv"
           />

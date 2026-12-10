@@ -13,7 +13,7 @@ describe('DocAccordion', () => {
     })
     const item = getByTestId('doc-accordion')
     expect(item).toHaveClass('contents')
-    expect(item).toHaveTextContent('Answer')
+    expect(item).toMatchTextContent('Answer')
   })
 
   it('gives the group its title and open state', () => {

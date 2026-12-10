@@ -25,7 +25,10 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
+  <div
+    data-block="auth/auth-sign-in"
+    class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)"
+  >
     <AppHeader
       :aria-label="labels.console"
       class="shrink-0"

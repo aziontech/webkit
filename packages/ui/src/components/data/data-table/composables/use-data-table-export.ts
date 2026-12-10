@@ -1,14 +1,12 @@
-import type { Table as TanstackTable } from '@tanstack/vue-table'
-
 import { downloadCsv, toCsv } from '../../../../utils/csv'
 import type { TableExportButtonScope } from '../../table/injection-key'
-import type { DataTableRecord } from '../injection-key'
+import type { DataTableEngine, DataTableRecord } from '../injection-key'
 import { metaOf } from '../lib/column-meta'
 
 const DEFAULT_EXPORT_FILENAME = 'export.csv'
 
 export interface DataTableExportOptions {
-  table: TanstackTable<DataTableRecord>
+  table: DataTableEngine
   records: () => DataTableRecord[]
   lean: () => boolean
   hasListener: () => boolean
@@ -27,7 +25,7 @@ const rowsOf = (o: DataTableExportOptions, scope: TableExportButtonScope): DataT
   return o.table.getSortedRowModel().flatRows.map((row) => row.original)
 }
 
-const csvColumns = (table: TanstackTable<DataTableRecord>): { id: string; header: string }[] =>
+const csvColumns = (table: DataTableEngine): { id: string; header: string }[] =>
   table
     .getVisibleLeafColumns()
     .filter((column) => metaOf(column).type !== 'action')

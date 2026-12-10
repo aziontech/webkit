@@ -33,7 +33,7 @@ describe('ErrorBoundary', () => {
   it('renders the region untouched while nothing fails', () => {
     reset()
     const { getByTestId, queryByRole } = render(ErrorBoundary, { slots: { default: Region } })
-    expect(getByTestId('region')).toHaveTextContent('Region content')
+    expect(getByTestId('region')).toMatchTextContent('Region content')
     expect(getByTestId('error-boundary').hasAttribute('data-error')).toBe(false)
     expect(queryByRole('alert')).toBeNull()
   })
@@ -47,7 +47,7 @@ describe('ErrorBoundary', () => {
     await waitFor(() => expect(getByRole('alert')).toBeTruthy())
     expect(queryByTestId('region')).toBeNull()
     expect(getByTestId('error-boundary').hasAttribute('data-error')).toBe(true)
-    expect(getByRole('alert')).toHaveTextContent('This section failed to load')
+    expect(getByRole('alert')).toMatchTextContent('This section failed to load')
     const events = emitted<[{ error: Error; info: string }]>().error
     expect(events).toHaveLength(1)
     expect(events[0][0].error.message).toBe('region exploded')
@@ -129,8 +129,8 @@ describe('ErrorBoundary', () => {
       slots: { default: Region }
     })
     broken.value = true
-    await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Chart failed'))
-    expect(getByRole('alert')).toHaveTextContent('Try it again.')
+    await waitFor(() => expect(getByRole('alert')).toMatchTextContent('Chart failed'))
+    expect(getByRole('alert')).toMatchTextContent('Try it again.')
     expect(getByRole('button', { name: 'Reload' })).toBeTruthy()
   })
 
@@ -196,7 +196,7 @@ describe('ErrorBoundary', () => {
       )
       broken.value = true
       await waitFor(() =>
-        expect(getByRole('alert')).toHaveTextContent('Não foi possível carregar esta seção')
+        expect(getByRole('alert')).toMatchTextContent('Não foi possível carregar esta seção')
       )
       expect(getByRole('button', { name: 'Tentar novamente' })).toBeTruthy()
     })
@@ -226,7 +226,7 @@ describe('ErrorBoundary', () => {
       await expectNoA11yViolations(container)
       await fireEvent.click(getByRole('button', { name: 'Simulate a failure' }))
       await waitFor(() => expect(getByRole('alert')).toBeTruthy())
-      expect(container).toHaveTextContent(
+      expect(container).toMatchTextContent(
         'Reported: The response held a value the list could not read.'
       )
       await expectNoA11yViolations(container)

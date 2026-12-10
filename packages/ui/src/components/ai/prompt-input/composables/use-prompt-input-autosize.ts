@@ -42,7 +42,7 @@ export function usePromptInputAutosize(
   })
   onScopeDispose(() => {
     observer?.disconnect()
-    globalThis.cancelAnimationFrame(frame)
+    if (frame) globalThis.cancelAnimationFrame(frame)
   })
   onMounted(() => observer || requestAnimationFrame(resize))
   return { multiline: readonly(multiline) }

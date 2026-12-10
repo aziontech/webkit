@@ -4,7 +4,8 @@
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useMenuRoot } from '../../../composables/use-menu-root'
   import { useOpenState } from '../../../composables/use-open-state'
-  import { usePlacement } from '../../../composables/use-placement'
+  import { usePanelStyleWriter, usePlacement } from '../../../composables/use-placement'
+  import { useTeleportReady } from '../../../composables/use-teleport-ready'
   import type {
     DropdownMenuAlign,
     DropdownMenuItemData,
@@ -126,6 +127,7 @@
     autoSides: ['bottom', 'top'],
     onDismiss: () => setOpen(false)
   })
+  usePanelStyleWriter(panelEl, panelStyle)
 
   function focusTrigger() {
     triggerEl.value?.focus({ preventScroll: true })
@@ -149,6 +151,7 @@
 
   const registry = useItemRegistry()
   const itemCount = computed(() => registry.items.value.length)
+  const itemsCounted = useTeleportReady()
   const busy = computed(() => props.loading || props.loadingMore)
   const showState = computed(
     () =>
@@ -156,7 +159,7 @@
       props.error.length > 0 ||
       props.moreRows ||
       props.noMatch.length > 0 ||
-      itemCount.value === 0
+      (itemsCounted.value && itemCount.value === 0)
   )
 
   provide(DropdownMenuInjectionKey, context)
@@ -183,7 +186,6 @@
     />
 
     <DropdownMenuPanel
-      :panel-style="panelStyle"
       :aria-labelledby="triggerEl?.id || triggerId"
       :busy="busy"
       @keydown="onPanelKeydown"

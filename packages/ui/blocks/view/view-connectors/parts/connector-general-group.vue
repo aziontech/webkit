@@ -1,0 +1,108 @@
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import FieldError from '@aziontech/ui/field-error'
+  import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
+  import RadioGroup from '@aziontech/ui/radio-group-root'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
+
+  import type { ConnectorFieldErrors } from '../lib/connector-resource'
+  import { CONNECTORS_COPY, type ConnectorsCopy } from '../lib/connectors-copy'
+  import type { ViewConnectorsFormValues } from './connector-form.vue'
+
+  export interface ViewConnectorsGeneralGroupProps {
+    /** The messages of the fields that failed the last check. */
+    errors: ConnectorFieldErrors
+    /** The type cannot change once the connector exists. */
+    lockType?: boolean
+    /** Replaces any string of the band's copy, key by key. */
+    labels?: Partial<ConnectorsCopy>
+  }
+
+  const props = withDefaults(defineProps<ViewConnectorsGeneralGroupProps>(), {
+    lockType: false,
+    labels: () => ({})
+  })
+
+  const values = defineModel<ViewConnectorsFormValues>('values', { required: true })
+
+  const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
+
+  const typeOptions = computed(() => [
+    { value: 'http', label: copy.value.typeHttp, description: copy.value.typeHttpDescription },
+    {
+      value: 'storage',
+      label: copy.value.typeStorage,
+      description: copy.value.typeStorageDescription
+    },
+    {
+      value: 'live_ingest',
+      label: copy.value.typeLiveIngest,
+      description: copy.value.typeLiveIngestDescription
+    }
+  ])
+</script>
+
+<template>
+  <SettingsGroup
+    :label="copy.generalTitle"
+    :hint="copy.generalHint"
+    anchor="general"
+  >
+    <Card :padded="false">
+      <template #default>
+        <Item.List>
+          <SettingsRow
+            :title="copy.nameTitle"
+            required
+            :description="copy.nameDescription"
+          >
+            <Input
+              v-model="values.name"
+              size="large"
+              class="w-full"
+              :aria-label="copy.nameTitle"
+              :placeholder="copy.namePlaceholder"
+              autocomplete="off"
+              required
+              :invalid="!!errors.name"
+              :aria-describedby="errors.name ? 'connector-name-message' : undefined"
+            />
+            <FieldError
+              v-if="errors.name"
+              id="connector-name-message"
+              >{{ errors.name }}</FieldError
+            >
+          </SettingsRow>
+          <SettingsRow
+            :title="copy.typeTitle"
+            variant="stacked"
+            :description="lockType ? copy.typeLocked : ''"
+          >
+            <RadioGroup
+              v-model="values.type"
+              :options="typeOptions"
+              variant="card"
+              name="connector-type"
+              :aria-label="copy.typeTitle"
+              :disabled="lockType"
+            />
+          </SettingsRow>
+          <SettingsRow
+            :title="copy.activeTitle"
+            variant="compact"
+            :description="copy.activeDescription"
+          >
+            <Switch
+              v-model="values.active"
+              :aria-label="copy.activeTitle"
+            />
+          </SettingsRow>
+        </Item.List>
+      </template>
+    </Card>
+  </SettingsGroup>
+</template>

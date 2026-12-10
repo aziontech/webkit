@@ -22,7 +22,7 @@ export const DOCS_COPY = {
     'An Azion account and an application that already answers on its Azion domain.',
   createHeading: 'Create the function',
   createText:
-    'Open Functions in the console, select Create Function, paste your handler and save it.',
+    'Open Functions in the console, select Create function, paste your handler and save it.',
   instantiateHeading: 'Instantiate it in your application',
   instantiateText:
     "On the application's Functions tab, add an instance pointing at the function you just created.",

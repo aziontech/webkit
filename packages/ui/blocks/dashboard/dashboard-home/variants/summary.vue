@@ -7,7 +7,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="dashboard/dashboard-home"
+    class="layout-boundary"
+  >
     <div
       class="layout-column flex min-w-0 flex-col gap-(--layout-section-gap) xl:flex-row xl:items-start"
     >

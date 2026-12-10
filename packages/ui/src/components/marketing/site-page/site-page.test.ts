@@ -631,6 +631,26 @@ describe('SitePage', () => {
     )
   })
 
+  it('draws a recognition seal as the media of a band and of a stacked band', async () => {
+    const seal = {
+      component: 'RecognitionSealScene',
+      props: { src: 'https://example.com/seal.png', alt: 'Leader badge' }
+    }
+    const { findAllByRole } = page({
+      sections: [
+        { _id: 'media-split-section', props: { title: HEADLINE, scene: seal } },
+        {
+          _id: 'media-split-stack-section',
+          props: { title: 'Highlights', bands: [{ title: 'CDN', description: 'A', scene: seal }] }
+        }
+      ]
+    })
+
+    const seals = await findAllByRole('img', { name: 'Leader badge' }, { timeout: 5000 })
+    expect(seals).toHaveLength(2)
+    expect(seals[0]).toHaveAttribute('src', 'https://example.com/seal.png')
+  })
+
   it('translates old props on a current _id and keeps a new prop that is already set', () => {
     expect(resolveSectionEntry('hero-section', { kind: 'centered-band', title: 'T' })).toEqual({
       id: 'hero-section',

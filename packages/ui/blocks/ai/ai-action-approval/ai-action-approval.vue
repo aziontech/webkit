@@ -212,6 +212,7 @@
 
 <template>
   <section
+    data-block="ai/ai-action-approval"
     aria-labelledby="ai-approval-title"
     class="flex min-h-0 w-full grow basis-0 flex-col"
   >

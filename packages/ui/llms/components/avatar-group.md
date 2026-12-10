@@ -87,84 +87,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import AvatarGroup from '@aziontech/ui/avatar-group'
-
-  const team = [
-    { name: 'Jane Doe' },
-    { name: 'John Smith' },
-    { name: 'Alex Morgan' },
-    { name: 'Sam Lee' },
-    { name: 'Priya Patel' }
-  ]
-</script>
-
-<template>
-  <AvatarGroup
-    :items="team"
-    :max="3"
-    aria-label="Team members"
-  />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import AvatarGroup from '@aziontech/ui/avatar-group'
-
-  const owners = [
-    { name: 'Jane Doe' },
-    { name: 'John Smith' },
-    { name: 'Alex Morgan' },
-    { name: 'Sam Lee' }
-  ]
-</script>
-
-<template>
-  <div class="flex flex-col items-start gap-(--spacing-md)">
-    <AvatarGroup
-      :items="owners"
-      :max="3"
-      size="small"
-      aria-label="Owners, small"
-    />
-    <AvatarGroup
-      :items="owners"
-      :max="3"
-      size="medium"
-      aria-label="Owners, medium"
-    />
-    <AvatarGroup
-      :items="owners"
-      :max="3"
-      size="large"
-      aria-label="Owners, large"
-    />
-  </div>
-</template>
-```
-
-### Overflow
-
-```vue
-<script setup>
-  import AvatarGroup from '@aziontech/ui/avatar-group'
-
-  const first = ['Jane', 'John', 'Alex', 'Sam', 'Priya', 'Maria', 'Chen', 'Omar']
-  const last = ['Doe', 'Smith', 'Morgan', 'Lee', 'Patel']
-  const team = first.flatMap((given) => last.map((family) => ({ name: `${given} ${family}` })))
-</script>
-
-<template>
-  <AvatarGroup
-    :items="team"
-    :max="4"
-    aria-label="Acme Inc. team"
-  />
-</template>
-```
+- Default: `examples/avatar-group/default.vue`
+- Sizes: `examples/avatar-group/sizes.vue`
+- Overflow: `examples/avatar-group/overflow.vue`

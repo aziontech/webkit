@@ -1362,6 +1362,35 @@ describe('DataTable', () => {
     })
   })
 
+  it.each([
+    ['en', 'Actions'],
+    ['pt-BR', 'Ações'],
+    ['es', 'Acciones']
+  ])(
+    'names the row-actions column header in %s, so axe finds no empty header',
+    async (locale, name) => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(
+              ConfigProvider,
+              { locale, catalogs: LOCALES },
+              {
+                default: () =>
+                  h(
+                    DataTable,
+                    { data: rows, columns: [...columns, { id: 'actions', type: 'action' }] },
+                    { 'cell-actions': () => h('button', { type: 'button' }, 'Edit') }
+                  )
+              }
+            )
+        })
+      )
+      expect(view.getByRole('columnheader', { name })).toBeTruthy()
+      await expectNoA11yViolations(view.container)
+    }
+  )
+
   it('renames the memoised row checkboxes when the locale changes at runtime', async () => {
     const locale = ref('en')
     const view = render(
@@ -1606,11 +1635,11 @@ describe('DataTable', () => {
       const { getByTestId } = render(FilterMenuExample)
       await ready()
       expect(menuTrigger().getAttribute('aria-label')).toBe('Filter, 1 applied')
-      expect(getByTestId('table-filter__count')).toHaveTextContent('1')
+      expect(getByTestId('table-filter__count')).toMatchTextContent('1')
       const chip = getByTestId('filter-menu-chip-group__chip-region')
-      expect(chip).toHaveTextContent('Region')
-      expect(chip).toHaveTextContent('us-east')
-      expect(chip).toHaveTextContent('+1')
+      expect(chip).toMatchTextContent('Region')
+      expect(chip).toMatchTextContent('us-east')
+      expect(chip).toMatchTextContent('+1')
     })
 
     it('filters the rows client-side from the menu picks', async () => {

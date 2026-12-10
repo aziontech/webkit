@@ -31,7 +31,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary flex min-h-0 flex-1 flex-col gap-(--layout-group-gap)">
+  <div
+    data-block="edit/edit-delete-dialog"
+    class="layout-boundary flex min-h-0 flex-1 flex-col gap-(--layout-group-gap)"
+  >
     <PageHeader
       title="Settings"
       :description="`General settings of ${resource.name}.`"

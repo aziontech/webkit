@@ -176,9 +176,7 @@
                       size="large"
                       class="w-full"
                       :disabled="submitting"
-                      :placeholder="
-                        copy.selectArgument(selectArgument(behavior.type).label.toLowerCase())
-                      "
+                      :placeholder="selectArgument(behavior.type).placeholder"
                       required
                       :invalid="argumentMissing(behavior, selectArgument(behavior.type).field)"
                       :display-value="
@@ -287,9 +285,7 @@
               {{
                 form.behaviors.length >= 10
                   ? copy.behaviorLimit
-                  : copy.behaviorEndsRule(
-                      behaviorLabel(form.behaviors[form.behaviors.length - 1].type)
-                    )
+                  : copy.behaviorEndsRule(behaviorLabel(form.behaviors.at(-1)?.type ?? ''))
               }}
             </span>
           </div>

@@ -44,6 +44,7 @@ export type {
   TableCellSlots,
   TableColumn,
   TableDensity,
+  TableEngineFeatures,
   TableExportButtonScope,
   TableExposed,
   TableFilterField,
@@ -62,6 +63,7 @@ export type {
 } from './table-cell/table-cell.vue'
 export type { TableCellProps } from './table-cell/table-cell.vue'
 export type { TableCellActionsProps } from './table-cell-actions/table-cell-actions.vue'
+export type { TableCellCategoryProps } from './table-cell-category/table-cell-category.vue'
 export type { TableCellIdProps } from './table-cell-id/table-cell-id.vue'
 export type { TableCellLinkProps } from './table-cell-link/table-cell-link.vue'
 export type { TableCellStatusProps } from './table-cell-status/table-cell-status.vue'

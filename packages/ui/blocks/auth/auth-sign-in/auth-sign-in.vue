@@ -265,6 +265,7 @@
 
 <template>
   <SignInFrame
+    data-block="auth/auth-sign-in"
     :home-href="homeHref"
     :docs-href="docsHref"
     :labels="copy"

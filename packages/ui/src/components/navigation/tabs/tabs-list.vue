@@ -1,5 +1,15 @@
 <script setup lang="ts">
-  import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
+  import {
+    computed,
+    inject,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    useAttrs,
+    watch,
+    watchEffect
+  } from 'vue'
 
   import { cn } from '../../../utils/cn'
   import { type TabsContext, TabsInjectionKey, type TabsValue } from './injection-key'
@@ -31,6 +41,7 @@
   }
 
   const listEl = ref<HTMLElement | null>(null)
+  const indicatorEl = ref<HTMLElement | null>(null)
   const indicatorVisible = ref(false)
   const indicatorWidth = ref(0)
   const indicatorHeight = ref(0)
@@ -49,6 +60,10 @@
     height: `${indicatorHeight.value}px`,
     transform: `translate3d(${indicatorOffsetX.value}px, ${indicatorOffsetY.value}px, 0)`
   }))
+
+  watchEffect(() => {
+    if (indicatorEl.value) Object.assign(indicatorEl.value.style, indicatorTransformStyle.value)
+  })
 
   const updateScrollAffordance = () => {
     const el = listEl.value
@@ -191,8 +206,8 @@
     >
       <span
         v-show="indicatorVisible"
+        ref="indicatorEl"
         :class="INDICATOR_CLASS"
-        :style="indicatorTransformStyle"
         :data-testid="`${testId}__indicator`"
         aria-hidden="true"
       />

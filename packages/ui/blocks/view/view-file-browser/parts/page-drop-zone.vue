@@ -26,9 +26,9 @@
   const onDrop = (event: DragEvent, files: File[]) => {
     const accepted = files.filter((file) => file.size <= UPLOAD_LIMIT)
     if (accepted.length) emit('upload', event, accepted)
-    const refused = files.filter((file) => file.size > UPLOAD_LIMIT)
-    if (refused.length) {
-      toast.error(copy.value.tooLargeToast(refused[0].name), {
+    const [refused] = files.filter((file) => file.size > UPLOAD_LIMIT)
+    if (refused) {
+      toast.error(copy.value.tooLargeToast(refused.name), {
         description: copy.value.tooLargeToastDescription,
         position: 'top-end'
       })

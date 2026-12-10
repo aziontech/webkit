@@ -31,9 +31,6 @@
 @source "../node_modules/@aziontech/ui/src/assets/diagrams/workloads-security.ts";
 @source "../node_modules/@aziontech/ui/src/assets/diagrams/workloads.ts";
 @source "../node_modules/@aziontech/ui/src/assets/globe/brand-globe-scene.vue";
-@source "../node_modules/@aziontech/ui/src/assets/globe/globe-data.ts";
-@source "../node_modules/@aziontech/ui/src/assets/globe/lib/draw-globe.ts";
-@source "../node_modules/@aziontech/ui/src/assets/globe/spinning-globe.vue";
 @source "../node_modules/@aziontech/ui/src/assets/illustrations/frames.ts";
 @source "../node_modules/@aziontech/ui/src/assets/illustrations/palette.ts";
 @source "../node_modules/@aziontech/ui/src/assets/illustrations/registry.ts";
@@ -616,6 +613,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-offsets.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-tab-order.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-tracker.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/table-features.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/table-state.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-filters.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-head.vue";
@@ -686,6 +684,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-body/table-body.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-caption/table-caption.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-actions/table-cell-actions.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-category/table-cell-category.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-id/table-cell-id.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-link/table-cell-link.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-status/table-cell-status.vue";
@@ -907,12 +906,14 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/card-grid/card-grid.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/config-provider/config-provider.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-nav-audit.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-route-focus.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout-breadcrumb/console-layout-breadcrumb.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout-tools-trigger/console-layout-tools-trigger.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/console-layout/lib/dev.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/lib/layout-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/lib/reveal-active.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/parts/console-layout-header-start.vue";

@@ -106,76 +106,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import MediaSplitSection from '@aziontech/ui/media-split-section'
-
-  const DESCRIPTION =
-    'Quality, Drive, Accountability, and Innovation. They guide how we work every ' +
-    'day: we set high standards and measure what we deliver, take on hard problems with persistence, own our commitments and mistakes, and use AI and new technology to solve problems in ' +
-    'new ways. Together, they help us earn and keep the trust of our customers.'
-</script>
-
-<template>
-  <MediaSplitSection
-    eyebrow="Our values"
-    title="Four values shape every role at Azion"
-    :description="DESCRIPTION"
-    size="large"
-    :scene="{ component: 'BrandGlobeScene' }"
-  />
-</template>
-```
-
-### Product media
-
-```vue
-<script setup>
-  import MediaSplitSection from '@aziontech/ui/media-split-section'
-</script>
-
-<template>
-  <MediaSplitSection
-    eyebrow="Real-Time Events"
-    title="Filter every request as it happens"
-    description="Narrow the event stream by status, path or country, and read the matching requests seconds after they arrive."
-    widget="real-time-events-filter"
-    :primary-action="{
-      label: 'Learn more',
-      href: '/en/products/real-time-events/',
-      trailing: true
-    }"
-  />
-  <MediaSplitSection
-    eyebrow="Real-Time Metrics"
-    title="Read every status code as it lands"
-    description="Chart status codes per application and spot a failing deploy seconds after it ships."
-    illustration="real-time-metrics-status-codes"
-    illustration-aria-label="A chart of response status codes over time"
-  />
-</template>
-```
-
-### Vertical
-
-```vue
-<script setup>
-  import MediaSplitSection from '@aziontech/ui/media-split-section'
-</script>
-
-<template>
-  <MediaSplitSection
-    anchor="topology"
-    eyebrow="Workloads"
-    title="Read the whole request path on one screen"
-    description="The domains, the application and the firewall a workload serves, drawn as one chain you can follow from left to right."
-    orientation="vertical"
-    texture="dots"
-    :linked="false"
-    :scene="{ component: 'ConsoleMockup', props: { name: 'workload-topology' } }"
-    :primary-action="{ label: 'Docs', href: '/docs/workloads' }"
-  />
-</template>
-```
+- Default: `examples/media-split-section/default.vue`
+- Product media: `examples/media-split-section/product-media.vue`
+- Vertical: `examples/media-split-section/vertical.vue`

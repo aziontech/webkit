@@ -1070,10 +1070,10 @@ and `.ts` sources (`default`).
 Keep `vue-tsc` off 3.3.12 to 3.3.14: in those releases a static attribute containing `//` on a
 component (`href="https://…"`) inside a `v-for` drops the loop variable from type-checking
 (TS2304), and 3.3.14 also types later template expressions as refs ("Property 'value' does not
-exist"); upstream tracks it in vuejs/language-tools#6240. `azion-ui init` leaves your `vue-tsc`
-version as it is and prints the pin (`npm i -D vue-tsc@3.3.11`) when your range admits an affected
-release, and `azion-ui doctor` warns when one is installed. Binding the value from a script constant
-avoids it on every release.
+exist"); upstream tracked it in vuejs/language-tools#6240, and 3.4.1 type-checks it correctly.
+`azion-ui init` leaves your `vue-tsc` version as it is and prints the upgrade
+(`npm i -D vue-tsc@3.4.1`) when your range admits an affected release, and `azion-ui doctor` warns
+when one is installed. Binding the value from a script constant avoids it on every release.
 
 ### `vee-validate` is no longer a dependency; `@aziontech/ui/vite` is removed
 
@@ -1138,6 +1138,12 @@ state on its own.
 New pieces that came out of the old wrappers: `PhoneInput` (`@aziontech/ui/phone-input`),
 `PasswordRequirements` (`@aziontech/ui/password-requirements`) and `InputGroup.Input`
 (`@aziontech/ui/input-group-input`). `Hint` remains (`HelperText` is removed, see [Naming standard: renamed components](#naming-standard-renamed-components)); `Label` is removed (use `Field.Label`, or `FieldLabel` with `for` and `required` beside its control).
+
+### `SchemaForm` validates on submit by default
+
+`SchemaForm` now waits for the first submit before it marks a field wrong, then clears each error
+as the field is fixed (F12-CC-5). A form that relied on the old `blur` default passes
+`validate-on="blur"`.
 
 ### Preview-only names
 
@@ -1285,6 +1291,22 @@ takes `data` + `columns` moved to `DataTable`:
   | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
   | `Table.CellStatus`, `Table.CellLink`, `Table.CellId`, `Table.CellTime`, `Table.CellTags`, `Table.CellActions` | `TableCellStatus` (`@aziontech/ui/table-cell-status`), `TableCellLink`, `TableCellId`, `TableCellTime`, `TableCellTags`, `TableCellActions` |
   | `Table.Search`, `Table.Filter`, `Table.Export`, `Table.RefreshButton`, `Table.LiveButton`                     | `TableSearch` (`@aziontech/ui/table-search`), `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`                   |
+
+### The table engine is TanStack Table 9
+
+DataTable runs on `@tanstack/vue-table` 9. Code that uses the TanStack objects the table hands
+out (the `table` in the `toolbar` and `filters` slot scopes, `column` in a `header-*` slot, the
+`table` of `useTableContext()`) follows the TanStack 9 API:
+
+| v5 (TanStack 8)                                | v6 (TanStack 9)                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `table.getState().globalFilter`                | `table.atoms.globalFilter.get()`                                                      |
+| `Table<TRow>`, `Column<TRow, unknown>`         | `Table<TableEngineFeatures, TRow>`, `Column<TableEngineFeatures, TRow, unknown>`      |
+| `VisibilityState` (`v-model:columnVisibility`) | `ColumnVisibilityState` (same shape)                                                  |
+| `table.getIsSomePageRowsSelected()`            | true when every row is selected too; pair it with `!table.getIsAllPageRowsSelected()` |
+
+`TableEngineFeatures` is exported from `@aziontech/ui/table`. The `v-model` values (`sorting`,
+`columnVisibility`, `selectedKeys`, `openKeys`) keep their shapes.
 
 ### DataTable features are companion parts
 
@@ -2417,6 +2439,18 @@ Every v5 value is still accepted, so nothing breaks at build time; check each ba
 `region` other than `world`, and set `scale` / `offsetX` / `offsetY` again if the framing moved.
 New props: `cities`, `replaceCities`, `labels` and `duration`. With `animated`, the motion plays
 once when the layer comes into view and settles within five seconds.
+
+### `SpinningGlobe` is retired: use `NetworkMap` with `projection="globe"`
+
+`@aziontech/ui/assets/spinning-globe` and the `SpinningGlobe` scene are removed: `NetworkMap` draws
+the same globe (`projection="globe"`). `migrate v6` rewrites the import and the tag, adds
+`projection="globe"` and keeps every other prop (`region`, `density`, `animated`, `opacity`,
+`position`, `scale`, `offsetX`, `offsetY`, `fade`, `duration`). `tilt` and `longitude` have no
+counterpart: the codemod lists them as manual work; face another part of the world with `region`
+(a named region or `{ longitude, latitude, zoom }`). On a globe `region` now turns and zooms the
+view instead of lighting only that region's data centers. Page JSON that names the scene
+`SpinningGlobe` keeps rendering, drawn by `NetworkMap` as a globe; write `NetworkMap` with
+`props: { projection: 'globe' }` in new data. The test id `spinning-globe` is `network-map`.
 
 ### Agent onboarding: `AgentSetupCard`, and Windsurf is Devin Desktop
 

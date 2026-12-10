@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { render, screen } from '@testing-library/vue'
+import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 
 import ContentZone from '../../../../examples/app-header/content-zone.vue'
@@ -409,7 +410,7 @@ describe('AppHeader', () => {
       const { getByRole, getByTestId } = render(AppHeaderAccount, {
         props: { name: 'Jane Doe', onClick }
       })
-      const control = getByRole('button', { name: 'Account menu' })
+      const control = getByRole('button', { name: 'JD, Jane Doe, Account menu' })
       expect(control.getAttribute('data-testid')).toBe('app-header-account')
       expect(getByTestId('avatar').textContent?.trim()).toBe('JD')
       await userEvent.click(control)
@@ -422,14 +423,39 @@ describe('AppHeader', () => {
         props: { name: 'Jane Doe', ariaLabel: 'Account settings' },
         attrs: { 'data-testid': 'my-account' }
       })
-      expect(getByRole('button', { name: 'Account settings' }).getAttribute('data-testid')).toBe(
-        'my-account'
-      )
+      expect(
+        getByRole('button', { name: 'JD, Jane Doe, Account settings' }).getAttribute('data-testid')
+      ).toBe('my-account')
+    })
+
+    it.each([
+      [{}, 'JD, Jane Doe, Account menu'],
+      [{ ariaLabel: 'Account settings' }, 'JD, Jane Doe, Account settings']
+    ])(
+      'starts the name with the initials it draws, so it holds the visible label (%o)',
+      async (extra, name) => {
+        const { container, getByRole } = render(AppHeaderAccount, {
+          props: { name: 'Jane Doe', ...extra }
+        })
+        expect(getByRole('button', { name }).textContent?.trim()).toBe('JD')
+        const results = await axe.run(container, {
+          runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+        })
+        expect(results.violations).toEqual([])
+        expect(results.passes.map((rule) => rule.id)).toContain('label-content-name-mismatch')
+      }
+    )
+
+    it('keeps the plain name when a photo replaces the initials', () => {
+      const { getByRole } = render(AppHeaderAccount, {
+        props: { name: 'Jane Doe', src: 'https://example.com/jane.png' }
+      })
+      expect(getByRole('button', { name: 'Account menu' })).toBeTruthy()
     })
 
     it('opens the account menu from DropdownMenu.Trigger, with the trigger state on the button', async () => {
       const { container } = render(WithAccount)
-      const control = screen.getByRole('button', { name: 'Account menu' })
+      const control = screen.getByRole('button', { name: /Account menu$/ })
       expect(control.getAttribute('aria-haspopup')).toBe('menu')
       expect(control.getAttribute('aria-expanded')).toBe('false')
       await userEvent.click(control)

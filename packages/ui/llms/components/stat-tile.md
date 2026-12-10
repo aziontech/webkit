@@ -91,84 +91,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import StatTile from '@aziontech/ui/stat-tile'
-</script>
-
-<template>
-  <StatTile
-    label="Blocked threats"
-    :value="48210"
-    :delta="12.4"
-    delta-label="vs previous 24 hours"
-    inverse
-    :trend="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
-  />
-</template>
-```
-
-### Deltas
-
-```vue
-<script setup>
-  import StatTile from '@aziontech/ui/stat-tile'
-</script>
-
-<template>
-  <div class="grid grid-cols-1 gap-(--spacing-md) md:grid-cols-2 lg:grid-cols-4">
-    <StatTile
-      label="Data transferred"
-      :value="842"
-      unit="GB"
-      :delta="8.2"
-      delta-label="vs previous 24 hours"
-    />
-    <StatTile
-      label="Blocked threats"
-      :value="48210"
-      :delta="12.4"
-      delta-label="vs previous 24 hours"
-      inverse
-    />
-    <StatTile
-      label="Cache hit ratio"
-      :value="96.2"
-      unit="%"
-      :delta="0"
-      delta-label="vs previous 24 hours"
-    />
-    <StatTile
-      label="Data centers"
-      :value="120"
-    />
-  </div>
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import StatTile from '@aziontech/ui/stat-tile'
-</script>
-
-<template>
-  <div class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2">
-    <StatTile
-      label="Data transferred"
-      :value="842"
-      unit="GB"
-      :delta="12.4"
-    />
-    <StatTile
-      variant="sans"
-      label="Requests"
-      :value="48.2"
-      unit="M"
-    />
-  </div>
-</template>
-```
+- Default: `examples/stat-tile/default.vue`
+- Deltas: `examples/stat-tile/deltas.vue`
+- Variants: `examples/stat-tile/variants.vue`

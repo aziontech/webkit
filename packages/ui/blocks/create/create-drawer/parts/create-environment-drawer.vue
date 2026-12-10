@@ -157,6 +157,7 @@
 
 <template>
   <CreateDrawer
+    data-block="create/create-drawer"
     v-model:open="open"
     v-model:environment-open="environmentOpen"
     :environments="environmentOptions"
@@ -187,6 +188,7 @@
   </CreateDrawer>
 
   <FormDrawer
+    data-block="create/create-drawer"
     :open="environmentOpen"
     :title="copy.createEnvironment"
     :description="copy.createEnvironmentDescription"
@@ -382,6 +384,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="environmentGuard"
     data-testid="environment-unsaved-changes-dialog"
   />

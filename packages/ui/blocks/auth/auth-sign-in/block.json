@@ -208,7 +208,8 @@
     {
       "name": "PersonalToken",
       "summary": "Sign in with an Azion personal token, for an app with no accounts of its own. The card is `token-sign-in.vue`, driven by props: one masked, monospace `PasswordInput` with show and hide, a link to how tokens are created, required and no-spaces checks on the field, a Remember for this tab `Checkbox` (`v-model:remember`, off by default; the block stores nothing), and a `sign-in` event `(event, token)`. The app checks the token and answers with `loading`, then `error` (`rejected`, `no-access`, `rate-limited`, `unreachable` or a message).",
-      "file": "variants/personal-token.vue"
+      "file": "variants/personal-token.vue",
+      "visual": true
     },
     {
       "name": "RejectedToken",

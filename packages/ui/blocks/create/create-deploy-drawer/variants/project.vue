@@ -15,13 +15,12 @@
   const picks = ref<Record<string, string>>({})
   const environment = ref('Production')
 
-  const setting = computed(
-    () =>
-      (
-        environmentChoices.find((entry) => entry.name === environment.value) ??
-        environmentChoices[0]
-      ).setting
-  )
+  const setting = computed(() => {
+    const entry =
+      environmentChoices.find((choice) => choice.name === environment.value) ??
+      environmentChoices[0]
+    return entry?.setting ?? { name: '', shared: false, projects: [] }
+  })
 
   const sharedWith = computed(() => (setting.value.shared ? setting.value.projects : []))
 

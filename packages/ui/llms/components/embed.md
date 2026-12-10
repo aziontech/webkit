@@ -61,67 +61,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Embed from '@aziontech/ui/embed'
-</script>
-
-<template>
-  <Embed
-    src="https://example.com"
-    title="A placeholder document standing in for an embedded demo"
-    ratio="video"
-  />
-</template>
-```
-
-### Ratios
-
-```vue
-<script setup>
-  import Embed from '@aziontech/ui/embed'
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-2xl)">
-    <Embed
-      src="https://example.com"
-      title="A placeholder document in a 16:9 frame"
-      ratio="video"
-    />
-    <Embed
-      src="https://example.com"
-      title="A placeholder document in a square frame"
-      ratio="square"
-    />
-    <Embed
-      src="https://example.com"
-      title="A placeholder document in a 21:9 frame"
-      ratio="wide"
-    />
-  </div>
-</template>
-```
-
-### Markdown
-
-```vue
-<script setup>
-  import DocMarkdown from '@aziontech/ui/doc-markdown'
-  import DocProse from '@aziontech/ui/doc-prose'
-
-  const source = [
-    '## Watch the demo',
-    '',
-    '<Embed src="https://example.com" title="A placeholder document standing in for an embedded demo" ratio="video" />'
-  ].join('\n')
-</script>
-
-<template>
-  <DocProse>
-    <DocMarkdown :source="source" />
-  </DocProse>
-</template>
-```
+- Default: `examples/embed/default.vue`
+- Ratios: `examples/embed/ratios.vue`
+- Markdown: `examples/embed/markdown.vue`

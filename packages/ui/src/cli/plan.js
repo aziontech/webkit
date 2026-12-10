@@ -1,3 +1,4 @@
+import { appLayout } from './app-layout.js'
 import { LEGACY_MARKER, listBundle } from './bundle.js'
 import {
   eslintFlatConfig,
@@ -51,7 +52,11 @@ export function planInit(projectDir, opts = {}) {
 
   return [
     ...depActions(projectDir, pkg, { icons, gitHooks }),
-    postcssAction(projectDir, usesTailwindVitePlugin(projectDir)),
+    postcssAction(
+      projectDir,
+      usesTailwindVitePlugin(projectDir),
+      appLayout(projectDir).framework === 'nuxt'
+    ),
     ...styleActions(projectDir),
     ...lintConfigActions(projectDir, severity),
     mcpAction(projectDir),

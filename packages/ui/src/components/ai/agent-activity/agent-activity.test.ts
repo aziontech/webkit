@@ -34,8 +34,8 @@ describe('AgentActivity', () => {
     const { getAllByTestId, getByTestId } = render(AgentActivity, { props: { steps } })
     const rows = getAllByTestId('agent-activity__step')
     expect(rows).toHaveLength(1)
-    expect(rows[0]).toHaveTextContent('Reading 3 files, Running')
-    expect(rows[0]).toHaveTextContent('cache-settings.md')
+    expect(rows[0]).toMatchTextContent('Reading 3 files, Running')
+    expect(rows[0]).toMatchTextContent('cache-settings.md')
     expect(rows[0]).toHaveAttribute('aria-current', 'step')
     expect(rows[0]).toHaveAttribute('data-status', 'running')
     expect(getByTestId('agent-activity')).toHaveAttribute('data-status', 'running')
@@ -45,7 +45,7 @@ describe('AgentActivity', () => {
   it('falls back to the last step when nothing runs', () => {
     const done = steps.map((step) => ({ ...step, status: 'success' as const }))
     const { getAllByTestId, getByTestId } = render(AgentActivity, { props: { steps: done } })
-    expect(getAllByTestId('agent-activity__step')[0]).toHaveTextContent('Writing the answer, Done')
+    expect(getAllByTestId('agent-activity__step')[0]).toMatchTextContent('Writing the answer, Done')
     expect(getByTestId('agent-activity')).toHaveAttribute('data-status', 'success')
   })
 
@@ -56,7 +56,7 @@ describe('AgentActivity', () => {
       { ...steps[2]!, status: 'canceled' }
     ]
     const { getAllByTestId, getByTestId } = render(AgentActivity, { props: { steps: failed } })
-    expect(getAllByTestId('agent-activity__step')[0]).toHaveTextContent('Reading 3 files, Failed')
+    expect(getAllByTestId('agent-activity__step')[0]).toMatchTextContent('Reading 3 files, Failed')
     expect(getByTestId('agent-activity')).toHaveAttribute('data-status', 'error')
     expect(announced()).toBe('')
   })
@@ -156,7 +156,7 @@ describe('AgentActivity', () => {
     })
     expect(announced()).toBe('Stopped after 1 step')
     expect(stopped.getByTestId('agent-activity')).toHaveAttribute('data-status', 'canceled')
-    expect(stopped.getAllByTestId('agent-activity__step')[0]).toHaveTextContent(
+    expect(stopped.getAllByTestId('agent-activity__step')[0]).toMatchTextContent(
       'Reading 3 files, Canceled'
     )
   })
@@ -201,7 +201,7 @@ describe('AgentActivity', () => {
       'skipped',
       'pending'
     ])
-    rows.forEach((row, index) => expect(row).toHaveTextContent(words[index]!))
+    rows.forEach((row, index) => expect(row).toMatchTextContent(words[index]!))
   })
 
   it('pairs the chevron motion with a reduced-motion escape', () => {

@@ -412,6 +412,14 @@ export const es: Messages = {
     loadFailed: 'El editor completo no se pudo cargar. Puedes seguir editando aquí.',
     tabHint: 'Pulsa Escape y luego Tab para salir del editor.'
   },
+  collectionControls: {
+    download: 'Descargar CSV',
+    downloadPage: 'Descargar esta página como CSV',
+    downloadUnavailable: 'Esta lista no se puede descargar.',
+    downloadEmpty: 'Nada que descargar.',
+    downloadDisabled: 'Disponible cuando la lista cargue.',
+    filterUnavailable: 'No se puede filtrar por {properties} en esta lista.'
+  },
   collectionPreferences: {
     trigger: 'Preferencias',
     title: 'Preferencias',
@@ -786,6 +794,9 @@ export const es: Messages = {
     error: 'No se pudo reproducir el audio.',
     transcript: 'Transcripción',
     retry: 'Intentar de nuevo'
+  },
+  fileSize: {
+    unknown: 'Tamaño desconocido'
   },
   filePreview: {
     download: 'Descargar',
@@ -1224,7 +1235,6 @@ export const es: Messages = {
     numberPlaceholder: 'Un número',
     numberFrom: 'Desde {min}',
     listPlaceholder: 'Un valor por línea',
-    jsonPlaceholder: 'Un valor JSON',
     email: 'Ingresa un correo electrónico válido.',
     uri: 'Ingresa una URL completa, como https://example.com.',
     date: 'Ingresa una fecha con el formato AAAA-MM-DD.',
@@ -1350,7 +1360,8 @@ export const es: Messages = {
     label: 'Exportar CSV'
   },
   tableHeadCell: {
-    sortBy: 'Ordenar por'
+    sortBy: 'Ordenar por',
+    actions: 'Acciones'
   },
   tableRefreshButton: {
     label: 'Actualizar'
@@ -1726,7 +1737,6 @@ export const es: Messages = {
     loadMore: 'Cargar más',
     noMoreRows: 'No hay más filas',
     reorderColumn: 'Orden',
-    actionsColumn: 'Acciones',
     reorderHandle: 'Reordenar {name}, posición {position} de {total}',
     reorderHint: 'Arrastra, o pulsa Flecha arriba o Flecha abajo para mover.',
     reorderLocked: 'Quita el orden para reordenar las filas.',

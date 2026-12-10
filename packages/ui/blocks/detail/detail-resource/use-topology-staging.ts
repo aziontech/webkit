@@ -76,6 +76,11 @@ export interface UseTopologyStagingReturn {
   deploy: () => void
 }
 
+const emptyTarget: TopologyTarget = { kind: '', icon: '', options: [] }
+
+const targetOf = (targets: Record<string, TopologyTarget>, key: string): TopologyTarget =>
+  targets[key] ?? emptyTarget
+
 function topologySlotNode(
   copy: ResourceCopy,
   key: string,
@@ -151,15 +156,15 @@ function stagingEdits(
   const bind = (key: string, value: string) => {
     if (value === deployed[key]) delete staged[key]
     else staged[key] = value
-    stagedNote.value = copy.stagedOn(value, targets[key].kind.toLowerCase())
+    stagedNote.value = copy.stagedOn(value, targetOf(targets, key).kind.toLowerCase())
   }
   const unbind = (key: string) => {
     if (staged[key] !== undefined && staged[key] !== '') delete staged[key]
     else if (deployed[key]) staged[key] = ''
-    stagedNote.value = copy.stagedForRemoval(targets[key].kind)
+    stagedNote.value = copy.stagedForRemoval(targetOf(targets, key).kind)
   }
   const createTarget = (key: string) => {
-    stagedNote.value = copy.opensCreateFlow(targets[key].kind.toLowerCase())
+    stagedNote.value = copy.opensCreateFlow(targetOf(targets, key).kind.toLowerCase())
   }
   return { bind, unbind, createTarget }
 }
@@ -175,12 +180,12 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const slotNode = (key: string): FlowDiagramNodeData =>
-    topologySlotNode(copy, key, targets[key], staged[key], deployed[key])
+    topologySlotNode(copy, key, targetOf(targets, key), staged[key], deployed[key])
 
   const stagedChanges = computed(() =>
     Object.entries(staged).map(([key, value]) => ({
       key,
-      kind: targets[key].kind,
+      kind: targetOf(targets, key).kind,
       from: deployed[key] || copy.notBound,
       to: value || copy.removed
     }))

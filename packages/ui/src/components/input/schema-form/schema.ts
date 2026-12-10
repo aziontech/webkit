@@ -28,6 +28,8 @@ export interface SchemaFormSchema {
   discriminator?: { propertyName: string; mapping?: Record<string, string> }
   additionalProperties?: boolean | SchemaFormSchema
   'x-multiline'?: boolean
+  /** Labels of the `enum` values: a map from value to label, or an array in `enum` order. */
+  'x-enum-labels'?: Record<string, string> | string[]
   [keyword: string]: unknown
 }
 
@@ -47,6 +49,7 @@ export type SchemaFormWidget =
   | 'map'
   | 'fieldset'
   | 'section'
+  | 'row'
 
 /** One option a `ui[path].options` loader returns. */
 export interface SchemaFormOption {
@@ -82,7 +85,7 @@ export interface SchemaFormSection {
 /** Per-path presentation overrides: `''` addresses the root object, `*` stands for a repeat item index. */
 export interface SchemaFormUi {
   /** Control to render instead of the one the schema implies. */
-  widget?: Exclude<SchemaFormWidget, 'fieldset' | 'section' | 'combobox' | 'multiselect'>
+  widget?: Exclude<SchemaFormWidget, 'fieldset' | 'section' | 'row' | 'combobox' | 'multiselect'>
   /** Placeholder of the control. */
   placeholder?: string
   /** Leaves the field out of the form (its value is kept). */
@@ -95,6 +98,10 @@ export interface SchemaFormUi {
   options?: SchemaFormOptionsLoader
   /** For an object: groups of its keys; ungrouped keys come first. */
   sections?: SchemaFormSection[]
+  /** For an object: keys shown side by side, one list per row; a narrow form stacks them. */
+  rows?: string[][]
+  /** For a choice: the label of each value, keyed by the value; wins over `x-enum-labels`. */
+  labels?: Record<string, string>
 }
 
 /** One choice of a `oneOf` with a discriminator, and the fields it adds. */
@@ -104,7 +111,7 @@ export interface SchemaFormVariant {
   children: SchemaFormNode[]
 }
 
-/** One rendered field, fieldset or section. */
+/** One rendered field, fieldset, section or row. */
 export interface SchemaFormNode {
   key: string
   path: string

@@ -101,10 +101,13 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <h1 class="sr-only">{{ heading }}</h1>
+  <div
+    data-block="detail/detail-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <ResourceTabBar
       v-model="activeTab"
+      :heading="heading"
       :tabs="resourceTabs"
     />
 
@@ -173,7 +176,7 @@
       >
         <TabRouteEmpty
           :label="tabLabel"
-          :href="`/resources/${resource.name}/${activeTab}`"
+          :href="`/resources/${resource.name}?tab=${activeTab}`"
           :labels="labels"
         />
       </div>

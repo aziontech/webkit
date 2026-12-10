@@ -1,4 +1,12 @@
-import { applyAdd, applyRemove, MANIFEST, planAdd, planDiff, planRemove } from '../blocks.js'
+import {
+  acceptDiff,
+  applyAdd,
+  applyRemove,
+  MANIFEST,
+  planAdd,
+  planDiff,
+  planRemove
+} from '../blocks.js'
 import { planSources, writeSources } from '../css-sources.js'
 import { catalogFor, resolveAzionUi } from '../source.js'
 import { colorize, diffStats } from '../text-diff.js'
@@ -148,11 +156,31 @@ function printDiffFile(f, result, color) {
   }
 }
 
-export function runDiff(projectDir, target, parsed) {
-  if (!target) {
-    err('Usage: npx @aziontech/ui diff <block-id|path>\n')
+function runAccept(projectDir, target, parsed) {
+  const result = acceptDiff(projectDir, resolveAzionUi(projectDir), target)
+  if (!result.ok) {
+    if (parsed.json) json(result)
+    else err(`${result.error}\n`)
     return 2
   }
+  if (parsed.json) {
+    json(result)
+    return 0
+  }
+  out(
+    result.accepted.length
+      ? `Recorded the canonical ${result.id} of @aziontech/ui@${result.version} as the baseline of ${result.accepted.join(', ')} in ${MANIFEST}.\n`
+      : `${MANIFEST} already records the canonical ${result.id} of @aziontech/ui@${result.version}.\n`
+  )
+  return 0
+}
+
+export function runDiff(projectDir, target, parsed) {
+  if (!target) {
+    err('Usage: npx @aziontech/ui diff <block-id|path> [--accept]\n')
+    return 2
+  }
+  if (parsed.accept) return runAccept(projectDir, target, parsed)
   const result = planDiff(projectDir, resolveAzionUi(projectDir), target)
   if (!result.ok) {
     if (parsed.json) json(result)

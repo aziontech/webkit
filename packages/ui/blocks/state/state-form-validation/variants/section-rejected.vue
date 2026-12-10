@@ -20,6 +20,7 @@
 
 <template>
   <ServiceForm
+    data-block="state/state-form-validation"
     v-bind="props"
     @submit="(event: Event, values: FormValidationService) => emit('submit', event, values)"
     @cancel="(event: MouseEvent) => emit('cancel', event)"

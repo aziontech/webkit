@@ -72,7 +72,7 @@ describe('Avatar', () => {
     const { getByTestId, queryByTestId } = render(Avatar, { props: { label: 'herbert' } })
 
     const labelEl = getByTestId('avatar__label')
-    expect(labelEl).toHaveTextContent('HE')
+    expect(labelEl).toMatchTextContent('HE')
 
     // no image, no icon
     expect(queryByTestId('avatar__image')).toBeNull()
@@ -82,7 +82,7 @@ describe('Avatar', () => {
   it('draws the initials of a full name from its first and last word', () => {
     const { getByTestId } = render(Avatar, { props: { label: 'Jane Doe' } })
 
-    expect(getByTestId('avatar__label')).toHaveTextContent('JD')
+    expect(getByTestId('avatar__label')).toMatchTextContent('JD')
   })
 
   it('exposes role="img" and an aria-label equal to the initials on the root when showing a label', () => {
@@ -145,7 +145,7 @@ describe('Avatar', () => {
     })
 
     expect(getByTestId('my-avatar')).toBeInTheDocument()
-    expect(getByTestId('my-avatar__label')).toHaveTextContent('AB')
+    expect(getByTestId('my-avatar__label')).toMatchTextContent('AB')
   })
 
   it.each(VARIANTS)('mirrors variant=%s on data-variant', (variant) => {
@@ -183,7 +183,7 @@ describe('Avatar', () => {
     const { getByTestId, findByTestId, queryByTestId } = render(Avatar, {
       props: { src: 'data:image/png;base64,broken', alt: 'Jane Doe', label: 'JD' }
     })
-    expect(await findByTestId('avatar__label')).toHaveTextContent('JD')
+    expect(await findByTestId('avatar__label')).toMatchTextContent('JD')
     expect(queryByTestId('avatar__image')).toBeNull()
     const root = getByTestId('avatar')
     expect(root).toHaveAttribute('role', 'img')
@@ -226,7 +226,7 @@ describe('Avatar', () => {
     const root = getByTestId('avatar')
     expect(root).toHaveAttribute('role', 'img')
     expect(root).toHaveAttribute('aria-label', 'AB')
-    expect(getByTestId('avatar__label')).toHaveTextContent('AB')
+    expect(getByTestId('avatar__label')).toMatchTextContent('AB')
   })
 
   it('draws the marble pattern in place of the initials and names it with the full label', async () => {

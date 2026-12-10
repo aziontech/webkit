@@ -47,13 +47,15 @@
 
   const zoneSuffix = '.example.com'
 
+  const defaultRecordType = computed(() => ({
+    value: 'A',
+    label: copy.value.recordA,
+    placeholder: copy.value.recordAPlaceholder,
+    valueHelper: copy.value.recordAHelper
+  }))
+
   const recordTypes = computed(() => [
-    {
-      value: 'A',
-      label: copy.value.recordA,
-      placeholder: copy.value.recordAPlaceholder,
-      valueHelper: copy.value.recordAHelper
-    },
+    defaultRecordType.value,
     {
       value: 'AAAA',
       label: copy.value.recordAaaa,
@@ -107,7 +109,7 @@
   const submitting = computed(() => props.loading)
 
   const selectedType = computed(
-    () => recordTypes.value.find((type) => type.value === form.type) ?? recordTypes.value[0]
+    () => recordTypes.value.find((type) => type.value === form.type) ?? defaultRecordType.value
   )
   const isWeighted = computed(() => form.policy === 'weighted')
 
@@ -146,6 +148,7 @@
 
 <template>
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     :title="copy.addRecord"
     :description="copy.addRecordDescription"
@@ -314,6 +317,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

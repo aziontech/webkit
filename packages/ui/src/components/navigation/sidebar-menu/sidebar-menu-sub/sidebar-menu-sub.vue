@@ -48,7 +48,7 @@
     if (value !== undefined && !isDrill.value) ctx.setExpanded(id, value)
   })
 
-  const open = computed(() => (isDrill.value ? ctx.isCurrentLevel(id) : ctx.isExpanded(id)))
+  const isOpen = computed(() => (isDrill.value ? ctx.isCurrentLevel(id) : ctx.isExpanded(id)))
 
   const rootClass = computed(() =>
     cn('relative flex w-full shrink-0 flex-col', attrs.class as string | undefined)
@@ -61,7 +61,7 @@
   }
 
   const toggle = () => {
-    setOpen(!open.value)
+    setOpen(!isOpen.value)
   }
 
   const push = () => {
@@ -84,7 +84,7 @@
     level,
     triggerId: `${uid}-trigger`,
     contentId: `${uid}-content`,
-    open,
+    open: isOpen,
     type: computed(() => type.value),
     label: computed(() => label.value),
     registerTrigger,
@@ -99,7 +99,7 @@
     data-slot="sidebar-menu-sub"
     v-bind="$attrs"
     :data-testid="testId"
-    :data-state="open ? 'open' : 'closed'"
+    :data-state="isOpen ? 'open' : 'closed'"
     :class="rootClass"
   >
     <slot />

@@ -48,7 +48,7 @@ describe('ai/ai-chat scrolling after a send', () => {
       return prompts[prompts.length - 1] as HTMLElement
     }
     const offset = () => prompt().getBoundingClientRect().top - log.getBoundingClientRect().top
-    await vi.waitFor(() => expect(prompt()).toHaveTextContent('styles.css'))
+    await vi.waitFor(() => expect(prompt()).toMatchTextContent('styles.css'))
     await vi.waitFor(() => expect(Math.abs(offset() - 64)).toBeLessThan(2), { timeout: 3000 })
     expect(getByTestId('conversation')).not.toHaveAttribute('data-pinned')
 

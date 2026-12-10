@@ -92,63 +92,7 @@ _None. Data-driven. `PromptQueueItem`: `{ id: string; text: string; attachmentCo
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import PromptInput from '@aziontech/ui/prompt-input-root'
-  import PromptQueue from '@aziontech/ui/prompt-queue'
-  import { ref } from 'vue'
-
-  const prompt = ref('')
-  const queue = ref([
-    { id: 'q1', text: 'Also purge the cache for app.example.com' },
-    { id: 'q2', text: 'Then show me the error rate for the last hour', attachmentCount: 1 }
-  ])
-</script>
-
-<template>
-  <div class="flex w-full max-w-(--container-3xl) flex-col gap-(--layout-group-gap)">
-    <PromptQueue
-      :items="queue"
-      @remove="(event, item) => (queue = queue.filter((entry) => entry.id !== item.id))"
-    />
-    <PromptInput
-      v-model="prompt"
-      status="streaming"
-    />
-  </div>
-</template>
-```
-
-### LongMessage
-
-```vue
-<script setup>
-  import PromptQueue from '@aziontech/ui/prompt-queue'
-  import { ref } from 'vue'
-
-  const queue = ref([
-    {
-      id: 'q1',
-      text:
-        'After this finishes, compare the cache hit ratio of the production and staging applications over the last ' +
-        'seven days, list the five paths with the most misses in each, and suggest a TTL for every one of them'
-    },
-    {
-      id: 'q2',
-      text: 'Check https://app.example.com/assets/images/products/acme-store/summer-collection/hero-banner-large-retina.webp'
-    },
-    { id: 'q3', text: 'Thanks' }
-  ])
-</script>
-
-<template>
-  <div class="w-full max-w-(--container-md)">
-    <PromptQueue
-      :items="queue"
-      @remove="(event, item) => (queue = queue.filter((entry) => entry.id !== item.id))"
-    />
-  </div>
-</template>
-```
+- Default: `examples/prompt-queue/default.vue`
+- LongMessage: `examples/prompt-queue/long-message.vue`

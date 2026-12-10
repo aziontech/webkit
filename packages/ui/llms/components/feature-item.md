@@ -86,52 +86,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import FeatureItem from '@aziontech/ui/feature-item'
-</script>
-
-<template>
-  <div class="relative">
-    <FeatureItem
-      icon="az az-edge-nodes"
-      title="Consistent global speed"
-      description="Serve content and run web apps across hundreds of locations with median latency under 30 ms. No infra to manage."
-    />
-  </div>
-</template>
-```
-
-### WithoutIcon
-
-```vue
-<script setup>
-  import FeatureItem from '@aziontech/ui/feature-item'
-</script>
-
-<template>
-  <FeatureItem
-    title="Frontend and API logic together"
-    description="Deploy your frontend and backend API as a single, simple project — in one deploy."
-  />
-</template>
-```
-
-### Linked
-
-```vue
-<script setup>
-  import FeatureItem from '@aziontech/ui/feature-item'
-</script>
-
-<template>
-  <FeatureItem
-    icon="az az-cache"
-    title="Accelerate API responses"
-    description="Cache API responses on a distributed architecture to reduce latency and origin load."
-    href="/products/cache"
-  />
-</template>
-```
+- Default: `examples/feature-item/default.vue`
+- WithoutIcon: `examples/feature-item/without-icon.vue`
+- Linked: `examples/feature-item/linked.vue`

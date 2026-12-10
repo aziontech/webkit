@@ -118,6 +118,14 @@ export const CONTENT_TERMS = {
     'primary action with more options'
   ],
   'highlight-button': ['highlight button', 'promoted action', 'upgrade button'],
+  'file-size': [
+    'file size',
+    'byte size',
+    'bytes',
+    'human readable size',
+    'storage size',
+    'kb mb gb'
+  ],
   'copy-text': ['copyable text', 'copyable value', 'copy id', 'copyable id', 'inline copy'],
   'copy-prompt-button': ['copy prompt', 'copy as prompt'],
   'search-trigger': ['search trigger', 'header search', 'open search', 'search button'],

@@ -26,7 +26,7 @@ describe('PricingCard', () => {
     const { getByTestId } = render(PricingCard, { props: { title: 'Enterprise' } })
 
     const title = getByTestId(`${ROOT}__title`)
-    expect(title).toHaveTextContent('Enterprise')
+    expect(title).toMatchTextContent('Enterprise')
     expect(getByTestId(`${ROOT}__header`)).toContainElement(title)
   })
 
@@ -70,14 +70,14 @@ describe('PricingCard', () => {
     const { getByTestId } = render(PricingCard, {
       props: { showTag: true, tagLabel: 'Best value' }
     })
-    expect(getByTestId(`${ROOT}__tag`)).toHaveTextContent('Best value')
+    expect(getByTestId(`${ROOT}__tag`)).toMatchTextContent('Best value')
   })
 
   it('shows pricing-details when showPricingDetails is true and text is non-empty', () => {
     const { getByTestId } = render(PricingCard, {
       props: { showPricingDetails: true, pricingDetails: 'Billed annually.' }
     })
-    expect(getByTestId(`${ROOT}__pricing-details`)).toHaveTextContent('Billed annually.')
+    expect(getByTestId(`${ROOT}__pricing-details`)).toMatchTextContent('Billed annually.')
   })
 
   it('hides pricing-details when the text is empty even if showPricingDetails is true', () => {
@@ -101,9 +101,9 @@ describe('PricingCard', () => {
 
     const currency = getByTestId(`${ROOT}__currency`)
     expect(getByTestId(`${ROOT}`)).toContainElement(currency)
-    expect(getByTestId(`${ROOT}__currency__value`)).toHaveTextContent('49')
-    expect(getByTestId(`${ROOT}__currency__prefix`)).toHaveTextContent('€')
-    expect(getByTestId(`${ROOT}__currency__suffix`)).toHaveTextContent('per year')
+    expect(getByTestId(`${ROOT}__currency__value`)).toMatchTextContent('49')
+    expect(getByTestId(`${ROOT}__currency__prefix`)).toMatchTextContent('€')
+    expect(getByTestId(`${ROOT}__currency__suffix`)).toMatchTextContent('per year')
   })
 
   it('renders the default action button with actionLabel when the actions slot is empty', () => {
@@ -112,7 +112,7 @@ describe('PricingCard', () => {
     const actions = getByTestId(`${ROOT}__actions`)
     const action = getByTestId(`${ROOT}__action`)
     expect(actions).toContainElement(action)
-    expect(action).toHaveTextContent('Choose plan')
+    expect(action).toMatchTextContent('Choose plan')
   })
 
   it('suppresses the default action button when actionLabel is empty', () => {
@@ -130,7 +130,7 @@ describe('PricingCard', () => {
     })
 
     const slot = getByTestId(`${ROOT}__slot`)
-    expect(slot).toHaveTextContent('Feature copy')
+    expect(slot).toMatchTextContent('Feature copy')
     expect(slot).toContainElement(getByTestId('plan-feature-list'))
   })
 
@@ -144,7 +144,7 @@ describe('PricingCard', () => {
     expect(actions).toContainElement(getByTestId('custom-cta'))
     // named-slot content replaces the fallback default button entirely
     expect(queryByTestId(`${ROOT}__action`)).toBeNull()
-    expect(actions).not.toHaveTextContent('Should be replaced')
+    expect(actions).not.toMatchTextContent('Should be replaced')
   })
 
   it('renders currency, pricing, actions and slot regions for both slot positions', () => {
@@ -169,10 +169,10 @@ describe('PricingCard', () => {
     })
 
     expect(getByTestId('my-card')).toBeInTheDocument()
-    expect(getByTestId('my-card__title')).toHaveTextContent('Pro')
-    expect(getByTestId('my-card__tag')).toHaveTextContent('Popular')
+    expect(getByTestId('my-card__title')).toMatchTextContent('Pro')
+    expect(getByTestId('my-card__tag')).toMatchTextContent('Popular')
     expect(getByTestId('my-card__currency')).toBeInTheDocument()
-    expect(getByTestId('my-card__pricing-details')).toHaveTextContent('details')
+    expect(getByTestId('my-card__pricing-details')).toMatchTextContent('details')
     expect(getByTestId('my-card__action')).toBeInTheDocument()
   })
 
@@ -246,9 +246,9 @@ describe('PricingCard', () => {
 
     const root = getByTestId(ROOT)
     expect(root).toBeInTheDocument()
-    expect(getByTestId(`${ROOT}__title`)).toHaveTextContent('Pro')
-    expect(getByTestId(`${ROOT}__currency__value`)).toHaveTextContent('20')
-    expect(getByTestId(`${ROOT}__action`)).toHaveTextContent('Start with Pro')
+    expect(getByTestId(`${ROOT}__title`)).toMatchTextContent('Pro')
+    expect(getByTestId(`${ROOT}__currency__value`)).toMatchTextContent('20')
+    expect(getByTestId(`${ROOT}__action`)).toMatchTextContent('Start with Pro')
   })
 
   it('leaves no empty band under the action when the default slot is empty', () => {
@@ -287,13 +287,13 @@ describe('PricingCard', () => {
       props: { animated: true, value: '20', suffix: '/ month' }
     })
     expect(getByTestId(ROOT).getAttribute('data-animated')).toBe('true')
-    expect(getByTestId(`${ROOT}__currency__value`)).toHaveTextContent('20')
+    expect(getByTestId(`${ROOT}__currency__value`)).toMatchTextContent('20')
 
     await rerender({ animated: true, value: '200', suffix: '/ year' })
 
     await waitFor(() => {
-      expect(getByTestId(`${ROOT}__currency__value`)).toHaveTextContent('200')
-      expect(getByTestId(`${ROOT}__currency__suffix`)).toHaveTextContent('/ year')
+      expect(getByTestId(`${ROOT}__currency__value`)).toMatchTextContent('200')
+      expect(getByTestId(`${ROOT}__currency__suffix`)).toMatchTextContent('/ year')
     })
   })
 
@@ -304,8 +304,8 @@ describe('PricingCard', () => {
 
   it('reads its default tag, period and action from the locale catalog (A7-R7-10)', () => {
     const en = render(PricingCard, { props: { showTag: true } })
-    expect(en.getByTestId(`${ROOT}__tag`)).toHaveTextContent('Popular')
-    expect(en.getByTestId(`${ROOT}__currency__suffix`)).toHaveTextContent('/ month')
+    expect(en.getByTestId(`${ROOT}__tag`)).toMatchTextContent('Popular')
+    expect(en.getByTestId(`${ROOT}__currency__suffix`)).toMatchTextContent('/ month')
     expect(en.getByRole('button', { name: 'Label' })).toBeTruthy()
     en.unmount()
 
@@ -317,8 +317,8 @@ describe('PricingCard', () => {
         props: { locale, catalogs: LOCALES },
         slots: { default: () => h(PricingCard, { showTag: true }) }
       })
-      expect(view.getByTestId(`${ROOT}__tag`)).toHaveTextContent('Popular')
-      expect(view.getByTestId(`${ROOT}__currency__suffix`)).toHaveTextContent(suffix)
+      expect(view.getByTestId(`${ROOT}__tag`)).toMatchTextContent('Popular')
+      expect(view.getByTestId(`${ROOT}__currency__suffix`)).toMatchTextContent(suffix)
       expect(view.getByRole('button', { name: action })).toBeTruthy()
       view.unmount()
     }
@@ -333,7 +333,7 @@ describe('PricingCard', () => {
       }
     })
     expect(view.queryByTestId(`${ROOT}__action`)).toBeNull()
-    expect(view.getByTestId(`${ROOT}__currency__suffix`)).toHaveTextContent('/ year')
-    expect(view.getByTestId(`${ROOT}__tag`)).toHaveTextContent('New')
+    expect(view.getByTestId(`${ROOT}__currency__suffix`)).toMatchTextContent('/ year')
+    expect(view.getByTestId(`${ROOT}__tag`)).toMatchTextContent('New')
   })
 })

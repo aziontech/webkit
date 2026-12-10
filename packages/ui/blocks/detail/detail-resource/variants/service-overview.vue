@@ -39,13 +39,17 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="detail/detail-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <ServiceEnvironmentSwitch
       v-model:environment="environment"
       service="service-01"
     />
     <ResourceTabBar
       v-model="activeTab"
+      heading="service-01"
       :tabs="tabs"
     >
       <template #actions>
@@ -73,7 +77,7 @@
     >
       <TabRouteEmpty
         :label="tabLabel"
-        :href="`/services/service-01/${activeTab}`"
+        :href="`/services/service-01?tab=${activeTab}`"
       />
     </section>
 

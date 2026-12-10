@@ -28,7 +28,7 @@
 
   const resources = computed(() => sampleDependencyResources(serviceVersion.value))
 
-  const serviceDependencies = computed(() => resources.value[0].dependencies)
+  const serviceDependencies = computed(() => resources.value[0]?.dependencies ?? [])
 
   const reloading = useReloadFlag(
     serviceVersion,
@@ -55,8 +55,10 @@
   const versionName = (id: string | undefined, list: { id: string; name: string }[]) =>
     list.find((entry) => entry.id === id)?.name ?? list[0]?.name ?? ''
 
-  const serviceName = (values: DeployDrawerValues) =>
-    versionName(values.versions[resources.value[0].key], resources.value[0].versions)
+  const serviceName = (values: DeployDrawerValues) => {
+    const service = resources.value[0]
+    return service ? versionName(values.versions[service.key], service.versions) : ''
+  }
 
   const { onSubmit } = useDeployRun({
     toastId: 'deploy-drawer-dependencies-run',
@@ -69,11 +71,14 @@
     }),
     finish: (values, attempt) => {
       const gateway = serviceDependencies.value[0]
+      const gatewayVersion = gateway
+        ? versionName(values.versions[gateway.key], gateway.versions)
+        : ''
       return attempt === 1
         ? {
             status: 'error',
             title: "web-app wasn't deployed.",
-            description: `auth-gateway ${versionName(values.versions[gateway.key], gateway.versions)} failed its health check. Nothing changed in ${values.environment}.`
+            description: `auth-gateway ${gatewayVersion} failed its health check. Nothing changed in ${values.environment}.`
           }
         : {
             status: 'success',

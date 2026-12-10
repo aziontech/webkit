@@ -6,7 +6,11 @@
     useListboxContent,
     type UseListboxContentOptions
   } from '../../../../composables/use-listbox-content'
-  import { usePlacement, type UsePlacementOptions } from '../../../../composables/use-placement'
+  import {
+    usePanelStyleWriter,
+    usePlacement,
+    type UsePlacementOptions
+  } from '../../../../composables/use-placement'
   import type { SelectRootContext } from '../../../../composables/use-select-root'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
@@ -82,6 +86,8 @@
     ...props.positioning
   })
 
+  usePanelStyleWriter(rootEl, panelStyle)
+
   const { onKeydown, navigate } = useListboxContent({
     ...props.ctx,
     ...props.listbox,
@@ -124,7 +130,7 @@
         data-state="open"
         :data-side="resolvedSide"
         :data-align="resolvedAlign"
-        :style="[panelStyle, panelWidth?.()]"
+        :style="panelWidth?.()"
         :class="[ROOT_CLASS, attrs.class]"
         @keydown="onKeydown"
       >

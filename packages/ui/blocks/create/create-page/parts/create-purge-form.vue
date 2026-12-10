@@ -31,6 +31,14 @@
     { label: copy.value.cache, href: '/cache' },
     { label: copy.value.createPurge }
   ])
+  const urlType = computed(() => ({
+    value: 'url',
+    label: copy.value.url,
+    noun: copy.value.urlNoun,
+    description: copy.value.urlDescription,
+    placeholder: copy.value.urlPlaceholder,
+    helper: copy.value.urlHelper
+  }))
   const types = computed(() => [
     {
       value: 'cachekey',
@@ -40,14 +48,7 @@
       placeholder: copy.value.cacheKeyPlaceholder,
       helper: copy.value.cacheKeyHelper
     },
-    {
-      value: 'url',
-      label: copy.value.url,
-      noun: copy.value.urlNoun,
-      description: copy.value.urlDescription,
-      placeholder: copy.value.urlPlaceholder,
-      helper: copy.value.urlHelper
-    },
+    urlType.value,
     {
       value: 'wildcard',
       label: copy.value.wildcard,
@@ -68,7 +69,7 @@
   )
 
   const selectedType = computed(
-    () => types.value.find((type) => type.value === form.type) ?? types.value[1]
+    () => types.value.find((type) => type.value === form.type) ?? urlType.value
   )
   const entries = computed(() =>
     form.arguments
@@ -120,6 +121,7 @@
 
 <template>
   <CreationFrame
+    data-block="create/create-page"
     :back-label="copy.backToCache"
     :breadcrumb="breadcrumb"
     :title="copy.createPurge"

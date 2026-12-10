@@ -1,14 +1,16 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 
+import { NUXT_CONFIG_CANDIDATES } from './cli/app-layout.js'
 import {
   appSourceFiles,
   azionUiSubpaths,
   isAppSource,
   planSources,
-  SOURCES_FILE,
+  sourcesFile,
   writeSources
 } from './cli/css-sources.js'
+import { devSetupWarnings } from './cli/doctor/blocks-check.js'
 
 /**
  * @typedef {object} AzionUiPluginOptions
@@ -34,6 +36,23 @@ export const optimizeDepsFor = (pkg) => ({
   exclude: [pkg.name],
   include: Object.keys(pkg.dependencies ?? {}).map((dep) => `${pkg.name} > ${dep}`)
 })
+
+const PROJECT_MARKERS = ['package.json', ...NUXT_CONFIG_CANDIDATES]
+
+function projectDirOf(root) {
+  let dir = resolve(root)
+  for (;;) {
+    if (PROJECT_MARKERS.some((file) => existsSync(join(dir, file)))) return dir
+    const parent = dirname(dir)
+    if (parent === dir) return resolve(root)
+    dir = parent
+  }
+}
+
+function defaultSourcesFile(root) {
+  const projectDir = projectDirOf(root)
+  return join(projectDir, sourcesFile(projectDir))
+}
 
 const drops = (prev, next) => prev.some((sub) => !next.includes(sub))
 
@@ -105,7 +124,7 @@ const watchers = (state) => ({
  */
 export default function azionUi(options = {}) {
   const state = {
-    file: options.file ?? SOURCES_FILE,
+    file: options.file ?? null,
     settle: options.settle ?? 80,
     root: process.cwd(),
     byFile: new Map(),
@@ -122,6 +141,10 @@ export default function azionUi(options = {}) {
     },
     configResolved(config) {
       state.root = config.root
+      state.file ??= defaultSourcesFile(config.root)
+      if (config.command === 'serve')
+        for (const warning of devSetupWarnings(config.root))
+          config.logger?.warn(`[@aziontech/ui] ${warning}`)
       index(state)
       sync(state, true)
     },

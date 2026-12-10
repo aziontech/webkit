@@ -19,7 +19,10 @@
 </script>
 
 <template>
-  <ConfigProvider :now="sampleNow">
+  <ConfigProvider
+    data-block="detail/detail-resource"
+    :now="sampleNow"
+  >
     <Card :padded="false">
       <template #default>
         <SummarySubjectBand

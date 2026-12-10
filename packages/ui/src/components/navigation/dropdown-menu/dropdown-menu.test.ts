@@ -982,7 +982,7 @@ describe('DropdownMenu', () => {
       expect(described).toHaveAccessibleDescription('Azion · Mar 2, 2026')
       expect(
         described.querySelector('[data-testid="dropdown-menu-item__description"]')
-      ).toHaveTextContent('Azion · Mar 2, 2026')
+      ).toMatchTextContent('Azion · Mar 2, 2026')
       expect(plain).not.toHaveAttribute('data-description')
       expect(plain).not.toHaveAttribute('aria-describedby')
       await expectNoA11yViolations(getPanel()!)

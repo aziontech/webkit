@@ -20,10 +20,6 @@ export const VARIABLES_COPY = {
     'The selected variable will be deleted, and services in its scope stop reading it on their next deployment.',
 
   filterPlaceholder: 'Filter variables',
-  filterAriaLabel: 'Filter variables',
-  refresh: 'Refresh',
-  downloadCsv: 'Download CSV',
-  tablePreferences: 'Table preferences',
   columnKey: 'Key',
   columnId: 'ID',
   columnValue: 'Value',

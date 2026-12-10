@@ -67,11 +67,11 @@ describe('Timestamp', () => {
         )
     })
     render(Host)
-    expect(screen.getByTestId('timestamp__text')).toHaveTextContent('5 minutes ago')
+    expect(screen.getByTestId('timestamp__text')).toMatchTextContent('5 minutes ago')
 
     now.value = Date.UTC(2026, 10, 14, 12, 4, 40)
     await nextTick()
-    expect(screen.getByTestId('timestamp__text')).toHaveTextContent('just now')
+    expect(screen.getByTestId('timestamp__text')).toMatchTextContent('just now')
   })
 
   it('shows the UTC format regardless of the zone', () => {
@@ -140,7 +140,7 @@ describe('Timestamp', () => {
 
     const root = screen.getByTestId('timestamp')
     expect(root).toHaveAttribute('data-invalid')
-    expect(root).toHaveTextContent('—')
+    expect(root).toMatchTextContent('—')
     expect(screen.queryByRole('button')).toBeNull()
   })
 
@@ -162,10 +162,10 @@ describe('Timestamp', () => {
 
     const rows = [...dialog.querySelectorAll<HTMLElement>('[data-testid="timestamp__row"]')]
     expect(rows.map((row) => row.dataset['row'])).toEqual(['utc', 'local', 'relative', 'raw'])
-    expect(rows[0]).toHaveTextContent(ISO)
-    expect(rows[1]).toHaveTextContent('UTC')
-    expect(rows[2]).toHaveTextContent('5 minutes ago')
-    expect(rows[3]).toHaveTextContent(String(raw))
+    expect(rows[0]).toMatchTextContent(ISO)
+    expect(rows[1]).toMatchTextContent('UTC')
+    expect(rows[2]).toMatchTextContent('5 minutes ago')
+    expect(rows[3]).toMatchTextContent(String(raw))
     for (const name of ['Copy UTC', 'Copy Time zone', 'Copy Relative', 'Copy Raw value'])
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
 

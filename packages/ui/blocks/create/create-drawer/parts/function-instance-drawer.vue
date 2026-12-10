@@ -22,6 +22,7 @@
   import { parseJsonObject } from '../lib/parse-json-object'
   import { type FunctionInstanceRecord, sampleFunctionInstances, sampleFunctions } from '../sample'
   import FormDrawer from './form-drawer.vue'
+  import FunctionInstanceLoadState from './function-instance-load-state.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
   const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
@@ -41,15 +42,29 @@
       instances?: FunctionInstanceRecord[]
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       loading?: boolean
+      /** The instance open for Edit is loading its arguments: skeletons hold the form and Save stays off. When it turns false, the form fills from `instances`. */
+      instanceLoading?: boolean
+      /** Why the instance open for Edit could not load; set, a danger alert with Retry replaces the form. */
+      instanceError?: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<DrawerCopy>
     }>(),
-    { instances: undefined, loading: false, labels: () => ({}) }
+    {
+      instances: undefined,
+      loading: false,
+      instanceLoading: false,
+      instanceError: '',
+      labels: () => ({})
+    }
   )
 
   const emit = defineEmits<{
     /** A valid Add or Save; `id` is empty for a new instance. Run the request, update `instances`, then close the drawer. */
     submit: [record: FunctionInstanceRecord]
+    /** Edit opened the drawer on an instance; fetch it when the list holds only a summary, with `instance-loading` set. */
+    edit: [event: MouseEvent, instance: FunctionInstanceRecord]
+    /** Retry on a failed instance load. */
+    retry: [event: MouseEvent, instance: FunctionInstanceRecord]
   }>()
 
   const instances = computed(() => props.instances ?? sampleFunctionInstances)
@@ -60,8 +75,16 @@
   ])
 
   const open = defineModel<boolean>('open', { default: false })
-  const editingId = ref('')
+  const editingId = defineModel<string>('editKey', { default: '' })
   const submitting = computed(() => props.loading)
+  const editing = computed(() => instances.value.find((item) => item.id === editingId.value))
+  const instanceBlocked = computed(
+    () => !!editingId.value && (props.instanceLoading || !!props.instanceError)
+  )
+  const submitDisabledReason = computed(() => {
+    if (!instanceBlocked.value) return ''
+    return props.instanceError ? copy.value.instanceNotLoaded : copy.value.instanceStillLoading
+  })
   const view = ref('fields')
   const schemaFormEl = ref<InstanceType<typeof SchemaForm> | null>(null)
 
@@ -81,8 +104,7 @@
 
   const stringify = (value: Record<string, unknown>) => JSON.stringify(value, null, 2)
 
-  const openFor = (instance?: FunctionInstanceRecord) => {
-    editingId.value = instance?.id ?? ''
+  const seed = (instance?: FunctionInstanceRecord) => {
     form.name = instance?.name ?? ''
     form.functionId = instance?.functionId ?? ''
     form.args = instance ? { ...instance.args } : {}
@@ -91,12 +113,31 @@
     errors.name = ''
     errors.functionId = ''
     view.value = 'fields'
-    open.value = true
     nextTick(() => {
       schemaFormEl.value?.clearValidation()
       guard.commit()
     })
   }
+
+  const openFor = (event: MouseEvent, instance?: FunctionInstanceRecord) => {
+    editingId.value = instance?.id ?? ''
+    seed(instance)
+    open.value = true
+    if (instance) emit('edit', event, instance)
+  }
+
+  const onRetry = (event: MouseEvent) => {
+    if (editing.value) emit('retry', event, editing.value)
+  }
+
+  if (open.value) seed(editing.value)
+
+  watch(
+    () => props.instanceLoading,
+    (now, before) => {
+      if (before && !now && open.value && !props.instanceError) seed(editing.value)
+    }
+  )
 
   const onFunction = (value: string) => {
     form.functionId = value
@@ -140,7 +181,7 @@
   }
 
   const submit = async () => {
-    if (submitting.value) return
+    if (submitting.value || instanceBlocked.value) return
     errors.name = form.name.trim() ? '' : copy.value.required
     errors.functionId = form.functionId ? '' : copy.value.functionRequired
     const argsValid = await validateArgs()
@@ -161,7 +202,10 @@
 </script>
 
 <template>
-  <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
+  <div
+    data-block="create/create-drawer"
+    class="flex w-full min-w-0 flex-col gap-(--spacing-md)"
+  >
     <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
       <h2 class="m-0 text-title-sm text-(--text-default)">
         {{ copy.functionInstances }}
@@ -172,7 +216,7 @@
         variant="outline"
         size="medium"
         icon="az az-plus"
-        @click="openFor()"
+        @click="(event: MouseEvent) => openFor(event)"
       />
     </div>
     <Card :padded="false">
@@ -193,7 +237,7 @@
                 variant="ghost"
                 size="medium"
                 :aria-label="copy.editInstance(instance.name)"
-                @click="openFor(instance)"
+                @click="(event: MouseEvent) => openFor(event, instance)"
               />
             </Item.Actions>
           </Item>
@@ -203,6 +247,7 @@
   </div>
 
   <FormDrawer
+    data-block="create/create-drawer"
     :open="open"
     :title="title"
     :description="copy.functionInstanceDescription"
@@ -210,10 +255,19 @@
     :shortcut-label="editingId ? copy.saveFunctionInstance : copy.addFunctionInstance"
     :labels="labels"
     :busy="submitting"
+    :submit-disabled-reason="submitDisabledReason"
     @update:open="onOpenChange"
     @submit="submit"
   >
+    <FunctionInstanceLoadState
+      v-if="instanceBlocked"
+      :name="editing?.name ?? copy.instanceFallbackName"
+      :error="instanceError"
+      :labels="labels"
+      @retry="onRetry"
+    />
     <SettingsGroup
+      v-else
       :label="copy.general"
       :hint="copy.functionGeneralHint"
     >
@@ -265,7 +319,8 @@
     </SettingsGroup>
 
     <SettingsGroup
-      v-if="selected"
+      key="settings-group-2"
+      v-if="selected && !instanceBlocked"
       :label="copy.argumentsTitle"
       :hint="copy.argumentsHint"
     >
@@ -286,7 +341,6 @@
             ref="schemaFormEl"
             v-model="form.args"
             :schema="selected.schema"
-            validate-on="submit"
             :disabled="submitting"
           />
         </div>
@@ -314,6 +368,7 @@
   </FormDrawer>
 
   <UnsavedChangesDialog
+    data-block="create/create-drawer"
     :guard="guard"
     data-testid="unsaved-changes-dialog"
   />

@@ -42,7 +42,7 @@ a signed-out screen (`auth/auth-sign-in`): route it outside the layout; it keeps
 
 A whole screen — login, signup, settings, a list, a create flow, a detail page — is never built from
 scratch. For an Azion console screen, take its block and variant from the map in the
-`azion-ui-azion-resources` skill: block names are generic (`Service`, `Policy`, `DeployableSettings`)
+`azion-ui-product-screens` skill (`references/console-screens.md`): block names are generic (`Service`, `Policy`, `DeployableSettings`)
 and the map says which Azion product each draws, and which products have no block yet. For any
 other screen, find its block with `npx @aziontech/ui search <the screen in plain words>` (or the
 `azion-ui` MCP: `search_blocks`). A detail page is several blocks, one per tab. Search each tab.
@@ -77,7 +77,7 @@ every state of the block stays. A resource with a block of its own (rules, funct
 variables, versions, deploy, the file browser, the query editor, purge, Data Stream, certificates)
 leaves the engine and starts from that block. When a request covers more resources than fit at that
 depth, ask which come first; never trade the blocks for coverage silently. The full section is in
-the `azion-ui-azion-resources` skill.
+`azion-ui-product-screens/references/console-screens.md`.
 
 ### On Nuxt
 
@@ -94,6 +94,7 @@ files (`<src>` is the app's `srcDir`: `app/` in Nuxt 4):
 | `azionUi()` in `vite.config`                      | `vite.plugins` in `nuxt.config`: the Tailwind plugin and `azionUi({ file: 'azion-ui.sources.css' })` (the path is relative to `<src>`), plus `vite.ssr.noExternal: ['@aziontech/ui']`              |
 | `add` into the views folder, then a route entry   | `add <block-id> --dest <src>/<a folder outside pages/>`; the file in `pages/` is the routed page that feeds the block, and file routing needs no route entry                                       |
 | `<html data-theme>`, the page language            | `app.head.htmlAttrs` in `nuxt.config`, or `useHead({ htmlAttrs: { lang } })` when the locale can change; every page needs `lang`                                                                   |
+| `defineProps<T>()` with `T` from another file     | import `T` by a relative path, never `~/` or `@/`: the SFC compiler cannot resolve the alias, so the component fails at run time while `vue-tsc` passes (`doctor` warns)                           |
 | Focus on the `h1` or the first field on each page | one place for every route (a plugin on `page:finish`, or the layout), not an `onMounted` per page                                                                                                  |
 
 Server rendering: leave `now` unset on `ConfigProvider` or pass one fixed moment from the server,
@@ -226,7 +227,7 @@ that follows it. Before composing a screen, read its pattern (a `SKILL.md` in
 `node_modules/@aziontech/ui/skills/`, the same file as its `/patterns/<name>` docs page), then
 start from its block. `azion-ui-usage` lists every pattern by job.
 
-- **End to end:** `azion-ui-product-screens` (a product screen, with the problem → pattern → enforcement routing table) · `azion-ui-azion-resources` (which block and variant draws each Azion console screen, the products with no block, one engine for many resources) · `azion-ui-site-pages` (an Azion web page under the Web Design Guide, rule `azion-ui-site-pages`, SD-01 to SD-25)
+- **End to end:** `azion-ui-product-screens` (a product screen, with the problem → pattern → enforcement routing table) with its reference `references/console-screens.md` (which block and variant draws each Azion console screen, the products with no block, one engine for many resources) · `azion-ui-site-pages` (an Azion web page under the Web Design Guide, rule `azion-ui-site-pages`, SD-01 to SD-25)
 - **Forms and create flows:** `azion-ui-form` · `azion-ui-create-surface` (where a create lives: page vs drawer, Advanced, the commit bar)
 - **Data:** `azion-ui-tables` (data-driven `<Table>` + cell recipes) · `azion-ui-lists` (the index page around it + the filter system) · `azion-ui-data-viz` · `azion-ui-architecture-maps` (a whole architecture, an attack path, a topology) · `azion-ui-api-data` (references by name, remote pickers that keep the selected values, revalidated lookups, typed records and one formatter per shape, server-owned lists)
 - **Feedback and states:** `azion-ui-states` (state surface + async behavior) · `azion-ui-errors` (where a failure goes: field, section Alert, toast, auth card) · `azion-ui-in-product-help` (a description first, a `Hint` that opens a short note on click, an Info trigger + `HelpPanel` for a page; a `Tooltip` only names a control)

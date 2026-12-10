@@ -18,6 +18,7 @@
   interface PermissionResource {
     key: string
     label: string
+    noun: string
     only?: PermissionAction
   }
 
@@ -45,31 +46,37 @@
       {
         label: c.groupApplications,
         resources: [
-          { key: 'applications', label: c.resourceApplications },
-          { key: 'domains', label: c.resourceDomains }
+          { key: 'applications', label: c.resourceApplications, noun: c.nounApplications },
+          { key: 'domains', label: c.resourceDomains, noun: c.nounDomains }
         ]
       },
       {
         label: c.groupSecurity,
         resources: [
-          { key: 'firewall', label: c.resourceFirewall },
-          { key: 'certificates', label: c.resourceCertificates }
+          { key: 'firewall', label: c.resourceFirewall, noun: c.nounFirewall },
+          { key: 'certificates', label: c.resourceCertificates, noun: c.nounCertificates }
         ]
       },
-      { label: c.groupStorage, resources: [{ key: 'storage', label: c.resourceStorage }] },
+      {
+        label: c.groupStorage,
+        resources: [{ key: 'storage', label: c.resourceStorage, noun: c.nounStorage }]
+      },
       {
         label: c.groupObservability,
         resources: [
-          { key: 'metrics', label: c.resourceMetrics, only: 'view' },
-          { key: 'logs', label: c.resourceLogs, only: 'view' }
+          { key: 'metrics', label: c.resourceMetrics, noun: c.nounMetrics, only: 'view' },
+          { key: 'logs', label: c.resourceLogs, noun: c.nounLogs, only: 'view' }
         ]
       },
-      { label: c.groupBilling, resources: [{ key: 'billing', label: c.resourceBilling }] },
+      {
+        label: c.groupBilling,
+        resources: [{ key: 'billing', label: c.resourceBilling, noun: c.nounBilling }]
+      },
       {
         label: c.groupAccount,
         resources: [
-          { key: 'users', label: c.resourceUsers },
-          { key: 'tokens', label: c.resourceTokens, only: 'edit' }
+          { key: 'users', label: c.resourceUsers, noun: c.nounUsers },
+          { key: 'tokens', label: c.resourceTokens, noun: c.nounTokens, only: 'edit' }
         ]
       }
     ]
@@ -254,8 +261,8 @@
                     :model-value="isChecked(`${resource.key}.${action}`)"
                     :aria-label="
                       action === 'view'
-                        ? copy.viewResource(resource.label)
-                        : copy.editResource(resource.label)
+                        ? copy.viewResource(resource.noun)
+                        : copy.editResource(resource.noun)
                     "
                     @update:model-value="
                       (checked) => setChecked(`${resource.key}.${action}`, checked)

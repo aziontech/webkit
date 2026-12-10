@@ -10,7 +10,7 @@ import { loadPackageMap, migratePackageText, planPackageMigration } from './migr
 import { migrateLintRules, migrateTestIds, TEST_FILE } from './migrate-renames.js'
 import { legacyFor, legacyMarkers, referencedSubpaths, resolveSubpath } from './migrate-subpaths.js'
 import { PREFIX, readJson, SUBPATH_LITERAL } from './migrate-syntax.js'
-import { migrateTags } from './migrate-tags.js'
+import { addTagProps, migrateTags } from './migrate-tags.js'
 import { migrateTokens } from './migrate-tokens.js'
 import { declaredMajor, declaredRange } from './migrate-version.js'
 
@@ -98,6 +98,7 @@ export function migrateSource(input, migration, { fromMajor = null, declaredMajo
   out = applyRenames(out, renames, changes)
   out = renameMembers(out, renames.bindings, migration, ctx)
   out = migrateTags(out, renames.bindings, migration.props, ctx)
+  out = addTagProps(out, renames.added, ctx)
   return { source: out, changes: [...new Set(changes)], warnings: [...new Set(warnings)] }
 }
 

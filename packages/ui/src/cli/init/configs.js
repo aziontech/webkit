@@ -130,7 +130,11 @@ const PRETTIER_SNIPPET_HEADER =
 const writeOnce = (path, content) => ({ type: 'write', path, content, skipIfExists: true })
 const snippet = (header, content) => ({ type: 'advise', message: `${header}\n${content}` })
 
-export function postcssAction(projectDir, tailwindVite) {
+const NUXT_POSTCSS_NOTE =
+  'Nuxt app: Tailwind runs through @tailwindcss/vite in nuxt.config, so no postcss.config.mjs is written (running both would process Tailwind twice).'
+
+export function postcssAction(projectDir, tailwindVite, nuxt = false) {
+  if (nuxt) return { type: 'advise', message: NUXT_POSTCSS_NOTE }
   if (tailwindVite) {
     return {
       type: 'advise',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { type FunctionalComponent, inject, renderSlot } from 'vue'
+  import { defineAsyncComponent, type FunctionalComponent, inject, renderSlot } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -27,6 +27,8 @@
   defineOptions({ name: 'SchemaFormField', inheritAttrs: false })
 
   defineProps<{ node: SchemaFormNode }>()
+
+  const CodeEditor = defineAsyncComponent(() => import('../../../code/code-editor/code-editor.vue'))
 
   const ctx = inject(SchemaFormInjectionKey)
   if (!ctx) throw new Error('SchemaFormField must be used inside SchemaForm.')
@@ -131,7 +133,6 @@
       return t('schemaForm.writeOnlyPlaceholder')
     if (node.format === 'date') return t('schemaForm.datePlaceholder')
     if (node.widget === 'list') return t('schemaForm.listPlaceholder')
-    if (node.widget === 'json') return t('schemaForm.jsonPlaceholder')
     return node.widget === 'number' ? numberPlaceholder(node) : undefined
   }
 
@@ -250,17 +251,27 @@
         class="w-full"
         @update:model-value="setValue(node, $event)"
       />
+      <CodeEditor
+        v-else-if="node.widget === 'json'"
+        key="json"
+        :model-value="textOf(node)"
+        language="json"
+        height="8rem"
+        :show-line-numbers="false"
+        :readonly="isReadonly(node)"
+        @update:model-value="setJson(node, $event)"
+      />
       <Textarea
-        v-else-if="node.widget === 'list' || node.widget === 'json'"
+        v-else-if="node.widget === 'list'"
         key="code"
         :model-value="textOf(node)"
         :placeholder="placeholderOf(node)"
         :readonly="isReadonly(node)"
-        :rows="node.widget === 'json' ? 5 : 3"
+        :rows="3"
         spellcheck="false"
         monospace
         class="w-full"
-        @update:model-value="node.widget === 'list' ? setList(node, $event) : setJson(node, $event)"
+        @update:model-value="setList(node, $event)"
       />
       <Input
         v-else-if="node.widget === 'number'"

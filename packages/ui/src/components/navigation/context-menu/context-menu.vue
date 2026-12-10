@@ -4,7 +4,7 @@
   import { useControllable } from '../../../composables/use-controllable'
   import { resolveDirection } from '../../../composables/use-direction'
   import { useMenuRoot } from '../../../composables/use-menu-root'
-  import { usePlacement } from '../../../composables/use-placement'
+  import { usePanelStyleWriter, usePlacement } from '../../../composables/use-placement'
   import type { DropdownMenuItemValue } from '../dropdown-menu/injection-key'
   import { DropdownMenuInjectionKey } from '../dropdown-menu/injection-key'
   import DropdownMenuPanel from '../dropdown-menu/parts/dropdown-menu-panel.vue'
@@ -79,6 +79,7 @@
     sideOffset: 2,
     dir: () => resolveDirection(areaEl.value)
   })
+  usePanelStyleWriter(panelEl, panelStyle)
 
   const anchorStyle = computed(() =>
     point.value ? { left: `${point.value.x}px`, top: `${point.value.y}px` } : undefined
@@ -176,7 +177,6 @@
     <slot />
 
     <DropdownMenuPanel
-      :panel-style="panelStyle"
       anchored
       :anchor-style="anchorStyle"
       :aria-label="ariaLabel"

@@ -3,31 +3,42 @@ import { existsSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative } from 'node:path'
 
+import { appLayout } from '../app-layout.js'
 import { read } from './project-files.js'
 
 const HUSKY_COMMENT = '# Lint the source with the Azion UI rules before every commit.'
-const HUSKY_ESLINT = 'npx eslint src --no-error-on-unmatched-pattern'
-const HUSKY_STYLELINT = 'npx stylelint "src/**/*.{css,scss,vue}" --allow-empty-input'
 
-export const HUSKY_PRECOMMIT = `${HUSKY_COMMENT}
-${HUSKY_ESLINT}
-${HUSKY_STYLELINT}
-`
+const eslintLine = (root) => `npx eslint ${root} --no-error-on-unmatched-pattern`
+export const stylelintLine = (root) =>
+  `npx stylelint "${root === '.' ? './' : `${root}/`}**/*.{css,scss,vue}" --allow-empty-input`
 
-export const HUSKY_HOOK_MARKER = HUSKY_STYLELINT
+function huskyPrecommit(root = 'src') {
+  return `${HUSKY_COMMENT}\n${eslintLine(root)}\n${stylelintLine(root)}\n`
+}
 
-const LEGACY_HUSKY_LINES = new Map([
-  ['# Lint with the Azion UI rules before every commit.', HUSKY_COMMENT],
-  ['npx eslint .', HUSKY_ESLINT],
-  ['npx stylelint "**/*.{css,scss,vue}"', HUSKY_STYLELINT]
-])
+export const HUSKY_PRECOMMIT = huskyPrecommit('src')
+
+export const HUSKY_HOOK_MARKER = stylelintLine('src')
 
 export const LEGACY_HUSKY_HOOK_MARKER = 'npx stylelint "**/*.{css,scss,vue}"'
 
-export function upgradeLegacyHook(hook) {
+const EARLIER_COMMENT = '# Lint with the Azion UI rules before every commit.'
+const EARLIER_ESLINT = /^npx eslint (?:\.|\S+ --no-error-on-unmatched-pattern)$/
+const EARLIER_STYLELINT =
+  /^npx stylelint "(?:\.\/|[^"\s]+\/)?\*\*\/\*\.\{css,scss,vue\}"(?: --allow-empty-input)?$/
+
+function upgradedLine(line, root) {
+  const trimmed = line.trim()
+  if (trimmed === EARLIER_COMMENT) return HUSKY_COMMENT
+  if (EARLIER_ESLINT.test(trimmed)) return eslintLine(root)
+  if (EARLIER_STYLELINT.test(trimmed)) return stylelintLine(root)
+  return line
+}
+
+export function upgradeLegacyHook(hook, root = 'src') {
   return hook
     .split('\n')
-    .map((line) => LEGACY_HUSKY_LINES.get(line.trim()) ?? line)
+    .map((line) => upgradedLine(line, root))
     .join('\n')
 }
 
@@ -105,19 +116,25 @@ function huskyActions(projectDir, git) {
 }
 
 function preCommitAction(projectDir) {
+  const root = appLayout(projectDir).srcDir
+  const marker = stylelintLine(root)
   const existingHook = read(join(projectDir, '.husky/pre-commit'))
-  if (
-    existingHook &&
-    existingHook.includes(LEGACY_HUSKY_HOOK_MARKER) &&
-    !existingHook.includes(HUSKY_HOOK_MARKER)
-  ) {
-    return { type: 'write', path: '.husky/pre-commit', content: upgradeLegacyHook(existingHook) }
+  if (existingHook && !existingHook.includes(marker)) {
+    const upgraded = upgradeLegacyHook(existingHook, root)
+    if (upgraded !== existingHook && upgraded.includes(marker)) {
+      return {
+        type: 'write',
+        path: '.husky/pre-commit',
+        content: upgraded,
+        note: `lints ${root === '.' ? 'the project root' : `${root}/`}, the app source`
+      }
+    }
   }
   return {
     type: 'append',
     path: '.husky/pre-commit',
-    content: HUSKY_PRECOMMIT,
-    marker: HUSKY_HOOK_MARKER,
+    content: huskyPrecommit(root),
+    marker,
     mode: 0o755
   }
 }

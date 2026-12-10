@@ -25,6 +25,7 @@
     :title="title"
     :description="description"
     size="small"
+    :heading-level="2"
   >
     <template #actions>
       <Button

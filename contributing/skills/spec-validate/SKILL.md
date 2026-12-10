@@ -30,7 +30,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 
 ## Workflow
 
-1. **Parse frontmatter.** Run Ajv against `_schema.json`. Any violation → fail with the Ajv error path.
+1. **Parse frontmatter.** Run `validateFrontmatter` from `contributing/hooks/lib/spec.mjs` (the check the hooks and `check:spec-integrity` use; Ajv is not a dependency of the repo). Any violation → fail with its message.
 2. **Parse body sections.** Use `contributing/hooks/lib/spec.mjs` to extract the Props / Events / Slots / Sub-components / Tokens tables. Fail if any mandatory section is absent or contains only `TBD`.
 3. **Check Props table.** Each row must have all five cells filled. Boolean prop names must not start with `is`/`has`. Visual variant prop must be named `variant` (a sort of part is `type`). Size prop must be named `size`. Every name and value follows [`prop-vocabulary.md`](../../rules/prop-vocabulary.md) (`validate-spec-compliance` and `check:naming` apply the same vocabulary later). JSDoc cell must not be empty. The Default cell must NOT be the string literal `'undefined'` or `'null'` (the quoted text, not the JS value `undefined`): for an optional text prop use `''`, for a genuinely absence-meaningful prop (`open`, `modelValue`, `src`) use unquoted `undefined`. Fail with `FAIL: prop <name> Default is the string 'undefined'; use '' or unquoted undefined` (helper: `defaultCellIsStringUndefined` in `contributing/hooks/lib/spec.mjs`).
 4. **Check Events table.** Event names must be kebab-case OR `update:<prop>`. Payloads must be a TypeScript type (no `any`, no empty). An activation event's payload puts the DOM event first, `(event: MouseEvent, item?)` ([`event-payloads.md`](../../rules/event-payloads.md)); a model or value event carries the value only.
@@ -42,7 +42,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
      No HEX, no RGB, no Tailwind palette, no external color utility.
 8. **Check the template version.** Run `templateSectionErrors(frontmatter, body)` from `contributing/hooks/lib/spec.mjs` (the same check as `pnpm --filter @aziontech/ui run check:spec-template` and the `enforce-spec-exists` hook). A spec with `template: 2` must have `## Internationalization`, `## Right-to-left`, `## Responsive` and `## Performance`, each filled (not empty, not `TBD`, no line left from the template's placeholders). A spec created on or after 2026-11-12 must declare `template: 2`. Specs without `template` (template 1, the specs that predate it) are exempt. Fail with `FAIL: <error>` per finding.
 9. **Check Constraints block.** The "## Constraints — DO NOT" section must be present and must contain at least the bullets from `.specs/_template.md` (verbatim text check on the canonical bullets).
-10. **Write checksum.** If all checks pass and the input had `status: draft`, compute `sha256(body)` (everything after the closing `---` of the frontmatter), write it to the `checksum` field, and flip `status: approved`. Refresh `last_updated`.
+10. **Write checksum.** If all checks pass and the input had `status: draft`, compute the checksum with `bodyChecksum(body)` from `contributing/hooks/lib/spec.mjs` (sha256 of everything after the closing `---` of the frontmatter, normalized to LF; the hooks compare against the same function), write it to the `checksum` field, and flip `status: approved`. Refresh `last_updated`.
 11. **Emit verdict.** Print `OK` or a list of failures (one per line, with the failing line number).
 
 ## Outputs
@@ -58,7 +58,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 
 ## Fallbacks
 
-- If Ajv is not available (shouldn't happen — installed via `pnpm`), exit with `FAIL: ajv missing; install dev dep`.
+- If `contributing/hooks/lib/spec.mjs` cannot be imported, exit with `FAIL: spec.mjs unavailable`.
 - If TOKENS.md is missing, exit with `FAIL: TOKENS.md not found at contributing/docs/TOKENS.md`.
 
 ## Definition of Done

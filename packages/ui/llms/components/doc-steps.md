@@ -64,46 +64,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocSteps from '@aziontech/ui/doc-steps'
-</script>
-
-<template>
-  <DocSteps>
-    <DocSteps.Step title="Access Azion Console." />
-    <DocSteps.Step title="Click + Create on the homepage." />
-    <DocSteps.Step title="Select your preferred template to start your project." />
-    <DocSteps.Step title="Fill in the fields the template asks for." />
-    <DocSteps.Step title="Customize the elements using the sidebar tools." />
-  </DocSteps>
-</template>
-```
-
-### WithBody
-
-```vue
-<script setup>
-  import DocSteps from '@aziontech/ui/doc-steps'
-</script>
-
-<template>
-  <DocSteps>
-    <DocSteps.Step title="Install the Azion CLI">
-      <p>
-        Homebrew is the shortest path on macOS; every other platform is documented in the CLI
-        reference.
-      </p>
-    </DocSteps.Step>
-    <DocSteps.Step title="Link the project">
-      <p>
-        Reads your project, picks a preset, and writes the <code>azion/</code> folder that describes
-        the workload.
-      </p>
-    </DocSteps.Step>
-    <DocSteps.Step title="Deploy" />
-  </DocSteps>
-</template>
-```
+- Default: `examples/doc-steps/default.vue`
+- WithBody: `examples/doc-steps/with-body.vue`

@@ -32,7 +32,7 @@ const PALETTE =
 const toPosix = (p) => p.split(sep).join('/')
 
 function sourceFiles(dir, out = []) {
-  let names = []
+  let names
   try {
     names = readdirSync(dir)
   } catch {
@@ -243,7 +243,8 @@ const SOURCE_ORDER = [
   'stylelint',
   'css',
   'blocks',
-  'navigation'
+  'navigation',
+  'routes'
 ]
 
 function findingPlace(f) {

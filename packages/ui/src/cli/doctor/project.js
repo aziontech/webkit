@@ -27,7 +27,7 @@ const SRC_EXTENSIONS = ['.vue', '.ts', '.js', '.mts', '.mjs', '.tsx', '.jsx']
 export function listSrcFiles(projectDir, srcDir = 'src') {
   const files = []
   const walk = (dir) => {
-    let entries = []
+    let entries
     try {
       entries = readdirSync(dir, { withFileTypes: true })
     } catch {

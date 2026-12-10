@@ -22,7 +22,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="detail/detail-version"
+    class="layout-boundary flex min-h-0 flex-1 flex-col"
+  >
     <ConsoleLayout.Breadcrumb
       :items="[
         { label: copy.resourcesCrumb, href: '/resources' },

@@ -168,7 +168,7 @@ Then delete `sample.ts` and its import.
 
 - Refresh, search and every filter have an `aria-label`.
 - The donut and the bar list have `aria-label`s (`Verdicts`, `Sources`).
-- Verdicts are words in a `Tag`, never color alone.
+- Verdicts are words beside a status dot (`TableCellStatus`), never color alone.
 - Loading regions set `aria-busy="true"`; figures use `tabular-nums`.
 
 ## States

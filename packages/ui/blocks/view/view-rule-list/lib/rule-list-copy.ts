@@ -4,6 +4,13 @@ export const RULE_LIST_COPY = {
     'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.',
   descriptionFirewall:
     'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.',
+  descriptionApplicationReadonly:
+    'Rules run top to bottom within each phase, so their order is their behavior.',
+  descriptionFirewallReadonly:
+    'Rules run top to bottom on every request this firewall sees, until one of them refuses it.',
+  readonlyTag: 'Read-only',
+  readonlyNotice:
+    'This version is read-only. Its rules keep this order and status, and none can be added or edited.',
   documentation: 'Documentation',
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   addRule: 'Add rule',
@@ -19,13 +26,18 @@ export const RULE_LIST_COPY = {
     'Reordering is off while a search narrows the list. Clear the search to change the order rules run in.',
   phaseRequest: 'Request',
   phaseResponse: 'Response',
+  phaseRequestNoun: 'request',
+  phaseResponseNoun: 'response',
   phaseTitle: (phase: string) => `${phase} phase`,
   loading: 'Loading',
   phaseCountShown: (shown: number, total: number) => `${shown} of ${total}`,
   phaseCount: (total: number) => `${total} ${total === 1 ? 'rule' : 'rules'}`,
-  phaseEmptyTitle: (phase: string) => `No ${phase.toLowerCase()} rules yet`,
+  phaseEmptyTitle: (phase: string) => `No ${phase} rules yet`,
   phaseEmptyDescription: (phase: string, subject: string) =>
-    `Add a rule to act on every ${phase.toLowerCase()} this ${subject} handles.`,
+    `Add a rule to act on every ${phase} this ${subject} handles.`,
+  phaseEmptyReadonlyTitle: (phase: string) => `No ${phase} rules in this version`,
+  phaseEmptyReadonlyDescription: (phase: string) =>
+    `This version runs no rule on a ${phase}, and it can't change.`,
 
   unsavedChanges: (count: number) =>
     `${count} ${count === 1 ? 'change' : 'changes'} to the rules, not saved yet.`,
@@ -128,7 +140,6 @@ export const RULE_LIST_COPY = {
   behavior: 'Behavior',
   searchBehaviors: 'Search behaviors',
   noBehaviorMatch: (query: string) => `No behavior matches “${query}”.`,
-  selectArgument: (label: string) => `Select a ${label}`,
   policiesResponseNote: 'Only policies scoped to any phase run in the response phase.',
   dragBehavior: 'Drag to reorder behavior, or use arrow keys',
   moveBehaviorUp: 'Move behavior up',

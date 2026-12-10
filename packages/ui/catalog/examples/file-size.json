@@ -1,0 +1,14 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "Sizes from zero bytes to gigabytes, each passed as a raw `bytes` count.",
+   "file": "examples/file-size/default.vue"
+  },
+  {
+   "name": "Unknown",
+   "summary": "No `bytes`: the translated unknown-size placeholder, in muted text.",
+   "file": "examples/file-size/unknown.vue"
+  }
+ ]
+}

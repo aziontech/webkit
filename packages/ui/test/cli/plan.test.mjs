@@ -16,6 +16,7 @@ import {
 } from '../../src/cli/plan.js'
 import { applyPlan } from '../../src/cli/apply.js'
 import { FRAGMENT_START } from '../../src/cli/bundle.js'
+import { DEP_VERSIONS } from '../../src/cli/init/deps.js'
 import {
   LEGACY_MCP_SERVER_ARGS,
   LEGACY_MCP_SERVER_NAME,
@@ -554,12 +555,12 @@ test('planInit copies the .claude/rules/azion-ui-*.md bundle', () => {
       '.agents/skills/azion-ui-verify/SKILL.md',
       '.agents/skills/azion-ui-adoption/SKILL.md',
       '.agents/skills/azion-ui-azion-api/SKILL.md',
-      '.agents/skills/azion-ui-azion-resources/SKILL.md',
       '.agents/skills/azion-ui-query-explorer/SKILL.md',
       '.agents/skills/azion-ui-in-product-help/SKILL.md',
       '.agents/skills/azion-ui-api-data/SKILL.md',
       '.agents/skills/azion-ui-site-pages/SKILL.md',
       '.agents/skills/azion-ui-product-screens/SKILL.md',
+      '.agents/skills/azion-ui-product-screens/references/console-screens.md',
       '.agents/agents/azion-ui-advisor.md',
       '.agents/agents/azion-ui-adopter.md',
       '.agents/agents/azion-ui-reviewer.md',
@@ -570,6 +571,7 @@ test('planInit copies the .claude/rules/azion-ui-*.md bundle', () => {
     }
     // Dropped (false positives) and merged skills must NOT ship — locks the redundancy pass.
     for (const gone of [
+      '.agents/skills/azion-ui-azion-resources/SKILL.md',
       '.agents/skills/azion-ui-performance-ux/SKILL.md',
       '.agents/skills/azion-ui-content-microcopy/SKILL.md',
       '.agents/skills/azion-ui-i18n-readiness/SKILL.md',
@@ -818,6 +820,28 @@ test('applyPlan keeps a dependency at a compatible or newer version and never do
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('applyPlan keeps an app on ESLint 9 and raises one on ESLint 8 to ESLint 10', () => {
+  for (const [declared, expected] of [
+    ['^9.39.3', '^9.39.3'],
+    ['^8.57.0', DEP_VERSIONS.eslint]
+  ]) {
+    const dir = makeProject()
+    try {
+      const pkgPath = join(dir, 'package.json')
+      const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+      pkg.devDependencies = { eslint: declared, 'vue-eslint-parser': '^9.4.3' }
+      writeFileSync(pkgPath, JSON.stringify(pkg, null, 2))
+      applyPlan(dir, planInit(dir, {}))
+      const after = JSON.parse(readFileSync(pkgPath, 'utf8'))
+      assert.equal(after.devDependencies.eslint, expected)
+      assert.equal(after.devDependencies['vue-eslint-parser'], '^9.4.3')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+  assert.match(DEP_VERSIONS.eslint, /^\^10\./)
 })
 
 test('applyPlan raises a dependency older than Azion UI needs and says so', () => {

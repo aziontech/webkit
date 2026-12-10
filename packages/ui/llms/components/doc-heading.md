@@ -70,57 +70,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocHeading from '@aziontech/ui/doc-heading'
-  import DocProse from '@aziontech/ui/doc-prose'
-</script>
-
-<template>
-  <DocProse>
-    <DocHeading
-      anchor="purge-by-url"
-      :level="2"
-    >
-      Purge by URL
-    </DocHeading>
-    <p>Remove one cached object by its full URL, query string included.</p>
-  </DocProse>
-</template>
-```
-
-### Levels
-
-```vue
-<script setup>
-  import DocHeading from '@aziontech/ui/doc-heading'
-  import DocProse from '@aziontech/ui/doc-prose'
-</script>
-
-<template>
-  <DocProse>
-    <DocHeading
-      anchor="cache"
-      :level="1"
-      label="Cache"
-    />
-    <DocHeading
-      anchor="cache-rules"
-      :level="2"
-      label="Cache rules"
-    />
-    <DocHeading
-      anchor="cache-keys"
-      :level="3"
-      label="Cache keys"
-    />
-    <DocHeading
-      anchor="query-strings"
-      :level="4"
-      label="Query strings"
-    />
-  </DocProse>
-</template>
-```
+- Default: `examples/doc-heading/default.vue`
+- Levels: `examples/doc-heading/levels.vue`

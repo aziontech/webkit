@@ -5,6 +5,7 @@
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
+  import FileSize from '@aziontech/ui/file-size'
   import type { SplitButtonItem } from '@aziontech/ui/split-button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
@@ -249,7 +250,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-file-browser"
+    class="layout-boundary"
+  >
     <div class="flex h-full min-h-0 flex-col">
       <section
         key="section-error"
@@ -327,11 +331,13 @@
               </template>
 
               <template #cell-bytes="{ row: item }">
-                <span
-                  dir="ltr"
-                  class="text-(--text-muted)"
-                  >{{ item.size }}</span
-                >
+                <span class="text-(--text-muted)">
+                  <FileSize
+                    v-if="item.kind === 'file'"
+                    :bytes="item.bytes"
+                  />
+                  <template v-else>-</template>
+                </span>
               </template>
 
               <template #cell-modifiedAt="{ row: item }">

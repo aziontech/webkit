@@ -220,7 +220,7 @@ describe('CompetitorComparisonSection', () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
     const mark = getByTestId(`${TESTID}__competitor-logo`)
     expect(mark).toHaveAttribute('data-route', 'wordmark')
-    expect(mark).toHaveTextContent('Acme')
+    expect(mark).toMatchTextContent('Acme')
   })
 
   it('takes the logo from the competitor registry when only a name is given', async () => {

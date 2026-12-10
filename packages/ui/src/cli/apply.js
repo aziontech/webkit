@@ -24,7 +24,8 @@ function readJsonStrict(path) {
     return JSON.parse(raw)
   } catch (err) {
     throw new Error(
-      `${path} exists but is not valid JSON (${err.message}); refusing to overwrite it.`
+      `${path} exists but is not valid JSON (${err.message}); refusing to overwrite it.`,
+      { cause: err }
     )
   }
 }
@@ -67,7 +68,7 @@ function applyAddDep(projectDir, action) {
     return {
       action,
       result: 'skipped',
-      detail: `${field}.${action.dep}@${current} kept (Azion UI needs ${action.version})`
+      detail: `${field}.${action.dep}@${current} kept (Azion UI needs ${action.needs ?? action.version})`
     }
   }
   pkg[field][action.dep] = action.version

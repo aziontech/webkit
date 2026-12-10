@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Resizable from '@aziontech/ui/resizable'
   import { computed, reactive, ref, watch } from 'vue'
 
@@ -11,6 +9,7 @@
   import { ADD_ENVIRONMENT, ADD_VERSION, versionTabs } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
+  import ExternalTab from './parts/external-tab.vue'
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
@@ -141,6 +140,8 @@
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: VersionDetailLabels
+    /** Why the viewed version cannot change, shown in the read-only Settings tab; empty uses a line for its state. */
+    readonlyReason?: string
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -154,7 +155,8 @@
     now: undefined,
     loading: false,
     error: '',
-    labels: () => ({})
+    labels: () => ({}),
+    readonlyReason: ''
   })
 
   const emit = defineEmits<{
@@ -207,7 +209,6 @@
       }
   )
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
-  const isDraft = computed(() => viewed.value.state === 'draft')
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
     viewed.value.state === 'ready' ? (deployed.value ?? viewed.value) : viewed.value
@@ -286,6 +287,7 @@
 
 <template>
   <div
+    data-block="detail/detail-version"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
@@ -334,6 +336,7 @@
             @add="(event) => emit('add-version', event)"
           />
         </ConsoleLayout.Breadcrumb>
+        <h1 class="sr-only">{{ copy.versionHeadingNamed(viewed.name) }}</h1>
         <VersionPhoneNav
           v-model:environment-query="environmentQuery"
           v-model:query="query"
@@ -373,7 +376,8 @@
                     :form="form"
                     :resource-name="resource.name"
                     :version-name="viewed.name"
-                    :is-draft="isDraft"
+                    :state="viewed.state"
+                    :readonly-reason="readonlyReason"
                     :labels="labels"
                   />
                   <CreatingWire
@@ -391,31 +395,14 @@
                       :label="tabLabel"
                     />
                   </section>
-                  <section
+                  <ExternalTab
                     v-else
                     :key="`external-${activeTab}`"
                     :class="TAB_PANEL_CLASS"
-                  >
-                    <div class="layout-column layout-boundary flex min-w-0 flex-col">
-                      <div class="layout-section-start">
-                        <EmptyState
-                          size="medium"
-                          icon="az az-external-link"
-                          :title="tabLabel"
-                          :description="copy.externalTabDescription(tabLabel)"
-                        >
-                          <template #actions>
-                            <Button
-                              :label="copy.openExternalTab(tabLabel)"
-                              variant="outline"
-                              size="small"
-                              :href="`/resources/${resource.name}/${activeTab}`"
-                            />
-                          </template>
-                        </EmptyState>
-                      </div>
-                    </div>
-                  </section>
+                    :label="tabLabel"
+                    :href="`?tab=${activeTab}`"
+                    :labels="labels"
+                  />
                 </Transition>
 
                 <VersionBar

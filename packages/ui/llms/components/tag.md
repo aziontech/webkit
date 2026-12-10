@@ -73,76 +73,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Tag from '@aziontech/ui/tag'
-</script>
-
-<template>
-  <Tag
-    label="Label"
-    variant="primary"
-    size="medium"
-  />
-</template>
-```
-
-### Severities
-
-```vue
-<script setup>
-  import Tag from '@aziontech/ui/tag'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <Tag
-      label="Inactive"
-      severity="neutral"
-    />
-    <Tag
-      label="Admin"
-      severity="info"
-    />
-    <Tag
-      label="Active"
-      severity="success"
-    />
-    <Tag
-      label="Pending"
-      severity="warning"
-    />
-    <Tag
-      label="Blocked"
-      severity="danger"
-    />
-  </div>
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import Tag from '@aziontech/ui/tag'
-</script>
-
-<template>
-  <div class="flex flex-wrap items-center gap-(--spacing-md)">
-    <Tag
-      label="Owner"
-      variant="primary"
-    />
-    <Tag
-      label="Organization"
-      variant="accent"
-    />
-    <Tag
-      label="Beta"
-      variant="contrast"
-    />
-  </div>
-</template>
-```
+- Default: `examples/tag/default.vue`
+- Severities: `examples/tag/severities.vue`
+- Variants: `examples/tag/variants.vue`

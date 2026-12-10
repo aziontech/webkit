@@ -1,8 +1,9 @@
 <script setup lang="ts">
-  import { inject, onActivated, onBeforeUnmount, onDeactivated, onMounted } from 'vue'
+  import { inject, onActivated, onBeforeUnmount, onDeactivated, onMounted, watch } from 'vue'
 
   import type { BreadcrumbItemData } from '../console-layout.vue'
   import { type ConsoleLayoutTrail, ConsoleLayoutTrailsInjectionKey } from '../injection-key'
+  import { dev } from '../lib/dev'
 
   defineOptions({
     name: 'ConsoleLayoutBreadcrumb',
@@ -30,6 +31,23 @@
     items: () => props.items,
     hasControl: () => Boolean(slots.default),
     control: () => slots.default?.()
+  }
+
+  if (dev) {
+    let warned = false
+    watch(
+      () => (props.items.length === 1 && !slots.default ? props.items[0]?.label : null),
+      (label) => {
+        if (label == null || warned) return
+        warned = true
+        console.warn(
+          `[azion-ui] <ConsoleLayout.Breadcrumb>: the trail holds one crumb ("${label}"), which only repeats the page title. ` +
+            'A first-level page passes no trail; a deeper page lists its parents before the current page ' +
+            '(skill azion-ui-navigation, breadcrumbs).'
+        )
+      },
+      { immediate: true }
+    )
   }
 
   let shown = false

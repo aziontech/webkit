@@ -24,8 +24,12 @@
     "regras do firewall",
     "fases de requisição e resposta",
     "lista de reglas",
-    "reordenar reglas"
+    "reordenar reglas",
+    "read-only rules",
+    "locked version rules",
+    "regras somente leitura"
   ],
+  "products": ["Applications"],
   "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-form", "azion-ui-errors"],
   "primary": {
     "name": "Application",
@@ -51,13 +55,15 @@
     "parts/rule-criteria-editor.vue",
     "parts/rule-move-cell.vue",
     "parts/rule-phase-table.vue",
-    "parts/rule-review-dialog.vue"
+    "parts/rule-review-dialog.vue",
+    "parts/rule-phases-card.vue"
   ],
   "variants": [
     {
       "name": "Firewall",
       "summary": "A firewall's rules: one Request phase, five rules and no locked rule, so every rule moves; the page says rules run until one refuses the request.",
-      "file": "variants/firewall.vue"
+      "file": "variants/firewall.vue",
+      "products": ["Firewall"]
     },
     {
       "name": "ReviewChanges",
@@ -87,17 +93,25 @@
     {
       "name": "Loading",
       "summary": "While the rules load: both phases read Loading, the search is disabled, and each table shows three skeleton rows shaped like the columns.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "LoadError",
       "summary": "The rules could not load: the heading and the disabled search stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.",
-      "file": "variants/load-error.vue"
+      "file": "variants/load-error.vue",
+      "visual": true
     },
     {
       "name": "EditRule",
       "summary": "The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Saving an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.",
       "file": "variants/edit-rule.vue"
+    },
+    {
+      "name": "Readonly",
+      "summary": "The rules of a version that cannot change: a Read-only `Tag` beside the title and an info `Alert` with a lock that says why, no Add rule, no Position column, grip or Move menu, each name as plain text and each status as a `StatusIndicator` (Active or Inactive) instead of a `Switch`, so nothing raises the save bar. Search still narrows the list.",
+      "file": "variants/readonly.vue",
+      "visual": true
     }
   ]
 }

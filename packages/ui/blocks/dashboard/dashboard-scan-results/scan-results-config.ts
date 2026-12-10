@@ -162,20 +162,5 @@ const scanColumnShapes: (Omit<TableColumn, 'header'> & {
 export const scanColumns = (copy: ScanResultsCopy): TableColumn[] =>
   scanColumnShapes.map(({ headerKey, ...column }) => ({ ...column, header: copy[headerKey] }))
 
-const sizeUnits = ['B', 'KB', 'MB', 'GB']
-
-export const formatScanSize = (
-  value: number,
-  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string
-): string => {
-  let size = value
-  let unit = 0
-  while (size >= 1000 && unit < sizeUnits.length - 1) {
-    size /= 1000
-    unit += 1
-  }
-  return `${formatNumber(size, { minimumFractionDigits: unit ? 1 : 0, maximumFractionDigits: unit ? 1 : 0 })} ${sizeUnits[unit]}`
-}
-
 export const formatScanScore = (value: number | null): string =>
   value === null ? '—' : String(value)

@@ -91,18 +91,19 @@ export function useInlineCodeCopy(
   }
 
   const unbind = (): void => {
-    boundEl?.removeEventListener('pointermove', listeners.pointermove)
-    boundEl?.removeEventListener('pointerout', listeners.pointerout)
-    boundEl?.removeEventListener('focusin', listeners.focusin)
-    boundEl?.removeEventListener('focusout', listeners.focusout)
-    boundEl?.removeEventListener('click', listeners.click)
-    boundEl?.removeEventListener('keydown', listeners.keydown)
-    globalThis.removeEventListener('scroll', tip.reanchor, { capture: true })
-    globalThis.removeEventListener('resize', tip.reanchor)
     observer?.disconnect()
     observer = null
-    boundEl = null
     tip.clearReset()
+    if (!boundEl) return
+    boundEl.removeEventListener('pointermove', listeners.pointermove)
+    boundEl.removeEventListener('pointerout', listeners.pointerout)
+    boundEl.removeEventListener('focusin', listeners.focusin)
+    boundEl.removeEventListener('focusout', listeners.focusout)
+    boundEl.removeEventListener('click', listeners.click)
+    boundEl.removeEventListener('keydown', listeners.keydown)
+    globalThis.removeEventListener('scroll', tip.reanchor, { capture: true })
+    globalThis.removeEventListener('resize', tip.reanchor)
+    boundEl = null
   }
 
   onMounted(() => {

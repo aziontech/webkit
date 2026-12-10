@@ -51,6 +51,9 @@ export const ALL_PHASES: RuleListPhaseOption[] = phaseOptions()
 export const phaseLabel = (phase: RuleListPhase, copy: RuleListCopy = RULE_LIST_COPY) =>
   phaseOptions(copy).find((item) => item.value === phase)?.label ?? phase
 
+export const phaseNoun = (phase: RuleListPhase, copy: RuleListCopy) =>
+  phase === 'request' ? copy.phaseRequestNoun : copy.phaseResponseNoun
+
 export const snapshotOf = (
   draft: RuleListDraft,
   phases: RuleListPhaseOption[]
@@ -67,8 +70,8 @@ export const applyEdits = (draft: RuleListDraft, edits: RuleListEdit[]) => {
     const from = list.findIndex((item) => item.id === edit.id)
     if (from < 0) continue
     if (edit.to !== undefined) list.splice(edit.to, 0, ...list.splice(from, 1))
-    if (edit.active !== undefined)
-      list[list.findIndex((item) => item.id === edit.id)].active = edit.active
+    const item = list.find((candidate) => candidate.id === edit.id)
+    if (item && edit.active !== undefined) item.active = edit.active
   }
 }
 
@@ -106,7 +109,7 @@ const changeLines = (
   copy: RuleListCopy
 ) => {
   const lines: RuleListChangeLine[] = []
-  const before = saved.order[phase].indexOf(item.id)
+  const before = (saved.order[phase] ?? []).indexOf(item.id)
   if (before !== index) {
     lines.push({
       key: `${item.id}-order`,
@@ -141,7 +144,7 @@ export const changesOf = (
 
 export const pinnedCount = (list: RuleListRule[]) => {
   let count = 0
-  while (count < list.length && list[count].locked) count += 1
+  while (list[count]?.locked) count += 1
   return count
 }
 
@@ -153,7 +156,7 @@ export const matchesSearch = (item: RuleListRule, search: string) => {
   )
 }
 
-export const ruleColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => {
+const editableColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => {
   const nameColumn: TableColumn = {
     accessorKey: 'name',
     header: copy.columnName,
@@ -177,8 +180,24 @@ export const ruleColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] 
   ]
 }
 
-export const pageDescription = (subject: string, copy: RuleListCopy) =>
-  subject === 'firewall' ? copy.descriptionFirewall : copy.descriptionApplication
+const readonlyColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => {
+  const [, nameColumn, descriptionColumn, statusColumn, modifiedColumn] = editableColumns(
+    false,
+    copy
+  ) as [TableColumn, TableColumn, TableColumn, TableColumn, TableColumn]
+  return narrow
+    ? [nameColumn, { ...statusColumn, width: 112, frozen: 'end' }]
+    : [nameColumn, descriptionColumn, statusColumn, modifiedColumn]
+}
+
+export const ruleColumns = (narrow: boolean, copy: RuleListCopy, readonly = false) =>
+  readonly ? readonlyColumns(narrow, copy) : editableColumns(narrow, copy)
+
+export const pageDescription = (subject: string, copy: RuleListCopy, readonly = false) => {
+  if (subject === 'firewall')
+    return readonly ? copy.descriptionFirewallReadonly : copy.descriptionFirewall
+  return readonly ? copy.descriptionApplicationReadonly : copy.descriptionApplication
+}
 
 export const phaseCount = (
   shown: number,

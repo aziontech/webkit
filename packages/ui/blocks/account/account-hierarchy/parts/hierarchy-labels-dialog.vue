@@ -70,7 +70,7 @@
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
             labelling.length === 1
-              ? copy.labelsTitle(labelling[0].name)
+              ? copy.labelsTitle(labelling[0]?.name ?? '')
               : copy.labelsManyTitle(labelling.length)
           }}</DialogTitle>
           <DialogDescription>

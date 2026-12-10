@@ -109,75 +109,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import ConsoleMockup from '@aziontech/ui/console-mockup'
-</script>
-
-<template>
-  <div class="h-96 w-full max-w-(--container-lg)">
-    <ConsoleMockup name="workloads-list" />
-  </div>
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import ConsoleMockup from '@aziontech/ui/console-mockup'
-</script>
-
-<template>
-  <div class="grid w-full grid-cols-1 gap-(--spacing-lg) md:grid-cols-2">
-    <div class="h-80 w-full">
-      <ConsoleMockup
-        name="workload-topology"
-        variant="window"
-      />
-    </div>
-    <div class="h-80 w-full">
-      <ConsoleMockup
-        name="workload-topology"
-        variant="bare"
-      />
-    </div>
-    <div class="h-80 w-full min-w-0 overflow-clip p-(--spacing-xl)">
-      <ConsoleMockup
-        name="edge-dns-record"
-        variant="window"
-      />
-    </div>
-    <div class="h-80 w-full min-w-0 overflow-clip p-(--spacing-xl)">
-      <ConsoleMockup
-        name="edge-dns-record"
-        variant="bare"
-      />
-    </div>
-  </div>
-</template>
-```
-
-### Still fragment
-
-```vue
-<script setup>
-  import ConsoleMockup from '@aziontech/ui/console-mockup'
-</script>
-
-<template>
-  <div class="grid w-full grid-cols-1 gap-(--spacing-lg) md:grid-cols-2">
-    <div class="h-80 w-full p-(--spacing-xl)">
-      <ConsoleMockup name="data-stream-source" />
-    </div>
-    <div class="h-80 w-full p-(--spacing-xl)">
-      <ConsoleMockup
-        name="data-stream-source"
-        :cursor="false"
-      />
-    </div>
-  </div>
-</template>
-```
+- Default: `examples/console-mockup/default.vue`
+- Variants: `examples/console-mockup/variants.vue`
+- Still fragment: `examples/console-mockup/still-fragment.vue`

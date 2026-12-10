@@ -54,7 +54,7 @@
   watch(splitEl, (el, _previous, onCleanup) => {
     if (!el || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(([entry]) => {
-      splitWidth.value = entry.contentRect.width
+      if (entry) splitWidth.value = entry.contentRect.width
     })
     observer.observe(el)
     onCleanup(() => observer.disconnect())
@@ -187,7 +187,8 @@
                     <FunctionFieldItem
                       v-for="(field, index) in draftFields"
                       :key="field.id"
-                      v-model:field="draftFields[index]"
+                      :field="field"
+                      @update:field="(next) => (draftFields[index] = next)"
                       :index="index"
                       :count="draftFields.length"
                       :form-id="formId"

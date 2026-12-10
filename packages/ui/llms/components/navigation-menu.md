@@ -51,6 +51,7 @@
 | `closeDelay` | `number` | `300` | false | Hover-close delay in milliseconds. |
 | `orientation` | `NavigationMenuOrientation` | `'horizontal'` | false | Menu orientation. |
 | `ariaLabel` | `string` | `''` | false | Accessible name for the root navigation landmark. Empty uses the locale catalog (`Main`). |
+| `activeKey` | `string` | `''` | false | Value of the item whose link is the current page. Empty leaves it to each link's `active`. |
 | `modelValue` | `NavigationMenuValue \| undefined` | `undefined` | false | Two-way value (`v-model`). |
 
 ## Events
@@ -79,12 +80,12 @@
 Every part is attached to the compound (`NavigationMenu.List`, …) and importable on its own as `@aziontech/ui/navigation-menu-<part>`; `@aziontech/ui/navigation-menu-root` is the root file (`navigation-menu.vue`) alone.
 
 - `navigation-menu-list.vue` — Public sub-component `navigation-menu-list`; `show-highlight` (default `true`) shows the sliding highlight on the root horizontal list.
-- `navigation-menu-item.vue` — Public sub-component `navigation-menu-item`.
+- `navigation-menu-item.vue` — Public sub-component `navigation-menu-item`. Its `value` is the item's key: the panel it opens, and the current page when it equals the root's `activeKey`; then its `Link` (a root item) or its own anchor (`layout="entry"`) gets `aria-current="page"` and `data-active`, as with `active`. Each item compares its own `value`, so moving `activeKey` re-renders only the item that loses the current page and the one that gets it (F12-NV-1). A `Content` hides the key of its item from the links inside it, so the links of a panel never take the current page from the panel's item.
 - `navigation-menu-trigger.vue` — Public sub-component `navigation-menu-trigger`. A panel trigger (no `href`) renders a trailing `az az-chevron-down` in an `aria-hidden` span (`__icon`) whose `data-state="open|closed"` follows its panel and turns 180° when open; a link trigger (`href`) has no chevron.
 - `navigation-menu-content.vue` — Public sub-component `navigation-menu-content`.
 - `navigation-menu-link.vue` — Public sub-component `navigation-menu-link`, reached as `NavigationMenu.Link`: a top-level link of the bar (`href`, `active`, `close-on-click`) that renders the same anchor as a trigger with an `href`. Attributes it does not declare still flow to the trigger it renders, so a `NavigationMenu.Link` written as a panel trigger keeps working.
 - `navigation-menu-viewport.vue` — Public sub-component `navigation-menu-viewport`, the one overlay that hosts every panel. It teleports (`container`, default `body`; `keep-mounted`, default `true`), places the popup on the active trigger and renders the popup surface with the shared panel frame. Props: `side?: NavigationMenuSide` (`top | bottom | start | end`, logical: `start`/`end` follow the reading direction; default `'bottom'`), `align?: NavigationMenuAlign` (`start | center | end`, default `'center'`; on `top`/`bottom`, `start`/`end` follow the reading direction too), `sideOffset?: number` (default `8`), `alignOffset?: number` (default `0`), `arrowPadding?: number` (default `8`), `collisionPadding?: NavigationMenuCollisionPadding` (default `8`), `sticky?: boolean` (default `false`), `trackAnchor?: boolean` (default `true`, keeps the popup on the active trigger), `kind?: NavigationMenuPopoverVariant` (`default | contrast`, default `'default'`, the popup surface), `arrow?: boolean` (default `false`, an arrow pointing at the trigger), `backdrop?: boolean` (default `false`, a dimmed layer behind the popup; a click on it closes the menu), `container?: object | string` (default `undefined`), `keepMounted?: boolean` (default `true`). Attributes it does not declare land on the popup.
-- `parts/` — private, not exported: `navigation-menu-portal.vue`, `navigation-menu-positioner.vue`, `navigation-menu-popover.vue`, `navigation-menu-arrow.vue`, `navigation-menu-backdrop.vue` and `navigation-menu-viewport-frame.vue`, the pieces the `Viewport` composes.
+- `parts/` — private, not exported: `navigation-menu-portal.vue`, `navigation-menu-positioner.vue`, `navigation-menu-popover.vue`, `navigation-menu-arrow.vue`, `navigation-menu-backdrop.vue` and `navigation-menu-viewport-frame.vue`, the pieces the `Viewport` composes. A root list writes the position of its sliding highlight from a watcher, not from its render, so hovering a trigger or moving the active link never re-renders the list and its items (F12-PF-1).
 
 `./navigation-menu` also exports `useNavigationMenuContext` (with its `UseNavigationMenuContextReturn` type) and the `NavigationMenuContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that opens, closes or reads the menu; the composable throws outside `<NavigationMenu>`. Triggers and plain links register with the shared item registry (`useItemRegistry`), which keeps the bar in document order for the arrow keys.
 
@@ -124,172 +125,6 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Button from '@aziontech/ui/button'
-  import NavigationMenu from '@aziontech/ui/navigation-menu'
-</script>
-
-<template>
-  <div class="min-h-screen bg-(--bg-canvas) text-(--text-default)">
-    <header class="border-b border-solid border-(--border-default)">
-      <div
-        class="@container mx-auto w-full max-w-(--layout-measure-site) px-(--spacing-md) py-(--spacing-md) sm:px-(--spacing-lg)"
-      >
-        <NavigationMenu
-          :delay="50"
-          :close-delay="300"
-          orientation="horizontal"
-          aria-label="Acme"
-          class="w-full min-w-0"
-        >
-          <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-lg)">
-            <NavigationMenu.List>
-              <NavigationMenu.Item value="solutions">
-                <NavigationMenu.Trigger> Solutions </NavigationMenu.Trigger>
-                <NavigationMenu.Content class="w-full">
-                  <div class="grid grid-cols-1 gap-(--spacing-xl) p-(--spacing-xs) sm:grid-cols-2">
-                    <NavigationMenu.List label="By use case">
-                      <NavigationMenu.Item
-                        layout="entry"
-                        href="https://example.com/solutions/application-development/"
-                        description="Ship applications faster"
-                        close-on-click
-                      >
-                        Application development
-                      </NavigationMenu.Item>
-                      <NavigationMenu.Item
-                        layout="entry"
-                        href="https://example.com/solutions/performance/"
-                        description="Speed up pages and content delivery"
-                        close-on-click
-                      >
-                        Performance and reliability
-                      </NavigationMenu.Item>
-                      <NavigationMenu.Item
-                        layout="entry"
-                        href="https://example.com/solutions/"
-                        featured
-                        close-on-click
-                      >
-                        See all solutions
-                      </NavigationMenu.Item>
-                    </NavigationMenu.List>
-                    <NavigationMenu.List label="By industry">
-                      <NavigationMenu.Item
-                        layout="entry"
-                        href="https://example.com/solutions/retail/"
-                        description="Keep stores fast through peak sales"
-                        close-on-click
-                      >
-                        Retail and e-commerce
-                      </NavigationMenu.Item>
-                      <NavigationMenu.Item
-                        layout="entry"
-                        href="https://example.com/solutions/financial-services/"
-                        description="Protect transactions and customer data"
-                        close-on-click
-                      >
-                        Financial services
-                      </NavigationMenu.Item>
-                      <NavigationMenu.Item
-                        layout="entry"
-                        href="https://example.com/solutions/media/"
-                        description="Stream live and on-demand video"
-                        close-on-click
-                      >
-                        Media and entertainment
-                      </NavigationMenu.Item>
-                    </NavigationMenu.List>
-                  </div>
-                </NavigationMenu.Content>
-              </NavigationMenu.Item>
-
-              <NavigationMenu.Item value="products">
-                <NavigationMenu.Trigger> Products </NavigationMenu.Trigger>
-                <NavigationMenu.Content class="w-full">
-                  <div class="grid grid-cols-1 gap-(--spacing-xl) p-(--spacing-xs) sm:grid-cols-2">
-                    <NavigationMenu.List label="Build">
-                      <NavigationMenu.Item
-                        layout="entry"
-                        href="https://example.com/products/functions/"
-                        description="Run serverless functions"
-                        close-on-click
-                      >
-                        <template #icon>
-                          <i class="az az-functions" />
-                        </template>
-                        Functions
-                      </NavigationMenu.Item>
-                      <NavigationMenu.Item
-                        layout="entry"
-                        href="https://example.com/products/cache/"
-                        description="Speed up content delivery"
-                        close-on-click
-                      >
-                        <template #icon>
-                          <i class="az az-cache" />
-                        </template>
-                        Cache
-                      </NavigationMenu.Item>
-                    </NavigationMenu.List>
-                    <div class="sm:hidden">
-                      <NavigationMenu.List label="Company">
-                        <NavigationMenu.Item
-                          layout="entry"
-                          href="https://example.com/contact/"
-                          description="Talk to the sales team"
-                          close-on-click
-                        >
-                          Contact
-                        </NavigationMenu.Item>
-                      </NavigationMenu.List>
-                    </div>
-                  </div>
-                </NavigationMenu.Content>
-              </NavigationMenu.Item>
-
-              <NavigationMenu.Item>
-                <NavigationMenu.Trigger href="https://example.com/pricing/">
-                  Pricing
-                </NavigationMenu.Trigger>
-              </NavigationMenu.Item>
-            </NavigationMenu.List>
-
-            <div class="ms-auto hidden items-center gap-(--spacing-xs) sm:flex">
-              <NavigationMenu.Trigger href="https://example.com/contact/">
-                Contact
-              </NavigationMenu.Trigger>
-            </div>
-          </div>
-
-          <NavigationMenu.Viewport
-            side="bottom"
-            align="start"
-            :side-offset="12"
-            arrow
-          />
-        </NavigationMenu>
-      </div>
-    </header>
-
-    <div
-      class="mx-auto flex max-w-(--container-2xl) flex-col items-center px-(--spacing-lg) py-(--spacing-2xl) text-center"
-    >
-      <h1 class="text-heading-lg text-(--text-default)">Build applications that run at the edge</h1>
-      <p class="mt-(--spacing-xl) text-body-sm text-(--text-muted)">
-        Deploy, secure and observe your applications on one platform.
-      </p>
-      <div class="mt-(--spacing-2xl) flex flex-wrap justify-center gap-(--spacing-sm)">
-        <Button label="Start for free" />
-        <Button
-          label="Talk to sales"
-          variant="secondary"
-        />
-      </div>
-    </div>
-  </div>
-</template>
-```
+- Default: `examples/navigation-menu/default.vue`

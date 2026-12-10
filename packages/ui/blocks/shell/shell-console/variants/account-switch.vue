@@ -15,6 +15,7 @@
 
 <template>
   <AccountSwitchPage
+    data-block="shell/shell-console"
     v-bind="props"
     v-model:open="switchOpen"
     @retry="(event) => emit('retry', event)"

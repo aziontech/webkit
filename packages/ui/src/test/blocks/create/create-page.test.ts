@@ -289,12 +289,25 @@ describe('create-page#CreateOrganization', () => {
     const name = screen.getByRole('textbox', { name: 'Name' })
     expect(screen.queryByText('This field is required.')).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(screen.getByText('This field is required.')).toBeTruthy()
-    expect(name.getAttribute('aria-describedby')).toBe('create-organization-name-message')
+    const message = screen.getByText('This field is required.')
+    expect(name.getAttribute('aria-describedby')).toContain(message.closest('[id]')?.id)
+    expect(name.getAttribute('aria-invalid')).toBe('true')
     await fireEvent.update(name, 'acme inc.')
     expect(screen.queryByText('This field is required.')).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(screen.getByText('You already belong to an organization with this name.')).toBeTruthy()
+  })
+
+  it('ties the HTTP ports message to its MultiSelect through the Field', async () => {
+    render(CreateService)
+    const ports = screen.getByRole('combobox', { name: 'HTTP ports' })
+    await userEvent.click(ports)
+    await userEvent.click(await waitFor(() => screen.getByRole('option', { name: /^80, default/ })))
+    await userEvent.keyboard('{Escape}')
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const message = await waitFor(() => screen.getByText('Select at least one HTTP port.'))
+    expect(ports.getAttribute('aria-invalid')).toBe('true')
+    expect(ports.getAttribute('aria-describedby')).toContain(message.closest('[id]')?.id)
   })
 
   it('closes an open Select on Escape without leaving the page', async () => {

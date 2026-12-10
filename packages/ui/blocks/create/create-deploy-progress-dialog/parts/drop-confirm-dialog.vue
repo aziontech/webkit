@@ -4,6 +4,7 @@
   import DialogDescription from '@aziontech/ui/dialog-description'
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
+  import FileSize from '@aziontech/ui/file-size'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -39,22 +40,12 @@
   /** Whether the dialog is open. */
   const open = defineModel<boolean>('open', { default: false })
 
-  const { formatNumber } = useLocale()
+  const { formatFileSize } = useLocale()
 
   const copy = computed<DeployProgressDialogCopy>(() => ({
     ...DEPLOY_PROGRESS_DIALOG_COPY,
     ...props.labels
   }))
-
-  const sizeFormat = (value: number) =>
-    formatNumber(value, {
-      style: 'unit',
-      unit: 'kilobyte',
-      unitDisplay: 'short',
-      maximumFractionDigits: 1
-    })
-
-  const formatSize = (bytes: number) => sizeFormat(bytes / 1000)
 
   const FILE_LIMIT = 100
   const shownFiles = sampleDroppedFiles.slice(0, FILE_LIMIT)
@@ -63,7 +54,7 @@
   const manifest = computed(() =>
     copy.value.dropManifest(
       sampleDroppedFiles.length,
-      formatSize(sampleDroppedFiles.reduce((total, file) => total + file.size, 0))
+      formatFileSize(sampleDroppedFiles.reduce((total, file) => total + file.size, 0))
     )
   )
 
@@ -74,6 +65,7 @@
 
 <template>
   <Dialog
+    data-block="create/create-deploy-progress-dialog"
     v-model:open="open"
     size="medium"
   >
@@ -135,8 +127,8 @@
                 >
                   {{ file.path }}
                 </span>
-                <span class="ms-auto shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                  {{ formatSize(file.size) }}
+                <span class="ms-auto shrink-0 text-body-xs text-(--text-muted)">
+                  <FileSize :bytes="file.size" />
                 </span>
               </li>
               <li

@@ -161,7 +161,9 @@
   const panels = computed(() =>
     panelDefinitions.flatMap((definition) => {
       const resources = lists.value[definition.key]
-      return resources ? [{ ...definition, label: copy.value[definition.key], resources }] : []
+      const label = copy.value[definition.key]
+      const noun = copy.value[`${definition.key}Noun`]
+      return resources ? [{ ...definition, label, noun, resources }] : []
     })
   )
   const firstAccess = computed(
@@ -174,6 +176,7 @@
 
 <template>
   <div
+    data-block="dashboard/dashboard-home"
     v-if="!firstAccess"
     data-layout-fill
     class="layout-column layout-boundary relative flex h-dvh flex-col justify-center-safe overflow-y-auto xl:justify-start"
@@ -222,6 +225,7 @@
   </div>
 
   <HomeFirstAccess
+    data-block="dashboard/dashboard-home"
     v-else
     :greeting="greetingText"
     :name="name"

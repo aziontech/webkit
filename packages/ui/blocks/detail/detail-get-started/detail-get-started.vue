@@ -137,7 +137,10 @@ jobs:
 </script>
 
 <template>
-  <div class="@container flex min-w-0 flex-col gap-(--spacing-md)">
+  <div
+    data-block="detail/detail-get-started"
+    class="@container flex min-w-0 flex-col gap-(--spacing-md)"
+  >
     <Subheader :title="copy.title">
       <template #description>
         {{ copy.descriptionLead }}
@@ -145,8 +148,7 @@ jobs:
           href="https://example.com/docs/cli"
           target="_blank"
           inline
-          >{{ copy.docsLink }}</Link
-        >.
+          >{{ copy.docsLink }}</Link>.
       </template>
       <template #actions>
         <ToggleGroup

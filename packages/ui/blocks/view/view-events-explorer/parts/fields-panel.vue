@@ -166,7 +166,7 @@
         :key="field.id"
         :field="field"
         checked
-        :count="fieldCounts[field.id]"
+        :count="fieldCounts[field.id] ?? 0"
         :filterable="canFilterField(field)"
         :events="events"
         :applied="filters[field.id] ?? []"
@@ -211,7 +211,7 @@
                 :key="field.id"
                 :field="field"
                 :checked="false"
-                :count="fieldCounts[field.id]"
+                :count="fieldCounts[field.id] ?? 0"
                 :filterable="canFilterField(field)"
                 :events="events"
                 :applied="filters[field.id] ?? []"

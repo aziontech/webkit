@@ -47,7 +47,10 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 min-w-0 flex-1 flex-col"
+  >
     <form
       class="flex min-h-0 min-w-0 flex-1 flex-col"
       :aria-label="copy.protocolsFormLabel"

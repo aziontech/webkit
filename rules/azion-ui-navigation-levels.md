@@ -40,6 +40,10 @@ the row's own page.
 - Put every product in the rail at level 1. A product with 3 or fewer resources lists them as rows
   under its name, on level 1. A product with more than 3 resources is one row that drills into
   level 2, where its resources are listed.
+- Count a product's resources, not the rows of a group. A group title of level 1 (Build, Secure,
+  Store, Observe) is a category of products, not a product: it holds as many product rows as the
+  category has. The threshold applies to the resource lists of one product, listed as rows under
+  that product's own row or behind its drill row.
 - Point each rail row at a page that needs no resource: a first-level page or a resource list.
 - Give a resource page one `PageTabs` row for its own pages, and nothing else that navigates.
 - Keep a resource to 7 or fewer tabs. More pages than that are grouped: related pages become

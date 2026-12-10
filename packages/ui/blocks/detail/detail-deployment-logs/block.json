@@ -35,6 +35,7 @@
     "página da implantação",
     "implantação na fila"
   ],
+  "products": ["Deployments"],
   "skills": ["azion-ui-states", "azion-ui-errors", "azion-ui-layout"],
   "primary": {
     "name": "Running",

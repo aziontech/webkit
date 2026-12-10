@@ -8,16 +8,21 @@
   defineOptions({ name: 'NoTablesState' })
 
   export interface NoTablesStateProps {
+    /** Why the tables cannot be listed; set, the pane says the tables are not available instead of claiming none exist. */
+    unavailableReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<NoTablesStateProps>(), {
+    unavailableReason: '',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     'create-table': [event: MouseEvent]
+    'open-editor': [event: MouseEvent]
+    'refresh-tables': [event: MouseEvent]
   }>()
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
@@ -28,13 +33,37 @@
     <EmptyState
       bordered
       size="medium"
-      icon="az az-table"
-      :title="copy.noTablesTitle"
-      :description="copy.noTablesDescription"
+      :icon="unavailableReason ? 'az az-database' : 'az az-table'"
+      :title="unavailableReason ? copy.tablesUnavailableTitle : copy.noTablesTitle"
+      :description="unavailableReason || copy.noTablesDescription"
       class="w-full max-w-(--container-2xl)"
     >
       <template #actions>
-        <div class="w-full md:w-fit">
+        <div
+          v-if="unavailableReason"
+          class="flex w-full flex-col gap-(--spacing-xs) md:w-fit md:flex-row"
+        >
+          <Button
+            :label="copy.openEditor"
+            icon="az az-code"
+            variant="secondary"
+            size="medium"
+            class="w-full"
+            @click="(event: MouseEvent) => emit('open-editor', event)"
+          />
+          <Button
+            :label="copy.retry"
+            icon="az az-refresh"
+            variant="outline"
+            size="medium"
+            class="w-full"
+            @click="(event: MouseEvent) => emit('refresh-tables', event)"
+          />
+        </div>
+        <div
+          v-else
+          class="w-full md:w-fit"
+        >
           <Button
             :label="copy.createTable"
             icon="az az-plus"

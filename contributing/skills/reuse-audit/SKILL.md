@@ -21,7 +21,7 @@ Before scaffolding, prove whatever logic the new component needs does not alread
 
 ## Inputs
 
-- The full text of `.specs/<name>.md` (to know what props/events/states the component needs).
+- At step 2 of the guide (research and reuse), before a spec exists: the request issue's intent, usage and acceptance criteria. At step 2 of `/component-create`: the full text of `.specs/<name>.md` (to know what props/events/states the component needs).
 - Read-only access to:
   - `packages/ui/src/composables/` (shared composables: `use-announcer`, `use-button-root`, `use-controllable`, `use-focus-trap`, …)
   - `packages/ui/src/components/<category>/` (siblings of the new component)

@@ -8,6 +8,7 @@
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, ref, watch } from 'vue'
 
+  import { useQueryEditorDeletes } from './composables/use-query-editor-deletes'
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './lib/query-editor-copy'
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
@@ -17,7 +18,7 @@
   import TableDefinition from './parts/table-definition.vue'
   import TablesSidebar from './parts/tables-sidebar.vue'
   import TemplatesDrawer from './parts/templates-drawer.vue'
-  import { sampleHistory, sampleSql, sampleTables } from './sample'
+  import { sampleDatabaseName, sampleHistory, sampleSql, sampleTables } from './sample'
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
@@ -42,6 +43,8 @@
   export type QueryEditorLabels = Partial<QueryEditorCopy>
 
   export interface QueryEditorProps {
+    /** The database name, the page's visually hidden h1 above the tabs. */
+    name?: string
     /** The database tables with their rows. Left out, the sample renders; pass an empty list for a database with none. */
     tables?: QueryEditorTable[]
     /** Past queries, newest first. Left out, the sample renders. */
@@ -54,6 +57,8 @@
     running?: boolean
     /** Why the selected table's rows could not load; a danger alert with Retry replaces the rows. */
     error?: string
+    /** Why the tables cannot be listed (no schema catalog answer); set, the Tables tab says they are not available, never that none exist. */
+    tablesUnavailableReason?: string
     /** The view of the selected table the pane opens on. */
     defaultTableView?: QueryEditorTableView
     /** Rows selected when the page opens, by row key. */
@@ -69,12 +74,14 @@
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
+    name: sampleDatabaseName,
     tables: undefined,
     history: undefined,
     result: undefined,
     loading: false,
     running: false,
     error: '',
+    tablesUnavailableReason: '',
     defaultTableView: 'data',
     defaultSelectedKeys: () => [],
     defaultTemplatesOpen: false,
@@ -109,8 +116,11 @@
     { value: 'editor', label: copy.value.tabEditor }
   ])
 
-  const tableSource = computed<QueryEditorTable[]>(
-    () => props.tables ?? (props.loading || props.error ? [] : sampleTables)
+  const tablesUnavailable = computed(() => props.tablesUnavailableReason !== '')
+  const tableSource = computed<QueryEditorTable[]>(() =>
+    tablesUnavailable.value
+      ? []
+      : (props.tables ?? (props.loading || props.error ? [] : sampleTables))
   )
   const tableList = ref<QueryEditorTable[]>([])
   watch(
@@ -130,20 +140,6 @@
     selectedTableId.value = id
     if (narrowViewport()) leftOpen.value = false
   }
-  const tablePendingDelete = ref<QueryEditorTable | null>(null)
-  const tableDeleteOpen = ref(false)
-  const onTableAction = (_event: Event, value: unknown, table: QueryEditorTable) => {
-    if (value !== 'delete') return
-    tablePendingDelete.value = table
-    tableDeleteOpen.value = true
-  }
-  const confirmTableDelete = (event: MouseEvent) => {
-    const table = tablePendingDelete.value
-    if (!table) return
-    tableDeleteOpen.value = false
-    emit('delete-table', event, table)
-  }
-
   const leftWidth = ref(288)
   const narrowViewport = () => Boolean(globalThis.matchMedia?.('(width < 48rem)').matches)
   const leftOpen = ref(true)
@@ -166,30 +162,20 @@
       ? [{ line: results.value.line, severity: 'danger', message: results.value.text }]
       : []
   )
-  const removeRows = (event: Event, table: QueryEditorTable, keys: Set<string>) => {
-    const rows = table.rows.filter((row) => keys.has(row.__k))
-    if (!rows.length) return
-    table.rows = table.rows.filter((row) => !keys.has(row.__k))
-    emit('delete-rows', event, { table, rows })
-  }
-  const rowsPendingDelete = ref<string[]>([])
-  const rowsDeleteOpen = ref(false)
-  const rowsDeleteCount = computed(() => rowsPendingDelete.value.length)
-  const askDeleteRows = (keys: string[]) => {
-    if (!keys.length) return
-    rowsPendingDelete.value = keys
-    rowsDeleteOpen.value = true
-  }
-  const deleteRow = (_event: MouseEvent, row: QueryEditorRow) => askDeleteRows([row.__k])
-  const deleteSelected = () => askDeleteRows([...selectedKeys.value])
-  const confirmRowsDelete = (event: MouseEvent) => {
-    const table = tableList.value.find((item) => item.id === selectedTable.value?.id)
-    const keys = new Set(rowsPendingDelete.value)
-    rowsDeleteOpen.value = false
-    if (!table || !keys.size) return
-    removeRows(event, table, keys)
-    selectedKeys.value = selectedKeys.value.filter((key) => !keys.has(key))
-  }
+  const {
+    tablePendingDelete,
+    tableDeleteOpen,
+    rowsDeleteOpen,
+    rowsDeleteCount,
+    onTableAction,
+    confirmTableDelete,
+    deleteRow,
+    deleteSelected,
+    confirmRowsDelete
+  } = useQueryEditorDeletes(tableList, selectedTable, selectedKeys, {
+    table: (event, table) => emit('delete-table', event, table),
+    rows: (event, table, rows) => emit('delete-rows', event, { table, rows })
+  })
 
   const historySource = computed<QueryEditorHistoryEntry[]>(
     () => props.history ?? (props.loading || props.error ? [] : sampleHistory)
@@ -253,9 +239,11 @@
 
 <template>
   <div
+    data-block="view/view-query-editor"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
+    <h1 class="sr-only">{{ name }}</h1>
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
         v-for="tab in tabs"
@@ -280,6 +268,7 @@
           :tables="tableList"
           :selected="selectedTable"
           :loading="loading"
+          :unavailable="tablesUnavailable"
           :default-search="defaultSearch"
           :labels="labels"
           @select="selectTable"
@@ -291,8 +280,11 @@
         <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
           <NoTablesState
             v-if="!selectedTable"
+            :unavailable-reason="tablesUnavailableReason"
             :labels="labels"
             @create-table="(event: MouseEvent) => emit('create-table', event)"
+            @open-editor="activeTab = 'editor'"
+            @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"
           />
 
           <div

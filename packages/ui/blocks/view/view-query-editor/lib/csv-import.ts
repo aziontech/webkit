@@ -40,7 +40,8 @@ export type ParsedCsv = { headers: string[]; rows: ImportRow[] } | { error: stri
 
 export function parseCsv(text: string, copy: QueryEditorCopy): ParsedCsv {
   const lines = text.split(/\r?\n/).filter((line) => line.trim())
-  const headers = lines.length ? splitCsvLine(lines[0]) : []
+  const [headerLine] = lines
+  const headers = headerLine ? splitCsvLine(headerLine) : []
   if (!headers.length || headers.some((header) => !header)) return { error: copy.csvHeaderMissing }
   if (lines.length < 2) return { error: copy.csvNoRows }
   const rows = lines.slice(1).map((line, index) => ({

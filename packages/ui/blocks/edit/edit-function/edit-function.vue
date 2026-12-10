@@ -13,9 +13,10 @@
 
   import { useFunctionFields } from './composables/use-function-fields'
   import { FUNCTION_COPY, type FunctionCopy } from './lib/function-copy'
-  import { documents, loadMonaco, plainCopy, tabs } from './lib/function-editor'
+  import { documents, emptyService, loadMonaco, plainCopy, tabs } from './lib/function-editor'
   import FunctionArguments from './parts/function-arguments.vue'
   import FunctionLeaveDialog from './parts/function-leave-dialog.vue'
+  import FunctionLoadState from './parts/function-load-state.vue'
   import FunctionSaveBar from './parts/function-save-bar.vue'
   import FunctionSettingsTab from './parts/function-settings-tab.vue'
   import { sampleFields, sampleService } from './sample'
@@ -98,10 +99,14 @@
     defaultDraft?: Partial<FunctionEditorService>
     /** Ids of the fields that open expanded. */
     defaultOpenKeys?: string[]
-    /** The save is in flight: the save bar stays, Save spins, Discard and the editors lock. */
+    /** The service is loading: skeleton lines hold the open tab, and no editor or save bar mounts. */
     loading?: boolean
-    /** Why the save failed, shown in a danger alert in the save bar; the edits are kept. */
+    /** Why the service could not load; a danger alert with Retry holds the open tab. */
     error?: string
+    /** The save is in flight: the save bar stays, Save spins, Discard and the editors lock. */
+    saving?: boolean
+    /** Why the save failed, shown in a danger alert in the save bar; the edits are kept. */
+    saveError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: FunctionEditorLabels
   }
@@ -116,12 +121,15 @@
     defaultOpenKeys: () => [],
     loading: false,
     error: '',
+    saving: false,
+    saveError: '',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: FunctionEditorValues]
     discard: [event: MouseEvent]
+    retry: [event: MouseEvent]
     'editor-ready': [editor: unknown]
   }>()
 
@@ -139,8 +147,13 @@
 
   const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 
-  const savedService = computed<FunctionEditorService>(() => props.service ?? sampleService)
-  const savedFields = computed<SchemaField[]>(() => props.fields ?? sampleFields)
+  const pending = computed(() => props.loading || props.error !== '')
+  const savedService = computed<FunctionEditorService>(
+    () => props.service ?? (pending.value ? emptyService : sampleService)
+  )
+  const savedFields = computed<SchemaField[]>(
+    () => props.fields ?? (pending.value ? [] : sampleFields)
+  )
 
   const split = () => Boolean(slots['code-panel'])
   const SPLIT_CLASS =
@@ -164,8 +177,8 @@
   })
   Object.assign(form, props.defaultDraft)
   const dirty = guard.isDirty
-  const saving = computed(() => props.loading)
-  const saveError = computed(() => props.error)
+  const saving = computed(() => props.saving)
+  const saveError = computed(() => props.saveError)
 
   watch(
     () => JSON.stringify({ service: savedService.value, fields: savedFields.value }),
@@ -177,9 +190,9 @@
   )
 
   watch(
-    () => props.loading,
+    () => props.saving,
     (now, before) => {
-      if (!before || now || props.error) return
+      if (!before || now || props.saveError) return
       guard.commit()
       toast.success(copy.value.savedToast(form.name))
     }
@@ -224,10 +237,11 @@
 
 <template>
   <div
+    data-block="edit/edit-function"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
-    <h1 class="sr-only">{{ form.name }}</h1>
+    <h1 class="sr-only">{{ pending ? copy.functionHeading : form.name }}</h1>
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
         v-for="tab in tabs(copy)"
@@ -236,7 +250,15 @@
         :label="tab.label"
       />
     </PageTabs>
+    <FunctionLoadState
+      v-if="pending"
+      :tab="activeTab"
+      :error="error"
+      :labels="labels"
+      @retry="(event: MouseEvent) => emit('retry', event)"
+    />
     <section
+      v-else
       :data-tab="activeTab"
       class="flex min-h-0 flex-1 flex-col overflow-auto data-[tab=code]:overflow-hidden"
     >
@@ -353,7 +375,7 @@
       </div>
     </section>
     <FunctionSaveBar
-      :open="dirty || saving"
+      :open="!pending && (dirty || saving)"
       :saving="saving"
       :error="saveError"
       :labels="labels"

@@ -6,10 +6,7 @@ export const TABLE_COPY = {
   createResource: 'Create resource',
   filterResources: 'Filter resources',
   retry: 'Retry',
-
-  refresh: 'Refresh',
-  downloadCsv: 'Download CSV',
-  preferencesTitle: 'Table preferences',
+  loadError: 'The resources could not load.',
 
   propertyName: 'Name',
   propertyAuthor: 'Author',

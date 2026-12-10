@@ -78,82 +78,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocFrame from '@aziontech/ui/doc-frame'
-</script>
-
-<template>
-  <DocFrame caption="Console, + Create">
-    <div
-      class="w-full rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
-    >
-      <p class="text-heading-xs text-(--text-default)">Create a workload</p>
-      <p class="pt-(--spacing-2xs) text-body-sm text-(--text-muted)">
-        Pick a template, or start from an empty project.
-      </p>
-    </div>
-  </DocFrame>
-</template>
-```
-
-### Media
-
-```vue
-<script setup>
-  import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
-  import placeholderImage from '@aziontech/ui/assets/placeholder-image.svg'
-  import DocFrame from '@aziontech/ui/doc-frame'
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-lg)">
-    <DocFrame
-      :src="placeholderImage"
-      :width="1200"
-      :height="800"
-      alt="Step 3 of Create application: the imported repository, the name, build and deploy commands, and the firewall toggle"
-    >
-      <template #caption>Console, <strong>Create application</strong> — step 3</template>
-    </DocFrame>
-    <DocFrame
-      :src="placeholderClip"
-      :width="640"
-      :height="400"
-      alt="Creating an application from a Git repository, start to step 3"
-      caption="The same flow, from the method to the deploy"
-    />
-  </div>
-</template>
-```
-
-### Autoplay
-
-```vue
-<script setup>
-  import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
-  import DocFrame from '@aziontech/ui/doc-frame'
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-lg)">
-    <DocFrame
-      :src="placeholderClip"
-      alt="Landing on step 3 of Create application"
-      autoplay
-      caption="Autoplay: muted, inline and looping, with a pause control"
-    />
-    <DocFrame caption="The same rule reaches a clip written by hand">
-      <video
-        autoplay
-        muted
-        :src="placeholderClip"
-        aria-label="Opening the Rules engine tab"
-        class="block h-auto w-full rounded-(--shape-control)"
-      ></video>
-    </DocFrame>
-  </div>
-</template>
-```
+- Default: `examples/doc-frame/default.vue`
+- Media: `examples/doc-frame/media.vue`
+- Autoplay: `examples/doc-frame/autoplay.vue`

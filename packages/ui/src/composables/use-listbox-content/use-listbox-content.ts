@@ -166,7 +166,7 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
   })
 
   onScopeDispose(() => {
-    document.removeEventListener('pointerdown', onDocumentPointerdown, true)
+    globalThis.document?.removeEventListener('pointerdown', onDocumentPointerdown, true)
   })
 
   return { onKeydown, navigate }

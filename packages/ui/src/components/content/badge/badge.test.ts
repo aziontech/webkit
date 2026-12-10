@@ -29,7 +29,7 @@ describe('Badge', () => {
     const valueEl = getByTestId('badge__label')
 
     expect(valueEl).toBeInTheDocument()
-    expect(valueEl).toHaveTextContent('99')
+    expect(valueEl).toMatchTextContent('99')
     expect(root).toContainElement(valueEl)
   })
 
@@ -49,10 +49,10 @@ describe('Badge', () => {
     })
 
     const root = getByTestId('badge')
-    expect(root).toHaveTextContent('slotted')
+    expect(root).toMatchTextContent('slotted')
     // slot present => v-if branch wins, value branch not rendered
     expect(queryByTestId('badge__label')).toBeNull()
-    expect(root).not.toHaveTextContent('fallback-ignored')
+    expect(root).not.toMatchTextContent('fallback-ignored')
   })
 
   it('honors a consumer-supplied data-testid on the root and derives the value sub-testid from it', () => {
@@ -62,7 +62,7 @@ describe('Badge', () => {
     })
 
     expect(getByTestId('my-badge')).toBeInTheDocument()
-    expect(getByTestId('my-badge__label')).toHaveTextContent('7')
+    expect(getByTestId('my-badge__label')).toMatchTextContent('7')
   })
 
   it('reflects severity and size on data-* attributes of the root', () => {
@@ -136,7 +136,7 @@ describe('Badge', () => {
   it('renders the composed Default story fixture', () => {
     const { getByTestId } = render(Default)
     const root = getByTestId('badge')
-    expect(root).toHaveTextContent('99')
+    expect(root).toMatchTextContent('99')
     expect(root).toHaveAttribute('data-variant', 'primary')
     expect(root).toHaveAttribute('data-size', 'medium')
   })

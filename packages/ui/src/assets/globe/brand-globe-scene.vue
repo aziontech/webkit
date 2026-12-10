@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Brand from '../../components/content/brand/brand.vue'
-  import SpinningGlobe from './spinning-globe.vue'
+  import NetworkMap from '../../components/content/network-map/network-map.vue'
 
   defineOptions({ name: 'BrandGlobeScene', inheritAttrs: false })
 </script>
@@ -11,7 +11,8 @@
     class="flex h-full w-full items-center justify-center p-(--spacing-xl)"
   >
     <div class="@container relative aspect-square w-full max-w-120">
-      <SpinningGlobe
+      <NetworkMap
+        projection="globe"
         animated
         density="none"
         :scale="1"
