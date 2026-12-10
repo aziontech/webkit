@@ -107,6 +107,30 @@ describe('Select', () => {
     )
   })
 
+  it('passes Ctrl Enter on the closed trigger to the page and never opens', async () => {
+    const { getByRole } = render(Host)
+    const trigger = getByRole('combobox')
+    const seen: { prevented: boolean; ctrl: boolean }[] = []
+    const onPage = (event: KeyboardEvent) => {
+      if (event.key === 'Enter')
+        seen.push({ prevented: event.defaultPrevented, ctrl: event.ctrlKey })
+    }
+    window.addEventListener('keydown', onPage)
+    const press = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true
+    })
+    trigger.dispatchEvent(press)
+    await nextTick()
+    window.removeEventListener('keydown', onPage)
+    expect(press.defaultPrevented).toBe(true)
+    expect(seen).toEqual([{ prevented: false, ctrl: true }])
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(document.body.querySelector('[role="listbox"]')).toBeNull()
+  })
+
   it('names the open list after the Field label', async () => {
     const view = render(Invalid)
     await nextTick()
