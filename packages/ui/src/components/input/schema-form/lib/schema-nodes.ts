@@ -87,7 +87,7 @@ const pickWidget = (
 }
 
 const isConst = (option: unknown): option is SchemaFormSchema =>
-  isRecord(option) && (typeof option.const === 'string' || typeof option.const === 'number')
+  isRecord(option) && (typeof option['const'] === 'string' || typeof option['const'] === 'number')
 
 const constChoices = (schema: SchemaFormSchema): SchemaFormSchema[] | null => {
   if (schema.enum?.length || discriminatorOf(schema) || !Array.isArray(schema.oneOf)) return null
