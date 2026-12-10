@@ -14,8 +14,10 @@ export type FixtureScenario =
   | 'navigation-menu-200-active'
   | 'sidebar-menu-1k-active'
   | 'timeline-1k-update'
+  | 'timeline-1k-update-event'
   | 'spark-chart-100-update'
   | 'doc-table-of-contents-1k-active'
+  | 'doc-table-of-contents-1k-hover'
   | 'table-1k-select'
   | 'dropdown-menu-1k-move'
   | 'context-menu-1k-move'
@@ -32,6 +34,12 @@ const STEPS = 20
 
 const keyDown = (key: string) =>
   document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+
+const hoverHeading = (index: number) =>
+  document
+    .querySelectorAll('[data-slot="doc-table-of-contents"] li[data-depth]')
+    .item(index)
+    ?.dispatchEvent(new PointerEvent('pointerenter'))
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -53,6 +61,11 @@ const SPECS: Record<FixtureScenario, FixtureSpec> = {
     lists: true,
     step: (state, i) => (state.value = `e${i % 10}.${i * 4}`)
   },
+  'timeline-1k-update-event': {
+    view: 'timeline-events',
+    lists: true,
+    step: (state, i) => (state.value = `e${i % 10}.${i * 4}`)
+  },
   'spark-chart-100-update': {
     view: 'spark-chart',
     lists: true,
@@ -63,6 +76,12 @@ const SPECS: Record<FixtureScenario, FixtureSpec> = {
     lists: true,
     state: { selectedKey: 'h0' },
     step: (state, i) => (state.selectedKey = `h${i * 40}`)
+  },
+  'doc-table-of-contents-1k-hover': {
+    view: 'doc-table-of-contents',
+    lists: true,
+    state: { selectedKey: 'h0' },
+    step: (_, i) => hoverHeading(i * 40)
   },
   'table-1k-select': {
     view: 'table',

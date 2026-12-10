@@ -6,9 +6,13 @@ export type ListScenario =
   | 'table-1k-select-one'
   | 'item-list-1k-update-one'
   | 'timeline-1k-update-one'
+  | 'timeline-1k-update-event'
+  | 'tabs-200-slots-switch'
   | 'dropdown-menu-1k-move'
   | 'dropdown-menu-1k-items-move'
   | 'context-menu-1k-move'
+  | 'dropdown-menu-1k-reposition'
+  | 'context-menu-1k-reposition'
   | 'navigation-menu-200-hover'
   | 'navigation-menu-200-active'
   | 'log-viewer-1k-update-one'
@@ -18,6 +22,7 @@ export type ListScenario =
   | 'chart-1k-active'
   | 'map-chart-1k-active'
   | 'doc-table-of-contents-1k-active'
+  | 'doc-table-of-contents-1k-hover'
 
 let before: string | null = null
 
@@ -39,15 +44,31 @@ const moveDown: Pick<UpdateCase, 'change' | 'changed'> = {
   changed: () => focusedText() !== before
 }
 
-const hoverLink = (index: number) =>
+const hoverLink = (index: number): void => {
   document
     .querySelectorAll('[data-slot="navigation-menu-link"]')
     .item(index)
     ?.dispatchEvent(new PointerEvent('pointerenter'))
+}
 
 const selectorPlace = () =>
   document.querySelector<HTMLElement>('[data-testid="navigation-menu-list__selector"]')?.style
     .translate ?? null
+
+const hoverHeading = (index: number): void => {
+  document
+    .querySelectorAll('[data-slot="doc-table-of-contents"] li[data-depth]')
+    .item(index)
+    ?.dispatchEvent(new PointerEvent('pointerenter'))
+}
+
+const highlightPlace = () =>
+  document.querySelector<HTMLElement>('[data-testid="doc-table-of-contents__highlight"]')?.style
+    .translate ?? null
+
+const reposition = (): void => {
+  window.dispatchEvent(new Event('resize'))
+}
 
 const openMenu = async (state: RenderUpdatesState) => {
   state.open = true
@@ -75,6 +96,23 @@ export const LIST_CASES: Record<ListScenario, UpdateCase> = {
     open: () => {},
     change: (state) => (state.value = 'e5.50')
   },
+  'timeline-1k-update-event': {
+    view: 'timeline-events',
+    lists: true,
+    open: () => {},
+    change: (state) => (state.value = 'e5.50'),
+    changed: () => document.querySelectorAll('[data-severity="danger"]').length === 1
+  },
+  'tabs-200-slots-switch': {
+    view: 'tabs-slots',
+    lists: true,
+    state: { value: 't1' },
+    open: () => {},
+    change: (state) => (state.value = 't100'),
+    changed: () =>
+      document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim() ===
+      'Tab 100'
+  },
   'dropdown-menu-1k-move': {
     view: 'dropdown-menu',
     lists: true,
@@ -92,6 +130,18 @@ export const LIST_CASES: Record<ListScenario, UpdateCase> = {
     lists: true,
     open: openMenu,
     ...moveDown
+  },
+  'dropdown-menu-1k-reposition': {
+    view: 'dropdown-menu',
+    lists: true,
+    open: openMenu,
+    change: reposition
+  },
+  'context-menu-1k-reposition': {
+    view: 'context-menu',
+    lists: true,
+    open: openMenu,
+    change: reposition
   },
   'navigation-menu-200-hover': {
     view: 'navigation-menu',
@@ -158,5 +208,16 @@ export const LIST_CASES: Record<ListScenario, UpdateCase> = {
     open: () => {},
     state: { selectedKey: 'h1' },
     change: (state) => (state.selectedKey = 'h500')
+  },
+  'doc-table-of-contents-1k-hover': {
+    view: 'doc-table-of-contents',
+    lists: true,
+    state: { selectedKey: 'h1' },
+    open: () => hoverHeading(1),
+    change: () => {
+      before = highlightPlace()
+      hoverHeading(500)
+    },
+    changed: () => highlightPlace() !== before
   }
 }

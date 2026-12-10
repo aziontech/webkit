@@ -167,3 +167,92 @@ Each update is 20 changes. Two stand out and are left for a later lane (F12-NV-3
 spends 16 ms a change for 11 component updates, because the 10 groups whose slot reads the loop
 variable run again and rebuild their 100 items' vnodes; DocTableOfContents spends 6 ms a change
 for 2 updates, because one component draws all 1k entries.
+
+## Lane list-perf: state written outside the render (2026-12-10)
+
+Run phase 1-2, lane list-perf; decisions F12-LP-1 to F12-LP-4. This lane picks up the two
+components F12-NV-3 left open, then scans the kit for the same pattern: a component whose render
+reads a value that changes often (a highlight's place, a panel's position) beside the slot that
+holds every item, so each change runs that slot again.
+
+### DocTableOfContents
+
+One component draws every entry. Two things re-ran all 1k of them: the hover highlight's style was
+bound in the render, and each active move rebuilt and compared every entry's vnode. The highlight's
+style is now written from a watcher on its element (the NavigationMenu fix of F12-PF-1), and each
+entry is memoized on its record, its text, its depth, its index and whether it is active, so an
+active move builds only the two entries that change.
+
+| Measure (1k headings, this host) | Before    | After   |
+| -------------------------------- | --------- | ------- |
+| Hover another heading (updates)  | 1         | 0       |
+| Move the active heading 20 times | 116.3 ms  | 27.1 ms |
+| Hover 20 headings                | not timed | 5.2 ms  |
+
+An active move still counts 2 updates (the app and the component, whose `activeId` prop changed);
+the gain is the work inside that one update.
+
+### Timeline: nothing to fix in the component
+
+The 10 groups of `timeline-1k-update-one` run again because the fixture's slot compares every
+item's key with one shared value, so every group's render subscribes to that value. Timeline has
+no key prop to move, the way NavigationMenu's `activeKey` moved the current page, and its groups
+render nothing but the slot. When each event is its own reactive record, the usual shape of an
+app's data, changing one event re-renders its group and its item only:
+
+| Measure (1k events, 10 groups)        | Shared value in the slot | One record per event |
+| ------------------------------------- | ------------------------ | -------------------- |
+| Change one event (updates)            | 11                       | 2                    |
+| Change one event 20 times (this host) | 377.5 ms                 | 91.8 ms              |
+
+The new scenario `timeline-1k-update-event` pins the record shape; the old one stays as the cost of
+the shared value. A data-driven `items` mode would let the component own the groups, but nothing
+asks for one, so the lane adds no API.
+
+### Tabs.List
+
+`Tabs.List` bound its sliding indicator's style in its render beside `<slot />`, so switching tabs
+re-rendered the list and ran its slot again. When the app writes each trigger's label in the
+trigger's slot inside a `v-for`, Vue marks those slots dynamic and every trigger re-rendered. The
+indicator's style is now written from a watcher.
+
+| Measure (200 tabs)                                 | Before | After |
+| -------------------------------------------------- | ------ | ----- |
+| Switch tab, labels as props (updates)              | 5      | 4     |
+| Switch tab, labels in the trigger's slot (updates) | 205    | 4     |
+
+### Overlay panels: the position outside the render
+
+`usePlacement` returns the panel's position as a style the panel binds in its render. Every
+re-anchor (a resize, a page scroll for a panel that follows the page, the panel growing as its
+rows reveal) gave a new style object, so the panel re-rendered and ran its slot: for a composed
+list, every item whose slot reads the loop variable. A new composable in the same folder,
+`usePanelStyleWriter`, writes that style onto the panel element instead (setting each property,
+removing the ones the next style drops), and Select, MultiSelect, DropdownMenu and ContextMenu
+use it. Their other inline styles (Select's width) stay bound.
+
+| Re-anchor an open panel after a resize (updates) | Before | After |
+| ------------------------------------------------ | ------ | ----- |
+| Select, 1k composed options                      | 67     | 0     |
+| DropdownMenu, 1k composed items in 20 groups     | 23     | 0     |
+| ContextMenu, 1k composed items in 20 groups      | 23     | 0     |
+
+Popover, HoverCard, Tooltip, DatePicker and Combobox keep the bound style: their content is small,
+and Popover's spec describes the content binding it.
+
+### The rest of the scan
+
+The data modes of Select, MultiSelect, Command and DropdownMenu build their groups from item data
+only; the selection and highlight are read inside each item, so a state change never runs a
+group's slot (their scenarios stay at 0 to 4 updates). ToggleGroup also binds its indicator in its
+render, but it draws its few options itself, with no slot. TransferList's panel draws its rows
+itself (3 updates on a selection) and is left as it is.
+
+### Budgets
+
+Count scenarios, all failing on the code before this lane: `doc-table-of-contents-1k-hover` 0,
+`tabs-200-slots-switch` 4, `tabs-200-switch` 4 (was 7), `select-1k-reposition`,
+`dropdown-menu-1k-reposition` and `context-menu-1k-reposition` 0, and `timeline-1k-update-event` 2.
+Timings, medians of three runs on the loaded host (calibration about ×1.85), budgets three times
+the median scaled to the host with the 25 ms floor: `doc-table-of-contents-1k-active` update 200 →
+45, `doc-table-of-contents-1k-hover` 160 / 25, `timeline-1k-update-event` 260 / 150.

@@ -1,5 +1,14 @@
 <script setup lang="ts">
-  import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
+  import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    useAttrs,
+    watch,
+    watchEffect
+  } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -75,6 +84,7 @@
   const listEl = ref<HTMLElement | null>(null)
   const probeEl = ref<SVGPathElement | null>(null)
   const entryEls = ref<HTMLElement[]>([])
+  const highlightEl = ref<HTMLElement | null>(null)
 
   const highlight = ref({ top: 0, left: 0, width: 0, height: 0 })
   const highlighting = ref(false)
@@ -86,6 +96,10 @@
     height: `${highlight.value.height}px`,
     opacity: highlighting.value ? '1' : '0'
   }))
+
+  watchEffect(() => {
+    if (highlightEl.value) Object.assign(highlightEl.value.style, highlightStyle.value)
+  })
 
   function moveHighlight(index: number) {
     const list = listEl.value
@@ -245,9 +259,9 @@
         </svg>
 
         <span
+          ref="highlightEl"
           aria-hidden="true"
           :data-testid="`${testId}__highlight`"
-          :style="highlightStyle"
           :class="HIGHLIGHT_CLASS"
         />
 
@@ -259,6 +273,7 @@
           <li
             v-for="(item, index) in items"
             :key="item.id"
+            v-memo="[item, item.text, item.depth, item.id === activeId, index]"
             :ref="
               (element) => {
                 if (element) entryEls[index] = element as HTMLElement

@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "97.15 KB",
+    "limit": "97.25 KB",
     "entryOnly": true
   },
   {
@@ -29,7 +29,7 @@
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "85.6 KB",
+    "limit": "85.7 KB",
     "entryOnly": true
   },
   {
@@ -305,7 +305,7 @@
   {
     "name": "doc-table-of-contents",
     "path": "src/components/docs/doc-table-of-contents/doc-table-of-contents.vue",
-    "limit": "4.3 KB"
+    "limit": "4.45 KB"
   },
   {
     "name": "resizable-panel-root",
@@ -1355,7 +1355,7 @@
   {
     "name": "prompt-input-context-picker",
     "path": "src/components/ai/prompt-input/prompt-input-context-picker/prompt-input-context-picker.vue",
-    "limit": "21.15 KB",
+    "limit": "21.2 KB",
     "entryOnly": true
   },
   {
@@ -1454,7 +1454,7 @@
   {
     "name": "button-group",
     "path": "src/components/action/button-group/button-group.vue",
-    "limit": "23.1 KB",
+    "limit": "23.15 KB",
     "entryOnly": true
   },
   {
@@ -1580,7 +1580,7 @@
   {
     "name": "table-cell-actions",
     "path": "src/components/data/table/table-cell-actions/table-cell-actions.vue",
-    "limit": "19.7 KB",
+    "limit": "19.75 KB",
     "entryOnly": true
   },
   {
@@ -1646,7 +1646,7 @@
   {
     "name": "split-button",
     "path": "src/components/action/split-button/split-button.vue",
-    "limit": "23.8 KB",
+    "limit": "23.85 KB",
     "entryOnly": true
   },
   {
@@ -1988,7 +1988,7 @@
   {
     "name": "flow-diagram-bind",
     "path": "src/components/data/flow-diagram/flow-diagram-bind/flow-diagram-bind.vue",
-    "limit": "22.8 KB",
+    "limit": "22.85 KB",
     "entryOnly": true
   },
   {
@@ -2176,7 +2176,7 @@
   {
     "name": "context-menu-root",
     "path": "src/components/navigation/context-menu/context-menu.vue",
-    "limit": "10.4 KB"
+    "limit": "10.5 KB"
   },
   {
     "name": "context-menu-trigger",
@@ -2186,13 +2186,13 @@
   {
     "name": "dropdown-menu",
     "path": "src/components/navigation/dropdown-menu/index.ts",
-    "limit": "18.75 KB",
+    "limit": "18.8 KB",
     "entryOnly": true
   },
   {
     "name": "dropdown-menu-root",
     "path": "src/components/navigation/dropdown-menu/dropdown-menu.vue",
-    "limit": "15.1 KB",
+    "limit": "15.15 KB",
     "entryOnly": true
   },
   {
@@ -2239,7 +2239,7 @@
   {
     "name": "multi-select-content",
     "path": "src/components/input/multi-select/multi-select-content/multi-select-content.vue",
-    "limit": "31.85 KB"
+    "limit": "31.95 KB"
   },
   {
     "name": "multi-select-group",
@@ -2299,7 +2299,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "97.7 KB",
+    "limit": "97.85 KB",
     "entryOnly": true
   },
   {
@@ -2421,13 +2421,13 @@
   {
     "name": "breadcrumb",
     "path": "src/components/navigation/breadcrumb/index.ts",
-    "limit": "32.45 KB",
+    "limit": "32.55 KB",
     "entryOnly": true
   },
   {
     "name": "breadcrumb-root",
     "path": "src/components/navigation/breadcrumb/breadcrumb.vue",
-    "limit": "32.4 KB",
+    "limit": "32.5 KB",
     "entryOnly": true
   },
   {

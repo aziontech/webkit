@@ -1730,6 +1730,9 @@ describe('runtime budgets (perf-budgets.json)', { timeout: 60_000 }, () => {
   it('Timeline with 1k items in 10 groups: change one item 20 times', async () => {
     check('timeline-1k-update', await measure(() => fixtureCase('timeline-1k-update')))
   })
+  it('Timeline with 1k event records in 10 groups: change one event 20 times', async () => {
+    check('timeline-1k-update-event', await measure(() => fixtureCase('timeline-1k-update-event')))
+  })
   it('SparkChart x100: change one chart 20 times', async () => {
     check('spark-chart-100-update', await measure(() => fixtureCase('spark-chart-100-update')))
   })
@@ -1737,6 +1740,12 @@ describe('runtime budgets (perf-budgets.json)', { timeout: 60_000 }, () => {
     check(
       'doc-table-of-contents-1k-active',
       await measure(() => fixtureCase('doc-table-of-contents-1k-active'))
+    )
+  })
+  it('DocTableOfContents with 1k headings: hover 20 of them', async () => {
+    check(
+      'doc-table-of-contents-1k-hover',
+      await measure(() => fixtureCase('doc-table-of-contents-1k-hover'))
     )
   })
   it('Table with 1k composed rows memoized: select another row 20 times', async () => {
