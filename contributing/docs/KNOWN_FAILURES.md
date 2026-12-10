@@ -17,7 +17,8 @@ CI= PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec vitest run <test file> -t
 
 ## Pre-existing failures
 
-Fail on every run, alone too. None today: run R1 lane F2 fixed the last three (A7-032 and A7-004).
+Fail on every run, alone too. None today: run R1 lane F2 fixed the last three (A7-032 and A7-004), and
+phase 1-2 lane KF2 fixed the last nine that the full suite still showed (decisions F12-KF2-1 to F12-KF2-4).
 
 ## WAI-ARIA pattern exceptions
 
@@ -25,7 +26,7 @@ A component test passes `known` to its pattern check (`packages/ui/src/test/patt
 the component breaks on purpose or until a listed fix lands. The check still runs every other rule.
 Remove the row and the `known` entry in the commit that fixes it.
 
-| Test                                                                             | Rule              | Reason                                                                                                                                     | Status (checked 2026-11-27) |
+| Test                                                                             | Rule              | Reason                                                                                                                                     | Status (checked 2026-12-10) |
 | -------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
 | `src/components/data/property-filter/property-filter.test.ts` › combobox pattern | `combobox-select` | Enter on a property keeps the list open: the filter goes on to its operator and value steps, like Cloudscape's property filter. By design. | Kept.                       |
 | `src/components/navigation/page-tabs/page-tabs.test.ts` › tabs pattern           | `tab-controls`    | PageTabs switches the page below it; the page, not the component, renders the content, so there is no `tabpanel` for `aria-controls`.      | Kept.                       |
@@ -46,14 +47,14 @@ Remove the row and the skip in the commit that fixes it.
 Pass alone, fail now and then in a full or sharded run on a busy host. Re-run the file alone before
 treating one of these as a regression.
 
-| Test                                                                                                      | Symptom in the failing run                                                                                                                                                                                                                           | Status (checked 2026-12-05)                                                                                                                            |
-| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/components/overlay/hover-card/hover-card.test.ts` › `mounts 1,000 closed triggers quickly` (Firefox) | `expected 1543 to be less than 1500`: a fixed 1.5 s wall-clock budget, read twice on Firefox in the Playwright container while the host load average was 25 to 35.                                                                                   | Open. Seen by run R4 lane bugs-b; not changed there (out of its list). Scale it by the calibration in `src/test/performance.test.ts` or move it there. |
-| `src/test/hydration-node.test.ts` › `examples/sources/open.vue`                                           | Generic hydration mismatch with no detail, only in the full file; passes alone. Fails the same way on d3dd45282 (before run R4), so it is older than R4. Sources lazy-loads its menu; the order of the earlier examples in the file seems to matter. |
-| `src/test/performance.test.ts` › `Command with 1k composed items in 20 groups`                            | 1636 ms against 1445 ms in the run R4 integration pass, passes filtered alone; no R4 lane touched Command.                                                                                                                                           |
-| `src/test/font-fallback.test.ts` (every weight)                                                           | Fails on a host with none of the local faces the fallback lists (Liberation Sans, Arimo, Arial, Helvetica); run it in the Playwright container or install `liberation-sans-fonts`. Not load: a host setup gap.                                       |
+| Test                                                                           | Symptom in the failing run                                                                                                                               | Status (checked 2026-12-10)                                                   |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `src/test/performance.test.ts` › `Command with 1k composed items in 20 groups` | 1636 ms against 1445 ms in the run R4 integration pass, passes filtered alone; no R4 lane touched Command. The budget already scales by the calibration. | Open. Load, not code: phase 1-2 lane KF2 found no change to make (F12-KF2-5). |
 
-Before this row, run R4 lane bugs-b (2026-12-05, decisions R4-BB-7 to R4-BB-9) made the last ten
+Phase 1-2 lane KF2 (2026-12-10) closed three rows: the HoverCard 1,000-trigger budget now asserts on
+Chromium only, like every runtime budget (F12-KF2-5); `hydration-node` › `sources/open` was a real
+DropdownMenu mismatch (F12-KF2-2); `font-fallback` skips outside CI on a host with no Arial-class
+local face and still fails in CI (F12-KF2-1). Before that, run R4 lane bugs-b (2026-12-05, decisions R4-BB-7 to R4-BB-9) made the last ten
 deterministic or found them already fixed (none of them is listed any more): HoverCard close delay, Avatar marble, Tracker 1k budget,
 Firefox OtpInput Backspace, WebKit MapChart walk, the Safari-engine 320 px reflow of
 `doc-changelog-entry/releases`, the dashboard DropdownMenu click on the Safari engine, the engines

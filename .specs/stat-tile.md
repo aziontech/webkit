@@ -3,10 +3,10 @@ name: stat-tile
 category: chart
 structure: monolithic
 status: implemented
-checksum: 91ffd8471bc3f6057b81998e9e19572b432d594f963c9fdbd0b6998c4dd20b80
-spec_version: 13
+checksum: 55ee9a4b55a01826b0974a31b854809fee3f093c734dd195f460dddd0dd44de7
+spec_version: 14
 created: 2026-10-20
-last_updated: 2026-12-04
+last_updated: 2026-12-10
 ---
 
 # StatTile — Component Spec
@@ -109,9 +109,9 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 
 ## States
 
-- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash over the placeholder band marked No data; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Couldn't load (or, on a tile with no `trend`, beside the figure), never No data, neutral because the page's one danger `Alert` explains it and offers Retry (A5-F12-2). No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
-- Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null, over a dash; `error` ("Couldn't load", neutral, because the danger `Alert` that explains the failure and offers Retry belongs to the page, A5-F12-2) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Couldn't load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
-- When the band shows: always for `no-data`; for `error` and the other kinds when `trend` is not empty (a tile with no `trend` that fails keeps its height: a dash and the Couldn't load `Tag` in its delta slot, R1-F2-1) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has()`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
+- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash, over the placeholder band marked No data when the tile or its group draws bands; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Couldn't load (or, on a tile with no `trend`, beside the figure), never No data, neutral because the page's one danger `Alert` explains it and offers Retry (A5-F12-2). No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
+- Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null and the tile has a `trend` (or a sibling in its group shows a band), under the dash; `error` ("Couldn't load", neutral, because the danger `Alert` that explains the failure and offers Retry belongs to the page, A5-F12-2) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Couldn't load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
+- When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (F12-PV-4, console review V2.1) (a tile with no `trend` that fails keeps its height: a dash and the Couldn't load `Tag` in its delta slot, R1-F2-1) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has()`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
 - Why a placeholder curve (reverses FR07, owner 2026-11-22): a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row. The curve is the reference systems' chart-shaped placeholder (Carbon Charts skeletons, Infragistics skeleton charts, Dynatrace chart states, Preline chart-shaped empty states); it is gray, faint and always labelled, so it does not read as data.
 - The delta `Tag` severity follows the trend: `success` when good, `danger` when bad, `neutral` when flat
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
@@ -133,16 +133,16 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 
 ## Tokens
 
-| Region           | Token (TOKENS.md)                                                                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region           | Token (TOKENS.md)                                                                                                                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | surface          | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`; grouped: no surface, `var(--border-default)` end and bottom dividers; misplaced in a ChartCard: no border, radius or surface |
-| label            | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                 |
-| figure           | `mono`: `.text-big-number-sm`; `sans`: `.text-heading-lg`; `var(--text-default)`                                                                                                      |
-| unit             | `mono`: `.text-body-xs`; `sans`: `.text-body-md`; `var(--text-muted)`                                                                                                                 |
-| delta            | `tag` at `size="small"` (`success` / `danger` / `neutral`); period in `.text-label-sm`, `var(--text-muted)`                                                                           |
-| sparkline        | `spark-chart` at `size="medium"`, area variant, `var(--chart-series-1)`, edge to edge, oldest point at the inline start (mirrored under `dir="rtl"`)                                                                                                 |
-| placeholder band | `spark-chart` `color="other"` (`--chart-series-other`) at 40% opacity, `tag` `severity="neutral"` at `size="small"`                                                                   |
-| spacing          | `var(--spacing-2xs)`, `var(--spacing-xs)`, `var(--spacing-md)`                                                                                                                        |
+| label            | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                           |
+| figure           | `mono`: `.text-big-number-sm`; `sans`: `.text-heading-lg`; `var(--text-default)`                                                                                                                |
+| unit             | `mono`: `.text-body-xs`; `sans`: `.text-body-md`; `var(--text-muted)`                                                                                                                           |
+| delta            | `tag` at `size="small"` (`success` / `danger` / `neutral`); period in `.text-label-sm`, `var(--text-muted)`                                                                                     |
+| sparkline        | `spark-chart` at `size="medium"`, area variant, `var(--chart-series-1)`, edge to edge, oldest point at the inline start (mirrored under `dir="rtl"`)                                            |
+| placeholder band | `spark-chart` `color="other"` (`--chart-series-other`) at 40% opacity, `tag` `severity="neutral"` at `size="small"`                                                                             |
+| spacing          | `var(--spacing-2xs)`, `var(--spacing-xs)`, `var(--spacing-md)`                                                                                                                                  |
 
 ## Theme gaps
 
@@ -166,7 +166,7 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 - Deltas — composite: a good rise, a bad rise with `inverse`, a flat change, no delta.
 - CountUp — a value that changes on a button press; excluded from visual regression because the count-up is timer driven, Default is its static sibling.
 - Loading — `loading`.
-- Empty — `value` null with no delta and no trend: a dash, announced as No value, over the gray placeholder curve marked No data.
+- Empty — `value` null with no delta: with no `trend` a dash alone, announced as No value, at the height of a chartless tile; with a `trend` (a row of nulls) the dash sits over the gray placeholder curve marked No data. Composite, justified because the two empty shapes differ only by `trend`.
 - NotEnoughData — a trend with one point: the gray placeholder curve marked Not enough data.
 - Variants — composite: the same figures with `variant="mono"` and `variant="sans"`; justified because the figure face is the prop and only a side-by-side row shows both.
 - Markdown — the same data as a `<StatTile>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).

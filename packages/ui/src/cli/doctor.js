@@ -21,6 +21,7 @@ import {
   themeImportCheck
 } from './doctor/css-checks.js'
 import { gitHooksCheck } from './doctor/git-hooks.js'
+import { nuxtPropsTypeCheck } from './doctor/nuxt-checks.js'
 import { listSrcFiles, parsedPackage, readText } from './doctor/project.js'
 import {
   dependencyVersionsCheck,
@@ -57,6 +58,7 @@ const CHECKS = [
   lintPluginCheck,
   configProviderCheck,
   toastCheck,
+  nuxtPropsTypeCheck,
   dependencyVersionsCheck,
   typescriptCheck,
   vueTscCheck,

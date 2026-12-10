@@ -141,7 +141,8 @@
     {
       "name": "UnsavedChanges",
       "summary": "The policy Settings tab after Debug rules was switched on: the bar is up and the Settings tab carries the unsaved-changes dot. Discard restores the record and the bar leaves, Save holds its loading state and then leaves. Switching tabs while dirty asks first, through `useUnsavedChanges`: Keep editing, Discard changes, or Save changes and go.",
-      "file": "variants/unsaved-changes.vue"
+      "file": "variants/unsaved-changes.vue",
+      "visual": true
     },
     {
       "name": "Saving",
@@ -168,7 +169,8 @@
     {
       "name": "DangerZone",
       "summary": "The settings page ending with the Danger zone band: a flush card row for Delete this project with a danger button. The confirmation dialog warns that it cannot be undone, links to the docs, and enables Delete only when the typed name matches exactly (`ConfirmDialog` `confirmation-phrase`), and Delete holds its loading state while the request runs.",
-      "file": "variants/danger-zone.vue"
+      "file": "variants/danger-zone.vue",
+      "visual": true
     },
     {
       "name": "CacheSettings",

@@ -66,10 +66,19 @@ export function usePropertyFilterDraft(
     return true
   }
 
+  const propertyNamed = (typed: string): FilteringProperty | undefined => {
+    const needle = typed.toLocaleLowerCase()
+    return toValue(options.properties).find(
+      (p) => p.label.toLocaleLowerCase() === needle || p.key.toLocaleLowerCase() === needle
+    )
+  }
+
   const commitTyped = (): void => {
     const { property, operator, value } = parsed.value
     const typed = toValue(options.draft).trim()
-    if (property && operator && value) addToken({ propertyKey: property.key, operator, value })
+    const named = operator ? undefined : propertyNamed(typed)
+    if (named) options.setDraft(`${named.label} `)
+    else if (property && operator && value) addToken({ propertyKey: property.key, operator, value })
     else if (!property && typed && toValue(options.freeText))
       addToken({ operator: ':', value: typed })
   }

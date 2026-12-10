@@ -42,7 +42,7 @@ Usage:
   npx @aziontech/ui init [options]
   npx @aziontech/ui add <block-id> [--variant <name>] [--dest <dir|file.vue>] [options]
   npx @aziontech/ui remove <block-id|path> [--dry-run] [--json]
-  npx @aziontech/ui diff <block-id|path> [--json]
+  npx @aziontech/ui diff <block-id|path> [--accept] [--json]
   npx @aziontech/ui search <query> [--json]
   npx @aziontech/ui view <id> [--variant <name>] [--example <name>] [--json]
   npx @aziontech/ui check [--json] [--max-warnings <n>] [--no-lint] [--url <url,...>]
@@ -68,6 +68,10 @@ Commands:
                    entry. Lists the app files that still import it and the route to drop.
                    --dry-run prints what would be deleted.
   diff            Compare a copied block with the canonical one of the installed version.
+                   --accept records the installed canonical files as the block's
+                   baseline in azion-ui.blocks.json, once you have reviewed the change
+                   (merged it, or your own fix already matches it); check stops
+                   reporting drift for it.
   search          Find blocks, components and examples by plain words.
   view            Show a block (guidelines, variants, SFC) or a component (API, examples).
   check           CI gate: doctor + v5 names + unknown imports + ESLint + Stylelint
@@ -125,7 +129,8 @@ Options (diff, search, view, check):
   --url <url,...>   check: also open these running routes in Chromium (the project's
                     Playwright) and fail on navigation levels that repeat a route or
                     disagree on the current page (rule azion-ui-navigation-levels).
-  diff exits 0 when the copy matches the canonical block, 1 when it differs.
+  diff exits 0 when the copy matches the canonical block, 1 when it differs;
+  diff --accept exits 0 once the baseline is recorded.
 
 Options (report):
   --format <markdown|json>   Output format (default: markdown).

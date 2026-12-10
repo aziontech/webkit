@@ -10,6 +10,7 @@
   } from '../create-deploy-drawer.vue'
   import { listFormat } from '../lib/list-format'
   import {
+    type DeployDrawerReach,
     sampleDefaultValues,
     sampleEnvironmentEntries,
     sampleEnvironmentReach,
@@ -31,10 +32,13 @@
 
   const versionOf = (values: DeployDrawerValues) => {
     const service = sampleResources[0]
+    if (!service) return ''
     return service.versions.find((entry) => entry.id === values.versions[service.key])?.name ?? ''
   }
 
-  const reachOf = (name: string) => sampleEnvironmentReach[name]
+  const emptyReach: DeployDrawerReach = { settings: '', replaced: '', groups: [] }
+
+  const reachOf = (name: string) => sampleEnvironmentReach[name] ?? emptyReach
 
   const current = computed(() => reachOf(environment.value))
 

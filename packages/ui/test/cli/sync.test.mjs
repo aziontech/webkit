@@ -404,6 +404,30 @@ test('the Claude Code adapter is pointers only: .claude/ skills and agents, CLAU
   }
 })
 
+test('a skill folder ships whole: reference files go to .agents/ beside SKILL.md, never to .claude/', () => {
+  const project = makeProject()
+  const templatesDir = makeTemplatesDir()
+  try {
+    mkdirSync(join(templatesDir, 'skills/azion-ui-sample/references'), { recursive: true })
+    writeFileSync(
+      join(templatesDir, 'skills/azion-ui-sample/references/product-map.md'),
+      '# Product map\n\nOne row per product.\n'
+    )
+    mkdirSync(join(project, '.claude'))
+    const plan = planSync(project, { templatesDir, version: VERSION })
+    const rel = 'skills/azion-ui-sample/references/product-map.md'
+    assert.equal(entryFor(plan, rel)?.state, 'missing')
+    assert.equal(entryFor(plan, rel, '.claude'), undefined)
+    applyPlan(project, plan.actions)
+    assert.match(readFileSync(join(project, '.agents', rel), 'utf8'), /One row per product\./)
+    assert.equal(existsSync(join(project, '.claude', rel)), false)
+    assert.equal(planSync(project, { templatesDir, version: VERSION }).drift, false)
+  } finally {
+    rmSync(project, { recursive: true, force: true })
+    rmSync(templatesDir, { recursive: true, force: true })
+  }
+})
+
 test('a 5.x CLAUDE.md holding the whole fragment becomes an import of AGENTS.md', () => {
   const project = makeProject()
   const templatesDir = makeTemplatesDir()

@@ -3,13 +3,13 @@ name: select
 category: input
 structure: composition
 status: implemented
-spec_version: 21
+spec_version: 22
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 9399d4c383a1c8309b25581525af2eb479a004b7fb837ed5f39d8b97343a8c7a
+checksum: cb3cc8a9b961987157b56addd3b4dd37f03fd457cb91c368f0748db95eb28302
 created: 2026-06-15
-last_updated: 2026-12-05
+last_updated: 2026-12-10
 ---
 
 # Select — Component Spec
@@ -203,6 +203,7 @@ _none_
 
 ## Decisions and open questions
 
+- **`⌘ Enter` on the trigger goes to the form (F12-PV-2).** The trigger opened its list on any `Enter`, modifiers included, and prevented the press, so a form's `⌘ Enter` submit never ran with focus on a select (console review V2.1). `Enter` with `⌘` or `Ctrl` now never opens the list: the trigger prevents the press, so the native button never activates, and dispatches a copy from its parent that bubbles to the page shortcut (the same hand-off CodeEditor makes from Monaco, through the shared `passPress`). The shared trigger keyboard (`useListboxTrigger`) carries it, so Select and MultiSelect behave alike.
 - **List data, list states and no slot reading (2026-11-27, code-quality 3.6–3.8).** `options` on the root (labels known from data, before the list ever opens); the list state props and `retry` / `load-more` on `Select.Content`, the part that renders the list, as on `MultiSelect.Content`, whose root was at its prop limit. Option labels no longer come from walking the slot vnodes: options register through `useItemRegistry`, and a pending label is collected by rendering the default slot hidden, where only the selected options mount. Resolves the list-state half of FD-07.
 - **Pending labels mount only the selected options (2026-12-01, R1-F20-1).** Rendering the whole slot hidden made every closed Select with a value (even `''`) mount all its options on each mount, 3–5× slower (`select-1k` 5 → 17 ms on the host) and over the `perf-budgets.json` mount budgets in CI. The content now hands its slot to the shared `findSlotItems` helper, which returns only the selected `Select.Item` vnodes and keeps any part it cannot resolve as it is. The options no longer filter themselves inside the container, so the `SelectLabelProbe` part and its injection key are removed, which keeps the entries inside their bundle budgets. Labels, the item registry and the server and client renders still agree.
 
@@ -219,7 +220,7 @@ _none_
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on trigger and on every option row.
 - Keyboard map (trigger): `Tab` focuses; `Space`/`Enter`/`ArrowDown` opens the panel; `Escape` closes it.
-- Keyboard map (closed trigger): `Enter`, `Space`, `ArrowDown` and `ArrowUp` open the list (focus lands as described below); `Home` opens it on the first enabled option and `End` on the last; typing a printable character opens it on the first enabled option whose label starts with that character (with a search field, focus goes to the search field instead). Clicking the trigger while the list is open closes it. Tests: `select.test.ts` › Select keyboard and naming (APG select-only combobox).
+- Keyboard map (closed trigger): `Enter`, `Space`, `ArrowDown` and `ArrowUp` open the list (focus lands as described below); `Home` opens it on the first enabled option and `End` on the last; typing a printable character opens it on the first enabled option whose label starts with that character (with a search field, focus goes to the search field instead). Clicking the trigger while the list is open closes it. `⌘ Enter` (`Ctrl Enter` off Apple) on the trigger never opens the list, with or without a page shortcut: the trigger prevents the press (so the button's own activation never fires) and dispatches a copy of it from the trigger's parent, which bubbles to the page, so a form dialog, drawer or create page that binds `meta+enter` (rule `azion-ui-keyboard`) submits from the trigger as it does from any other field. Tests: `select.test.ts` › Select keyboard and naming (APG select-only combobox).
 - Keyboard map (open panel): opening focuses the search field when there is one, else the selected option, else the first enabled option; `ArrowDown`/`ArrowUp` move the active option and wrap; `Home`/`End` jump to first/last; `Enter`/`Space` select, close and return focus to the trigger; typing a printable character moves focus to the next enabled option whose label starts with the typed text (characters typed within 500 ms add up, and a repeated character cycles through the options that start with it; ignored while the search field has focus); `Escape` closes and returns focus to the trigger; `Tab` closes and moves focus to the control after the trigger; `Shift+Tab` closes and returns focus to the trigger. Tests: `select.test.ts` › keyboard map (spec).
 - ARIA: trigger uses `role="combobox"` with `aria-haspopup="listbox"`, `aria-expanded` bound to open state, `aria-controls` pointing to the list. The teleported content is a plain panel holding the optional search field, the list and the optional footer; the list (not the panel) carries `role="listbox"`, so the search field sits outside it, and is named by the root's `aria-label`, else by the root's `aria-labelledby`, else by the enclosing `Field` label, else by the trigger (which always has an `id`). The list uses `role="listbox"` (single-select, no `aria-multiselectable`). Each option uses `role="option"` with `aria-selected` mirroring its selection. Decorative icons (`az az-chevron-down`, `az-heart`, etc.) are `aria-hidden="true"`.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` an option click or `Escape` in the list closes only the list; the host overlay stays open.

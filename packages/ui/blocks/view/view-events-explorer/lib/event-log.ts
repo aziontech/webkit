@@ -80,9 +80,14 @@ export const eventPeriods: FilterOption[] = [
   { value: 'custom', label: 'Custom range', custom: true }
 ]
 
-const periodMinutes: Record<string, number> = { '15m': 15, '1h': 60, '6h': 360, '24h': 1440 }
+export const fullWindowMinutes = 1440
 
-export const fullWindowMinutes = periodMinutes['24h']
+const periodMinutes: Record<string, number> = {
+  '15m': 15,
+  '1h': 60,
+  '6h': 360,
+  '24h': fullWindowMinutes
+}
 
 export const isDate = (value: unknown): value is Date =>
   value instanceof Date && !Number.isNaN(value.getTime())
@@ -184,8 +189,10 @@ export const eventBuckets = (
     const offset = event.at.getTime() - start
     if (offset < 0 || offset > span) continue
     const bucket = result[Math.min(bars - 1, Math.floor(offset / width))]
+    if (!bucket) continue
     bucket.total += 1
-    if (bucket.levels[event.level] !== undefined) bucket.levels[event.level] += 1
+    const count = bucket.levels[event.level]
+    if (count !== undefined) bucket.levels[event.level] = count + 1
   }
   return result
 }

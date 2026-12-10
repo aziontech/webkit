@@ -19,6 +19,14 @@
   }
 
   const breadcrumb = [{ label: 'Cache', href: '/cache' }, { label: 'Create purge' }]
+  const urlType = {
+    value: 'url',
+    label: 'URL',
+    noun: 'URL',
+    description: 'Every cached variation of each address.',
+    placeholder: 'www.example.com/index.html\nwww.example.com/styles/main.css',
+    helper: 'One URL per line, without the protocol.'
+  }
   const types = [
     {
       value: 'cachekey',
@@ -28,14 +36,7 @@
       placeholder: 'www.example.com/images/image.jpg@@cookie_name=value',
       helper: 'One cache key per line, without the protocol.'
     },
-    {
-      value: 'url',
-      label: 'URL',
-      noun: 'URL',
-      description: 'Every cached variation of each address.',
-      placeholder: 'www.example.com/index.html\nwww.example.com/styles/main.css',
-      helper: 'One URL per line, without the protocol.'
-    },
+    urlType,
     {
       value: 'wildcard',
       label: 'Wildcard',
@@ -55,7 +56,7 @@
     }
   )
 
-  const selectedType = computed(() => types.find((type) => type.value === form.type) ?? types[1])
+  const selectedType = computed(() => types.find((type) => type.value === form.type) ?? urlType)
   const entries = computed(() =>
     form.arguments
       .split('\n')

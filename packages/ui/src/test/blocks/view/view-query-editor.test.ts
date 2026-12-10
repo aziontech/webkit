@@ -336,6 +336,22 @@ describe('view/view-query-editor keyboard', () => {
     expect(sql).toBe('SELECT 1;')
   })
 
+  it('runs the query once on Command Enter from inside Monaco, which swallows the key', async () => {
+    const view = render(ViewQueryEditor, { props: { tab: 'editor', sql: 'SELECT 1;' } })
+    const host = view.getByTestId('code-editor__monaco')
+    const monacoInput = document.createElement('textarea')
+    monacoInput.addEventListener('keydown', (event) => event.stopPropagation())
+    host.appendChild(monacoInput)
+    monacoInput.focus()
+    const event = pressShortcut('Enter', monacoInput)
+    expect(event.defaultPrevented).toBe(true)
+    const runs = view.emitted('run') as [Event, string][]
+    expect(runs).toHaveLength(1)
+    expect(runs[0]?.[1]).toBe('SELECT 1;')
+    pressShortcut('Enter', monacoInput)
+    expect(view.emitted('run')).toHaveLength(2)
+  })
+
   it('does not run on Command Enter while a query is in flight', () => {
     const view = render(ViewQueryEditor, {
       props: { tab: 'editor', sql: 'SELECT 1;', running: true }
@@ -356,6 +372,20 @@ describe('view/view-query-editor keyboard', () => {
     expect(hint.classList.contains('pointer-coarse:hidden')).toBe(true)
     pressShortcut('Enter', name)
     await waitFor(() => expect(view.getByText('This field is required.')).toBeTruthy())
+  })
+})
+
+describe('view/view-query-editor CreateDatabase page frame (F12-QK-2)', () => {
+  it('takes the create-page measure and keeps the SaveBar last in the scroll region', () => {
+    const view = render(CreateDatabasePage)
+    const bar = view.getByTestId('save-bar')
+    const region = bar.parentElement!
+    expect(region.lastElementChild).toBe(bar)
+    expect(region.classList.contains('overflow-auto')).toBe(true)
+    expect(region.classList.contains('flex-col')).toBe(true)
+    const column = region.firstElementChild!
+    expect(column.classList.contains('layout-column-form-single')).toBe(true)
+    expect(column.classList.contains('flex-1')).toBe(true)
   })
 })
 

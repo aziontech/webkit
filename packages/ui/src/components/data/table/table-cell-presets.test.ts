@@ -26,16 +26,29 @@ afterEach(() => cleanup())
 
 describe('Table', () => {
   describe('cell presets', () => {
-    it('CellStatus renders one chip, or a muted dash when empty', () => {
+    it('CellStatus renders a status dot and its label, or a muted dash when empty', () => {
       const view = render(TableCellStatus, { props: { label: 'Active', severity: 'success' } })
       expect(view.getByText('Active')).toBeTruthy()
+      const root = view.getByTestId('table-cell-status')
+      expect(root.getAttribute('data-slot')).toBe('table-cell-status')
+      expect(root.getAttribute('data-severity')).toBe('success')
+      expect(view.getByTestId('table-cell-status__dot')).toBeTruthy()
+      cleanup()
+      const neutral = render(TableCellStatus, { props: { label: 'Draft' } })
+      expect(neutral.getByTestId('table-cell-status').getAttribute('data-severity')).toBe('neutral')
+      cleanup()
+      const loading = render(TableCellStatus, { props: { label: 'Deploying', loading: true } })
+      const busy = loading.getByTestId('table-cell-status')
+      expect(busy.getAttribute('aria-busy')).toBe('true')
+      expect(loading.getByText('Deploying…')).toBeTruthy()
+      expect(loading.getByTestId('table-cell-status__loading')).toBeTruthy()
       cleanup()
       const empty = render(TableCellStatus)
       expect(empty.getByText('—')).toBeTruthy()
     })
 
-    it('CellStatus isolates the label direction for app data', () => {
-      const view = render(TableCellStatus, { props: { label: 'production' } })
+    it('CellCategory isolates the label direction for app data', () => {
+      const view = render(TableCellCategory, { props: { label: 'production' } })
       expect(view.getByText('production').getAttribute('dir')).toBe('auto')
     })
 

@@ -98,12 +98,18 @@ test('listBundle accepts an injected templates dir (for testing exclusions/fixtu
     writeFileSync(join(dir, 'agents', 'b.md'), '# b')
     writeFileSync(join(dir, 'rules', 'ignored.txt'), 'not markdown')
     mkdirSync(join(dir, 'skills', 'foo', 'references'), { recursive: true })
-    writeFileSync(join(dir, 'skills', 'foo', 'references', 'notes.md'), '# not shipped')
+    writeFileSync(join(dir, 'skills', 'foo', 'references', 'notes.md'), '# shipped beside SKILL.md')
+    writeFileSync(join(dir, 'skills', 'foo', 'references', 'data.json'), '{}')
     mkdirSync(join(dir, 'skills', 'no-skill-file'), { recursive: true })
     writeFileSync(join(dir, 'skills', 'no-skill-file', 'README.md'), '# not a skill')
 
     const bundle = listBundle(dir)
-    assert.deepEqual(bundle, ['agents/b.md', 'rules/a.md', 'skills/foo/SKILL.md'])
+    assert.deepEqual(bundle, [
+      'agents/b.md',
+      'rules/a.md',
+      'skills/foo/SKILL.md',
+      'skills/foo/references/notes.md'
+    ])
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -370,7 +376,8 @@ test('the bundle is read from the repo-root layout: skills/, rules/, agents/, fr
   assert.ok(bundle.includes('rules/azion-ui-keyboard.md'))
   assert.ok(bundle.includes('rules/azion-ui-api-data.md'))
   assert.ok(bundle.includes('agents/azion-ui-advisor.md'))
-  assert.ok(bundle.includes('skills/azion-ui-azion-resources/SKILL.md'))
+  assert.ok(bundle.includes('skills/azion-ui-product-screens/references/console-screens.md'))
+  assert.ok(!bundle.includes('skills/azion-ui-azion-resources/SKILL.md'))
   assert.equal(bundle.filter((rel) => rel.startsWith('skills/')).length, 28)
 })
 

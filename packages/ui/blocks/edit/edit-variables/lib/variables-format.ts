@@ -27,7 +27,8 @@ export const parseEnvFile = (
         invalidLines.push(index + 1)
         return
       }
-      parsed.push({ key: match[1], value: unquote(match[2]) })
+      const [, key = '', value = ''] = match
+      parsed.push({ key, value: unquote(value) })
     })
   return { parsed, invalidLines }
 }

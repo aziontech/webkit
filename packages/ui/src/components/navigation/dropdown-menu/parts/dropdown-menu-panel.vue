@@ -11,8 +11,6 @@
   })
 
   export interface DropdownMenuPanelProps {
-    /** Fixed-position style of the floating panel. */
-    panelStyle: StyleValue
     /** Renders an empty fixed element in the portal for the panel to be placed against. */
     anchored?: boolean
     /** Position of that element. */
@@ -98,7 +96,6 @@
         data-state="open"
         :data-side="ctx.side.value"
         :data-align="ctx.align.value"
-        :style="panelStyle"
         :class="PANEL_CLASS"
         @keydown="emit('keydown', $event)"
       >

@@ -63,6 +63,7 @@
   >
     <ResourceTabBar
       v-model="activeTab"
+      :heading="APP.name"
       :tabs="tabs"
     >
       <template #actions>

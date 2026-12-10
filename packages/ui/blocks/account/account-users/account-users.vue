@@ -155,7 +155,7 @@
   const usersTableEl = ref<InstanceType<typeof UsersTable> | null>(null)
   const exportCsv = () => usersTableEl.value?.exportCsv()
 
-  const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0].owner)
+  const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0]?.owner)
 
   const replaceUser = (id: string, patch: Partial<UsersUser>): UsersUser | undefined => {
     let updated: UsersUser | undefined

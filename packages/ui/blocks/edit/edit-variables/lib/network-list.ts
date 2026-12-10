@@ -59,7 +59,7 @@ const isIPv6 = (value: string) =>
   value.split(':').every((group) => group.length <= 4)
 
 const validIp = (raw: string) => {
-  const [address, prefix, extra] = raw.split('/')
+  const [address = '', prefix, extra] = raw.split('/')
   if (extra !== undefined) return false
   const v4 = isIPv4(address)
   if (!v4 && !isIPv6(address)) return false
@@ -101,7 +101,7 @@ export const listPasteReport = (
   const duplicates: number[] = []
   const invalid: number[] = []
   text.split(/\r?\n/).forEach((line, index) => {
-    const [body, ...comment] = line.split('#')
+    const [body = '', ...comment] = line.split('#')
     const value = body.trim()
     if (!value) return
     const key = normalize(kind, value)

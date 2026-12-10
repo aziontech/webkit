@@ -1,6 +1,6 @@
 # Single page create
 
-The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.
+The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.
 
 ## When to use
 
@@ -32,9 +32,9 @@ The page a first-level resource is created on when everything it needs fits on o
 
 Each band is a `SettingsGroup` with a title and a `hint` (the glyph that reveals guidance on hover or focus) over a flush `Card :padded="false"` whose content is an `Item.List` of rows. Required fields go in the first band, General. The last band is Advanced: `collapsible`, `icon="az az-settings"`, closed by default (`v-model:open`), holding only fields the endpoint does not require, that already carry its default and that are not the point of the form.
 
-### D. Field rows — `SettingsRow`, `Field`, `Input`, `FieldError` (required)
+### D. Field rows — `SettingsRow`, `Field`, `Input` (required)
 
-A `SettingsRow` per field: its title names the field and its description carries the guidance, so the control takes an `aria-label` instead of a separate label. A large `Input` sits right at the fixed cell width; every field row sets `stackable`, so on a phone the control moves under the copy at full width and the description wraps in full. Each required control takes `required` from the first render. A validated control sits in a `Field` inside the row (the row title stays the label, so no `Field.Label`): on submit, an empty required field or a value the endpoint rejects sets the `Field`'s `invalid` and shows a `Field.Error` that says what to enter, and the `Field` ties the message to the control. A control that does not read the `Field` (the `MultiSelect` of HTTP ports) takes `:invalid` and a `FieldError` tied through `aria-describedby` instead. Editing the field clears its own message. A wide control (textarea, radio choice cards) uses `variant="stacked"` so it takes the full measure below the name.
+A `SettingsRow` per field: its title names the field and its description carries the guidance, so the control takes an `aria-label` instead of a separate label. A large `Input` sits right at the fixed cell width; every field row sets `stackable`, so on a phone the control moves under the copy at full width and the description wraps in full. Each required control takes `required` from the first render. A validated control sits in a `Field` inside the row (the row title stays the label, so no `Field.Label`): on submit, an empty required field or a value the endpoint rejects sets the `Field`'s `invalid` and shows a `Field.Error` that says what to enter, and the `Field` ties the message to the control. The `MultiSelect` of HTTP ports reads the `Field` the same way. Editing the field clears its own message. A wide control (textarea, radio choice cards) uses `variant="stacked"` so it takes the full measure below the name.
 
 ### E. Switch rows — `Switch` (optional)
 
@@ -148,7 +148,7 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 
 ## Copy
 
-- **Title and breadcrumb:** the create label, verb first with the entity's capitalization, e.g. "Create domain". Identical to the button that opened the page.
+- **Title and breadcrumb:** the create label, verb first in sentence case, e.g. "Create domain". Identical to the button that opened the page.
 - **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
 - **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
 - **Row descriptions:** a full sentence with a period, saying what the value does, e.g. "Identifies the domain in this list. It is not the hostname."
@@ -184,5 +184,5 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 - `create/create-drawer` — create inside a resource without leaving it.
 - `settings/settings-form` — the edit page that reuses these sections.
 - `state/state-form-validation` — required and invalid states on submit.
-- `view/view-table` — the list whose `Create <Object>` button opens this page.
+- `view/view-table` — the list whose `Create <object>` button opens this page.
 - `SettingsRow` — the field row every section is built from; see `skills/azion-ui-form`.

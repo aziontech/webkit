@@ -18,9 +18,9 @@
   const onDrop = (event: DragEvent, files: File[]) => {
     const accepted = files.filter((file) => file.size <= UPLOAD_LIMIT)
     if (accepted.length) emit('upload', event, accepted)
-    const refused = files.filter((file) => file.size > UPLOAD_LIMIT)
-    if (refused.length) {
-      toast.error(`${refused[0].name} is larger than 300 MB.`, {
+    const [refused] = files.filter((file) => file.size > UPLOAD_LIMIT)
+    if (refused) {
+      toast.error(`${refused.name} is larger than 300 MB.`, {
         description: 'Files over the limit per file were left out of the upload.',
         position: 'top-end'
       })

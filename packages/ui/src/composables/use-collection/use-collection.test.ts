@@ -485,6 +485,38 @@ describe('useCollection — server mode', () => {
     expect(c.items.value).toHaveLength(3)
   })
 
+  it('fetches once per change behind a router that echoes its own writes', async () => {
+    const { fetch, calls } = server()
+    const hooks: (() => void)[] = []
+    const current = { value: { query: {} as Record<string, string | string[]> } }
+    const router = {
+      currentRoute: current,
+      replace: async (to: { query: Record<string, string | string[]> }) => {
+        await Promise.resolve()
+        current.value = { query: to.query }
+        hooks.forEach((hook) => hook())
+      },
+      afterEach: (hook: () => void) => {
+        hooks.push(hook)
+        return () => hooks.splice(hooks.indexOf(hook), 1)
+      }
+    }
+    const c = setup({
+      fetch,
+      pagination: { pageSize: 10 },
+      sorting: {},
+      url: routerAdapter(router)
+    })
+    await flush()
+    const before = calls.length
+    c.setPage(2)
+    await flush()
+    c.setSorting([{ id: 'name', desc: true }])
+    await flush()
+    expect(calls.length - before).toBe(2)
+    expect(current.value.query).toEqual({ sort: '-name' })
+  })
+
   it('cancels the request a newer one replaces', async () => {
     const { fetch, signals } = server(20)
     const c = setup({ fetch, pagination: { pageSize: 10 }, propertyFiltering: { properties } })

@@ -80,7 +80,9 @@ export const setScopeEnabled = (
   scope.enabled = enabled
   scope.ids = enabled ? scope.options.map((option) => option.value) : []
   scope.query = ''
-  scopes[0].enabled = !scopes.some((item) => item.type !== 'global' && item.enabled)
+  const [global] = scopes
+  if (!global) return
+  global.enabled = !scopes.some((item) => item.type !== 'global' && item.enabled)
 }
 
 export const scopeMissing = (scope: VariablesScopeState): boolean =>
@@ -113,7 +115,7 @@ export const scopePayload = (scopes: VariablesScopeState[]): VariablesScope[] =>
 
 const scopeDetail = (type: string, names: string[], pluralName: string) => {
   if (type === 'global') return ''
-  return names.length === 1 ? names[0] : `${names.length} ${pluralName}`
+  return names.length === 1 ? (names[0] ?? '') : `${names.length} ${pluralName}`
 }
 
 export const scopeSummary = (

@@ -1515,7 +1515,7 @@
           "path": "src/blocks/table-view.deployments.ts",
           "source": "blocks/view/view-table/lib/deployments.ts",
           "variant": "Data",
-          "checksum": "sha256:613fc81c044a45f3486bdff1859e7d1c7933825486570fe2566972288af0c485"
+          "checksum": "sha256:9c1919ffd84b97dc8faab8768d75afd82ed5ea909e3bceeda2cc0d86f815017a"
         },
         {
           "path": "src/blocks/table-view.sample.ts",

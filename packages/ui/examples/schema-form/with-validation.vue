@@ -27,6 +27,8 @@
     }
   }
 
+  const ui = { origin: { rows: [['host', 'port']] } }
+
   const value = ref({ name: 'shop' })
   const formEl = ref(null)
   const saving = ref(false)
@@ -55,9 +57,9 @@
       ref="formEl"
       v-model="value"
       :schema="schema"
+      :ui="ui"
       :errors="serverErrors"
       :disabled="saving"
-      validate-on="submit"
     />
     <div class="flex justify-end">
       <Button

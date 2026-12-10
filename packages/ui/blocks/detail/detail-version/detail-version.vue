@@ -11,7 +11,7 @@
   import { ADD_ENVIRONMENT, ADD_VERSION, VERSION_TABS as tabs } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
-  import ExternalTabPanel from './parts/external-tab-panel.vue'
+  import ExternalTab from './parts/external-tab.vue'
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
@@ -135,6 +135,8 @@
     loading?: boolean
     /** The message the failed state shows, with Retry; empty when the load did not fail. */
     error?: string
+    /** Why the viewed version cannot change, shown in the read-only Settings tab; empty uses a line for its state. */
+    readonlyReason?: string
     /** Why the page cannot tell which version serves traffic; set, a built version offers Deploy in place of Revert. */
     liveUnknownReason?: string
   }
@@ -150,6 +152,7 @@
     now: undefined,
     loading: false,
     error: '',
+    readonlyReason: '',
     liveUnknownReason: ''
   })
 
@@ -201,7 +204,6 @@
       }
   )
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
-  const isDraft = computed(() => viewed.value.state === 'draft')
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
     viewed.value.state === 'ready' ? (deployed.value ?? viewed.value) : viewed.value
@@ -324,6 +326,7 @@
             @add="(event) => emit('add-version', event)"
           />
         </ConsoleLayout.Breadcrumb>
+        <h1 class="sr-only">{{ `Version ${viewed.name}` }}</h1>
         <nav
           aria-label="Breadcrumb"
           class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
@@ -386,7 +389,8 @@
                     :form="form"
                     :resource-name="resource.name"
                     :version-name="viewed.name"
-                    :is-draft="isDraft"
+                    :state="viewed.state"
+                    :readonly-reason="readonlyReason"
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
@@ -402,16 +406,13 @@
                       :label="tabLabel"
                     />
                   </section>
-                  <section
+                  <ExternalTab
                     v-else
                     :key="`external-${activeTab}`"
                     :class="TAB_PANEL_CLASS"
-                  >
-                    <ExternalTabPanel
-                      :tab-label="tabLabel"
-                      :href="`/resources/${resource.name}/${activeTab}`"
-                    />
-                  </section>
+                    :label="tabLabel"
+                    :href="`?tab=${activeTab}`"
+                  />
                 </Transition>
 
                 <VersionBar

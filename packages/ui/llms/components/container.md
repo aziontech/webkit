@@ -66,80 +66,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Container from '@aziontech/ui/container'
-  import RegistrationFrame from '@aziontech/ui/registration-frame'
-</script>
-
-<template>
-  <Container max-width="7xl">
-    <RegistrationFrame borders="y">
-      <div class="p-(--spacing-xl) text-center text-body-md text-(--text-muted)">First band</div>
-    </RegistrationFrame>
-    <RegistrationFrame
-      flush
-      borders="y"
-      marks="bottom"
-    >
-      <div class="p-(--spacing-xl) text-center text-body-md text-(--text-muted)">Second band</div>
-    </RegistrationFrame>
-  </Container>
-</template>
-```
-
-### Widths
-
-```vue
-<script setup>
-  import Container from '@aziontech/ui/container'
-  import RegistrationFrame from '@aziontech/ui/registration-frame'
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-xl)">
-    <Container max-width="4xl">
-      <RegistrationFrame borders="y"
-        ><div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          4xl
-        </div></RegistrationFrame
-      >
-    </Container>
-    <Container max-width="6xl">
-      <RegistrationFrame borders="y"
-        ><div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          6xl
-        </div></RegistrationFrame
-      >
-    </Container>
-    <Container max-width="site">
-      <RegistrationFrame borders="y"
-        ><div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          site
-        </div></RegistrationFrame
-      >
-    </Container>
-  </div>
-</template>
-```
-
-### Bordered
-
-```vue
-<script setup>
-  import Container from '@aziontech/ui/container'
-  import RegistrationFrame from '@aziontech/ui/registration-frame'
-</script>
-
-<template>
-  <Container :bordered="false">
-    <RegistrationFrame borders="y">
-      <div class="p-(--spacing-xl) text-center text-body-md text-(--text-muted)">
-        A column inside another frame draws no sides
-      </div>
-    </RegistrationFrame>
-  </Container>
-</template>
-```
+- Default: `examples/container/default.vue`
+- Widths: `examples/container/widths.vue`
+- Bordered: `examples/container/bordered.vue`

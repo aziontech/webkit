@@ -50,6 +50,12 @@ A block is a screen an app feeds, not a demo. The page SFC:
   `row-action`, `submit`…; activation events put the DOM event first) and owns two-way state
   the parent must control through `defineModel` (time range, open folder, active tab);
 - fakes no backend: no `setTimeout` refresh, save or upload; the parent sets `loading`.
+- keeps its copy in a typed catalog beside it (`lib/<what>-copy.ts`, or `<stem>-copy.ts` in a
+  flat block: an object of English strings, or one per locale), reads every visible string from
+  it, and takes `labels?: Partial<…Copy>` (exported as `<Name>Labels`) that replaces the defaults
+  key by key, so an app translates or rewords the screen without forking it (decision F12-PV-13;
+  `auth/auth-sign-in`, its `token-sign-in.vue` and `dashboard/dashboard-home` carry it, and every
+  other block takes it when its copy is next touched).
 
 `sample.ts` holds every record, series and fixed clock (`Date.UTC`), typed with
 `import type { … } from './<name>.vue'` (the `validate-references` hook lets that type import
@@ -59,6 +65,11 @@ through before the page exists, so write `sample.ts`, then `parts/`, then the pa
 copies the `files` beside the SFC (a part SFC as kebab `<stem>-<part>.vue`, or `<part>.vue` when
 its name already starts with `<stem>-`; data and helpers as `<stem>.<file>`) and rewrites the
 local imports, and `get_block` returns them under `files`.
+
+A state that agents judge by its look (a loading, empty, failed, no-match, read-only or leave
+state) carries `"visual": true` on its variant in `block.json`: the styled visual suite then
+shoots it at light 1280 and dark 390, and reports it pending until `/baselines-regenerate` records
+its baseline on a pushed branch.
 
 Every block has a test, `src/test/blocks/<group>/<block>.test.ts`
 ([`testing`](testing.md) § Conventions). A variant is a wrapper, so the test renders the page

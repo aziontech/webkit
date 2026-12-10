@@ -297,6 +297,10 @@ none.
 - The breadcrumb and an in-page `PageHeader` are **different roles**: the crumb is top chrome that
   says _where you are_ once you are below a module; the `PageHeader` is the page's own title +
   description + actions.
+- **Two breadcrumbs on one page take two names.** A page whose body draws its own trail (the
+  path of `view/view-file-browser` under the header's trail) names that one for what it walks
+  (`aria-label="Folder path"`), so a screen reader's landmark list reads two navigations, not two
+  called Breadcrumb.
 
 ### Shell 2 — focused creation: the `top-bar/top-bar-creation` bar
 
@@ -423,7 +427,7 @@ A create page uses **your** shell and wires the exit:
   <CreationShell
     :breadcrumb="[
       { label: 'Applications', href: '/applications' },
-      { label: 'Create Application' }
+      { label: 'Create application' }
     ]"
     back-label="Back to Applications"
     account="jane.doe@example.com"
@@ -455,6 +459,12 @@ as "logged out" and breaks trust.
 Wire the focused avatar into the shell itself (as `CreationShell` does), so every creation page gets
 it for free — a page must **not** have to remember to add it.
 
+**An avatar button's name starts with the initials it draws** (WCAG 2.5.3, Label in Name). A
+speech user says what they see, so a button that shows `JD` is named `JD, Jane Doe, Account menu`,
+never only `Account menu`; with a photo, which draws no text, `Account menu` is enough.
+`ConsoleLayout` and `AppHeader` already name their account buttons this way; an avatar button you
+compose yourself does the same.
+
 ## Content layout (inside `ConsoleLayout`)
 
 The layout frames the page; this is how the page body sits inside it. Every browse/list page and
@@ -485,7 +495,7 @@ narrow the list and the table they narrow.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│  Applications                                Documentation  + Create App…   │  ← PageHeader (create = medium)
+│  Applications                                Documentation  + Create app…   │  ← PageHeader (create = medium)
 │  Build, deploy, and manage your applications.                               │
 │                                                                              │
 │  [ property filter …                                    ]  ⟳  ⤓  ⚙          │  ← controls row (medium)
@@ -514,7 +524,7 @@ narrow the list and the table they narrow.
             target="_blank"
           />
           <Button
-            label="Create Application"
+            label="Create application"
             variant="primary"
             size="medium"
             icon="az az-plus"
@@ -589,8 +599,11 @@ opens flush on the tab bar:
 
 ```vue
 <template>
-  <!-- The tab bar opens the body, full-bleed, and stays in view while the tab
-       content scrolls under it. NO PageHeader and NO main on this page. -->
+  <!-- The page's only h1 is the resource name, visually hidden: the layout's
+       breadcrumb shows it. The tab bar opens the body, full-bleed, and stays in
+       view while the tab content scrolls under it. NO PageHeader above the tabs
+       and NO main on this page. -->
+  <h1 class="sr-only">{{ resource.name }}</h1>
   <div class="sticky top-0 z-1 bg-(--bg-canvas)">
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
@@ -633,7 +646,11 @@ opens flush on the tab bar:
   on the tab entry and its _behaviour_ in the view, reached through the mounted view's `defineExpose`
   — so the drawer, the form, and the pending flag never leave the file that renders them. A tab with
   nothing to create simply declares no action.
-- **The active tab lives in the URL (`?tab=`)**, so it survives reload and is linkable.
+- **The active tab lives in the URL (`?tab=`)**, so it survives reload and is linkable. Not a path
+  segment: a tab switch keeps the page, so `ConsoleLayout` (which moves focus to the new page's `h1`
+  when the route path changes) leaves focus on the tab, and the rail, the trail and the leave guard
+  see one page. Push the change (`router.push({ query: { ...route.query, tab } })`) so Back returns
+  to the previous tab.
 - **A centred catalog centres its tabs with the prop, not a class.** A page whose content below is
   centred (the Marketplace: Templates / Integrations over a card grid) uses
   `<Tabs.List align="center">`; a `justify-center` class or a centring wrapper is a style override.
@@ -647,11 +664,15 @@ The first-level list above: the module's create action is in the heading's `#act
 (`size="medium"`, lint `azion-ui/consistent-header-action-size`), and the controls row below it only
 narrows the table.
 
-### A tabbed page renders no `PageHeader`
+### A tabbed page renders no `PageHeader` above its tabs
 
-The tab bar is **navigation**, not a heading — each tab is its own page, so the bar carries no `<h1>`,
-and each tab's own heading (if it needs one) lives inside that tab's view. A `PageHeader` folded into
-the bar would be a heading block that renders no heading.
+The tab bar is **navigation**, not a heading. The page names itself with one `h1`, the resource
+name, placed before the tabs and visually hidden where the layout's breadcrumb already shows it
+(`class="sr-only"`); a body that shows its own name row, because the compact header hides the
+trail, makes that row's name the `h1` instead. Each tab's own heading (if it needs one) lives inside
+that tab's view, one level down: a small `PageHeader` with `heading-level="2"`, or a `Subheader` for a
+band. A tab never renders a second `h1`, and a `PageHeader` folded into the bar would be a heading
+block that renders no heading.
 
 The one page shape that shows **both** is a first-level list whose tabs sit _in content, below_ the
 heading, with no border and no full-bleed inset — that is a different element, not this bar with a
@@ -680,7 +701,9 @@ The breadcrumb is not a level; it names where the reader is (below).
 
 1. **Three or fewer resources: level 1. More: level 2.** A product with 3 or fewer resources lists
    them as rows under its name on level 1. A product with more than 3 is one row that drills into
-   level 2, where its resources are listed. There is no third rail level.
+   level 2, where its resources are listed. There is no third rail level. The count is a product's
+   resources, never the rows under a group title: a category group (Build, Secure, Store, Observe)
+   holds as many product rows as it has.
 2. **A page has only its tabs.** A resource page carries one `PageTabs` row for its own pages and
    nothing else that navigates: no `SidebarMenu`, no side column of pages, no `ToggleGroup`, `Select`
    or second tab row that switches pages.
@@ -905,7 +928,7 @@ hidden while the layout is compact (the brand takes its place).
 | **Second level** — a resource you opened           | `[{ label: 'Applications', href: '/applications' }, { label: application.name }]`                        |
 | **Second level** — a sub-page that is not a record | `[{ label: 'Deployments', href: '/deployments' }, { label: 'Async deployment' }]`                        |
 | **Third level** — a typed sub-collection           | `[{ label: 'Edge DNS', href: '/edge-dns' }, { label: 'Zone', href: '/edge-dns' }, { label: zone.name }]` |
-| **Focused creation flow** (the creation bar)       | `[{ label: 'Applications', href: '/applications' }, { label: 'Create Application' }]`                    |
+| **Focused creation flow** (the creation bar)       | `[{ label: 'Applications', href: '/applications' }, { label: 'Create application' }]`                    |
 
 These rules hold across every row:
 
@@ -1008,6 +1031,8 @@ With Vue Router, keep the rows real links and let the router do the navigation:
 - **The user is always visible.** `ConsoleLayout` takes `account` (rail footer + header avatar); a
   focused flow keeps the avatar at the end of its bar. Never ship a screen where the user looks signed
   out.
+- **An avatar button's name starts with its initials.** `JD, Jane Doe, Account menu` for a button
+  that draws `JD`; never a name that leaves out the text the button shows.
 - **Focused flows have no rail.** Route create flows outside `ConsoleLayout` (a route meta
   the `App.vue` reads); if such a page renders the rail, it is the wrong shell.
 - **Focused flows have a back way out.** The creation bar without a working back button (or a

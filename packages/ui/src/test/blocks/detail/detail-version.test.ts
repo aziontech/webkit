@@ -7,12 +7,14 @@ import DetailVersion, {
   type VersionDetailVersion
 } from '../../../../blocks/detail/detail-version/detail-version.vue'
 import { sampleResource } from '../../../../blocks/detail/detail-version/sample'
+import Deployed from '../../../../blocks/detail/detail-version/variants/deployed.vue'
 import DeviceGroups from '../../../../blocks/detail/detail-version/variants/device-groups.vue'
 import EnvironmentCrumb from '../../../../blocks/detail/detail-version/variants/environment-crumb.vue'
 import LiveUnknown from '../../../../blocks/detail/detail-version/variants/live-unknown.vue'
 import NotFound from '../../../../blocks/detail/detail-version/variants/not-found.vue'
 import Revert from '../../../../blocks/detail/detail-version/variants/revert.vue'
 import Source from '../../../../blocks/detail/detail-version/variants/source.vue'
+import UnknownState from '../../../../blocks/detail/detail-version/variants/unknown-state.vue'
 import VersionHistory from '../../../../blocks/detail/detail-version/variants/version-history.vue'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 import { expectNoA11yViolations } from '../../axe'
@@ -314,5 +316,39 @@ describe('detail-version#LiveUnknown', () => {
     await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy B0OLD001' }))
     expect(view.emitted('redeploy')).toHaveLength(1)
     expect(view.emitted('revert')).toBeUndefined()
+  })
+})
+
+describe('detail-version read-only Settings tab', () => {
+  const settingsTab = () => screen.getByRole('region', { name: 'Version settings' })
+
+  it('draws a deployed version as values with one Read-only label and its reason', async () => {
+    render(Deployed)
+    const tab = within(settingsTab())
+    expect(tab.getByText('Read-only')).toBeTruthy()
+    expect(tab.getByText(/This version is deployed, so its settings are read-only/)).toBeTruthy()
+    expect(tab.queryByRole('switch')).toBeNull()
+    expect(tab.queryByRole('textbox')).toBeNull()
+    expect(settingsTab().querySelector('fieldset, form')).toBeNull()
+    expect(settingsTab().querySelector('[disabled]')).toBeNull()
+    expect(tab.getAllByText(/^(Active|Inactive)$/)).toHaveLength(2)
+    expect(tab.getAllByText(/^(On|Off)$/).length).toBeGreaterThan(5)
+    await expectNoA11yViolations(settingsTab())
+  })
+
+  it('shows the reason the app gives for a version in an unknown state', () => {
+    render(UnknownState)
+    expect(
+      within(settingsTab()).getByText(/The API did not say whether AEO25I38 is deployed/)
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Redeploy' })).toBeNull()
+  })
+
+  it('keeps a draft editable with no read-only notice', () => {
+    render(DetailVersion)
+    const tab = within(settingsTab())
+    expect(tab.queryByText('Read-only')).toBeNull()
+    expect(tab.getAllByRole('switch').length).toBeGreaterThan(5)
+    expect(tab.getByRole('textbox', { name: 'Name' })).toBeTruthy()
   })
 })

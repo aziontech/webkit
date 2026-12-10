@@ -94,33 +94,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import CopyButton from '@aziontech/ui/copy-button'
-</script>
-
-<template>
-  <CopyButton
-    value="https://example.com/deploy/abc123"
-    aria-label="Copy URL"
-  />
-</template>
-```
-
-### Disabled
-
-```vue
-<script setup>
-  import CopyButton from '@aziontech/ui/copy-button'
-</script>
-
-<template>
-  <CopyButton
-    value="https://example.com/deploy/abc123"
-    aria-label="Copy URL"
-    disabled
-  />
-</template>
-```
+- Default: `examples/copy-button/default.vue`
+- Disabled: `examples/copy-button/disabled.vue`

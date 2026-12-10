@@ -11,7 +11,7 @@
 
   import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
   import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
-  import type { RuleListPhaseOption } from '../lib/rule-list'
+  import { PHASE_NOUNS, type RuleListPhaseOption } from '../lib/rule-list'
   import type { RuleListRule } from '../view-rule-list.vue'
   import RuleMoveCell from './rule-move-cell.vue'
 
@@ -169,7 +169,7 @@
         :heading-level="3"
         size="small"
         icon="az az-search"
-        :title="`No ${group.label.toLowerCase()} rule matches “${search.trim()}”`"
+        :title="`No ${PHASE_NOUNS[group.value]} rule matches “${search.trim()}”`"
       >
         <template #actions>
           <Button

@@ -630,6 +630,7 @@ export const MOVED: Record<string, string> = {
   '/brand/colour': '/brand/color',
   '/patterns/site-pages': '/marketing/website',
   '/patterns/microcopy': '/brand/interface-text',
+  '/patterns/azion-resources': '/patterns/product-screens/console-screens',
   '/assets/icons': '/foundations/icons',
   '/content': '/brand/voice-and-tone',
   '/content/messaging': '/brand/messaging',

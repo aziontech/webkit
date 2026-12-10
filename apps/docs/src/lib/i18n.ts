@@ -9,6 +9,9 @@ export const en = {
   patterns: 'Patterns',
   patternsLead:
     'How to build each kind of screen: forms, tables, states, errors, navigation and words. Each page is the same file an AI agent reads.',
+  referenceFiles: 'Reference files',
+  referenceFilesLead:
+    'The tables and maps this pattern keeps in files of its own. An AI agent reads them from the same folder as the pattern.',
   patternGroups: {
     screens: 'Whole screens',
     forms: 'Forms and create flows',

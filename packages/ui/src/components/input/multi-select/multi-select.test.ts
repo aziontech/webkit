@@ -10,6 +10,7 @@ import WithOptions from '../../../../examples/multi-select/with-options.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { describeListboxPattern } from '../../../test/patterns'
+import Field from '../../input/field'
 import MultiSelectRoot, {
   MultiSelectContent,
   MultiSelectGroup,
@@ -126,6 +127,34 @@ describe('MultiSelect', () => {
     const ids = (trigger.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
     const text = ids.map((id) => document.getElementById(id)?.textContent?.trim()).join(' ')
     expect(text).toContain('Choose at least one region.')
+  })
+
+  it('reads a Field with no label: required, disabled, and invalid once its Field.Error mounts', async () => {
+    const error = ref('')
+    const disabled = ref(false)
+    const view = render({
+      setup: () => () =>
+        h(Field, { required: true, disabled: disabled.value }, () => [
+          h(MultiSelect, { modelValue: [], options: [{ value: '80', label: '80' }] }, () => [
+            h(MultiSelectTrigger, { 'aria-label': 'HTTP ports' }),
+            h(MultiSelectContent)
+          ]),
+          error.value ? h(Field.Error, null, () => error.value) : null
+        ])
+    })
+    await nextTick()
+    const trigger = view.getByRole('combobox', { name: 'HTTP ports' })
+    expect(trigger.getAttribute('aria-required')).toBe('true')
+    expect(trigger.hasAttribute('aria-invalid')).toBe(false)
+    expect(trigger.id).toMatch(/^field-/)
+    error.value = 'Choose at least one HTTP port.'
+    await vi.waitFor(() => expect(trigger.getAttribute('aria-invalid')).toBe('true'))
+    const message = document.getElementById(trigger.getAttribute('aria-describedby') ?? '')
+    expect(message?.textContent).toContain('Choose at least one HTTP port.')
+    await expectNoA11yViolations(view.container as HTMLElement)
+    disabled.value = true
+    await vi.waitFor(() => expect((trigger as HTMLButtonElement).disabled).toBe(true))
+    cleanupTeleported()
   })
 
   describe('composition / overlay', () => {

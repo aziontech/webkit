@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
+import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -39,7 +40,7 @@ describe('Citation', () => {
     const { getByRole } = render(Citation, { props: { indexes: [1], sources } })
     const chip = getByRole('button', { name: 'Source 1, Azion: Real-Time Purge' })
     expect(chip).toMatchTextContent('Azion')
-    expect(chip.querySelector('[data-testid="sources-mark"]')).toMatchTextContent('A')
+    expect(chip.querySelector('[data-testid="sources-mark"]')).toHaveAttribute('data-letter', 'A')
   })
 
   it('falls back to the host without www when the source has no site name', () => {
@@ -154,6 +155,18 @@ describe('Citation', () => {
     expect(card()!.querySelector('a')).toBeNull()
     expect(card()).toMatchTextContent('Poisoned')
   })
+
+  it.each([[[1]], [[3]], [[1, 2, 3]]])(
+    'keeps the visible chip text inside its name, the letter mark drawn as a picture (%o)',
+    async (indexes) => {
+      const { container } = render(Citation, { props: { indexes, sources } })
+      const results = await axe.run(container, {
+        runOnly: { type: 'rule', values: ['label-content-name-mismatch'] }
+      })
+      expect(results.violations).toEqual([])
+      expect(results.passes.map((rule) => rule.id)).toContain('label-content-name-mismatch')
+    }
+  )
 
   it('has no axe violations, closed and open', async () => {
     const { container, getByRole } = render(Citation, { props: { indexes: [1, 2], sources } })

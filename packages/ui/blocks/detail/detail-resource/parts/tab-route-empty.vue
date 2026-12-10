@@ -5,7 +5,7 @@
   export interface TabRouteEmptyProps {
     /** The tab label. */
     label: string
-    /** The route the tab opens on. */
+    /** The address of the tab, the page with its `?tab=` query. */
     href: string
   }
 
@@ -19,7 +19,7 @@
         size="medium"
         icon="az az-external-link"
         :title="label"
-        :description="`${label} opens on its own page.`"
+        :description="`${label} loads when you open its tab.`"
       >
         <template #actions>
           <Button

@@ -45,3 +45,16 @@ export const VERSION_TABS: { value: VersionDetailTab; label: string }[] = [
 
 export const ADD_VERSION = '__create-version__'
 export const ADD_ENVIRONMENT = '__create-environment__'
+
+const READONLY_NOTICES: Record<VersionDetailState, string> = {
+  draft: '',
+  deployed:
+    'This version is deployed, so its settings are read-only. Add a version to change them, then deploy it.',
+  ready:
+    'This is an earlier version, so its settings are read-only. Add a version to change them, or revert to this one.',
+  unknown:
+    'The state of this version is not known, so its settings are read-only. Add a version to change them.'
+}
+
+export const readonlyNotice = (state: VersionDetailState, reason: string): string =>
+  reason || READONLY_NOTICES[state]

@@ -7,6 +7,12 @@ import type { CollectionColumn, UseCollectionOptions } from '../lib/types'
 import { readUrlState, writeUrlState } from '../lib/url'
 import { whenMounted } from '../lib/when-mounted'
 
+const sameParams = (params: URLSearchParams): string =>
+  [...params]
+    .map(([key, value]) => `${key}=${value}`)
+    .sort()
+    .join('&')
+
 export function useCollectionUrl<T extends object, C extends CollectionColumn>(
   options: UseCollectionOptions<T, C>,
   s: CollectionState<T>,
@@ -18,6 +24,7 @@ export function useCollectionUrl<T extends object, C extends CollectionColumn>(
   if (!url) return whenMounted(() => loadStored(undefined))
   const read = () => readUrlState(url.adapter.read(), url.prefix)
   let applyingUrl = false
+  let written: string | null = null
   const applyUrl = (): void => {
     const state = read()
     applyingUrl = true
@@ -29,6 +36,7 @@ export function useCollectionUrl<T extends object, C extends CollectionColumn>(
       storedPreferences.value = { ...storedPreferences.value, pageSize: state.pageSize }
     page.value = state.page ?? 1
     applyingUrl = false
+    written = sameParams(url.adapter.read())
   }
   applyUrl()
   whenMounted(() => loadStored(read().pageSize))
@@ -37,23 +45,27 @@ export function useCollectionUrl<T extends object, C extends CollectionColumn>(
     [filteringText, query, sorting, page, pageSize],
     () => {
       if (applyingUrl) return
-      url.adapter.write(
-        writeUrlState(
-          url.adapter.read(),
-          {
-            filteringText: filteringText.value,
-            query: query.value,
-            sorting: sorting.value,
-            page: page.value,
-            pageSize: paginated ? pageSize.value : 0
-          },
-          { pageSize: paginated ? basePreferences(options).pageSize : 0 },
-          url.prefix
-        )
+      const next = writeUrlState(
+        url.adapter.read(),
+        {
+          filteringText: filteringText.value,
+          query: query.value,
+          sorting: sorting.value,
+          page: page.value,
+          pageSize: paginated ? pageSize.value : 0
+        },
+        { pageSize: paginated ? basePreferences(options).pageSize : 0 },
+        url.prefix
       )
+      written = sameParams(next)
+      url.adapter.write(next)
     },
     { deep: true }
   )
-  const stop = url.adapter.subscribe?.(applyUrl)
+  const onUrlChange = (): void => {
+    if (written !== null && sameParams(url.adapter.read()) === written) return
+    applyUrl()
+  }
+  const stop = url.adapter.subscribe?.(onUrlChange)
   if (stop) onScopeDispose(stop)
 }

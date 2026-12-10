@@ -66,55 +66,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import CliTerminalSection from '@aziontech/ui/cli-terminal-section'
-
-  const session =
-    'azion link --preset javascript --name auth-handler --auto\n# Project successfully configured\n\nazion deploy --auto\n# Upload completed successfully!\n# Your Application was deployed successfully\n# Domain: https://k7q2fmx4ze.map.azionedge.net\n\ncurl https://k7q2fmx4ze.map.azionedge.net/\n# Hello World'
-
-  const primaryAction = {
-    label: 'Install the CLI',
-    href: 'https://www.azion.com/en/documentation/products/azion-cli/overview/',
-    trailing: true
-  }
-</script>
-
-<template>
-  <CliTerminalSection
-    eyebrow="Azion CLI"
-    title="Deploy your first function in two commands"
-    description="Link a project, deploy it, and curl the domain the CLI hands back. Builds run on your machine with --local, or on Azion."
-    :session="session"
-    copy-aria-label="Copy the deploy session"
-    :primary-action="primaryAction"
-  />
-</template>
-```
-
-### Script
-
-```vue
-<script setup>
-  import CliTerminalSection from '@aziontech/ui/cli-terminal-section'
-
-  const primaryAction = {
-    label: 'Install the CLI',
-    href: 'https://www.azion.com/en/documentation/products/azion-cli/overview/',
-    trailing: true
-  }
-</script>
-
-<template>
-  <CliTerminalSection
-    anchor="cli"
-    eyebrow="Azion CLI"
-    title="Deploy your first function in two commands"
-    description="Link a project, deploy it, and curl the domain the CLI hands back. Builds run on your machine with --local, or on Azion."
-    script="deploy"
-    :primary-action="primaryAction"
-  />
-</template>
-```
+- Default: `examples/cli-terminal-section/default.vue`
+- Script: `examples/cli-terminal-section/script.vue`

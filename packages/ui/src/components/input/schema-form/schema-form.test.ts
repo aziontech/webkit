@@ -116,13 +116,23 @@ describe('SchemaForm', () => {
     expect(lastValue(view.emitted())).not.toHaveProperty('name')
   })
 
-  it('shows a field message after the field is left, not before', async () => {
+  it('shows no message on leaving a field by default, only after validate()', async () => {
+    const view = render(SchemaForm, { props: { schema, modelValue: {} } })
+    const name = view.getByLabelText(/Name/)
+    await fireEvent.update(name, 'ab')
+    await fireEvent.focusOut(name)
+    expect(view.queryByText('Use at least 3 characters.')).toBeNull()
+    expect(name.getAttribute('aria-invalid')).toBeNull()
+  })
+
+  it('shows a field message after the field is left, not before, with validate-on blur', async () => {
     const model = ref<Record<string, unknown>>({})
     const view = render(
       defineComponent(
         () => () =>
           h(SchemaForm, {
             schema,
+            validateOn: 'blur',
             modelValue: model.value,
             'onUpdate:modelValue': (v: Record<string, unknown>) => (model.value = v)
           })
@@ -140,7 +150,7 @@ describe('SchemaForm', () => {
 
   it('keeps unparsable number text and reports it', async () => {
     const view = render(SchemaForm, {
-      props: { schema, modelValue: { timeout: 3000, debug: false } }
+      props: { schema, validateOn: 'blur', modelValue: { timeout: 3000, debug: false } }
     })
     const timeout = view.getByLabelText(/Timeout/) as HTMLInputElement
     await fireEvent.update(timeout, '12x')
@@ -150,12 +160,10 @@ describe('SchemaForm', () => {
     expect(lastValue(view.emitted())).not.toHaveProperty('timeout')
   })
 
-  it('validate() shows every message in submit mode and focuses the first invalid field', async () => {
+  it('validate() shows every message in the default submit mode and focuses the first invalid field', async () => {
     const form = ref<InstanceType<typeof SchemaForm> | null>(null)
     const view = render(
-      defineComponent(
-        () => () => h(SchemaForm, { ref: form, schema, validateOn: 'submit', modelValue: {} })
-      )
+      defineComponent(() => () => h(SchemaForm, { ref: form, schema, modelValue: {} }))
     )
     await fireEvent.focusOut(view.getByLabelText(/Name/))
     expect(view.queryByText('This field is required.')).toBeNull()
@@ -260,7 +268,7 @@ describe('SchemaForm', () => {
   it('uses the locale catalog for built-in messages', async () => {
     const Wrapper = defineComponent(() => {
       provideLocale({ locale: 'pt-BR', catalogs: { en, ...LOCALES } })
-      return () => h(SchemaForm, { schema, modelValue: {} })
+      return () => h(SchemaForm, { schema, validateOn: 'blur', modelValue: {} })
     })
     const view = render(Wrapper)
     await fireEvent.focusOut(view.getByLabelText(/Name/))
@@ -761,6 +769,90 @@ describe('SchemaForm', () => {
       const result = await form.value!.validate()
       expect(Object.keys(result.errors)).toEqual(['retries'])
       await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/Retries/)))
+    })
+  })
+  describe('rows', () => {
+    const rowed = {
+      type: 'object' as const,
+      required: ['port'],
+      properties: {
+        name: { type: 'string' as const, title: 'Name' },
+        host: { type: 'string' as const, title: 'Host' },
+        tls: { type: 'boolean' as const, title: 'TLS' },
+        port: { type: 'integer' as const, title: 'Port', minimum: 1 },
+        origin: {
+          type: 'object' as const,
+          title: 'Origin',
+          properties: { path: { type: 'string' as const, title: 'Path' } }
+        },
+        retries: { type: 'integer' as const, title: 'Retries' },
+        timeout: { type: 'integer' as const, title: 'Timeout' }
+      }
+    }
+    const ui = {
+      '': {
+        rows: [
+          ['port', 'host'],
+          ['name', 'origin'],
+          ['retries', 'timeout']
+        ]
+      }
+    }
+
+    it('places a row of plain fields at its first key, in its own order', () => {
+      const nodes = buildNodes(rowed, ui)
+      expect(nodes.map((node) => node.key)).toEqual(['name', '#row-0', 'tls', 'origin', '#row-2'])
+      expect(nodes[1]!.widget).toBe('row')
+      expect(nodes[1]!.children.map((node) => node.key)).toEqual(['port', 'host'])
+    })
+
+    it('builds rows inside a section and never across sections', () => {
+      const nodes = buildNodes(rowed, {
+        '': { sections: [{ title: 'Limits', keys: ['retries'] }], rows: [['retries', 'timeout']] }
+      })
+      expect(nodes.map((node) => node.widget)).not.toContain('row')
+      const inside = buildNodes(rowed, {
+        '': {
+          sections: [{ title: 'Limits', keys: ['retries', 'timeout'] }],
+          rows: [['retries', 'timeout']]
+        }
+      })
+      const section = inside.find((node) => node.widget === 'section')!
+      expect(section.children.map((node) => node.widget)).toEqual(['row'])
+    })
+
+    it('renders the row as a grid that goes side by side on a wide form', async () => {
+      const view = render(SchemaForm, { props: { schema: rowed, ui } })
+      await nextTick()
+      const [row] = view.getAllByTestId('schema-form__row')
+      expect(row!.getAttribute('data-widget')).toBe('row')
+      expect(row!.classList).toContain('@sm/schema-form:grid-flow-col')
+      const labels = [...row!.querySelectorAll('label')].map((label) => label.textContent)
+      expect(labels[0]).toMatch(/Port/)
+      expect(labels[1]).toMatch(/Host/)
+    })
+
+    it('keeps a field of a row in the value, validation and when', async () => {
+      const { view, form, model } = bound({
+        schema: rowed,
+        ui: { ...ui, host: { when: (value: Record<string, unknown>) => value.tls === true } }
+      })
+      await nextTick()
+      const [row] = view.getAllByTestId('schema-form__row')
+      expect(row!.querySelectorAll('[data-path]')).toHaveLength(1)
+      const result = await form.value!.validate()
+      expect(Object.keys(result.errors)).toEqual(['port'])
+      await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/Port/)))
+      await fireEvent.update(view.getByLabelText(/Port/), '8080')
+      await waitFor(() => expect(model.value.port).toBe(8080))
+    })
+
+    it('puts Host and Port side by side in the WithValidation example', async () => {
+      const view = render(WithValidation)
+      await nextTick()
+      const row = view.getByTestId('schema-form__row')
+      expect(row.getAttribute('data-path')).toBe('origin.#row-0')
+      expect(row.textContent).toMatch(/Host.*Port/s)
     })
   })
 })

@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableColumn,
@@ -21,11 +22,8 @@
     type FilteringProperty,
     useCollection
   } from '@aziontech/ui/use-collection'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
-  import { filterableProperties, filterNote as buildFilterNote } from './lib/filter-note'
-  import CollectionControls from './parts/collection-controls.vue'
   import ResourceDeleteDialog from './parts/resource-delete-dialog.vue'
   import ResourceRowActions from './parts/resource-row-actions.vue'
   import { sampleResources } from './sample'
@@ -66,7 +64,7 @@
     deleteError?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejected promise shows the error alert. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<TableViewResource>>
-    /** Server mode: loads every resource that matches the filter for Download CSV; left out, Download CSV says it cannot run. */
+    /** Server mode: loads every resource that matches the filter for Download CSV; left out, Download CSV writes only the loaded page. */
     exportAll?: (params: CollectionExportParams) => Promise<TableViewResource[]>
     /** Server mode: the filter properties the API can filter by; the others leave the filter and a note names them. Left out, every property filters. */
     filterableKeys?: string[]
@@ -107,7 +105,7 @@
     { immediate: true }
   )
 
-  const allProperties = computed<FilteringProperty[]>(() => [
+  const properties = computed<FilteringProperty[]>(() => [
     { key: 'name', label: 'Name' },
     {
       key: 'owner',
@@ -119,11 +117,6 @@
     { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
     { key: 'domain', label: 'Domain' }
   ])
-  const properties = computed(() => filterableProperties(allProperties.value, props.filterableKeys))
-  const { formatList } = useLocale()
-  const filterNote = computed(() =>
-    buildFilterNote(allProperties.value, props.filterableKeys, formatList)
-  )
 
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
@@ -146,7 +139,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     exportItems,
     refresh,
@@ -171,6 +163,8 @@
     url: true
   })
 
+  const downloadScope = computed(() => (props.fetch && !props.exportAll ? 'page' : 'filtered'))
+
   const failure = computed(() =>
     props.error || fetchError.value ? props.error || 'The resources could not load.' : ''
   )
@@ -189,14 +183,9 @@
 
   const resourcesTableEl = ref<TableExposed<TableViewResource> | null>(null)
   const exportCsv = async () => {
-    const rows = props.fetch ? await exportItems('filtered') : undefined
+    const rows = props.fetch && props.exportAll ? await exportItems('filtered') : undefined
     await resourcesTableEl.value?.exportCsv({ filename: 'resources.csv', rows })
   }
-  const downloadReason = computed(() =>
-    props.fetch && !props.exportAll
-      ? "This list loads one page at a time, so it can't download every matching resource."
-      : ''
-  )
 
   const pending = ref<TableViewResource | null>(null)
   const deleteOpen = ref(false)
@@ -275,9 +264,8 @@
             label="Filter resources"
             :loading="loading || fetching"
             :disabled="blocked"
-            :download-disabled="blocked || !matchingItems.length"
-            :download-disabled-reason="downloadReason"
-            :note="filterNote"
+            :download-scope="downloadScope"
+            :filterable-keys="filterableKeys"
             @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />

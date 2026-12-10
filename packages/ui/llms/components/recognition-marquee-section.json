@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame` and `quote`.",
+ "purpose": "The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `quote`, `tag` and `button`.",
  "setup": null,
  "useWhen": [
   "Use RecognitionMarqueeSection only for a looping row of analyst or press quotes.",
@@ -24,6 +24,7 @@
  ],
  "bestPractices": [
   "Five to eight items; the loop needs enough width to read as continuous.",
+  "Give an item a `tag` only to say what kind of proof it is (a ranking, an award), and an `action` only when the report has a page to read.",
   "Leave `duration` at `0` to let the strip pace itself (twelve seconds per item)."
  ],
  "props": [
@@ -60,7 +61,7 @@
    "type": "RecognitionMarqueeSectionItem[]",
    "default": "[]",
    "required": "false",
-   "doc": "The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme."
+   "doc": "The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight?, tag?, action? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme, `tag` a short label over the card and `action` `{ label, href, trailing?, target? }` a link under the attribution."
   },
   {
    "name": "anchor",

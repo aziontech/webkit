@@ -64,9 +64,9 @@
 
 ## States
 
-- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash over the placeholder band marked No data; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Couldn't load (or, on a tile with no `trend`, beside the figure), never No data, neutral because the page's one danger `Alert` explains it and offers Retry (A5-F12-2). No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
-- Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null, over a dash; `error` ("Couldn't load", neutral, because the danger `Alert` that explains the failure and offers Retry belongs to the page, A5-F12-2) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Couldn't load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
-- When the band shows: always for `no-data`; for `error` and the other kinds when `trend` is not empty (a tile with no `trend` that fails keeps its height: a dash and the Couldn't load `Tag` in its delta slot, R1-F2-1) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has()`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
+- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash, over the placeholder band marked No data when the tile or its group draws bands; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Couldn't load (or, on a tile with no `trend`, beside the figure), never No data, neutral because the page's one danger `Alert` explains it and offers Retry (A5-F12-2). No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
+- Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null and the tile has a `trend` (or a sibling in its group shows a band), under the dash; `error` ("Couldn't load", neutral, because the danger `Alert` that explains the failure and offers Retry belongs to the page, A5-F12-2) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Couldn't load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
+- When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (F12-PV-4, console review V2.1) (a tile with no `trend` that fails keeps its height: a dash and the Couldn't load `Tag` in its delta slot, R1-F2-1) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has()`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
 - Why a placeholder curve (reverses FR07, owner 2026-11-22): a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row. The curve is the reference systems' chart-shaped placeholder (Carbon Charts skeletons, Infragistics skeleton charts, Dynatrace chart states, Preline chart-shaped empty states); it is gray, faint and always labelled, so it does not read as data.
 - The delta `Tag` severity follows the trend: `success` when good, `danger` when bad, `neutral` when flat
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
@@ -91,84 +91,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import StatTile from '@aziontech/ui/stat-tile'
-</script>
-
-<template>
-  <StatTile
-    label="Blocked threats"
-    :value="48210"
-    :delta="12.4"
-    delta-label="vs previous 24 hours"
-    inverse
-    :trend="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
-  />
-</template>
-```
-
-### Deltas
-
-```vue
-<script setup>
-  import StatTile from '@aziontech/ui/stat-tile'
-</script>
-
-<template>
-  <div class="grid grid-cols-1 gap-(--spacing-md) md:grid-cols-2 lg:grid-cols-4">
-    <StatTile
-      label="Data transferred"
-      :value="842"
-      unit="GB"
-      :delta="8.2"
-      delta-label="vs previous 24 hours"
-    />
-    <StatTile
-      label="Blocked threats"
-      :value="48210"
-      :delta="12.4"
-      delta-label="vs previous 24 hours"
-      inverse
-    />
-    <StatTile
-      label="Cache hit ratio"
-      :value="96.2"
-      unit="%"
-      :delta="0"
-      delta-label="vs previous 24 hours"
-    />
-    <StatTile
-      label="Data centers"
-      :value="120"
-    />
-  </div>
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import StatTile from '@aziontech/ui/stat-tile'
-</script>
-
-<template>
-  <div class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2">
-    <StatTile
-      label="Data transferred"
-      :value="842"
-      unit="GB"
-      :delta="12.4"
-    />
-    <StatTile
-      variant="sans"
-      label="Requests"
-      :value="48.2"
-      unit="M"
-    />
-  </div>
-</template>
-```
+- Default: `examples/stat-tile/default.vue`
+- Deltas: `examples/stat-tile/deltas.vue`
+- Variants: `examples/stat-tile/variants.vue`

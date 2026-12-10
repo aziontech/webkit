@@ -1,0 +1,239 @@
+import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { describe, expect, it } from 'vitest'
+
+import RevocationListDetail from '../../../../blocks/view/view-revocation-lists/parts/revocation-list-detail.vue'
+import {
+  sampleRevocationListDetail,
+  sampleRevocationListPem,
+  sampleRevocationLists
+} from '../../../../blocks/view/view-revocation-lists/sample'
+import DetailExpired from '../../../../blocks/view/view-revocation-lists/variants/detail-expired.vue'
+import Empty from '../../../../blocks/view/view-revocation-lists/variants/empty.vue'
+import Loading from '../../../../blocks/view/view-revocation-lists/variants/loading.vue'
+import ViewRevocationLists from '../../../../blocks/view/view-revocation-lists/view-revocation-lists.vue'
+
+const sampleNow = new Date(Date.UTC(2026, 10, 10, 12))
+const rows = () => Array.from(document.body.querySelectorAll<HTMLElement>('[data-focus-row]'))
+const rowOf = (name: string) => rows().find((row) => row.textContent?.includes(name))
+const button = (root: Element, name: string) =>
+  Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find(
+    (el) => el.textContent?.trim() === name || el.getAttribute('aria-label') === name
+  )
+const dialog = () =>
+  waitFor(() => {
+    const el = document.body.querySelector<HTMLElement>('[role=dialog], [role=alertdialog]')
+    expect(el).not.toBeNull()
+    return el!
+  })
+const menuItem = async (rowName: string, label: string) => {
+  await fireEvent.click(document.body.querySelector(`button[aria-label="Actions for ${rowName}"]`)!)
+  const item = await waitFor(() => {
+    const el = Array.from(document.body.querySelectorAll<HTMLElement>('[role=menuitem]')).find(
+      (node) => node.textContent?.trim() === label
+    )
+    expect(el).toBeTruthy()
+    return el!
+  })
+  await fireEvent.click(item)
+}
+
+describe('view/view-revocation-lists block', () => {
+  it('computes each status from the next update', async () => {
+    render(ViewRevocationLists)
+    await waitFor(() => expect(rows().length).toBe(5))
+    expect(rowOf('partners-crl')!.textContent).toContain('Current')
+    expect(rowOf('devices-crl')!.textContent).toContain('Expiring soon')
+    expect(rowOf('contractors-crl')!.textContent).toContain('Expired')
+    expect(rowOf('legacy-vpn-crl')!.textContent).toContain('Not in use')
+    expect(rowOf('partners-crl')!.querySelector('a')!.getAttribute('href')).toBe(
+      '/certificate-revocation-lists/7120334'
+    )
+  })
+
+  it('shows skeleton rows with Download CSV disabled while loading', () => {
+    const view = render(Loading)
+    expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()
+    expect(view.getByRole('button', { name: 'Download CSV' }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('replaces the table with a danger alert whose Retry emits retry', async () => {
+    const view = render(ViewRevocationLists, { props: { error: 'The API answered 503.' } })
+    expect(view.container.textContent).toContain('The API answered 503.')
+    expect(view.container.querySelector('table, [role=grid]')).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+  })
+
+  it('keeps one Create in the empty card, which opens the drawer', async () => {
+    const view = render(Empty)
+    await waitFor(() => expect(view.container.textContent).toContain('No revocation lists yet'))
+    const creates = view.getAllByRole('button', { name: 'Create revocation list' })
+    expect(creates).toHaveLength(1)
+    await fireEvent.click(creates[0]!)
+    const drawer = await dialog()
+    expect(drawer.textContent).toContain('Revocation list (PEM)')
+  })
+
+  it('reads the pasted list and emits create with what it read', async () => {
+    const view = render(ViewRevocationLists, {
+      props: { createOpen: true, defaultPem: sampleRevocationListPem }
+    })
+    const drawer = await dialog()
+    expect(drawer.textContent).toContain('Acme Partners CA')
+    const name = drawer.querySelector<HTMLInputElement>('input')!
+    await fireEvent.update(name, 'partners-crl')
+    await fireEvent.click(drawer.querySelector<HTMLButtonElement>('button[type=submit]')!)
+    await waitFor(() => expect(drawer.textContent).toContain('already'))
+    expect(view.emitted('create')).toBeUndefined()
+    await fireEvent.update(name, 'partners-2026-11')
+    await fireEvent.click(drawer.querySelector<HTMLButtonElement>('button[type=submit]')!)
+    const [[, values]] = view.emitted<[Event, Record<string, unknown>]>('create')
+    expect(values).toMatchObject({
+      name: 'partners-2026-11',
+      issuer: 'Acme Partners CA',
+      number: '1001',
+      revokedCount: 3
+    })
+  })
+
+  it('refuses a replacement from another issuer and emits replace for the same issuer', async () => {
+    const view = render(ViewRevocationLists, {
+      props: { defaultPem: sampleRevocationListPem, now: sampleNow }
+    })
+    await waitFor(() => expect(rows().length).toBe(5))
+    await menuItem('devices-crl', 'Replace')
+    let drawer = await dialog()
+    await fireEvent.click(drawer.querySelector<HTMLButtonElement>('button[type=submit]')!)
+    await waitFor(() => expect(drawer.textContent).toContain('Acme Devices CA'))
+    expect(view.emitted('replace')).toBeUndefined()
+    view.unmount()
+    const same = render(ViewRevocationLists, {
+      props: { defaultPem: sampleRevocationListPem, now: sampleNow, replaceKey: '7120334' }
+    })
+    drawer = await dialog()
+    await fireEvent.click(drawer.querySelector<HTMLButtonElement>('button[type=submit]')!)
+    const [[, payload]] = same.emitted<[Event, { list: { id: string } }]>('replace')
+    expect(payload.list.id).toBe('7120334')
+  })
+
+  it('names the workloads in the delete dialog and emits delete after the phrase', async () => {
+    const view = render(ViewRevocationLists, {
+      props: { revocationLists: sampleRevocationLists, now: sampleNow }
+    })
+    await waitFor(() => expect(rows().length).toBe(5))
+    await menuItem('partners-crl', 'Delete')
+    const confirm = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    expect(confirm.textContent).toContain('acme-store')
+    expect(confirm.textContent).toContain('partner-api')
+    await fireEvent.update(confirm.querySelector('input')!, 'partners-crl')
+    const submit = button(confirm, 'Delete revocation list')!
+    await waitFor(() => expect(submit.hasAttribute('disabled')).toBe(false))
+    await fireEvent.click(submit)
+    expect(view.emitted<[Event, { id: string }]>('delete')[0]![1].id).toBe('7120334')
+  })
+
+  it('computes statuses against the current time when records come without now', async () => {
+    const day = 86_400_000
+    const base = sampleRevocationLists[0]!
+    render(ViewRevocationLists, {
+      props: {
+        revocationLists: [
+          { ...base, id: '1', name: 'fresh-crl', nextUpdate: new Date(Date.now() + 30 * day) },
+          { ...base, id: '2', name: 'stale-crl', nextUpdate: new Date(Date.now() - day) }
+        ]
+      }
+    })
+    await waitFor(() => expect(rowOf('stale-crl')?.textContent).toContain('Expired'))
+    expect(rowOf('fresh-crl')!.textContent).toContain('Current')
+  })
+
+  it('opens Replace for a row loaded in server mode', async () => {
+    render(ViewRevocationLists, {
+      props: {
+        now: sampleNow,
+        fetch: async () => ({ items: sampleRevocationLists, total: sampleRevocationLists.length })
+      }
+    })
+    await waitFor(() => expect(rows().length).toBe(5))
+    await menuItem('devices-crl', 'Replace')
+    const drawer = await dialog()
+    expect(drawer.textContent).toContain('Replace devices-crl')
+  })
+
+  it('adds the created list to the sample rows and closes the drawer', async () => {
+    const view = render(ViewRevocationLists, {
+      props: { defaultPem: sampleRevocationListPem, now: sampleNow }
+    })
+    await waitFor(() => expect(rows().length).toBe(5))
+    await fireEvent.click(view.getAllByRole('button', { name: 'Create revocation list' })[0]!)
+    const drawer = await dialog()
+    await fireEvent.update(drawer.querySelector<HTMLInputElement>('input')!, 'partners-2026-11')
+    await fireEvent.click(drawer.querySelector<HTMLButtonElement>('button[type=submit]')!)
+    expect(view.emitted('create')).toHaveLength(1)
+    await waitFor(() => expect(rowOf('partners-2026-11')).toBeTruthy())
+  })
+
+  it('opens the focused row on Enter', async () => {
+    const view = render(ViewRevocationLists)
+    await waitFor(() => expect(rows().length).toBe(5))
+    const row = rows()[0]!
+    row.focus()
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    const emitted = view.emitted<[Event, { value: string }]>('row-action')
+    expect(emitted[0]![1].value).toBe('view')
+  })
+})
+
+describe('view/view-revocation-lists detail', () => {
+  it('warns before the list expires and lists its revoked certificates', async () => {
+    const view = render(RevocationListDetail)
+    await waitFor(() => expect(view.container.textContent).toContain('devices-crl'))
+    expect(view.container.textContent).toContain('Replace this one when it does')
+    expect(view.container.textContent).toContain('Expires in')
+    await waitFor(() => expect(view.container.textContent).toContain('Key compromise'))
+  })
+
+  it('says the list expired once its next update passed', async () => {
+    const view = render(DetailExpired)
+    await waitFor(() => expect(view.container.textContent).toContain('This list expired on'))
+    expect(view.container.textContent).toContain('still accepted')
+  })
+
+  it('shows the revoked-certificate empty state for a list that revokes nothing', async () => {
+    const view = render(RevocationListDetail, {
+      props: {
+        list: { ...sampleRevocationListDetail, revoked: [], revokedCount: 0 },
+        now: sampleNow
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('No revoked certificates'))
+  })
+
+  it('emits retry, download and delete', async () => {
+    const failed = render(RevocationListDetail, { props: { error: 'The API answered 503.' } })
+    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    expect(failed.emitted('retry')).toHaveLength(1)
+    failed.unmount()
+    const view = render(RevocationListDetail, {
+      props: { list: sampleRevocationListDetail, now: sampleNow }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Download' }))
+    expect(view.emitted('download')).toHaveLength(1)
+    view.unmount()
+    const deleting = render(RevocationListDetail, { props: { deleteOpen: true } })
+    const confirm = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    await fireEvent.update(confirm.querySelector('input')!, 'devices-crl')
+    const submit = button(confirm, 'Delete revocation list')!
+    await waitFor(() => expect(submit.hasAttribute('disabled')).toBe(false))
+    await fireEvent.click(submit)
+    expect(deleting.emitted<[Event, { id: string }]>('delete')[0]![1].id).toBe('7120351')
+  })
+})

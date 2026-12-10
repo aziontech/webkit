@@ -4,7 +4,14 @@ import { join } from 'node:path'
 import { PACKAGE_NAME } from '../source.js'
 import { unifiedDiff } from '../text-diff.js'
 import { rewriteImports } from './imports.js'
-import { checksum, findInManifest, MANIFEST, read, readManifest } from './manifest.js'
+import {
+  checksum,
+  findInManifest,
+  MANIFEST,
+  read,
+  readManifest,
+  writeManifest
+} from './manifest.js'
 
 function inspectFile(projectDir, ui, file) {
   const canonicalPath = join(ui.root, file.source)
@@ -51,6 +58,26 @@ export function planDiff(projectDir, ui, target) {
   return { ok: true, id: hit.id, recordedVersion, version: ui.version, files }
 }
 
+export function acceptDiff(projectDir, ui, target) {
+  const manifest = readManifest(projectDir)
+  const hit = findInManifest(projectDir, manifest, target)
+  if (!hit) return planDiff(projectDir, ui, target)
+  const paths = new Set(hit.files.map((file) => file.path))
+  const accepted = []
+  for (const file of manifest.blocks[hit.id].files) {
+    if (!paths.has(file.path)) continue
+    const shipped = read(join(ui.root, file.source))
+    if (shipped == null) continue
+    const sum = checksum(rewriteImports(shipped, file.imports))
+    if (sum !== file.checksum) accepted.push(file.path)
+    file.checksum = sum
+  }
+  if (paths.size === manifest.blocks[hit.id].files.length)
+    manifest.blocks[hit.id].version = ui.version
+  writeManifest(projectDir, manifest)
+  return { ok: true, id: hit.id, version: ui.version, accepted }
+}
+
 export function blockDrift(projectDir, ui) {
   if (!existsSync(join(projectDir, MANIFEST))) return []
   let manifest
@@ -75,7 +102,7 @@ export function blockDrift(projectDir, ui) {
           file: file.path,
           message: `block ${id} no longer ships ${file.source} in ${PACKAGE_NAME}@${ui.version}: look it up with \`npx ${PACKAGE_NAME} search ${id.split('/').pop()}\`.`
         })
-      } else if (info.upstreamChanged) {
+      } else if (info.upstreamChanged && info.status !== 'identical') {
         findings.push({
           severity: 'warn',
           file: file.path,

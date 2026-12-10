@@ -92,12 +92,14 @@
     {
       "name": "Loading",
       "summary": "While the rules load: both phases read Loading, the search is disabled, and each table shows three skeleton rows shaped like the columns.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "LoadError",
       "summary": "The rules could not load: the heading and the disabled search stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.",
-      "file": "variants/load-error.vue"
+      "file": "variants/load-error.vue",
+      "visual": true
     },
     {
       "name": "EditRule",
@@ -107,7 +109,8 @@
     {
       "name": "Readonly",
       "summary": "The rules of a version that cannot change: a Read-only `Tag` beside the title and an info `Alert` with a lock that says why, no Add rule, no Position column, grip or Move menu, each name as plain text and each status as a `StatusIndicator` (Active or Inactive) instead of a `Switch`, so nothing raises the save bar. Search still narrows the list.",
-      "file": "variants/readonly.vue"
+      "file": "variants/readonly.vue",
+      "visual": true
     }
   ]
 }

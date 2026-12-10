@@ -82,7 +82,9 @@ export function useFunctionFields(
     if (removed) close(removed.id)
   }
   const duplicateField = (index: number) => {
-    const copy = { ...draftFields.value[index], id: nextId(), key: '' }
+    const source = draftFields.value[index]
+    if (!source) return
+    const copy = { ...source, id: nextId(), key: '' }
     draftFields.value.splice(index + 1, 0, copy)
     open(copy.id)
   }
@@ -90,6 +92,7 @@ export function useFunctionFields(
     const to = index + direction
     if (to < 0 || to >= draftFields.value.length) return
     const [moved] = draftFields.value.splice(index, 1)
+    if (!moved) return
     draftFields.value.splice(to, 0, moved)
     status.value = `${fieldName(moved)} moved to position ${to + 1} of ${draftFields.value.length}.`
     nextTick(() => focusMoved(formId, moved.id, direction))

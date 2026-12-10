@@ -69,64 +69,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocCallToAction from '@aziontech/ui/doc-call-to-action'
-</script>
-
-<template>
-  <div class="max-w-56">
-    <DocCallToAction
-      title="Ready to build?"
-      :primary-action="{ label: 'Start for free', href: '/signup' }"
-    >
-      Deploy your first application in minutes.
-    </DocCallToAction>
-  </div>
-</template>
-```
-
-### Two actions
-
-```vue
-<script setup>
-  import DocCallToAction from '@aziontech/ui/doc-call-to-action'
-</script>
-
-<template>
-  <div class="max-w-56">
-    <DocCallToAction
-      title="Running at scale?"
-      :primary-action="{ label: 'Start for free', href: '/signup' }"
-      :secondary-action="{ label: 'Talk to sales', href: '/contact' }"
-    >
-      Plans with support and volume pricing.
-    </DocCallToAction>
-  </div>
-</template>
-```
-
-### Markdown
-
-```vue
-<script setup>
-  import DocMarkdown from '@aziontech/ui/doc-markdown'
-  import DocProse from '@aziontech/ui/doc-prose'
-
-  const source = [
-    '## Next steps',
-    '',
-    '<CallToAction title="Ready to build?" primary-action={{ "label": "Start for free", "href": "/signup" }}>',
-    '  Deploy your first application in minutes.',
-    '</CallToAction>'
-  ].join('\n')
-</script>
-
-<template>
-  <DocProse>
-    <DocMarkdown :source="source" />
-  </DocProse>
-</template>
-```
+- Default: `examples/doc-call-to-action/default.vue`
+- Two actions: `examples/doc-call-to-action/two-actions.vue`
+- Markdown: `examples/doc-call-to-action/markdown.vue`

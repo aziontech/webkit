@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import Tag, { type TagSeverity } from '../../../content/tag/tag.vue'
+  import StatusIndicator, {
+    type StatusIndicatorSeverity
+  } from '../../../feedback/status-indicator/status-indicator.vue'
 
   defineOptions({
     name: 'TableCellStatus',
@@ -11,41 +13,35 @@
   export interface TableCellStatusProps {
     /** The status text. Empty renders a muted dash. */
     label?: string
-    /** Semantic colour of the status; keep it from one shared helper per status set. */
-    severity?: TagSeverity
-    /** Azion icon class for a leading glyph. */
-    icon?: string
+    /** Semantic colour of the status dot; keep it from one shared helper per status set. */
+    severity?: StatusIndicatorSeverity
+    /** Transitional status (Deploying): a spinner replaces the dot and the label gains an ellipsis. */
+    loading?: boolean
   }
 
   withDefaults(defineProps<TableCellStatusProps>(), {
     label: '',
     severity: 'neutral',
-    icon: undefined
+    loading: false
   })
 
   const attrs = useAttrs()
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'table-cell-status'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'table-cell-status'
+  })
 </script>
 
 <template>
-  <Tag
+  <StatusIndicator
     v-if="label"
     data-slot="table-cell-status"
     v-bind="$attrs"
     :data-testid="testId"
+    :label="label"
     :severity="severity"
-    :icon="icon"
-    size="medium"
-    class="max-w-full min-w-0"
-  >
-    <span
-      dir="auto"
-      class="min-w-0 truncate"
-      >{{ label }}</span
-    >
-  </Tag>
+    :loading="loading"
+  />
   <span
     v-else
     data-slot="table-cell-status"

@@ -1,19 +1,16 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
-  import PropertyFilter from '@aziontech/ui/property-filter'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
@@ -69,7 +66,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     loading: fetching
   } = useCollection({
@@ -98,47 +94,14 @@
 <template>
   <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-      <header class="flex items-start gap-(--layout-group-gap)">
-        <div class="flex min-w-0 grow">
-          <PropertyFilter
-            v-bind="propertyFilterProps"
-            placeholder="Filter variables"
-            aria-label="Filter variables"
-          />
-        </div>
-        <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-          <Tooltip
-            content="Refresh"
-            class="shrink-0"
-          >
-            <IconButton
-              icon="az az-refresh"
-              variant="outline"
-              size="medium"
-              :loading="loading"
-              aria-label="Refresh"
-              @click="(event) => emit('refresh', event)"
-            />
-          </Tooltip>
-          <Tooltip
-            content="Download CSV"
-            class="shrink-0"
-          >
-            <IconButton
-              icon="az az-download"
-              variant="outline"
-              size="medium"
-              :disabled="!matchingItems.length"
-              aria-label="Download CSV"
-              @click="exportCsv"
-            />
-          </Tooltip>
-          <CollectionPreferences
-            v-bind="preferencesProps"
-            title="Table preferences"
-          />
-        </div>
-      </header>
+      <CollectionControls
+        :property-filter-props="propertyFilterProps"
+        :preferences-props="preferencesProps"
+        label="Filter variables"
+        :loading="loading || fetching"
+        @refresh="(event: MouseEvent) => emit('refresh', event)"
+        @download="exportCsv"
+      />
 
       <section class="flex min-h-0 flex-col">
         <Card

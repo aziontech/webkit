@@ -45,6 +45,11 @@ export const ALL_PHASES: RuleListPhaseOption[] = [
   { value: 'response', label: 'Response' }
 ]
 
+export const PHASE_NOUNS: Record<RuleListPhase, string> = {
+  request: 'request',
+  response: 'response'
+}
+
 export const phaseLabel = (phase: RuleListPhase) =>
   ALL_PHASES.find((item) => item.value === phase)?.label ?? phase
 
@@ -64,8 +69,8 @@ export const applyEdits = (draft: RuleListDraft, edits: RuleListEdit[]) => {
     const from = list.findIndex((item) => item.id === edit.id)
     if (from < 0) continue
     if (edit.to !== undefined) list.splice(edit.to, 0, ...list.splice(from, 1))
-    if (edit.active !== undefined)
-      list[list.findIndex((item) => item.id === edit.id)].active = edit.active
+    const item = list.find((candidate) => candidate.id === edit.id)
+    if (item && edit.active !== undefined) item.active = edit.active
   }
 }
 
@@ -102,7 +107,7 @@ const changeLines = (
   saved: RuleListSnapshot
 ) => {
   const lines: RuleListChangeLine[] = []
-  const before = saved.order[phase].indexOf(item.id)
+  const before = (saved.order[phase] ?? []).indexOf(item.id)
   if (before !== index) {
     lines.push({
       key: `${item.id}-order`,
@@ -136,7 +141,7 @@ export const changesOf = (
 
 export const pinnedCount = (list: RuleListRule[]) => {
   let count = 0
-  while (count < list.length && list[count].locked) count += 1
+  while (list[count]?.locked) count += 1
   return count
 }
 

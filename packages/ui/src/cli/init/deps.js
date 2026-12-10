@@ -2,8 +2,13 @@ import { readFileSync } from 'node:fs'
 
 import { appLayout } from '../app-layout.js'
 import {
+  appNode,
   brokenVueTscIn,
   depDecision,
+  STYLELINT_LEGACY_RANGE,
+  STYLELINT_NODE,
+  STYLELINT_RANGE,
+  stylelintRangeFor,
   TYPESCRIPT_RANGE,
   VUE_TSC_BROKEN,
   VUE_TSC_KNOWN_GOOD,
@@ -18,7 +23,7 @@ export const DEP_VERSIONS = {
   '@aziontech/theme': OWN.peerDependencies['@aziontech/theme'],
   '@aziontech/icons': OWN.peerDependencies['@aziontech/icons'],
   eslint: '^10.16.0',
-  stylelint: '^17.7.0',
+  stylelint: STYLELINT_LEGACY_RANGE,
   'vue-eslint-parser': '^10.5.1',
   'eslint-plugin-vuejs-accessibility': '^2.6.3',
   '@typescript-eslint/parser': '^8.75.0',
@@ -82,8 +87,14 @@ function depAction(pkg, dep, version, dev) {
 function vueTscActions(projectDir) {
   const state = vueTscState(projectDir)
   if (!state.typescript) return []
-  const why = (versions) =>
-    versions.map((version) => `vue-tsc ${version}: ${VUE_TSC_BROKEN[version]}`).join('; ')
+  const why = (versions) => {
+    const byText = new Map()
+    for (const version of versions) {
+      const text = VUE_TSC_BROKEN[version]
+      byText.set(text, [...(byText.get(text) ?? []), version])
+    }
+    return [...byText].map(([text, same]) => `vue-tsc ${same.join(' and ')}: ${text}`).join('; ')
+  }
   if (!state.declared) {
     return [
       {
@@ -108,16 +119,37 @@ function vueTscActions(projectDir) {
   ]
 }
 
+function stylelintVersion(projectDir, pkg) {
+  const field = declaredField(pkg, 'stylelint')
+  if (field && depDecision(pkg[field].stylelint, STYLELINT_LEGACY_RANGE) === 'keep') {
+    return { version: STYLELINT_LEGACY_RANGE }
+  }
+  const { node, source } = appNode(projectDir, pkg)
+  const version = stylelintRangeFor(node)
+  if (version === STYLELINT_RANGE) return { version }
+  const advise = {
+    type: 'advise',
+    message:
+      `stylelint ${STYLELINT_LEGACY_RANGE} was chosen because ${source} ("${node}") admits a Node ` +
+      `that stylelint 18 does not run on (it needs ${STYLELINT_NODE}). Move to ` +
+      `stylelint@${STYLELINT_RANGE} once the app's Node is in that range.`
+  }
+  return { version, advise }
+}
+
 export function depActions(projectDir, pkg, { icons, gitHooks }) {
   const actions = []
   const runtimeDeps = icons ? [...RUNTIME_DEPS, ICONS_DEP] : RUNTIME_DEPS
   for (const dep of runtimeDeps) {
     actions.push(depAction(pkg, dep, DEP_VERSION(dep), false))
   }
+  const stylelint = stylelintVersion(projectDir, pkg)
   for (const dep of DEV_DEPS) {
     if (dep === 'husky' && !gitHooks) continue
-    actions.push(depAction(pkg, dep, DEP_VERSION(dep), true))
+    const version = dep === 'stylelint' ? stylelint.version : DEP_VERSION(dep)
+    actions.push(depAction(pkg, dep, version, true))
   }
+  if (stylelint.advise) actions.push(stylelint.advise)
   const nuxt = appLayout(projectDir).framework === 'nuxt'
   const tailwindVite = nuxt || usesTailwindVitePlugin(projectDir)
   for (const { dep, version } of STYLE_DEV_DEPS) {

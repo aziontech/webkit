@@ -35,7 +35,7 @@ export const createIds = () => {
   const blankForm = (): RuleForm => ({
     name: '',
     description: '',
-    phase: PHASES[0].value,
+    phase: PHASES[0]?.value ?? '',
     criteria: [[newCondition()]],
     behaviors: [newBehavior()],
     active: true

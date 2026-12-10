@@ -286,6 +286,18 @@ describe('create-page#CreateOrganization', () => {
     expect(screen.getByText('You already belong to an organization with this name.')).toBeTruthy()
   })
 
+  it('ties the HTTP ports message to its MultiSelect through the Field', async () => {
+    render(CreateService)
+    const ports = screen.getByRole('combobox', { name: 'HTTP ports' })
+    await userEvent.click(ports)
+    await userEvent.click(await waitFor(() => screen.getByRole('option', { name: /^80, default/ })))
+    await userEvent.keyboard('{Escape}')
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const message = await waitFor(() => screen.getByText('Select at least one HTTP port.'))
+    expect(ports.getAttribute('aria-invalid')).toBe('true')
+    expect(ports.getAttribute('aria-describedby')).toContain(message.closest('[id]')?.id)
+  })
+
   it('closes an open Select on Escape without leaving the page', async () => {
     render(CreateOrganization)
     await fireEvent.update(screen.getByRole('textbox', { name: 'Name' }), 'Northwind Studio')

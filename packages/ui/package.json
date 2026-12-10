@@ -25,7 +25,7 @@
     "lint:style": "stylelint \"src/**/*.{css,scss,vue}\"",
     "lint:style:fix": "stylelint \"src/**/*.{css,scss,vue}\" --fix",
     "typecheck": "vue-tsc --noEmit",
-    "typecheck:tests": "vue-tsc --noEmit -p tsconfig.test.json",
+    "typecheck:tests": "node scripts/typecheck-tests.mjs",
     "check:type-coverage": "type-coverage -p . --at-least 95 --detail",
     "build:catalog": "node scripts/build-catalog.mjs",
     "check:catalog": "node scripts/build-catalog.mjs --check && node scripts/build-llms.mjs --check",
@@ -78,6 +78,7 @@
     "check:generative": "node scripts/check-generative.mjs",
     "test:generative-live": "node scripts/test-generative-live.mjs",
     "test:consume": "node scripts/test-consume.mjs",
+    "test:starter-e2e": "node scripts/test-starter-e2e.mjs",
     "check:consumer-types": "node scripts/check-consumer-types.mjs",
     "check:usage": "node scripts/check-usage.mjs",
     "gates": "node scripts/run-gates.mjs",
@@ -917,6 +918,10 @@
     "./property-filter": {
       "types": "./types/components/data/property-filter/property-filter.vue.d.ts",
       "default": "./src/components/data/property-filter/property-filter.vue"
+    },
+    "./collection-controls": {
+      "types": "./types/components/data/collection-controls/collection-controls.vue.d.ts",
+      "default": "./src/components/data/collection-controls/collection-controls.vue"
     },
     "./collection-preferences": {
       "types": "./types/components/data/collection-preferences/collection-preferences.vue.d.ts",
@@ -2629,6 +2634,10 @@
       "types": "./types/utils/resource-definition.d.ts",
       "default": "./src/utils/resource-definition.ts"
     },
+    "./utils/pem": {
+      "types": "./types/utils/pem.d.ts",
+      "default": "./src/utils/pem.ts"
+    },
     "./utils/radio-list": {
       "types": "./types/utils/radio-list.d.ts",
       "default": "./src/utils/radio-list.ts"
@@ -3369,6 +3378,9 @@
       ],
       "property-filter": [
         "./types/components/data/property-filter/property-filter.vue.d.ts"
+      ],
+      "collection-controls": [
+        "./types/components/data/collection-controls/collection-controls.vue.d.ts"
       ],
       "collection-preferences": [
         "./types/components/data/collection-preferences/collection-preferences.vue.d.ts"
@@ -4383,6 +4395,9 @@
       ],
       "utils/resource-definition": [
         "./types/utils/resource-definition.d.ts"
+      ],
+      "utils/pem": [
+        "./types/utils/pem.d.ts"
       ],
       "utils/radio-list": [
         "./types/utils/radio-list.d.ts"

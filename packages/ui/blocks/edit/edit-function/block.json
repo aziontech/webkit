@@ -88,12 +88,14 @@
     {
       "name": "Loading",
       "summary": "The service is loading: the Code and Settings tabs stay, and skeletons shaped like what is coming hold the open tab (the document switch and a column of code lines with a line-number gutter on Code, two settings groups on Settings) in a named, busy status region. No editor or save bar mounts, the visually hidden h1 reads Function, and the sample never shows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "LoadError",
       "summary": "The service failed to load: a danger Alert with the message and Retry, which emits retry, holds the open tab in the form column, under the tabs.",
-      "file": "variants/load-error.vue"
+      "file": "variants/load-error.vue",
+      "visual": true
     }
   ]
 }

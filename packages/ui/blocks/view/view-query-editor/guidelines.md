@@ -38,9 +38,9 @@ A database whose tables cannot be listed (`tablesUnavailableReason` set; the dat
 
 The pane opens with the table name and a `ToggleGroup` switching Data and Definition. Data has a Filter rows `Input`, an outlined Sort `Button`, a Refresh `IconButton` and the primary Insert `Button`, over the rows. The rows are a compact `DataTable` (`row-key="__k"`, `selectable`, `sortable`, `paginated` at 25 rows with 25, 50 and 100 per page) named `Rows of <table>`: one column per table column with a `header-<name>` slot that shows the name, its type muted and a key on the primary key, a `cell-<name>` slot that renders values in the code font and `NULL` in muted italics, and a trailing action column with a Delete row `IconButton` that asks in a small `ConfirmDialog` (`Delete row`, the table named in the sentence) before the row goes. Sorting by a header sorts the loaded rows; selection resets when another table is picked. An empty table fills the `#empty` slot with a small `EmptyState` holding Insert row and Import data from CSV, and a CSV dropped on it emits `import-csv` with the drop event (the files are on `event.dataTransfer`), as the button does with its click; a filter that matches nothing shows a small `EmptyState` named with the filter text and a Clear filter button. Each Delete row button names its row (`Delete row 3`).
 
-### E. Table definition — `Button`, `Card`, `DataTable`, `Tag` (optional)
+### E. Table definition — `Button`, `Card`, `DataTable`, `TableCellCategory` (optional)
 
-Definition shows a Columns heading with an Add column `Button`, over a flush `Card` holding a `DataTable` of the column name, its type as a secondary `Tag`, and its constraints.
+Definition shows a Columns heading with an Add column `Button`, over a flush `Card` holding a `DataTable` of the column name, its type as a `TableCellCategory` chip, and its constraints.
 
 ### F. Query history — `Sidebar`, `Input`, `DropdownMenu` (required)
 
@@ -66,7 +66,7 @@ On a narrow table (below `--container-sm`) the row Delete column is `narrow: fal
 
 Variant CreateDatabase only; it is its own focused page outside `ConsoleLayout`, with the creation header (`AppHeader` with `Breadcrumb`), and adds `PageHeader`, `SettingsGroup`, `SettingsRow`, `Item`, `FieldDescription`, `Switch` and `SaveBar`, and leaves its toasts to the app: `parts/create-database-page.vue` takes `saving`, `nameError` (a refused name, shown under Name) and `error`, and emits `submit` with `CreateDatabaseValues`; the variant runs the stand-in request and raises the toasts with `toast`. Being outside `ConsoleLayout` does not make it an app root: it is still a route of the same app, so its toasts ride the app's one region like every other page's.
 
-The page the Databases list's Create opens, taken from the design sample's create database page: a back `IconButton` and the `Databases / Create database` crumb, a small `PageHeader` (`Create database`, `A SQL database that applications, functions and APIs can query at the edge.`), a General section with one Name row (6 to 50 letters, numbers and hyphens; it cannot be changed later) and a collapsible Advanced section with the Active `Switch`. The `SaveBar` is `variant="centered"`, the create-page footer: a raised card centred over the bottom of the scroll region, always shown, that says `Unsaved changes` while the form differs from its last saved state and holds Cancel and the primary `Create database` (`:loading` while it runs; the fieldset is disabled meanwhile). Validation runs on submit: an empty or malformed name turns the field invalid with its reason and focus returns to it. The server's answer follows the state-form-validation rule: a name that already exists comes back on the field (`A database named acme-store already exists. Pick another name.`); a request that never arrived is a danger toast with Retry that keeps the entries. Success is a toast `Database orders-eu created.` with the actions that fit a new, empty database: Open database and Create table. Provisioning a database is not a deploy, so Edit and Redeploy do not apply.
+The page the Databases list's Create opens, taken from the design sample's create database page: a back `IconButton` and the `Databases / Create database` crumb, a small `PageHeader` (`Create database`, `A SQL database that applications, functions and APIs can query at the edge.`) at the top of the same single-column measure as `create/create-page` (`layout-column-form-single`), a General section with one `stackable` Name row (6 to 50 letters, numbers and hyphens; it cannot be changed later) and a collapsible Advanced section with the Active `Switch`. The `SaveBar` is `variant="centered"`, the create-page footer: the last child of the scroll region, so the column grows and the bar sits at the bottom of the page even when the form is short, a raised card centred there, always shown, that says `Unsaved changes` while the form differs from its last saved state and holds Cancel and the primary `Create database` (`:loading` while it runs; the fieldset is disabled meanwhile). Validation runs on submit: an empty or malformed name turns the field invalid with its reason and focus returns to it. The server's answer follows the state-form-validation rule: a name that already exists comes back on the field (`A database named acme-store already exists. Pick another name.`); a request that never arrived is a danger toast with Retry that keeps the entries. Success is a toast `Database orders-eu created.` with the actions that fit a new, empty database: Open database and Create table. Provisioning a database is not a deploy, so Edit and Redeploy do not apply.
 
 ### L. Import data from CSV — `Drawer`, `Alert`, `DataTable`, `Button` (optional)
 
@@ -86,6 +86,7 @@ The block takes its records through props and emits every action; it fetches not
 
 | Prop                      | Type                        | What it does                                                                                                                         |
 | ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`                    | `string`                    | The database name, the page's visually hidden `h1` above the tabs (a tab heading is an `h2`).                                        |
 | `tables`                  | `QueryEditorTable[]`        | The tables with their columns and rows. Pass `[]` for a database with none.                                                          |
 | `history`                 | `QueryEditorHistoryEntry[]` | Past queries, newest first.                                                                                                          |
 | `result`                  | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute.                  |
@@ -207,7 +208,7 @@ and Create table would claim a fact the page does not know. The gap is in the AP
 ## Copy
 
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
-- **Create action:** `Create <Object>`, e.g. "Create table", the same in the panel and the empty state.
+- **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
 - **Editor placeholder:** one instruction, e.g. "Write your SQL query here".
 - **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".
@@ -226,7 +227,7 @@ and Create table would claim a fact the page does not know. The gap is in the AP
 - `ToggleGroup`s are named ("Table view", "Result view") and each paged table names its own pagination.
 - The templates drawer traps focus while open and closes on Escape.
 - In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and the ready count is a polite live region, so changing a mapping announces the new count.
-- `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, where a bare `Enter` stays a new line; it does nothing while a query runs. Run query carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, plain or Monaco (CodeEditor stops Monaco's own binding and hands the press to the page, so the one `useShortcuts` binding runs; do not also bind the editor's `submit`), where a bare `Enter` stays a new line; it does nothing while a query runs. Run query carries `aria-keyshortcuts` and a `Kbd` keycap.
 - Create database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Import data drawer, the same as Insert rows, and does nothing while the rows are inserted; Insert rows carries `aria-keyshortcuts` and a `Kbd` keycap.
 

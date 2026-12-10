@@ -22,7 +22,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
   (Traffic by default, Usage for consumption).
 - The empty first page of one resource list: use `state/state-first-use`.
 - Only the shell, with another page inside: use `shell/shell-console`.
-- A placeholder while Home loads: use the Overview and Onboarding wires of `state/state-page-skeleton`.
+- A placeholder while Home loads: use the Overview and Onboarding wires of `state/state-page-skeleton`. They draw the first paint, before the app knows which Home to render; once this block is on screen, its own `loading` state (section F) holds the tiles and panels while their data arrives. One owner per moment: the wire before the route resolves, this block after.
 
 ## Building blocks
 
@@ -216,6 +216,7 @@ First access reads only the lists that have a source: with `projects` and `domai
 
 ## Copy
 
+- **Translate or reword through `labels`:** tile names and definitions, panel titles and the load error live in `home-copy.ts`; pass `labels` with any key (`{ dataTransferred: 'Dados transferidos' }`) to replace it. The greeting and the comparison are props of their own (`greeting`, `comparison`).
 - **Greeting:** time of day and first name. `Good morning, Alex`.
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`

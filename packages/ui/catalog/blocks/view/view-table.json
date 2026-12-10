@@ -35,12 +35,12 @@
   },
   {
    "name": "NoExport",
-   "summary": "Server mode with no `exportAll`: Download CSV stays, disabled but focusable, and says the list loads one page at a time; it never writes the loaded page as the list.",
+   "summary": "Server mode with no `exportAll`: the download button says Download this page as CSV and writes only the loaded page, so it never passes one page off as the whole list.",
    "file": "blocks/view/view-table/variants/no-export.vue"
   },
   {
    "name": "NoDomainFilter",
-   "summary": "Server mode with `filterableKeys` Name, Author and Status: Domain leaves the filter, its column stays, and a muted line under the controls says Domain can't be filtered and what can.",
+   "summary": "Server mode with `filterableKeys` Name, Author and Status: Domain leaves the filter, its column stays, and a muted line under the controls says filtering by Domain is not available.",
    "file": "blocks/view/view-table/variants/no-domain-filter.vue"
   }
  ],
@@ -48,9 +48,7 @@
  "guidelinesFile": "blocks/view/view-table/guidelines.md",
  "fileSources": [
   "lib/deployments.ts",
-  "lib/filter-note.ts",
   "lib/sample-fetch.ts",
-  "parts/collection-controls.vue",
   "parts/deployments-page.vue",
   "parts/deployments-table.vue",
   "parts/resource-delete-dialog.vue",

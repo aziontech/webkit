@@ -132,7 +132,9 @@
     items.value.filter((item) => selectedKeys.value.includes(item.id))
   )
   const selectedCount = computed(() => selectedResources.value.length)
-  const focused = computed(() => (selectedCount.value === 1 ? selectedResources.value[0] : null))
+  const focused = computed(() =>
+    selectedCount.value === 1 ? (selectedResources.value[0] ?? null) : null
+  )
 
   const descendantsOf = (id: string): Resource[] => descendantsIn(items.value, id)
 
@@ -368,7 +370,7 @@
       v-model:open="deleteOpen"
       :title="
         deleting.length === 1
-          ? `Delete ${deleting[0].name}`
+          ? `Delete ${deleting[0]?.name}`
           : `Delete ${plural(deleting.length, 'resource', 'resources')}`
       "
       :description="

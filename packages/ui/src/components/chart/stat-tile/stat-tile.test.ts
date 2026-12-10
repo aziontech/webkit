@@ -49,6 +49,13 @@ describe('StatTile', () => {
     expect(view.queryByTestId('stat-tile__sparkline')).toBeNull()
   })
 
+  it('shows a chartless null tile as a dash at its own height, with no band', () => {
+    const view = mount({ value: null })
+    expect(view.getByTestId('stat-tile__value').textContent?.trim()).toBe('–')
+    expect(view.getByText('No value', { selector: '.sr-only' })).toBeTruthy()
+    expect(view.queryByTestId('stat-tile__empty')).toBeNull()
+  })
+
   it('draws a gray placeholder curve, never the trend, in the no-data band', () => {
     const view = mount({ value: null, trend: [1, 2, 3] })
     const band = view.getByTestId('stat-tile__empty')

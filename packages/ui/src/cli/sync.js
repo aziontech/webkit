@@ -50,16 +50,18 @@ function walkMarkdown(dir) {
 const BUNDLE_DIRS = ['rules', 'skills', 'agents']
 const AGENTS_DIR = '.agents'
 const CLAUDE_DIR = '.claude'
-const CLAUDE_BUNDLE_DIRS = new Set(['skills', 'agents'])
 export const CLAUDE_FRAGMENT = '@AGENTS.md\n'
 
 function isAzionUiBundleName(rel) {
   return (
     /^rules\/azion-ui-[^/]+\.md$/.test(rel) ||
     /^agents\/azion-ui-[^/]+\.md$/.test(rel) ||
-    /^skills\/azion-ui-[^/]+\/SKILL\.md$/.test(rel)
+    /^skills\/azion-ui-[^/]+\/(?:[^/]+\/)*[^/]+\.md$/.test(rel)
   )
 }
+
+const hasClaudePointer = (rel) =>
+  rel.startsWith('agents/') || /^skills\/[^/]+\/SKILL\.md$/.test(rel)
 
 function listBundleFiles(baseDir) {
   const out = []
@@ -170,7 +172,7 @@ function targets(projectDir, bundleRels, { templatesDir, claude }) {
   for (const rel of bundleRels) {
     const template = readOrNull(templateFile(templatesDir, rel)) ?? ''
     out.push({ rel, path: toPosix(join(AGENTS_DIR, rel)), source: rel, template })
-    if (claude && CLAUDE_BUNDLE_DIRS.has(rel.split('/')[0])) {
+    if (claude && hasClaudePointer(rel)) {
       out.push({
         rel,
         path: toPosix(join(CLAUDE_DIR, rel)),

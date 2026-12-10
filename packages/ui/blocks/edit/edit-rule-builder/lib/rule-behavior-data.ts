@@ -3,7 +3,7 @@ import type { SelectOptionItem } from '@aziontech/ui/select'
 type ArgumentInput = { field: string; placeholder: string; label: string }
 export type BehaviorArgument =
   | ({ kind: 'text' } & ArgumentInput)
-  | { kind: 'select'; field: string; source: string; label: string }
+  | { kind: 'select'; field: string; source: string; label: string; placeholder: string }
   | { kind: 'group'; fields: ArgumentInput[] }
 type BehaviorDefinition = {
   value: string
@@ -75,7 +75,13 @@ export const catalog: BehaviorDefinition[] = [
     value: 'apply-policy',
     label: 'Apply Policy',
     phases: ['request', 'response'],
-    argument: { kind: 'select', field: 'policyId', source: 'policies', label: 'Policy' }
+    argument: {
+      kind: 'select',
+      field: 'policyId',
+      source: 'policies',
+      label: 'Policy',
+      placeholder: 'Select a policy'
+    }
   },
   {
     value: 'bypass-cache',
@@ -208,7 +214,13 @@ export const catalog: BehaviorDefinition[] = [
     value: 'route-to-service',
     label: 'Route to Service',
     phases: ['request'],
-    argument: { kind: 'select', field: 'serviceId', source: 'services', label: 'Service' }
+    argument: {
+      kind: 'select',
+      field: 'serviceId',
+      source: 'services',
+      label: 'Service',
+      placeholder: 'Select a service'
+    }
   },
   {
     value: 'set-cache-policy',
@@ -218,7 +230,8 @@ export const catalog: BehaviorDefinition[] = [
       kind: 'select',
       field: 'cacheId',
       source: 'cache-settings',
-      label: 'Cache policy'
+      label: 'Cache policy',
+      placeholder: 'Select a cache policy'
     }
   }
 ]

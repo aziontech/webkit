@@ -18,6 +18,8 @@ function parses(source) {
   }
 }
 
+const LANG_ENTRY = "  app: { head: { htmlAttrs: { lang: 'en' } } },"
+
 const VITE_BLOCK = `  vite: {
     plugins: [tailwindcss(), azionUi()],
     ssr: { noExternal: ['@aziontech/ui'] }
@@ -29,7 +31,7 @@ test('a starter config gains the imports, the css entry and the vite block', () 
   const { content } = patchNuxtConfig(src)
   assert.equal(
     content,
-    `import tailwindcss from '@tailwindcss/vite'\nimport azionUi from '@aziontech/ui/vite-plugin'\n\n// https://nuxt.com/docs/api/configuration/nuxt-config\nexport default defineNuxtConfig({\n  compatibilityDate: '2025-07-15',\n  devtools: { enabled: true },\n  css: ['~/azion-ui.css'],\n${VITE_BLOCK}\n})\n`
+    `import tailwindcss from '@tailwindcss/vite'\nimport azionUi from '@aziontech/ui/vite-plugin'\n\n// https://nuxt.com/docs/api/configuration/nuxt-config\nexport default defineNuxtConfig({\n  compatibilityDate: '2025-07-15',\n  devtools: { enabled: true },\n  css: ['~/azion-ui.css'],\n${LANG_ENTRY}\n${VITE_BLOCK}\n})\n`
   )
   assert.ok(parses(content))
   assert.equal(patchNuxtConfig(content).content, content)
@@ -38,7 +40,10 @@ test('a starter config gains the imports, the css entry and the vite block', () 
 test('an empty config and a plain exported object are filled', () => {
   for (const src of ['export default defineNuxtConfig({})\n', 'export default {}\n']) {
     const { content } = patchNuxtConfig(src)
-    assert.match(content, /\{\n {2}css: \['~\/azion-ui\.css'\],\n {2}vite: \{/)
+    assert.match(
+      content,
+      /\{\n {2}css: \['~\/azion-ui\.css'\],\n {2}app: \{ head: \{ htmlAttrs: \{ lang: 'en' \} \} \},\n {2}vite: \{/
+    )
     assert.ok(parses(content), content)
   }
 })
@@ -56,8 +61,10 @@ test('an existing css array gets the stylesheet first, and a trailing comment st
 test('what is already there is kept: the css entry, the Tailwind import, the quote style', () => {
   const src =
     'import tw from "@tailwindcss/vite"\nexport default defineNuxtConfig({\n  css: ["~/azion-ui.css"],\n  ssr: false\n})\n'
-  const { content, needs } = patchNuxtConfig(src)
+  const { content, needs, htmlLang } = patchNuxtConfig(src)
   assert.deepEqual(needs, { css: false, vite: true })
+  assert.equal(htmlLang, 'added')
+  assert.match(content, /app: \{ head: \{ htmlAttrs: \{ lang: "en" \} \} \}/)
   assert.match(content, /plugins: \[tw\(\), azionUi\(\)\]/)
   assert.match(content, /^import azionUi from "@aziontech\/ui\/vite-plugin"$/m)
   assert.match(content, /noExternal: \["@aziontech\/ui"\]/)
@@ -88,4 +95,19 @@ test('a config that already loads Azion UI is left as it is', () => {
   const src =
     "import azionUi from '@aziontech/ui/vite-plugin'\nexport default defineNuxtConfig({ ...base, css: ['~/azion-ui.css'] })\n"
   assert.equal(patchNuxtConfig(src).content, src)
+})
+
+test('the page language is added once, kept when set, and advised when an app entry exists', () => {
+  const set =
+    "export default defineNuxtConfig({\n  app: { head: { htmlAttrs: { lang: 'pt-BR' } } }\n})\n"
+  const kept = patchNuxtConfig(set)
+  assert.equal(kept.htmlLang, 'kept')
+  assert.equal(kept.content.match(/htmlAttrs/g).length, 1)
+  assert.ok(parses(kept.content))
+
+  const head = "export default defineNuxtConfig({\n  app: { head: { title: 'Acme' } }\n})\n"
+  const advised = patchNuxtConfig(head)
+  assert.equal(advised.htmlLang, 'advise')
+  assert.doesNotMatch(advised.content, /htmlAttrs/)
+  assert.ok(parses(advised.content))
 })

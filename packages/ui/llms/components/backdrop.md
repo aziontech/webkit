@@ -65,60 +65,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import Backdrop from '@aziontech/ui/backdrop'
-  import Hero from '@aziontech/ui/hero-root'
-  import HeroTitle from '@aziontech/ui/hero-title'
-</script>
-
-<template>
-  <Hero
-    variant="band"
-    size="large"
-    max-width="site"
-  >
-    <template #background>
-      <Backdrop variant="map" />
-    </template>
-    <HeroTitle
-      eyebrow="Network"
-      eyebrow-prefix="//"
-      title="Close to every user, by default"
-      description="Requests land on the nearest location and stay there."
-      size="large"
-    />
-  </Hero>
-</template>
-```
-
-### Arts
-
-```vue
-<script setup>
-  import Backdrop from '@aziontech/ui/backdrop'
-
-  const arts = [
-    { variant: 'globe', label: 'Globe' },
-    { variant: 'map', label: 'Map' },
-    { variant: 'network', label: 'Network' }
-  ]
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-md)">
-    <div
-      v-for="item in arts"
-      :key="item.variant"
-      class="relative h-80 overflow-hidden border border-(--border-default) bg-(--bg-canvas)"
-    >
-      <Backdrop :variant="item.variant" />
-      <p class="relative z-10 m-0 p-(--spacing-lg) text-heading-md text-(--text-default)">
-        {{ item.label }}
-      </p>
-    </div>
-  </div>
-</template>
-```
+- Default: `examples/backdrop/default.vue`
+- Arts: `examples/backdrop/arts.vue`

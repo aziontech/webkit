@@ -1,7 +1,8 @@
 // A block or example written in TypeScript must type-check in a strict consumer app, so an agent
 // can copy it and turn it into a typed component without rework. This suite type-checks every
 // `<script setup lang="ts">` block, variant and example with vue-tsc under the compiler options
-// of a create-vue app (strict, no unused locals or parameters, verbatim module syntax), and pins
+// of a create-vue app (strict, no unused locals or parameters, verbatim module syntax, and the
+// `noUncheckedIndexedAccess` its tsconfig.app.json turns on), and pins
 // the folders that are already TypeScript so they cannot fall back to plain JavaScript.
 
 import { test } from 'node:test'
@@ -67,7 +68,7 @@ test('every TypeScript block, variant and example type-checks in a strict consum
     writeFileSync(
       tsconfig,
       JSON.stringify({
-        compilerOptions: CONSUMER_COMPILER_OPTIONS,
+        compilerOptions: { ...CONSUMER_COMPILER_OPTIONS, noUncheckedIndexedAccess: true },
         files: [...CONSUMER_ENV_FILES, ...typed.map((file) => join(PKG_DIR, file))]
       })
     )

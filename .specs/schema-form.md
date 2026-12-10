@@ -3,9 +3,9 @@ name: schema-form
 category: input
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: 762ae1a7db0758512d7f203259501f4b9693f3a82f7d52b16eb7029076f44774
+checksum: ddbaeca2be63a4f0731f292e76cde55dddfa7b0aadfefee177528e77c7d9b6cd
 created: 2026-11-11
 last_updated: 2026-12-10
 ---
@@ -43,7 +43,7 @@ A form rendered from a JSON schema: each property of an object schema becomes a 
 
 - Give every property a `title` and a one-sentence `description`; the key is only the fallback label.
 - Put limits in the schema (`minimum`, `maxLength`, `pattern`, `enum`) so the form checks them; say the rule in the `description` when it is a `pattern`: the pattern message repeats it (`Check the format: …`), since the built-in message cannot name the rule on its own.
-- Keep the default `validate-on="blur"` for short forms; use `submit` when the form sits in a drawer or dialog with one Save.
+- Keep the default `validate-on="submit"`, the kit's one validation timing (`skills/azion-ui-form`): nothing turns red until the form is submitted, then each field updates as the user types. Use `blur` only for a long form filled top to bottom outside a drawer or dialog, where a format error is cheaper to fix while the field is fresh.
 - Call `validate()` on submit and stop when it returns `valid: false`; it shows every message and focuses the first invalid field.
 - Pass server rejections in `errors` keyed by path (`origin.host`): the field turns invalid with that message until the user edits it (the form-validation rule). Put a section-level failure in an `Alert` above the form, not in `errors`.
 - Use a `field:<path>` slot for a control the schema cannot express (`RadioGroup` cards, a resource picker); the slot keeps the label, description and messages.
@@ -55,6 +55,7 @@ A form rendered from a JSON schema: each property of an object schema becomes a 
 - An `options` loader receives the typed text (empty on first load) and resolves to `{ value, label?, description? }`; filter on the server, return a short list, and let it reject on failure (the field then says so). SchemaForm calls it; it never fetches on its own.
 - Mark secrets `writeOnly`: the field starts empty, an empty field leaves the key out of the value, so a PATCH keeps the stored secret.
 - Put rarely changed keys in a collapsed section (`ui[''].sections`), not in a second form.
+- Put short fields that are read together in a row (`ui[path].rows`: two or three short fields, such as host and port, or minimum and maximum); keep text areas, lists and JSON on their own line.
 
 ## Usage
 
@@ -101,14 +102,14 @@ const ui = {
 
 ## Props
 
-| Prop         | Type                           | Default  | Required | JSDoc                                                                                                                                       |
-| ------------ | ------------------------------ | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schema`     | `SchemaFormSchema`             | —        | true     | JSON schema of an object (draft-07 subset); each property becomes a Field.                                                                  |
-| `errors`     | `Record<string, string>`       | `{}`     | false    | Server or external messages by field path; a field shows its message until it is edited.                                                    |
-| `ui`         | `Record<string, SchemaFormUi>` | `{}`     | false    | Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options and sections. |
-| `validateOn` | `'blur' \| 'submit'`           | `'blur'` | false    | When fields first show their validation message: on leaving the field, or only after `validate()`.                                          |
-| `disabled`   | `boolean`                      | `false`  | false    | Disables every field.                                                                                                                       |
-| `readonly`   | `boolean`                      | `false`  | false    | Shows every value without letting it change.                                                                                                |
+| Prop         | Type                           | Default    | Required | JSDoc                                                                                                                                             |
+| ------------ | ------------------------------ | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`     | `SchemaFormSchema`             | —          | true     | JSON schema of an object (draft-07 subset); each property becomes a Field.                                                                        |
+| `errors`     | `Record<string, string>`       | `{}`       | false    | Server or external messages by field path; a field shows its message until it is edited.                                                          |
+| `ui`         | `Record<string, SchemaFormUi>` | `{}`       | false    | Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options, sections and rows. |
+| `validateOn` | `'blur' \| 'submit'`           | `'submit'` | false    | When fields first show their validation message: only after `validate()` (the default), or also on leaving the field.                             |
+| `disabled`   | `boolean`                      | `false`    | false    | Disables every field.                                                                                                                             |
+| `readonly`   | `boolean`                      | `false`    | false    | Shows every value without letting it change.                                                                                                      |
 
 ## v-model
 
@@ -150,16 +151,17 @@ const ui = {
 
 ## ui options
 
-| Key           | Type                                             | Applies to | Effect                                                                                                                                                                                                                                                          |
-| ------------- | ------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `widget`      | `SchemaFormUi['widget']`                         | a field    | Control to render instead of the one the schema implies; `repeat` needs an array of objects, `map` an object.                                                                                                                                                   |
-| `placeholder` | `string`                                         | a field    | Placeholder of the control.                                                                                                                                                                                                                                     |
-| `hidden`      | `boolean`                                        | a field    | Leaves the field out of the form; its value is kept.                                                                                                                                                                                                            |
-| `order`       | `string[]`                                       | an object  | The keys to ask first.                                                                                                                                                                                                                                          |
-| `when`        | `(value, parent) => boolean`                     | a field    | Shows the field while it returns true. A hidden field is not validated and its key leaves the value; showing it again brings back what it held, else its `default`.                                                                                             |
-| `options`     | `(query: string) => Promise<SchemaFormOption[]>` | a field    | Choices from the app: called with `''` when the field appears and with the typed text (after 250 ms) as the user searches; a late answer to an older query is dropped.                                                                                          |
-| `labels`      | `Record<string, string>`                         | a field    | Option text per `enum` value, over `x-enum-labels`; a value without a label shows the value.                                                                                                                                                                    |
-| `sections`    | `SchemaFormSection[]`                            | an object  | Groups keys under a legend (`{ title, description, keys }`) or, with `collapsed: true`, under a closed disclosure whose trigger lines up with the fields (`--accordion-inset: 0`); a section without `title` is "Advanced settings". Ungrouped keys come first. |
+| Key           | Type                                             | Applies to | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `widget`      | `SchemaFormUi['widget']`                         | a field    | Control to render instead of the one the schema implies; `repeat` needs an array of objects, `map` an object.                                                                                                                                                                                                                                                                                                                                                                      |
+| `placeholder` | `string`                                         | a field    | Placeholder of the control.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `hidden`      | `boolean`                                        | a field    | Leaves the field out of the form; its value is kept.                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `order`       | `string[]`                                       | an object  | The keys to ask first.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `when`        | `(value, parent) => boolean`                     | a field    | Shows the field while it returns true. A hidden field is not validated and its key leaves the value; showing it again brings back what it held, else its `default`.                                                                                                                                                                                                                                                                                                                |
+| `options`     | `(query: string) => Promise<SchemaFormOption[]>` | a field    | Choices from the app: called with `''` when the field appears and with the typed text (after 250 ms) as the user searches; a late answer to an older query is dropped.                                                                                                                                                                                                                                                                                                             |
+| `labels`      | `Record<string, string>`                         | a field    | Option text per `enum` value, over `x-enum-labels`; a value without a label shows the value.                                                                                                                                                                                                                                                                                                                                                                                       |
+| `sections`    | `SchemaFormSection[]`                            | an object  | Groups keys under a legend (`{ title, description, keys }`) or, with `collapsed: true`, under a closed disclosure whose trigger lines up with the fields (`--accordion-inset: 0`); a section without `title` is "Advanced settings". Ungrouped keys come first.                                                                                                                                                                                                                    |
+| `rows`        | `string[][]`                                     | an object  | Keys shown side by side, one list per row, in the list's order, at the place of whichever of the row's keys comes first in the form; the fields share the width equally from 408 px of form width (`@sm/schema-form`) and stack below it. A row holds plain fields only: a fieldset, repeat, map or variant choice keeps its own line, keys of different sections never share a row, and a row left with fewer than two plain fields is ignored, so its keys keep their own lines. |
 
 Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `errors`, `validate()` and the `field:<path>` slot; `ui` addresses every item with `*` (`rules.*.target`).
 
@@ -177,7 +179,7 @@ Dynamic slot `field:<path>` (scope `SchemaFormFieldSlotProps`): Replaces the con
 
 - Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only. A field that cannot be edited (the form is `readonly`, or its schema node is `readOnly`) passes `readonly` to its `Field`, so its description shows the lock glyph; a `disabled` form (for example while it saves) shows no lock (OD-1129-6).
 - `data-disabled` and `data-readonly` on the root mirror the props; each field carries `data-path` and `data-widget`.
-- Validation timing: a field shows its own message after the user leaves it (`validate-on="blur"`), after `validate()` in both modes, and from then on updates as the user types. Opening a `Select` does not count as leaving its field.
+- Validation timing: a field shows its own message after `validate()` (the default, `validate-on="submit"`), or also after the user leaves it (`validate-on="blur"`), and from then on updates as the user types. Opening a `Select` does not count as leaving its field.
 - Server messages (`errors`) show at once, win over the field's own message and leave once that field is edited; a new `errors` object shows them again.
 - Draft text: a number, list or JSON field keeps what the user typed while it does not parse; the value then holds no key for it, and the field reports "Enter a number." or "Enter valid JSON."
 - Hidden (`when`): the field is not rendered, not validated and its key is removed from the value; a variant not chosen is hidden the same way.
@@ -185,6 +187,7 @@ Dynamic slot `field:<path>` (scope `SchemaFormFieldSlotProps`): Replaces the con
 - Repeat: an empty array shows the editor's empty text; the item fieldsets carry `data-testid` `__item`; Add is disabled at `maxItems` and Remove is hidden at `minItems`.
 - Map: a duplicate key marks its row invalid at once and fails `validate()` on the map's path.
 - Sections: `data-widget="section"`; a collapsed section opens when `validate()` focuses a field inside it.
+- Rows: `data-widget="row"` and `data-testid` `__row`; a field hidden by `when` leaves its place to the others, and a row with no field left is not rendered.
 
 ## Motion & Animations
 
@@ -194,12 +197,13 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 
 ## Tokens
 
-| Region                   | Token (TOKENS.md)                                               |
-| ------------------------ | --------------------------------------------------------------- |
-| gap between fields       | `var(--spacing-lg)` (from `Field.Group`)                        |
-| fieldset legend → fields | `var(--spacing-md)` (from `Field.Set`)                          |
-| list and JSON text       | `.font-code`                                                    |
-| everything else          | inherited from `Field`, `Input`, `Select`, `Switch`, `Textarea` |
+| Region                      | Token (TOKENS.md)                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| gap between fields          | `var(--spacing-lg)` (from `Field.Group`)                                             |
+| fieldset legend → fields    | `var(--spacing-md)` (from `Field.Set`)                                               |
+| gap between fields of a row | `var(--spacing-md)` across, from `@sm/schema-form`; `var(--spacing-lg)` when stacked |
+| list and JSON text          | `.font-code`                                                                         |
+| everything else             | inherited from `Field`, `Input`, `Select`, `Switch`, `Textarea`                      |
 
 ## Theme gaps
 
@@ -213,7 +217,7 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 - A nested object is a real `<fieldset>` with a `<legend>`, so its fields are announced with the group name.
 - Messages are text under the control, never colour alone; the message replaces the description while it shows, as the design sample does.
 - `validate()` moves focus to the first invalid control, in reading order, so keyboard and screen-reader users land on the problem.
-- Keyboard map: no keys of its own; Tab moves through the controls in schema order (or `ui` order, then sections); each control keeps its own keys (the `Combobox` arrows and Enter, the `Accordion` trigger's Enter and Space).
+- Keyboard map: no keys of its own; Tab moves through the controls in schema order (or `ui` order, then sections; a row's fields from start to end, in the row's key order); each control keeps its own keys (the `Combobox` arrows and Enter, the `Accordion` trigger's Enter and Space).
 - A repeat and a map are `<fieldset>`s named by the property title; each repeat item is a `role="group"` named "Item 2" (or the item schema's `title` and number), its Remove button is named "Remove item 2", and Add and Remove are announced by `AttributeEditor`'s live region, which also moves focus to the new row.
 - A collapsed section is an `Accordion` trigger with `aria-expanded`; a closed section's fields are still validated, and `validate()` opens it before moving focus.
 - A field that appears or disappears through `when` is not announced; keep the controlling field just before it so the change happens where the user is.
@@ -260,15 +264,15 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 
 ## Right-to-left
 
-- Layout: no layout of its own beyond a column of `Field`s; the composed controls use logical utilities.
+- Layout: a column of `Field`s, and a grid for a row, whose columns follow the reading direction (the first key is at the start edge); the composed controls use logical utilities.
 - Icons: none of its own.
 - Keyboard: no arrow keys of its own.
 - User data: list and JSON text keep the browser's own direction per line; values are not wrapped in `<bdi>`.
 
 ## Responsive
 
-- Container queries: none of its own; the root is a `@container/schema-form` so slot content can react to the form's width.
-- Narrow: fields are full width at any size; there is no side-by-side layout.
+- Container queries: the root is a `@container/schema-form`; a row puts its fields side by side from `@sm/schema-form` (408 px), and slot content can react to the same width.
+- Narrow: below 408 px of form width a row stacks to one column, so every field is full width; without `rows` every field is full width at any size.
 - Touch: targets come from the composed controls.
 - Reflow: no horizontal scroll at 320 px; long values wrap in the textarea.
 
@@ -282,7 +286,7 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 ## Examples
 
 - Default — a function's arguments: text with a default, a choice, an integer with bounds, a switch and a list.
-- WithValidation — `validate-on="submit"`, a nested object as a fieldset, and a server message by path.
+- WithValidation — the default submit timing, a nested object as a fieldset with its Host and Port in a row, and a server message by path.
 - CustomField — a `field:<path>` slot, `ui` order and placeholder, and a multiline string.
 - DynamicFields — `when` on a field and inside repeat items, an `options` loader, and `widget: 'repeat'` for an array of objects.
 - RequestSchema — an OpenAPI request body: `oneOf` with a `discriminator`, `writeOnly`, `format`, a string map and a collapsed section.
@@ -300,7 +304,8 @@ Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows 
 - **Repeat is opt-in, maps are not.** An array of objects stays a JSON field unless `ui[path].widget` is `repeat`, so forms that relied on the JSON text keep it; a string map was an ignored keyword before, so it now opens as key/value rows (`widget: 'json'` brings the text back).
 - **Hidden values leave the value.** Stripping them as they hide (and restoring them when shown) keeps `v-model` equal to what a submit sends, so the app needs no separate "submitted value".
 - **A multiple `options` field does not search.** `MultiSelect` has no search box; it loads once with an empty query. A searchable multiple picker waits for one in `multi-select`.
-- **Choices carry labels, JSON is edited as code** (F12-P0-2). `x-enum-labels`, `ui[path].labels` and a `oneOf` of consts give each value its text, and a JSON field is a `CodeEditor`, loaded only when a form has one. Numbers and dates keep the decisions above; a rows layout waits for a design sample.
+- **Choices carry labels, JSON is edited as code** (F12-P0-2). `x-enum-labels`, `ui[path].labels` and a `oneOf` of consts give each value its text, and a JSON field is a `CodeEditor`, loaded only when a form has one. Numbers and dates keep the decisions above.
+- **Rows are opt-in and stack when narrow** (F12-SL-1). `ui[path].rows` lists the keys to place side by side, so a form without it renders as before; the width comes from the form (a container query), not the viewport, since the same form sits in a page and in a drawer. A label beside its control (a settings row) is not a row: it still waits for a design sample.
 - **Dates are typed, not picked.** `format: date` is a text field checked as `YYYY-MM-DD`; a `DatePicker` popover would add a heavy dependency to every form.
 
 ## Constraints — DO NOT

@@ -18,11 +18,13 @@ const CONSOLE_RESOURCES = [
   'Variables',
   'Network Lists',
   'Certificates',
+  'Certificate Revocation Lists',
   'Deployments',
   'Environments',
   'Real-Time Purge',
   'Real-Time Metrics',
-  'Marketplace'
+  'Marketplace',
+  'Custom Pages'
 ]
 const OFFICIAL = new Set([
   ...naming.products.map((p) => p.product),
@@ -50,10 +52,13 @@ test('a product name finds the block and the variant that draws it', () => {
   assert.equal(top('workload'), 'detail/detail-resource#Service')
   assert.equal(top('workload settings'), 'edit/edit-resource#DeployableSettings')
   assert.equal(top('firewall'), 'detail/detail-resource#Policy')
+  assert.equal(top('connectors'), 'view/view-connectors')
+  assert.equal(top('custom pages'), 'view/view-custom-pages')
   assert.equal(top('firewall rules'), 'view/view-rule-list#Firewall')
   assert.equal(top('waf'), 'view/view-waf-tuning')
   assert.equal(top('network lists'), 'edit/edit-variables#NetworkList')
   assert.equal(top('real-time purge'), 'create/create-page#CreatePurge')
+  assert.equal(top('certificate revocation lists'), 'view/view-revocation-lists')
   const certificate = searchBlocks(catalog, 'certificates').matches[0]
   assert.equal(certificate.variant, 'Certificate')
   assert.ok(certificate.products.includes('Certificates'))

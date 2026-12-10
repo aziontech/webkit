@@ -6,7 +6,15 @@
       "title": "Building a console screen",
       "summary": "Where to start a console screen: the block, the pattern and the rule for each problem.",
       "group": "screens",
-      "skill": "azion-ui-product-screens"
+      "skill": "azion-ui-product-screens",
+      "references": [
+        {
+          "slug": "console-screens",
+          "file": "references/console-screens.md",
+          "title": "Console screens to blocks",
+          "summary": "Which block and variant draws each Azion console screen, and how many resources share one engine."
+        }
+      ]
     },
     {
       "slug": "site-pages",
@@ -119,13 +127,6 @@
       "summary": "A model answers with Azion UI components: the catalog, the tree, validation and actions.",
       "group": "ai",
       "skill": "azion-ui-generative-ui"
-    },
-    {
-      "slug": "azion-resources",
-      "title": "Console screens to blocks",
-      "summary": "Which block and variant draws each Azion console screen, and how many resources share one engine.",
-      "group": "azion",
-      "skill": "azion-ui-azion-resources"
     },
     {
       "slug": "azion-api",

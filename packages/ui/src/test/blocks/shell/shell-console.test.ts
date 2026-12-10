@@ -281,7 +281,7 @@ describe('shell/shell-console states render the shell', () => {
   it('AccountSwitch: the stand-in body and the actions come from the shell', () => {
     const view = at(AccountSwitch, 1280)
     expect(view.getByRole('heading', { level: 1, name: 'Applications' })).toBeTruthy()
-    expect(buttonByText('Create', view.container as HTMLElement)).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Create' }).getAttribute('href')).toBe('/create')
   })
 })
 

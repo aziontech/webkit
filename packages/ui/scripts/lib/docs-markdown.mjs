@@ -79,9 +79,10 @@ const markdownIn = (dir, match) =>
 function renderedPages(repo) {
   const file = join(repo, 'skills/patterns.json')
   if (!existsSync(file)) return []
-  return JSON.parse(readFileSync(file, 'utf8')).patterns.map((page) =>
-    join(repo, 'skills', page.skill, 'SKILL.md')
-  )
+  return JSON.parse(readFileSync(file, 'utf8')).patterns.flatMap((page) => [
+    join(repo, 'skills', page.skill, 'SKILL.md'),
+    ...(page.references ?? []).map((reference) => join(repo, 'skills', page.skill, reference.file))
+  ])
 }
 
 export function docsSources(repo) {
@@ -96,7 +97,7 @@ export function docsSources(repo) {
   const all = new Set([
     ...rendered,
     ...markdownIn(join(repo, 'rules'), (name) => name.endsWith('.md')),
-    ...markdownIn(join(repo, 'skills'), (name) => name === 'SKILL.md')
+    ...markdownIn(join(repo, 'skills'), (name) => name.endsWith('.md'))
   ])
   return [...all]
     .filter((file) => existsSync(file))

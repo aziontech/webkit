@@ -6,14 +6,15 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## When to use
 
-- Use state-first-use on a list page before the account owns any resource of that kind.
-- The first visit to a list page (Resources, Services, Domains…) when the account has none of that resource.
+- Use state-first-use on a first-level list page whose source is empty (`useCollection` reports `empty`): before the account owns any resource of that kind, and after it deleted the last one. The screen follows the data; the app cannot tell the two apart.
+- A list page the rail routes to (Resources, Services, Domains…) when the account has none of that resource.
 - When there is more than one way to create the first item and each deserves its own action.
 
 ## When not to use
 
 - A list that has items but a filter or search matched none: use the no-match state of `view/view-table`.
 - An empty panel inside a dashboard or detail page: use `EmptyState` alone, without the method list.
+- An empty list tab inside a resource, a settings list, or a module with one way to create: use the empty card of `view/view-table`.
 - Choosing what to create across every resource kind: use `create/create-hub`.
 - The Home page before the first project: use `dashboard/dashboard-home` (its Empty state).
 - A list that failed to load: that is an error, not first use; see `skills/azion-ui-states`.
@@ -50,8 +51,9 @@ Joins the read-only command and its copy button into one control, full width.
 
 ### H. Command — `Input` (CLI method)
 
-`readonly`, `monospace`, `:spellcheck="false"` and `size="large"`, holding the command to run in the
-code face, with an `aria-label` that names it.
+`readonly`, `monospace` and `:spellcheck="false"` at the `InputGroup`'s default `medium` size, the
+height of the small `CopyButton` beside it and of the other methods' actions, holding the command to
+run in the code face, with an `aria-label` that names it.
 
 ### I. Copy — `CopyButton` (CLI method)
 

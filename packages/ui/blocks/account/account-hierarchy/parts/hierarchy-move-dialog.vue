@@ -65,7 +65,7 @@
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
             moving.length === 1
-              ? `Move ${moving[0].name}`
+              ? `Move ${moving[0]?.name}`
               : `Move ${plural(moving.length, 'resource', 'resources')}`
           }}</DialogTitle>
           <DialogDescription>

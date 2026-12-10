@@ -38,6 +38,21 @@ describe('dashboard/dashboard-home', () => {
     expect(view.getByRole('region', { name: 'Set up your coding agent' })).toBeTruthy()
   })
 
+  it('renames its tiles, panels and load error through labels', () => {
+    const labels = {
+      dataTransferred: 'Dados transferidos',
+      projects: 'Projetos',
+      retry: 'Tentar de novo'
+    }
+    const view = render(Home, { props: { labels } })
+    expect(view.container.textContent).toContain('Dados transferidos')
+    expect(view.container.textContent).toContain('Projetos')
+    expect(view.container.textContent).toContain('Requests per second')
+    cleanup()
+    const failed = render(Home, { props: { labels, error: 'Timed out.' } })
+    expect(failed.getAllByRole('button', { name: 'Tentar de novo' }).length).toBeGreaterThan(0)
+  })
+
   it('explains each usage tile with a focusable Hint', () => {
     const view = render(Home)
     const usage = view.getByRole('complementary', { name: 'Usage' })

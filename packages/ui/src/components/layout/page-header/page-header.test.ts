@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import Default from '../../../../examples/page-header/default.vue'
 import DetailPage from '../../../../examples/page-header/detail-page.vue'
 import RichDescription from '../../../../examples/page-header/rich-description.vue'
+import SettingsPage from '../../../../examples/page-header/settings-page.vue'
 import Sizes from '../../../../examples/page-header/sizes.vue'
 import WithInfo from '../../../../examples/page-header/with-info.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -19,6 +20,17 @@ describe('PageHeader', () => {
 
     expect(getByTestId('page-header').tagName).toBe('HEADER')
     expect(getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Resources')
+  })
+
+  it('draws an h2 with no tabindex under a page that owns its h1', () => {
+    const { getByRole, queryByRole } = within(
+      render(PageHeader, { props: { title: 'Settings', headingLevel: 2 } }).container as HTMLElement
+    )
+    const heading = getByRole('heading', { level: 2 })
+    expect(heading.textContent?.trim()).toBe('Settings')
+    expect(heading.hasAttribute('tabindex')).toBe(false)
+    expect(heading.getAttribute('data-heading-level')).toBe('2')
+    expect(queryByRole('heading', { level: 1 })).toBeNull()
   })
 
   it('honours a consumer data-testid across the subtree', () => {
@@ -91,6 +103,14 @@ describe('PageHeader', () => {
     )
 
     expect(getByRole('heading', { level: 1 }).id).toBe('profile-title')
+  })
+
+  it('renders the title as an h2 with headingLevel 2, for a tab under the page h1', () => {
+    const { getByTestId, queryByRole } = within(render(SettingsPage).container as HTMLElement)
+
+    expect(getByTestId('page-header__title').tagName).toBe('H2')
+    expect(queryByRole('heading', { level: 1 })).toBeNull()
+    expect(getByTestId('page-header__title').getAttribute('data-size')).toBe('small')
   })
 
   it('takes programmatic focus on the h1 without a tab stop or a ring', () => {

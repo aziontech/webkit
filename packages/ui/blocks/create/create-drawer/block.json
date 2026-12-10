@@ -76,7 +76,10 @@
     "function arguments",
     "schema form in drawer",
     "criar ambiente",
-    "instância de função"
+    "instância de função",
+    "edit loading",
+    "load error in drawer",
+    "carregando instância"
   ],
   "skills": ["azion-ui-create-surface", "azion-ui-navigation", "azion-ui-form", "azion-ui-errors"],
   "primary": {
@@ -152,9 +155,22 @@
       "products": ["Functions"]
     },
     {
+      "name": "InstanceLoading",
+      "summary": "Edit function instance while the instance's arguments load (`instance-loading` with `edit-key`): the title and footer stay, a busy `status` region of `Skeleton`s shaped like the General and Arguments groups holds the form, and Save is disabled with its reason, so nothing half-loaded can be sent.",
+      "file": "variants/instance-loading.vue",
+      "visual": true
+    },
+    {
+      "name": "InstanceError",
+      "summary": "Edit function instance after the instance failed to load (`instance-error`): a danger `Alert` titled Couldn't load resize-product-images with the reason and Retry replaces the form, Save stays disabled with its reason, and Retry emits `retry` with the instance; once the app clears the error and loading ends, the form fills from `instances`.",
+      "file": "variants/instance-error.vue",
+      "visual": true
+    },
+    {
       "name": "SaveError",
       "summary": "Add domain after a failed save: the drawer stays open with acme-store and Production kept, the fieldset released, and a danger `Alert` above the footer says the domain was not added, with Retry.",
-      "file": "variants/save-error.vue"
+      "file": "variants/save-error.vue",
+      "visual": true
     }
   ]
 }

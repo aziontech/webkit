@@ -40,6 +40,9 @@
     "version load error",
     "carregando versão",
     "erro ao carregar versão",
+    "read-only version",
+    "read-only settings",
+    "versão somente leitura",
     "live version unknown",
     "which version is deployed",
     "no deployed version",
@@ -59,7 +62,7 @@
     "azion-version.ts",
     "parts/creating-wire.vue",
     "parts/environment-switcher.vue",
-    "parts/external-tab-panel.vue",
+    "parts/external-tab.vue",
     "parts/revert-diff.vue",
     "parts/settings-panel.vue",
     "parts/version-load-state.vue",
@@ -72,8 +75,15 @@
   "variants": [
     {
       "name": "Deployed",
-      "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.",
-      "file": "variants/deployed.vue"
+      "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the Settings tab read-only (a Read-only `Tag`, an info `Alert` with the reason, the name as text and each switch as a `StatusIndicator`, no disabled controls), and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.",
+      "file": "variants/deployed.vue",
+      "visual": true
+    },
+    {
+      "name": "UnknownState",
+      "summary": "A version whose state the app could not map (`state: 'unknown'`), with `readonly-reason`: the read-only Settings tab carries that reason in its notice, the tag reads Unknown state, and the version bar offers no deploy action.",
+      "file": "variants/unknown-state.vue",
+      "visual": true
     },
     {
       "name": "VersionHistory",
@@ -103,12 +113,14 @@
     {
       "name": "Loading",
       "summary": "The first paint of a version page (`loading` with no `versions`): the trail keeps the resource and the version id, and the workspace is drawn as the `Skeleton` wires of Creating inside a busy status region; the sample never shows.",
-      "file": "variants/loading.vue"
+      "file": "variants/loading.vue",
+      "visual": true
     },
     {
       "name": "Error",
       "summary": "A version that failed to load (`error`): the same trail, then a danger `Alert` with the message and Retry, which emits `retry`.",
-      "file": "variants/error.vue"
+      "file": "variants/error.vue",
+      "visual": true
     },
     {
       "name": "Source",

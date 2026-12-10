@@ -43,8 +43,9 @@
   const optionLabelIn = (source: string, value: unknown) =>
     optionsFor(source).find((option) => option.value === value)?.label ?? ''
   const setBehaviorType = (index: number, type: string) => {
-    if (behaviors.value[index].type === type) return
-    behaviors.value[index] = { type, id: behaviors.value[index].id }
+    const current = behaviors.value[index]
+    if (!current || current.type === type) return
+    behaviors.value[index] = { type, id: current.id }
   }
   const argumentMissing = (behavior: RuleBehavior, field: string) =>
     props.submitted && !String(behavior[field] ?? '').trim()
@@ -127,7 +128,7 @@
                   </Select.Content>
                 </Select>
               </template>
-              <template #cell-argument="{ item, index }">
+              <template #cell-argument="{ item }">
                 <template
                   v-for="argument in [behaviorArgument(item.type)]"
                   :key="item.type"
@@ -135,7 +136,7 @@
                   <Input
                     key="input-1"
                     v-if="argument?.kind === 'text'"
-                    v-model="behaviors[index][argument.field]"
+                    v-model="item[argument.field]"
                     size="large"
                     class="w-full"
                     :aria-label="argument.label"
@@ -150,11 +151,11 @@
                   >
                     <Select
                       :options="optionsFor(argument.source)"
-                      v-model="behaviors[index][argument.field]"
+                      v-model="item[argument.field]"
                       size="large"
                       class="w-full"
                       :disabled="disabled"
-                      :placeholder="`Select a ${argument.label.toLowerCase()}`"
+                      :placeholder="argument.placeholder"
                       required
                       :invalid="argumentMissing(item, argument.field)"
                       :display-value="(value) => optionLabelIn(argument.source, value)"
@@ -173,7 +174,7 @@
                     <Input
                       v-for="part in argument.fields"
                       :key="part.field"
-                      v-model="behaviors[index][part.field]"
+                      v-model="item[part.field]"
                       size="large"
                       class="w-full"
                       :aria-label="part.label"
@@ -198,8 +199,8 @@
                 v-if="lastBehaviorEnds"
                 #info
               >
-                {{ behaviorLabel(behaviors[behaviors.length - 1].type) }} ends the rule. Nothing
-                after it runs.
+                {{ behaviorLabel(behaviors.at(-1)?.type ?? '') }} ends the rule. Nothing after it
+                runs.
               </template>
             </AttributeEditor>
           </div>

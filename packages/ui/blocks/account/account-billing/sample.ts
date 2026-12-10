@@ -48,17 +48,27 @@ export const samplePaymentMethods: BillingPaymentMethod[] = [
   }
 ]
 
-const usage = [
-  184.2, 171.95, 168.4, 159.1, 162.75, 148.3, 139.9, 131.25, 126.6, 118.4, 104.15, 96.8
+const months = [
+  { amount: 184.2, seats: 8 },
+  { amount: 171.95, seats: 8 },
+  { amount: 168.4, seats: 7 },
+  { amount: 159.1, seats: 7 },
+  { amount: 162.75, seats: 7 },
+  { amount: 148.3, seats: 6 },
+  { amount: 139.9, seats: 6 },
+  { amount: 131.25, seats: 6 },
+  { amount: 126.6, seats: 5 },
+  { amount: 118.4, seats: 5 },
+  { amount: 104.15, seats: 4 },
+  { amount: 96.8, seats: 4 }
 ]
-const seatsByMonth = [8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 4, 4]
 
-export const sampleInvoices: BillingInvoice[] = usage.map((amount, index) => ({
+export const sampleInvoices: BillingInvoice[] = months.map(({ amount, seats }, index) => ({
   id: `INV-A${12401 - index}`,
   number: 132 - index,
   plan: 'Pro',
   cycle: 'Monthly',
-  seats: seatsByMonth[index],
+  seats,
   billedAt: new Date(Date.UTC(2026, 10 - index, 1)),
   amount,
   brand: 'Mastercard',

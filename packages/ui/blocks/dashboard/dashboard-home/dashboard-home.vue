@@ -6,6 +6,7 @@
   import Alert from '@aziontech/ui/alert'
   import { computed } from 'vue'
 
+  import { HOME_COPY, type HomeCopy, metricCopy } from './home-copy'
   import { homeMetricDefinitions } from './home-metrics'
   import HomeFirstAccess from './parts/home-first-access.vue'
   import HomePanels from './parts/home-panels.vue'
@@ -58,6 +59,9 @@
     registered: boolean
   }
 
+  /** Home's own copy (tile names and definitions, panel titles, the load error); any key replaces the English default. */
+  export type HomeDashboardLabels = Partial<HomeCopy>
+
   export interface HomeDashboardProps {
     /** First name in the greeting. Left out, the sample name renders. */
     userName?: string
@@ -83,6 +87,8 @@
     loading?: boolean
     /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: HomeDashboardLabels
   }
 
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
@@ -97,7 +103,8 @@
     domainAvailability: undefined,
     agentConnection: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -116,16 +123,18 @@
 
   const panelDefinitions: {
     key: PanelKey
-    label: string
+    noun: string
     path: string
     recent: boolean
     marked: boolean
   }[] = [
-    { key: 'projects', label: 'Projects', path: '/projects', recent: false, marked: true },
-    { key: 'resources', label: 'Resources', path: '/resources', recent: false, marked: false },
-    { key: 'domains', label: 'Domains', path: '', recent: false, marked: false },
-    { key: 'recents', label: 'Recents', path: '', recent: true, marked: false }
+    { key: 'projects', noun: 'projects', path: '/projects', recent: false, marked: true },
+    { key: 'resources', noun: 'resources', path: '/resources', recent: false, marked: false },
+    { key: 'domains', noun: 'domains', path: '', recent: false, marked: false },
+    { key: 'recents', noun: 'recents', path: '', recent: true, marked: false }
   ]
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const failed = computed(() => props.error !== '')
   const blank = computed(() => props.loading || failed.value)
@@ -137,6 +146,7 @@
   const tiles = computed(() =>
     homeMetricDefinitions.map((definition) => ({
       ...definition,
+      ...metricCopy(copy.value, definition.id),
       ...(metricValues.value[definition.id] ?? { value: null, delta: null })
     }))
   )
@@ -155,7 +165,7 @@
   const panels = computed(() =>
     panelDefinitions.flatMap((definition) => {
       const resources = lists.value[definition.key]
-      return resources ? [{ ...definition, resources }] : []
+      return resources ? [{ ...definition, label: copy.value[definition.key], resources }] : []
     })
   )
   const firstAccess = computed(
@@ -182,8 +192,8 @@
     <Alert
       v-if="error"
       severity="danger"
-      :label="`Couldn't load your usage and resources. ${error}`"
-      action-label="Retry"
+      :label="`${copy.loadError} ${error}`"
+      :action-label="copy.retry"
       data-testid="dashboard-home__error"
       class="mt-(--layout-group-gap)"
       @action="(event: MouseEvent) => emit('retry', event)"

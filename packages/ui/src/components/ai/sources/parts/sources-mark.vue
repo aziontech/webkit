@@ -52,6 +52,7 @@
 
   const MARK_CLASS =
     'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-(--border-default) bg-(--bg-surface-raised) text-(--text-default) ' +
+    'data-[type=letter]:before:content-[attr(data-letter)] ' +
     'data-[size=tiny]:size-3.5 data-[size=tiny]:text-body-2xs data-[size=small]:size-5 data-[size=small]:text-label-sm data-[size=medium]:size-6 data-[size=medium]:text-label-sm ' +
     "data-[hue='1']:border-(--chart-series-1) data-[hue='1']:bg-[color-mix(in_srgb,var(--chart-series-1)_30%,var(--bg-surface-raised))] " +
     "data-[hue='2']:border-(--chart-series-2) data-[hue='2']:bg-[color-mix(in_srgb,var(--chart-series-2)_30%,var(--bg-surface-raised))] " +
@@ -70,6 +71,7 @@
     :data-size="size"
     :data-type="type"
     :data-hue="hue"
+    :data-letter="type === 'letter' ? letter : undefined"
     :class="MARK_CLASS"
   >
     <img
@@ -87,6 +89,5 @@
       v-else-if="type === 'icon'"
       :class="item.icon"
     />
-    <template v-else>{{ letter }}</template>
   </span>
 </template>

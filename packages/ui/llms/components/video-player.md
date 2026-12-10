@@ -101,69 +101,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
-  import placeholderImage from '@aziontech/ui/assets/placeholder-image.svg'
-  import VideoPlayer from '@aziontech/ui/video-player'
-
-  const vtt = 'WEBVTT\n\n00:00.000 --> 00:05.000\nCreate an application for Acme Store.'
-  const captions = [
-    {
-      src: `data:text/vtt,${encodeURIComponent(vtt)}`,
-      srclang: 'en',
-      label: 'English',
-      default: true
-    }
-  ]
-</script>
-
-<template>
-  <VideoPlayer
-    class="max-w-(--container-xl)"
-    :src="placeholderClip"
-    mime-type="video/webm"
-    :poster="placeholderImage"
-    :captions="captions"
-    aria-label="Creating an application for Acme Store"
-  />
-</template>
-```
-
-### Statuses
-
-```vue
-<script setup>
-  import VideoPlayer from '@aziontech/ui/video-player'
-  import { ref } from 'vue'
-
-  const failedStatus = ref('error')
-
-  const onRetry = () => {
-    failedStatus.value = 'pending'
-  }
-</script>
-
-<template>
-  <div class="grid w-full gap-(--spacing-md) md:grid-cols-3">
-    <VideoPlayer
-      status="pending"
-      aria-label="Product tour, waiting to generate"
-    />
-    <VideoPlayer
-      status="running"
-      :progress="42"
-      aria-label="Product tour, generating"
-    />
-    <VideoPlayer
-      :status="failedStatus"
-      error="The model stopped before the video was done, so nothing was saved."
-      aria-label="Product tour, failed"
-      retryable
-      @retry="onRetry"
-    />
-  </div>
-</template>
-```
+- Default: `examples/video-player/default.vue`
+- Statuses: `examples/video-player/statuses.vue`

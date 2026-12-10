@@ -73,49 +73,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import BreadcrumbItem from '@aziontech/ui/breadcrumb-item'
-</script>
-
-<template>
-  <BreadcrumbItem
-    label="Domains"
-    href="/domains"
-  />
-</template>
-```
-
-### Active
-
-```vue
-<script setup>
-  import BreadcrumbItem from '@aziontech/ui/breadcrumb-item'
-</script>
-
-<template>
-  <BreadcrumbItem
-    label="Settings"
-    active
-  />
-</template>
-```
-
-### WithIcon
-
-```vue
-<script setup>
-  import BreadcrumbItem from '@aziontech/ui/breadcrumb-item'
-</script>
-
-<template>
-  <BreadcrumbItem
-    label="Resources"
-    href="/resources"
-    show-icon
-    icon="az az-box"
-  />
-</template>
-```
+- Default: `examples/breadcrumb-item/default.vue`
+- Active: `examples/breadcrumb-item/active.vue`
+- WithIcon: `examples/breadcrumb-item/with-icon.vue`

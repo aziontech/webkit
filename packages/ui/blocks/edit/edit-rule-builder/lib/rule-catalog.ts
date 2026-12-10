@@ -36,6 +36,6 @@ export const behaviorArgumentNote = (source: string, phase: string) =>
     ? 'Only policies scoped to any phase run in the response phase.'
     : ''
 export const variablesFor = (phase: string) =>
-  [...variables, ...phaseVariables[phase]]
+  [...variables, ...(phaseVariables[phase] ?? [])]
     .sort((a, b) => a.localeCompare(b))
     .map((value) => ({ value }))

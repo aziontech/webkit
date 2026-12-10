@@ -76,52 +76,6 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import ccpaSymbolColor from '@aziontech/ui/assets/ccpa-symbol-color.svg'
-  import gdprSymbolColor from '@aziontech/ui/assets/gdpr-symbol-color.svg'
-  import lgpdSymbolColor from '@aziontech/ui/assets/lgpd-symbol-color.svg'
-  import pciDssSymbolColor from '@aziontech/ui/assets/pci-dss-symbol-color.svg'
-  import socSymbolColor from '@aziontech/ui/assets/soc-symbol-color.svg'
-  import ComplianceLogosSection from '@aziontech/ui/compliance-logos-section'
-</script>
-
-<template>
-  <ComplianceLogosSection
-    eyebrow="Compliance"
-    title="Meet your compliance requirements"
-    description="Azion's certifications help customers and global partners meet a wide range of compliance requirements."
-    aria-label="Compliance certifications"
-    :certifications="[
-      {
-        label: 'SOC 2 & 3',
-        badge: socSymbolColor,
-        alt: 'AICPA SOC 2 Type 2 and SOC 3 badge'
-      },
-      {
-        label: 'PCI DSS',
-        badge: pciDssSymbolColor,
-        alt: 'PCI DSS badge'
-      },
-      {
-        label: 'LGPD',
-        badge: lgpdSymbolColor,
-        alt: 'LGPD badge'
-      },
-      {
-        label: 'GDPR',
-        badge: gdprSymbolColor,
-        alt: 'GDPR badge'
-      },
-      {
-        label: 'CCPA',
-        badge: ccpaSymbolColor,
-        alt: 'CCPA badge'
-      }
-    ]"
-    :primary-action="{ label: 'See more', href: '/compliance' }"
-  />
-</template>
-```
+- Default: `examples/compliance-logos-section/default.vue`

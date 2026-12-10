@@ -54,7 +54,7 @@
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the link line ink follows `brand.ink`; the story text is `var(--text-default)` on `var(--bg-canvas)`.
 - `motion-reduce:before:transition-none` on the hover fill.
 - Touch target ≥40×40 px — each mark face spans its column.
-- `reveal="hover"`: the list carries the one accessible name (`ariaLabel`, else the built-in "Customer stories"); each card is one link named "<link label>, <client>: <story>", so its logo is decorative (`alt=""`); focus opens the card the same way hover does and the ring is drawn inside the card; `az-arrow-up-right` mirrors under right-to-left.
+- `reveal="hover"`: the list carries the one accessible name (`ariaLabel`, else the built-in "Customer stories"); each card is one link named "<client>: <story>, <link label>", which holds the words the card shows in their order (the story, then the cue), so speech input reaches it by what it reads; its logo is decorative (`alt=""`); focus opens the card the same way hover does and the ring is drawn inside the card; `az-arrow-up-right` mirrors under right-to-left.
 
 ## Internationalization
 
@@ -65,85 +65,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import dafitiExtendedReversed from '@aziontech/ui/assets/dafiti-extended-reversed.svg'
-  import madeiramadeiraExtendedReversed from '@aziontech/ui/assets/madeiramadeira-extended-reversed.svg'
-  import magaluExtendedColor from '@aziontech/ui/assets/magalu-extended-color.svg'
-  import ClientStoryColumnsSection from '@aziontech/ui/client-story-columns-section'
-</script>
-
-<template>
-  <ClientStoryColumnsSection
-    aria-label="Featured success stories"
-    link-label="Read story"
-    :cells="[
-      {
-        name: 'Magalu',
-        logo: magaluExtendedColor,
-        href: 'https://www.azion.com/en/success-case/magalu/',
-        story:
-          'Explore how Magalu enhances cybersecurity with Azion\'s Firewall and WAF, improving threat intelligence and bot management in retail.',
-        logoTreatment: 'monochrome'
-      },
-      {
-        name: 'Dafiti',
-        logo: dafitiExtendedReversed,
-        href: 'https://www.azion.com/en/success-case/dafiti/dafiti-accelerates-its-e-commerce-by-86-and-saves-45-on-data-transfer-costs-using-azion-edge-application/',
-        story:
-          'Dafiti modernized its digital architecture to deliver faster, scalable, and resilient experiences for millions of consumers across Latin America.',
-        logoTreatment: 'knockout'
-      },
-      {
-        name: 'MadeiraMadeira',
-        logo: madeiramadeiraExtendedReversed,
-        href: 'https://www.azion.com/en/success-case/madeiramadeira/',
-        story:
-          'Faster product delivery and scalable infrastructure allowed MadeiraMadeira to support massive traffic growth during major e-commerce campaigns.',
-        logoTreatment: 'monochrome'
-      }
-    ]"
-  />
-</template>
-```
-
-### Reveal on hover
-
-```vue
-<script setup>
-  import agibankExtendedReversed from '@aziontech/ui/assets/agibank-extended-reversed.svg'
-  import americanasExtendedReversed from '@aziontech/ui/assets/americanas-extended-reversed.svg'
-  import arezzoExtendedReversed from '@aziontech/ui/assets/arezzo-extended-reversed.svg'
-  import ClientStoryColumnsSection from '@aziontech/ui/client-story-columns-section'
-
-  const cells = [
-    {
-      name: 'Agibank',
-      logo: agibankExtendedReversed,
-      href: '/customers/agibank',
-      story: 'Agibank moved its digital bank to a platform that scales with every campaign.'
-    },
-    {
-      name: 'Americanas',
-      logo: americanasExtendedReversed,
-      href: '/customers/americanas',
-      story: 'Americanas serves Black Friday traffic with no capacity planning.'
-    },
-    {
-      name: 'Arezzo',
-      logo: arezzoExtendedReversed,
-      href: '/customers/arezzo',
-      story: 'Arezzo cut image weight by half across its storefronts.'
-    }
-  ]
-</script>
-
-<template>
-  <ClientStoryColumnsSection
-    reveal="hover"
-    :cells="cells"
-  />
-</template>
-```
+- Default: `examples/client-story-columns-section/default.vue`
+- Reveal on hover: `examples/client-story-columns-section/reveal-hover.vue`

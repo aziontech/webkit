@@ -26,7 +26,7 @@ import {
 } from './areas.ts'
 import { FOUNDATIONS } from './foundations.ts'
 import type { Messages } from './i18n.ts'
-import { PATTERN_GROUPS, patternHref, PRODUCT_PATTERNS } from './patterns.ts'
+import { PATTERN_GROUPS, patternHref, PRODUCT_PATTERNS, referenceHref } from './patterns.ts'
 import type { NavIndex } from './types.ts'
 import { groupLabel, titleCase } from './words.ts'
 
@@ -269,10 +269,13 @@ export function foundationGroups(t: AreaLabels): NavGroup[] {
 export function patternGroups(labels: Record<string, string>): NavGroup[] {
   return PATTERN_GROUPS.map((group) => ({
     label: labels[group] ?? titleCase(group),
-    items: PRODUCT_PATTERNS.filter((page) => page.group === group).map((page) => ({
-      label: page.title,
-      to: patternHref(page.slug)
-    }))
+    items: PRODUCT_PATTERNS.filter((page) => page.group === group).flatMap((page) => [
+      { label: page.title, to: patternHref(page.slug) },
+      ...page.references.map((reference) => ({
+        label: reference.title,
+        to: referenceHref(page.slug, reference.slug)
+      }))
+    ])
   }))
 }
 

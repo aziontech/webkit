@@ -412,6 +412,14 @@ export const ptBR: Messages = {
     loadFailed: 'O editor completo não carregou. Você pode continuar editando aqui.',
     tabHint: 'Pressione Escape e depois Tab para sair do editor.'
   },
+  collectionControls: {
+    download: 'Baixar CSV',
+    downloadPage: 'Baixar esta página como CSV',
+    downloadUnavailable: 'Esta lista não pode ser baixada.',
+    downloadEmpty: 'Nada para baixar.',
+    downloadDisabled: 'Disponível quando a lista carregar.',
+    filterUnavailable: 'Não é possível filtrar por {properties} nesta lista.'
+  },
   collectionPreferences: {
     trigger: 'Preferências',
     title: 'Preferências',
@@ -1245,7 +1253,7 @@ export const ptBR: Messages = {
     linkCopied: 'Link copiado'
   },
   settingsGroup: {
-    copyLink: 'Copiar link da seção {title}',
+    copyLink: 'Copiar link da seção',
     linkCopied: 'Link copiado'
   },
   severityTag: {

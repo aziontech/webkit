@@ -168,7 +168,8 @@ export function validateNode(
   draft?: string
 ): SchemaFormIssue | null {
   const widget = node.widget
-  if (widget === 'fieldset' || widget === 'section' || widget === 'switch') return null
+  if (widget === 'fieldset' || widget === 'section' || widget === 'row' || widget === 'switch')
+    return null
   if (isBlank(value, draft)) return node.required ? { key: 'required' } : null
   return checkFilled(node, value, draft)
 }

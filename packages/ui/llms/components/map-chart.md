@@ -126,81 +126,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import MapChart from '@aziontech/ui/map-chart'
-
-  const regions = [
-    { id: 'BR', value: 48200 },
-    { id: 'US', value: 31600 },
-    { id: 'DE', value: 18900 },
-    { id: 'IN', value: 15400 },
-    { id: 'JP', value: 9800 },
-    { id: 'MX', value: 7600 },
-    { id: 'ZA', value: 4100 },
-    { id: 'AU', value: 3900 }
-  ]
-</script>
-
-<template>
-  <MapChart
-    :regions="regions"
-    aria-label="Requests by country"
-  />
-</template>
-```
-
-### Points
-
-```vue
-<script setup>
-  import MapChart from '@aziontech/ui/map-chart'
-
-  const points = [
-    { id: 'new-york', name: 'New York', lat: 40.71, lon: -74.01, value: 18400 },
-    { id: 'miami', name: 'Miami', lat: 25.76, lon: -80.19, value: 9200 },
-    { id: 'frankfurt', name: 'Frankfurt', lat: 50.11, lon: 8.68, value: 12600 },
-    { id: 'mumbai', name: 'Mumbai', lat: 19.07, lon: 72.88, value: 6100 },
-    { id: 'tokyo', name: 'Tokyo', lat: 35.68, lon: 139.69, value: 8300 },
-    { id: 'sydney', name: 'Sydney', lat: -33.87, lon: 151.21, value: 2700 }
-  ]
-</script>
-
-<template>
-  <MapChart
-    :points="points"
-    aria-label="Requests by data center"
-  />
-</template>
-```
-
-### View
-
-```vue
-<script setup>
-  import MapChart from '@aziontech/ui/map-chart'
-
-  const regions = [
-    { id: 'BR', value: 48200 },
-    { id: 'AR', value: 9100 },
-    { id: 'CO', value: 6800 },
-    { id: 'CL', value: 5200 },
-    { id: 'PE', value: 3100 }
-  ]
-  const points = [
-    { id: 'sao-paulo', name: 'São Paulo', lat: -23.55, lon: -46.63, value: 18400, color: 2 },
-    { id: 'buenos-aires', name: 'Buenos Aires', lat: -34.6, lon: -58.38, value: 4300, color: 2 }
-  ]
-</script>
-
-<template>
-  <MapChart
-    :regions="regions"
-    :points="points"
-    view="south-america"
-    aria-label="Requests in South America"
-  />
-</template>
-```
+- Default: `examples/map-chart/default.vue`
+- Points: `examples/map-chart/points.vue`
+- View: `examples/map-chart/view.vue`

@@ -14,7 +14,7 @@
     },
     {
       "name": "WithToolbar",
-      "summary": "The function editor of the console: the `toolbar` slot holds a Code / Arguments switch, a hint and a Run action that shows the function's response with the current arguments in the hint's place, `padLineNumbers` zero-pads the gutter (01, 02…), and the markers follow the active document.",
+      "summary": "The function editor of the console: the `toolbar` slot holds a Code / Arguments switch, a hint and a Run action (also `⌘ Enter` from inside the editor, through `submit`, with its keycap on the button) that shows the function's response with the current arguments in the hint's place, `padLineNumbers` zero-pads the gutter (01, 02…), and the markers follow the active document.",
       "file": "with-toolbar.vue"
     },
     {

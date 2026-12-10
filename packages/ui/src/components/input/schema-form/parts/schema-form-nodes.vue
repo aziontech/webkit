@@ -104,6 +104,16 @@
         </AccordionContent>
       </AccordionItem>
     </Accordion>
+    <div
+      key="row"
+      v-else-if="node.widget === 'row'"
+      :data-path="node.path"
+      data-widget="row"
+      :data-testid="`${testId}__row`"
+      class="grid min-w-0 grid-cols-1 items-start gap-(--spacing-lg) @sm/schema-form:auto-cols-fr @sm/schema-form:grid-flow-col @sm/schema-form:gap-x-(--spacing-md)"
+    >
+      <SchemaFormNodes :nodes="node.children" />
+    </div>
     <SchemaFormCollection
       key="collection"
       v-else-if="node.widget === 'repeat' || node.widget === 'map'"

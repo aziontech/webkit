@@ -80,7 +80,7 @@
     cardLast4: string
   }
 
-  /** The answers Create Organization sends. */
+  /** The answers Create organization sends. */
   export interface OnboardingFormValues {
     /** The person's full name. */
     fullName: string
@@ -117,7 +117,7 @@
     plans?: OnboardingFormPlan[]
     /** Answers the form opens with, such as a draft restored from storage. */
     defaultValues?: OnboardingFormDraft
-    /** The create request is in flight: the last step locks and Create Organization spins. */
+    /** The create request is in flight: the last step locks and Create organization spins. */
     loading?: boolean
     /** Why the organization was not created, shown in the danger alert with Retry; the answers are kept. */
     error?: string
@@ -153,7 +153,7 @@
   const previewName = computed(() => organizationName.value.trim() || 'Your organization')
   const ownerName = computed(() => fullName.value.trim())
   const accentColors = computed(
-    () => (accents.find((item) => item.value === accent.value) ?? accents[0]).colors
+    () => (accents.find((item) => item.value === accent.value) ?? accents[0])?.colors ?? []
   )
 
   const plan = ref<string | undefined>(props.defaultValues.plan)

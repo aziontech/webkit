@@ -296,7 +296,7 @@ run-time form needs better:
 | `title` missing                                 | the key as the label                                      | a label that names the thing            | a `title` on every property                                               |
 | `description`                                   | printed as the helper text                                | help written for the reader             | a schema whose descriptions are interface text, translated                |
 | Layout                                          | one column of stacked fields, sections as fieldsets       | `SettingsGroup` bands of `SettingsRow`s | none: a screen with that layout is composed by hand                       |
-| When messages show                              | on leaving the field (`validate-on="blur"`)               | on submit                               | `validate-on="submit"`                                                    |
+| When messages show                              | on submit (`validate-on="submit"`, the default)           | on submit                               | none                                                                      |
 | `$ref`, `anyOf`, `allOf`, `if` / `then`         | ignored                                                   |                                         | resolve the schema first; `ui[path].when` for a condition                 |
 
 A form that needs most of these repairs is a designed form: compose it by hand.
@@ -573,6 +573,11 @@ owns the cell recipes.
 - Ask a person to type a date, a time, an enum value or another resource's ID.
 - Put a format in the placeholder (`YYYY-MM-DD`, `org_…`) as the only guidance; the right control
   makes the format disappear.
+- Put a `Field.Label` beside its control (a side-label grid), in `SchemaForm` or in a form built by
+  hand. The label sits above the control, the one form layout: it is the fastest to complete, it
+  survives a narrow drawer and a long translation (pt-BR), and GOV.UK, Material, Cloudscape and
+  Polaris use it. `SchemaForm` builds no side layout; its `rows` put whole fields side by side,
+  each with its label on top.
 
 The consumer lint backs this section beyond `prefer-value-control`: `azion-ui/prefer-date-picker` warns on a text field that holds a
 date or time by its key (`*_at` / `*At` / `*date` / `*time`) or label (`Start date`), or a `Textarea` or native input with a date format, and
@@ -901,8 +906,8 @@ Canonical pattern:
 A drawer form whose `Select` points at a resource or an item that the user may not have created yet. Rather than sending them away to make it — and losing everything they've typed in the parent —
 a "Create …" affordance in the `Select`'s footer opens a **second, smaller drawer** on top. The child
 creates the item, appends it to the `Select`'s options, selects it back into the parent, and closes; the
-parent form is exactly as the user left it. This is the pattern behind _Rules Engine → Add Rule → Origin →
-Create Origin_ on a resource (`create/create-drawer`, variant `NestedDrawer`): the rule and the
+parent form is exactly as the user left it. This is the pattern behind _Rules Engine → Add rule → Origin →
+Create origin_ on a resource (`create/create-drawer`, variant `NestedDrawer`): the rule and the
 origin both live inside the storefront resource, so both create in a drawer.
 
 **First-level resources too.** When the missing thing is a first-level resource (a Certificate, a
@@ -1002,7 +1007,7 @@ Canonical pattern:
         <Select.Item
           :value="CREATE_ORIGIN"
           icon="az az-circle-plus"
-          >Create Origin</Select.Item
+          >Create origin</Select.Item
         >
       </template>
     </Select.Content>
@@ -1017,7 +1022,7 @@ Canonical pattern:
     <DrawerContent>
       <form
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Create Origin"
+        aria-label="Create origin"
         novalidate
         @submit.prevent="submitChild"
       >
@@ -1028,7 +1033,7 @@ Canonical pattern:
           <legend class="sr-only">Create origin</legend>
           <!-- Approach A ItemGroup sections here: Name, Address -->
         </fieldset>
-        <!-- PanelFooter: Cancel + Create Origin type="submit" :loading="childSubmitting" -->
+        <!-- PanelFooter: Cancel + Create origin type="submit" :loading="childSubmitting" -->
       </form>
     </DrawerContent>
   </Drawer>
@@ -1157,14 +1162,14 @@ Rules:
 - **A validated control sits in a `Field` inside the row, and its message is a `Field.Error`** under
   the control, shown only after a failed submit. The `Field` (no `Field.Label`: the row title is the
   label) gives the message its id and points the control's `aria-describedby` and `aria-invalid` at it,
-  so nothing is wired by hand. A control that does not read the `Field` (`Select`, `MultiSelect`) keeps
-  its own `:invalid` and a `FieldError` with an `id` its `aria-describedby` names. This is still the field saying what it needs, on the field — **not** a summary
+  so nothing is wired by hand. `Select` and `MultiSelect` read the `Field` like `Input` does: put
+  the trigger's `aria-label` on the trigger and nothing else. This is still the field saying what it needs, on the field — **not** a summary
   block or a `Alert` callout. `description` stays as the always-on guidance on the left.
 - **`required` is static; `invalid` is the only error state.** Set `required` on the control from the
   first render (it sets `aria-required` and draws no colour). A failed submit sets `:invalid` for any
   blocking problem — an empty required value or a malformed one — and the `<FieldError>` says what to
   enter (`Enter a name.`, `This field is required.`). Only then does the field turn red. The same holds
-  for `Select` / `MultiSelect`: static `required`, `:invalid` bound to the error.
+  for `Select` / `MultiSelect`: static `required`, the `Field`'s `invalid` bound to the error.
 - **Richer controls that don't fit a one-line row** (a radio group, a block of `Field` choice cards,
   a list editor) use `variant="stacked"`, not a squeezed right column.
 
@@ -1327,6 +1332,10 @@ attribute, which is how you lock the scope on submit.
 Rules:
 
 - **`<legend>` is the fieldset's first child**, and `sr-only` when a visible title already shows it.
+- **Wrap the sections in one `div` inside the `fieldset`.** A `SettingsGroup` inserted or removed by
+  `v-if` as a direct child of a `fieldset`, in the same frame as a text change inside a container
+  query, can lose its layout box in Chromium, and its fields vanish; the wrapper keeps them
+  (`create/create-drawer` does this).
 - **Related radios/checkboxes are their own group** — a set of checkboxes is a `<fieldset>` whose
   `<legend>` is the question; the choice cards are the options. A set of radios is one `RadioGroup`
   (a `radiogroup` named by `aria-label`, or by the `Field.Legend` of the `Field.Set` around it). `Field.Set` + `Field.Legend` render that

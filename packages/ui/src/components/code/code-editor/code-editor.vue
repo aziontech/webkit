@@ -6,9 +6,11 @@
   import * as en from '../../../locales/en'
   import type { Severity } from '../../../utils/severity'
   import { useCodeEditorMonaco } from './composables/use-code-editor-monaco'
+  import { useCodeEditorSubmit } from './composables/use-code-editor-submit'
   import {
     changesBySide,
     editorPanes,
+    labelTextFor,
     monacoOptions,
     withoutKeys,
     worstSeverityByLine
@@ -48,10 +50,7 @@
   /** Which editor is live: the plain editor, the plain editor while Monaco loads, or Monaco. */
   export type CodeEditorMode = 'plain' | 'loading' | 'monaco'
 
-  defineOptions({
-    name: 'CodeEditor',
-    inheritAttrs: false
-  })
+  defineOptions({ name: 'CodeEditor', inheritAttrs: false })
 
   export interface CodeEditorProps {
     /** Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The plain editor ignores it. */
@@ -113,6 +112,7 @@
     ready: [editor: unknown]
     'load-error': [error: unknown]
     'markers-change': [markers: CodeEditorMarker[]]
+    submit: [event: KeyboardEvent]
   }>()
 
   defineSlots<{
@@ -155,6 +155,13 @@
 
   const isReadonly = computed(() => props.readonly || isDisabled.value)
 
+  const { keyShortcuts, onSubmitPress } = useCodeEditorSubmit({
+    rootEl,
+    hostEl: monacoHostEl,
+    disabled: isDisabled,
+    onSubmit: (event) => emit('submit', event)
+  })
+
   const markerByLine = computed(() => worstSeverityByLine(props.markers))
 
   const describedBy = computed(() =>
@@ -172,12 +179,8 @@
     })
   )
 
-  const accessibleName = () => {
-    if (props.ariaLabel) return props.ariaLabel
-    const id = controlId.value
-    const label = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null
-    return label?.textContent?.trim() || t('codeEditor.label')
-  }
+  const accessibleName = () =>
+    props.ariaLabel || labelTextFor(controlId.value) || t('codeEditor.label')
 
   const editorOptions = () =>
     monacoOptions(isReadonly.value, props.showLineNumbers, props.padLineNumbers, accessibleName())
@@ -205,7 +208,7 @@
         modified: `${name}, ${t('codeEditor.modified')}`
       }
     },
-    a11y: { id: controlId, describedBy, invalid: isInvalid, disabled: isDisabled },
+    a11y: { id: controlId, describedBy, invalid: isInvalid, disabled: isDisabled, keyShortcuts },
     ready: (instance) => emit('ready', instance),
     failed: (error) => emit('load-error', error),
     changed: (markers) => emit('markers-change', markers)
@@ -267,6 +270,7 @@
     :data-bordered="bordered || null"
     :aria-busy="mode === 'loading' || undefined"
     :class="ROOT_CLASS"
+    @keydown.capture="onSubmitPress"
   >
     <div
       v-if="$slots['toolbar']"
@@ -305,6 +309,7 @@
           :changes="diff ? changes[pane.main ? 'modified' : 'original'] : null"
           :control-id="pane.main ? controlId : undefined"
           :plain-label="plainLabel"
+          :key-shortcuts="keyShortcuts"
           :described-by="describedBy"
           :invalid="isInvalid"
           :disabled="isDisabled"

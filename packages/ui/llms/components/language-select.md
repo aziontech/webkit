@@ -1,6 +1,6 @@
 # Language Select
 
-> A searchable picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's round flag and the language named in itself (`English`, `Português (Brasil)`, `Español`), and a search box at the top of the list filters by name, tag or country. `v-model` holds the BCP 47 tag of the picked option, ready to hand to `ConfigProvider`'s `locale`. It comes in two forms: the full field (`variant="outline"`, round flag and name, field-sized) for a form or a settings page, and the compact switcher (`variant="ghost"`, round flag and the tag in capitals such as `EN` or `PT-BR`, no border until hover) for a header, a toolbar or a footer. It offers the languages Azion UI ships catalogs for and takes the consumer's own list through `options`.
+> A picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's round flag and the language named in itself (`English`, `Português (Brasil)`, `Español`), and, past 7 options, a search box at the top of the list filters by name, tag or country. `v-model` holds the BCP 47 tag of the picked option, ready to hand to `ConfigProvider`'s `locale`. It comes in two forms: the full field (`variant="outline"`, round flag and name, field-sized) for a form or a settings page, and the compact switcher (`variant="ghost"`, round flag and the tag in capitals such as `EN` or `PT-BR`, no border until hover) for a header, a toolbar or a footer. It offers the languages Azion UI ships catalogs for and takes the consumer's own list through `options`.
 
 - Import: `import LanguageSelect from '@aziontech/ui/language-select'`
 - Category: input · Surface: app · Structure: monolithic
@@ -66,13 +66,15 @@
 - States that cannot occur: `loading` and `error` (the options are static data, never fetched), and `readonly` (no prop; a fixed language is shown as text, or with `select` and its `readonly`).
 - An empty `options` array: the trigger still opens, and the list shows only the empty line (`No language found.`).
 - Each row shows the round flag and the language name; the picked row carries the Select's check mark. The tag is not shown; the search still matches it.
-- Search: typing in the open list filters by the language name, its tag, its country code, and its name in English and in the active locale (`Intl.DisplayNames`), accent-insensitive. No match shows the empty line as a `role="status"`.
+- Search shows only past 7 options (F12-PV-5, rule 3 of `azion-ui-ux-heuristics`: more than 7 options turns search on, 7 or fewer hides it). With 7 or fewer the list is a plain `Select` list: no search box, the selected option (else the first) takes focus on open, and typing jumps to the option whose name starts with the typed text, as in `Select`. The built-in three languages open without search.
+- Search (more than 7 options): typing in the open list filters by the language name, its tag, its country code, and its name in English and in the active locale (`Intl.DisplayNames`), accent-insensitive. No match shows the empty line as a `role="status"`.
 - The flag sprite (`src/images/country-flags.webp`, shared with `phone-input`) loads with a dynamic `import()` after mount in the browser; until it arrives the flag boxes stay blank.
 
 ## Accessibility
 
-- Visible focus: the `Select` trigger ring (`focus-visible:ring-(--ring-color)`); inside the list, the active row is highlighted (`data-active`) and announced through `aria-activedescendant` on the search box.
-- Keyboard map: `Tab` focuses the trigger; `Enter`, `Space` or `ArrowDown` opens the list with focus in the search box; typing a printable key on the closed trigger opens it and starts the search; `ArrowUp` / `ArrowDown` move the active row; `Home` / `End` jump to the first / last; `Enter` picks and returns focus to the trigger; `Esc` closes and returns focus to the trigger; `Tab` closes the list without picking and focus moves on in page order; `Space` and every other printable key type into the search box and never pick.
+- Visible focus: the `Select` trigger ring (`focus-visible:ring-(--ring-color)`); inside a searchable list, the active row is highlighted (`data-active`) and announced through `aria-activedescendant` on the search box; in a list without search the focused option carries `Select`'s own focus ring.
+- Keyboard map with 7 options or fewer: `Select`'s own map (no search box; `Enter`, `Space` or `ArrowDown` opens the list on the selected option, arrows move, `Enter` or `Space` picks, typing jumps to the matching option, `Esc` closes).
+- Keyboard map with more than 7 options: `Tab` focuses the trigger; `Enter`, `Space` or `ArrowDown` opens the list with focus in the search box; typing a printable key on the closed trigger opens it and starts the search; `ArrowUp` / `ArrowDown` move the active row; `Home` / `End` jump to the first / last; `Enter` picks and returns focus to the trigger; `Esc` closes and returns focus to the trigger; `Tab` closes the list without picking and focus moves on in page order; `Space` and every other printable key type into the search box and never pick.
 - ARIA: the WAI-ARIA APG select-only combobox with a listbox popup: the trigger is the `Select` combobox button with `aria-expanded`, `aria-haspopup="listbox"`, and its name from the enclosing `Field.Label`, else `ariaLabel`, else the catalog (`Language`); rows are `role="option"` with `aria-selected`; the search box inside the listbox popup has an accessible name and drives `aria-activedescendant`; flags are `aria-hidden="true"` (the name carries the meaning).
 - Each option row renders the label inside the row with `lang` set to its own tag, so a screen reader reads `Español` with Spanish pronunciation.
 - Contrast ≥4.5:1 for names and short codes, including the disabled trigger. The `outline` field keeps the `--border-input` outline (3:1 against the surface, WCAG 1.4.11); the `ghost` switcher is identified by its flag, code and chevron like every ghost control.
@@ -106,124 +108,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import ConfigProvider from '@aziontech/ui/config-provider'
-  import Field from '@aziontech/ui/field'
-  import LanguageSelect from '@aziontech/ui/language-select'
-  import { es } from '@aziontech/ui/locales/es'
-  import { ptBR } from '@aziontech/ui/locales/pt-BR'
-  import Pagination from '@aziontech/ui/pagination-root'
-  import { ref } from 'vue'
-
-  const locale = ref('en')
-  const page = ref(1)
-  const catalogs = { 'pt-BR': ptBR, es }
-</script>
-
-<template>
-  <ConfigProvider
-    :locale="locale"
-    :catalogs="catalogs"
-  >
-    <div class="flex flex-col gap-(--spacing-md)">
-      <Field class="max-w-(--container-xs)">
-        <Field.Label>Language</Field.Label>
-        <LanguageSelect v-model="locale" />
-      </Field>
-      <Pagination
-        v-model:page="page"
-        :total="120"
-        :page-size="10"
-      />
-    </div>
-  </ConfigProvider>
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import Field from '@aziontech/ui/field'
-  import IconButton from '@aziontech/ui/icon-button'
-  import LanguageSelect from '@aziontech/ui/language-select'
-  import SearchTrigger from '@aziontech/ui/search-trigger'
-  import { ref } from 'vue'
-
-  const locale = ref('en')
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-lg)">
-    <div
-      class="flex items-center justify-end gap-(--spacing-xs) border-b border-(--border-default) pb-(--spacing-sm)"
-    >
-      <SearchTrigger label="Search" />
-      <LanguageSelect
-        v-model="locale"
-        variant="ghost"
-      />
-      <IconButton
-        icon="az az-github"
-        variant="outline"
-        size="medium"
-        aria-label="GitHub"
-        href="https://github.com/aziontech/webkit"
-        target="_blank"
-      />
-    </div>
-    <Field class="max-w-(--container-xs)">
-      <Field.Label>Interface language</Field.Label>
-      <LanguageSelect v-model="locale" />
-      <Field.Description>The language of menus, buttons and messages.</Field.Description>
-    </Field>
-  </div>
-</template>
-```
-
-### Options
-
-```vue
-<script setup>
-  import LanguageSelect from '@aziontech/ui/language-select'
-  import { ref } from 'vue'
-
-  const locale = ref('en')
-  const options = [
-    { value: 'en', label: 'English' },
-    { value: 'en-CA', label: 'English (Canada)' },
-    { value: 'en-GB', label: 'English (United Kingdom)' },
-    { value: 'es', label: 'Español' },
-    { value: 'es-AR', label: 'Español (Argentina)' },
-    { value: 'es-MX', label: 'Español (México)' },
-    { value: 'fr-FR' },
-    { value: 'fr-BE', label: 'Français (Belgique)' },
-    { value: 'fr-CA', label: 'Français (Canada)' },
-    { value: 'de-DE', label: 'Deutsch (Deutschland)' },
-    { value: 'it-IT' },
-    { value: 'ja-JP' },
-    { value: 'nl-BE', label: 'Nederlands (België)' },
-    { value: 'pt-BR', label: 'Português (Brasil)' },
-    { value: 'pt-PT', label: 'Português (Portugal)' },
-    { value: 'ar', label: 'العربية', country: 'SA' }
-  ]
-</script>
-
-<template>
-  <div class="flex flex-wrap items-start gap-(--spacing-md)">
-    <LanguageSelect
-      v-model="locale"
-      variant="ghost"
-      :options="options"
-    />
-    <LanguageSelect
-      v-model="locale"
-      :options="options"
-      class="max-w-(--container-xs)"
-    />
-  </div>
-</template>
-```
+- Default: `examples/language-select/default.vue`
+- Variants: `examples/language-select/variants.vue`
+- Options: `examples/language-select/options.vue`

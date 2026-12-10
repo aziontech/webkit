@@ -77,8 +77,9 @@
   }
 
   const onSearchEnter = () => {
-    if (matches.value.length) {
-      choose(matches.value[0].value)
+    const [first] = matches.value
+    if (first) {
+      choose(first.value)
       return
     }
     startCreating()

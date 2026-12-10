@@ -127,7 +127,7 @@
 
   const previewName = computed(() => form.name.trim() || 'New organization')
   const markColors = computed(
-    () => (MARKS.find((mark) => mark.value === form.mark) ?? MARKS[0]).colors
+    () => (MARKS.find((mark) => mark.value === form.mark) ?? MARKS[0])?.colors ?? []
   )
   const optionLabel = (question: ExtraQuestion) => (value: string) =>
     question.options.find((option) => option.value === value)?.label ?? ''

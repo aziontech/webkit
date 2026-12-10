@@ -5886,6 +5886,16 @@ Budget-raise: config-provider 16.45 KB → 16.5 KB (measured 16.46 KB): the prov
 
 Budget-raise: unpacked package 38,460,000 → 38,610,000 bytes (measured 38,609,440): console-p0 (block products, `resource-definition`, the route checks and five lint rules, its own raise 38,380,000 → 38,410,000), new-parts (`useReferenceLabels`, `TableCellCategory`), cli-leftovers (`init/nuxt-config.js`), file-size (`FileSize`) and console-shell, with the `llms/` pages that repeat their specs and guidelines (F12-INT-4). The raise is above the 120 KB a lane may take without review (R4-OD-3), because it adds five lanes together (R4-INT-2).
 
+## Run phase 1-2, lane pkg-size (2026-12-10)
+
+The package shrinks by 10.1%: the block and component pages under `llms/` name the shipped `blocks/` and `examples/` files instead of repeating their code (F12-PS-1); the docs site still serves them with the code inline. Measured with `npm pack --dry-run --ignore-scripts`: unpacked 38,609,670 → 34,721,343 bytes, packed 9,762,206 → 8,874,003 bytes.
+
+Package unpacked size 38,610,000 → 35,420,000 bytes and packed 9,815,000 → 9,050,000 bytes (measured 34,721,343 and 8,874,003): a lowered budget with about 2% of room, so a few new blocks fit without a raise (F12-PS-2).
+
+## Run phase 1-2, lane site-parity (2026-12-10)
+
+Budget-raise: recognition-marquee-section 21.5 KB → 23.5 KB (measured 23.43 KB): a recognition item takes a `tag` and an `action` (decision F12-SP-2, from the site parity capture), so the section now bundles `Tag` and `Button`.
+
 ## Run Phase 1-2, lane deps (2026-12-10)
 
 Budget-raise: data-table 66.75 KB → 67.25 KB (measured 67.05 KB): DataTable runs on `@tanstack/vue-table` 9 (F12-DEPS-2), whose engine registers its features and row models through `tableFeatures` and brings `@tanstack/store` for its state atoms.
@@ -5928,6 +5938,12 @@ Budget-raise: navigation-menu 27.65 KB → 27.75 KB (measured 27.71 KB), site-he
 
 Budget-raise: sidebar-menu 22.2 KB → 22.3 KB (measured 22.25 KB), sidebar-menu-root 21.8 KB → 21.85 KB (measured 21.82 KB), console-layout 97.65 KB → 97.7 KB (measured 97.68 KB), console-layout-root 97.05 KB → 97.1 KB (measured 97.08 KB), doc-layout 85.5 KB → 85.6 KB (measured 85.58 KB): SidebarMenu's data mode reads each row's current-page flag through its own cached computed and gives its top-level sections stable slots that read the groups prop themselves, so moving the current page among 1k rows re-renders 6 components instead of 24 (F12-NV-2).
 
+## Run phase 1-2, lane list-perf (2026-12-10)
+
+Budget-raise: doc-layout 85.6 KB → 85.7 KB (measured 85.70 KB), doc-table-of-contents 4.3 KB → 4.45 KB (measured 4.42 KB): DocTableOfContents memoizes each entry on its record, text, depth, index and active flag, and writes its hover highlight's style from a watcher, so a hover re-renders nothing and 20 active moves among 1k headings take 27 ms instead of 116 ms (F12-LP-1).
+
+Budget-raise: console-layout-root 97.1 KB → 97.25 KB (measured 97.22 KB), site-layout 95.45 KB → 95.55 KB (measured 95.52 KB), date-range-picker 62.85 KB → 62.9 KB (measured 62.87 KB), console-trace-scene 78.8 KB → 78.85 KB (measured 78.81 KB), article-index-section 43.3 KB → 43.4 KB (measured 43.36 KB), story-index-section 41.6 KB → 41.7 KB (measured 41.67 KB), job-posting-section 67.25 KB → 67.3 KB (measured 67.26 KB), listing-index-section 49.95 KB → 50 KB (measured 49.99 KB), site-footer-section 50.05 KB → 50.15 KB (measured 50.12 KB), phone-input 43.55 KB → 43.6 KB (measured 43.57 KB), language-select 37 KB → 37.05 KB (measured 37.03 KB), select 31.95 KB → 32 KB (measured 31.97 KB), multi-select 38.4 KB → 38.45 KB (measured 38.44 KB), prompt-input-context-picker 21.15 KB → 21.2 KB (measured 21.18 KB), button-group 23.1 KB → 23.15 KB (measured 23.15 KB), schema-form 73.5 KB → 73.55 KB (measured 73.54 KB), table-cell-actions 19.7 KB → 19.75 KB (measured 19.72 KB), split-button 23.8 KB → 23.85 KB (measured 23.84 KB), flow-diagram-bind 22.8 KB → 22.85 KB (measured 22.83 KB), context-menu 16.45 KB → 16.55 KB (measured 16.51 KB), context-menu-root 10.4 KB → 10.5 KB (measured 10.46 KB), dropdown-menu 18.75 KB → 18.8 KB (measured 18.79 KB), dropdown-menu-root 15.1 KB → 15.15 KB (measured 15.15 KB), multi-select-content 31.85 KB → 31.95 KB (measured 31.91 KB), console-layout 97.7 KB → 97.85 KB (measured 97.81 KB), breadcrumb 32.45 KB → 32.55 KB (measured 32.54 KB), breadcrumb-root 32.4 KB → 32.5 KB (measured 32.49 KB): Select, MultiSelect, DropdownMenu and ContextMenu write their panel position onto the panel element through usePanelStyleWriter instead of binding it in their render, so re-anchoring an open panel re-renders none of its rows (67 → 0 updates for a 1k-option Select, 23 → 0 for a 1k-item DropdownMenu or ContextMenu; F12-LP-3).
+
 ## Run phase 1-2, integration of lanes 13 to 15 (2026-12-10)
 
 Budget-raise: site-layout 95.35 KB → 95.65 KB (measured 95.54 KB), site-header-section 63.8 KB → 64.2 KB (measured 64.08 KB): the header holds two features that grow it, `@vueuse/core` 15's larger `usePreferredReducedMotion` (F12-DEPS-1) and the root `activeKey` that marks `NavigationMenu`'s current page (F12-NV-1).
@@ -5935,3 +5951,29 @@ Budget-raise: site-layout 95.35 KB → 95.65 KB (measured 95.54 KB), site-header
 Budget-raise: data-table 66.75 KB → 67.35 KB (measured 67.27 KB): DataTable runs on `@tanstack/vue-table` 9 (F12-DEPS-2), and its head carries the `Actions` label of the action column from `tableHeadCell.actions` (F12-INT-1); the lane measured 67.05 KB before the label reached it.
 
 Budget-raise: unpacked package 38,610,000 → 38,670,000 bytes (measured 38,660,297): the three block states of lane block-states (`view/view-query-editor` TablesUnavailable, `view/view-rule-list` Readonly, `edit/edit-function` Loading and LoadError, with their parts, variants and guidelines) and their llms pages, chiefly, with lane nav-perf's `activeKey` on NavigationMenu and SidebarMenu's stable slots; about 51 KB, under the 120 KB a lane may add without review (R4-OD-3).
+
+## Run phase 1-2, lane console-calls (2026-12-10)
+
+`PageHeader` takes `headingLevel` (1 or 2): the title renders through a dynamic heading tag so a tab of a tabbed resource page draws an `h2` under the page's own `h1` (F12-CC-1).
+
+Budget-raise: page-header 1.1 KB → 1.15 KB (measured 1.14 KB): the `headingLevel` prop of PageHeader, which renders the title as an h2 on a tab under the page's h1 (F12-CC-1).
+
+`TableCellStatus` renders a `StatusIndicator` (a severity dot and the word, a spinner while `loading`) instead of a `Tag`, so a status reads the same in a table and on a detail page (F12-CC-7). The cell now carries the indicator, its `Spinner` and its locale fallback.
+
+Budget-raise: table-cell-status 1.42 KB → 2.35 KB (measured 2.31 KB): the cell renders StatusIndicator (dot, spinner for `loading`, the locale fallback label) in place of Tag (F12-CC-7).
+
+Budget-raise: schema-form 74.5 KB → 74.8 KB (measured 74.70 KB): SchemaForm places related fields side by side with `ui[path].rows`, a row grid that stacks below 408 px of form width (DECISIONS F12-SL-1).
+
+## Run phase 1-2, lane blocks-net (2026-12-10)
+
+Lane blocks-net (F12-BN-1) adds two blocks, `view/view-connectors` (about 186 KB: 83 KB of block source, its 82 KB llms page, its catalog entry and its share of `catalog.json` and `llms-full.txt`) and `view/view-custom-pages` (about 148 KB: 64 KB of source, its 64 KB llms page and the same shares). On its own base the lane raised the unpacked budget 38,410,000 → 38,750,000 bytes. On the integration branch, after lane llms-trim cut `llms-full.txt` by about 460 KB, the package measures 38,410,987 bytes with both blocks, under the 38,670,000 already recorded above, so the merge takes no raise (F12-INT-7).
+
+## Phase 1-2, lane collection-controls (2026-12-10)
+
+Budget-raise: new entry collection-controls 54 KB (measured 53.59 KB, entry and its static imports: PropertyFilter, CollectionPreferences with its dialog and drawer, IconButton; the tooltip is a lazy chunk): the controls row four blocks copied becomes one public part (DECISIONS F12-CO-1).
+
+Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.49 KB), locales-pt-BR 14.85 KB → 14.95 KB (measured 14.90 KB), locales-es 15 KB → 15.1 KB (measured 15.03 KB): the six `collectionControls` strings (Download CSV, its page-only and unavailable reasons, and the note naming the properties a server cannot filter) in the three catalogs (DECISIONS F12-CO-3).
+
+Budget-raise: unpacked package 38,750,000 → 38,775,000 bytes (measured 38,762,005): the CollectionControls component, its four examples, its catalog and llms pages and the six strings in three catalogs, net of the three block parts it replaces. Under the 120 KB a new part may take without review (R4-OD-3).
+
+Budget-raise: config-provider 16.55 KB → 16.65 KB (measured 16.59 KB), locales-pt-BR 14.95 KB → 15.05 KB (measured 14.98 KB): the catalogs now hold, together, the two `referenceLabels` strings (F12-NP-3), the `fileSize` placeholder (F12-FS-1), the `tableHeadCell.actions` header (F12-KF-3) and the six `collectionControls` strings (F12-CO-3); each lane raised from the same 16.45 KB and 14.85 KB base, so the sum needs this step. Owner approved the referenceLabels raises (R4-OD-3).

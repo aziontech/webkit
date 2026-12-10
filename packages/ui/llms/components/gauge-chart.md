@@ -113,80 +113,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import GaugeChart from '@aziontech/ui/gauge-chart'
-
-  const formatValue = (value) => `${value}%`
-</script>
-
-<template>
-  <GaugeChart
-    :value="74"
-    label="Cache hit ratio"
-    :format-value="formatValue"
-  />
-</template>
-```
-
-### Bands
-
-```vue
-<script setup>
-  import GaugeChart from '@aziontech/ui/gauge-chart'
-
-  const thresholds = [
-    { value: 0, severity: 'success', label: 'Healthy' },
-    { value: 70, severity: 'warning', label: 'Busy' },
-    { value: 90, severity: 'danger', label: 'Critical' }
-  ]
-  const formatValue = (value) => `${value}%`
-</script>
-
-<template>
-  <GaugeChart
-    :value="74"
-    label="CPU usage"
-    :thresholds="thresholds"
-    :format-value="formatValue"
-  />
-</template>
-```
-
-### Sizes
-
-```vue
-<script setup>
-  import GaugeChart from '@aziontech/ui/gauge-chart'
-
-  const formatValue = (value) => `${value} ms`
-</script>
-
-<template>
-  <div class="flex flex-wrap items-end gap-(--spacing-lg)">
-    <GaugeChart
-      :value="38"
-      :max="200"
-      size="small"
-      label="Edge latency, p50"
-      :format-value="formatValue"
-    />
-    <GaugeChart
-      :value="92"
-      :max="200"
-      size="medium"
-      label="Edge latency, p95"
-      :format-value="formatValue"
-    />
-    <GaugeChart
-      :value="164"
-      :max="200"
-      size="large"
-      label="Edge latency, p99"
-      :format-value="formatValue"
-    />
-  </div>
-</template>
-```
+- Default: `examples/gauge-chart/default.vue`
+- Bands: `examples/gauge-chart/bands.vue`
+- Sizes: `examples/gauge-chart/sizes.vue`

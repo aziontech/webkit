@@ -68,52 +68,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocCodeGroup from '@aziontech/ui/doc-code-group'
-</script>
-
-<template>
-  <DocCodeGroup :samples="[{ language: 'bash', code: 'azion link --preset vue' }]" />
-</template>
-```
-
-### Group
-
-```vue
-<script setup>
-  import DocCodeGroup from '@aziontech/ui/doc-code-group'
-
-  const samples = [
-    { label: 'npm', language: 'bash', code: 'npm install @aziontech/ui' },
-    { label: 'pnpm', language: 'bash', code: 'pnpm add @aziontech/ui' },
-    { label: 'yarn', language: 'bash', code: 'yarn add @aziontech/ui' }
-  ]
-</script>
-
-<template>
-  <DocCodeGroup :samples="samples" />
-</template>
-```
-
-### WithOutput
-
-```vue
-<script setup>
-  import DocCodeGroup from '@aziontech/ui/doc-code-group'
-
-  const samples = [
-    {
-      language: 'bash',
-      code: 'curl -I https://<your-azion-domain>',
-      output: 'HTTP/2 200'
-    }
-  ]
-</script>
-
-<template>
-  <DocCodeGroup :samples="samples" />
-</template>
-```
+- Default: `examples/doc-code-group/default.vue`
+- Group: `examples/doc-code-group/group.vue`
+- WithOutput: `examples/doc-code-group/with-output.vue`

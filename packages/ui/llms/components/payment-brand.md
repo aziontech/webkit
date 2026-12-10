@@ -77,55 +77,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import PaymentBrand from '@aziontech/ui/payment-brand'
-</script>
-
-<template>
-  <div class="flex items-center gap-(--spacing-sm)">
-    <PaymentBrand brand="visa" />
-    <span class="text-label-md text-(--text-default)">Ending in 4242</span>
-  </div>
-</template>
-```
-
-### Brands
-
-```vue
-<script setup>
-  import PaymentBrand from '@aziontech/ui/payment-brand'
-
-  const brands = [
-    'Visa',
-    'Mastercard',
-    'American Express',
-    'Diners Club',
-    'JCB',
-    'Discover',
-    'Elo',
-    'Hipercard',
-    'UnionPay',
-    'Maestro'
-  ]
-</script>
-
-<template>
-  <div class="flex flex-col gap-(--spacing-md)">
-    <div
-      v-for="size in ['medium', 'small']"
-      :key="size"
-      class="flex flex-wrap items-center gap-(--spacing-sm)"
-    >
-      <PaymentBrand
-        v-for="brand in brands"
-        :key="brand"
-        :brand="brand"
-        :size="size"
-      />
-    </div>
-  </div>
-</template>
-```
+- Default: `examples/payment-brand/default.vue`
+- Brands: `examples/payment-brand/brands.vue`

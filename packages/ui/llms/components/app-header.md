@@ -71,7 +71,7 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 
 - `app-header-brand.vue` — `AppHeader.Brand`. Brand slot wrapper sized for Azion logo SVGs (default / min). Props `href?: string` (default `''`; when set the brand renders as an anchor to it, and `data-link` on the root carries the link styling: a 40px minimum hit area (44px on `pointer: coarse`), the `--ring-color` focus ring offset against `--bg-surface`, and an opacity hover with a `motion-reduce` fallback; empty renders the plain `div`, unchanged), `ariaLabel?: string` (default `''`; the link's accessible name, written `aria-label="…"` by the consumer; empty with `href` set uses the locale catalog `appHeader.home`, `Azion home` in English) and `label?: string` (default `''`; the product name drawn after the slotted mark as an uppercase label in `.text-overline-sm`, `--text-muted`, inside a `--border-muted` hairline box with `--shape-control` corners and `--spacing-2xs` inline padding, `--spacing-xs` from the mark; `data-label` on the root and `${testId}__label` on the label; empty draws nothing and leaves the part unchanged). With `href` set and no `ariaLabel`, a label names the link from the locale catalog `appHeader.productHome` (`Azion {product} home`, e.g. `Azion Docs home`) instead of `appHeader.home`. No events.
 
-- `app-header-account.vue` — `AppHeaderAccount`, a **companion part**: exported on its own as `@aziontech/ui/app-header-account` and not attached to the compound, because it composes `Avatar` (and its class merging), which would add about 12 KB to every `AppHeader` import. The account control at the end of the bar: a native `button` that draws the signed-in account as a medium square `Avatar` (initials from `name`, or the photo from `src`). Props `name?: string` (default `''`; the avatar's initials, the first letters of its first and last words), `src?: string` (default `''`; the photo URL, replacing the initials) and `ariaLabel?: string` (default `''`; the control's accessible name, written `aria-label="…"`; empty uses the locale catalog `appHeader.account`, `Account menu` in English). Event `click: [event: MouseEvent]` when it is activated. It owns the `--ring-color` focus ring offset against `--bg-surface`, corners on `--shape-button` (the square avatar's corner, so the ring follows the avatar) and an opacity hover with a `motion-reduce` fallback. Inside `DropdownMenu.Trigger` it receives the trigger's `aria-haspopup`, `aria-expanded` and `aria-controls` and opens the menu, as shadcn's and Supabase's account menus put the avatar in the menu trigger.
+- `app-header-account.vue` — `AppHeaderAccount`, a **companion part**: exported on its own as `@aziontech/ui/app-header-account` and not attached to the compound, because it composes `Avatar` (and its class merging), which would add about 12 KB to every `AppHeader` import. The account control at the end of the bar: a native `button` that draws the signed-in account as a medium square `Avatar` (initials from `name`, or the photo from `src`). Props `name?: string` (default `''`; the avatar's initials, the first letters of its first and last words), `src?: string` (default `''`; the photo URL, replacing the initials) and `ariaLabel?: string` (default `''`; the control's accessible name, written `aria-label="…"`; empty uses the locale catalog `appHeader.account`, `Account menu` in English). While the avatar draws initials (no `src`), the accessible name starts with them and the account name, `JD, Jane Doe, Account menu`, so it holds the visible label (WCAG 2.5.3, axe `label-content-name-mismatch`). Event `click: [event: MouseEvent]` when it is activated. It owns the `--ring-color` focus ring offset against `--bg-surface`, corners on `--shape-button` (the square avatar's corner, so the ring follows the avatar) and an opacity hover with a `motion-reduce` fallback. Inside `DropdownMenu.Trigger` it receives the trigger's `aria-haspopup`, `aria-expanded` and `aria-controls` and opens the menu, as shadcn's and Supabase's account menus put the avatar in the menu trigger.
 
 `./app-header` also exports `useAppHeaderContext` and the `AppHeaderContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that reads the header's context; the composable throws outside `<AppHeader>`.
 
@@ -91,97 +91,15 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 - ARIA: landmark only on root. `AppHeader.Brand` with `href` is a native anchor named by `ariaLabel` (locale fallback `appHeader.home`), so the logo link always has an accessible name; without `href` it stays a non-interactive `div`.
 - Brand label: with `href` the visible `label` is `aria-hidden` and the link name says where it goes, product included (`appHeader.productHome`, `Azion Docs home`), so the product is read once and the visible word is inside the name (WCAG 2.5.3); a consumer `aria-label` should keep the product word. Without `href` the label stays readable text after the mark. Spacing is logical (`gap`, `px`), so the label follows the mark in the inline direction under `dir="rtl"`.
 - Keyboard (brand link): Tab reaches it, Enter follows it; the `focus-visible` ring uses `--ring-color`.
-- `AppHeaderAccount` is a native `button` named by `ariaLabel` (locale fallback `appHeader.account`); the avatar inside is decoration of that name. Tab reaches it, Enter and Space activate it; in `DropdownMenu.Trigger`, Arrow Down opens the menu as well.
+- `AppHeaderAccount` is a native `button` named by `ariaLabel` (locale fallback `appHeader.account`), led by the initials the avatar draws and the account name (`JD, Jane Doe, Account menu`); with a photo the name is the label alone. Tab reaches it, Enter and Space activate it; in `DropdownMenu.Trigger`, Arrow Down opens the menu as well.
 - Contrast ≥4.5:1 for text and icons in slotted content.
 - `motion-reduce:*` on any animated slotted controls (owned by children).
 - Touch target ≥40×40 px on slotted buttons (owned by children).
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import AppHeader from '@aziontech/ui/app-header'
-  import Brand from '@aziontech/ui/brand'
-</script>
-
-<template>
-  <AppHeader aria-label="Global header">
-    <AppHeader.Start>
-      <AppHeader.Brand
-        href="/"
-        aria-label="Azion home"
-      >
-        <Brand size="small" />
-      </AppHeader.Brand>
-    </AppHeader.Start>
-    <AppHeader.Center />
-    <AppHeader.End />
-  </AppHeader>
-</template>
-```
-
-### WithLabel
-
-```vue
-<script setup>
-  import AppHeader from '@aziontech/ui/app-header'
-  import Brand from '@aziontech/ui/brand'
-</script>
-
-<template>
-  <AppHeader aria-label="Global header">
-    <AppHeader.Start>
-      <AppHeader.Brand
-        href="/"
-        label="Console"
-      >
-        <Brand
-          variant="default"
-          size="small"
-        />
-      </AppHeader.Brand>
-    </AppHeader.Start>
-    <AppHeader.Center />
-    <AppHeader.End />
-  </AppHeader>
-</template>
-```
-
-### ContentZone
-
-```vue
-<script setup>
-  import AppHeader from '@aziontech/ui/app-header'
-  import Breadcrumb from '@aziontech/ui/breadcrumb-root'
-  import Button from '@aziontech/ui/button'
-</script>
-
-<template>
-  <div class="flex w-full flex-col bg-(--bg-canvas)">
-    <AppHeader aria-label="Console header">
-      <AppHeader.Start>
-        <div class="flex w-full min-w-0 items-center gap-(--spacing-xs)">
-          <Breadcrumb :items="[{ label: 'Build', href: '/build' }, { label: 'Custom Pages' }]" />
-        </div>
-      </AppHeader.Start>
-      <AppHeader.Center />
-      <AppHeader.End>
-        <Button
-          label="Create"
-          variant="secondary"
-          size="medium"
-          icon="az az-circle-plus"
-        />
-      </AppHeader.End>
-    </AppHeader>
-    <div class="layout-boundary">
-      <h1 class="text-heading-xl text-(--text-default)">Custom Pages</h1>
-      <p class="text-body-md text-(--text-muted)">
-        Manage the pages served for an error or a maintenance window.
-      </p>
-    </div>
-  </div>
-</template>
-```
+- Default: `examples/app-header/default.vue`
+- WithLabel: `examples/app-header/with-label.vue`
+- ContentZone: `examples/app-header/content-zone.vue`

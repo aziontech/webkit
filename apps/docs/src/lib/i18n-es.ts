@@ -14,6 +14,9 @@ export const es: Messages = {
   patterns: 'Patrones',
   patternsLead:
     'Cómo construir cada tipo de pantalla: formularios, tablas, estados, errores, navegación y textos. Cada página es el mismo archivo que lee un agente de IA.',
+  referenceFiles: 'Archivos de referencia',
+  referenceFilesLead:
+    'Las tablas y los mapas que este patrón guarda en archivos propios. Un agente de IA los lee de la misma carpeta que el patrón.',
   patternGroups: {
     screens: 'Pantallas enteras',
     forms: 'Formularios y creación',

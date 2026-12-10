@@ -42,7 +42,7 @@
     revoked: boolean
   }
 
-  /** What Create Personal Token sends: the name, the description and the lifetime in days. */
+  /** What Create personal token sends: the name, the description and the lifetime in days. */
   export interface PersonalTokensCreateValues {
     /** Trimmed name, unique in the list. */
     name: string

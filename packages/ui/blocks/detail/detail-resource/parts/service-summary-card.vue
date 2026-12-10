@@ -58,7 +58,7 @@
                 variant="outline"
                 size="small"
                 :label="`+${domains.length - 1}`"
-                :aria-label="`Show all ${domains.length} generated hostnames`"
+                :aria-label="`+${domains.length - 1}, show all ${domains.length} generated hostnames`"
               />
             </Popover.Trigger>
 

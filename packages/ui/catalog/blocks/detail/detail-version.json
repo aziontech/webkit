@@ -2,8 +2,13 @@
  "variants": [
   {
    "name": "Deployed",
-   "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the settings fieldset disabled, and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.",
+   "summary": "The deployed version, read-only: the creation date beside the Deployed Tag, the Settings tab read-only (a Read-only `Tag`, an info `Alert` with the reason, the name as text and each switch as a `StatusIndicator`, no disabled controls), and the version bar reading Viewing a deployed version and Read-only with its description, Add version and Redeploy.",
    "file": "blocks/detail/detail-version/variants/deployed.vue"
+  },
+  {
+   "name": "UnknownState",
+   "summary": "A version whose state the app could not map (`state: 'unknown'`), with `readonly-reason`: the read-only Settings tab carries that reason in its notice, the tag reads Unknown state, and the version bar offers no deploy action.",
+   "file": "blocks/detail/detail-version/variants/unknown-state.vue"
   },
   {
    "name": "VersionHistory",
@@ -84,7 +89,7 @@
   "azion-version.ts",
   "parts/creating-wire.vue",
   "parts/environment-switcher.vue",
-  "parts/external-tab-panel.vue",
+  "parts/external-tab.vue",
   "parts/revert-diff.vue",
   "parts/settings-panel.vue",
   "parts/version-load-state.vue",

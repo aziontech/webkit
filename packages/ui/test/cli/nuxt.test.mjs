@@ -59,6 +59,7 @@ test('init on Nuxt 4 writes the stylesheets into app/ and wires nuxt.config', ()
     assert.match(config, /css: \['~\/azion-ui\.css'\]/)
     assert.match(config, /plugins: \[tailwindcss\(\), azionUi\(\)\]/)
     assert.match(config, /ssr: \{ noExternal: \['@aziontech\/ui'\] \}/)
+    assert.match(config, /app: \{ head: \{ htmlAttrs: \{ lang: 'en' \} \} \}/)
     assert.ok(!existsSync(join(dir, 'postcss.config.mjs')))
     const deps = plan.filter((a) => a.type === 'add-dep').map((a) => a.dep)
     assert.ok(deps.includes('@tailwindcss/vite'))
@@ -79,8 +80,24 @@ test('init leaves a nuxt.config it cannot read safely and prints the lines', () 
     const note = plan.find((a) => a.type === 'advise' && /was not edited/.test(a.message))
     assert.match(note.message, /a spread, a shorthand or a method/)
     assert.match(note.message, /plugins: \[tailwindcss\(\), azionUi\(\)\]/)
+    assert.match(note.message, /htmlAttrs: \{ lang: 'en' \}/)
     applyPlan(dir, plan)
     assert.equal(readFileSync(join(dir, 'nuxt.config.ts'), 'utf8'), config)
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('init advises the page language when nuxt.config already has an app entry', () => {
+  const dir = nuxt4({
+    'nuxt.config.ts': "export default defineNuxtConfig({\n  app: { head: { title: 'Acme' } }\n})\n"
+  })
+  try {
+    const plan = planInit(dir, {})
+    const write = plan.find((a) => a.type === 'write' && a.path === 'nuxt.config.ts')
+    assert.doesNotMatch(write.content, /htmlAttrs/)
+    const note = plan.find((a) => a.type === 'advise' && /page language/.test(a.message))
+    assert.match(note.message, /app\.head\.htmlAttrs\.lang/)
   } finally {
     cleanup(dir)
   }
@@ -249,5 +266,43 @@ test('the Vite plugin writes <srcDir>/azion-ui.sources.css by default, whatever 
     assert.ok(existsSync(join(dir, 'app/custom.sources.css')))
   } finally {
     cleanup(dir)
+  }
+})
+
+test('doctor warns when defineProps takes a type imported through a Nuxt alias', async () => {
+  const { aliasedPropsTypes } = await import('../../src/cli/doctor/nuxt-checks.js')
+  const aliased =
+    "<script setup lang=\"ts\">\nimport type { FieldProps } from '~/types/field'\nimport { type RowProps as Row } from '@/types/row'\nconst props = defineProps<FieldProps>()\ndefineProps<Row>()\n</script>\n"
+  assert.deepEqual(aliasedPropsTypes(aliased), [
+    { name: 'FieldProps', from: '~/types/field' },
+    { name: 'Row', from: '@/types/row' }
+  ])
+  const relative =
+    "<script setup lang=\"ts\">\nimport type { FieldProps } from '../types/field'\nimport { useThing } from '~/composables/thing'\nwithDefaults(defineProps<FieldProps>(), {})\n</script>\n"
+  assert.deepEqual(aliasedPropsTypes(relative), [])
+
+  const dir = nuxt4({ 'app/components/field-row.vue': aliased })
+  try {
+    const warned = find(planDoctor(dir), 'props type imports')
+    assert.equal(warned.status, 'warn')
+    assert.match(
+      warned.detail,
+      /app\/components\/field-row\.vue \(FieldProps from ~\/types\/field\)/
+    )
+    assert.match(warned.detail, /relative path/)
+  } finally {
+    cleanup(dir)
+  }
+  const clean = nuxt4({ 'app/components/field-row.vue': relative })
+  try {
+    assert.equal(find(planDoctor(clean), 'props type imports').status, 'ok')
+  } finally {
+    cleanup(clean)
+  }
+  const vite = makeProject({ 'src/components/field-row.vue': aliased })
+  try {
+    assert.equal(find(planDoctor(vite), 'props type imports'), undefined)
+  } finally {
+    cleanup(vite)
   }
 })

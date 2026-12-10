@@ -36,7 +36,8 @@ export type ParsedCsv = { headers: string[]; rows: ImportRow[] } | { error: stri
 
 export function parseCsv(text: string): ParsedCsv {
   const lines = text.split(/\r?\n/).filter((line) => line.trim())
-  const headers = lines.length ? splitCsvLine(lines[0]) : []
+  const [headerLine] = lines
+  const headers = headerLine ? splitCsvLine(headerLine) : []
   if (!headers.length || headers.some((header) => !header))
     return { error: 'The first line must name every column.' }
   if (lines.length < 2) return { error: 'The file has a header but no rows.' }

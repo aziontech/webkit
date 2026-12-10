@@ -112,70 +112,8 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup lang="ts">
-  import aiGateway from '@aziontech/ui/assets/ai-gateway.svg'
-  import branches from '@aziontech/ui/assets/branches.svg'
-  import ddosProtection from '@aziontech/ui/assets/ddos-protection.svg'
-  import usageChart from '@aziontech/ui/assets/usage-chart.svg'
-  import ImageGallery from '@aziontech/ui/image-gallery'
-
-  const items = [
-    { key: 'gateway', src: aiGateway, alt: 'AI gateway illustration' },
-    { key: 'ddos', src: ddosProtection, alt: 'DDoS protection illustration' },
-    { key: 'usage', src: usageChart, alt: 'Usage chart illustration' },
-    { key: 'branches', src: branches, alt: 'Branches illustration' }
-  ]
-</script>
-
-<template>
-  <ImageGallery
-    class="max-w-(--container-md)"
-    :items="items"
-  />
-</template>
-```
-
-### Single
-
-```vue
-<script setup lang="ts">
-  import aiGateway from '@aziontech/ui/assets/ai-gateway.svg'
-  import ImageGallery from '@aziontech/ui/image-gallery'
-
-  const items = [
-    {
-      key: 'gateway',
-      src: aiGateway,
-      alt: 'AI gateway illustration',
-      fileName: 'acme-ai-gateway.svg'
-    }
-  ]
-</script>
-
-<template>
-  <ImageGallery :items="items" />
-</template>
-```
-
-### Loading
-
-```vue
-<script setup lang="ts">
-  import ddosProtection from '@aziontech/ui/assets/ddos-protection.svg'
-  import ImageGallery from '@aziontech/ui/image-gallery'
-
-  const items = [{ key: 'ddos', src: ddosProtection, alt: 'DDoS protection illustration' }]
-</script>
-
-<template>
-  <ImageGallery
-    class="max-w-(--container-md)"
-    :items="items"
-    loading
-    :expected-count="4"
-  />
-</template>
-```
+- Default: `examples/image-gallery/default.vue`
+- Single: `examples/image-gallery/single.vue`
+- Loading: `examples/image-gallery/loading.vue`

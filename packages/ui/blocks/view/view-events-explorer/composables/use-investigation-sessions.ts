@@ -41,8 +41,15 @@ export interface UseInvestigationSessionsReturn {
 const sessionLimit = 5
 const limitNotice = `Up to ${sessionLimit} investigations stay open. Close one to start another.`
 
+const allTrafficSession: InvestigationSession = {
+  id: 's1',
+  name: 'All traffic',
+  filters: { period: ['24h'] },
+  search: ''
+}
+
 const initialSessions = (): InvestigationSession[] => [
-  { id: 's1', name: 'All traffic', filters: { period: ['24h'] }, search: '' },
+  { ...allTrafficSession },
   {
     id: 's2',
     name: 'API errors',
@@ -115,7 +122,8 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
     const index = sessions.value.findIndex((session) => session.id === id)
     const remaining = sessions.value.filter((session) => session.id !== id)
     sessions.value = remaining
-    if (active.value === id) active.value = remaining[Math.max(0, index - 1)].id
+    const next = remaining[Math.max(0, index - 1)]
+    if (active.value === id && next) active.value = next.id
     notice.value = ''
   }
 
@@ -129,7 +137,10 @@ export function useInvestigationSessions(): UseInvestigationSessionsReturn {
   const { create, duplicate, close } = sessionActions({ sessions, active, notice })
 
   const currentSession = computed(
-    () => sessions.value.find((session) => session.id === active.value) ?? sessions.value[0]
+    () =>
+      sessions.value.find((session) => session.id === active.value) ??
+      sessions.value[0] ??
+      allTrafficSession
   )
 
   const updateSession = (id: string, patch: Partial<InvestigationSession>) => {

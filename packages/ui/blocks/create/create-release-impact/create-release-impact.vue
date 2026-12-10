@@ -142,8 +142,9 @@
   )
 
   const blocker = computed(() => {
-    if (missing.value.length)
-      return `${missing.value[0].name} has no Ready version, so the release cannot be deployed.`
+    const [firstMissing] = missing.value
+    if (firstMissing)
+      return `${firstMissing.name} has no Ready version, so the release cannot be deployed.`
     if (impactState.value === 'loading') return 'Computing impact…'
     return ''
   })
@@ -293,9 +294,10 @@
             <ReleaseResourceCard
               v-for="(card, index) in cards"
               :key="card.type"
-              v-model:card="cards[index]"
+              :card="card"
               :deploying="deploying"
               :failure="refused && card.name === failedResource ? failedReason : ''"
+              @update:card="(next) => (cards[index] = next)"
             />
           </section>
 

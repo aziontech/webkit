@@ -1,6 +1,7 @@
 import { type MaybeRefOrGetter, type Ref, toValue } from 'vue'
 
 import type { ListboxFocusIntent } from '../use-listbox-content'
+import { passPress } from '../use-shortcuts/lib/pass-press'
 
 export interface UseListboxTriggerOptions {
   open: MaybeRefOrGetter<boolean>
@@ -25,6 +26,10 @@ function openIntent(event: globalThis.KeyboardEvent): ListboxFocusIntent | null 
 
 export function useListboxTrigger(options: UseListboxTriggerOptions): UseListboxTriggerReturn {
   const onKeydown = (event: globalThis.KeyboardEvent) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      passPress(event, (event.currentTarget as Element | null)?.parentElement)
+      return
+    }
     if (toValue(options.locked)) return
     if (event.key === 'Escape') {
       if (!toValue(options.open)) return

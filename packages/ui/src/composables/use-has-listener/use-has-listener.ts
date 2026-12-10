@@ -12,7 +12,7 @@ export function useHasListener(options: UseHasListenerOptions = {}): UseHasListe
   const instance = options.parent ? current?.parent : current
   return (event: string): boolean => {
     const name = `on${event.charAt(0).toUpperCase()}${event.slice(1)}`
-    const props: Record<string, unknown> | null = instance?.vnode.props ?? null
+    const props: Record<string, unknown> | null = instance?.vnode?.props ?? null
     return Boolean(props?.[name])
   }
 }

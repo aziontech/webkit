@@ -64,7 +64,7 @@
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
             labelling.length === 1
-              ? `Labels of ${labelling[0].name}`
+              ? `Labels of ${labelling[0]?.name}`
               : `Labels of ${plural(labelling.length, 'resource', 'resources')}`
           }}</DialogTitle>
           <DialogDescription>

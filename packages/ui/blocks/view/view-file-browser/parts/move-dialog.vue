@@ -41,9 +41,12 @@
   const formEl = ref<HTMLFormElement | null>(null)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
-  const moveTitle = computed(() =>
-    props.moving.length === 1 ? `Move ${props.moving[0].name}` : `Move ${props.moving.length} files`
-  )
+  const moveTitle = computed(() => {
+    const [only] = props.moving
+    return props.moving.length === 1 && only
+      ? `Move ${only.name}`
+      : `Move ${props.moving.length} files`
+  })
   const moveLabel = computed(() =>
     props.moving.length === 1 ? 'Move file' : `Move ${props.moving.length} files`
   )

@@ -93,7 +93,9 @@
             :data-root="item.root || null"
             aria-hidden="true"
             :class="FLAME_BAR_LABEL_CLASS"
-            ><bdi>{{ item.span.name }}</bdi> · <bdi>{{ format(item.span.duration) }}</bdi></span
+            ><bdi>{{ item.span.name }}</bdi
+            >{{ ' ' }}<span class="before:content-['·']" />{{ ' '
+            }}<bdi>{{ format(item.span.duration) }}</bdi></span
           >
         </span>
         <span

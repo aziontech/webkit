@@ -1,0 +1,121 @@
+{
+  "id": "view/view-revocation-lists",
+  "name": "ViewRevocationLists",
+  "title": "Blocks/View/ViewRevocationLists",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The Certificate Revocation Lists page and its detail page. The list page is the console list shape: a medium `PageHeader` with Documentation and Create revocation list, then a controls row (a `PropertyFilter` over Name, Issuer and Status, Refresh, Download CSV and `CollectionPreferences`) over a `DataTable` run by `useCollection`: Name links to the list's page, Status is a `TableCellStatus` read from the next update (Current, Expiring soon within seven days, Expired), then Issuer, Revoked, Used by (the workloads whose mutual TLS checks it), Next update and a hidden ID; the row menu holds View details, Replace, Download and Delete. Create revocation list and Replace open one `Drawer`: paste the PEM or upload a PEM or DER file, and the browser reads the list before anything is sent, showing its issuer, last and next update, CRL number and revoked count, refusing a list that is not a CRL, already expired, from another issuer or older than the one it replaces, and keeping the values with a danger Alert when the save fails; ⌘ Enter submits and closing with changes asks first. Delete asks in a `ConfirmDialog` that names the workloads still using the list and takes the list's name as its confirmation phrase. The detail page (the revocation-list-detail part) shows the facts in a `KeyValueList` card, a warning or danger `Alert` with Replace list when the list is about to expire or has expired, the revoked certificates in their own filterable, sortable table (serial number with copy, revocation date, RFC 5280 reason), and a Danger zone with Delete. The parser is the shared `@aziontech/ui/utils/pem`. Laid out with the theme's `layout-boundary`, `layout-column` and `layout-section-start`; a page body for the default slot of ConsoleLayout.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "products": ["Certificate Revocation Lists"],
+  "intents": [
+    "certificate revocation lists",
+    "certificate revocation list",
+    "revocation list",
+    "revocation lists",
+    "crl",
+    "crls",
+    "upload crl",
+    "replace crl",
+    "revoked certificates",
+    "mutual tls revocation",
+    "mtls crl",
+    "client certificate revocation",
+    "lista de revogação de certificados",
+    "listas de revogação",
+    "certificados revogados",
+    "enviar crl",
+    "substituir crl",
+    "lista de revocación de certificados",
+    "listas de revocación",
+    "certificados revocados",
+    "subir crl",
+    "reemplazar crl"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-create-surface", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "file": "view-revocation-lists.vue"
+  },
+  "files": [
+    "composables/use-close-on-success.ts",
+    "composables/use-revocation-clock.ts",
+    "composables/use-row-menu-focus.ts",
+    "lib/revocation-list-form.ts",
+    "lib/revocation-status.ts",
+    "lib/revocation-table.ts",
+    "parts/delete-revocation-list-dialog.vue",
+    "parts/revocation-list-controls.vue",
+    "parts/revocation-list-detail.vue",
+    "parts/revocation-list-drawer.vue",
+    "parts/revocation-list-facts.vue",
+    "parts/revocation-list-row-actions.vue",
+    "parts/revocation-lists-empty.vue",
+    "parts/revoked-certificates-table.vue",
+    "sample.ts"
+  ],
+  "variants": [
+    {
+      "name": "Empty",
+      "summary": "No revocation list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create revocation list.",
+      "file": "variants/empty.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "The lists could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the table's place.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "NoMatch",
+      "summary": "A search that matches no list: the filter keeps its token and the table says No matching revocation lists with Clear filters.",
+      "file": "variants/no-match.vue"
+    },
+    {
+      "name": "Create",
+      "summary": "The Create revocation list drawer with a pasted PEM: a Name field, the PEM with Upload file, and what the browser read from it (issuer, last and next update, CRL number, revoked count) before the list is sent.",
+      "file": "variants/create.vue"
+    },
+    {
+      "name": "CreateError",
+      "summary": "The save failed: the drawer keeps the name and the PEM, and a danger Alert above the footer says why.",
+      "file": "variants/create-error.vue"
+    },
+    {
+      "name": "Replace",
+      "summary": "Replace from a row menu: the drawer keeps the list's name, shows the new list's details and refuses one from another issuer or older than the current list.",
+      "file": "variants/replace.vue"
+    },
+    {
+      "name": "Detail",
+      "summary": "The detail page of a list that expires within seven days: the facts card with Expires in N days, a warning Alert with Replace list, the revoked certificates table and the Danger zone.",
+      "file": "variants/detail.vue"
+    },
+    {
+      "name": "DetailExpired",
+      "summary": "The same list after its next update has passed: Status reads Expired and a danger Alert says certificates revoked since then are still accepted.",
+      "file": "variants/detail-expired.vue"
+    },
+    {
+      "name": "DetailLoading",
+      "summary": "The detail page while the list loads: the heading actions are disabled and the facts and table show their skeletons.",
+      "file": "variants/detail-loading.vue"
+    },
+    {
+      "name": "DetailError",
+      "summary": "The list could not load: a danger Alert with Retry takes the page body.",
+      "file": "variants/detail-error.vue"
+    },
+    {
+      "name": "DetailDelete",
+      "summary": "Delete from the Danger zone: the ConfirmDialog names the workloads still using the list and asks for its name before Delete.",
+      "file": "variants/detail-delete.vue"
+    }
+  ]
+}

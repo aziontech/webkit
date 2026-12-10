@@ -78,76 +78,7 @@
 
 ## Examples
 
-### Default
+Each example ships in `@aziontech/ui`: open its file for the code.
 
-```vue
-<script setup>
-  import DocItem from '@aziontech/ui/doc-item'
-  import ItemList from '@aziontech/ui/item-list'
-  import RegistrationFrame from '@aziontech/ui/registration-frame'
-</script>
-
-<template>
-  <RegistrationFrame class="w-full bg-(--bg-surface)">
-    <ItemList>
-      <DocItem
-        title="Functions"
-        icon="az az-code"
-        href="#functions"
-      >
-        Build serverless applications on Azion's global network. Workloads integrate with functions
-        natively, through a binding.
-      </DocItem>
-      <DocItem
-        title="SQL Database"
-        icon="az az-database"
-        href="#edge-sql"
-      >
-        Store relational data across the network. A workload reads it from the location that served
-        the request.
-      </DocItem>
-      <DocItem
-        title="Cache"
-        icon="az az-bolt"
-        href="#edge-cache"
-      >
-        Decide what is cached, for how long, and by which key.
-      </DocItem>
-    </ItemList>
-  </RegistrationFrame>
-</template>
-```
-
-### Variants
-
-```vue
-<script setup>
-  import DocItem from '@aziontech/ui/doc-item'
-  import ItemList from '@aziontech/ui/item-list'
-  import RegistrationFrame from '@aziontech/ui/registration-frame'
-</script>
-
-<template>
-  <RegistrationFrame class="w-full bg-(--bg-surface)">
-    <ItemList>
-      <DocItem
-        title="Community templates"
-        icon="az az-github"
-        href="https://github.com/aziontech"
-        target="_blank"
-      >
-        A row that leaves the documentation trades the chevron for a diagonal arrow.
-      </DocItem>
-      <DocItem
-        title="Rule"
-        icon="az az-filter"
-      >
-        With no href the row is inert — no hover, no anchor, no trailing arrow.
-      </DocItem>
-      <DocItem title="Binding">
-        The glyph is optional too: a named connection from a function to the resource it reads.
-      </DocItem>
-    </ItemList>
-  </RegistrationFrame>
-</template>
-```
+- Default: `examples/doc-item/default.vue`
+- Variants: `examples/doc-item/variants.vue`

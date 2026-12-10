@@ -75,6 +75,7 @@
         title="Records"
         description="The authoritative records this zone answers with."
         size="small"
+        :heading-level="2"
       >
         <template #actions>
           <Button

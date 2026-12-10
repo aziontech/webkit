@@ -1,3 +1,4 @@
+import { userEvent } from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
@@ -50,7 +51,9 @@ describe('view/view-table block', () => {
   it('shows the skeleton table with the filter disabled while loading', () => {
     const view = render(TableViewLoading)
     expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()
-    expect(view.getByRole('button', { name: 'Download CSV' }).hasAttribute('disabled')).toBe(true)
+    const download = view.getByRole('button', { name: 'Download CSV' })
+    expect(download.getAttribute('aria-disabled')).toBe('true')
+    expect(download.getAttribute('title')).toBe('Available once the list loads.')
   })
 
   it('keeps the rows on screen while a refresh loads, and spins only the Refresh button', async () => {
@@ -149,6 +152,25 @@ describe('view/view-table block', () => {
         expect(document.activeElement?.textContent).toContain(nextName)
       })
       expect(view.emitted<unknown[]>('delete')).toHaveLength(1)
+    })
+
+    it('reaches the row menu by keyboard and returns focus to its trigger when the delete is canceled', async () => {
+      const user = userEvent.setup()
+      render(ViewTable)
+      await waitFor(() => expect(bodyRows().length).toBeGreaterThan(2))
+      const row = bodyRows()[1]!
+      const trigger = row.querySelector<HTMLElement>('[data-testid="table-cell-actions__trigger"]')!
+      row.focus()
+      for (let step = 0; step < 8 && document.activeElement !== trigger; step++)
+        await user.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(trigger)
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(document.body.querySelector('[role=menu]')).not.toBeNull())
+      await user.keyboard('{End}{Enter}')
+      await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).not.toBeNull())
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
+      await waitFor(() => expect(document.activeElement).toBe(trigger))
     })
 
     it('opens the focused row on Enter as View details does', async () => {
@@ -319,22 +341,20 @@ describe('view/view-table server-mode reduced states', () => {
     expect(calls[0]).toMatchObject({ scope: 'filtered' })
   })
 
-  it('NoExport keeps Download CSV focusable, disabled, and says why', async () => {
+  it('NoExport offers the loaded page only, and says so', async () => {
     const view = render(TableViewNoExport)
     await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
-    const download = view.getByRole('button', { name: 'Download CSV' })
-    expect(download.getAttribute('aria-disabled')).toBe('true')
-    expect(download.hasAttribute('disabled')).toBe(false)
-    expect(download.getAttribute('title')).toContain('loads one page at a time')
+    expect(view.queryByRole('button', { name: 'Download CSV' })).toBeNull()
+    const download = view.getByRole('button', { name: 'Download this page as CSV' })
+    expect(download.getAttribute('aria-disabled')).not.toBe('true')
     await expectNoA11yViolations(view.container)
   })
 
   it('NoDomainFilter leaves Domain out of the filter, keeps the column and names what can filter', async () => {
     const view = render(TableViewNoDomainFilter)
     await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
-    const note = view.getByTestId('view-table__filter-note')
-    expect(note.textContent).toContain("Domain can't be filtered on this list.")
-    expect(note.textContent).toContain('Filter by Name, Author, or Status.')
+    const note = view.getByTestId('collection-controls__note')
+    expect(note.textContent).toContain('Filtering by Domain is not available for this list.')
     expect(view.getByRole('columnheader', { name: /Domains/ })).toBeTruthy()
     const field = view.getByRole('combobox', { name: 'Filter resources' })
     await fireEvent.focus(field)
@@ -351,6 +371,6 @@ describe('view/view-table server-mode reduced states', () => {
   it('says nothing under the controls when every property filters', async () => {
     const view = render(TableViewServer)
     await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
-    expect(view.queryByTestId('view-table__filter-note')).toBeNull()
+    expect(view.queryByTestId('collection-controls__note')).toBeNull()
   })
 })

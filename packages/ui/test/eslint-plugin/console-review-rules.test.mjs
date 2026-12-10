@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { RuleTester } from 'eslint'
 import * as vueParser from 'vue-eslint-parser'
@@ -139,6 +142,46 @@ test('require-confirm-destructive', async () => {
       },
       {
         code: sfc([], '<div />', 'const revertVersion = async () => {}'),
+        filename: file,
+        errors: [{ messageId: 'confirm' }]
+      }
+    ]
+  })
+})
+
+test('require-confirm-destructive passes a handler that relays a child confirmation', async () => {
+  const rule = await load('require-confirm-destructive')
+  const root = mkdtempSync(join(tmpdir(), 'confirm-relay-'))
+  mkdirSync(join(root, 'parts'))
+  writeFileSync(
+    join(root, 'parts', 'team-page.vue'),
+    "<script setup>\nimport Body from './team-body.vue'\n</script>\n"
+  )
+  writeFileSync(
+    join(root, 'parts', 'team-body.vue'),
+    "<script setup>\nimport ConfirmDialog from '@aziontech/ui/confirm-dialog'\n</script>\n"
+  )
+  writeFileSync(join(root, 'parts', 'team-list.vue'), '<script setup>\n</script>\n')
+  const file = join(root, 'edit-team.vue')
+  const relay = (part, binding) =>
+    sfc(
+      [],
+      `<${part} ${binding} />`,
+      `import ${part} from './parts/${part === 'TeamPage' ? 'team-page' : 'team-list'}.vue'\nconst onDelete = () => {}`
+    )
+  vue.run('require-confirm-destructive', rule, {
+    valid: [
+      { code: relay('TeamPage', '@delete="onDelete"'), filename: file },
+      { code: relay('TeamPage', 'v-on:delete="onDelete"'), filename: file }
+    ],
+    invalid: [
+      {
+        code: relay('TeamList', '@delete="onDelete"'),
+        filename: file,
+        errors: [{ messageId: 'confirm' }]
+      },
+      {
+        code: relay('TeamPage', '@delete="() => onDelete()"'),
         filename: file,
         errors: [{ messageId: 'confirm' }]
       }
