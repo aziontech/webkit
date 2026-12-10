@@ -7,10 +7,14 @@ import { useFunctionTestRun } from '../../../../blocks/edit/edit-function/compos
 import EditFunction, {
   type FunctionEditorValues
 } from '../../../../blocks/edit/edit-function/edit-function.vue'
+import { sampleFields, sampleService } from '../../../../blocks/edit/edit-function/sample'
 import FunctionEditorArguments from '../../../../blocks/edit/edit-function/variants/arguments.vue'
+import FunctionEditorLoadError from '../../../../blocks/edit/edit-function/variants/load-error.vue'
+import FunctionEditorLoading from '../../../../blocks/edit/edit-function/variants/loading.vue'
 import FunctionEditorSaving from '../../../../blocks/edit/edit-function/variants/saving.vue'
 import FunctionEditorTestRun from '../../../../blocks/edit/edit-function/variants/test-run.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
+import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -61,9 +65,9 @@ describe('edit-function#Arguments', () => {
     expect(emitted[0][0]).toBeInstanceOf(Event)
     expect(emitted[0][1].name).toBe('image-optimizer')
     expect(emitted[0][1].fields.map((field) => field.key)).toEqual(['quality', 'defaultFormat'])
-    await view.rerender({ loading: true })
+    await view.rerender({ saving: true })
     await waitFor(() => expect(buttonIn(document, 'Discard').disabled).toBe(true))
-    await view.rerender({ loading: false })
+    await view.rerender({ saving: false })
     await waitFor(() => expect(document.body.textContent).toContain('image-optimizer saved.'), wait)
   })
 
@@ -71,10 +75,10 @@ describe('edit-function#Arguments', () => {
     const view = render(EditFunction, { props: argumentsProps })
     await userEvent.click(view.getByRole('button', { name: 'Move quality up' }))
     await fireEvent.click(await waitFor(() => buttonIn(document, 'Save')))
-    await view.rerender({ loading: true })
+    await view.rerender({ saving: true })
     await view.rerender({
-      loading: false,
-      error: 'Not saved. You are offline; check your connection and save again.'
+      saving: false,
+      saveError: 'Not saved. You are offline; check your connection and save again.'
     })
     await waitFor(
       () =>
@@ -154,6 +158,43 @@ describe('edit-function data contract', () => {
   it('shows the empty form state for fields []', async () => {
     const view = render(EditFunction, { props: { document: 'arguments', fields: [] } })
     await waitFor(() => expect(view.container.textContent).toContain('This form has no fields'))
+  })
+})
+
+describe('edit-function#Loading', () => {
+  it('holds the Code tab with skeleton lines, mounts no editor and never shows the sample', async () => {
+    const view = render(FunctionEditorLoading)
+    const status = view.getByRole('status', { name: 'Loading the source code' })
+    expect(status.getAttribute('aria-busy')).toBe('true')
+    expect(view.container.querySelector('[data-testid="code-editor"]')).toBeNull()
+    expect(view.container.textContent).not.toContain('image-optimizer')
+    expect(view.container.querySelector('h1')?.textContent).toBe('Function')
+    expect(document.body.textContent).not.toContain('Discard')
+    await userEvent.click(view.getByRole('tab', { name: 'Settings' }))
+    await waitFor(() =>
+      expect(view.getByRole('status', { name: 'Loading the settings' })).toBeTruthy()
+    )
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('opens on the service once it arrives, with no unsaved changes', async () => {
+    const view = render(EditFunction, { props: { loading: true } })
+    await view.rerender({ loading: false, service: sampleService, fields: sampleFields })
+    await waitFor(() =>
+      expect(view.container.querySelector('h1')?.textContent).toBe('image-optimizer')
+    )
+    expect(view.queryByRole('status', { name: 'Loading the source code' })).toBeNull()
+    expect(document.body.textContent).not.toContain('You have unsaved changes.')
+  })
+
+  it('shows the load error with Retry and emits retry', async () => {
+    const variant = render(FunctionEditorLoadError)
+    expect(variant.getByText(/Couldn't load image-optimizer/)).toBeTruthy()
+    variant.unmount()
+    const view = render(EditFunction, { props: { error: "Couldn't load the function." } })
+    expect(view.queryByText('image-optimizer')).toBeNull()
+    await userEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
   })
 })
 

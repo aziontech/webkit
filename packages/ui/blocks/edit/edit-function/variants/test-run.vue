@@ -29,8 +29,8 @@
   <EditFunction
     v-model:tab="activeTab"
     v-model:document="activeDocument"
-    :loading="saving"
-    :error="saveError"
+    :saving="saving"
+    :save-error="saveError"
     @submit="onSubmit"
     @discard="clearError"
     @editor-ready="onEditorReady"

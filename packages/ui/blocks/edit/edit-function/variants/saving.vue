@@ -8,6 +8,6 @@
 <template>
   <EditFunction
     :default-draft="{ code }"
-    loading
+    saving
   />
 </template>
