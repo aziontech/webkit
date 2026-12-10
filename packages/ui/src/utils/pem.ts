@@ -54,16 +54,28 @@ const OID_COMMON_NAME = '85.4.3'
 const OID_REASON_CODE = '85.29.21'
 const OID_CRL_NUMBER = '85.29.20'
 
+const byteAt = (bytes: Uint8Array, index: number) => {
+  const value = bytes[index]
+  if (value === undefined) throw new Error('malformed')
+  return value
+}
+
+const nodeAt = (list: DerNode[], index: number) => {
+  const node = list[index]
+  if (!node) throw new Error('malformed')
+  return node
+}
+
 const readTlv = (bytes: Uint8Array, offset: number): DerNode => {
-  let length = bytes[offset + 1]
+  let length = byteAt(bytes, offset + 1)
   let head = 2
   if (length & 0x80) {
     const size = length & 0x7f
     length = 0
-    for (let i = 0; i < size; i += 1) length = length * 256 + bytes[offset + 2 + i]
+    for (let i = 0; i < size; i += 1) length = length * 256 + byteAt(bytes, offset + 2 + i)
     head += size
   }
-  const node = { tag: bytes[offset], start: offset + head, end: offset + head + length }
+  const node = { tag: byteAt(bytes, offset), start: offset + head, end: offset + head + length }
   if (node.end > bytes.length) throw new Error('malformed')
   return node
 }
@@ -94,8 +106,8 @@ const hexOf = (bytes: Uint8Array, node: DerNode) => {
 const commonName = (bytes: Uint8Array, name: DerNode) => {
   for (const set of childrenOf(bytes, name)) {
     for (const pair of childrenOf(bytes, set)) {
-      const [oid, value] = childrenOf(bytes, pair)
-      if (oidOf(bytes, oid) === OID_COMMON_NAME) return text(bytes, value)
+      const parts = childrenOf(bytes, pair)
+      if (oidOf(bytes, nodeAt(parts, 0)) === OID_COMMON_NAME) return text(bytes, nodeAt(parts, 1))
     }
   }
   return ''
@@ -104,7 +116,7 @@ const commonName = (bytes: Uint8Array, name: DerNode) => {
 const time = (bytes: Uint8Array, node: DerNode) => {
   const raw = text(bytes, node)
   const full = node.tag === 0x17 ? `${Number(raw.slice(0, 2)) < 50 ? '20' : '19'}${raw}` : raw
-  const [y, mo, d, h, mi, s] = [0, 4, 6, 8, 10, 12].map((at, i) =>
+  const [y = 0, mo = 0, d = 0, h = 0, mi = 0, s = 0] = [0, 4, 6, 8, 10, 12].map((at, i) =>
     Number(full.slice(at, i === 0 ? 4 : at + 2))
   )
   return new Date(Date.UTC(y, mo - 1, d, h, mi, s))
@@ -113,8 +125,8 @@ const time = (bytes: Uint8Array, node: DerNode) => {
 const extensionValue = (bytes: Uint8Array, extensions: DerNode, oid: string) => {
   for (const extension of childrenOf(bytes, extensions)) {
     const parts = childrenOf(bytes, extension)
-    if (oidOf(bytes, parts[0]) !== oid) continue
-    const holder = parts[parts.length - 1]
+    if (oidOf(bytes, nodeAt(parts, 0)) !== oid) continue
+    const holder = nodeAt(parts, parts.length - 1)
     return readTlv(bytes, holder.start)
   }
   return null
@@ -138,18 +150,18 @@ export const derToPem = (der: Uint8Array, label: string): string => {
 
 export const parsePemCertificate = (pem: string): PemCertificate | PemInvalid | null => {
   const blocks = pemBlocks(pem, 'CERTIFICATE')
-  if (!blocks.length) return null
+  const first = blocks[0]
+  if (!first) return null
   try {
-    const bytes = bytesOf(blocks[0][1])
-    const [tbs] = childrenOf(bytes, readTlv(bytes, 0))
-    const fields = childrenOf(bytes, tbs)
-    const at = fields[0].tag === 0xa0 ? 1 : 0
-    const [notBefore, notAfter] = childrenOf(bytes, fields[at + 3])
+    const bytes = bytesOf(first[1] ?? '')
+    const fields = childrenOf(bytes, nodeAt(childrenOf(bytes, readTlv(bytes, 0)), 0))
+    const at = nodeAt(fields, 0).tag === 0xa0 ? 1 : 0
+    const validity = childrenOf(bytes, nodeAt(fields, at + 3))
     return {
-      subject: commonName(bytes, fields[at + 4]),
-      issuer: commonName(bytes, fields[at + 2]),
-      notBefore: time(bytes, notBefore),
-      notAfter: time(bytes, notAfter),
+      subject: commonName(bytes, nodeAt(fields, at + 4)),
+      issuer: commonName(bytes, nodeAt(fields, at + 2)),
+      notBefore: time(bytes, nodeAt(validity, 0)),
+      notAfter: time(bytes, nodeAt(validity, 1)),
       chain: blocks.length
     }
   } catch {
@@ -158,25 +170,28 @@ export const parsePemCertificate = (pem: string): PemCertificate | PemInvalid | 
 }
 
 const revokedEntry = (bytes: Uint8Array, entry: DerNode): PemRevokedCertificate => {
-  const [serial, revokedAt, extensions] = childrenOf(bytes, entry)
+  const parts = childrenOf(bytes, entry)
+  const extensions = parts[2]
   const reason = extensions ? extensionValue(bytes, extensions, OID_REASON_CODE) : null
   return {
-    serialNumber: hexOf(bytes, serial),
-    revokedAt: time(bytes, revokedAt),
-    reason: reason ? bytes[reason.start] : null
+    serialNumber: hexOf(bytes, nodeAt(parts, 0)),
+    revokedAt: time(bytes, nodeAt(parts, 1)),
+    reason: reason ? byteAt(bytes, reason.start) : null
   }
 }
 
 const revocationListOf = (bytes: Uint8Array): PemRevocationList => {
-  const [tbs] = childrenOf(bytes, readTlv(bytes, 0))
-  const fields = childrenOf(bytes, tbs)
-  let at = fields[0].tag === 0x02 ? 2 : 1
-  const issuer = commonName(bytes, fields[at])
-  const lastUpdate = time(bytes, fields[at + 1])
+  const fields = childrenOf(bytes, nodeAt(childrenOf(bytes, readTlv(bytes, 0)), 0))
+  let at = nodeAt(fields, 0).tag === 0x02 ? 2 : 1
+  const issuer = commonName(bytes, nodeAt(fields, at))
+  const lastUpdate = time(bytes, nodeAt(fields, at + 1))
   at += 2
-  const nextUpdate = fields[at] && TIME_TAGS.has(fields[at].tag) ? time(bytes, fields[at++]) : null
-  const entries = fields[at]?.tag === 0x30 ? childrenOf(bytes, fields[at++]) : []
-  const wrapper = fields[at]?.tag === 0xa0 ? childrenOf(bytes, fields[at])[0] : null
+  const next = fields[at]
+  const nextUpdate = next && TIME_TAGS.has(next.tag) ? time(bytes, nodeAt(fields, at++)) : null
+  const list = fields[at]
+  const entries = list?.tag === 0x30 ? childrenOf(bytes, nodeAt(fields, at++)) : []
+  const holder = fields[at]
+  const wrapper = holder?.tag === 0xa0 ? (childrenOf(bytes, holder)[0] ?? null) : null
   const number = wrapper ? extensionValue(bytes, wrapper, OID_CRL_NUMBER) : null
   return {
     issuer,
@@ -189,9 +204,10 @@ const revocationListOf = (bytes: Uint8Array): PemRevocationList => {
 
 export const parsePemRevocationList = (pem: string): PemRevocationList | PemInvalid | null => {
   const blocks = pemBlocks(pem, 'X509 CRL')
-  if (!blocks.length) return null
+  const first = blocks[0]
+  if (!first) return null
   try {
-    return revocationListOf(bytesOf(blocks[0][1]))
+    return revocationListOf(bytesOf(first[1] ?? ''))
   } catch {
     return { invalid: true }
   }

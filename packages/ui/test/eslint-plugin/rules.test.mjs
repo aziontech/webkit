@@ -1341,6 +1341,10 @@ test('require-authoring-standards (shared engine: hook + ratchet + consumer lint
         filename: 'src/directive.js'
       },
       {
+        code: '/// <reference types="vite/client" />\n/// <reference path="./shims.d.ts" />\n',
+        filename: '/app/env.d.ts'
+      },
+      {
         code: '/** @param {string} v */\nexport const f = (v) => v',
         filename: 'src/typed.js'
       },
@@ -1384,6 +1388,14 @@ test('require-authoring-standards (shared engine: hook + ratchet + consumer lint
         code: '/** Builds the thing. */\nexport function build() {}',
         filename: 'src/build.ts',
         errors: [{ messageId: 'prose-comment' }]
+      },
+      {
+        code: '/// the Vite client types\n/// <referenced elsewhere>\nexport const a = 1',
+        filename: '/app/env.d.ts',
+        errors: [
+          { messageId: 'prose-comment', line: 1 },
+          { messageId: 'prose-comment', line: 2 }
+        ]
       },
       {
         code: '/** @adr ADR-0012 */\nexport function build() {}',

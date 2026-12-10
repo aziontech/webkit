@@ -89,12 +89,14 @@ export function useRuleBehaviors(
     optionLabelIn: (source, value) =>
       optionsFor(source).find((option) => option.value === value)?.label ?? '',
     setBehaviorType: (index, type) => {
-      if (form.behaviors[index].type === type) return
-      form.behaviors[index] = { id: form.behaviors[index].id, type }
+      const behavior = form.behaviors[index]
+      if (!behavior || behavior.type === type) return
+      form.behaviors[index] = { id: behavior.id, type }
     },
     canAddBehavior: computed(() => {
       if (form.behaviors.length >= 10) return false
-      return !isTerminalBehavior(form.behaviors[form.behaviors.length - 1]?.type)
+      const last = form.behaviors.at(-1)
+      return !last || !isTerminalBehavior(last.type)
     }),
     addBehavior: () => {
       form.behaviors.push(newBehavior())

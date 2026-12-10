@@ -44,9 +44,11 @@
 
   const childrenOf = (id: string | null) => accounts.filter((entry) => entry.parentId === id)
 
+  const noAccount: Account = { id: '', clientId: '', name: '', type: 'workspace', parentId: null }
+
   const currentAccountId = ref('2201')
   const currentAccount = computed(
-    () => accounts.find((entry) => entry.id === currentAccountId.value) ?? accounts[0]
+    () => accounts.find((entry) => entry.id === currentAccountId.value) ?? accounts[0] ?? noAccount
   )
 
   const searchId = useId()

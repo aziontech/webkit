@@ -104,7 +104,7 @@ const agents = [
 const cacheStatuses = ['HIT', 'MISS', 'BYPASS', 'EXPIRED']
 const resources = ['res-3f9a21', 'res-77c40b', 'res-91de55']
 
-const eventTemplates: EventTemplate[] = [
+const eventTemplates: [EventTemplate, ...EventTemplate[]] = [
   {
     source: 'security',
     level: 'Error',
@@ -330,7 +330,7 @@ const rotation = [...calmTemplates, ...calmTemplates, ...errorTemplates]
 const seedEvents = (): EventsExplorerEvent[] => {
   const pick = sequence(20260814)
   return Array.from({ length: eventCount }, (_, index) => {
-    const template = rotation[index % rotation.length]
+    const template = rotation[index % rotation.length] ?? eventTemplates[0]
     const progress = (index + pick(100) / 100) / eventCount
     const at = minutesAgo(0.2 + seedWindowMinutes * ageFraction(progress))
     const requestScoped = template.source !== 'services'

@@ -221,7 +221,7 @@
             >
               {{
                 errorLines.length === 1
-                  ? `Line ${errorLines[0].line} cannot be imported.`
+                  ? `Line ${errorLines[0]?.line} cannot be imported.`
                   : `${errorLines.length} lines cannot be imported.`
               }}
               The ready records still import; fix the rest in the file and import it again.

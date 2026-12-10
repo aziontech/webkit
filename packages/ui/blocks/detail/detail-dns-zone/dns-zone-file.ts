@@ -44,7 +44,9 @@ const readTtl = (token: string) => {
   const match = /^(\d+)([smhdw])$/i.exec(token)
   if (!match) return null
   const units: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400, w: 604800 }
-  return Number(match[1]) * units[match[2].toLowerCase()]
+  const [, amount, unit = ''] = match
+  const factor = units[unit.toLowerCase()]
+  return factor === undefined ? null : Number(amount) * factor
 }
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/
 const checkValue = (type: string, value: string) => {
@@ -58,7 +60,7 @@ const parenDepth = (line: string) =>
   (line.match(/\(/g)?.length ?? 0) - (line.match(/\)/g)?.length ?? 0)
 
 const applyDirective = (tokens: string[], line: number, state: ZoneParseState): ZoneLine | null => {
-  const directive = tokens[0].toUpperCase()
+  const directive = (tokens[0] ?? '').toUpperCase()
   if (directive === '$ORIGIN') {
     state.origin = unroot(tokens[1] ?? '')
     return null
@@ -76,17 +78,19 @@ const readOwner = (line: string, tokens: string[], state: ZoneParseState) => {
   let index = 0
   let name = state.lastName
   if (!/^\s/.test(line)) {
-    name = tokens[0]
+    name = tokens[0] ?? ''
     index = 1
   }
   state.lastName = name
   let ttl = state.defaultTtl
-  for (let guard = 0; guard < 2 && index < tokens.length; guard += 1) {
-    const parsed = readTtl(tokens[index])
+  for (let guard = 0; guard < 2; guard += 1) {
+    const token = tokens[index]
+    if (token === undefined) break
+    const parsed = readTtl(token)
     if (parsed !== null) {
       ttl = parsed
       index += 1
-    } else if (/^(IN|CH|HS)$/i.test(tokens[index])) index += 1
+    } else if (/^(IN|CH|HS)$/i.test(token)) index += 1
     else break
   }
   return { name, ttl, index }
@@ -145,7 +149,7 @@ const parseLine = (rawLine: string, number: number, state: ZoneParseState): Zone
     return null
   }
   const tokens = line.trim().split(/\s+/)
-  if (tokens[0].startsWith('$')) return applyDirective(tokens, number, state)
+  if (tokens[0]?.startsWith('$')) return applyDirective(tokens, number, state)
   const { name, ttl, index } = readOwner(line, tokens, state)
   const type = (tokens[index] ?? '').toUpperCase()
   const rest = tokens.slice(index + 1)

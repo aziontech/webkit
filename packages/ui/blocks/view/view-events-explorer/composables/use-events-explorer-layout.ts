@@ -45,7 +45,7 @@ export function useEventsExplorerLayout(panes: EventsExplorerPanes): UseEventsEx
     if (!explorerEl.value) return
     explorerWidth.value = explorerEl.value.offsetWidth
     explorerObserver = new ResizeObserver(([entry]) => {
-      explorerWidth.value = entry.contentRect.width
+      if (entry) explorerWidth.value = entry.contentRect.width
     })
     explorerObserver.observe(explorerEl.value)
   })

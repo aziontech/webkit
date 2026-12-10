@@ -204,14 +204,14 @@
   const finishSave = ({ variable, values }: VariablesSavePayload) => {
     if (variable) {
       rows.value = updateRow(rows.value, variable.id, values)
-      toast.success(`${values[0].key} updated.`)
+      toast.success(`${values[0]?.key} updated.`)
     } else {
       rows.value = [
         ...values.map((value) => touched({ ...value, id: newVariableId() })),
         ...rows.value
       ]
       toast.success(
-        values.length === 1 ? `${values[0].key} created.` : `${values.length} variables created.`
+        values.length === 1 ? `${values[0]?.key} created.` : `${values.length} variables created.`
       )
     }
     editing.value = null

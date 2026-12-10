@@ -26,7 +26,7 @@ export const updateRow = (
   [changed]: VariablesDraft[]
 ): VariablesRow[] =>
   rows.map((variable) =>
-    variable.id === id
+    variable.id === id && changed
       ? touched({
           ...variable,
           ...changed,

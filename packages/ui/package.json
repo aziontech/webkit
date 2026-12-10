@@ -78,6 +78,7 @@
     "check:generative": "node scripts/check-generative.mjs",
     "test:generative-live": "node scripts/test-generative-live.mjs",
     "test:consume": "node scripts/test-consume.mjs",
+    "test:starter-e2e": "node scripts/test-starter-e2e.mjs",
     "check:consumer-types": "node scripts/check-consumer-types.mjs",
     "check:usage": "node scripts/check-usage.mjs",
     "gates": "node scripts/run-gates.mjs",

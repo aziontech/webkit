@@ -18,12 +18,12 @@ const editors = [
 const folder = (name: string): FileBrowserEntry => ({ name, kind: 'folder' })
 
 const files = (sizes: Record<string, number>): FileBrowserEntry[] =>
-  Object.keys(sizes)
-    .sort((a, b) => a.localeCompare(b))
-    .map((name, index) => ({
+  Object.entries(sizes)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, size], index) => ({
       name,
       kind: 'file',
-      bytes: Math.round(sizes[name]),
+      bytes: Math.round(size),
       modifiedAt,
       editor: editors[index % editors.length]
     }))

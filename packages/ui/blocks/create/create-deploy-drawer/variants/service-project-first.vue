@@ -20,27 +20,31 @@
 
   const newProject = sampleNewProject
 
+  const lastUsedProjectId = boundProjects[0]?.id ?? ''
+
   const open = ref(false)
   const picks = ref<Record<string, string>>({})
   const projectMode = ref('existing')
-  const projectId = ref(boundProjects[0].id)
+  const projectId = ref(lastUsedProjectId)
   const environment = ref('Production')
 
   const project = computed<ProjectView>(() =>
     projectMode.value === 'new'
       ? newProject
-      : (boundProjects.find((entry) => entry.id === projectId.value) ?? boundProjects[0])
+      : (boundProjects.find((entry) => entry.id === projectId.value) ??
+        boundProjects[0] ??
+        newProject)
   )
 
   const isLastUsed = computed(
-    () => projectMode.value === 'existing' && project.value.id === boundProjects[0].id
+    () => projectMode.value === 'existing' && project.value.id === lastUsedProjectId
   )
 
   watch(open, (isOpen) => {
     if (!isOpen) return
     picks.value = {}
     projectMode.value = 'existing'
-    projectId.value = boundProjects[0].id
+    projectId.value = lastUsedProjectId
     environment.value = 'Production'
   })
 </script>

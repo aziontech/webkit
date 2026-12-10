@@ -138,11 +138,15 @@
   const mappedHeaders = computed(() =>
     importHeaders.value.filter((header) => importMapping.value[header] !== SKIP)
   )
-  const targetOf = (header: string) => columnByName(importMapping.value[header])
+  const targetOf = (header: string) => {
+    const name = importMapping.value[header]
+    return name === undefined ? null : columnByName(name)
+  }
   const duplicateTargets = computed(() => {
     const seen = new Map<string, string[]>()
     for (const header of mappedHeaders.value) {
       const target = importMapping.value[header]
+      if (target === undefined) continue
       seen.set(target, [...(seen.get(target) ?? []), header])
     }
     return [...seen].filter(([, headers]) => headers.length > 1).map(([target]) => target)
@@ -309,7 +313,7 @@
                           header
                         }}</span>
                         <span class="truncate text-body-xs text-(--text-muted)"
-                          >e.g. {{ importRows[0].cells[header] || 'empty' }}</span
+                          >e.g. {{ importRows[0]?.cells[header] || 'empty' }}</span
                         >
                       </span>
                       <i

@@ -61,8 +61,9 @@ export const accountInitials = (name: string) => {
     .trim()
     .split(/\s+/)
     .filter((word) => /^[\p{L}\p{N}]/u.test(word))
-  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase()
-  return (words[0] ?? '').slice(0, 2).toUpperCase()
+  const [first = '', second] = words
+  if (second) return (first.charAt(0) + second.charAt(0)).toUpperCase()
+  return first.slice(0, 2).toUpperCase()
 }
 
 export const pricingLinks = [

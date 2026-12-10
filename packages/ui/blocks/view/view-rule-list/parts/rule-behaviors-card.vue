@@ -276,7 +276,7 @@
               {{
                 form.behaviors.length >= 10
                   ? 'A rule holds up to 10 behaviors.'
-                  : `${behaviorLabel(form.behaviors[form.behaviors.length - 1].type)} ends the rule. Nothing after it runs.`
+                  : `${behaviorLabel(form.behaviors.at(-1)?.type ?? '')} ends the rule. Nothing after it runs.`
               }}
             </span>
           </div>

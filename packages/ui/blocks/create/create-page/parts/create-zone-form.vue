@@ -53,6 +53,19 @@
   const RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA', 'PTR', 'NS', 'SOA']
   const KEPT_BY_PROVIDER = ['SOA', 'NS']
 
+  const readRecord = (parts: string[], typeAt: number, ttl: number): ZoneRecord | null => {
+    const [name] = parts
+    const type = parts[typeAt]
+    if (!name || !type || KEPT_BY_PROVIDER.includes(type)) return null
+    const recordTtl = parts.slice(1, typeAt).find((part) => /^\d+$/.test(part))
+    return {
+      name,
+      type,
+      value: parts.slice(typeAt + 1).join(' '),
+      ttl: recordTtl ? Number(recordTtl) : ttl
+    }
+  }
+
   const parseZoneFile = (text: string): ParsedZone => {
     let origin = ''
     let ttl = 3600
@@ -71,15 +84,8 @@
       }
       const typeAt = parts.findIndex((part, index) => index > 0 && RECORD_TYPES.includes(part))
       if (typeAt < 1) continue
-      const type = parts[typeAt]
-      if (KEPT_BY_PROVIDER.includes(type)) continue
-      const recordTtl = parts.slice(1, typeAt).find((part) => /^\d+$/.test(part))
-      parsed.push({
-        name: parts[0],
-        type,
-        value: parts.slice(typeAt + 1).join(' '),
-        ttl: recordTtl ? Number(recordTtl) : ttl
-      })
+      const record = readRecord(parts, typeAt, ttl)
+      if (record) parsed.push(record)
     }
     return { origin, records: parsed }
   }

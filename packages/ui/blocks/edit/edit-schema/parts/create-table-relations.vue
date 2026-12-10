@@ -39,9 +39,9 @@
         empty-title="No foreign keys."
         aria-label="Foreign keys"
       >
-        <template #cell-column="{ index, invalid }">
+        <template #cell-column="{ item, invalid }">
           <Select
-            v-model="relations[index].column"
+            v-model="item.column"
             size="large"
             class="w-full"
             placeholder="Column"
@@ -58,29 +58,29 @@
             </Select.Content>
           </Select>
         </template>
-        <template #cell-table="{ index, invalid }">
+        <template #cell-table="{ item, invalid }">
           <Select
-            v-model="relations[index].table"
+            v-model="item.table"
             size="large"
             class="w-full"
             placeholder="Table"
             :invalid="invalid"
-            @update:model-value="relations[index].references = ''"
+            @update:model-value="item.references = ''"
           >
             <Select.Trigger />
             <Select.Content>
               <Select.Item
-                v-for="item in tables"
-                :key="item.name"
-                :value="item.name"
-                >{{ item.name }}</Select.Item
+                v-for="table in tables"
+                :key="table.name"
+                :value="table.name"
+                >{{ table.name }}</Select.Item
               >
             </Select.Content>
           </Select>
         </template>
-        <template #cell-references="{ item, index, invalid }">
+        <template #cell-references="{ item, invalid }">
           <Select
-            v-model="relations[index].references"
+            v-model="item.references"
             size="large"
             class="w-full"
             placeholder="Column"
@@ -98,9 +98,9 @@
             </Select.Content>
           </Select>
         </template>
-        <template #cell-onDelete="{ index }">
+        <template #cell-onDelete="{ item }">
           <Select
-            v-model="relations[index].onDelete"
+            v-model="item.onDelete"
             size="large"
             class="w-full"
           >

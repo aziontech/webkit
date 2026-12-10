@@ -173,7 +173,7 @@
 
   watch(
     () => [fullDomain.value, form.kind],
-    ([host, kind]) => {
+    ([host = '', kind]) => {
       if (kind === 'free') {
         form.certificate = ''
         return
