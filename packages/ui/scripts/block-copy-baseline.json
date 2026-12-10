@@ -1,6 +1,5 @@
 [
   "view/view-events-explorer",
-  "view/view-file-browser",
   "view/view-marketplace",
   "view/view-query-editor",
   "view/view-rule-list",

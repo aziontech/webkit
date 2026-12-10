@@ -1,27 +1,35 @@
 <script setup lang="ts">
   import FileDropzone from '@aziontech/ui/file-dropzone'
   import { toast } from '@aziontech/ui/toast'
+  import { computed } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import { UPLOAD_LIMIT } from '../lib/file-rows'
 
   export interface PageDropZoneProps {
     /** The overlay title, naming the folder the files go to. */
     title: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FileBrowserCopy>
   }
 
-  defineProps<PageDropZoneProps>()
+  const props = withDefaults(defineProps<PageDropZoneProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     upload: [event: DragEvent, files: File[]]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 
   const onDrop = (event: DragEvent, files: File[]) => {
     const accepted = files.filter((file) => file.size <= UPLOAD_LIMIT)
     if (accepted.length) emit('upload', event, accepted)
     const refused = files.filter((file) => file.size > UPLOAD_LIMIT)
     if (refused.length) {
-      toast.error(`${refused[0].name} is larger than 300 MB.`, {
-        description: 'Files over the limit per file were left out of the upload.',
+      toast.error(copy.value.tooLargeToast(refused[0].name), {
+        description: copy.value.tooLargeToastDescription,
         position: 'top-end'
       })
     }
@@ -32,7 +40,7 @@
   <FileDropzone
     variant="overlay"
     :title="title"
-    description="Up to 300 MB per file."
+    :description="copy.uploadLimit"
     @drop="onDrop"
   />
 </template>

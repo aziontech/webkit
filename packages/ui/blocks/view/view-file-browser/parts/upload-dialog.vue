@@ -12,15 +12,21 @@
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { computed, ref, watch } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import { UPLOAD_LIMIT } from '../lib/file-rows'
 
   type PickedFile = FileTokenGroupItem & { file: File }
 
-  defineProps<{
-    uploadMode: 'files' | 'folder'
-    path: string
-    rootName: string
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      uploadMode: 'files' | 'folder'
+      path: string
+      rootName: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     upload: [event: MouseEvent, files: File[]]
@@ -28,14 +34,16 @@
 
   const open = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+
   const picked = ref<PickedFile[]>([])
   const filePicker = useFilePicker({ multiple: true })
   const folderPicker = useFilePicker({ directory: true })
 
   const toPicked = (file: File): PickedFile => ({
     file,
-    error: file.size > UPLOAD_LIMIT ? 'Larger than 300 MB, the limit per file' : undefined,
-    warning: file.size === 0 ? 'This file is empty' : undefined
+    error: file.size > UPLOAD_LIMIT ? copy.value.fileTooLarge : undefined,
+    warning: file.size === 0 ? copy.value.fileEmpty : undefined
   })
   const pickable = computed(() => picked.value.filter((item) => !item.error))
   const addPicked = (files: FileList | File[]) => {
@@ -69,26 +77,27 @@
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
-            uploadMode === 'folder' ? 'Upload folder' : 'Upload files'
+            uploadMode === 'folder' ? copy.uploadFolderTitle : copy.uploadFilesTitle
           }}</DialogTitle>
-          <DialogDescription>
-            {{ uploadMode === 'folder' ? 'The folder and its subfolders go' : 'Files go' }} to
-            {{ path || rootName }}. A file with the same path is replaced.
-          </DialogDescription>
+          <DialogDescription>{{
+            uploadMode === 'folder'
+              ? copy.uploadFolderDescription(path || rootName)
+              : copy.uploadFilesDescription(path || rootName)
+          }}</DialogDescription>
         </div>
       </PanelHeader>
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
           <FileDropzone
             :directories="uploadMode === 'folder'"
-            :title="uploadMode === 'folder' ? 'Drop a folder to upload' : undefined"
-            description="Up to 300 MB per file."
+            :title="uploadMode === 'folder' ? copy.dropFolder : undefined"
+            :description="copy.uploadLimit"
             @drop="(_event, files) => addPicked(files)"
           >
             <Button
               key="button-1"
               v-if="uploadMode === 'folder'"
-              label="Browse folder"
+              :label="copy.browseFolder"
               variant="secondary"
               size="medium"
               icon="az az-folder-open"
@@ -97,7 +106,7 @@
             <Button
               key="button-2"
               v-else
-              label="Browse files"
+              :label="copy.browseFiles"
               variant="secondary"
               size="medium"
               @click="pickFrom(filePicker)"
@@ -107,7 +116,7 @@
             v-if="picked.length"
             :items="picked"
             :limit="5"
-            aria-label="Files to upload"
+            :aria-label="copy.filesToUpload"
             @remove="(_event, { index }) => removePicked(index)"
           />
         </div>
@@ -115,13 +124,13 @@
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             @click="open = false"
           />
           <Button
-            :label="pickable.length > 1 ? `Upload ${pickable.length} files` : 'Upload file'"
+            :label="copy.uploadCount(pickable.length)"
             variant="primary"
             size="medium"
             icon="az az-upload"

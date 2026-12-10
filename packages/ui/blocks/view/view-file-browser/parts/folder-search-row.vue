@@ -4,10 +4,20 @@
   import Input from '@aziontech/ui/input'
   import TableSearch from '@aziontech/ui/table-search'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
-  withDefaults(defineProps<{ loading: boolean; exportable: boolean; disabled?: boolean }>(), {
-    disabled: false
-  })
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      loading: boolean
+      exportable: boolean
+      disabled?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { disabled: false, labels: () => ({}) }
+  )
 
   const search = defineModel<string>('search', { default: '' })
 
@@ -15,6 +25,8 @@
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -23,8 +35,8 @@
       <Input
         v-if="disabled"
         size="medium"
-        placeholder="Search in folder"
-        aria-label="Search the table"
+        :placeholder="copy.searchPlaceholder"
+        :aria-label="copy.searchAriaLabel"
         disabled
         class="w-full"
       >
@@ -39,12 +51,12 @@
         v-else
         v-model="search"
         size="medium"
-        placeholder="Search in folder"
+        :placeholder="copy.searchPlaceholder"
         class="w-full"
       />
     </div>
     <Tooltip
-      content="Refresh"
+      :content="copy.refresh"
       class="shrink-0"
     >
       <IconButton
@@ -52,12 +64,12 @@
         variant="outline"
         size="medium"
         :loading="loading"
-        aria-label="Refresh"
+        :aria-label="copy.refresh"
         @click="(event: MouseEvent) => emit('refresh', event)"
       />
     </Tooltip>
     <Tooltip
-      content="Download CSV"
+      :content="copy.downloadCsv"
       class="shrink-0"
     >
       <IconButton
@@ -65,7 +77,7 @@
         variant="outline"
         size="medium"
         :disabled="disabled || !exportable"
-        aria-label="Download CSV"
+        :aria-label="copy.downloadCsv"
         @click="(event: MouseEvent) => emit('download', event)"
       />
     </Tooltip>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  import { addToFilesActions } from '../lib/file-rows'
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+  import { addToFilesActionsOf } from '../lib/file-rows'
   import type { FileBrowserCrumb } from '../use-view-file-browser'
   import FolderSearchRow from './folder-search-row.vue'
   import SelectionBar from './selection-bar.vue'
@@ -24,9 +25,13 @@
     selectedCount: number
     /** The selection holds at least one file. */
     movableSelection: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FileBrowserCopy>
   }
 
-  defineProps<FilesToolbarProps>()
+  const props = withDefaults(defineProps<FilesToolbarProps>(), {
+    labels: () => ({})
+  })
 
   const search = defineModel<string>('search', { default: '' })
 
@@ -39,6 +44,8 @@
     clear: [event: MouseEvent]
     move: [event: MouseEvent]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 
   const selectionHostEl = ref<HTMLElement | null>(null)
   const addHostEl = ref<HTMLElement | null>(null)
@@ -63,6 +70,7 @@
       v-model:search="search"
       :loading="loading"
       :exportable="exportable"
+      :labels="labels"
       @refresh="(event) => emit('refresh', event)"
       @download="(event) => emit('download', event)"
     />
@@ -70,7 +78,7 @@
     <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-xs)">
       <div class="min-w-0 basis-full @md/files-toolbar:basis-0 @md/files-toolbar:grow">
         <Breadcrumb
-          aria-label="Folder path"
+          :aria-label="copy.folderPath"
           :items="crumbs"
           class="w-full"
           @navigate="(event, href) => emit('navigate', event, href)"
@@ -81,11 +89,11 @@
         class="shrink-0"
       >
         <SplitButton
-          label="Add to files"
+          :label="copy.addToFiles"
           icon="az az-plus"
           variant="primary"
           size="medium"
-          :items="addToFilesActions"
+          :items="addToFilesActionsOf(copy)"
           @click="(event) => emit('add', event)"
           @item-click="(event, item) => emit('add-item', event, item)"
         />
@@ -96,6 +104,7 @@
       v-if="movable && selectedCount"
       :selected-count="selectedCount"
       :movable-selection="movableSelection"
+      :labels="labels"
       @clear="(event) => emit('clear', event)"
       @move="(event) => emit('move', event)"
     />

@@ -3,22 +3,31 @@
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import Card from '@aziontech/ui/card'
   import SplitButton from '@aziontech/ui/split-button'
+  import { computed } from 'vue'
 
-  import { addToFilesActions } from '../lib/file-rows'
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+  import { addToFilesActionsOf } from '../lib/file-rows'
   import FolderSearchRow from './folder-search-row.vue'
   import StorageTitle from './storage-title.vue'
 
-  defineProps<{
-    rootName: string
-    crumbs: { label: string; href: string }[]
-    error: string
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      rootName: string
+      crumbs: { label: string; href: string }[]
+      error: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     navigate: [event: MouseEvent, href: string]
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -30,12 +39,13 @@
           :loading="false"
           :exportable="false"
           disabled
+          :labels="labels"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
         />
         <div class="flex w-full items-center justify-between gap-(--spacing-xs)">
           <div class="min-w-0 flex-1">
             <Breadcrumb
-              aria-label="Folder path"
+              :aria-label="copy.folderPath"
               :items="crumbs"
               class="w-full"
               @navigate="(event: MouseEvent, href: string) => emit('navigate', event, href)"
@@ -43,11 +53,11 @@
           </div>
           <div class="flex shrink-0 items-center gap-(--spacing-xs)">
             <SplitButton
-              label="Add to files"
+              :label="copy.addToFiles"
               icon="az az-plus"
               variant="primary"
               size="medium"
-              :items="addToFilesActions"
+              :items="addToFilesActionsOf(copy)"
               disabled
             />
           </div>
@@ -55,7 +65,7 @@
         <Alert
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event) => emit('retry', event)"
         />
       </div>

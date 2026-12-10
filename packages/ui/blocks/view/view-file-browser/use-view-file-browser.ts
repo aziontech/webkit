@@ -10,6 +10,7 @@ import {
   type WritableComputedRef
 } from 'vue'
 
+import type { FileBrowserCopy } from './lib/file-browser-copy'
 import {
   destinationOptionsOf,
   type FileRow,
@@ -57,6 +58,8 @@ export interface UseViewFileBrowserOptions {
   onDelete: (event: Event, entry: FileBrowserEntry) => void
   /** Sends a confirmed move. */
   onMove: (event: Event, payload: FileBrowserMove) => void
+  /** The block copy, for the storage root option. */
+  copy: MaybeRefOrGetter<FileBrowserCopy>
 }
 
 export interface UseViewFileBrowserReturn {
@@ -204,7 +207,8 @@ export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewF
     const entries = toValue(options.entries)
     return destinationOptionsOf(
       toValue(options.destinations) ??
-        (entries ? folderPathsIn(entries, path.value) : Object.keys(sampleFolders).filter(Boolean))
+        (entries ? folderPathsIn(entries, path.value) : Object.keys(sampleFolders).filter(Boolean)),
+      toValue(options.copy)
     )
   })
 
