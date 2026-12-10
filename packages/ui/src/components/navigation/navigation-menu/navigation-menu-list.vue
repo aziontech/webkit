@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId } from 'vue'
+  import { computed, ref, useAttrs, useId, watchEffect } from 'vue'
 
   import { cn } from '../../../utils/cn'
   import { safeHref } from '../../../utils/safe-href'
@@ -38,6 +38,7 @@
   const root = useNavigationMenuContext()
   const headingId = useId()
   const listContainerEl = ref<HTMLElement | null>(null)
+  const selectorEl = ref<HTMLElement | null>(null)
 
   const isGroup = computed(() => props.label != null && props.label !== '')
 
@@ -61,6 +62,10 @@
       onTargetPointerleave
     })
   }
+
+  watchEffect(() => {
+    if (selectorEl.value) Object.assign(selectorEl.value.style, selectorStyle.value)
+  })
 
   const ROOT_CLASS = 'relative z-1 m-0 flex list-none items-center gap-(--spacing-xs) p-0'
 
@@ -134,9 +139,9 @@
     @pointerleave="onListPointerleave"
   >
     <span
+      ref="selectorEl"
       aria-hidden="true"
       :class="SELECTOR_CLASS"
-      :style="selectorStyle"
       :data-testid="`${testId}__selector`"
     />
     <ul

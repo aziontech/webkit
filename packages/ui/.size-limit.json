@@ -2503,7 +2503,7 @@
   {
     "name": "navigation-menu",
     "path": "src/components/navigation/navigation-menu/index.ts",
-    "limit": "27.6 KB"
+    "limit": "27.65 KB"
   },
   {
     "name": "navigation-menu-root",
