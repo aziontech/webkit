@@ -6,7 +6,7 @@ status: implemented
 spec_version: 8
 created: 2026-11-04
 last_updated: 2026-12-10
-checksum: 33420ec8daa5a0936761f8c84bd12e849cc95c0a84779ff25e5b0964a92e6a04
+checksum: c3b4826ef06645d4876b0ec289e8b217f0d074f981c7d4001a10af085b9ffb80
 template: 2
 ---
 
@@ -74,14 +74,14 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 
 ## Props
 
-| Prop        | Type                              | Default | Required | JSDoc                                                                                                                                                                                       |
-| ----------- | --------------------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `eyebrow`   | `string`                          | `''`    | false    | Eyebrow above the section title.                                                                                                                                                            |
-| `title`     | `string`                          | `''`    | false    | Headline of the band, rendered by the section title as its `h2`; the band renders no header when empty.                                                                                     |
-| `ariaLabel` | `string`                          | `''`    | false    | Accessible name of the scrolling region.                                                                                                                                                    |
-| `duration`  | `number`                          | `0`     | false    | Seconds one loop of the strip takes; `0` paces it at twelve seconds per item.                                                                                                               |
+| Prop        | Type                              | Default | Required | JSDoc                                                                                                                                                                                                                                                                                                                         |
+| ----------- | --------------------------------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `eyebrow`   | `string`                          | `''`    | false    | Eyebrow above the section title.                                                                                                                                                                                                                                                                                              |
+| `title`     | `string`                          | `''`    | false    | Headline of the band, rendered by the section title as its `h2`; the band renders no header when empty.                                                                                                                                                                                                                       |
+| `ariaLabel` | `string`                          | `''`    | false    | Accessible name of the scrolling region.                                                                                                                                                                                                                                                                                      |
+| `duration`  | `number`                          | `0`     | false    | Seconds one loop of the strip takes; `0` paces it at twelve seconds per item.                                                                                                                                                                                                                                                 |
 | `items`     | `RecognitionMarqueeSectionItem[]` | `[]`    | false    | The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight?, tag?, action? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme, `tag` a short label over the card and `action` `{ label, href, trailing?, target? }` a link under the attribution. |
-| `anchor`    | `string`                          | `''`    | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                              |
+| `anchor`    | `string`                          | `''`    | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                                                                                                                                                                |
 
 ## Events
 

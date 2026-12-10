@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: a79aefc7e62727d983f1d24e094df72e252915e837de73a407f2f7764084454f
+checksum: 714a0d3d92d5207fd69d239636f32a4eec3c8747b88dadbbbb4b4b69a8333d2d
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -137,22 +137,22 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 
 ## Tokens
 
-| Region                | Token (TOKENS.md)                                                                                         |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| surface               | `var(--bg-surface)`, `var(--border-default)`                                                              |
-| view switch           | `ToggleGroup` (its own tokens)                                                                            |
-| tree times            | `var(--text-muted)` start; duration `var(--text-default)`, `var(--text-danger)` when failed               |
-| timeline selected bar | `var(--border-selected)` outline                                                                          |
-| row dividers, grid    | `var(--border-muted)`                                                                                     |
-| hovered row           | `var(--bg-hover)`                                                                                         |
-| selected row          | `var(--bg-selected)`                                                                                      |
+| Region                | Token (TOKENS.md)                                                                                                                                                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| surface               | `var(--bg-surface)`, `var(--border-default)`                                                                                                                                                                                                                                 |
+| view switch           | `ToggleGroup` (its own tokens)                                                                                                                                                                                                                                               |
+| tree times            | `var(--text-muted)` start; duration `var(--text-default)`, `var(--text-danger)` when failed                                                                                                                                                                                  |
+| timeline selected bar | `var(--border-selected)` outline                                                                                                                                                                                                                                             |
+| row dividers, grid    | `var(--border-muted)`                                                                                                                                                                                                                                                        |
+| hovered row           | `var(--bg-hover)`                                                                                                                                                                                                                                                            |
+| selected row          | `var(--bg-selected)`                                                                                                                                                                                                                                                         |
 | bars                  | `var(--info)`, `var(--success)`, `var(--danger)`, `var(--warning)` with their `-border` and `-foreground` (the label inside a bar); a duration beside a bar `var(--text-default)`, `var(--text-danger)` when failed; the failure message in the details `var(--text-danger)` |
-| details band          | `var(--bg-canvas)`                                                                                        |
-| minimap track, window | `var(--bg-canvas)`; window `var(--bg-selected)` at 40% with a `var(--border-selected)` edge               |
-| event marker          | `var(--text-default)` with a `var(--bg-surface)` ring                                                     |
-| slowest flag          | `var(--text-default)` icon; `info` Tag in the details                                                     |
-| critical path         | `var(--text-default)` line under the bar and `az-route` icon; `neutral` Tag in the details                |
-| shape                 | `var(--shape-card)`, `var(--shape-button)`                                                                |
+| details band          | `var(--bg-canvas)`                                                                                                                                                                                                                                                           |
+| minimap track, window | `var(--bg-canvas)`; window `var(--bg-selected)` at 40% with a `var(--border-selected)` edge                                                                                                                                                                                  |
+| event marker          | `var(--text-default)` with a `var(--bg-surface)` ring                                                                                                                                                                                                                        |
+| slowest flag          | `var(--text-default)` icon; `info` Tag in the details                                                                                                                                                                                                                        |
+| critical path         | `var(--text-default)` line under the bar and `az-route` icon; `neutral` Tag in the details                                                                                                                                                                                   |
+| shape                 | `var(--shape-card)`, `var(--shape-button)`                                                                                                                                                                                                                                   |
 
 ## Theme gaps
 

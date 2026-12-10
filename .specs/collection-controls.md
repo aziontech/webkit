@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 8a6163f30323f307bb8d466eb193f23815ae0ce17a0b8f3c2b5b55ee276f4160
+checksum: 0c507e41781064f819f2231f940b4e2bc710b5044db9a21a53e97eafdefe64b8
 created: 2026-12-10
 last_updated: 2026-12-10
 ---
@@ -87,15 +87,15 @@ It works in both modes of `useCollection`. In client mode every control acts on 
 
 ## Props
 
-| Prop                  | Type                                | Default     | Required | JSDoc                                                                                                                                                  |
-| --------------------- | ----------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `propertyFilterProps` | `CollectionPropertyFilterProps`     | —           | true     | The `propertyFilterProps` of `useCollection`, bound to the filter; its `totalCount` of zero disables Download.                                         |
-| `preferencesProps`    | `CollectionPreferencesProps`        | —           | true     | The `preferencesProps` of `useCollection`, bound to the preferences dialog.                                                                            |
-| `label`               | `string`                            | `''`        | false    | Placeholder and accessible name of the filter. Empty uses the filter's own locale text.                                                                |
-| `loading`             | `boolean`                           | `false`     | false    | A request is in flight: Refresh spins and cannot fire again.                                                                                           |
-| `disabled`            | `boolean`                           | `false`     | false    | The list cannot be filtered yet (first load, failed load): disables the filter, Download and the preferences; Refresh stays enabled.                  |
-| `downloadScope`       | `'filtered' \| 'page' \| 'none'`    | `'filtered'` | false    | What Download writes: every item that matches the filters, only the loaded page (server mode without `exportAll`), or nothing (the server cannot export).                      |
-| `filterableKeys`      | `string[]`                          | undefined   | false    | Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters. |
+| Prop                  | Type                             | Default      | Required | JSDoc                                                                                                                                                                                 |
+| --------------------- | -------------------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `propertyFilterProps` | `CollectionPropertyFilterProps`  | —            | true     | The `propertyFilterProps` of `useCollection`, bound to the filter; its `totalCount` of zero disables Download.                                                                        |
+| `preferencesProps`    | `CollectionPreferencesProps`     | —            | true     | The `preferencesProps` of `useCollection`, bound to the preferences dialog.                                                                                                           |
+| `label`               | `string`                         | `''`         | false    | Placeholder and accessible name of the filter. Empty uses the filter's own locale text.                                                                                               |
+| `loading`             | `boolean`                        | `false`      | false    | A request is in flight: Refresh spins and cannot fire again.                                                                                                                          |
+| `disabled`            | `boolean`                        | `false`      | false    | The list cannot be filtered yet (first load, failed load): disables the filter, Download and the preferences; Refresh stays enabled.                                                  |
+| `downloadScope`       | `'filtered' \| 'page' \| 'none'` | `'filtered'` | false    | What Download writes: every item that matches the filters, only the loaded page (server mode without `exportAll`), or nothing (the server cannot export).                             |
+| `filterableKeys`      | `string[]`                       | undefined    | false    | Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters. |
 
 The root is a `div` that carries `data-slot="collection-controls"`, the `data-testid` fallback `collection-controls` (inner parts `__filter`, `__refresh`, `__download`, `__preferences`, `__note`), every attribute the consumer passes and the consumer `class` merged with `cn`; `CollectionControlsProps` and `CollectionControlsDownloadScope` are exported.
 
@@ -103,9 +103,9 @@ Types: `CollectionControlsDownloadScope = 'filtered' | 'page' | 'none'`; `Collec
 
 ## Events
 
-| Event      | Payload               | Notes                                                                                         |
-| ---------- | --------------------- | --------------------------------------------------------------------------------------------- |
-| `refresh`  | `(event: MouseEvent)` | Refresh was activated; the host calls `refresh()` (server mode) or reloads its items.         |
+| Event      | Payload               | Notes                                                                                       |
+| ---------- | --------------------- | ------------------------------------------------------------------------------------------- |
+| `refresh`  | `(event: MouseEvent)` | Refresh was activated; the host calls `refresh()` (server mode) or reloads its items.       |
 | `download` | `(event: MouseEvent)` | Download was activated while enabled; the host writes the CSV (`exportCsv`, `exportItems`). |
 
 ## Slots
@@ -128,13 +128,13 @@ _none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `
 
 ## Tokens
 
-| Region                 | Token (TOKENS.md)          |
-| ---------------------- | -------------------------- |
-| gap filter → buttons   | `var(--layout-group-gap)`  |
-| gap between buttons    | `var(--spacing-xs)`        |
-| gap row → note         | `var(--spacing-2xs)`       |
-| note text              | `.text-body-sm`            |
-| note colour            | `var(--text-muted)`        |
+| Region               | Token (TOKENS.md)         |
+| -------------------- | ------------------------- |
+| gap filter → buttons | `var(--layout-group-gap)` |
+| gap between buttons  | `var(--spacing-xs)`       |
+| gap row → note       | `var(--spacing-2xs)`      |
+| note text            | `.text-body-sm`           |
+| note colour          | `var(--text-muted)`       |
 
 ## Theme gaps
 
@@ -152,15 +152,15 @@ _none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `
 
 ## Internationalization
 
-| Key                                     | English source                                           | Override prop |
-| --------------------------------------- | -------------------------------------------------------- | ------------- |
-| `tableRefreshButton.label` (reused)     | Refresh                                                  | —             |
-| `collectionControls.download`           | Download CSV                                             | —             |
-| `collectionControls.downloadPage`       | Download this page as CSV                                | —             |
-| `collectionControls.downloadUnavailable`| This list cannot be downloaded.                          | —             |
-| `collectionControls.downloadEmpty`      | Nothing to download.                                     | —             |
-| `collectionControls.downloadDisabled`   | Available once the list loads.                           | —             |
-| `collectionControls.filterUnavailable`  | Filtering by {properties} is not available for this list. | —             |
+| Key                                      | English source                                            | Override prop |
+| ---------------------------------------- | --------------------------------------------------------- | ------------- |
+| `tableRefreshButton.label` (reused)      | Refresh                                                   | —             |
+| `collectionControls.download`            | Download CSV                                              | —             |
+| `collectionControls.downloadPage`        | Download this page as CSV                                 | —             |
+| `collectionControls.downloadUnavailable` | This list cannot be downloaded.                           | —             |
+| `collectionControls.downloadEmpty`       | Nothing to download.                                      | —             |
+| `collectionControls.downloadDisabled`    | Available once the list loads.                            | —             |
+| `collectionControls.filterUnavailable`   | Filtering by {properties} is not available for this list. | —             |
 
 - Formatting: the names in `filterUnavailable` join with `Intl.ListFormat` (conjunction, the locale from `useTranslate`) in the active locale; the filter's own strings come from `propertyFilter`, the cog's from `collectionPreferences`.
 

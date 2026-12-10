@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 5582df6f47d80b3bdf622c7af5c9c325f391fc669256b1ffd78f15419cc614cb
+checksum: c823277126b99185431cfe0caba6a65c73875a2e50b6ad48a43e54271ba07458
 created: 2026-12-07
 last_updated: 2026-12-10
 ---
@@ -60,16 +60,16 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 
 ## Props
 
-| Prop          | Type                          | Default         | Required | JSDoc                                                                                                       |
-| ------------- | ----------------------------- | --------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
-| `value`       | `number`                      | `0`             | false    | The reading, on the scale of `min` to `max`. A value past `max` fills the track and keeps its real text.    |
-| `min`         | `number`                      | `0`             | false    | Start of the range.                                                                                         |
-| `max`         | `number`                      | `100`           | false    | End of the range: the limit, quota or target.                                                               |
-| `label`       | `string`                      | `''`            | false    | Visible name of the reading, shown above the bar with the value; it also names the meter.                   |
-| `description` | `string`                      | `''`            | false    | Supporting line under the bar: what the limit is, or what happens when it is reached.                       |
-| `thresholds`  | `ChartThreshold[]`            | `[]`            | false    | Bands from low to high; the fill takes the color of the band the value falls in.                            |
-| `formatValue` | `(value: number) => string`   | `formatCompact` | false    | Formats the reading and the limit, for example as bytes.                                                    |
-| `size`        | `'small' \| 'medium' \| 'large'` | `'medium'`      | false    | Bar height: 4, 8 or 12 pixels.                                                                              |
+| Prop          | Type                             | Default         | Required | JSDoc                                                                                                    |
+| ------------- | -------------------------------- | --------------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| `value`       | `number`                         | `0`             | false    | The reading, on the scale of `min` to `max`. A value past `max` fills the track and keeps its real text. |
+| `min`         | `number`                         | `0`             | false    | Start of the range.                                                                                      |
+| `max`         | `number`                         | `100`           | false    | End of the range: the limit, quota or target.                                                            |
+| `label`       | `string`                         | `''`            | false    | Visible name of the reading, shown above the bar with the value; it also names the meter.                |
+| `description` | `string`                         | `''`            | false    | Supporting line under the bar: what the limit is, or what happens when it is reached.                    |
+| `thresholds`  | `ChartThreshold[]`               | `[]`            | false    | Bands from low to high; the fill takes the color of the band the value falls in.                         |
+| `formatValue` | `(value: number) => string`      | `formatCompact` | false    | Formats the reading and the limit, for example as bytes.                                                 |
+| `size`        | `'small' \| 'medium' \| 'large'` | `'medium'`      | false    | Bar height: 4, 8 or 12 pixels.                                                                           |
 
 ## Events
 
@@ -88,20 +88,20 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 
 ## Motion & Animations
 
-| Trigger | Animation / Transition | Token | Reduced-motion fallback |
-| ------- | ---------------------- | ----- | ----------------------- |
-| _none_  | The fill does not animate: a reading is not work in progress. | — | — |
+| Trigger | Animation / Transition                                        | Token | Reduced-motion fallback |
+| ------- | ------------------------------------------------------------- | ----- | ----------------------- |
+| _none_  | The fill does not animate: a reading is not work in progress. | —     | —                       |
 
 ## Tokens
 
-| Region         | Token (TOKENS.md)                                                       |
-| -------------- | ----------------------------------------------------------------------- |
-| fill           | `var(--chart-series-1)`                                                 |
-| fill (band)    | the band's chart status token (`thresholdToken`, as in `gauge-chart`)   |
-| track          | `var(--bg-placeholder)`                                                 |
-| label          | `var(--text-default)`                                                   |
-| value, description | `var(--text-muted)`; past the limit `var(--text-danger)`            |
-| shape          | `var(--shape-flat)`                                                     |
+| Region             | Token (TOKENS.md)                                                     |
+| ------------------ | --------------------------------------------------------------------- |
+| fill               | `var(--chart-series-1)`                                               |
+| fill (band)        | the band's chart status token (`thresholdToken`, as in `gauge-chart`) |
+| track              | `var(--bg-placeholder)`                                               |
+| label              | `var(--text-default)`                                                 |
+| value, description | `var(--text-muted)`; past the limit `var(--text-danger)`              |
+| shape              | `var(--shape-flat)`                                                   |
 
 ## Theme gaps
 
