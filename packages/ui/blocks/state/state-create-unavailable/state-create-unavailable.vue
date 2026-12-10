@@ -68,25 +68,29 @@
             >
               <template #actions>
                 <div class="flex w-full flex-col gap-(--spacing-xs) md:w-fit md:flex-row">
-                  <Button
-                    :label="backLabel || copy.backLabel"
-                    icon="az az-arrow-left"
-                    variant="secondary"
-                    size="medium"
-                    :href="backHref"
-                    class="w-full"
-                    @click="(event: MouseEvent) => emit('back', event)"
-                  />
-                  <Button
-                    :label="copy.documentation"
-                    :aria-label="copy.documentationNewTab"
-                    icon="az az-book"
-                    variant="outline"
-                    size="medium"
-                    :href="docsHref"
-                    target="_blank"
-                    class="w-full"
-                  />
+                  <div class="w-full md:w-fit">
+                    <Button
+                      :label="backLabel || copy.backLabel"
+                      icon="az az-arrow-left"
+                      variant="secondary"
+                      size="medium"
+                      :href="backHref"
+                      class="w-full"
+                      @click="(event: MouseEvent) => emit('back', event)"
+                    />
+                  </div>
+                  <div class="w-full md:w-fit">
+                    <Button
+                      :label="copy.documentation"
+                      :aria-label="copy.documentationNewTab"
+                      icon="az az-book"
+                      variant="outline"
+                      size="medium"
+                      :href="docsHref"
+                      target="_blank"
+                      class="w-full"
+                    />
+                  </div>
                 </div>
               </template>
             </EmptyState>
