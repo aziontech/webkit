@@ -75,6 +75,7 @@
 | `ready` | `unknown` | Monaco mounted; the payload is the editor instance (for actions). |
 | `load-error` | `unknown` | The loader rejected; the plain editor stays. |
 | `markers-change` | `CodeEditorMarker[]` | The diagnostics Monaco's language services (JSON syntax and `schema`, TypeScript) put on the value, as markers sorted by line, each time they change. The `markers` prop is not echoed back; the plain editor never fires it. |
+| `submit` | `(event: KeyboardEvent)` | `⌘ Enter` (`Ctrl Enter` off Apple) in either editor, while the keyboard-shortcuts switch is on (`useShortcutsEnabled`) and the editor is not disabled: run the action the editor's form or page submits (Run, Save, Create). In Monaco the press no longer inserts a line below; the editor stops Monaco's binding and dispatches a copy of the press from its root, so a page shortcut bound with `useShortcuts('meta+enter')` (a form dialog, a drawer, a query editor) runs as it does from any other field. Bind `submit` or the page shortcut, not both. |
 
 ## Slots
 
@@ -105,7 +106,7 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 ## Accessibility
 
 - Visible focus: the frame shows `focus-within:ring-2 ring-(--ring-color)` for both editors; a borderless editor draws the same ring inset.
-- Keyboard map (plain editor): typing edits; `Tab` inserts two spaces and `Shift+Tab` removes them at the line start; `Escape` releases the trap so the next `Tab` / `Shift+Tab` leaves the editor (WCAG 2.1.2); the problems list buttons move the caret to the marker's line. Monaco runs in tab-focus mode by default, so `Tab` moves focus out unless the user toggles it with `Ctrl+M`.
+- Keyboard map (plain editor): typing edits; `Tab` inserts two spaces and `Shift+Tab` removes them at the line start; `Escape` releases the trap so the next `Tab` / `Shift+Tab` leaves the editor (WCAG 2.1.2); the problems list buttons move the caret to the marker's line; `⌘ Enter` (`Ctrl Enter` off Apple) is the submit shortcut in both editors (see `submit`), and the editing text box (the plain textarea, and Monaco's input once it loads) carries `aria-keyshortcuts="Meta+Enter Control+Enter"` only while shortcuts are on and the editor is not disabled (rule `azion-ui-keyboard`: `Enter` is a new line, `⌘ Enter` submits). Monaco runs in tab-focus mode by default, so `Tab` moves focus out unless the user toggles it with `Ctrl+M`.
 - ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `aria-hidden`; the problems list is a named list; the problem count is a polite `status`. Monaco's input carries the same wiring once it loads: the `Field` id (so the label still names it), `aria-describedby` and `aria-invalid`, updated when the field changes; disabled, it gets `tabindex="-1"` and leaves the tab order as the textarea does.
 - Focus and caret survive a remount: when Monaco takes over from a focused plain editor, and when a change to `diff` or `path` remounts Monaco (the editor kind and the model URI are fixed at creation), the new editor gets the caret, the scroll position and the focus back. `loader` is read once, at mount: an inline arrow in a parent template is a new function on every render and would otherwise remount Monaco on each one.
 - Diagnostics are never colour only: each one is a list item with its line and severity in text. A problem message wraps onto as many lines as it needs (never truncated), so the full fix text reads on a phone. Schema problems reach the user through Monaco's own hover and, when the app shows them, through `markers-change` in a `Field.Error`.
@@ -286,6 +287,7 @@ addEventListener('fetch', (event) => {
 <script setup>
   import Button from '@aziontech/ui/button'
   import CodeEditor from '@aziontech/ui/code-editor'
+  import Kbd from '@aziontech/ui/kbd'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref } from 'vue'
 
@@ -335,6 +337,7 @@ addEventListener('fetch', (event) => {
     pad-line-numbers
     height="12rem"
     aria-label="Function editor"
+    @submit="run"
   >
     <template #toolbar>
       <ToggleGroup
@@ -355,12 +358,19 @@ addEventListener('fetch', (event) => {
         >{{ output }}</span
       >
       <Button
-        label="Run"
         variant="secondary"
         size="small"
         icon="az az-play"
         @click="run"
-      />
+      >
+        Run
+        <Kbd
+          meta
+          key-name="enter"
+          size="small"
+          aria-hidden="true"
+        />
+      </Button>
     </template>
   </CodeEditor>
 </template>
