@@ -2032,6 +2032,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `DataTable` / `DataGrid` | people read rows and act on them (sort, filter, select, open) | people edit many cells of many records in place, like a spreadsheet |
 | `DataTable` / `Table` | the rows come from data (`data` + `columns`), with sort and pages | a small static table composed by hand |
 | `DataTable` / `CardList` | records compare column by column | each record reads as a card (a logo, a title, a few facts) |
+| `CollectionControls` / `TableToolbar` | the filter, Refresh, Download CSV and preferences row sits above a `useCollection` table or card list | the controls sit inside a `DataTable` toolbar slot and read its context (`TableRefreshButton`, `TableExportButton`) |
 | `Wizard` / `Stepper` | an ordered create needs steps, content and Cancel, Previous, Next | only the step rail is needed and the footer and gating are your own |
 | `CodeBlock` / `CodeEditor` | the person reads or copies the code | the person edits the code |
 | `DropdownMenu` / `SplitButton` | a button opens a list of actions | one default action has a few related alternatives |
@@ -10754,7 +10755,7 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 - MCP: `get_block("view/view-connectors")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
-- Skills: `azion-ui-azion-resources`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
+- Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
 
@@ -10870,7 +10871,7 @@ On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
-- Skills: `azion-ui-azion-resources`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
+- Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
 

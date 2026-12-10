@@ -375,11 +375,6 @@
      "id": "shell/shell-console",
      "docs": "/blocks/shell/shell-console",
      "guidelines": "blocks/shell/shell-console/guidelines.md"
-    },
-    {
-     "id": "view/view-table",
-     "docs": "/blocks/view/view-table",
-     "guidelines": "blocks/view/view-table/guidelines.md"
     }
    ],
    "tests": [],
