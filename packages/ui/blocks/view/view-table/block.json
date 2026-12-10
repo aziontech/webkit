@@ -57,7 +57,17 @@
     "deployments list",
     "deployment history",
     "lista de deploys",
-    "histórico de deploys"
+    "histórico de deploys",
+    "server-side list",
+    "column cannot be filtered",
+    "filter not supported",
+    "export not available",
+    "download csv disabled",
+    "coluna sem filtro",
+    "exportação indisponível",
+    "columna sin filtro",
+    "exportación no disponible",
+    "lista paginada en el servidor"
   ],
   "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states"],
   "primary": {
@@ -66,10 +76,12 @@
   },
   "files": [
     "lib/deployments.ts",
+    "lib/filter-note.ts",
     "lib/sample-fetch.ts",
     "parts/collection-controls.vue",
     "parts/deployments-page.vue",
     "parts/deployments-table.vue",
+    "parts/resource-delete-dialog.vue",
     "parts/resource-row-actions.vue",
     "sample.ts"
   ],
@@ -102,8 +114,18 @@
     },
     {
       "name": "Server",
-      "summary": "The same page in server mode: the app passes `fetch` in place of `resources`, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.",
+      "summary": "The same page in server mode: the app passes `fetch` in place of `resources` and `exportAll` for Download CSV, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page, Download CSV writes every matching resource; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.",
       "file": "variants/server.vue"
+    },
+    {
+      "name": "NoExport",
+      "summary": "Server mode for an endpoint that cannot hand over the whole result: no `exportAll`, so Download CSV stays in the controls row, disabled but focusable, and its tooltip and description say the list loads one page at a time, so it can't download every matching resource. It never writes the loaded page as if it were the list; filter, sort, pages and Refresh keep working.",
+      "file": "variants/no-export.vue"
+    },
+    {
+      "name": "NoDomainFilter",
+      "summary": "Server mode for an endpoint that filters by Name, Author and Status but not by Domain: `filterableKeys` leaves Domain out of the PropertyFilter, the Domains column stays in the table, and one muted line under the controls, led by an info glyph, says Domain can't be filtered on this list and to filter by Name, Author, or Status.",
+      "file": "variants/no-domain-filter.vue"
     }
   ]
 }

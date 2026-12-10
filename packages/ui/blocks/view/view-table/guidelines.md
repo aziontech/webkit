@@ -33,7 +33,7 @@ One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the
 
 ### C. Listing actions — `Tooltip`, `IconButton` (optional)
 
-Beside the filter, outlined medium `IconButton`s for Refresh (the button spins; the rows stay on screen, decision F12-P12-3) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
+Beside the filter, outlined medium `IconButton`s for Refresh (the button spins; the rows stay on screen, decision F12-P12-3) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches; in server mode without `exportAll` it stays in place, disabled but focusable, and its tooltip and description say the list loads one page at a time, so it cannot download every matching resource), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
 
 ### D. Table preferences — `CollectionPreferences` (required)
 
@@ -53,7 +53,7 @@ Every cell is a preset from `@aziontech/ui/table`, so the list reads like every 
 
 ### H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
-The `edit/edit-delete-dialog` contract, drawn by the page and opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
+The `edit/edit-delete-dialog` contract, drawn by the part `parts/resource-delete-dialog.vue` and opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
 
 ### I. No matching resources — `EmptyState`, `Button` (required)
 
@@ -69,15 +69,17 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the part `parts/collection-controls.vue`, typed by `ViewTableCollectionControlsProps`, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
-| Prop          | Type                                    | What it does                                                                                                                                                                                                              |
-| ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resources`   | `TableViewResource[]`                   | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                              |
-| `loading`     | `boolean`                               | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh.                                                                               |
-| `error`       | `string`                                | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                                                                                                      |
-| `defaultText` | `string`                                | Search text the filter starts with, shown as a free-text token.                                                                                                                                                           |
-| `deleting`    | `boolean`                               | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                                                                                           |
-| `deleteError` | `string`                                | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                                                                                                   |
-| `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `resources`: `useCollection` calls it with the filter, the sort, the page and an abort signal; Refresh, Retry and a finished delete call it again, and a rejected promise shows the error alert. |
+| Prop             | Type                                       | What it does                                                                                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resources`      | `TableViewResource[]`                      | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                |
+| `loading`        | `boolean`                                  | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh.                                                                                                                                 |
+| `error`          | `string`                                   | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                                                                                                                                                        |
+| `defaultText`    | `string`                                   | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                                             |
+| `deleting`       | `boolean`                                  | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                                                                                                                                             |
+| `deleteError`    | `string`                                   | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                                                                                                                                                     |
+| `fetch`          | `(params) => Promise<{ items, total }>`    | Server mode, in place of `resources`: `useCollection` calls it with the filter, the sort, the page and an abort signal; Refresh, Retry and a finished delete call it again, and a rejected promise shows the error alert.                                                   |
+| `exportAll`      | `(params) => Promise<TableViewResource[]>` | Server mode: loads every resource that matches the filter and the sort, for Download CSV. Left out, Download CSV is disabled with its reason.                                                                                                                               |
+| `filterableKeys` | `string[]`                                 | Server mode: the filter properties the endpoint applies. The others leave the `PropertyFilter`, and a note under the controls names them and the ones left (`Domain can't be filtered on this list. Filter by Name, Author, or Status.`). Left out, every property filters. |
 
 | Event        | Payload                        | When                                                                                                                         |
 | ------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -150,12 +152,17 @@ back. The block keeps its filter row, its sort and its pagination footer; only w
 Reduced states the page handles:
 
 - **A column the list cannot filter or sort.** Search exists on 26 of 56 v6 lists and ordering on
-  21, with no OR between filters. Offer in the `PropertyFilter` only the properties the endpoint
-  filters, set `sortable` only on the columns it orders, and keep the free-text search only where
-  the endpoint has `search`. The UI never filters one page in the browser and calls it a result.
-- **Download CSV in server mode.** Pass `exportAll`, which walks every page of the same query;
-  without it the collection exports the loaded page only, so name the copied action for what it
-  writes (Download this page as CSV).
+  21, with no OR between filters. Pass `filterableKeys` with the properties the endpoint filters:
+  the `PropertyFilter` offers only those, and one muted line under the controls names the column
+  it cannot filter and the ones it can (the NoDomainFilter state). The column itself stays in the
+  table. Set `sortable` only on the columns the endpoint orders, and keep the free-text search only
+  where the endpoint has `search`. The UI never filters one page in the browser and calls it a
+  result.
+- **Download CSV in server mode.** Pass `exportAll`, which walks every page of the same query, and
+  Download CSV writes every matching resource. Without it, Download CSV stays in the row, disabled
+  but focusable, and says why (`This list loads one page at a time, so it can't download every
+matching resource.`): it never writes the loaded page as if it were the list (the NoExport
+  state).
 - **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2
   list endpoints), so resolve the names with `useReferenceLabels`: it batches the ids on the page
   into one lookup, shows the id while it runs, and tells an id that does not exist
@@ -216,7 +223,9 @@ Reduced states the page handles:
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment as a `TableCellCategory` and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
-- Server: the same page fed by `fetch` (here an in-memory answer over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, and Refresh, Retry and a finished delete fetch again.
+- Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, Refresh, Retry and a finished delete fetch again, and Download CSV writes every matching resource.
+- NoExport: server mode with no `exportAll`, for an endpoint that cannot hand over the whole result. Download CSV is disabled but focusable; its tooltip and description say the list loads one page at a time. Everything else works.
+- NoDomainFilter: server mode with `filterableKeys` set to Name, Author and Status, for an endpoint that cannot filter by Domain. The filter offers the three, the Domains column stays, and a muted line under the controls says Domain can't be filtered on this list and names what can.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related

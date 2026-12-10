@@ -2,7 +2,6 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableColumn,
@@ -16,14 +15,18 @@
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import {
+    type CollectionExportParams,
     type CollectionFetchParams,
     type CollectionFetchResult,
     type FilteringProperty,
     useCollection
   } from '@aziontech/ui/use-collection'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { filterableProperties, filterNote as buildFilterNote } from './lib/filter-note'
   import CollectionControls from './parts/collection-controls.vue'
+  import ResourceDeleteDialog from './parts/resource-delete-dialog.vue'
   import ResourceRowActions from './parts/resource-row-actions.vue'
   import { sampleResources } from './sample'
 
@@ -63,6 +66,10 @@
     deleteError?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejected promise shows the error alert. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<TableViewResource>>
+    /** Server mode: loads every resource that matches the filter for Download CSV; left out, Download CSV says it cannot run. */
+    exportAll?: (params: CollectionExportParams) => Promise<TableViewResource[]>
+    /** Server mode: the filter properties the API can filter by; the others leave the filter and a note names them. Left out, every property filters. */
+    filterableKeys?: string[]
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
@@ -72,7 +79,9 @@
     defaultText: '',
     deleting: false,
     deleteError: '',
-    fetch: undefined
+    fetch: undefined,
+    exportAll: undefined,
+    filterableKeys: undefined
   })
 
   const emit = defineEmits<{
@@ -98,7 +107,7 @@
     { immediate: true }
   )
 
-  const properties = computed<FilteringProperty[]>(() => [
+  const allProperties = computed<FilteringProperty[]>(() => [
     { key: 'name', label: 'Name' },
     {
       key: 'owner',
@@ -110,6 +119,11 @@
     { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
     { key: 'domain', label: 'Domain' }
   ])
+  const properties = computed(() => filterableProperties(allProperties.value, props.filterableKeys))
+  const { formatList } = useLocale()
+  const filterNote = computed(() =>
+    buildFilterNote(allProperties.value, props.filterableKeys, formatList)
+  )
 
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
@@ -134,11 +148,12 @@
     status,
     matchingItems,
     clearFilters,
+    exportItems,
     refresh,
     error: fetchError,
     loading: fetching
   } = useCollection({
-    ...(props.fetch ? { fetch: props.fetch } : { items }),
+    ...(props.fetch ? { fetch: props.fetch, exportAll: props.exportAll } : { items }),
     columns,
     filtering: { fields: ['name', 'id', 'domain', 'owner', 'status'] },
     propertyFiltering: {
@@ -173,7 +188,15 @@
   }
 
   const resourcesTableEl = ref<TableExposed<TableViewResource> | null>(null)
-  const exportCsv = () => resourcesTableEl.value?.exportCsv({ filename: 'resources.csv' })
+  const exportCsv = async () => {
+    const rows = props.fetch ? await exportItems('filtered') : undefined
+    await resourcesTableEl.value?.exportCsv({ filename: 'resources.csv', rows })
+  }
+  const downloadReason = computed(() =>
+    props.fetch && !props.exportAll
+      ? "This list loads one page at a time, so it can't download every matching resource."
+      : ''
+  )
 
   const pending = ref<TableViewResource | null>(null)
   const deleteOpen = ref(false)
@@ -253,6 +276,8 @@
             :loading="loading || fetching"
             :disabled="blocked"
             :download-disabled="blocked || !matchingItems.length"
+            :download-disabled-reason="downloadReason"
+            :note="filterNote"
             @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />
@@ -376,32 +401,12 @@
         </section>
       </section>
     </div>
-    <ConfirmDialog
+    <ResourceDeleteDialog
       v-model:open="deleteOpen"
-      title="Delete resource"
-      size="medium"
-      confirm-label="Delete resource"
-      :loading="deleting"
-      :confirmation-phrase="pending?.name ?? ''"
+      :name="pending?.name ?? ''"
+      :deleting="deleting"
+      :delete-error="deleteError"
       @confirm="confirmDelete"
-    >
-      <div class="flex flex-col gap-(--spacing-md)">
-        <Alert
-          v-if="deleteError"
-          key="delete-error"
-          severity="danger"
-          :label="deleteError"
-        />
-        <Alert
-          v-else
-          key="delete-warning"
-          severity="warning"
-          label="Once confirmed, this action can't be reversed."
-        />
-        <p class="m-0 text-body-sm text-(--text-muted)">
-          The selected resource will be deleted, along with its domains and settings.
-        </p>
-      </div>
-    </ConfirmDialog>
+    />
   </div>
 </template>
