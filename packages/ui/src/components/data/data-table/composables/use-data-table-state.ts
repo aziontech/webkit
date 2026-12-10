@@ -68,10 +68,11 @@ const modelCell = <T>(model: Ref<T | undefined>, fallback: T): DataTableCell<T> 
 }
 
 const keyCell = <T extends Record<string, boolean>>(
-  model: Ref<string[] | undefined>
+  model: Ref<string[] | undefined>,
+  toRecord: (keys: string[]) => T
 ): DataTableCell<T> => {
-  const own = cell<T>(keysToRecord(model.value ?? []) as T)
-  watch(model, (v) => v !== undefined && own.set(keysToRecord(v) as T))
+  const own = cell<T>(toRecord(model.value ?? []))
+  watch(model, (v) => v !== undefined && own.set(toRecord(v)))
   return { value: own.value, set: own.set }
 }
 
@@ -114,7 +115,7 @@ export function useDataTableState(models: DataTableStateModels): UseDataTableSta
   const pagination = cell<PaginationState>({ pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE })
   const state: SnapshotState = {
     sorting: modelCell(models.sorting, []),
-    rowSelection: keyCell<RowSelectionState>(models.selectedKeys),
+    rowSelection: keyCell<RowSelectionState>(models.selectedKeys, keysToRecord),
     columnVisibility: modelCell(models.columnVisibility, {}),
     globalFilter: cell(''),
     pagination,
@@ -126,7 +127,7 @@ export function useDataTableState(models: DataTableStateModels): UseDataTableSta
       ),
     columnOrder: cell<ColumnOrderState>([]),
     filters: filtersCell(),
-    expanded: keyCell<Record<string, boolean>>(models.openKeys),
+    expanded: keyCell<Record<string, boolean>>(models.openKeys, keysToRecord),
     live: cell(false)
   }
   return { ...state, ...createSnapshot(state) }
