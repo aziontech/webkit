@@ -103,29 +103,27 @@
           remove-button-label="Remove variable"
           aria-label="Variables"
         >
-          <template #row="{ index, remove, removable, removeLabel }">
+          <template #row="{ item, index, remove, removable, removeLabel }">
             <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
               <Field>
                 <InputGroupRoot
                   size="large"
                   required
-                  :invalid="!!keyError(entries[index])"
+                  :invalid="!!keyError(item)"
                 >
                   <InputGroupAddon>
                     <span class="inline-block w-20">
-                      <Field.Label :for="fieldId(entries[index], 'key')">Key</Field.Label>
+                      <Field.Label :for="fieldId(item, 'key')">Key</Field.Label>
                     </span>
                   </InputGroupAddon>
                   <InputGroupInput
-                    :id="fieldId(entries[index], 'key')"
-                    :model-value="entries[index].key"
+                    :id="fieldId(item, 'key')"
+                    :model-value="item.key"
                     autocomplete="off"
                     spellcheck="false"
-                    :invalid="!!keyError(entries[index])"
-                    :aria-describedby="
-                      keyError(entries[index]) ? messageId(entries[index], 'key') : undefined
-                    "
-                    @update:model-value="(value) => setKey(entries[index], value)"
+                    :invalid="!!keyError(item)"
+                    :aria-describedby="keyError(item) ? messageId(item, 'key') : undefined"
+                    @update:model-value="(value) => setKey(item, value)"
                     @paste="pasteIntoKey($event, index)"
                   />
                   <Tooltip
@@ -147,49 +145,47 @@
                 <InputGroupRoot
                   size="large"
                   required
-                  :invalid="!!valueError(entries[index])"
+                  :invalid="!!valueError(item)"
                 >
                   <InputGroupAddon>
                     <span class="inline-block w-20">
-                      <Field.Label :for="fieldId(entries[index], 'value')">Value</Field.Label>
+                      <Field.Label :for="fieldId(item, 'value')">Value</Field.Label>
                     </span>
                   </InputGroupAddon>
                   <InputGroupInput
-                    :id="fieldId(entries[index], 'value')"
-                    v-model="entries[index].value"
-                    :type="entries[index].secret && !entries[index].visible ? 'password' : 'text'"
-                    :placeholder="entries[index].secret ? SECRET_MASK : ''"
+                    :id="fieldId(item, 'value')"
+                    v-model="item.value"
+                    :type="item.secret && !item.visible ? 'password' : 'text'"
+                    :placeholder="item.secret ? SECRET_MASK : ''"
                     autocomplete="off"
                     spellcheck="false"
-                    :invalid="!!valueError(entries[index])"
-                    :aria-describedby="
-                      valueError(entries[index]) ? messageId(entries[index], 'value') : undefined
-                    "
+                    :invalid="!!valueError(item)"
+                    :aria-describedby="valueError(item) ? messageId(item, 'value') : undefined"
                   />
                   <Tooltip
-                    v-if="entries[index].secret"
-                    :content="entries[index].visible ? 'Hide value' : 'Show value'"
+                    v-if="item.secret"
+                    :content="item.visible ? 'Hide value' : 'Show value'"
                   >
                     <IconButton
-                      :icon="entries[index].visible ? 'az az-eye-off' : 'az az-eye'"
+                      :icon="item.visible ? 'az az-eye-off' : 'az az-eye'"
                       variant="outline"
                       size="large"
-                      :aria-label="entries[index].visible ? 'Hide value' : 'Show value'"
-                      :aria-pressed="entries[index].visible"
-                      @click="entries[index].visible = !entries[index].visible"
+                      :aria-label="item.visible ? 'Hide value' : 'Show value'"
+                      :aria-pressed="item.visible"
+                      @click="item.visible = !item.visible"
                     />
                   </Tooltip>
                   <InputGroupAddon>
-                    <Tooltip :content="secretTooltip(entries[index])">
+                    <Tooltip :content="secretTooltip(item)">
                       <Field
                         orientation="horizontal"
                         :disabled="secretLocked"
                       >
-                        <Field.Label :for="fieldId(entries[index], 'secret')">Secret</Field.Label>
+                        <Field.Label :for="fieldId(item, 'secret')">Secret</Field.Label>
                         <Checkbox
-                          v-model="entries[index].secret"
-                          :id="fieldId(entries[index], 'secret')"
-                          :aria-label="secretAriaLabel(entries[index])"
+                          v-model="item.secret"
+                          :id="fieldId(item, 'secret')"
+                          :aria-label="secretAriaLabel(item)"
                         />
                       </Field>
                     </Tooltip>
@@ -199,16 +195,16 @@
             </div>
 
             <FieldError
-              v-if="keyError(entries[index])"
+              v-if="keyError(item)"
               key="key-error"
-              :id="messageId(entries[index], 'key')"
-              >{{ keyError(entries[index])?.message }}</FieldError
+              :id="messageId(item, 'key')"
+              >{{ keyError(item)?.message }}</FieldError
             >
             <FieldError
-              v-if="valueError(entries[index])"
+              v-if="valueError(item)"
               key="value-error"
-              :id="messageId(entries[index], 'value')"
-              >{{ valueError(entries[index])?.message }}</FieldError
+              :id="messageId(item, 'value')"
+              >{{ valueError(item)?.message }}</FieldError
             >
           </template>
           <template #limit>Edit one variable at a time.</template>

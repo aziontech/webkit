@@ -203,7 +203,8 @@ function useEntryImport(
 ) {
   const envFilePicker = useFilePicker({ accept: '.env,.txt,text/plain' })
   const pasteIntoKey = (event: ClipboardEvent, index: number) => {
-    if (!isEmptyEntry(entries.value[index])) return
+    const entry = entries.value[index]
+    if (!entry || !isEmptyEntry(entry)) return
     const pairs = parsePasted(event.clipboardData?.getData('text/plain'))
     if (!pairs) return
     event.preventDefault()

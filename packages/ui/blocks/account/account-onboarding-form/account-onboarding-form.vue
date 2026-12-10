@@ -153,7 +153,7 @@
   const previewName = computed(() => organizationName.value.trim() || 'Your organization')
   const ownerName = computed(() => fullName.value.trim())
   const accentColors = computed(
-    () => (accents.find((item) => item.value === accent.value) ?? accents[0]).colors
+    () => (accents.find((item) => item.value === accent.value) ?? accents[0])?.colors ?? []
   )
 
   const plan = ref<string | undefined>(props.defaultValues.plan)

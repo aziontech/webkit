@@ -33,6 +33,8 @@
     { id: 'actions', type: 'action', hideable: false }
   ]
 
+  const versionState = (value: string) => versionStates[value] ?? { label: value }
+
   const deployable = ['ready', 'active']
   const latestId = 'ANWDC7RA'
 
@@ -166,9 +168,9 @@
 
           <template #cell-state="{ value }">
             <Tag
-              :label="versionStates[value].label"
-              :variant="versionStates[value].variant"
-              :severity="versionStates[value].severity"
+              :label="versionState(value).label"
+              :variant="versionState(value).variant"
+              :severity="versionState(value).severity"
               size="medium"
             />
           </template>

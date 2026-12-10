@@ -846,7 +846,8 @@ export const inferType = (values: string[]) => {
 
 export const parseCsv = (text: string): { headers: string[]; rows: CsvRow[] } | null => {
   const lines = text.split(/\r?\n/).filter((line) => line.trim())
-  const headers = lines.length ? splitCsvLine(lines[0]) : []
+  const [first] = lines
+  const headers = first ? splitCsvLine(first) : []
   if (!headers.length || headers.some((header) => !header)) return null
   const rows = lines
     .slice(1)
@@ -1369,32 +1370,32 @@ export const createdDescription = (rows: number, relations: number) =>
         remove-button-label="Remove column"
         aria-label="Columns"
       >
-        <template #cell-name="{ index, invalid }">
+        <template #cell-name="{ item, invalid }">
           <Input
-            v-model="columns[index].name"
+            v-model="item.name"
             size="large"
             class="w-full"
             placeholder="column_name"
             :invalid="invalid"
           />
         </template>
-        <template #cell-type="{ index }">
+        <template #cell-type="{ item }">
           <ColumnTypeSelect
-            v-model:type="columns[index].type"
+            v-model:type="item.type"
             v-model:query="query"
             searchable
           />
         </template>
-        <template #cell-defaultValue="{ index }">
+        <template #cell-defaultValue="{ item }">
           <Input
-            v-model="columns[index].defaultValue"
+            v-model="item.defaultValue"
             size="large"
             class="w-full"
             placeholder="NULL"
           />
         </template>
-        <template #cell-primaryKey="{ index }">
-          <Checkbox v-model="columns[index].primaryKey" />
+        <template #cell-primaryKey="{ item }">
+          <Checkbox v-model="item.primaryKey" />
         </template>
       </AttributeEditor>
       <FieldError v-if="error">{{ error }}</FieldError>
@@ -1692,9 +1693,9 @@ export const createdDescription = (rows: number, relations: number) =>
         empty-title="No foreign keys."
         aria-label="Foreign keys"
       >
-        <template #cell-column="{ index, invalid }">
+        <template #cell-column="{ item, invalid }">
           <Select
-            v-model="relations[index].column"
+            v-model="item.column"
             size="large"
             class="w-full"
             placeholder="Column"
@@ -1711,29 +1712,29 @@ export const createdDescription = (rows: number, relations: number) =>
             </Select.Content>
           </Select>
         </template>
-        <template #cell-table="{ index, invalid }">
+        <template #cell-table="{ item, invalid }">
           <Select
-            v-model="relations[index].table"
+            v-model="item.table"
             size="large"
             class="w-full"
             placeholder="Table"
             :invalid="invalid"
-            @update:model-value="relations[index].references = ''"
+            @update:model-value="item.references = ''"
           >
             <Select.Trigger />
             <Select.Content>
               <Select.Item
-                v-for="item in tables"
-                :key="item.name"
-                :value="item.name"
-                >{{ item.name }}</Select.Item
+                v-for="table in tables"
+                :key="table.name"
+                :value="table.name"
+                >{{ table.name }}</Select.Item
               >
             </Select.Content>
           </Select>
         </template>
-        <template #cell-references="{ item, index, invalid }">
+        <template #cell-references="{ item, invalid }">
           <Select
-            v-model="relations[index].references"
+            v-model="item.references"
             size="large"
             class="w-full"
             placeholder="Column"
@@ -1751,9 +1752,9 @@ export const createdDescription = (rows: number, relations: number) =>
             </Select.Content>
           </Select>
         </template>
-        <template #cell-onDelete="{ index }">
+        <template #cell-onDelete="{ item }">
           <Select
-            v-model="relations[index].onDelete"
+            v-model="item.onDelete"
             size="large"
             class="w-full"
           >

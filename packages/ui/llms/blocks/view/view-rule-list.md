@@ -1121,7 +1121,7 @@ export const sampleRuleDetails: Partial<Record<string, RuleDetails>> = {
   }
 }
 
-export const sampleBuilderPhases: BuilderPhase[] = [
+export const sampleBuilderPhases: [BuilderPhase, ...BuilderPhase[]] = [
   {
     value: 'request',
     label: 'Request phase',
@@ -1398,12 +1398,14 @@ export function useRuleBehaviors(
     optionLabelIn: (source, value) =>
       optionsFor(source).find((option) => option.value === value)?.label ?? '',
     setBehaviorType: (index, type) => {
-      if (form.behaviors[index].type === type) return
-      form.behaviors[index] = { id: form.behaviors[index].id, type }
+      const behavior = form.behaviors[index]
+      if (!behavior || behavior.type === type) return
+      form.behaviors[index] = { id: behavior.id, type }
     },
     canAddBehavior: computed(() => {
       if (form.behaviors.length >= 10) return false
-      return !isTerminalBehavior(form.behaviors[form.behaviors.length - 1]?.type)
+      const last = form.behaviors.at(-1)
+      return !last || !isTerminalBehavior(last.type)
     }),
     addBehavior: () => {
       form.behaviors.push(newBehavior())
@@ -1722,8 +1724,8 @@ export function useRuleListDraft(
   const discard = () => {
     for (const { value } of toValue(phases)) {
       const byId = Object.fromEntries(draft[value].map((item) => [item.id, item]))
-      draft[value] = saved.value.order[value].map((id) => byId[id]).filter(Boolean)
-      for (const item of draft[value]) item.active = saved.value.active[item.id]
+      draft[value] = (saved.value.order[value] ?? []).flatMap((id) => byId[id] ?? [])
+      for (const item of draft[value]) item.active = saved.value.active[item.id] ?? false
     }
   }
 
@@ -1888,6 +1890,7 @@ export function useRuleListReorder(
     const target = Math.min(Math.max(to, head), list.length - 1)
     if (from < head || target === from || !canReorder(phase)) return
     const [moved] = list.splice(from, 1)
+    if (!moved) return
     list.splice(target, 0, moved)
     announce(
       `${moved.name} moved to position ${target + 1} of ${list.length} in the ${phaseLabel(phase)} phase.`
@@ -2094,12 +2097,14 @@ export const moveItem = <T>(list: T[], index: number, direction: number) => {
   const target = index + direction
   if (target < 0 || target >= list.length) return
   const [moved] = list.splice(index, 1)
+  if (moved === undefined) return
   list.splice(target, 0, moved)
 }
 
 export const reorderItem = <T>(list: T[], from: number, to: number) => {
   if (from < 0 || to < 0 || from === to || from >= list.length || to >= list.length) return
   const [moved] = list.splice(from, 1)
+  if (moved === undefined) return
   list.splice(to, 0, moved)
 }
 
@@ -2241,8 +2246,8 @@ export const applyEdits = (draft: RuleListDraft, edits: RuleListEdit[]) => {
     const from = list.findIndex((item) => item.id === edit.id)
     if (from < 0) continue
     if (edit.to !== undefined) list.splice(edit.to, 0, ...list.splice(from, 1))
-    if (edit.active !== undefined)
-      list[list.findIndex((item) => item.id === edit.id)].active = edit.active
+    const item = list.find((candidate) => candidate.id === edit.id)
+    if (item && edit.active !== undefined) item.active = edit.active
   }
 }
 
@@ -2279,7 +2284,7 @@ const changeLines = (
   saved: RuleListSnapshot
 ) => {
   const lines: RuleListChangeLine[] = []
-  const before = saved.order[phase].indexOf(item.id)
+  const before = (saved.order[phase] ?? []).indexOf(item.id)
   if (before !== index) {
     lines.push({
       key: `${item.id}-order`,
@@ -2313,7 +2318,7 @@ export const changesOf = (
 
 export const pinnedCount = (list: RuleListRule[]) => {
   let count = 0
-  while (count < list.length && list[count].locked) count += 1
+  while (list[count]?.locked) count += 1
   return count
 }
 
@@ -2645,7 +2650,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
               {{
                 form.behaviors.length >= 10
                   ? 'A rule holds up to 10 behaviors.'
-                  : `${behaviorLabel(form.behaviors[form.behaviors.length - 1].type)} ends the rule. Nothing after it runs.`
+                  : `${behaviorLabel(form.behaviors.at(-1)?.type ?? '')} ends the rule. Nothing after it runs.`
               }}
             </span>
           </div>

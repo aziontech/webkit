@@ -51,32 +51,32 @@
         remove-button-label="Remove column"
         aria-label="Columns"
       >
-        <template #cell-name="{ index, invalid }">
+        <template #cell-name="{ item, invalid }">
           <Input
-            v-model="columns[index].name"
+            v-model="item.name"
             size="large"
             class="w-full"
             placeholder="column_name"
             :invalid="invalid"
           />
         </template>
-        <template #cell-type="{ index }">
+        <template #cell-type="{ item }">
           <ColumnTypeSelect
-            v-model:type="columns[index].type"
+            v-model:type="item.type"
             v-model:query="query"
             searchable
           />
         </template>
-        <template #cell-defaultValue="{ index }">
+        <template #cell-defaultValue="{ item }">
           <Input
-            v-model="columns[index].defaultValue"
+            v-model="item.defaultValue"
             size="large"
             class="w-full"
             placeholder="NULL"
           />
         </template>
-        <template #cell-primaryKey="{ index }">
-          <Checkbox v-model="columns[index].primaryKey" />
+        <template #cell-primaryKey="{ item }">
+          <Checkbox v-model="item.primaryKey" />
         </template>
       </AttributeEditor>
       <FieldError v-if="error">{{ error }}</FieldError>

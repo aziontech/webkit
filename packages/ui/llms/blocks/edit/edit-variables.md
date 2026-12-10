@@ -426,14 +426,14 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
   const finishSave = ({ variable, values }: VariablesSavePayload) => {
     if (variable) {
       rows.value = updateRow(rows.value, variable.id, values)
-      toast.success(`${values[0].key} updated.`)
+      toast.success(`${values[0]?.key} updated.`)
     } else {
       rows.value = [
         ...values.map((value) => touched({ ...value, id: newVariableId() })),
         ...rows.value
       ]
       toast.success(
-        values.length === 1 ? `${values[0].key} created.` : `${values.length} variables created.`
+        values.length === 1 ? `${values[0]?.key} created.` : `${values.length} variables created.`
       )
     }
     editing.value = null
@@ -698,7 +698,8 @@ export const parseEnvFile = (
         invalidLines.push(index + 1)
         return
       }
-      parsed.push({ key: match[1], value: unquote(match[2]) })
+      const [, key = '', value = ''] = match
+      parsed.push({ key, value: unquote(value) })
     })
   return { parsed, invalidLines }
 }
@@ -781,7 +782,7 @@ export const updateRow = (
   [changed]: VariablesDraft[]
 ): VariablesRow[] =>
   rows.map((variable) =>
-    variable.id === id
+    variable.id === id && changed
       ? touched({
           ...variable,
           ...changed,
@@ -893,7 +894,9 @@ export const setScopeEnabled = (
   scope.enabled = enabled
   scope.ids = enabled ? scope.options.map((option) => option.value) : []
   scope.query = ''
-  scopes[0].enabled = !scopes.some((item) => item.type !== 'global' && item.enabled)
+  const [global] = scopes
+  if (!global) return
+  global.enabled = !scopes.some((item) => item.type !== 'global' && item.enabled)
 }
 
 export const scopeMissing = (scope: VariablesScopeState): boolean =>
@@ -926,7 +929,7 @@ export const scopePayload = (scopes: VariablesScopeState[]): VariablesScope[] =>
 
 const scopeDetail = (type: string, names: string[], pluralName: string) => {
   if (type === 'global') return ''
-  return names.length === 1 ? names[0] : `${names.length} ${pluralName}`
+  return names.length === 1 ? (names[0] ?? '') : `${names.length} ${pluralName}`
 }
 
 export const scopeSummary = (
@@ -1007,7 +1010,7 @@ const isIPv6 = (value: string) =>
   value.split(':').every((group) => group.length <= 4)
 
 const validIp = (raw: string) => {
-  const [address, prefix, extra] = raw.split('/')
+  const [address = '', prefix, extra] = raw.split('/')
   if (extra !== undefined) return false
   const v4 = isIPv4(address)
   if (!v4 && !isIPv6(address)) return false
@@ -1049,7 +1052,7 @@ export const listPasteReport = (
   const duplicates: number[] = []
   const invalid: number[] = []
   text.split(/\r?\n/).forEach((line, index) => {
-    const [body, ...comment] = line.split('#')
+    const [body = '', ...comment] = line.split('#')
     const value = body.trim()
     if (!value) return
     const key = normalize(kind, value)
@@ -1273,7 +1276,8 @@ function useEntryImport(
 ) {
   const envFilePicker = useFilePicker({ accept: '.env,.txt,text/plain' })
   const pasteIntoKey = (event: ClipboardEvent, index: number) => {
-    if (!isEmptyEntry(entries.value[index])) return
+    const entry = entries.value[index]
+    if (!entry || !isEmptyEntry(entry)) return
     const pairs = parsePasted(event.clipboardData?.getData('text/plain'))
     if (!pairs) return
     event.preventDefault()
@@ -2216,29 +2220,27 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
           remove-button-label="Remove variable"
           aria-label="Variables"
         >
-          <template #row="{ index, remove, removable, removeLabel }">
+          <template #row="{ item, index, remove, removable, removeLabel }">
             <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
               <Field>
                 <InputGroupRoot
                   size="large"
                   required
-                  :invalid="!!keyError(entries[index])"
+                  :invalid="!!keyError(item)"
                 >
                   <InputGroupAddon>
                     <span class="inline-block w-20">
-                      <Field.Label :for="fieldId(entries[index], 'key')">Key</Field.Label>
+                      <Field.Label :for="fieldId(item, 'key')">Key</Field.Label>
                     </span>
                   </InputGroupAddon>
                   <InputGroupInput
-                    :id="fieldId(entries[index], 'key')"
-                    :model-value="entries[index].key"
+                    :id="fieldId(item, 'key')"
+                    :model-value="item.key"
                     autocomplete="off"
                     spellcheck="false"
-                    :invalid="!!keyError(entries[index])"
-                    :aria-describedby="
-                      keyError(entries[index]) ? messageId(entries[index], 'key') : undefined
-                    "
-                    @update:model-value="(value) => setKey(entries[index], value)"
+                    :invalid="!!keyError(item)"
+                    :aria-describedby="keyError(item) ? messageId(item, 'key') : undefined"
+                    @update:model-value="(value) => setKey(item, value)"
                     @paste="pasteIntoKey($event, index)"
                   />
                   <Tooltip
@@ -2260,49 +2262,47 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                 <InputGroupRoot
                   size="large"
                   required
-                  :invalid="!!valueError(entries[index])"
+                  :invalid="!!valueError(item)"
                 >
                   <InputGroupAddon>
                     <span class="inline-block w-20">
-                      <Field.Label :for="fieldId(entries[index], 'value')">Value</Field.Label>
+                      <Field.Label :for="fieldId(item, 'value')">Value</Field.Label>
                     </span>
                   </InputGroupAddon>
                   <InputGroupInput
-                    :id="fieldId(entries[index], 'value')"
-                    v-model="entries[index].value"
-                    :type="entries[index].secret && !entries[index].visible ? 'password' : 'text'"
-                    :placeholder="entries[index].secret ? SECRET_MASK : ''"
+                    :id="fieldId(item, 'value')"
+                    v-model="item.value"
+                    :type="item.secret && !item.visible ? 'password' : 'text'"
+                    :placeholder="item.secret ? SECRET_MASK : ''"
                     autocomplete="off"
                     spellcheck="false"
-                    :invalid="!!valueError(entries[index])"
-                    :aria-describedby="
-                      valueError(entries[index]) ? messageId(entries[index], 'value') : undefined
-                    "
+                    :invalid="!!valueError(item)"
+                    :aria-describedby="valueError(item) ? messageId(item, 'value') : undefined"
                   />
                   <Tooltip
-                    v-if="entries[index].secret"
-                    :content="entries[index].visible ? 'Hide value' : 'Show value'"
+                    v-if="item.secret"
+                    :content="item.visible ? 'Hide value' : 'Show value'"
                   >
                     <IconButton
-                      :icon="entries[index].visible ? 'az az-eye-off' : 'az az-eye'"
+                      :icon="item.visible ? 'az az-eye-off' : 'az az-eye'"
                       variant="outline"
                       size="large"
-                      :aria-label="entries[index].visible ? 'Hide value' : 'Show value'"
-                      :aria-pressed="entries[index].visible"
-                      @click="entries[index].visible = !entries[index].visible"
+                      :aria-label="item.visible ? 'Hide value' : 'Show value'"
+                      :aria-pressed="item.visible"
+                      @click="item.visible = !item.visible"
                     />
                   </Tooltip>
                   <InputGroupAddon>
-                    <Tooltip :content="secretTooltip(entries[index])">
+                    <Tooltip :content="secretTooltip(item)">
                       <Field
                         orientation="horizontal"
                         :disabled="secretLocked"
                       >
-                        <Field.Label :for="fieldId(entries[index], 'secret')">Secret</Field.Label>
+                        <Field.Label :for="fieldId(item, 'secret')">Secret</Field.Label>
                         <Checkbox
-                          v-model="entries[index].secret"
-                          :id="fieldId(entries[index], 'secret')"
-                          :aria-label="secretAriaLabel(entries[index])"
+                          v-model="item.secret"
+                          :id="fieldId(item, 'secret')"
+                          :aria-label="secretAriaLabel(item)"
                         />
                       </Field>
                     </Tooltip>
@@ -2312,16 +2312,16 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
             </div>
 
             <FieldError
-              v-if="keyError(entries[index])"
+              v-if="keyError(item)"
               key="key-error"
-              :id="messageId(entries[index], 'key')"
-              >{{ keyError(entries[index])?.message }}</FieldError
+              :id="messageId(item, 'key')"
+              >{{ keyError(item)?.message }}</FieldError
             >
             <FieldError
-              v-if="valueError(entries[index])"
+              v-if="valueError(item)"
               key="value-error"
-              :id="messageId(entries[index], 'value')"
-              >{{ valueError(entries[index])?.message }}</FieldError
+              :id="messageId(item, 'value')"
+              >{{ valueError(item)?.message }}</FieldError
             >
           </template>
           <template #limit>Edit one variable at a time.</template>

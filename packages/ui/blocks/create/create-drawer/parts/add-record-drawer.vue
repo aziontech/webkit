@@ -40,13 +40,15 @@
     submit: [values: AddRecordValues]
   }>()
 
+  const defaultRecordType = {
+    value: 'A',
+    label: 'A - IPv4 address',
+    placeholder: '192.0.2.1',
+    valueHelper: 'Accepts an IPv4 address.'
+  }
+
   const recordTypes = [
-    {
-      value: 'A',
-      label: 'A - IPv4 address',
-      placeholder: '192.0.2.1',
-      valueHelper: 'Accepts an IPv4 address.'
-    },
+    defaultRecordType,
     {
       value: 'AAAA',
       label: 'AAAA - IPv6 address',
@@ -100,7 +102,7 @@
   const submitting = computed(() => props.loading)
 
   const selectedType = computed(
-    () => recordTypes.find((type) => type.value === form.type) ?? recordTypes[0]
+    () => recordTypes.find((type) => type.value === form.type) ?? defaultRecordType
   )
   const isWeighted = computed(() => form.policy === 'weighted')
 

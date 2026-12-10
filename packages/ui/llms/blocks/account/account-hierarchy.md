@@ -315,7 +315,9 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     items.value.filter((item) => selectedKeys.value.includes(item.id))
   )
   const selectedCount = computed(() => selectedResources.value.length)
-  const focused = computed(() => (selectedCount.value === 1 ? selectedResources.value[0] : null))
+  const focused = computed(() =>
+    selectedCount.value === 1 ? (selectedResources.value[0] ?? null) : null
+  )
 
   const descendantsOf = (id: string): Resource[] => descendantsIn(items.value, id)
 
@@ -551,7 +553,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
       v-model:open="deleteOpen"
       :title="
         deleting.length === 1
-          ? `Delete ${deleting[0].name}`
+          ? `Delete ${deleting[0]?.name}`
           : `Delete ${plural(deleting.length, 'resource', 'resources')}`
       "
       :description="
@@ -700,7 +702,7 @@ export const initials = (name: string): string =>
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
+    .map((word) => word.charAt(0).toUpperCase())
     .join('')
 
 export const plural = (count: number, one: string, other: string): string =>
@@ -786,7 +788,9 @@ export const descendantsIn = (
     'edit-labels': [resource: AccountHierarchyResource]
   }>()
 
-  const openLabels = ([resource]: AccountHierarchyResource[]) => emit('edit-labels', resource)
+  const openLabels = ([resource]: AccountHierarchyResource[]) => {
+    if (resource) emit('edit-labels', resource)
+  }
 </script>
 
 <template>
@@ -992,7 +996,7 @@ export const descendantsIn = (
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
             labelling.length === 1
-              ? `Labels of ${labelling[0].name}`
+              ? `Labels of ${labelling[0]?.name}`
               : `Labels of ${plural(labelling.length, 'resource', 'resources')}`
           }}</DialogTitle>
           <DialogDescription>
@@ -1149,7 +1153,7 @@ export const descendantsIn = (
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
             moving.length === 1
-              ? `Move ${moving[0].name}`
+              ? `Move ${moving[0]?.name}`
               : `Move ${plural(moving.length, 'resource', 'resources')}`
           }}</DialogTitle>
           <DialogDescription>

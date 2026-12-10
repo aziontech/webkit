@@ -1350,6 +1350,7 @@ export function useCardHeight(contentEl: Ref<HTMLElement | null>): UseCardHeight
   let resizeObserver: ResizeObserver | null = null
 
   const onResize = ([entry]: ResizeObserverEntry[]) => {
+    if (!entry) return
     const next = Math.round(entry.contentRect.height)
     if (height.value && next !== height.value) resizing.value = true
     height.value = next

@@ -828,8 +828,8 @@ const events: QueryEditorTable = {
       __k: `ev-${index + 1}`,
       id: 5000 + index,
       occurred_at: `2026-11-10 ${hour}:${minute}:00`,
-      kind: eventKinds[index % eventKinds.length],
-      path: eventPaths[(index * 3) % eventPaths.length],
+      kind: eventKinds[index % eventKinds.length] ?? null,
+      path: eventPaths[(index * 3) % eventPaths.length] ?? null,
       status: index % 17 === 0 ? 500 : index % 9 === 0 ? 404 : 200,
       duration_ms: index % 11 === 0 ? null : 40 + ((index * 37) % 400)
     }

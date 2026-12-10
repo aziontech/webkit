@@ -47,7 +47,7 @@ export const BRANCH_MODES: { value: BranchMode; label: string }[] = [
 const isOctet = (octet: string) =>
   /^\d{1,3}$/.test(octet) && Number(octet) <= 255 && (octet === '0' || !octet.startsWith('0'))
 export const isIpOrCidr = (entry: string) => {
-  const [address, prefix, ...rest] = entry.split('/')
+  const [address = '', prefix, ...rest] = entry.split('/')
   if (rest.length) return false
   const octets = address.split('.')
   if (octets.length !== 4 || !octets.every(isOctet)) return false

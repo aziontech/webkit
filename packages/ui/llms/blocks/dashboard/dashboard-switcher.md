@@ -300,7 +300,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const data = computed<DashboardSwitcherData | null>(
     () =>
       props.data ??
-      (props.loading || props.error
+      (props.loading || props.error || !active.value
         ? null
         : sampleViewData(active.value.value, period.value, quarter.value))
   )
@@ -349,7 +349,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-model:quarter="quarter"
         v-model:filters="filters"
         :groups="groups"
-        :own-period="Boolean(active.ownPeriod)"
+        :own-period="Boolean(active?.ownPeriod)"
         :filter-fields="filterFields"
         :quarters="quarters"
         :refetching="refetching"
@@ -357,6 +357,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       />
 
       <section
+        v-if="active"
         :key="active.value"
         :aria-label="active.label"
         :aria-busy="loading || undefined"
@@ -424,7 +425,7 @@ interface SampleSpec extends Omit<DashboardSwitcherView, 'figures' | 'chart' | '
   breakdown: DashboardSwitcherView['breakdown'] & { items: BarListItem[] }
 }
 
-const specs: SampleSpec[] = [
+const specs: [SampleSpec, ...SampleSpec[]] = [
   {
     value: 'traffic',
     label: 'Traffic',
@@ -1320,9 +1321,15 @@ export interface UseDashboardSwitcherReturn {
   formatters: DashboardSwitcherFormatters
 }
 
+const dayPeriod: DashboardSwitcherPeriodInfo = {
+  value: '24h',
+  label: 'Last 24 hours',
+  comparison: 'vs previous 24 hours'
+}
+
 const periods: DashboardSwitcherPeriodInfo[] = [
   { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
-  { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
+  dayPeriod,
   { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
   { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
 ]
@@ -1363,7 +1370,7 @@ export function useDashboardSwitcher(
     if (pickedPeriod(filters.value) !== next) filters.value = { ...filters.value, period: [next] }
   })
   const periodInfo = computed(
-    () => periods.find((entry) => entry.value === period.value) ?? periods[1]
+    () => periods.find((entry) => entry.value === period.value) ?? dayPeriod
   )
 
   const { formatNumber } = useLocale()

@@ -972,13 +972,17 @@ const failedDeploymentDurations: Record<string, string> = {
   origin: '1.8s'
 }
 
+type DeploymentLogsLine = DeploymentLogsStep['lines'][number]
+
+const asTextLine = (line: DeploymentLogsLine): DeploymentLogsLine => ({ ...line, type: 'text' })
+
 const failedDeploymentRules = (step: DeploymentLogsStep): DeploymentLogsStep => ({
   ...step,
   description: 'The rules rejected this deployment (409 Conflict).',
   status: 'error',
   duration: '4.1s',
   lines: [
-    { ...step.lines[0], type: 'text' },
+    ...step.lines.slice(0, 1).map(asTextLine),
     {
       id: '1',
       time: '14:03:01',

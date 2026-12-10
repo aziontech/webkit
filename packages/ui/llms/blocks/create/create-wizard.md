@@ -1416,7 +1416,8 @@ export function filterOptions(
   const skip = () => emit('answer', '')
 
   const onSearchEnter = () => {
-    if (matches.value.length) choose(matches.value[0])
+    const [first] = matches.value
+    if (first) choose(first)
   }
 </script>
 

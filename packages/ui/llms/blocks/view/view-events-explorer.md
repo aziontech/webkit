@@ -832,7 +832,7 @@ const agents = [
 const cacheStatuses = ['HIT', 'MISS', 'BYPASS', 'EXPIRED']
 const resources = ['res-3f9a21', 'res-77c40b', 'res-91de55']
 
-const eventTemplates: EventTemplate[] = [
+const eventTemplates: [EventTemplate, ...EventTemplate[]] = [
   {
     source: 'security',
     level: 'Error',
@@ -1058,7 +1058,7 @@ const rotation = [...calmTemplates, ...calmTemplates, ...errorTemplates]
 const seedEvents = (): EventsExplorerEvent[] => {
   const pick = sequence(20260814)
   return Array.from({ length: eventCount }, (_, index) => {
-    const template = rotation[index % rotation.length]
+    const template = rotation[index % rotation.length] ?? eventTemplates[0]
     const progress = (index + pick(100) / 100) / eventCount
     const at = minutesAgo(0.2 + seedWindowMinutes * ageFraction(progress))
     const requestScoped = template.source !== 'services'
@@ -1736,7 +1736,7 @@ export function useEventsExplorerLayout(panes: EventsExplorerPanes): UseEventsEx
     if (!explorerEl.value) return
     explorerWidth.value = explorerEl.value.offsetWidth
     explorerObserver = new ResizeObserver(([entry]) => {
-      explorerWidth.value = entry.contentRect.width
+      if (entry) explorerWidth.value = entry.contentRect.width
     })
     explorerObserver.observe(explorerEl.value)
   })
@@ -2286,8 +2286,15 @@ export interface UseInvestigationSessionsReturn {
 const sessionLimit = 5
 const limitNotice = `Up to ${sessionLimit} investigations stay open. Close one to start another.`
 
+const allTrafficSession: InvestigationSession = {
+  id: 's1',
+  name: 'All traffic',
+  filters: { period: ['24h'] },
+  search: ''
+}
+
 const initialSessions = (): InvestigationSession[] => [
-  { id: 's1', name: 'All traffic', filters: { period: ['24h'] }, search: '' },
+  { ...allTrafficSession },
   {
     id: 's2',
     name: 'API errors',
@@ -2360,7 +2367,8 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
     const index = sessions.value.findIndex((session) => session.id === id)
     const remaining = sessions.value.filter((session) => session.id !== id)
     sessions.value = remaining
-    if (active.value === id) active.value = remaining[Math.max(0, index - 1)].id
+    const next = remaining[Math.max(0, index - 1)]
+    if (active.value === id && next) active.value = next.id
     notice.value = ''
   }
 
@@ -2374,7 +2382,10 @@ export function useInvestigationSessions(): UseInvestigationSessionsReturn {
   const { create, duplicate, close } = sessionActions({ sessions, active, notice })
 
   const currentSession = computed(
-    () => sessions.value.find((session) => session.id === active.value) ?? sessions.value[0]
+    () =>
+      sessions.value.find((session) => session.id === active.value) ??
+      sessions.value[0] ??
+      allTrafficSession
   )
 
   const updateSession = (id: string, patch: Partial<InvestigationSession>) => {
@@ -2686,9 +2697,14 @@ export const eventPeriods: FilterOption[] = [
   { value: 'custom', label: 'Custom range', custom: true }
 ]
 
-const periodMinutes: Record<string, number> = { '15m': 15, '1h': 60, '6h': 360, '24h': 1440 }
+export const fullWindowMinutes = 1440
 
-export const fullWindowMinutes = periodMinutes['24h']
+const periodMinutes: Record<string, number> = {
+  '15m': 15,
+  '1h': 60,
+  '6h': 360,
+  '24h': fullWindowMinutes
+}
 
 export const isDate = (value: unknown): value is Date =>
   value instanceof Date && !Number.isNaN(value.getTime())
@@ -2790,8 +2806,10 @@ export const eventBuckets = (
     const offset = event.at.getTime() - start
     if (offset < 0 || offset > span) continue
     const bucket = result[Math.min(bars - 1, Math.floor(offset / width))]
+    if (!bucket) continue
     bucket.total += 1
-    if (bucket.levels[event.level] !== undefined) bucket.levels[event.level] += 1
+    const count = bucket.levels[event.level]
+    if (count !== undefined) bucket.levels[event.level] = count + 1
   }
   return result
 }
@@ -4020,7 +4038,7 @@ export const tokensForFilters = (
         :key="field.id"
         :field="field"
         checked
-        :count="fieldCounts[field.id]"
+        :count="fieldCounts[field.id] ?? 0"
         :filterable="canFilterField(field)"
         :events="events"
         :applied="filters[field.id] ?? []"
@@ -4064,7 +4082,7 @@ export const tokensForFilters = (
                 :key="field.id"
                 :field="field"
                 :checked="false"
-                :count="fieldCounts[field.id]"
+                :count="fieldCounts[field.id] ?? 0"
                 :filterable="canFilterField(field)"
                 :events="events"
                 :applied="filters[field.id] ?? []"

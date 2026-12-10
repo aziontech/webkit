@@ -628,7 +628,7 @@ export const serviceTargets: Record<string, TopologyTarget> = {
   }
 }
 
-export const serviceTopology: Record<string, FlowDiagramNodeData> = {
+export const serviceTopology = {
   domains: {
     id: 'domains',
     eyebrow: 'Domains',
@@ -694,7 +694,7 @@ export const serviceTopology: Record<string, FlowDiagramNodeData> = {
       { label: 'Size', value: '1.2 MB' }
     ]
   }
-}
+} satisfies Record<string, FlowDiagramNodeData>
 
 export const serviceEdges: FlowDiagramEdgeData[] = [
   { from: 'domains', to: 'service' },
@@ -794,7 +794,7 @@ export const applicationTargets: Record<string, TopologyTarget> = {
   }
 }
 
-export const applicationTopology: Record<string, FlowDiagramNodeData> = {
+export const applicationTopology = {
   domain: {
     id: 'domain',
     eyebrow: 'Domain',
@@ -819,7 +819,7 @@ export const applicationTopology: Record<string, FlowDiagramNodeData> = {
     status: 'Active',
     severity: 'success'
   }
-}
+} satisfies Record<string, FlowDiagramNodeData>
 
 export const applicationEdges: FlowDiagramEdgeData[] = [
   { from: 'domain', to: 'workload' },
@@ -1100,6 +1100,11 @@ export interface UseTopologyStagingReturn {
   deploy: () => void
 }
 
+const emptyTarget: TopologyTarget = { kind: '', icon: '', options: [] }
+
+const targetOf = (targets: Record<string, TopologyTarget>, key: string): TopologyTarget =>
+  targets[key] ?? emptyTarget
+
 function topologySlotNode(
   key: string,
   target: TopologyTarget,
@@ -1176,15 +1181,15 @@ function stagingEdits(
   const bind = (key: string, value: string) => {
     if (value === deployed[key]) delete staged[key]
     else staged[key] = value
-    stagedNote.value = `${value} staged on ${targets[key].kind.toLowerCase()}.`
+    stagedNote.value = `${value} staged on ${targetOf(targets, key).kind.toLowerCase()}.`
   }
   const unbind = (key: string) => {
     if (staged[key] !== undefined && staged[key] !== '') delete staged[key]
     else if (deployed[key]) staged[key] = ''
-    stagedNote.value = `${targets[key].kind} staged for removal.`
+    stagedNote.value = `${targetOf(targets, key).kind} staged for removal.`
   }
   const createTarget = (key: string) => {
-    stagedNote.value = `Opens the create flow for a new ${targets[key].kind.toLowerCase()}.`
+    stagedNote.value = `Opens the create flow for a new ${targetOf(targets, key).kind.toLowerCase()}.`
   }
   return { bind, unbind, createTarget }
 }
@@ -1199,12 +1204,12 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const slotNode = (key: string): FlowDiagramNodeData =>
-    topologySlotNode(key, targets[key], staged[key], deployed[key])
+    topologySlotNode(key, targetOf(targets, key), staged[key], deployed[key])
 
   const stagedChanges = computed(() =>
     Object.entries(staged).map(([key, value]) => ({
       key,
-      kind: targets[key].kind,
+      kind: targetOf(targets, key).kind,
       from: deployed[key] || 'Not bound',
       to: value || 'Removed'
     }))

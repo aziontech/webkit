@@ -413,7 +413,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
 
   watch(
     () => [fullDomain.value, form.kind],
-    ([host, kind]) => {
+    ([host = '', kind]) => {
       if (kind === 'free') {
         form.certificate = ''
         return

@@ -720,12 +720,12 @@ const editors = [
 const folder = (name: string): FileBrowserEntry => ({ name, kind: 'folder' })
 
 const files = (sizes: Record<string, number>): FileBrowserEntry[] =>
-  Object.keys(sizes)
-    .sort((a, b) => a.localeCompare(b))
-    .map((name, index) => ({
+  Object.entries(sizes)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, size], index) => ({
       name,
       kind: 'file',
-      bytes: Math.round(sizes[name]),
+      bytes: Math.round(size),
       modifiedAt,
       editor: editors[index % editors.length]
     }))
@@ -1442,9 +1442,12 @@ export const destinationOptionsOf = (paths: string[]) => [
   const formEl = ref<HTMLFormElement | null>(null)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
-  const moveTitle = computed(() =>
-    props.moving.length === 1 ? `Move ${props.moving[0].name}` : `Move ${props.moving.length} files`
-  )
+  const moveTitle = computed(() => {
+    const [only] = props.moving
+    return props.moving.length === 1 && only
+      ? `Move ${only.name}`
+      : `Move ${props.moving.length} files`
+  })
   const moveLabel = computed(() =>
     props.moving.length === 1 ? 'Move file' : `Move ${props.moving.length} files`
   )
@@ -1948,9 +1951,9 @@ export const destinationOptionsOf = (paths: string[]) => [
   const onDrop = (event: DragEvent, files: File[]) => {
     const accepted = files.filter((file) => file.size <= UPLOAD_LIMIT)
     if (accepted.length) emit('upload', event, accepted)
-    const refused = files.filter((file) => file.size > UPLOAD_LIMIT)
-    if (refused.length) {
-      toast.error(`${refused[0].name} is larger than 300 MB.`, {
+    const [refused] = files.filter((file) => file.size > UPLOAD_LIMIT)
+    if (refused) {
+      toast.error(`${refused.name} is larger than 300 MB.`, {
         description: 'Files over the limit per file were left out of the upload.',
         position: 'top-end'
       })

@@ -32,7 +32,7 @@ interface SampleSpec extends Omit<DashboardSwitcherView, 'figures' | 'chart' | '
   breakdown: DashboardSwitcherView['breakdown'] & { items: BarListItem[] }
 }
 
-const specs: SampleSpec[] = [
+const specs: [SampleSpec, ...SampleSpec[]] = [
   {
     value: 'traffic',
     label: 'Traffic',

@@ -353,7 +353,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
   const previewName = computed(() => organizationName.value.trim() || 'Your organization')
   const ownerName = computed(() => fullName.value.trim())
   const accentColors = computed(
-    () => (accents.find((item) => item.value === accent.value) ?? accents[0]).colors
+    () => (accents.find((item) => item.value === accent.value) ?? accents[0])?.colors ?? []
   )
 
   const plan = ref<string | undefined>(props.defaultValues.plan)
@@ -854,8 +854,9 @@ export const accountInitials = (name: string) => {
     .trim()
     .split(/\s+/)
     .filter((word) => /^[\p{L}\p{N}]/u.test(word))
-  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase()
-  return (words[0] ?? '').slice(0, 2).toUpperCase()
+  const [first = '', second] = words
+  if (second) return (first.charAt(0) + second.charAt(0)).toUpperCase()
+  return first.slice(0, 2).toUpperCase()
 }
 
 export const pricingLinks = [

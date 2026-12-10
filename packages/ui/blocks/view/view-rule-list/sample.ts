@@ -420,7 +420,7 @@ export const sampleRuleDetails: Partial<Record<string, RuleDetails>> = {
   }
 }
 
-export const sampleBuilderPhases: BuilderPhase[] = [
+export const sampleBuilderPhases: [BuilderPhase, ...BuilderPhase[]] = [
   {
     value: 'request',
     label: 'Request phase',

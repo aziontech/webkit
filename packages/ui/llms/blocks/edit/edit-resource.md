@@ -1428,7 +1428,8 @@ export function useDeployOnSave<T extends object>(
 
   const editAgain = () => {
     toast.dismiss(options.toastId)
-    focusField(options.fieldOrder[0])
+    const [firstField] = options.fieldOrder
+    if (firstField) focusField(firstField)
   }
 
   const draft = useSettingsDraft(record, {

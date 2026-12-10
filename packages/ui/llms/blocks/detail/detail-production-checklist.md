@@ -437,9 +437,13 @@ export const sampleSteps: ProductionChecklistStep[] = [
   }
 ]
 
-export const sampleCompletedSteps: ProductionChecklistStep[] = [
-  { ...sampleSteps[0] },
-  { ...sampleSteps[1], done: true, doneNote: 'Protected by policy-production.' },
-  { ...sampleSteps[2], done: true, doneNote: 'Serving Branded 404.' }
-]
+const completedNotes: Partial<Record<string, string>> = {
+  policy: 'Protected by policy-production.',
+  customPage: 'Serving Branded 404.'
+}
+
+export const sampleCompletedSteps: ProductionChecklistStep[] = sampleSteps.map((step) => {
+  const doneNote = completedNotes[step.id]
+  return doneNote ? { ...step, done: true, doneNote } : { ...step }
+})
 ```

@@ -721,7 +721,7 @@ export const sampleSummaryUsage = [
   { id: 'functions', label: 'Function invocations', value: '1.2M' }
 ]
 
-export const sampleSummaryTemplates: SummaryTemplate[] = [
+export const sampleSummaryTemplates: [SummaryTemplate, ...SummaryTemplate[]] = [
   {
     id: 'jwt',
     name: 'JWT',
