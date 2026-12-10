@@ -16097,7 +16097,10 @@
     "function arguments",
     "schema form in drawer",
     "criar ambiente",
-    "instância de função"
+    "instância de função",
+    "edit loading",
+    "load error in drawer",
+    "carregando instância"
    ],
    "skills": [
     "azion-ui-create-surface",
@@ -16139,6 +16142,7 @@
     "Select",
     "SettingsGroup",
     "SettingsRow",
+    "Skeleton",
     "StatusIndicator",
     "Switch",
     "Textarea",
@@ -16185,6 +16189,7 @@
     "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/switch",
     "@aziontech/ui/textarea",
@@ -16226,6 +16231,12 @@
     },
     {
      "name": "FunctionInstance"
+    },
+    {
+     "name": "InstanceLoading"
+    },
+    {
+     "name": "InstanceError"
     },
     {
      "name": "SaveError"
@@ -18890,7 +18901,10 @@
     "version loading",
     "version load error",
     "carregando versão",
-    "erro ao carregar versão"
+    "erro ao carregar versão",
+    "read-only version",
+    "read-only settings",
+    "versão somente leitura"
    ],
    "skills": [
     "azion-ui-layout",
@@ -18939,6 +18953,7 @@
     "Skeleton",
     "Spinner",
     "SplitButton",
+    "StatusIndicator",
     "Switch",
     "TableCellLink",
     "TableCellTime",
@@ -18993,6 +19008,7 @@
     "@aziontech/ui/skeleton",
     "@aziontech/ui/spinner",
     "@aziontech/ui/split-button",
+    "@aziontech/ui/status-indicator",
     "@aziontech/ui/switch",
     "@aziontech/ui/table-cell-link",
     "@aziontech/ui/table-cell-time",
@@ -19010,6 +19026,9 @@
    "variants": [
     {
      "name": "Deployed"
+    },
+    {
+     "name": "UnknownState"
     },
     {
      "name": "VersionHistory"

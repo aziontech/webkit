@@ -1911,7 +1911,7 @@ confirmation"), or the `azion-ui` MCP `search_blocks`. Read the best one with
 `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state): it copies the SFC
 into the views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the
 route entry. `npx @aziontech/ui diff <block-id>` later shows what you changed against the
-canonical block, and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you
+canonical block (`--accept` records a reviewed upstream change as the new baseline), and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you
 no longer need with its `azion-ui.blocks.json` entry, then lists the imports left to remove. Before adapting it, read the guidelines (`view`, or the `guidelines` field
 `get_block` returns): when to use the screen and when another block fits better, what each building block (A,
 B, C…) is for, do and don't, the copy rules and the accessibility rules. If "When not to use"
@@ -4926,12 +4926,12 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - Surface: app
 - Source: `blocks/create/create-drawer/create-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-drawer")`
-- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
 
-create domain; add domain; create domain form; add domain drawer; edit domain; new domain; create drawer; custom domain; criar domínio; adicionar domínio; novo domínio; create in drawer; add record; add environment; criar em gaveta; form drawer; side drawer form; add item drawer; edit drawer; dns record form; nested resource form; gaveta de formulário; adicionar registro; formulário lateral; add origin drawer; form in drawer; formulário em gaveta; nested drawer; stacked drawers; drawer on drawer; create related item; create option in select; child form; gaveta aninhada; gavetas empilhadas; criar item relacionado; add rule; create origin in drawer; build and deployment; build deployment settings; deployment settings; deployment defaults; deploy configuration; workload deployment defaults; build settings; configurações de build; configurações de deploy; implantação; create deployment settings; deployment settings drawer; criar configuração de deploy; certificate; upload certificate; tls certificate; pem; certificate expiry; certificado; importar certificado; certificado tls; create environment; environment form; ip allowlist; branch tracking; function instance; function arguments; schema form in drawer; criar ambiente; instância de função
+create domain; add domain; create domain form; add domain drawer; edit domain; new domain; create drawer; custom domain; criar domínio; adicionar domínio; novo domínio; create in drawer; add record; add environment; criar em gaveta; form drawer; side drawer form; add item drawer; edit drawer; dns record form; nested resource form; gaveta de formulário; adicionar registro; formulário lateral; add origin drawer; form in drawer; formulário em gaveta; nested drawer; stacked drawers; drawer on drawer; create related item; create option in select; child form; gaveta aninhada; gavetas empilhadas; criar item relacionado; add rule; create origin in drawer; build and deployment; build deployment settings; deployment settings; deployment defaults; deploy configuration; workload deployment defaults; build settings; configurações de build; configurações de deploy; implantação; create deployment settings; deployment settings drawer; criar configuração de deploy; certificate; upload certificate; tls certificate; pem; certificate expiry; certificado; importar certificado; certificado tls; create environment; environment form; ip allowlist; branch tracking; function instance; function arguments; schema form in drawer; criar ambiente; instância de função; edit loading; load error in drawer; carregando instância
 
 The right-side drawer that adds or edits something that only exists inside another resource: a domain, a DNS record, an environment, a variable, a rule. The user is working on the resource behind it and must keep it in view, so the form slides over the page instead of replacing it. They fill a few sections, press the one commit button and land back where they were, with the new item in the list. The drawer opens over a console page: ItemRows and NestedDrawer draw that page as a page body for `ConsoleLayout` (the layout owns the rail, the header and the `main`).
 
@@ -4974,7 +4974,7 @@ What each part takes: [blocks/create/create-drawer.md](blocks/create/create-draw
 
 The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the environments and certificates the block renders when those props are left out.
 
-The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
+The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error` (a danger `Alert` with Retry replaces the form); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
 Prop: `environments`, `connectedEnvironments`, `certificates`, `defaultValues`, `title`, `description`, `submitLabel`, `open` (`v-model:open`), `defaultOpen`, `environmentOpen` (`v-model:environment-open`), `loading`, `error`.
 
@@ -5038,6 +5038,8 @@ What each prop and event does, and the go-live code: [blocks/create/create-drawe
 - CreateEnvironment: Create environment with General, Settings, Protection and Branch tracking sections; the IP allowlist and Branch tracking switches each reveal their fields, a duplicate name or an invalid address is flagged only after Create environment. Opened from Add domain's Environment select it stacks at medium size above that drawer and selects the new environment back.
 - SaveError: Add domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Retry above the footer.
 - FunctionInstance: Add function instance (or Edit from a row) with a Function `Select`, a Name, and the arguments as a `SchemaForm` of the chosen function's schema with a Fields or JSON `ToggleGroup`; the JSON `CodeEditor` marks a parse error, and required arguments are flagged only after submit.
+- InstanceLoading: Edit function instance while the instance loads (`edit-key`, `instance-loading`): skeletons in a busy status region hold the form and Save is disabled with its reason.
+- InstanceError: the same drawer after the load failed (`instance-error`): a danger Alert with Retry replaces the form; Retry emits `retry`, and the form fills from `instances` once loading ends.
 
 ## Related
 
@@ -5050,7 +5052,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-drawe
 
 ## Variants
 
-`Default` (primary) · `AddEnvironment` · `EditDomain` · `AddRecord` · `ItemRows` · `NestedDrawer` · `DeploymentSettings` · `Certificate` · `CreateEnvironment` · `FunctionInstance` · `SaveError`. Code: [blocks/create/create-drawer.md](blocks/create/create-drawer.md), `get_block("create/create-drawer", { variant })`.
+`Default` (primary) · `AddEnvironment` · `EditDomain` · `AddRecord` · `ItemRows` · `NestedDrawer` · `DeploymentSettings` · `Certificate` · `CreateEnvironment` · `FunctionInstance` · `InstanceLoading` · `InstanceError` · `SaveError`. Code: [blocks/create/create-drawer.md](blocks/create/create-drawer.md), `get_block("create/create-drawer", { variant })`.
 
 ---
 
@@ -8308,12 +8310,12 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Alert, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
 
-version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função; version loading; version load error; carregando versão; erro ao carregar versão
+version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função; version loading; version load error; carregando versão; erro ao carregar versão; read-only version; read-only settings; versão somente leitura
 
 One version of a resource, opened from its Versions tab. The user is here to change a draft and ship it, or to read what a built version holds and redeploy it or branch a new version from it. The page keeps the version they are on in the breadcrumb, where they can switch to another, puts the version's settings in tabs, pins the state and the save or deploy action to the bottom, and opens the version history beside the work when they need to see what changed. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`. The workspace pins its own bars, so its root carries `data-layout-fill`: the layout's `main` stops scrolling, the root fills it (`h-dvh` only sizes a standalone preview) and its panes scroll.
 
@@ -8335,7 +8337,7 @@ One version of a resource, opened from its Versions tab. The user is here to cha
 - A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `Tag`, `IconButton`, `Tooltip` (required)
 - B. Workspace — `Resizable` (required)
 - C. Version tab bar — `PageTabs`, `Tabs`, `Tag`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
-- D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Link` (required)
+- D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `StatusIndicator`, `Alert`, `Tooltip`, `Skeleton`, `Link` (required)
 - E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 - F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
 - G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version)
@@ -8418,7 +8420,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Don't
 
-- Don't let a built version look editable; disable the fieldset and say Read-only.
+- Don't let a built version look editable, and don't show it as disabled controls; draw its values as text and say Read-only once, with the reason.
 - Don't size the body with `calc(100dvh - …)`.
 - Don't put Save or Deploy in the tab row or the page header.
 - Don't name a tab in the breadcrumb.
@@ -8458,7 +8460,8 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 ## States
 
 - Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
-- Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add version and Redeploy.
+- Deployed: `version-id` on the version with `state: 'deployed'`, the read-only Settings tab and the version bar offering Add version and Redeploy.
+- UnknownState: a version whose state the app could not map (`state: 'unknown'`) with a `readonly-reason`: the read-only Settings tab with that reason, a neutral Unknown state tag and no deploy action.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
@@ -8485,7 +8488,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Variants
 
-`Draft` (primary) · `Deployed` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
+`Draft` (primary) · `Deployed` · `UnknownState` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
 
 ---
 
