@@ -25,6 +25,7 @@ import preferDatePicker from './rules/prefer-date-picker.js'
 import preferDefineModel from './rules/prefer-define-model.js'
 import preferHint from './rules/prefer-hint.js'
 import preferHrefInMenuNode from './rules/prefer-href-in-menu-node.js'
+import preferTableCellCategory from './rules/prefer-table-cell-category.js'
 import preferTreeShakeableRoot from './rules/prefer-tree-shakeable-root.js'
 import preferValueControl from './rules/prefer-value-control.js'
 import requireAccessibleName from './rules/require-accessible-name.js'
@@ -71,6 +72,7 @@ const rules = {
   'prefer-hint': preferHint,
   'prefer-date-picker': preferDatePicker,
   'no-raw-id-input': noRawIdInput,
+  'prefer-table-cell-category': preferTableCellCategory,
   'require-stable-slot-forwarding': requireStableSlotForwarding
 }
 
@@ -138,6 +140,7 @@ const RECOMMENDED = {
   'prefer-hint': 'error',
   'prefer-date-picker': 'warn',
   'no-raw-id-input': 'warn',
+  'prefer-table-cell-category': 'error',
   'require-stable-slot-forwarding': 'error'
 }
 

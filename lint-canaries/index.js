@@ -126,6 +126,10 @@ const ESLINT_CANARIES = [
   {
     file: 'eslint/azion-ui/no-physical-direction-gradient.vue',
     rule: 'azion-ui/no-physical-direction'
+  },
+  {
+    file: 'eslint/azion-ui/prefer-table-cell-category.vue',
+    rule: 'azion-ui/prefer-table-cell-category'
   }
 ]
 
