@@ -99,7 +99,10 @@ Each variant is the same screen in another state: `get_block("page/page-home", {
 </script>
 
 <template>
-  <SitePage v-bind="page" />
+  <SitePage
+    data-block="page/page-home"
+    v-bind="page"
+  />
 </template>
 ```
 

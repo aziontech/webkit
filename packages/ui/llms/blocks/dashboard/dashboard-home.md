@@ -398,6 +398,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
 <template>
   <div
+    data-block="dashboard/dashboard-home"
     v-if="!firstAccess"
     data-layout-fill
     class="layout-column layout-boundary relative flex h-dvh flex-col justify-center-safe overflow-y-auto xl:justify-start"
@@ -444,6 +445,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   </div>
 
   <HomeFirstAccess
+    data-block="dashboard/dashboard-home"
     v-else
     :greeting="greeting"
     :name="name"

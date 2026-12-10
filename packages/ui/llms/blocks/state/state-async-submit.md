@@ -247,7 +247,10 @@ Each variant is the same screen in another state: `get_block("state/state-async-
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="state/state-async-submit"
+    class="layout-boundary"
+  >
     <div class="layout-column-focused flex min-h-full flex-col">
       <PageHeader
         title="Deploy web-app"

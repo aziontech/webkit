@@ -278,7 +278,10 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
+  <div
+    data-block="create/create-deploy-template"
+    class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)"
+  >
     <AppHeader aria-label="Console">
       <AppHeader.Start>
         <IconButton

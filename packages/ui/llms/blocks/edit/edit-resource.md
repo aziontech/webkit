@@ -323,7 +323,6 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
   const baseline = ref(JSON.stringify(record.value))
   Object.assign(form, copyOf({ ...record.value, ...props.defaultDraft }))
   const dirty = computed(() => JSON.stringify(form) !== baseline.value)
-  const SAVE_TOAST = 'resource-save'
 
   const freshness = ref<'conflict' | 'reloaded' | null>(props.stale ? 'conflict' : null)
   const overwriteOpen = ref(false)
@@ -384,7 +383,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
   }
 
   const submit = async (event: Event) => {
-    toast.dismiss(SAVE_TOAST)
+    toast.dismiss('resource-save')
     emit('submit', event, copyOf(form))
     await nextTick()
     if (props.loading || props.error) return
@@ -399,7 +398,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
 
   const showFailure = () => {
     toast.error("The project settings weren't saved.", {
-      id: SAVE_TOAST,
+      id: 'resource-save',
       description: props.error,
       action: { label: 'Retry', onClick: (event: MouseEvent) => save(event) }
     })
@@ -434,7 +433,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
@@ -1592,7 +1594,10 @@ export function useDeployOnSave<T extends object>(
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -1892,6 +1897,7 @@ export function useDeployOnSave<T extends object>(
 
 <template>
   <SettingsTabPage
+    data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="samplePolicyTabs"
     title="Settings"
@@ -2279,7 +2285,10 @@ export const ttlDuration = (
 </script>
 
 <template>
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 min-w-0 flex-1 flex-col"
+  >
     <form
       class="flex min-h-0 min-w-0 flex-1 flex-col"
       aria-label="Cache settings"
@@ -2978,6 +2987,7 @@ export const ttlDuration = (
 
 <template>
   <form
+    data-block="edit/edit-resource"
     class="flex min-h-0 min-w-0 flex-1 flex-col"
     aria-label="Data stream settings"
     novalidate
@@ -4129,7 +4139,10 @@ export const ttlDuration = (
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <DeployableEnvironmentSwitcher />
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="shownTab">
@@ -4544,7 +4557,10 @@ export const ttlDuration = (
 </script>
 
 <template>
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 min-w-0 flex-1 flex-col"
+  >
     <form
       class="flex min-h-0 min-w-0 flex-1 flex-col"
       aria-label="Protocol settings"
@@ -5012,6 +5028,7 @@ export const ttlDuration = (
 
 <template>
   <form
+    data-block="edit/edit-resource"
     class="flex min-h-0 min-w-0 flex-1 flex-col"
     aria-label="access list settings"
     novalidate
@@ -5359,6 +5376,7 @@ export const ttlDuration = (
 
 <template>
   <SettingsTabPage
+    data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="tabs"
     title="Main settings"

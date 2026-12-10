@@ -387,7 +387,10 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
 </script>
 
 <template>
-  <CustomerClock :now="clock">
+  <CustomerClock
+    data-block="detail/detail-customer"
+    :now="clock"
+  >
     <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-col">
       <PageHeader :title="customer?.name ?? 'Customer'">
         <template #icon>

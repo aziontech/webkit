@@ -413,6 +413,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
 
 <template>
   <section
+    data-block="ai/ai-action-approval"
     aria-labelledby="ai-approval-title"
     class="flex min-h-0 w-full grow basis-0 flex-col"
   >

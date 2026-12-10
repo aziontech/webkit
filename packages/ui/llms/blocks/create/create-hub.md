@@ -283,7 +283,10 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="create/create-hub"
+    :now="clock"
+  >
     <div class="flex h-dvh flex-col bg-(--bg-canvas)">
       <AppHeader aria-label="Console">
         <AppHeader.Start>

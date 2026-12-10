@@ -229,6 +229,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
 
 <template>
   <DocLayout
+    data-block="shell/shell-docs"
     :navigation="navigation"
     :active-id="activeId()"
     :sections="sections"

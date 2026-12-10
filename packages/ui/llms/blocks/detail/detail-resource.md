@@ -288,7 +288,10 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    data-block="detail/detail-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
     <h1 class="sr-only">{{ resource.name }}</h1>
     <ResourceTabBar
       v-model="activeTab"
@@ -1632,7 +1635,10 @@ jobs:
 </script>
 
 <template>
-  <Card :padded="false">
+  <Card
+    data-block="detail/detail-resource"
+    :padded="false"
+  >
     <template #default>
       <SummarySubjectBand
         icon="az az-globe"
@@ -2488,7 +2494,10 @@ jobs:
 </script>
 
 <template>
-  <Card :padded="false">
+  <Card
+    data-block="detail/detail-resource"
+    :padded="false"
+  >
     <template #default>
       <SummarySubjectBand
         icon="az az-globe"

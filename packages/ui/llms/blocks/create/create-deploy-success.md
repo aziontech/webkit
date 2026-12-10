@@ -220,7 +220,10 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-deploy-success"
+    class="flex min-h-dvh flex-col bg-(--bg-canvas)"
+  >
     <div class="flex min-h-full flex-1 flex-col pb-(--layout-section-gap)">
       <div
         class="layout-column-form layout-boundary-inline flex min-w-0 flex-1 flex-col pt-(--layout-section-gap)"

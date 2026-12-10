@@ -103,6 +103,7 @@ Each variant is the same screen in another state: `get_block("page/page-blog", {
 
 <template>
   <SitePage
+    data-block="page/page-blog"
     v-bind="page"
     @submit="(event, payload) => emit('submit', event, payload)"
   />

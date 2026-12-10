@@ -482,7 +482,10 @@ Each variant is the same screen in another state: `get_block("create/create-tick
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-ticket"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <TicketCreationHeader @back="onCancel" />
 
     <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">

@@ -214,6 +214,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
 
 <template>
   <ConfirmDialog
+    data-block="edit/edit-delete-dialog"
     v-model:open="open"
     title="Delete resource"
     size="medium"

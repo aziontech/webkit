@@ -480,7 +480,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
 </script>
 
 <template>
-  <ConfigProvider :now="clock">
+  <ConfigProvider
+    data-block="edit/edit-variables"
+    :now="clock"
+  >
     <div class="layout-column layout-boundary flex flex-col">
       <PageHeader
         title="Variables"

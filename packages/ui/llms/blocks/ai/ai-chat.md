@@ -608,9 +608,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
   const welcome = computed(() => !turns.value.length && !props.hydrating)
   const last = computed(() => turns.value[turns.value.length - 1])
   const failure = computed(() => failureText(props.error))
-  const waiting = computed(
-    () => (props.loading || Boolean(failure.value)) && last.value?.role === 'user'
-  )
+  const waiting = computed(() => (props.loading || !!failure.value) && last.value?.role === 'user')
 
   function statusOf(turn: AiChatMessage): ChatMessageStatus {
     if (turn.role === 'user' || turn !== last.value) return 'success'
@@ -688,6 +686,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
 
 <template>
   <section
+    data-block="ai/ai-chat"
     aria-labelledby="ai-chat-title"
     data-layout-fill
     class="flex min-h-0 w-full grow basis-0 [--conversation-scroll-top:--spacing(16)]"

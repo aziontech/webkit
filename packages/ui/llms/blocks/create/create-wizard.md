@@ -459,6 +459,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
 
 <template>
   <WizardFrame
+    data-block="create/create-wizard"
     v-model="stepIndex"
     back-label="Back to access lists"
     :breadcrumb="breadcrumb"

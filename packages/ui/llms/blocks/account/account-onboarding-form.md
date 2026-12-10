@@ -481,7 +481,10 @@ Each variant is the same screen in another state: `get_block("account/account-on
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
+  <div
+    data-block="account/account-onboarding-form"
+    class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)"
+  >
     <AppHeader
       aria-label="Console"
       class="shrink-0"

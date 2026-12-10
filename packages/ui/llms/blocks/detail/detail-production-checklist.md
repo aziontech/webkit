@@ -226,6 +226,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-prod
 
 <template>
   <Card
+    data-block="detail/detail-production-checklist"
     :padded="false"
     :data-complete="complete || null"
   >
@@ -303,6 +304,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-prod
   </Card>
 
   <Drawer
+    data-block="detail/detail-production-checklist"
     v-model:open="open"
     size="large"
     side="end"

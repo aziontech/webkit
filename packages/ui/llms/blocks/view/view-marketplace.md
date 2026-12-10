@@ -417,7 +417,10 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-marketplace"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Marketplace"
@@ -851,7 +854,10 @@ export const sampleWaitingRoomSettings = {
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-marketplace"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <nav
         aria-label="Breadcrumb"
@@ -1443,7 +1449,10 @@ export const sampleWaitingRoomSettings = {
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-marketplace"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <nav
         aria-label="Breadcrumb"

@@ -367,12 +367,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
         ? `${teamsLabel(next)}. Access changes on their next request.`
         : 'They keep their seat but lose every permission until a team is added.',
       id: `teams-${user.id}`,
-      actions: [
-        {
-          label: 'Undo',
-          onClick: () => changeTeams(user.id, before)
-        }
-      ]
+      actions: [{ label: 'Undo', onClick: () => changeTeams(user.id, before) }]
     })
   }
 
@@ -484,7 +479,10 @@ Each variant is the same screen in another state: `get_block("account/account-us
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-users"
+    class="layout-boundary"
+  >
     <div class="layout-column flex flex-col">
       <PageHeader
         title="Users"

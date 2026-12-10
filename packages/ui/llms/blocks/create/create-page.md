@@ -344,7 +344,10 @@ Each variant is the same screen in another state: `get_block("create/create-page
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-page"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <AppHeader aria-label="Console">
       <AppHeader.Start>
         <IconButton

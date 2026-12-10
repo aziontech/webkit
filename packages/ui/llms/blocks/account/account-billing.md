@@ -410,7 +410,10 @@ Each variant is the same screen in another state: `get_block("account/account-bi
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="account/account-billing"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Billing"

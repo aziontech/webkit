@@ -628,6 +628,7 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
 
 <template>
   <SignInFrame
+    data-block="auth/auth-sign-in"
     :home-href="homeHref"
     :docs-href="docsHref"
     :labels="copy"
@@ -953,6 +954,7 @@ export const recoveryCodes = [
 
 <template>
   <SignInFrame
+    data-block="auth/auth-sign-in"
     :home-href="homeHref"
     :docs-href="docsHref"
   >
@@ -1504,7 +1506,10 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
+  <div
+    data-block="auth/auth-sign-in"
+    class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)"
+  >
     <AppHeader
       :aria-label="labels.console"
       class="shrink-0"

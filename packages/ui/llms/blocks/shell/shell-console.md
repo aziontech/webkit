@@ -245,6 +245,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
 
 <template>
   <ConsoleLayoutRoot
+    data-block="shell/shell-console"
     :navigation="navigation"
     :account="account"
     active-id="applications"

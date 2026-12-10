@@ -270,7 +270,10 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-card"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Applications"

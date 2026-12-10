@@ -502,17 +502,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const statusCodes = computed(() => fallback(props.statusSeries, sampleStatusSeries, []))
   const countryRows = computed(() => fallback(props.countries, sampleCountries, []))
   const countryLabels = computed(() => countryRows.value.map((row) => row.country))
-  const countryRequests = computed<ChartSeries[]>(() =>
-    countryRows.value.length
-      ? [
-          {
-            id: 'requests',
-            name: 'Requests by country',
-            values: countryRows.value.map((row) => row.requests)
-          }
-        ]
-      : []
-  )
+  const countryRequests = computed<ChartSeries[]>(() => {
+    const values = countryRows.value.map((row) => row.requests)
+    return values.length ? [{ id: 'requests', name: 'Requests by country', values }] : []
+  })
   const hosts = computed(() => fallback(props.hosts, sampleHosts, []))
   const range = computed(() => props.range ?? sampleRange)
 
@@ -613,7 +606,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="dashboard/dashboard-analytics"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PeriodHeader
         v-model:period="period"

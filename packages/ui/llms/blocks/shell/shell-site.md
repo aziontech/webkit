@@ -147,6 +147,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-site",
 
 <template>
   <SiteLayout
+    data-block="shell/shell-site"
     :navigation="navigation"
     :footer="footer"
     search-placeholder="Search azion.com"

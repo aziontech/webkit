@@ -221,6 +221,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
 
 <template>
   <LogViewer.Steps
+    data-block="detail/detail-deployment-logs"
     v-model:view="view"
     v-model:open-step="openStep"
     :steps="steps"

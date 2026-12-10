@@ -3,6 +3,9 @@
   {
    "name": "Firewall",
    "summary": "A firewall's rules: one Request phase, five rules and no locked rule, so every rule moves; the page says rules run until one refuses the request.",
+   "products": [
+    "Firewall"
+   ],
    "file": "blocks/view/view-rule-list/variants/firewall.vue"
   },
   {
