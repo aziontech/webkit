@@ -18,7 +18,6 @@
   "create/create-drawer",
   "create/create-page",
   "create/create-wizard",
-  "dashboard/dashboard-alerts",
   "dashboard/dashboard-breakdown",
   "detail/detail-customer",
   "detail/detail-deployment-logs",

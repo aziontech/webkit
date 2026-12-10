@@ -10,7 +10,7 @@
       raised: { value: 0, delta: null },
       'false-positives': { value: 0, delta: null }
     }"
-    :labels="[]"
+    :periods="[]"
     :series="[]"
     :open-by-level="[]"
     :types="[]"

@@ -27,6 +27,7 @@
   },
   "files": [
     "sample.ts",
+    "alerts-copy.ts",
     "parts/alerts-card.vue",
     "parts/entity-table.vue",
     "parts/open-alert-table.vue",

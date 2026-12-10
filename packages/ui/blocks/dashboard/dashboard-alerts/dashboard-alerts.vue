@@ -13,6 +13,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
+  import { ALERTS_COPY, type AlertsCopy } from './alerts-copy'
   import AlertsCard from './parts/alerts-card.vue'
   import EntityTable from './parts/entity-table.vue'
   import OpenAlertTable from './parts/open-alert-table.vue'
@@ -21,8 +22,8 @@
     sampleAlerts,
     sampleEntities,
     sampleKpis,
-    sampleLabels,
     sampleOpenByLevel,
+    samplePeriods,
     sampleSeries,
     sampleTypes
   } from './sample'
@@ -86,11 +87,14 @@
     status: AlertsDashboardAlertStatus
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type AlertsDashboardLabels = Partial<AlertsCopy>
+
   export interface AlertsDashboardProps {
     /** The summary tile figures. Left out, the sample renders. */
     kpis?: AlertsDashboardKpis
-    /** The day labels of Alerts per day. Left out, the sample renders. */
-    labels?: string[]
+    /** The days of Alerts per day, one per point of each series. Left out, the sample renders. */
+    periods?: string[]
     /** Alerts per day, one series per severity level. Left out, the sample renders. */
     series?: ChartSeries[]
     /** Open alerts by severity level. Left out, the sample renders. */
@@ -105,18 +109,21 @@
     loading?: boolean
     /** Why the period could not load, after the name of each region in its danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AlertsDashboardLabels
   }
 
   const props = withDefaults(defineProps<AlertsDashboardProps>(), {
     kpis: undefined,
-    labels: undefined,
+    periods: undefined,
     series: undefined,
     openByLevel: undefined,
     types: undefined,
     entities: undefined,
     alerts: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -127,64 +134,54 @@
 
   type FigureFormat = 'count' | 'percentage'
 
-  const comparison = 'vs previous period'
   const activeIndex = ref<number | null>(null)
 
-  const periods = [
-    {
-      value: '7d',
-      label: 'Last 7 days'
-    },
-    {
-      value: '30d',
-      label: 'Last 30 days'
-    },
-    {
-      value: '90d',
-      label: 'Last 90 days'
-    }
-  ]
+  const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
+
+  const periodOptions = computed(() => [
+    { value: '7d', label: copy.value.last7Days },
+    { value: '30d', label: copy.value.last30Days },
+    { value: '90d', label: copy.value.last90Days }
+  ])
 
   const periodPhrase = computed(
     () =>
-      periods.find((option) => option.value === period.value)?.label.toLowerCase() ?? 'this period'
+      periodOptions.value.find((option) => option.value === period.value)?.label.toLowerCase() ??
+      copy.value.thisPeriod
   )
 
-  const tiles: {
-    metric: AlertsDashboardMetric
-    label: string
-    description: string
-    format: FigureFormat
-  }[] = [
+  const tiles = computed<
     {
-      metric: 'open',
-      label: 'Open',
-      description: 'Alerts nobody has closed yet, at any severity.',
-      format: 'count'
-    },
+      metric: AlertsDashboardMetric
+      label: string
+      description: string
+      format: FigureFormat
+    }[]
+  >(() => [
+    { metric: 'open', label: copy.value.open, description: copy.value.openHint, format: 'count' },
     {
       metric: 'critical-high',
-      label: 'Critical or high open',
-      description: 'Open alerts at the two highest severity levels.',
+      label: copy.value.criticalHighOpen,
+      description: copy.value.criticalHighOpenHint,
       format: 'count'
     },
     {
       metric: 'raised',
-      label: 'Alerts in the period',
-      description: 'Every alert raised in the period, open or closed.',
+      label: copy.value.raised,
+      description: copy.value.raisedHint,
       format: 'count'
     },
     {
       metric: 'false-positives',
-      label: 'False positives',
-      description: 'Share of the alerts closed in the period that were marked as false positives.',
+      label: copy.value.falsePositives,
+      description: copy.value.falsePositivesHint,
       format: 'percentage'
     }
-  ]
+  ])
 
   const blocked = computed(() => props.loading || props.error !== '')
   const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
-  const labels = computed(() => props.labels ?? (blocked.value ? [] : sampleLabels))
+  const chartPeriods = computed(() => props.periods ?? (blocked.value ? [] : samplePeriods))
   const series = computed(() => props.series ?? (blocked.value ? [] : sampleSeries))
   const openByLevel = computed(() => props.openByLevel ?? (blocked.value ? [] : sampleOpenByLevel))
   const types = computed(() => props.types ?? (blocked.value ? [] : sampleTypes))
@@ -221,21 +218,22 @@
   <div class="layout-boundary">
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Alerts"
-        description="What is open, how severe it is, what kind it is and who is involved."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <div class="shrink-0">
             <Select
-              :options="periods"
+              :options="periodOptions"
               variant="ghost"
               v-model="period"
               size="medium"
               :display-value="
-                (value) => periods.find((option) => option.value === value)?.label ?? String(value)
+                (value) =>
+                  periodOptions.find((option) => option.value === value)?.label ?? String(value)
               "
             >
-              <Select.Trigger aria-label="Period" />
+              <Select.Trigger :aria-label="copy.period" />
               <Select.Content />
             </Select>
           </div>
@@ -244,13 +242,13 @@
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the alerts. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-alerts__error"
         @action="retry"
       />
 
-      <section aria-label="Summary">
+      <section :aria-label="copy.summary">
         <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4">
           <li
             v-for="tile in tiles"
@@ -262,7 +260,7 @@
               :value="kpis[tile.metric]?.value ?? null"
               :format-value="formatters[tile.format]"
               :delta="kpis[tile.metric]?.delta ?? null"
-              :delta-label="comparison"
+              :delta-label="copy.comparison"
               inverse
               :loading="loading"
               :error="error"
@@ -279,8 +277,8 @@
         v-if="nothing"
         bordered
         icon="az az-bell"
-        :title="`No alerts in the ${periodPhrase}`"
-        description="Alerts appear here when a detection rule flags a user, a device or a service account."
+        :title="copy.emptyTitle(periodPhrase)"
+        :description="copy.emptyDescription"
         data-testid="dashboard-alerts__empty"
       >
         <template
@@ -288,7 +286,7 @@
           #actions
         >
           <Button
-            label="Show the last 90 days"
+            :label="copy.showLast90Days"
             variant="outline"
             size="medium"
             @click="period = '90d'"
@@ -302,19 +300,19 @@
       >
         <AlertsCard
           :span="8"
-          title="Alerts per day"
-          hint="Alerts raised each day, stacked by severity level."
-          region="alerts per day"
+          :title="copy.alertsPerDay"
+          :hint="copy.alertsPerDayHint"
+          :region="copy.alertsPerDayRegion"
           :error="error"
         >
           <Chart
             v-model:active-index="activeIndex"
             :series="series"
-            :labels="labels"
+            :labels="chartPeriods"
             :format-value="formatters.count"
             :height="240"
-            empty-title="No alerts in this period"
-            :empty-description="`Nothing was raised in the ${periodPhrase}. Select a longer period.`"
+            :empty-title="copy.noAlertsInPeriod"
+            :empty-description="copy.alertsPerDayEmpty(periodPhrase)"
             :loading="loading"
           >
             <Chart.Grid />
@@ -334,47 +332,50 @@
           :levels="openByLevel"
           :loading="loading"
           :error="error"
+          :labels="labels"
         />
 
         <AlertsCard
           :span="4"
-          title="By type"
-          hint="Alerts raised in the period, by the kind of behavior that raised them."
-          region="alerts by type"
+          :title="copy.byType"
+          :hint="copy.byTypeHint"
+          :region="copy.byTypeRegion"
           :error="error"
         >
           <BarList
             :items="types"
             :format-value="formatters.count"
-            empty-title="No alerts in this period"
+            :empty-title="copy.noAlertsInPeriod"
             :loading="loading"
-            aria-label="Alerts by type"
+            :aria-label="copy.byTypeList"
           />
         </AlertsCard>
 
         <AlertsCard
           :span="8"
-          title="Highest risk"
-          hint="The entities with the highest risk score, from the severity and number of their open alerts."
-          region="highest risk"
+          :title="copy.highestRisk"
+          :hint="copy.highestRiskHint"
+          :region="copy.highestRiskRegion"
           :error="error"
         >
           <EntityTable
             :entities="entities"
             :loading="loading"
+            :labels="labels"
           />
         </AlertsCard>
 
         <AlertsCard
           :span="12"
-          title="Open alerts"
-          hint="Every open alert, most severe first."
-          region="open alerts"
+          :title="copy.openAlerts"
+          :hint="copy.openAlertsHint"
+          :region="copy.openAlertsRegion"
           :error="error"
         >
           <OpenAlertTable
             :alerts="alerts"
             :loading="loading"
+            :labels="labels"
           />
         </AlertsCard>
       </div>

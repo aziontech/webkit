@@ -5,6 +5,7 @@
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
+  import { ALERTS_COPY, type AlertsCopy } from '../alerts-copy'
   import type { AlertsDashboardEntity } from '../dashboard-alerts.vue'
 
   export interface EntityTableProps {
@@ -12,11 +13,18 @@
     entities: AlertsDashboardEntity[]
     /** The period is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AlertsCopy>
   }
 
-  const props = withDefaults(defineProps<EntityTableProps>(), { loading: false })
+  const props = withDefaults(defineProps<EntityTableProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
   const TOP_ENTITIES = 6
+
+  const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
 
   const rows = computed<AlertsDashboardEntity[]>(() =>
     props.loading && !props.entities.length
@@ -31,35 +39,35 @@
       : props.entities.slice(0, TOP_ENTITIES)
   )
 
-  const entityColumns: TableColumn[] = [
+  const entityColumns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'name',
-      header: 'Entity',
+      header: copy.value.entityColumn,
       align: 'start',
       principal: true,
       grow: 2
     },
     {
       accessorKey: 'type',
-      header: 'Type',
+      header: copy.value.typeColumn,
       align: 'start',
       minWidth: 136
     },
     {
       accessorKey: 'score',
-      header: 'Risk score',
+      header: copy.value.riskScoreColumn,
       align: 'start',
       sortable: true,
       minWidth: 160
     },
     {
       accessorKey: 'alerts',
-      header: 'Open alerts',
+      header: copy.value.openAlertsColumn,
       align: 'end',
       sortable: true,
       minWidth: 104
     }
-  ]
+  ])
 </script>
 
 <template>
@@ -67,7 +75,7 @@
     v-if="loading || entities.length"
     :data="rows"
     :columns="entityColumns"
-    aria-label="Highest risk"
+    :aria-label="copy.highestRisk"
     row-key="id"
     sortable
     density="compact"
@@ -95,7 +103,7 @@
     v-else
     size="small"
     icon="az az-users"
-    title="No entities at risk yet"
-    description="Entities appear here once an alert names them."
+    :title="copy.noEntitiesTitle"
+    :description="copy.noEntitiesDescription"
   />
 </template>
