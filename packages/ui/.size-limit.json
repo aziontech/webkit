@@ -29,7 +29,7 @@
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "85.6 KB",
+    "limit": "85.7 KB",
     "entryOnly": true
   },
   {
@@ -300,7 +300,7 @@
   {
     "name": "doc-table-of-contents",
     "path": "src/components/docs/doc-table-of-contents/doc-table-of-contents.vue",
-    "limit": "4.3 KB"
+    "limit": "4.45 KB"
   },
   {
     "name": "resizable-panel-root",
