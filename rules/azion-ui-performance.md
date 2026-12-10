@@ -44,3 +44,21 @@ const Dialog = defineAsyncComponent(() => import('@aziontech/ui/dialog'))
 ```
 
 This keeps the overlay out of the initial bundle until it is actually opened.
+
+## Keep large composed lists cheap
+
+When you write the rows of a large list yourself (`Table.Row`, `Item`, `NavigationMenu.Item` in a `v-for`), Vue re-renders every row whose content reads the loop variable each time the list's slot renders again, for example when one row's `selected` changes. One selection in a 1,000-row composed `Table` re-renders 2,001 components.
+
+- Give the records to the data-driven component (`DataTable`, `CardList`, `Select` `options`, `DropdownMenu` `items`): it re-renders only the row that changed.
+- Or memoize each row on what changes it, so one selection re-renders one row (3 components):
+
+```vue
+<Table.Row
+  v-for="row in rows"
+  :key="row.id"
+  v-memo="[selectedKeys.includes(row.id)]"
+  :selected="selectedKeys.includes(row.id)"
+>
+  <Table.Cell>{{ row.name }}</Table.Cell>
+</Table.Row>
+```
