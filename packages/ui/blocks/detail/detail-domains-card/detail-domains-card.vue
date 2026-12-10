@@ -8,7 +8,7 @@
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
   import { sampleDomains } from './sample'
@@ -91,10 +91,7 @@
           :loading="loading"
         >
           <template #cell-environment="{ value }">
-            <Tag
-              v-if="value"
-              severity="neutral"
-              size="medium"
+            <TableCellCategory
               icon="az az-layers"
               :label="value"
             />

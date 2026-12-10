@@ -26,9 +26,9 @@ A short list of the things one resource is attached to, shown in place inside it
 
 A data-driven `DataTable :bordered="false"` given `:data`, `:columns` and `row-key`, one row per attached record, each cell rendered through a `#cell-<accessorKey>` slot. The first column is `principal` and carries the record's name (the domain). The last column is `type: 'action'` with no header text. No sorting, search or paging: if the list needs them, it is a record table instead. It sets `stackable`: on a phone each domain becomes a card with its environment, policy and certificate under the name, so the environment is never cut under the actions column.
 
-### C. Environment chip — `Tag` (optional)
+### C. Environment chip — `TableCellCategory` (optional)
 
-One chip per row, following `skills/azion-ui-tables`: Environment is a `Tag` with `severity="neutral"`, `size="medium"`, `rounded` and the layers glyph. Policy is plain text and Certificate is the verified glyph beside plain text, so the row keeps one chip. A record without an environment leaves its Environment and Policy cells empty instead of printing a placeholder.
+One chip per row, following `skills/azion-ui-tables`: Environment is a `TableCellCategory` with the layers glyph (one neutral severity, so no environment reads as a status). Policy is plain text and Certificate is the verified glyph beside plain text, so the row keeps one chip. A record without an environment leaves its Environment and Policy cells empty instead of printing a placeholder.
 
 ### D. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
@@ -87,7 +87,7 @@ Then delete `sample.ts` and its import.
 ## Do
 
 - Keep the card unpadded and the table borderless, so there is one border around the whole list.
-- Keep one chip per row: the Environment `Tag` (neutral, medium); every other attribute is plain text, with a glyph where it helps.
+- Keep one chip per row: the Environment `TableCellCategory`; every other attribute is plain text, with a glyph where it helps.
 - Leave a cell empty when the attribute does not apply to that record.
 - Hide the row menu on records the user cannot change, rather than showing disabled options.
 - Count the records in the footer with the right singular or plural noun.

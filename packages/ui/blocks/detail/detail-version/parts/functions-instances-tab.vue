@@ -11,11 +11,13 @@
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { matchesText } from '@aziontech/ui/use-collection'
+  import { useReferenceLabels } from '@aziontech/ui/use-reference-labels'
   import { computed, reactive, ref, watch } from 'vue'
 
   import {
@@ -43,6 +45,12 @@
   const instances = ref<FunctionInstance[]>(
     sampleFunctionInstances.map((instance) => ({ ...instance, args: { ...instance.args } }))
   )
+
+  const functionNames = useReferenceLabels({
+    ids: () => instances.value.map((instance) => instance.functionId),
+    noun: 'function',
+    known: () => functionOptions.map((option) => ({ id: option.value, label: option.label }))
+  })
 
   const search = ref('')
   const tableEl = ref<TableExposed | null>(null)
@@ -196,7 +204,15 @@
                   </Button>
                 </template>
                 <template #cell-functionId="{ value }">
-                  <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+                  <StatusIndicator
+                    v-if="functionNames.stateOf(value) === 'missing'"
+                    severity="warning"
+                    :label="functionNames.labelOf(value)"
+                  />
+                  <div
+                    v-else
+                    class="flex min-w-0 items-center gap-(--spacing-xs)"
+                  >
                     <Tooltip content="JavaScript">
                       <i
                         class="az-color az-javascript shrink-0 text-body-lg"
@@ -205,7 +221,7 @@
                       />
                     </Tooltip>
                     <TableCellLink
-                      :label="value"
+                      :label="functionNames.labelOf(value)"
                       :href="`/functions/${value}`"
                     />
                   </div>

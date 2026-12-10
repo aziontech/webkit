@@ -13,9 +13,9 @@
   import PageHeader from '@aziontech/ui/page-header'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { UseCollectionReturn } from '@aziontech/ui/use-collection'
   import { ref } from 'vue'
@@ -177,11 +177,7 @@
                   />
                 </template>
                 <template #cell-type="{ value }">
-                  <Tag
-                    :label="value"
-                    severity="neutral"
-                    size="medium"
-                  />
+                  <TableCellCategory :label="value" />
                 </template>
                 <template #cell-value="{ value }">
                   <TableCellLink

@@ -95,10 +95,10 @@ Open alerts leads every row with its `SeverityTag` and sorts from critical to in
 Figures use tabular numbers. Both tables set `stackable`: on a phone each row becomes a card of
 label and value lines, so the deciding figure never sits off-screen.
 
-### M. Alert status — `TableCellStatus`, `Tag` (required)
+### M. Alert status — `TableCellStatus`, `TableCellCategory` (required)
 
 The status of an alert in the Open alerts table (`Open`, `Investigating`). It is a state,
-so it is a `TableCellStatus` (one semantic `Tag`), separate from severity. The alert type beside it stays a plain neutral `Tag`: it is a category, not a state.
+so it is a `TableCellStatus` (one semantic chip), separate from severity. The alert type beside it is a `TableCellCategory`: it is a category, not a state.
 
 ### N. Load failure — `Alert` (required)
 

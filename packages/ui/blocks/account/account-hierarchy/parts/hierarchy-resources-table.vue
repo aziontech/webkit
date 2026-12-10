@@ -6,12 +6,12 @@
   import Hint from '@aziontech/ui/hint'
   import { type TableColumn } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTags from '@aziontech/ui/table-cell-tags'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import TableFooter from '@aziontech/ui/table-footer'
-  import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
@@ -127,12 +127,9 @@
           >
         </template>
         <template #cell-type="{ value }">
-          <Tag
+          <TableCellCategory
             :label="types[value].label"
             :icon="types[value].icon"
-            :variant="types[value].variant"
-            :severity="types[value].severity"
-            size="small"
           />
         </template>
         <template #cell-lastAccessed="{ value }">

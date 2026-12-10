@@ -5,7 +5,7 @@
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import SettingsGroup from '@aziontech/ui/settings-group'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tooltip from '@aziontech/ui/tooltip'
 
   import {
@@ -41,10 +41,7 @@
             :bordered="false"
           >
             <template #cell-environment="{ value }">
-              <Tag
-                v-if="value"
-                severity="neutral"
-                size="medium"
+              <TableCellCategory
                 icon="az az-layers"
                 :label="value"
               />

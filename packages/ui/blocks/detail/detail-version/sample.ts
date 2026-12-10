@@ -248,6 +248,15 @@ export const sampleFunctionInstances: FunctionInstance[] = [
     active: false,
     author: 'Alex Morgan',
     modifiedAt: '2026-10-27T12:00:00Z'
+  },
+  {
+    id: '5204',
+    name: 'country-redirect',
+    functionId: 'geo-redirect',
+    args: { fallback: 'https://example.com/' },
+    active: false,
+    author: 'Sam Lee',
+    modifiedAt: '2026-10-12T09:00:00Z'
   }
 ]
 

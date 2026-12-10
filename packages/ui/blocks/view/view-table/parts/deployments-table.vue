@@ -11,6 +11,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -21,7 +22,7 @@
   } from '@aziontech/ui/use-collection'
   import { ref } from 'vue'
 
-  import { type Deployment, DEPLOYMENT_STATUS, environmentSeverity } from '../lib/deployments'
+  import { type Deployment, DEPLOYMENT_STATUS } from '../lib/deployments'
 
   defineProps<{
     tableProps: CollectionTableProps<Deployment, TableColumn>
@@ -99,11 +100,7 @@
       />
     </template>
     <template #cell-environment="{ value }">
-      <Tag
-        :label="value"
-        :severity="environmentSeverity(value)"
-        size="medium"
-      />
+      <TableCellCategory :label="value" />
     </template>
     <template #cell-deployedAt="{ row }">
       <TableCellTime
