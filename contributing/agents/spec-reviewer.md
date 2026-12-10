@@ -63,7 +63,7 @@ not apply is `pass` with the reason (e.g. "no built-in strings").
 5. **Internationalization.** `## Internationalization` lists every built-in string (visible text,
    `aria-label`, live-region text, placeholder) as a message key with its English source and the
    override prop. Keys sit in the camelCase component namespace (`naming.md` § 13; shared words in
-   `common`) and will go into `src/locales/en.ts`, `pt-BR.ts` and `es.ts`. No string is hard-coded
+   `common`) and will go into `src/locales/en/<component>.ts`, `pt-BR.ts` and `es.ts`. No string is hard-coded
    in the description of the markup. Dates, numbers, currency, relative time and plurals use `Intl`
    with the provider locale; a language is named by its BCP 47 tag (LS-TAG).
 6. **Right-to-left.** `## Right-to-left` commits to logical utilities only, lists mirrored and

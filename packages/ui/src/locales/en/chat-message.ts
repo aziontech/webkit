@@ -1,0 +1,23 @@
+export const chatMessage = {
+  user: 'You',
+  assistant: 'AI assistant',
+  system: 'System',
+  labelWithTime: '{author} at {time}',
+  actions: 'Message actions',
+  error: 'The response could not be generated.',
+  retry: 'Try again',
+  goodResponse: 'Good response',
+  badResponse: 'Bad response',
+  feedback: 'Feedback',
+  feedbackSubmitting: 'Submitting feedback',
+  feedbackThanks: 'Thanks for your feedback',
+  readAloud: 'Read aloud',
+  stopReading: 'Stop reading',
+  share: 'Share',
+  more: 'More actions',
+  branch: 'Branch in new chat',
+  edit: 'Edit message',
+  editField: 'Edit your message',
+  cancel: 'Cancel',
+  send: 'Send'
+} as const

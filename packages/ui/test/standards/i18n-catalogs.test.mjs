@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -12,15 +12,43 @@ function leaves(catalog, prefix = '') {
   )
 }
 
+const ENGLISH = join(MESSAGES, 'en')
+const englishFiles = readdirSync(ENGLISH).filter((f) => f.endsWith('.ts'))
+const camel = (kebab) => kebab.replace(/-(\w)/g, (_, c) => c.toUpperCase())
+
+async function loadEnglish() {
+  const groups = {}
+  for (const file of englishFiles) {
+    const mod = await import(pathToFileURL(join(ENGLISH, file)).href)
+    Object.assign(groups, mod)
+  }
+  return groups
+}
+
 async function load(file) {
+  if (file === 'en.ts') return loadEnglish()
   const mod = await import(pathToFileURL(join(MESSAGES, file)).href)
-  return mod.en ?? mod.ptBR ?? mod.es
+  return mod.ptBR ?? mod.es
 }
 
 const files = readdirSync(MESSAGES).filter((f) => f.endsWith('.ts'))
 
 test('the built-in catalogs are en, pt-BR and es', () => {
   assert.deepEqual(files.sort(), ['en.ts', 'es.ts', 'pt-BR.ts'])
+})
+
+test('each English group lives in its own module, named after the group, and en.ts gathers every one', async () => {
+  const barrel = readFileSync(join(MESSAGES, 'en.ts'), 'utf8')
+  for (const file of englishFiles) {
+    const group = camel(file.replace(/\.ts$/, ''))
+    const mod = await import(pathToFileURL(join(ENGLISH, file)).href)
+    assert.deepEqual(Object.keys(mod), [group], file)
+    assert.ok(barrel.includes(`import { ${group} } from './en/${file.replace(/\.ts$/, '')}'`), file)
+    assert.ok(
+      new RegExp(`^  ${group},?$`, 'm').test(barrel.split('export const en')[1] ?? ''),
+      file
+    )
+  }
 })
 
 test('every locale has exactly the keys of en', async () => {

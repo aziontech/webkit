@@ -1,0 +1,23 @@
+export const tagEditor = {
+  label: 'Tags',
+  key: 'Key',
+  value: 'Value',
+  keyPlaceholder: 'Enter key',
+  valuePlaceholder: 'Enter value',
+  add: 'Add new tag',
+  remove: 'Remove tag',
+  undo: 'Undo',
+  undoLabel: 'Undo removal of tag {index}',
+  markedForRemoval: 'This tag will be removed when you save.',
+  emptyTitle: 'No tags associated with the resource.',
+  remaining: {
+    one: 'You can add {count} more tag.',
+    other: 'You can add {count} more tags.'
+  },
+  limitReached: 'You have reached the limit of {limit} tags.',
+  keyRequired: 'Enter a key.',
+  keyDuplicate: 'This key is already used by another tag.',
+  keyReserved: 'Keys cannot start with "{prefix}".',
+  keyInvalid: 'Use letters, numbers, spaces and + - = . _ : / @ only.',
+  tooLong: 'Use {max} characters or fewer.'
+} as const

@@ -160,7 +160,7 @@ Key properties:
   - `examples/<name>/examples.json` with at least as many examples as the spec's `## Examples`
     lists, the first one `default.vue` ([naming](../rules/naming.md) § 4);
   - every built-in string of the spec's `## Internationalization` as a key in all three
-    catalogs, `src/locales/en.ts`, `pt-BR.ts` and `es.ts`
+    catalogs, `src/locales/en/<component>.ts`, `pt-BR.ts` and `es.ts`
     (`test/standards/i18n-catalogs.test.mjs` checks the parity);
   - `pnpm --filter @aziontech/ui build:catalog`, which also writes `llms/`; commit
     `catalog.json`, `catalog/` and `llms/`;

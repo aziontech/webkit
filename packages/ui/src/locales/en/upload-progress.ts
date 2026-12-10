@@ -1,0 +1,43 @@
+export const uploadProgress = {
+  label: 'File transfers',
+  uploading: {
+    one: 'Uploading {done} of {count} file',
+    other: 'Uploading {done} of {count} files'
+  },
+  moving: {
+    one: 'Moving {done} of {count} file',
+    other: 'Moving {done} of {count} files'
+  },
+  deleting: {
+    one: 'Deleting {done} of {count} file',
+    other: 'Deleting {done} of {count} files'
+  },
+  uploaded: {
+    one: '{count} file uploaded',
+    other: '{count} files uploaded'
+  },
+  moved: {
+    one: '{count} file moved',
+    other: '{count} files moved'
+  },
+  deleted: {
+    one: '{count} file deleted',
+    other: '{count} files deleted'
+  },
+  failed: {
+    one: '{count} failed',
+    other: '{count} failed'
+  },
+  queued: 'Waiting',
+  processing: 'Processing',
+  done: 'Done',
+  canceled: 'Canceled',
+  cancelAll: 'Cancel all',
+  cancelItem: 'Cancel {name}',
+  retryItem: 'Retry {name}',
+  retryFailed: 'Retry failed',
+  close: 'Close',
+  expand: 'Show files',
+  collapse: 'Hide files',
+  itemProgress: '{name} progress'
+} as const

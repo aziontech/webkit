@@ -1422,8 +1422,8 @@ function checkI18n(rel, text, ctx) {
   ]
   const known = ctx?.componentNames ? new Set(owners.map(kebabToCamel)) : null
   const locale = rel
-    .split('/')
-    .pop()
+    .replace(/^packages\/ui\/src\/locales\//, '')
+    .split('/')[0]
     .replace(/\.ts$|-/g, '')
     .toLowerCase()
   for (const m of text.matchAll(/export\s+const\s+(\w+)\s*=/g)) {
@@ -2079,7 +2079,8 @@ export function checkFile(rel, text, ctx = {}) {
   if (/^packages\/ui\/examples\/[^/]+\/examples\.json$/.test(rel))
     out.push(...checkExampleIndex(rel, text, ctx))
   if (/^packages\/ui\/blocks\/.+\/block\.json$/.test(rel)) out.push(...checkBlockFile(rel, text))
-  if (/^packages\/ui\/src\/locales\/[^/]+\.ts$/.test(rel)) out.push(...checkI18n(rel, text, ctx))
+  if (/^packages\/ui\/src\/locales\/(en\/)?[^/]+\.ts$/.test(rel))
+    out.push(...checkI18n(rel, text, ctx))
   if (/^packages\/theme\/src\/tokens\//.test(rel) && /\.(js|mjs|css)$/.test(rel))
     out.push(...checkTokenNames(rel, text))
   const code = /\.(vue|ts|js|mjs|tsx|jsx|css)$/.test(rel) && !rel.endsWith('.d.ts')

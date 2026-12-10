@@ -260,7 +260,7 @@ block is a block.
 - Motion from the theme with `motion-reduce:`, a decorative loop that settles
   ([`azion-ui-motion`](../../rules/azion-ui-motion.md); `validate-spec-compliance`); logical sides
   and no double flip under `dir="rtl"` ([`azion-ui-direction`](../../rules/azion-ui-direction.md)).
-- Every built-in string in `src/locales/en.ts`, `pt-BR.ts` and `es.ts`
+- Every built-in string in `src/locales/en/<component>.ts` (listed in `en.ts`), `pt-BR.ts` and `es.ts`
   ([`azion-ui-strings`](../../rules/azion-ui-strings.md); `toolkit`).
 - An owner in `src/eslint-plugin/owners.json` for each native control or widget role it renders
   (`quality-lint`).
