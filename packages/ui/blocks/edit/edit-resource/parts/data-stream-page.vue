@@ -5,7 +5,9 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { type DataStreamRecord, provideDataStream } from '../use-data-stream'
   import DataStreamDestinationGroup from './data-stream-destination-group.vue'
   import DataStreamInputRow from './data-stream-input-row.vue'
@@ -19,11 +21,14 @@
     loading?: boolean
     /** Why the destination refused the test record, shown on the Destination URL; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<DataStreamPageProps>(), {
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -31,33 +36,36 @@
     submit: [event: Event, values: DataStreamRecord]
   }>()
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const { form, saving, dirty, save, discard, leave } = provideDataStream({
     loading: () => props.loading,
     error: () => props.error,
-    submit: (event, values) => emit('submit', event, values)
+    submit: (event, values) => emit('submit', event, values),
+    copy: () => copy.value
   })
 </script>
 
 <template>
   <form
     class="flex min-h-0 min-w-0 flex-1 flex-col"
-    aria-label="Data stream settings"
+    :aria-label="copy.dataStreamFormLabel"
     novalidate
     @submit.prevent="save"
   >
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
-        title="Settings"
-        description="Ship the records of your workloads to your own observability or storage platform. One stream, one destination."
+        :title="copy.settingsTitle"
+        :description="copy.dataStreamDescription"
         size="small"
       />
 
       <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
-        <legend class="sr-only">Data stream settings</legend>
+        <legend class="sr-only">{{ copy.dataStreamFormLabel }}</legend>
 
         <SettingsGroup
-          label="General"
-          hint="How the stream is identified, and whether it is collecting records."
+          :label="copy.generalLabel"
+          :hint="copy.dataStreamGeneralHint"
           anchor="general"
         >
           <Card :padded="false">
@@ -69,20 +77,20 @@
                   <DataStreamInputRow
                     key="name"
                     field="name"
-                    title="Name"
-                    description="Give a unique and descriptive name to identify the data stream."
-                    label="Name"
-                    placeholder="my-data-stream"
+                    :title="copy.nameTitle"
+                    :description="copy.dataStreamNameDescription"
+                    :label="copy.nameTitle"
+                    :placeholder="copy.dataStreamNamePlaceholder"
                   />
                   <SettingsRow
                     key="active"
-                    title="Active"
-                    description="When off, the stream stops collecting records and nothing is sent to the destination."
+                    :title="copy.activeTitle"
+                    :description="copy.dataStreamActiveDescription"
                     variant="compact"
                   >
                     <Switch
                       v-model="form.active"
-                      aria-label="Active"
+                      :aria-label="copy.activeTitle"
                       :readonly="saving"
                     />
                   </SettingsRow>
@@ -92,13 +100,13 @@
           </Card>
         </SettingsGroup>
 
-        <DataStreamSourceGroup />
+        <DataStreamSourceGroup :labels="labels" />
 
-        <DataStreamSamplingGroup />
+        <DataStreamSamplingGroup :labels="labels" />
 
-        <DataStreamTemplateGroup />
+        <DataStreamTemplateGroup :labels="labels" />
 
-        <DataStreamDestinationGroup />
+        <DataStreamDestinationGroup :labels="labels" />
       </fieldset>
     </div>
 
@@ -106,11 +114,12 @@
       :visible="dirty || saving"
       :guard="leave"
       :saving="saving"
+      :labels="labels"
       @save="save"
       @discard="discard"
     >
-      Data stream settings changed.
-      <span class="text-(--text-muted)">Saving sends one test record to the destination.</span>
+      {{ copy.dataStreamChanged }}
+      <span class="text-(--text-muted)">{{ copy.dataStreamSaveSends }}</span>
     </SettingsSaveBar>
   </form>
 </template>

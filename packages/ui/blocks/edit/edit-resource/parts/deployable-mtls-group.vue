@@ -8,8 +8,10 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import { optionLabel } from '../lib/option-label'
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDeployableMtlsModes as mtlsModeOptions,
     sampleDeployableRevocationLists as revocationListOptions,
@@ -17,7 +19,18 @@
   } from '../sample'
   import { useDeployableSettingsContext } from '../use-deployable-settings'
 
+  export interface DeployableMtlsGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableMtlsGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, saving, armed } = useDeployableSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const certificateName = (value: string) => (value ? optionLabel(trustedCaOptions)(value) : '')
   const crlLabel = (values: string[]) => values.map(optionLabel(revocationListOptions)).join(', ')
@@ -25,21 +38,21 @@
 
 <template>
   <SettingsGroup
-    label="Mutual authentication"
-    hint="Require the client to present a certificate the resource can verify, as well as presenting its own."
+    :label="copy.mtlsTitle"
+    :hint="copy.deployableMtlsDescription"
     anchor="mutual-authentication"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Mutual authentication"
-            description="Require the client to present a certificate the resource can verify, as well as presenting its own."
+            :title="copy.mtlsTitle"
+            :description="copy.deployableMtlsDescription"
             variant="compact"
           >
             <Switch
               v-model="form.mtls.enabled"
-              aria-label="Mutual authentication"
+              :aria-label="copy.mtlsTitle"
               :readonly="saving"
               :disabled="!form.protocols.useHttps"
             />
@@ -47,15 +60,15 @@
           <SettingsRow
             v-if="armed"
             key="mtls-mode"
-            title="Mode"
-            description="What happens when the client certificate cannot be validated against the Trusted CA."
+            :title="copy.mtlsModeTitle"
+            :description="copy.deployableMtlsModeDescription"
             variant="stacked"
           >
             <RadioGroup
               v-model="form.mtls.mode"
               variant="card"
               name="mtls-mode"
-              aria-label="Mutual authentication mode"
+              :aria-label="copy.mtlsModeAria"
               :readonly="saving"
             >
               <RadioGroup.Item
@@ -70,46 +83,46 @@
           <SettingsRow
             v-if="armed"
             key="mtls-certificate"
-            title="Trusted CA certificate"
-            description="The authority a client certificate is verified against."
+            :title="copy.trustedCaTitle"
+            :description="copy.deployableTrustedCaDescription"
           >
             <Select
               :options="trustedCaOptions"
               v-model="form.mtls.certificate"
               size="large"
               class="w-full"
-              placeholder="Select a Trusted CA certificate"
+              :placeholder="copy.deployableTrustedCaPlaceholder"
               :readonly="saving"
               :display-value="certificateName"
             >
               <Select.Trigger
                 class="w-full"
-                aria-label="Trusted CA certificate"
+                :aria-label="copy.trustedCaTitle"
               />
               <Select.Content />
             </Select>
             <FieldError
               v-if="!form.mtls.certificate"
               id="mtls-certificate-message"
-              >{{ 'Mutual authentication requires a Trusted CA certificate.' }}</FieldError
+              >{{ copy.deployableTrustedCaRequired }}</FieldError
             >
           </SettingsRow>
           <SettingsRow
             v-if="armed"
             key="mtls-crl"
-            title="Certificate revocation list"
-            description="Revoked certificates are rejected during the handshake."
+            :title="copy.deployableCrlTitle"
+            :description="copy.deployableCrlDescription"
           >
             <MultiSelect
               :options="revocationListOptions"
               v-model="form.mtls.crl"
               size="large"
               class="w-full"
-              placeholder="Select a revocation list"
+              :placeholder="copy.deployableCrlPlaceholder"
               :readonly="saving"
               :display-value="crlLabel"
             >
-              <MultiSelect.Trigger aria-label="Certificate revocation list" />
+              <MultiSelect.Trigger :aria-label="copy.deployableCrlTitle" />
               <MultiSelect.Content />
             </MultiSelect>
           </SettingsRow>

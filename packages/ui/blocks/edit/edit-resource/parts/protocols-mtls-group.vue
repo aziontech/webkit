@@ -12,14 +12,26 @@
   import Switch from '@aziontech/ui/switch'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { sampleMtlsModes as mtlsModes, sampleRevocationLists as revocationLists } from '../sample'
   import { useProtocolsSettingsContext } from '../use-protocols-settings'
+
+  export interface ProtocolsMtlsGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ProtocolsMtlsGroupProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     upload: []
   }>()
 
   const { form, saving, errors, armed, trustedCas, pickCa: choose } = useProtocolsSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const caLabel = (value: string) =>
     trustedCas.value.find((option) => option.value === value)?.label ?? String(value)
@@ -43,8 +55,8 @@
 
 <template>
   <SettingsGroup
-    label="Mutual authentication"
-    hint="Ask each client for a certificate the workload can verify, as well as presenting its own."
+    :label="copy.mtlsTitle"
+    :hint="copy.mtlsHint"
     anchor="mutual-authentication"
   >
     <Card :padded="false">
@@ -53,25 +65,23 @@
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="mtls"
-              title="Mutual authentication"
-              description="Clients without a valid certificate are refused or flagged, depending on the mode."
+              :title="copy.mtlsTitle"
+              :description="copy.mtlsDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.mtls"
-                aria-label="Mutual authentication"
+                :aria-label="copy.mtlsTitle"
                 :readonly="saving"
                 :disabled="!form.useHttps"
               />
-              <FieldDescription v-if="!form.useHttps"
-                >Turn on HTTPS support to use mutual authentication.</FieldDescription
-              >
+              <FieldDescription v-if="!form.useHttps">{{ copy.mtlsNeedsHttps }}</FieldDescription>
             </SettingsRow>
             <SettingsRow
               v-if="armed"
               key="mtlsMode"
-              title="Mode"
-              description="What happens when a client certificate cannot be verified."
+              :title="copy.mtlsModeTitle"
+              :description="copy.mtlsModeDescription"
               variant="stacked"
               :depth="1"
             >
@@ -79,7 +89,7 @@
                 v-model="form.mtlsMode"
                 variant="card"
                 name="protocols-mtls-mode"
-                aria-label="Mutual authentication mode"
+                :aria-label="copy.mtlsModeAria"
                 :readonly="saving"
               >
                 <RadioGroup.Item
@@ -94,16 +104,16 @@
             <SettingsRow
               v-if="armed"
               key="trustedCa"
-              title="Trusted CA certificate"
+              :title="copy.trustedCaTitle"
               required
-              description="The authority client certificates are verified against."
+              :description="copy.trustedCaDescription"
               :depth="1"
             >
               <Select
                 :model-value="form.trustedCa"
                 size="large"
                 class="w-full"
-                placeholder="Select a trusted CA certificate"
+                :placeholder="copy.trustedCaPlaceholder"
                 :display-value="caLabel"
                 :readonly="saving"
                 required
@@ -113,16 +123,16 @@
               >
                 <Select.Trigger
                   id="protocols-trustedCa"
-                  aria-label="Trusted CA certificate"
+                  :aria-label="copy.trustedCaTitle"
                   :aria-describedby="errors.trustedCa ? 'protocols-trustedCa-message' : undefined"
                 />
-                <Select.Content :no-match="`No certificate matches “${caQuery}”.`">
+                <Select.Content :no-match="copy.trustedCaNoMatch(caQuery)">
                   <template #search>
                     <Input
                       v-model="caQuery"
                       size="small"
-                      placeholder="Search certificates"
-                      aria-label="Search certificates"
+                      :placeholder="copy.searchCertificates"
+                      :aria-label="copy.searchCertificates"
                     >
                       <template #leading>
                         <i
@@ -134,7 +144,7 @@
                   </template>
                   <Select.Group
                     v-if="caMatches.length"
-                    label="Trusted CA certificates"
+                    :label="copy.trustedCasGroup"
                   >
                     <Select.Item
                       v-for="option in caMatches"
@@ -157,7 +167,7 @@
                           class="az az-upload"
                           aria-hidden="true"
                         />
-                        Upload certificate
+                        {{ copy.uploadCertificate }}
                       </span>
                     </Select.Item>
                   </template>
@@ -172,8 +182,8 @@
             <SettingsRow
               v-if="armed"
               key="crl"
-              title="Certificate revocation lists"
-              description="Certificates on these lists are refused during the handshake."
+              :title="copy.crlTitle"
+              :description="copy.crlDescription"
               :depth="1"
             >
               <MultiSelect
@@ -181,13 +191,13 @@
                 v-model="form.crl"
                 size="large"
                 class="w-full"
-                placeholder="No revocation list"
+                :placeholder="copy.crlPlaceholder"
                 :display-value="listLabel"
                 :readonly="saving"
               >
                 <MultiSelect.Trigger
                   id="protocols-crl"
-                  aria-label="Certificate revocation lists"
+                  :aria-label="copy.crlTitle"
                 />
                 <MultiSelect.Content />
               </MultiSelect>

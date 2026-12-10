@@ -84,6 +84,7 @@
     "parts/policy-groups.vue",
     "parts/policy-settings-page.vue",
     "lib/data-stream-checks.ts",
+    "lib/resource-copy.ts",
     "lib/option-label.ts",
     "lib/ttl-duration.ts",
     "parts/cache-key-group.vue",

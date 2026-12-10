@@ -3,7 +3,6 @@
   "ai/ai-chat",
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
-  "edit/edit-resource",
   "state/state-async-submit",
   "state/state-edge-error-page",
   "state/state-error-page",

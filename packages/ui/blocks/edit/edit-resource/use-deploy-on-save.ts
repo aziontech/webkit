@@ -1,6 +1,15 @@
 import { toast } from '@aziontech/ui/toast'
-import { type ComputedRef, nextTick, onScopeDispose, reactive, type Ref } from 'vue'
+import {
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  onScopeDispose,
+  reactive,
+  type Ref,
+  toValue
+} from 'vue'
 
+import type { ResourceCopy } from './lib/resource-copy'
 import { useSettingsDraft, type UseSettingsDraftReturn } from './use-settings-draft'
 
 /** What is wrong with one field, shown under it. */
@@ -35,6 +44,8 @@ export interface UseDeployOnSaveOptions {
   loading: () => DeployToastText
   /** The toast once the deployment is live. */
   success: () => DeployToastText
+  /** The block copy; the toast actions read their labels from it. */
+  copy: MaybeRefOrGetter<ResourceCopy>
 }
 
 export interface UseDeployOnSaveReturn<T> {
@@ -97,8 +108,8 @@ export function useDeployOnSave<T extends object>(
         duration: 0,
         closable: true,
         actions: [
-          { label: 'Edit', onClick: editAgain },
-          { label: 'Redeploy', onClick: draft.commit }
+          { label: toValue(options.copy).edit, onClick: editAgain },
+          { label: toValue(options.copy).redeploy, onClick: draft.commit }
         ]
       })
     }

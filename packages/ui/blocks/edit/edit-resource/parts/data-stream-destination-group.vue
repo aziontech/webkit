@@ -14,31 +14,51 @@
   import { computed } from 'vue'
 
   import { headerProblem, isCredentialHeader } from '../lib/data-stream-checks'
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { sampleDataStreamConnectors as connectorOptions } from '../sample'
   import { useDataStreamContext } from '../use-data-stream'
   import DataStreamInputRow from './data-stream-input-row.vue'
 
+  export interface DataStreamDestinationGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DataStreamDestinationGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, errors, saving, destinationError, onDestinationChange, save } =
     useDataStreamContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
   const connectorLabel = labelOf(connectorOptions)
 
-  const HEADER_COLUMNS: AttributeEditorColumn[] = [
-    { key: 'name', label: 'Name', placeholder: 'X-Header-Name' },
-    { key: 'value', label: 'Value', placeholder: 'value' }
-  ]
+  const headerColumns = computed<AttributeEditorColumn[]>(() => [
+    {
+      key: 'name',
+      label: copy.value.headerNameColumn,
+      placeholder: copy.value.headerNamePlaceholder
+    },
+    {
+      key: 'value',
+      label: copy.value.headerValueColumn,
+      placeholder: copy.value.headerValuePlaceholder
+    }
+  ])
   const newHeader = () => ({ name: '', value: '' })
   const headerErrors = computed(() =>
-    errors.headers ? form.headers.map((header) => headerProblem(header)) : []
+    errors.headers ? form.headers.map((header) => headerProblem(header, copy.value)) : []
   )
 </script>
 
 <template>
   <SettingsGroup
-    label="Destination"
-    hint="The platform the records are sent to. Every value comes from that platform, and credentials cannot be read back."
+    :label="copy.destinationLabel"
+    :hint="copy.destinationHint"
     anchor="destination"
   >
     <Transition
@@ -58,7 +78,7 @@
           <template #actions>
             <Button
               type="button"
-              label="Send test record"
+              :label="copy.sendTestRecord"
               variant="secondary"
               size="medium"
               :loading="saving"
@@ -74,8 +94,8 @@
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="connector"
-              title="Connector"
-              description="Each platform asks for different values."
+              :title="copy.connectorTitle"
+              :description="copy.connectorDescription"
             >
               <Select
                 :options="connectorOptions"
@@ -88,7 +108,7 @@
               >
                 <Select.Trigger
                   id="data-stream-connector"
-                  aria-label="Connector"
+                  :aria-label="copy.connectorTitle"
                 />
                 <Select.Content />
               </Select>
@@ -97,10 +117,10 @@
               v-if="form.connector === 'standard'"
               key="url"
               field="url"
-              title="URL"
-              description="The URL that receives the records."
-              label="URL"
-              placeholder="https://collector.example.com/ingest"
+              :title="copy.urlTitle"
+              :description="copy.urlDescription"
+              :label="copy.urlTitle"
+              :placeholder="copy.urlPlaceholder"
               stackable
               destination
             />
@@ -108,39 +128,39 @@
               v-if="form.connector === 'standard'"
               key="payloadFormat"
               field="payloadFormat"
-              title="Payload format"
-              description="The format each payload is sent in. $dataset is replaced by the records, joined by the log line separator."
-              label="Payload format"
-              placeholder="$dataset"
+              :title="copy.payloadFormatTitle"
+              :description="copy.payloadFormatDescription"
+              :label="copy.payloadFormatTitle"
+              :placeholder="copy.payloadFormatPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 'standard'"
               key="lineSeparator"
               field="lineSeparator"
-              title="Log line separator"
-              description="Written at the end of each record. \n puts one record per line, in NDJSON format."
-              label="Log line separator"
-              placeholder="\n"
+              :title="copy.lineSeparatorTitle"
+              :description="copy.lineSeparatorDescription"
+              :label="copy.lineSeparatorTitle"
+              :placeholder="copy.lineSeparatorPlaceholder"
               destination
             />
             <SettingsRow
               v-if="form.connector === 'standard'"
               key="headers"
-              title="Custom headers"
-              description="Sent with every request, up to 5. A credential such as Authorization or an API key stays masked."
+              :title="copy.customHeadersTitle"
+              :description="copy.customHeadersDescription"
               variant="stacked"
             >
               <AttributeEditor
                 id="data-stream-headers"
                 v-model:items="form.headers"
-                :definition="HEADER_COLUMNS"
+                :definition="headerColumns"
                 :new-item="newHeader"
                 :limit="5"
                 :disabled="saving"
-                add-button-label="Add header"
-                remove-button-label="Remove header"
-                aria-label="Custom headers"
+                :add-button-label="copy.addHeader"
+                :remove-button-label="copy.removeHeader"
+                :aria-label="copy.customHeadersTitle"
                 :errors="headerErrors"
                 @update:items="onDestinationChange('headers')"
               >
@@ -169,9 +189,9 @@
             <SettingsRow
               v-if="form.connector === 'kafka'"
               key="bootstrapServers"
-              title="Bootstrap servers"
+              :title="copy.bootstrapServersTitle"
               required
-              description="The hosts and ports of the Kafka cluster, separated by a comma and no space."
+              :description="copy.bootstrapServersDescription"
               variant="stacked"
             >
               <div class="flex w-full">
@@ -180,8 +200,8 @@
                   v-model="form.bootstrapServers"
                   class="w-full"
                   :rows="2"
-                  aria-label="Bootstrap servers"
-                  placeholder="host1:9092,host2:9092"
+                  :aria-label="copy.bootstrapServersTitle"
+                  :placeholder="copy.bootstrapServersPlaceholder"
                   required
                   :invalid="!!errors.bootstrapServers"
                   :aria-describedby="
@@ -201,50 +221,50 @@
               v-if="form.connector === 'kafka'"
               key="topic"
               field="topic"
-              title="Topic"
-              description="The Kafka topic the records are written to."
-              label="Topic"
-              placeholder="edge-records"
+              :title="copy.topicTitle"
+              :description="copy.topicDescription"
+              :label="copy.topicTitle"
+              :placeholder="copy.topicPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 's3'"
               key="bucket"
               field="bucket"
-              title="Bucket"
-              description="The bucket the record files are written to."
-              label="Bucket"
-              placeholder="my-records-bucket"
+              :title="copy.bucketTitle"
+              :description="copy.bucketDescription"
+              :label="copy.bucketTitle"
+              :placeholder="copy.bucketPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 's3'"
               key="region"
               field="region"
-              title="Region"
-              description="The region of the bucket, as the storage provider names it."
-              label="Region"
-              placeholder="us-east-1"
+              :title="copy.regionTitle"
+              :description="copy.regionDescription"
+              :label="copy.regionTitle"
+              :placeholder="copy.regionPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 's3'"
               key="accessKey"
               field="accessKey"
-              title="Access key"
-              description="The access key of a user allowed to write to the bucket."
-              label="Access key"
-              placeholder="AKIAEXAMPLE"
+              :title="copy.accessKeyTitle"
+              :description="copy.accessKeyDescription"
+              :label="copy.accessKeyTitle"
+              :placeholder="copy.accessKeyPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 's3'"
               key="secretKey"
               field="secretKey"
-              title="Secret key"
-              description="The secret key paired with the access key. It cannot be read back after saving."
-              label="Secret key"
-              placeholder="Enter the secret key"
+              :title="copy.secretKeyTitle"
+              :description="copy.secretKeyDescription"
+              :label="copy.secretKeyTitle"
+              :placeholder="copy.secretKeyPlaceholder"
               secret
               destination
             />
@@ -252,10 +272,10 @@
               v-if="form.connector === 'analytics'"
               key="analyticsUrl"
               field="analyticsUrl"
-              title="Intake URL"
-              description="The intake URL of your log analytics account."
-              label="Intake URL"
-              placeholder="https://logs.example.com/api/v2/logs"
+              :title="copy.intakeUrlTitle"
+              :description="copy.intakeUrlDescription"
+              :label="copy.intakeUrlTitle"
+              :placeholder="copy.intakeUrlPlaceholder"
               stackable
               destination
             />
@@ -263,10 +283,10 @@
               v-if="form.connector === 'analytics'"
               key="apiKey"
               field="apiKey"
-              title="API key"
-              description="An API key of your log analytics account. It cannot be read back after saving."
-              label="API key"
-              placeholder="Enter the API key"
+              :title="copy.apiKeyTitle"
+              :description="copy.apiKeyDescription"
+              :label="copy.apiKeyTitle"
+              :placeholder="copy.apiKeyPlaceholder"
               secret
               destination
             />

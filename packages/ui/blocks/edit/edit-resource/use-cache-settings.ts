@@ -1,5 +1,6 @@
-import { inject, type InjectionKey, provide } from 'vue'
+import { inject, type InjectionKey, type MaybeRefOrGetter, provide, toValue } from 'vue'
 
+import type { ResourceCopy } from './lib/resource-copy'
 import { sampleCacheSetting } from './sample'
 import {
   type DeployToastText,
@@ -16,45 +17,50 @@ const CacheSettingsInjectionKey: InjectionKey<CacheSettingsContext> = Symbol('Ca
 
 const varies = (behavior: string) => ['allowlist', 'denylist'].includes(behavior)
 
-function checkCacheSetting(form: CacheSettingRecord, problems: FieldProblems): void {
+function checkCacheSetting(
+  form: CacheSettingRecord,
+  problems: FieldProblems,
+  copy: ResourceCopy
+): void {
   if (!form.name.trim()) {
-    problems.name = { type: 'required', message: 'Enter a name for this cache setting.' }
+    problems.name = { type: 'required', message: copy.cacheNameRequired }
   } else if (!/^[a-z0-9-]+$/.test(form.name.trim())) {
     problems.name = {
       type: 'invalid',
-      message: 'Use lowercase letters, numbers and hyphens only.'
+      message: copy.cacheNameInvalid
     }
   }
   if (form.edgeBehavior === 'override' && form.edgeMaxAge < 60) {
     problems.edgeMaxAge = {
       type: 'invalid',
-      message: 'The edge keeps an object for at least 60 seconds.'
+      message: copy.cacheEdgeMaxAgeTooShort
     }
   }
   if (varies(form.queryStringBehavior) && !form.queryStringFields.trim()) {
     problems.queryStringFields = {
       type: 'required',
-      message: 'List at least one query string field.'
+      message: copy.cacheQueryStringFieldsRequired
     }
   }
   if (varies(form.cookieBehavior) && !form.cookieNames.trim()) {
-    problems.cookieNames = { type: 'required', message: 'List at least one cookie name.' }
+    problems.cookieNames = { type: 'required', message: copy.cacheCookieNamesRequired }
   }
 }
 
-export function provideCacheSettings(): CacheSettingsContext {
+export function provideCacheSettings(copy: MaybeRefOrGetter<ResourceCopy>): CacheSettingsContext {
   const settings = useDeployOnSave(sampleCacheSetting, {
     toastId: 'cache-settings-deploy',
     fieldPrefix: 'cache',
     fieldOrder: ['name', 'edgeMaxAge', 'queryStringFields', 'cookieNames'],
-    check: (problems) => checkCacheSetting(settings.form, problems),
+    copy,
+    check: (problems) => checkCacheSetting(settings.form, problems, toValue(copy)),
     loading: (): DeployToastText => ({
-      title: `Deploying ${settings.form.name}…`,
-      description: 'storefront-app keeps serving the current cache rules until it finishes.'
+      title: toValue(copy).cacheDeployingTitle(settings.form.name),
+      description: toValue(copy).cacheDeployingDescription
     }),
     success: (): DeployToastText => ({
-      title: `${settings.form.name} is live.`,
-      description: 'Production caches with the new rules from now on.'
+      title: toValue(copy).cacheLiveTitle(settings.form.name),
+      description: toValue(copy).cacheLiveDescription
     })
   })
   provide(CacheSettingsInjectionKey, settings)

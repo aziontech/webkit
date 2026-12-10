@@ -17,9 +17,19 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { reactive, ref } from 'vue'
+  import { computed, reactive, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import type { FieldProblems } from '../use-deploy-on-save'
+
+  export interface ProtocolsUploadDrawerProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ProtocolsUploadDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     added: [value: string]
@@ -27,20 +37,22 @@
 
   const uploadOpen = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const upload = reactive({ name: '', pem: '' })
   const uploadErrors = reactive<FieldProblems>({})
 
   const nameProblem = (name: string) =>
     name
-      ? { type: 'invalid' as const, message: 'Use lowercase letters, numbers and hyphens only.' }
-      : { type: 'required' as const, message: 'Enter a name for the certificate.' }
+      ? { type: 'invalid' as const, message: copy.value.uploadNameInvalid }
+      : { type: 'required' as const, message: copy.value.uploadNameRequired }
   const pemProblem = (pem: string) =>
     pem
       ? {
           type: 'invalid' as const,
-          message: 'Paste a PEM certificate, starting with BEGIN CERTIFICATE.'
+          message: copy.value.uploadPemInvalid
         }
-      : { type: 'required' as const, message: 'Paste the CA certificate.' }
+      : { type: 'required' as const, message: copy.value.uploadPemRequired }
 
   const submitUpload = () => {
     Object.keys(uploadErrors).forEach((key) => delete uploadErrors[key])
@@ -59,8 +71,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Upload certificate',
-    group: 'Drawer',
+    label: copy.value.uploadCertificate,
+    group: copy.value.shortcutGroupDrawer,
     element: formEl,
     when: () => uploadOpen.value,
     handler: () => formEl.value?.requestSubmit()
@@ -81,24 +93,23 @@
         @submit.prevent="submitUpload"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Upload certificate</DrawerTitle>
+          <DrawerTitle>{{ copy.uploadCertificate }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div class="flex flex-col gap-(--spacing-md)">
             <DrawerDescription>
-              A trusted CA certificate in PEM format. It is added to the account and picked for this
-              workload.
+              {{ copy.uploadDescription }}
             </DrawerDescription>
             <Field>
               <Field.Label for="protocols-upload-name">
-                <span class="text-label-md">Name</span>
+                <span class="text-label-md">{{ copy.nameTitle }}</span>
               </Field.Label>
               <Input
                 id="protocols-upload-name"
                 v-model="upload.name"
                 size="large"
                 class="w-full"
-                placeholder="partners-ca"
+                :placeholder="copy.uploadNamePlaceholder"
                 autocomplete="off"
                 required
                 :invalid="!!uploadErrors.name"
@@ -112,14 +123,14 @@
             </Field>
             <Field>
               <Field.Label for="protocols-upload-pem">
-                <span class="text-label-md">Certificate</span>
+                <span class="text-label-md">{{ copy.uploadCertificateLabel }}</span>
               </Field.Label>
               <Textarea
                 id="protocols-upload-pem"
                 v-model="upload.pem"
                 class="w-full"
                 :rows="8"
-                placeholder="-----BEGIN CERTIFICATE-----"
+                :placeholder="copy.uploadPemPlaceholder"
                 required
                 :invalid="!!uploadErrors.pem"
                 :aria-describedby="uploadErrors.pem ? 'protocols-upload-pem-message' : undefined"
@@ -136,7 +147,7 @@
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               @click="uploadOpen = false"
             />
@@ -145,7 +156,7 @@
               variant="primary"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Upload
+              {{ copy.upload }}
               <Kbd
                 meta
                 key-name="enter"

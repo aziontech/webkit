@@ -17,6 +17,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from './lib/resource-copy'
   import SettingsSaveBar from './parts/settings-save-bar.vue'
   import {
     sampleProject,
@@ -46,14 +47,20 @@
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: EditResourceLabels
   }
+
+  /** The block's own copy, from every settings page; any key replaces the English default. */
+  export type EditResourceLabels = Partial<ResourceCopy>
 
   const props = withDefaults(defineProps<EditResourceProps>(), {
     resource: undefined,
     defaultDraft: () => ({}),
     stale: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -67,6 +74,8 @@
     /** Sections after Subscription modules, inside the form, such as the Danger zone. */
     sections(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const copyOf = (project: EditResourceProject) =>
     JSON.parse(JSON.stringify(project)) as EditResourceProject
@@ -151,10 +160,10 @@
   }
 
   const showFailure = () => {
-    toast.error("The project settings weren't saved.", {
+    toast.error(copy.value.projectSaveFailed, {
       id: SAVE_TOAST,
       description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => save(event) }
+      action: { label: copy.value.retry, onClick: (event: MouseEvent) => save(event) }
     })
   }
 
@@ -204,7 +213,7 @@
         <div class="flex min-h-full flex-col">
           <form
             class="flex min-h-full flex-col"
-            aria-label="Main settings"
+            :aria-label="copy.projectFormLabel"
             novalidate
             @submit.prevent="save"
           >
@@ -212,8 +221,8 @@
               class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
             >
               <PageHeader
-                title="Settings"
-                description="Core configuration for this project."
+                :title="copy.settingsTitle"
+                :description="copy.projectDescription"
                 size="small"
               />
 
@@ -229,13 +238,12 @@
                   severity="warning"
                   data-testid="stale-record-notice"
                 >
-                  <strong class="font-medium">Changed elsewhere.</strong>
-                  This project was saved by someone else after you opened it. Reload to see their
-                  values, or keep editing and confirm the overwrite when you save.
+                  <strong class="font-medium">{{ copy.staleTitle }}</strong>
+                  {{ copy.staleBody }}
                   <template #actions>
                     <Button
                       type="button"
-                      label="Reload"
+                      :label="copy.reload"
                       variant="secondary"
                       size="medium"
                       icon="az az-refresh"
@@ -251,12 +259,12 @@
                   severity="info"
                   data-testid="stale-record-reloaded"
                 >
-                  <strong class="font-medium">Edits discarded.</strong>
-                  The form now shows the values saved elsewhere. Undo brings your edits back.
+                  <strong class="font-medium">{{ copy.reloadedTitle }}</strong>
+                  {{ copy.reloadedBody }}
                   <template #actions>
                     <Button
                       type="button"
-                      label="Undo"
+                      :label="copy.undo"
                       variant="secondary"
                       size="medium"
                       @click="undoReload"
@@ -269,20 +277,20 @@
                 :data-stale="stale ? '' : null"
                 class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0 data-[stale]:mt-(--spacing-lg)"
               >
-                <legend class="sr-only">Main settings</legend>
+                <legend class="sr-only">{{ copy.projectFormLabel }}</legend>
 
                 <SettingsGroup
-                  label="General"
-                  hint="How this project is identified across the platform, and whether it is serving traffic."
+                  :label="copy.generalLabel"
+                  :hint="copy.projectGeneralHint"
                   anchor="general"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="Name"
+                          :title="copy.nameTitle"
                           required
-                          description="A unique and descriptive name to identify the project."
+                          :description="copy.projectNameDescription"
                         >
                           <div class="flex w-full flex-col gap-(--spacing-xs)">
                             <Input
@@ -291,7 +299,7 @@
                               size="large"
                               :readonly="saving"
                               class="w-full"
-                              aria-label="Name"
+                              :aria-label="copy.nameTitle"
                               required
                               :invalid="nameError"
                               :aria-describedby="nameError ? 'resource-name-message' : undefined"
@@ -299,18 +307,18 @@
                             <FieldError
                               v-if="nameError"
                               id="resource-name-message"
-                              >This field is required.</FieldError
+                              >{{ copy.requiredError }}</FieldError
                             >
                           </div>
                         </SettingsRow>
                         <SettingsRow
-                          title="Active"
-                          description="When disabled, the project stops serving traffic."
+                          :title="copy.activeTitle"
+                          :description="copy.projectActiveDescription"
                           variant="compact"
                         >
                           <Switch
                             v-model="form.active"
-                            aria-label="Active"
+                            :aria-label="copy.activeTitle"
                             :readonly="saving"
                           />
                         </SettingsRow>
@@ -320,8 +328,8 @@
                 </SettingsGroup>
 
                 <SettingsGroup
-                  label="Modules"
-                  hint="The capabilities this project runs with, each of which can be toggled here."
+                  :label="copy.modulesLabel"
+                  :hint="copy.projectModulesHint"
                   anchor="modules"
                 >
                   <Card :padded="false">
@@ -346,8 +354,8 @@
                 </SettingsGroup>
 
                 <SettingsGroup
-                  label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
+                  :label="copy.subscriptionModulesLabel"
+                  :hint="copy.subscriptionModulesHint"
                   anchor="subscription-modules"
                 >
                   <Card :padded="false">
@@ -364,11 +372,11 @@
                               <span>{{ mod.description }}</span>
                               <span class="sm:hidden">
                                 <Link
-                                  label="Contact sales"
+                                  :label="copy.contactSales"
                                   href="https://example.com/contact-sales"
                                   target="_blank"
                                   size="small"
-                                  :aria-label="`Contact sales about ${mod.title}`"
+                                  :aria-label="copy.contactSalesAbout(mod.title)"
                                 />
                               </span>
                             </span>
@@ -376,14 +384,14 @@
                           <div class="flex items-center gap-(--spacing-sm)">
                             <span class="max-sm:hidden">
                               <Link
-                                label="Contact sales"
+                                :label="copy.contactSales"
                                 href="https://example.com/contact-sales"
                                 target="_blank"
                                 size="small"
-                                :aria-label="`Contact sales about ${mod.title}`"
+                                :aria-label="copy.contactSalesAbout(mod.title)"
                               />
                             </span>
-                            <Tooltip content="Contact sales to activate this module.">
+                            <Tooltip :content="copy.contactSalesHint">
                               <Switch
                                 v-model="form.modules[mod.key]"
                                 readonly
@@ -404,30 +412,31 @@
             <SettingsSaveBar
               :visible="dirty || saving"
               :saving="saving"
-              :discard-label="freshness === 'conflict' ? 'Discard and reload' : 'Discard'"
+              :discard-label="freshness === 'conflict' ? copy.discardAndReload : copy.discard"
+              :labels="labels"
               @save="save"
               @discard="discard"
             >
-              Project settings changed.
+              {{ copy.projectChanged }}
               <span
                 v-if="freshness === 'conflict'"
                 class="text-(--text-muted)"
-                >Saving overwrites the version saved elsewhere.</span
+                >{{ copy.saveOverwrites }}</span
               >
               <span
                 v-else
                 class="text-(--text-muted)"
-                >Saving publishes them on the next deployment.</span
+                >{{ copy.savePublishes }}</span
               >
             </SettingsSaveBar>
           </form>
 
           <ConfirmDialog
             v-model:open="overwriteOpen"
-            title="Overwrite changes made elsewhere?"
-            description="This project was saved elsewhere after you opened it. Saving replaces that change with your edits, and it can't be recovered afterwards."
-            confirm-label="Overwrite and save"
-            cancel-label="Go back"
+            :title="copy.overwriteTitle"
+            :description="copy.overwriteDescription"
+            :confirm-label="copy.overwriteConfirm"
+            :cancel-label="copy.goBack"
             variant="primary"
             size="small"
             @confirm="overwrite"

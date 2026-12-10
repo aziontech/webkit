@@ -7,24 +7,37 @@
   import Select, { type SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleCacheMethods as methods,
     sampleCacheVaryBehaviors as varyBehaviors
   } from '../sample'
   import { useCacheSettingsContext } from '../use-cache-settings'
 
+  export interface CacheKeyGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<CacheKeyGroupProps>(), {
+    labels: () => ({})
+  })
+
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? value
   const methodsLabel = (values: unknown[] | undefined) => (values?.length ? values.join(', ') : '')
 
   const { form, saving, errors, clear } = useCacheSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Advanced cache key"
-    hint="Which parts of a request make two requests two different cached objects."
+    :label="copy.cacheKeyLabel"
+    :hint="copy.cacheKeyHint"
     anchor="cache-key"
     collapsible
   >
@@ -34,25 +47,25 @@
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="varyByMethod"
-              title="Cache by HTTP method"
-              description="GET and HEAD are always cached. Adding POST or OPTIONS puts the request body in the cache key."
+              :title="copy.varyByMethodTitle"
+              :description="copy.varyByMethodDescription"
             >
               <MultiSelect
                 :options="methods"
                 v-model="form.varyByMethod"
                 size="large"
                 class="w-full"
-                placeholder="GET and HEAD only"
+                :placeholder="copy.varyByMethodPlaceholder"
                 :display-value="methodsLabel"
                 :readonly="saving"
               >
-                <MultiSelect.Trigger aria-label="Cache by HTTP method" />
+                <MultiSelect.Trigger :aria-label="copy.varyByMethodTitle" />
                 <MultiSelect.Content />
               </MultiSelect>
             </SettingsRow>
             <SettingsRow
               key="queryStringBehavior"
-              title="Cache by query string"
+              :title="copy.queryStringTitle"
             >
               <Select
                 :options="varyBehaviors"
@@ -62,16 +75,16 @@
                 :display-value="labelOf(varyBehaviors)"
                 :readonly="saving"
               >
-                <Select.Trigger aria-label="Cache by query string" />
+                <Select.Trigger :aria-label="copy.queryStringTitle" />
                 <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
               v-if="['allowlist', 'denylist'].includes(form.queryStringBehavior)"
               key="queryStringFields"
-              title="Query string fields"
+              :title="copy.queryStringFieldsTitle"
               required
-              description="Comma separated and case sensitive: utm_source and UTM_SOURCE are two fields."
+              :description="copy.queryStringFieldsDescription"
               :depth="1"
             >
               <Input
@@ -79,8 +92,8 @@
                 v-model="form.queryStringFields"
                 size="large"
                 class="w-full"
-                aria-label="Query string fields"
-                placeholder="page, sort, lang"
+                :aria-label="copy.queryStringFieldsTitle"
+                :placeholder="copy.queryStringFieldsPlaceholder"
                 autocomplete="off"
                 required
                 :invalid="!!errors.queryStringFields"
@@ -98,7 +111,7 @@
             </SettingsRow>
             <SettingsRow
               key="cookieBehavior"
-              title="Cache by cookies"
+              :title="copy.cookiesTitle"
             >
               <Select
                 :options="varyBehaviors"
@@ -108,16 +121,16 @@
                 :display-value="labelOf(varyBehaviors)"
                 :readonly="saving"
               >
-                <Select.Trigger aria-label="Cache by cookies" />
+                <Select.Trigger :aria-label="copy.cookiesTitle" />
                 <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
               v-if="['allowlist', 'denylist'].includes(form.cookieBehavior)"
               key="cookieNames"
-              title="Cookie names"
+              :title="copy.cookieNamesTitle"
               required
-              description="Comma separated. A name ending in * matches every cookie that starts with it."
+              :description="copy.cookieNamesDescription"
               :depth="1"
             >
               <Input
@@ -125,8 +138,8 @@
                 v-model="form.cookieNames"
                 size="large"
                 class="w-full"
-                aria-label="Cookie names"
-                placeholder="session_id, ab_*"
+                :aria-label="copy.cookieNamesTitle"
+                :placeholder="copy.cookieNamesPlaceholder"
                 autocomplete="off"
                 required
                 :invalid="!!errors.cookieNames"

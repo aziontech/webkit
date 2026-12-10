@@ -1,5 +1,15 @@
-import { computed, type ComputedRef, inject, type InjectionKey, provide, ref } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  inject,
+  type InjectionKey,
+  type MaybeRefOrGetter,
+  provide,
+  ref,
+  toValue
+} from 'vue'
 
+import type { ResourceCopy } from './lib/resource-copy'
 import { sampleProtocolSettings, sampleTrustedCas } from './sample'
 import {
   type DeployToastText,
@@ -38,39 +48,47 @@ export interface ProtocolsSettingsContext extends UseDeployOnSaveReturn<Protocol
 const ProtocolsSettingsInjectionKey: InjectionKey<ProtocolsSettingsContext> =
   Symbol('ProtocolsSettings')
 
-function checkProtocols(form: ProtocolSettingsRecord, armed: boolean, problems: FieldProblems) {
+function checkProtocols(
+  form: ProtocolSettingsRecord,
+  armed: boolean,
+  problems: FieldProblems,
+  copy: ResourceCopy
+) {
   if (!form.httpPorts.length) {
-    problems.httpPorts = { type: 'required', message: 'Select at least one HTTP port.' }
+    problems.httpPorts = { type: 'required', message: copy.httpPortsRequired }
   }
   if (form.useHttps && !form.httpsPorts.length) {
-    problems.httpsPorts = { type: 'required', message: 'Select at least one HTTPS port.' }
+    problems.httpsPorts = { type: 'required', message: copy.httpsPortsRequired }
   }
   if (form.useHttp3 && !form.http3Ports.length) {
-    problems.http3Ports = { type: 'required', message: 'Select at least one HTTP/3 port.' }
+    problems.http3Ports = { type: 'required', message: copy.http3PortsRequired }
   }
   if (armed && !form.trustedCa) {
     problems.trustedCa = {
       type: 'required',
-      message: 'Mutual authentication needs a trusted CA certificate.'
+      message: copy.trustedCaRequired
     }
   }
 }
 
-export function provideProtocolsSettings(): ProtocolsSettingsContext {
+export function provideProtocolsSettings(
+  copy: MaybeRefOrGetter<ResourceCopy>
+): ProtocolsSettingsContext {
   const draft = useDeployOnSave(sampleProtocolSettings, {
     toastId: 'protocols-deploy',
     fieldPrefix: 'protocols',
     fieldOrder: ['httpPorts', 'httpsPorts', 'http3Ports', 'trustedCa'],
-    check: (problems) => checkProtocols(draft.form, armed.value, problems),
+    copy,
+    check: (problems) => checkProtocols(draft.form, armed.value, problems, toValue(copy)),
     loading: (): DeployToastText => ({
-      title: 'Deploying storefront…',
-      description: 'Clients keep connecting with the current settings until it finishes.'
+      title: toValue(copy).protocolsDeployingTitle,
+      description: toValue(copy).protocolsDeployingDescription
     }),
     success: (): DeployToastText => ({
-      title: 'storefront is live.',
+      title: toValue(copy).protocolsLiveTitle,
       description: armed.value
-        ? 'Production now asks every client for a certificate.'
-        : 'Production answers on the new ports and TLS settings.'
+        ? toValue(copy).protocolsLiveMtlsDescription
+        : toValue(copy).protocolsLiveDescription
     })
   })
   const { form, clear } = draft
@@ -93,7 +111,7 @@ export function provideProtocolsSettings(): ProtocolsSettingsContext {
     clear('trustedCa')
   }
   const addCa = (value: string) => {
-    cas.value = [...cas.value, { value, label: value, expires: 'Added now' }]
+    cas.value = [...cas.value, { value, label: value, expires: toValue(copy).trustedCaAddedNow }]
     pickCa(value)
   }
 

@@ -274,6 +274,25 @@ describe('edit-resource data contract', () => {
     expect(values).toEqual({ ...given, name: 'acme-shop' })
   })
 
+  it('rewords its headings, rows and save bar through labels', async () => {
+    const labels = {
+      settingsTitle: 'Configurações',
+      generalLabel: 'Geral',
+      projectChanged: 'Configurações do projeto alteradas.'
+    }
+    const view = render(EditResource, { props: { resource: given, labels } })
+    expect(view.container.textContent).toContain('Configurações')
+    expect(view.container.textContent).toContain('Geral')
+    expect(view.container.textContent).toContain('Subscription modules')
+    await fireEvent.update(
+      document.getElementById('resource-name') as HTMLInputElement,
+      'acme-shop'
+    )
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('Configurações do projeto alteradas.')
+    )
+  })
+
   it('raises the error toast with Retry when the save ends with an error', async () => {
     const { rerender } = render(EditResource, { props: { resource: given, loading: true } })
     await rerender({ resource: given, loading: false, error: 'Check your connection.' })

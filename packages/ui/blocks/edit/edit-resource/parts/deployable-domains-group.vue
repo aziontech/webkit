@@ -7,18 +7,31 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     type DeployableDomainRow,
     sampleDeployableDomainColumns as domainColumns
   } from '../sample'
   import { useDeployableSettingsContext } from '../use-deployable-settings'
 
+  export interface DeployableDomainsGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableDomainsGroupProps>(), {
+    labels: () => ({})
+  })
+
   const emit = defineEmits<{
     remove: [event: Event, row: DeployableDomainRow]
   }>()
 
   const { saving, domains } = useDeployableSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const onDomainAction = (event: Event, value: string | number, row: DeployableDomainRow) => {
     if (value === 'delete') emit('remove', event, row)
@@ -27,8 +40,8 @@
 
 <template>
   <SettingsGroup
-    label="Domains"
-    hint="The addresses this resource answers on, the environment each one answers in, and the certificate it is served with."
+    :label="copy.domainsLabel"
+    :hint="copy.domainsHint"
     anchor="domains"
   >
     <Card :padded="false">
@@ -66,20 +79,20 @@
                 @select="(event, value) => onDomainAction(event, value, row)"
               >
                 <DropdownMenu.Trigger>
-                  <Tooltip content="Row actions">
+                  <Tooltip :content="copy.rowActions">
                     <IconButton
                       icon="az az-ellipsis"
                       variant="outline"
                       size="small"
                       :disabled="saving"
-                      :aria-label="`Actions for ${row.domain}`"
+                      :aria-label="copy.rowActionsFor(row.domain)"
                     />
                   </Tooltip>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="edit"
-                    label="Edit"
+                    :label="copy.edit"
                   >
                     <template #leading
                       ><i
@@ -91,7 +104,7 @@
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="delete"
-                    label="Delete"
+                    :label="copy.delete"
                     severity="danger"
                   >
                     <template #leading
@@ -108,12 +121,12 @@
           <div
             class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-sm)"
           >
-            <span class="text-body-xs text-(--text-muted)"
-              >{{ domains.length }} {{ domains.length === 1 ? 'domain' : 'domains' }}</span
-            >
+            <span class="text-body-xs text-(--text-muted)">{{
+              copy.domainsCount(domains.length)
+            }}</span>
             <Button
               type="button"
-              label="Add domain"
+              :label="copy.addDomain"
               variant="outline"
               size="medium"
               icon="az az-plus"

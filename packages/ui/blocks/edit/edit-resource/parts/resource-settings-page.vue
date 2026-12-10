@@ -8,37 +8,48 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
-  import { reactive } from 'vue'
+  import { computed, reactive } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { useSettingsDraft } from '../use-settings-draft'
   import SettingsSaveBar from './settings-save-bar.vue'
 
   type FieldProblem = { type: 'helper' | 'invalid' | 'required'; message: string }
 
-  const typeOptions = [
-    {
-      value: 'asn',
-      label: 'ASN',
-      description: 'Identify networks by Autonomous System Number. Suited to grouping traffic.'
-    },
-    {
-      value: 'ip_cidr',
-      label: 'IP/CIDR',
-      description:
-        'Specific IP addresses or ranges in CIDR notation, for precise traffic segmentation.'
-    },
-    {
-      value: 'countries',
-      label: 'Countries',
-      description: 'Group traffic by country, for location-based rules.'
-    }
-  ]
+  export interface ResourceSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ResourceSettingsPageProps>(), {
+    labels: () => ({})
+  })
 
   const record = {
     name: 'office-ranges',
     type: 'ip_cidr',
     items: '192.0.2.10\n198.51.100.24\n203.0.113.7 #comment'
   }
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const typeOptions = computed(() => [
+    {
+      value: 'asn',
+      label: copy.value.accessListTypeAsn,
+      description: copy.value.accessListTypeAsnDescription
+    },
+    {
+      value: 'ip_cidr',
+      label: copy.value.accessListTypeIpCidr,
+      description: copy.value.accessListTypeIpCidrDescription
+    },
+    {
+      value: 'countries',
+      label: copy.value.accessListTypeCountries,
+      description: copy.value.accessListTypeCountriesDescription
+    }
+  ])
 
   const errors = reactive<Record<string, FieldProblem | undefined>>({})
 
@@ -53,19 +64,19 @@
     Object.keys(errors).forEach((key) => delete errors[key])
     const name = form.name.trim()
     const items = form.items.trim()
-    if (!name) errors.name = { type: 'required', message: 'This field is required.' }
+    if (!name) errors.name = { type: 'required', message: copy.value.requiredError }
     else if (name.length > 250)
-      errors.name = { type: 'invalid', message: 'Use at most 250 characters.' }
-    if (!items) errors.items = { type: 'required', message: 'This field is required.' }
+      errors.name = { type: 'invalid', message: copy.value.accessListNameTooLong }
+    if (!items) errors.items = { type: 'required', message: copy.value.requiredError }
     else if (form.type === 'countries' && !COUNTRY_PATTERN.test(items))
       errors.items = {
         type: 'invalid',
-        message: 'Enter one two-letter country code per line. Example: BR.'
+        message: copy.value.accessListCountriesInvalid
       }
     else if (form.type !== 'countries' && !LIST_PATTERN.test(items))
       errors.items = {
         type: 'invalid',
-        message: 'Remove the empty lines. Every line holds one entry.'
+        message: copy.value.accessListEmptyLines
       }
     return Object.keys(errors).length === 0
   }
@@ -76,23 +87,23 @@
 <template>
   <form
     class="flex min-h-0 min-w-0 flex-1 flex-col"
-    aria-label="access list settings"
+    :aria-label="copy.accessListFormLabel"
     novalidate
     @submit.prevent="save"
   >
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
-        title="Settings"
-        description="Group networks once and reference them from policy rules, instead of restating a range per rule."
+        :title="copy.settingsTitle"
+        :description="copy.accessListDescription"
         size="small"
       />
 
       <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
-        <legend class="sr-only">access list settings</legend>
+        <legend class="sr-only">{{ copy.accessListFormLabel }}</legend>
 
         <SettingsGroup
-          label="General"
-          hint="Build allowlists, blocklists and greylists from IP addresses, countries or ASNs, and use them in policy rules."
+          :label="copy.generalLabel"
+          :hint="copy.accessListGeneralHint"
           anchor="general"
         >
           <Card :padded="false">
@@ -103,16 +114,16 @@
                 >
                   <SettingsRow
                     key="name"
-                    title="Name"
+                    :title="copy.nameTitle"
                     required
-                    description="Give a unique and descriptive name to identify the access list."
+                    :description="copy.accessListNameDescription"
                   >
                     <Input
                       v-model="form.name"
                       size="large"
                       class="w-full"
-                      aria-label="Name"
-                      placeholder="office-ranges"
+                      :aria-label="copy.nameTitle"
+                      :placeholder="copy.accessListNamePlaceholder"
                       autocomplete="off"
                       required
                       :invalid="!!errors.name"
@@ -133,8 +144,8 @@
         </SettingsGroup>
 
         <SettingsGroup
-          label="List settings"
-          hint="The kind of entry the list holds, and the entries themselves. The type cannot be changed after the list is created, because every entry is validated against it."
+          :label="copy.accessListSettingsLabel"
+          :hint="copy.accessListSettingsHint"
           anchor="list-settings"
         >
           <Card :padded="false">
@@ -145,14 +156,14 @@
                 >
                   <SettingsRow
                     key="type"
-                    title="Type"
+                    :title="copy.accessListTypeTitle"
                     variant="stacked"
                   >
                     <RadioGroup
                       v-model="form.type"
                       variant="card"
                       name="access-lists-type"
-                      aria-label="Type"
+                      :aria-label="copy.accessListTypeTitle"
                       :readonly="saving"
                     >
                       <RadioGroup.Item
@@ -167,17 +178,17 @@
                   <SettingsRow
                     v-if="form.type === 'asn'"
                     key="items-asn"
-                    title="List"
+                    :title="copy.accessListItemsTitle"
                     required
-                    description="One ASN per line, such as 13335. Public ASNs run from 1 to 64511, private ones from 64512 to 65535. Duplicate entries are removed."
+                    :description="copy.accessListAsnDescription"
                     variant="stacked"
                   >
                     <Textarea
                       v-model="form.items"
                       class="w-full"
                       :rows="5"
-                      aria-label="List"
-                      placeholder="13335&#10;53331"
+                      :aria-label="copy.accessListItemsTitle"
+                      :placeholder="copy.accessListAsnPlaceholder"
                       monospace
                       required
                       :invalid="!!errors.items"
@@ -194,23 +205,23 @@
                   <SettingsRow
                     v-else-if="form.type === 'ip_cidr'"
                     key="items-ip-cidr"
-                    title="List"
+                    :title="copy.accessListItemsTitle"
                     required
                     variant="stacked"
                   >
                     <template #description>
-                      One address or range per line. Add a comment after
-                      <code class="whitespace-nowrap font-(family-name:--font-code)">#</code>, and a
-                      date with
-                      <code class="whitespace-nowrap font-(family-name:--font-code)">--LT</code>.
-                      Duplicate entries are removed.
+                      {{ copy.accessListIpCidrHelpStart }}
+                      <code class="whitespace-nowrap font-(family-name:--font-code)">#</code
+                      >{{ copy.accessListIpCidrHelpMiddle }}
+                      <code class="whitespace-nowrap font-(family-name:--font-code)">--LT</code
+                      >{{ copy.accessListIpCidrHelpEnd }}
                     </template>
                     <Textarea
                       v-model="form.items"
                       class="w-full"
                       :rows="5"
-                      aria-label="List"
-                      placeholder="192.0.2.10&#10;198.51.100.24&#10;203.0.113.7 #comment"
+                      :aria-label="copy.accessListItemsTitle"
+                      :placeholder="copy.accessListIpCidrPlaceholder"
                       monospace
                       required
                       :invalid="!!errors.items"
@@ -227,17 +238,17 @@
                   <SettingsRow
                     v-else
                     key="items-countries"
-                    title="Countries"
+                    :title="copy.accessListCountriesTitle"
                     required
-                    description="One or more countries, one two-letter ISO 3166-1 code per line, such as BR."
+                    :description="copy.accessListCountriesDescription"
                     variant="stacked"
                   >
                     <Textarea
                       v-model="form.items"
                       class="w-full"
                       :rows="5"
-                      aria-label="Countries"
-                      placeholder="BR&#10;US"
+                      :aria-label="copy.accessListCountriesTitle"
+                      :placeholder="copy.accessListCountriesPlaceholder"
                       monospace
                       required
                       :invalid="!!errors.items"
@@ -263,10 +274,11 @@
       :visible="dirty || saving"
       :guard="leave"
       :saving="saving"
+      :labels="labels"
       @save="save"
       @discard="discard"
     >
-      You have unsaved changes.
+      {{ copy.unsavedChanges }}
     </SettingsSaveBar>
   </form>
 </template>
