@@ -5,23 +5,43 @@ export const CODE_EDITOR_THEME = 'ui'
 const RULES: { scopes: string[]; token: string; fontStyle?: string }[] = [
   { scopes: [''], token: '--code-syntax-identifier' },
   {
-    scopes: ['keyword', 'keyword.json', 'keyword.flow', 'constant.language', 'predefined'],
+    scopes: [
+      'keyword',
+      'keyword.json',
+      'keyword.flow',
+      'constant.language',
+      'predefined',
+      'predefined.sql',
+      'metatag',
+      'metatag.html',
+      'metatag.xml'
+    ],
     token: '--code-syntax-keyword'
   },
   {
     scopes: [
       'string',
-      'string.escape',
       'string.sql',
       'string.yaml',
       'string.value.json',
       'attribute.value',
+      'metatag.content.html',
       'regexp'
     ],
     token: '--code-syntax-string'
   },
   {
-    scopes: ['number', 'number.float', 'number.hex', 'constant', 'type', 'type.identifier', 'tag'],
+    scopes: [
+      'number',
+      'number.hex',
+      'constant',
+      'type',
+      'tag',
+      'tag.id.pug',
+      'tag.class.pug',
+      'attribute.value.number',
+      'attribute.value.unit'
+    ],
     token: '--code-syntax-type'
   },
   {
@@ -29,11 +49,26 @@ const RULES: { scopes: string[]; token: string; fontStyle?: string }[] = [
     token: '--code-syntax-function'
   },
   {
-    scopes: ['identifier', 'variable', 'attribute.name', 'key', 'string.key.json'],
+    scopes: [
+      'identifier',
+      'variable',
+      'variable.predefined',
+      'attribute.name',
+      'key',
+      'string.key.json'
+    ],
     token: '--code-syntax-identifier'
   },
   {
-    scopes: ['delimiter', 'delimiter.bracket', 'delimiter.parenthesis', 'operator'],
+    scopes: [
+      'delimiter',
+      'delimiter.html',
+      'delimiter.xml',
+      'operator',
+      'operator.sql',
+      'operator.scss',
+      'operator.swift'
+    ],
     token: '--code-syntax-punctuation'
   },
   { scopes: ['comment', 'comment.doc'], token: '--code-syntax-comment', fontStyle: 'italic' },
