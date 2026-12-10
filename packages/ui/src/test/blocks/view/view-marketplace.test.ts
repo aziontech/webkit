@@ -22,6 +22,22 @@ afterEach(() => {
   window.history.replaceState(null, '', window.location.pathname)
 })
 describe('view/view-marketplace block', () => {
+  it('renames its heading, search and sections through labels', () => {
+    const view = render(ViewMarketplace, {
+      props: {
+        labels: {
+          title: 'Mercado',
+          searchAriaLabel: 'Buscar integrações',
+          featured: 'Destaques'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Mercado')
+    expect(view.getByRole('combobox', { name: 'Buscar integrações' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'Destaques' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'More integrations' })).toBeTruthy()
+  })
+
   it('lists integrations only, with no tabs and no template tiles', () => {
     const view = render(ViewMarketplace)
     expect(view.queryAllByRole('tab')).toEqual([])

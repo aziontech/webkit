@@ -32,6 +32,7 @@
   },
   "files": [
     "sample.ts",
+    "marketplace-copy.ts",
     "parts/configure-page.vue",
     "parts/integration-drawer.vue",
     "parts/integration-tiles-loading.vue",
