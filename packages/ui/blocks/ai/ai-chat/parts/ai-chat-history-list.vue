@@ -4,6 +4,7 @@
   } from '@aziontech/ui/conversation-history'
 
   import type { AiChatCopy } from '../lib/ai-chat-copy'
+  import type { AiChatThreadActionEmits } from '../lib/ai-chat-thread-actions'
   import { type AiChatProject, type AiChatThread, sampleHistoryNow } from '../sample'
   import AiChatHistoryActions from './ai-chat-history-actions.vue'
   import AiChatHistoryRow from './ai-chat-history-row.vue'
@@ -22,11 +23,7 @@
     { labels: () => ({}) }
   )
 
-  const emit = defineEmits<{
-    snooze: [event: MouseEvent | KeyboardEvent, id: string]
-    settle: [event: MouseEvent | KeyboardEvent, id: string]
-    discard: [event: MouseEvent | KeyboardEvent, id: string]
-  }>()
+  const emit = defineEmits<AiChatThreadActionEmits>()
 
   const active = defineModel<string | null>({ required: true })
 

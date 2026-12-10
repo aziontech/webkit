@@ -8,6 +8,7 @@
   import { computed } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+  import type { AiChatThreadActionEmits } from '../lib/ai-chat-thread-actions'
   import type { AiChatThread } from '../sample'
 
   const props = withDefaults(
@@ -19,11 +20,7 @@
     { labels: () => ({}) }
   )
 
-  const emit = defineEmits<{
-    snooze: [event: MouseEvent | KeyboardEvent, id: string]
-    settle: [event: MouseEvent | KeyboardEvent, id: string]
-    discard: [event: MouseEvent | KeyboardEvent, id: string]
-  }>()
+  const emit = defineEmits<AiChatThreadActionEmits>()
 
   const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 

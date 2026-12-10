@@ -1,15 +1,11 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import type { ChatMessageFeedbackValue, ChatMessageStatus } from '@aziontech/ui/chat-message'
+  import type { ChatMessageFeedbackValue } from '@aziontech/ui/chat-message'
   import ChatMessage from '@aziontech/ui/chat-message-root'
   import Conversation from '@aziontech/ui/conversation'
   import type { FeedbackReasonDialogPayload } from '@aziontech/ui/feedback-reason-dialog'
   import { type McpAppFrameMessage, type McpAppFrameResource } from '@aziontech/ui/mcp-app-frame'
-  import type {
-    PromptInputFile,
-    PromptInputMenuOption,
-    PromptInputStatus
-  } from '@aziontech/ui/prompt-input'
+  import type { PromptInputFile, PromptInputMenuOption } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
@@ -29,15 +25,15 @@
     type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
-    hasAnswer,
     interruptErrorText,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref, useSlots } from 'vue'
 
   import { useComposerFocus } from './composables/use-composer-focus'
+  import { useTurnStatus } from './composables/use-turn-status'
   import { AI_CHAT_COPY, type AiChatCopy } from './lib/ai-chat-copy'
-  import { failureText, turnTime } from './lib/ai-chat-failure'
+  import { turnTime } from './lib/ai-chat-failure'
   import AiChatComposer from './parts/ai-chat-composer.vue'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatHeader, { type AiChatHeaderAction } from './parts/ai-chat-header.vue'
@@ -231,36 +227,16 @@
     labels: props.labels
   }))
   const welcome = computed(() => !turns.value.length && !props.hydrating)
-  const last = computed(() => turns.value[turns.value.length - 1])
-  const failure = computed(() => failureText(props.error, copy.value))
-  const waiting = computed(
-    () => (props.loading || Boolean(failure.value)) && last.value?.role === 'user'
-  )
-
-  function statusOf(turn: AiChatMessage): ChatMessageStatus {
-    if (turn.role === 'user' || turn !== last.value) return 'success'
-    if (failure.value) return 'error'
-    if (props.loading) return hasAnswer(turn) ? 'streaming' : 'pending'
-    return 'success'
-  }
-
+  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useTurnStatus({
+    turns,
+    loading: () => props.loading,
+    error: () => props.error,
+    copy,
+    stoppedIds
+  })
   const queueable = computed(() => props.queue !== undefined)
   const queued = computed(() => (props.queue ?? []).map(queueItemOf))
   const retryable = computed(() => props.interruptErrors.some((error) => error.retryable !== false))
-
-  const state = computed<PromptInputStatus>(() => {
-    if (!props.loading) return 'ready'
-    return last.value?.role === 'assistant' && hasAnswer(last.value) ? 'streaming' : 'pending'
-  })
-
-  const stopped = (turn: AiChatMessage) =>
-    Boolean(turn.metadata?.stopped) || stoppedIds.value.has(turn.id)
-
-  const lastAnswer = computed(() =>
-    last.value?.role === 'assistant' && statusOf(last.value) === 'success' && !stopped(last.value)
-      ? last.value
-      : null
-  )
 
   const { refocusAfterWelcome } = useComposerFocus(composerEl, () => props.loading, welcome)
 
