@@ -1575,6 +1575,14 @@ A component joins when a model can draw it from JSON alone and the view only sho
 | Raise the stylelint floor `azion-ui init` writes to `^18`                          | Open: when the Node floor of consuming apps reaches 22.22.2                                         |
 | Give the `types-tests` gate more heap                                              | Open: it needs about 5 GB; document `NODE_OPTIONS=--max-old-space-size=8192` or split the typecheck |
 
+## Known failures, run "Phase 1-2", lane known-failures (2026-12-10)
+
+| Item                                                                                                      | Status                                                                   |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| The 9 tests the full suite still failed: `font-fallback`, `sources/open` hydration, Meter thresholds a11y | Done (F12-KF2-1 to F12-KF2-3)                                            |
+| `flow-diagram/composed` example used `Root.Part` from the `-root` entry                                   | Done (F12-KF2-4), with a standards test                                  |
+| Re-check every `KNOWN_FAILURES.md` row                                                                    | Done (F12-KF2-5): HoverCard row closed; Command 1k under load stays open |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
