@@ -95,7 +95,9 @@ export const LIST_CASES: Record<ListScenario, UpdateCase> = {
   'navigation-menu-200-hover': {
     view: 'navigation-menu',
     lists: true,
-    open: () => hoverLink(1),
+    open: () => {
+      hoverLink(1)
+    },
     change: () => {
       before = selectorPlace()
       hoverLink(100)
