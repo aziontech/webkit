@@ -9,18 +9,26 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import { computed } from 'vue'
 
+  import { TEMPLATE_BROWSER_COPY, type TemplateBrowserCopy } from '../lib/template-browser-copy'
   import { categoryLabel, FRAMEWORKS, MARKS } from '../lib/template-catalog'
   import type { TemplateBrowserTemplate } from '../view-template-browser.vue'
 
   export interface TemplatePreviewDrawerProps {
     /** The template the drawer previews. */
     template: TemplateBrowserTemplate
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TemplateBrowserCopy>
   }
 
-  defineProps<TemplatePreviewDrawerProps>()
+  const props = withDefaults(defineProps<TemplatePreviewDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -51,18 +59,20 @@
 
           <KeyValueList
             :columns="2"
-            aria-label="Template details"
+            :aria-label="copy.detailsAriaLabel"
           >
-            <KeyValueList.Item label="Framework">{{
+            <KeyValueList.Item :label="copy.detailFramework">{{
               FRAMEWORKS[template.framework]
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Category">{{
-              categoryLabel(template.category)
+            <KeyValueList.Item :label="copy.detailCategory">{{
+              categoryLabel(copy, template.category)
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Repository"
+            <KeyValueList.Item :label="copy.detailRepository"
               ><bdi>{{ template.repository }}</bdi></KeyValueList.Item
             >
-            <KeyValueList.Item label="Updated">{{ template.updated }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailUpdated">{{
+              template.updated
+            }}</KeyValueList.Item>
           </KeyValueList>
 
           <section
@@ -73,23 +83,20 @@
               id="template-readme"
               class="text-heading-2xs text-(--text-default)"
             >
-              README
+              {{ copy.readme }}
             </h3>
             <Card>
               <template #default>
                 <DocProse size="small">
-                  <h4>Deploy</h4>
-                  <p>
-                    Deploy creates a copy of this repository in your Git account, builds it and
-                    publishes it. Every push to the main branch deploys again.
-                  </p>
-                  <h4>Run it locally</h4>
+                  <h4>{{ copy.readmeDeployTitle }}</h4>
+                  <p>{{ copy.readmeDeployBody }}</p>
+                  <h4>{{ copy.readmeLocalTitle }}</h4>
                   <pre><code>npm install
 npm run dev</code></pre>
-                  <h4>Settings</h4>
+                  <h4>{{ copy.readmeSettingsTitle }}</h4>
                   <ul>
-                    <li>The build command and the output folder are read from the project.</li>
-                    <li>Environment variables can be added after the first deploy.</li>
+                    <li>{{ copy.readmeSettingsBuild }}</li>
+                    <li>{{ copy.readmeSettingsEnvironment }}</li>
                   </ul>
                 </DocProse>
               </template>
@@ -101,8 +108,8 @@ npm run dev</code></pre>
       <PanelFooter>
         <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
           <Button
-            label="View repository"
-            aria-label="View repository (opens in a new tab)"
+            :label="copy.viewRepository"
+            :aria-label="copy.viewRepositoryAriaLabel"
             icon="az az-external-link"
             icon-position="trailing"
             variant="outline"
@@ -111,7 +118,7 @@ npm run dev</code></pre>
             target="_blank"
           />
           <Button
-            label="Deploy"
+            :label="copy.deploy"
             icon="az az-cloud-upload"
             variant="primary"
             size="medium"

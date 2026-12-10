@@ -7,7 +7,8 @@
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
-  import { CATEGORIES, FRAMEWORKS } from './lib/template-catalog'
+  import { TEMPLATE_BROWSER_COPY, type TemplateBrowserCopy } from './lib/template-browser-copy'
+  import { categoriesOf, FRAMEWORKS } from './lib/template-catalog'
   import TemplateLoadingSection from './parts/template-loading-section.vue'
   import TemplatePreviewDrawer from './parts/template-preview-drawer.vue'
   import TemplateSection from './parts/template-section.vue'
@@ -40,6 +41,9 @@
     repository: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type TemplateBrowserLabels = Partial<TemplateBrowserCopy>
+
   export interface TemplateBrowserProps {
     /** The catalog; filtered in the browser. Left out, the sample renders. */
     templates?: TemplateBrowserTemplate[]
@@ -51,6 +55,8 @@
     defaultText?: string
     /** Id of the template whose preview starts open. */
     defaultPreview?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TemplateBrowserLabels
   }
 
   const props = withDefaults(defineProps<TemplateBrowserProps>(), {
@@ -58,7 +64,8 @@
     loading: false,
     error: '',
     defaultText: '',
-    defaultPreview: ''
+    defaultPreview: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -66,24 +73,29 @@
     retry: [event: MouseEvent]
   }>()
 
+  const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
+
   const templates = computed<TemplateBrowserTemplate[]>(
     () => props.templates ?? (props.loading || props.error ? [] : sampleTemplates)
   )
   const blocked = computed(() => props.loading || props.error !== '')
 
-  const properties = [
-    { key: 'title', label: 'Name' },
+  const properties = computed(() => [
+    { key: 'title', label: copy.value.propertyName },
     {
       key: 'category',
-      label: 'Category',
-      options: CATEGORIES.map((category) => ({ value: category.id, label: category.label }))
+      label: copy.value.propertyCategory,
+      options: categoriesOf(copy.value).map((category) => ({
+        value: category.id,
+        label: category.label
+      }))
     },
     {
       key: 'framework',
-      label: 'Framework',
+      label: copy.value.propertyFramework,
       options: Object.entries(FRAMEWORKS).map(([value, label]) => ({ value, label }))
     }
-  ]
+  ])
 
   const { items, propertyFilterProps, status, clearFilters } = useCollection({
     items: templates,
@@ -99,10 +111,12 @@
   })
 
   const sections = computed(() =>
-    CATEGORIES.map((category) => ({
-      ...category,
-      items: items.value.filter((item) => item.category === category.id)
-    })).filter((section) => section.items.length)
+    categoriesOf(copy.value)
+      .map((category) => ({
+        ...category,
+        items: items.value.filter((item) => item.category === category.id)
+      }))
+      .filter((section) => section.items.length)
   )
 
   const loadingSections = [
@@ -124,13 +138,13 @@
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Templates"
-        description="Start a project from a template and deploy it in a few steps."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -143,12 +157,12 @@
       <section
         class="@container/templates layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)"
         :aria-busy="loading || undefined"
-        :aria-label="loading ? 'Loading templates' : undefined"
+        :aria-label="loading ? copy.loadingAriaLabel : undefined"
       >
         <PropertyFilter
           v-bind="propertyFilterProps"
-          placeholder="Search templates"
-          aria-label="Search templates"
+          :placeholder="copy.searchPlaceholder"
+          :aria-label="copy.searchAriaLabel"
           :disabled="blocked"
         />
 
@@ -174,18 +188,18 @@
             <Alert
               severity="danger"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => emit('retry', event)"
             />
             <EmptyState
               size="medium"
               icon="az az-layout-grid"
-              title="Templates are unavailable"
-              description="The catalog shows here once it loads. You can still deploy from your own repository."
+              :title="copy.unavailableTitle"
+              :description="copy.unavailableDescription"
             >
               <template #actions>
                 <Button
-                  label="Import from Git"
+                  :label="copy.importFromGit"
                   icon="az az-github"
                   variant="secondary"
                   size="small"
@@ -199,12 +213,12 @@
             v-else-if="status === 'no-match'"
             size="medium"
             icon="az az-filter-off"
-            title="No matching templates"
-            description="No template matches this search. Remove a filter to widen the results."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="clearFilters"
@@ -233,6 +247,7 @@
       v-if="selected"
       v-model:open="previewOpen"
       :template="selected"
+      :labels="labels"
     />
   </div>
 </template>

@@ -13,6 +13,22 @@ afterEach(() => {
   window.history.replaceState(null, '', window.location.pathname)
 })
 describe('view/view-template-browser block', () => {
+  it('renames its heading, search and sections through labels', () => {
+    const view = render(ViewTemplateBrowser, {
+      props: {
+        labels: {
+          title: 'Modelos',
+          searchAriaLabel: 'Buscar modelos',
+          categoryStarters: 'Iniciais'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Modelos')
+    expect(view.getByRole('combobox', { name: 'Buscar modelos' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'Iniciais' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'Frameworks' })).toBeTruthy()
+  })
+
   it('opens the preview from a tile and leads Deploy into the deploy template flow', async () => {
     const view = render(ViewTemplateBrowser)
     await fireEvent.click(view.getByRole('button', { name: 'Astro Blog' }))

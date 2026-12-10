@@ -118,6 +118,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/template-browser-copy.ts`; pass `labels` with any key (`{ searchPlaceholder: 'Buscar templates' }`) to replace it.
 - **Title:** "Templates". Description: one sentence with a period, e.g. "Start a project from a template and deploy it in a few steps."
 - **Filter:** placeholder and `aria-label` "Search templates".
 - **Sections:** the category in title case, plural: "Frameworks", "Starters", "Functions".
