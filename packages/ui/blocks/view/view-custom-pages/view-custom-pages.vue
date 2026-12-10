@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
@@ -29,7 +30,6 @@
     customPageResource as definition,
     customPageStatusLabel
   } from './lib/custom-page-resource'
-  import CustomPageListControls from './parts/custom-page-list-controls.vue'
   import CustomPageRowActions from './parts/custom-page-row-actions.vue'
   import { sampleCustomPages } from './sample'
 
@@ -130,7 +130,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     refresh,
     error: fetchError,
@@ -157,6 +156,8 @@
     },
     url: true
   })
+
+  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
 
   const failure = computed(() =>
     props.error || fetchError.value
@@ -247,13 +248,13 @@
         </template>
       </PageHeader>
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <CustomPageListControls
+        <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
           :label="`Filter ${noun.pluralLower}`"
           :loading="loading || fetching"
           :disabled="blocked"
-          :download-disabled="blocked || !matchingItems.length"
+          :download-scope="downloadScope"
           @refresh="(event: MouseEvent) => reload(event, 'refresh')"
           @download="exportCsv"
         />

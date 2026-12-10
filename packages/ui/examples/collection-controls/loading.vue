@@ -21,6 +21,6 @@
     :property-filter-props="propertyFilterProps"
     :preferences-props="preferencesProps"
     label="Filter applications"
-    :loading="true"
+    loading
   />
 </template>

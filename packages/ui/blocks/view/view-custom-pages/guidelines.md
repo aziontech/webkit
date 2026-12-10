@@ -19,9 +19,9 @@ The Custom Pages screens of the console: the list of custom pages and the page t
 
 Medium `PageHeader` with the definition's plural noun (Custom Pages) and description, the outlined medium Documentation (opens in a new tab) and the primary medium Create custom page. While the list is empty the heading hides its own Create; the empty card holds the only one.
 
-### B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
+### B. Controls row — `CollectionControls` (required)
 
-`parts/custom-page-list-controls.vue`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter custom pages over Name, Status and Connector, then Refresh, Download CSV and `CollectionPreferences`.
+`CollectionControls`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter custom pages over Name, Status and Connector, then Refresh, Download CSV and `CollectionPreferences`.
 
 ### C. Custom pages table — `Card`, `DataTable`, `DataTablePagination` (required)
 

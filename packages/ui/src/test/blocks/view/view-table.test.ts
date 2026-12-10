@@ -44,7 +44,9 @@ describe('view/view-table block', () => {
   it('shows the skeleton table with the filter disabled while loading', () => {
     const view = render(TableViewLoading)
     expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()
-    expect(view.getByRole('button', { name: 'Download CSV' }).hasAttribute('disabled')).toBe(true)
+    const download = view.getByRole('button', { name: 'Download CSV' })
+    expect(download.getAttribute('aria-disabled')).toBe('true')
+    expect(download.getAttribute('title')).toBe('Available once the list loads.')
   })
 
   it('replaces the table with a danger alert whose Retry emits retry', async () => {

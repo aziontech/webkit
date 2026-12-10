@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
@@ -78,6 +79,27 @@ describe('CollectionControls', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))
     expect(view.emitted('refresh')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     expect(view.emitted('download')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('moves Tab from the filter to Refresh, Download and the preferences; Enter and Space activate', async () => {
+    const user = userEvent.setup()
+    const view = mount({
+      propertyFilterProps: { ...propertyFilterProps(), query: { tokens: [], operation: 'and' } }
+    })
+    view.getByRole('combobox').focus()
+    await user.keyboard('{Escape}')
+    await user.tab()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Refresh')
+    await user.keyboard('{Enter}')
+    await user.tab()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Download CSV')
+    await user.keyboard(' ')
+    await user.tab()
+    expect(
+      view.getByTestId('collection-controls__preferences').contains(document.activeElement)
+    ).toBe(true)
+    expect(view.emitted('refresh')).toHaveLength(1)
+    expect(view.emitted('download')).toHaveLength(1)
   })
 
   it('spins Refresh while loading and keeps Download enabled', async () => {

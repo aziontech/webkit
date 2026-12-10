@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
@@ -25,7 +26,6 @@
   import { computed, ref, watch } from 'vue'
 
   import { connectorLabel, connectorResource as definition } from './lib/connector-resource'
-  import ConnectorListControls from './parts/connector-list-controls.vue'
   import ConnectorRowActions from './parts/connector-row-actions.vue'
   import { sampleConnectors } from './sample'
 
@@ -128,7 +128,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     refresh,
     error: fetchError,
@@ -155,6 +154,8 @@
     },
     url: true
   })
+
+  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
 
   const failure = computed(() =>
     props.error || fetchError.value
@@ -247,13 +248,13 @@
         </template>
       </PageHeader>
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <ConnectorListControls
+        <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
           :label="`Filter ${noun.pluralLower}`"
           :loading="loading || fetching"
           :disabled="blocked"
-          :download-disabled="blocked || !matchingItems.length"
+          :download-scope="downloadScope"
           @refresh="(event: MouseEvent) => reload(event, 'refresh')"
           @download="exportCsv"
         />
