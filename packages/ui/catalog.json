@@ -19020,7 +19020,12 @@
     "version loading",
     "version load error",
     "carregando versão",
-    "erro ao carregar versão"
+    "erro ao carregar versão",
+    "live version unknown",
+    "which version is deployed",
+    "no deployed version",
+    "versão em produção desconhecida",
+    "versión desplegada desconocida"
    ],
    "products": [
     "Applications"
@@ -19191,6 +19196,9 @@
      "products": [
       "Functions"
      ]
+    },
+    {
+     "name": "LiveUnknown"
     }
    ],
    "file": "catalog/blocks/detail/detail-version.json"
@@ -20995,6 +21003,61 @@
    ],
    "file": "catalog/blocks/state/state-async-submit.json"
   },
+  "state/state-create-unavailable": {
+   "name": "StateCreateUnavailable",
+   "title": "Blocks/State/StateCreateUnavailable",
+   "source": "blocks/state/state-create-unavailable/state-create-unavailable.vue",
+   "surface": "app",
+   "summary": "What a create route renders when the resource cannot be created there (no form in the app, or no create endpoint in the API): the route's PageHeader, then a flush Card with an EmptyState saying what cannot be done and why, Back to Resources and Documentation, and, when another way in exists, a Via CLI row with the command and a CopyButton. Never a form that cannot submit or an error page. A page body for ConsoleLayout.",
+   "intents": [
+    "create not available",
+    "create unavailable",
+    "no create form",
+    "no create endpoint",
+    "cannot create resource",
+    "create route without form",
+    "read-only resource kind",
+    "criação indisponível",
+    "sem formulário de criação",
+    "não é possível criar",
+    "creación no disponible",
+    "sin formulario de creación",
+    "no se puede crear"
+   ],
+   "skills": [
+    "azion-ui-states",
+    "azion-ui-create-surface",
+    "azion-ui-microcopy"
+   ],
+   "components": [
+    "Button",
+    "Card",
+    "CopyButton",
+    "EmptyState",
+    "Input",
+    "InputGroupRoot",
+    "Item",
+    "PageHeader"
+   ],
+   "imports": [
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/copy-button",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/input",
+    "@aziontech/ui/input-group-root",
+    "@aziontech/ui/item",
+    "@aziontech/ui/page-header"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "What a create route shows when the resource cannot be created there: the app has no form for the kind yet, or the API has no create endpoint. The page keeps the route's heading and says what cannot be done here, why, and what is still possible. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`).",
+   "variants": [
+    {
+     "name": "NoEndpoint"
+    }
+   ],
+   "file": "catalog/blocks/state/state-create-unavailable.json"
+  },
   "state/state-edge-error-page": {
    "name": "StateEdgeErrorPage",
    "title": "Blocks/State/StateEdgeErrorPage",
@@ -21155,7 +21218,14 @@
     "estado vazio",
     "lista vazia",
     "primeiro uso",
-    "first resource empty state"
+    "first resource empty state",
+    "one way to create",
+    "single create method",
+    "no promos",
+    "um único método",
+    "primer uso",
+    "estado vacío",
+    "un solo método"
    ],
    "skills": [
     "azion-ui-states",
@@ -21200,6 +21270,9 @@
    "variants": [
     {
      "name": "Loading"
+    },
+    {
+     "name": "SingleMethod"
     }
    ],
    "file": "catalog/blocks/state/state-first-use.json"
@@ -22447,7 +22520,17 @@
     "deployments list",
     "deployment history",
     "lista de deploys",
-    "histórico de deploys"
+    "histórico de deploys",
+    "server-side list",
+    "column cannot be filtered",
+    "filter not supported",
+    "export not available",
+    "download csv disabled",
+    "coluna sem filtro",
+    "exportação indisponível",
+    "columna sin filtro",
+    "exportación no disponible",
+    "lista paginada en el servidor"
    ],
    "skills": [
     "azion-ui-lists",
@@ -22478,7 +22561,8 @@
     "Tag",
     "toast",
     "Tooltip",
-    "use-collection"
+    "use-collection",
+    "use-locale"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -22504,7 +22588,8 @@
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
-    "@aziontech/ui/use-collection"
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-locale"
    ],
    "primary": "Default",
    "guidelinesSummary": "The first-level index of one resource type, in rows. The user lands here from the sidebar to find a resource among many, narrow the list by its attributes, compare records column by column, and act on one: open it, deploy it, clone it, delete it, or create a new one. One `useCollection` call holds the filter, the sort, the page and the saved preferences, so the page is one heading over one band: the controls row and the table it narrows. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
@@ -22529,6 +22614,12 @@
     },
     {
      "name": "Server"
+    },
+    {
+     "name": "NoExport"
+    },
+    {
+     "name": "NoDomainFilter"
     }
    ],
    "file": "catalog/blocks/view/view-table.json"

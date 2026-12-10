@@ -30,18 +30,30 @@
   },
   {
    "name": "Server",
-   "summary": "The same page in server mode: the app passes `fetch` in place of `resources`, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.",
+   "summary": "The same page in server mode: the app passes `fetch` in place of `resources` and `exportAll` for Download CSV, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page, Download CSV writes every matching resource; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.",
    "file": "blocks/view/view-table/variants/server.vue"
+  },
+  {
+   "name": "NoExport",
+   "summary": "Server mode with no `exportAll`: Download CSV stays, disabled but focusable, and says the list loads one page at a time; it never writes the loaded page as the list.",
+   "file": "blocks/view/view-table/variants/no-export.vue"
+  },
+  {
+   "name": "NoDomainFilter",
+   "summary": "Server mode with `filterableKeys` Name, Author and Status: Domain leaves the filter, its column stays, and a muted line under the controls says Domain can't be filtered and what can.",
+   "file": "blocks/view/view-table/variants/no-domain-filter.vue"
   }
  ],
  "sfcFile": "blocks/view/view-table/view-table.vue",
  "guidelinesFile": "blocks/view/view-table/guidelines.md",
  "fileSources": [
   "lib/deployments.ts",
+  "lib/filter-note.ts",
   "lib/sample-fetch.ts",
   "parts/collection-controls.vue",
   "parts/deployments-page.vue",
   "parts/deployments-table.vue",
+  "parts/resource-delete-dialog.vue",
   "parts/resource-row-actions.vue",
   "sample.ts"
  ]

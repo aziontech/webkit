@@ -68,6 +68,11 @@
     "Functions"
    ],
    "file": "blocks/detail/detail-version/variants/functions-instances.vue"
+  },
+  {
+   "name": "LiveUnknown",
+   "summary": "The API cannot say which version serves (`liveUnknownReason`, no deployed version): a built version reads Viewing a built version with the reason, and offers Deploy behind a ConfirmDialog, never Revert or a Deployed tag.",
+   "file": "blocks/detail/detail-version/variants/live-unknown.vue"
   }
  ],
  "sfcFile": "blocks/detail/detail-version/detail-version.vue",
@@ -79,6 +84,7 @@
   "azion-version.ts",
   "parts/creating-wire.vue",
   "parts/environment-switcher.vue",
+  "parts/external-tab-panel.vue",
   "parts/revert-diff.vue",
   "parts/settings-panel.vue",
   "parts/version-load-state.vue",

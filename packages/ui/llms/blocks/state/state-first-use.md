@@ -10,7 +10,7 @@
 
 ## Asked as
 
-empty state; empty list; first use; no resources yet; create first resource; product empty state; zero state; estado vazio; lista vazia; primeiro uso; first resource empty state
+empty state; empty list; first use; no resources yet; create first resource; product empty state; zero state; estado vazio; lista vazia; primeiro uso; first resource empty state; one way to create; single create method; no promos; um único método; primer uso; estado vacío; un solo método
 
 What a first-level list shows before the account owns any resource of that kind. The user's job is to create the first one, so the block replaces the empty table with a short explanation and every way to get started on the same screen: the methods to create one (import, CLI, from scratch), then the promotions that shortcut it (a Catalog template, a coding agent). Every list that is still empty renders this block with its own nouns, methods and promos.
 
@@ -77,14 +77,16 @@ While `loading` is set, `Skeleton`s draw the block's footprint in a busy status 
 
 The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
 
-| Prop             | Type      | What it does                                                                                        |
-| ---------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `loading`        | `boolean` | The account is still loading; `Skeleton`s draw the block's footprint.                               |
-| `title`          | `string`  | The `EmptyState` title (`Create your first resource`).                                              |
-| `description`    | `string`  | The sentence under it.                                                                              |
-| `docsHref`       | `string`  | Where Documentation goes, in a new tab.                                                             |
-| `command`        | `string`  | The command the Via CLI row shows and copies (`azion deploy`).                                      |
-| `agentSetupHref` | `string`  | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
+| Prop             | Type               | What it does                                                                                        |
+| ---------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `loading`        | `boolean`          | The account is still loading; `Skeleton`s draw the block's footprint.                               |
+| `title`          | `string`           | The `EmptyState` title (`Create your first resource`).                                              |
+| `description`    | `string`           | The sentence under it.                                                                              |
+| `docsHref`       | `string`           | Where Documentation goes, in a new tab.                                                             |
+| `command`        | `string`           | The command the Via CLI row shows and copies (`azion deploy`).                                      |
+| `agentSetupHref` | `string`           | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
+| `methods`        | `FirstUseMethod[]` | The ways in (`github`, `cli`, `scratch`); the first with a button is primary.                       |
+| `promos`         | `FirstUsePromo[]`  | `templates`, `agent`; empty hides the promo row.                                                    |
 
 | Event    | Payload   | When                     |
 | -------- | --------- | ------------------------ |
@@ -118,6 +120,7 @@ To go live, render the block while the list request is pending or returns nothin
 - Show the Catalog template promo only for resource kinds that have a template catalog.
 - Keep one primary action across the whole block, on the method most users take.
 - Keep the documentation link as the only action in the `EmptyState`.
+- List only the `methods` and `promos` that apply; with one way in, the lead names the ways the kind lacks.
 - Hold the block's own footprint while the account reloads (the empty-state band, one row per method and the promo cards, in `Skeleton`s), so it does not jump in.
 
 ## Don't
@@ -150,7 +153,8 @@ To go live, render the block while the list request is pending or returns nothin
 ## States
 
 - Default: `title` and `description`, three create methods and the two promos.
-- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, three method rows, two promo cards) in a busy status region.
+- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, one row per method, one card per promo) in a busy status region.
+- SingleMethod: `methods` `['scratch']` and `promos` `[]`; one method row, Create as the primary, no promo row.
 
 ## Related
 
@@ -164,6 +168,7 @@ To go live, render the block while the list request is pending or returns nothin
 
 - `Default` — primary (the code below)
 - `Loading` — While the account reloads, the page holds the block's own footprint in `Skeleton`s: the empty-state band, the three method rows and the two promo cards, in a busy status region.
+- `SingleMethod` — One way in and no promotion: `methods` is `['scratch']`, so Create is the primary of a one-row list, the lead names the ways in the kind lacks, and no promo row is drawn.
 
 Each variant is the same screen in another state: `get_block("state/state-first-use", { variant })`, or the file under `blocks/state/state-first-use/variants/`.
 
@@ -179,6 +184,12 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   import FirstUseMethods from './parts/first-use-methods.vue'
   import FirstUsePromos from './parts/first-use-promos.vue'
 
+  /** A way to create the first resource: import from GitHub, the CLI command, or from scratch. */
+  export type FirstUseMethod = 'github' | 'cli' | 'scratch'
+
+  /** A promotion under the methods: the Catalog templates or the coding agent setup. */
+  export type FirstUsePromo = 'templates' | 'agent'
+
   export interface FirstUseProps {
     /** The account is still loading; skeletons draw the block's footprint. */
     loading?: boolean
@@ -192,6 +203,10 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     command?: string
     /** Where Set up your coding agent goes: Home, whose AgentSetupCard holds the setup. */
     agentSetupHref?: string
+    /** The ways this resource can be created, in order; leave out the ones it does not support. */
+    methods?: FirstUseMethod[]
+    /** The promotions that apply to this resource; empty hides the promo row. */
+    promos?: FirstUsePromo[]
   }
 
   withDefaults(defineProps<FirstUseProps>(), {
@@ -200,7 +215,9 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     description: 'Start from scratch, from a template or by importing your code.',
     docsHref: 'https://example.com/docs/resources',
     command: 'azion deploy',
-    agentSetupHref: '/'
+    agentSetupHref: '/',
+    methods: () => ['github', 'cli', 'scratch'],
+    promos: () => ['templates', 'agent']
   })
 
   const emit = defineEmits<{
@@ -215,7 +232,11 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     mode="out-in"
     enter-active-class="animate-content-enter motion-reduce:animate-none"
   >
-    <FirstUseLoading v-if="loading" />
+    <FirstUseLoading
+      v-if="loading"
+      :methods="methods"
+      :promos="promos"
+    />
     <div
       v-else
       class="flex flex-col items-start gap-(--spacing-lg)"
@@ -240,14 +261,20 @@ Each variant is the same screen in another state: `get_block("state/state-first-
           </EmptyState>
 
           <FirstUseMethods
+            v-if="methods.length"
             :command="command"
+            :methods="methods"
             @import="(event: MouseEvent) => emit('import', event)"
             @create="(event: MouseEvent) => emit('create', event)"
           />
         </template>
       </Card>
 
-      <FirstUsePromos :agent-setup-href="agentSetupHref" />
+      <FirstUsePromos
+        v-if="promos.length"
+        :agent-setup-href="agentSetupHref"
+        :promos="promos"
+      />
     </div>
   </Transition>
 </template>
@@ -261,8 +288,16 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
 
-  const methods = ['github', 'cli', 'scratch']
-  const promos = ['catalog', 'agent']
+  import type { FirstUseMethod, FirstUsePromo } from '../state-first-use.vue'
+
+  export interface FirstUseLoadingProps {
+    /** One placeholder row per method. */
+    methods: FirstUseMethod[]
+    /** One placeholder card per promotion. */
+    promos: FirstUsePromo[]
+  }
+
+  defineProps<FirstUseLoadingProps>()
 </script>
 
 <template>
@@ -294,7 +329,10 @@ Each variant is the same screen in another state: `get_block("state/state-first-
           />
         </div>
 
-        <div class="border-t border-(--border-muted)">
+        <div
+          v-if="methods.length"
+          class="border-t border-(--border-muted)"
+        >
           <Item.List>
             <Item
               v-for="method in methods"
@@ -330,7 +368,11 @@ Each variant is the same screen in another state: `get_block("state/state-first-
       </template>
     </Card>
 
-    <div class="grid w-full gap-(--spacing-lg) md:grid-cols-2">
+    <div
+      v-if="promos.length"
+      class="grid w-full gap-(--spacing-lg) md:data-[columns=2]:grid-cols-2"
+      :data-columns="promos.length"
+    >
       <Card
         v-for="promo in promos"
         :key="promo"
@@ -366,13 +408,20 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   import Input from '@aziontech/ui/input'
   import InputGroupRoot from '@aziontech/ui/input-group-root'
   import Item from '@aziontech/ui/item'
+  import { computed } from 'vue'
+
+  import type { FirstUseMethod } from '../state-first-use.vue'
 
   export interface FirstUseMethodsProps {
     /** The command the Via CLI row shows and copies. */
     command: string
+    /** The ways to create the first resource, in order; the first one that has a button takes the primary. */
+    methods: FirstUseMethod[]
   }
 
-  defineProps<FirstUseMethodsProps>()
+  const props = defineProps<FirstUseMethodsProps>()
+
+  const primary = computed(() => props.methods.find((method) => method !== 'cli'))
 
   const emit = defineEmits<{
     import: [event: MouseEvent]
@@ -383,7 +432,7 @@ Each variant is the same screen in another state: `get_block("state/state-first-
 <template>
   <div class="border-t border-(--border-muted)">
     <Item.List>
-      <Item>
+      <Item v-if="methods.includes('github')">
         <Item.Media type="icon">
           <i
             class="az az-github text-body-lg leading-none text-(--text-default)"
@@ -397,13 +446,16 @@ Each variant is the same screen in another state: `get_block("state/state-first-
         <Item.Actions>
           <Button
             label="Import"
-            variant="primary"
+            :variant="primary === 'github' ? 'primary' : 'outline'"
             size="medium"
             @click="(event: MouseEvent) => emit('import', event)"
           />
         </Item.Actions>
       </Item>
-      <Item>
+      <Item
+        key="item-2"
+        v-if="methods.includes('cli')"
+      >
         <Item.Media type="icon">
           <i
             class="az az-code text-body-lg leading-none text-(--text-default)"
@@ -435,7 +487,10 @@ Each variant is the same screen in another state: `get_block("state/state-first-
           </Item.Actions>
         </div>
       </Item>
-      <Item>
+      <Item
+        key="item-3"
+        v-if="methods.includes('scratch')"
+      >
         <Item.Media type="icon">
           <i
             class="az az-globe text-body-lg leading-none text-(--text-default)"
@@ -449,7 +504,7 @@ Each variant is the same screen in another state: `get_block("state/state-first-
         <Item.Actions>
           <Button
             label="Create"
-            variant="outline"
+            :variant="primary === 'scratch' ? 'primary' : 'outline'"
             size="medium"
             @click="(event: MouseEvent) => emit('create', event)"
           />
@@ -472,9 +527,13 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   import Item from '@aziontech/ui/item-root'
   import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
 
+  import type { FirstUsePromo } from '../state-first-use.vue'
+
   export interface FirstUsePromosProps {
     /** Where Set up your coding agent goes. */
     agentSetupHref: string
+    /** The promotions shown, in order. */
+    promos: FirstUsePromo[]
   }
 
   defineProps<FirstUsePromosProps>()
@@ -503,8 +562,12 @@ Each variant is the same screen in another state: `get_block("state/state-first-
 </script>
 
 <template>
-  <div class="grid w-full gap-(--spacing-lg) md:grid-cols-2">
+  <div
+    class="grid w-full gap-(--spacing-lg) md:data-[columns=2]:grid-cols-2"
+    :data-columns="promos.length"
+  >
     <Card
+      v-if="promos.includes('templates')"
       :padded="false"
       class="w-full"
     >
@@ -567,6 +630,8 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     </Card>
 
     <Card
+      key="card-2"
+      v-if="promos.includes('agent')"
       :padded="false"
       class="w-full"
     >

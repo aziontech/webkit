@@ -5,12 +5,12 @@
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
 
-list; list page; resource list; module list; index page; resources index; list with filters; workloads list; listagem; lista de recursos; página de listagem; resource table; data table; table; sortable table; paginated table; table with copy id; listing table; tabela de listagem; tabela; tabela de recursos; tabela paginada; list controls; filter bar; search and filter; table toolbar; filter chips; column visibility; filtros; barra de filtros; busca e filtro; table view; index table; visualização em tabela; property filter; filter tokens; collection preferences; table preferences; saved preferences; filters in the url; shareable filters; use collection; filtro por propriedade; preferências da tabela; filtros na url; deployments list; deployment history; lista de deploys; histórico de deploys
+list; list page; resource list; module list; index page; resources index; list with filters; workloads list; listagem; lista de recursos; página de listagem; resource table; data table; table; sortable table; paginated table; table with copy id; listing table; tabela de listagem; tabela; tabela de recursos; tabela paginada; list controls; filter bar; search and filter; table toolbar; filter chips; column visibility; filtros; barra de filtros; busca e filtro; table view; index table; visualização em tabela; property filter; filter tokens; collection preferences; table preferences; saved preferences; filters in the url; shareable filters; use collection; filtro por propriedade; preferências da tabela; filtros na url; deployments list; deployment history; lista de deploys; histórico de deploys; server-side list; column cannot be filtered; filter not supported; export not available; download csv disabled; coluna sem filtro; exportação indisponível; columna sin filtro; exportación no disponible; lista paginada en el servidor
 
 The first-level index of one resource type, in rows. The user lands here from the sidebar to find a resource among many, narrow the list by its attributes, compare records column by column, and act on one: open it, deploy it, clone it, delete it, or create a new one. One `useCollection` call holds the filter, the sort, the page and the saved preferences, so the page is one heading over one band: the controls row and the table it narrows.
 
@@ -45,7 +45,7 @@ One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the
 
 ### C. Listing actions — `Tooltip`, `IconButton` (optional)
 
-Beside the filter, outlined medium `IconButton`s for Refresh (the button spins; the rows stay on screen, decision F12-P12-3) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
+Beside the filter, outlined medium `IconButton`s for Refresh (the button spins; the rows stay on screen, decision F12-P12-3) and Download CSV (every matching row across all pages, not only the visible page; disabled when nothing matches, or in server mode without `exportAll`), each named by a `Tooltip` and an `aria-label` with the same words. They act on the listing, never on one row.
 
 ### D. Table preferences — `CollectionPreferences` (required)
 
@@ -65,7 +65,7 @@ Every cell is a preset from `@aziontech/ui/table`, so the list reads like every 
 
 ### H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
-The `edit/edit-delete-dialog` contract, drawn by the page and opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
+The `edit/edit-delete-dialog` contract, drawn by the part `parts/resource-delete-dialog.vue` and opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
 
 ### I. No matching resources — `EmptyState`, `Button` (required)
 
@@ -81,15 +81,17 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the part `parts/collection-controls.vue`, typed by `ViewTableCollectionControlsProps`, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
-| Prop          | Type                                    | What it does                                                                                                                                                                                                              |
-| ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resources`   | `TableViewResource[]`                   | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                              |
-| `loading`     | `boolean`                               | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh.                                                                               |
-| `error`       | `string`                                | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                                                                                                      |
-| `defaultText` | `string`                                | Search text the filter starts with, shown as a free-text token.                                                                                                                                                           |
-| `deleting`    | `boolean`                               | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                                                                                           |
-| `deleteError` | `string`                                | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                                                                                                   |
-| `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `resources`: `useCollection` calls it with the filter, the sort, the page and an abort signal; Refresh, Retry and a finished delete call it again, and a rejected promise shows the error alert. |
+| Prop             | Type                                       | What it does                                                                                                                                                                                                              |
+| ---------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resources`      | `TableViewResource[]`                      | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                              |
+| `loading`        | `boolean`                                  | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh.                                                                               |
+| `error`          | `string`                                   | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                                                                                                      |
+| `defaultText`    | `string`                                   | Search text the filter starts with, shown as a free-text token.                                                                                                                                                           |
+| `deleting`       | `boolean`                                  | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                                                                                           |
+| `deleteError`    | `string`                                   | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                                                                                                   |
+| `fetch`          | `(params) => Promise<{ items, total }>`    | Server mode, in place of `resources`: `useCollection` calls it with the filter, the sort, the page and an abort signal; Refresh, Retry and a finished delete call it again, and a rejected promise shows the error alert. |
+| `exportAll`      | `(params) => Promise<TableViewResource[]>` | Server mode: every matching resource, for Download CSV; left out, Download CSV is disabled with its reason.                                                                                                               |
+| `filterableKeys` | `string[]`                                 | Server mode: the properties the endpoint filters; a note names the others.                                                                                                                                                |
 
 | Event        | Payload                        | When                                                                                                                         |
 | ------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -162,12 +164,11 @@ back. The block keeps its filter row, its sort and its pagination footer; only w
 Reduced states the page handles:
 
 - **A column the list cannot filter or sort.** Search exists on 26 of 56 v6 lists and ordering on
-  21, with no OR between filters. Offer in the `PropertyFilter` only the properties the endpoint
-  filters, set `sortable` only on the columns it orders, and keep the free-text search only where
-  the endpoint has `search`. The UI never filters one page in the browser and calls it a result.
-- **Download CSV in server mode.** Pass `exportAll`, which walks every page of the same query;
-  without it the collection exports the loaded page only, so name the copied action for what it
-  writes (Download this page as CSV).
+  21, with no OR between filters. Pass `filterableKeys`: the filter offers only those properties and a
+  note under the controls names the rest; their columns stay. Set `sortable` only where the
+  endpoint orders, and free text only where it has `search`. Never filter one page in the browser and call it a result.
+- **Download CSV in server mode.** Pass `exportAll`, which walks every page of the query. Without
+  it, Download CSV stays disabled but focusable and says why; it never writes one page as the list.
 - **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2
   list endpoints), so resolve the names with `useReferenceLabels`: it batches the ids on the page
   into one lookup, shows the id while it runs, and tells an id that does not exist
@@ -228,7 +229,9 @@ Reduced states the page handles:
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment as a `TableCellCategory` and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
-- Server: the same page fed by `fetch` (here an in-memory answer over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, and Refresh, Retry and a finished delete fetch again.
+- Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, Refresh, Retry and a finished delete fetch again, and Download CSV writes every matching resource.
+- NoExport: server mode with no `exportAll`; Download CSV is disabled with its reason.
+- NoDomainFilter: server mode with `filterableKeys`; Domain leaves the filter and the note names what can filter.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related
@@ -249,7 +252,9 @@ Reduced states the page handles:
 - `Error` — The resources could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place, as the primary does when `useCollection` reports `error`.
 - `NoMatch` — A search that matches no resource: the filter keeps the token, the toolbar stays, and the table's empty slot says No matching resources with Clear filters.
 - `Deployments` — The deployments list, the same page with its own columns: a PropertyFilter over Version, Status, Project, Environment and Author with Refresh, Download CSV and preferences; Version with a Current `Tag`, a hidden ID, Status as a `StatusIndicator` (a spinner while Building) with the run's duration, the project as a `TableCellLink`, the environment as a neutral `Tag` and the author avatar with the relative time. Clicking a row opens the deployment; its menu holds View details, Redeploy and Promote to production (disabled unless the run is Ready and not already in Production): Redeploy queues a new run at the top and says so in a toast, and Promote to production asks in a `ConfirmDialog`, then makes the run the Current production deployment of its project. Refresh shows the table's loading state, a filter with no match shows No matching deployments, and an account with no deployments shows the flush empty card. The detail-resource Deployments tabs reuse this table without the page heading.
-- `Server` — The same page in server mode: the app passes `fetch` in place of `resources`, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.
+- `Server` — The same page in server mode: the app passes `fetch` in place of `resources` and `exportAll` for Download CSV, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Retry call the fetch again and a finished delete reloads the page, Download CSV writes every matching resource; a rejected fetch shows the danger Alert with Retry. The variant answers from the sample records in memory; a console passes its API call.
+- `NoExport` — Server mode with no `exportAll`: Download CSV stays, disabled but focusable, and says the list loads one page at a time; it never writes the loaded page as the list.
+- `NoDomainFilter` — Server mode with `filterableKeys` Name, Author and Status: Domain leaves the filter, its column stays, and a muted line under the controls says Domain can't be filtered and what can.
 
 Each variant is the same screen in another state: `get_block("view/view-table", { variant })`, or the file under `blocks/view/view-table/variants/`.
 
@@ -260,7 +265,6 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableColumn,
@@ -274,14 +278,18 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import {
+    type CollectionExportParams,
     type CollectionFetchParams,
     type CollectionFetchResult,
     type FilteringProperty,
     useCollection
   } from '@aziontech/ui/use-collection'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { filterableProperties, filterNote as buildFilterNote } from './lib/filter-note'
   import CollectionControls from './parts/collection-controls.vue'
+  import ResourceDeleteDialog from './parts/resource-delete-dialog.vue'
   import ResourceRowActions from './parts/resource-row-actions.vue'
   import { sampleResources } from './sample'
 
@@ -321,6 +329,10 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     deleteError?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejected promise shows the error alert. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<TableViewResource>>
+    /** Server mode: loads every resource that matches the filter for Download CSV; left out, Download CSV says it cannot run. */
+    exportAll?: (params: CollectionExportParams) => Promise<TableViewResource[]>
+    /** Server mode: the filter properties the API can filter by; the others leave the filter and a note names them. Left out, every property filters. */
+    filterableKeys?: string[]
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
@@ -330,7 +342,9 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     defaultText: '',
     deleting: false,
     deleteError: '',
-    fetch: undefined
+    fetch: undefined,
+    exportAll: undefined,
+    filterableKeys: undefined
   })
 
   const emit = defineEmits<{
@@ -356,7 +370,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     { immediate: true }
   )
 
-  const properties = computed<FilteringProperty[]>(() => [
+  const allProperties = computed<FilteringProperty[]>(() => [
     { key: 'name', label: 'Name' },
     {
       key: 'owner',
@@ -368,6 +382,11 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
     { key: 'domain', label: 'Domain' }
   ])
+  const properties = computed(() => filterableProperties(allProperties.value, props.filterableKeys))
+  const { formatList } = useLocale()
+  const filterNote = computed(() =>
+    buildFilterNote(allProperties.value, props.filterableKeys, formatList)
+  )
 
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
@@ -392,11 +411,12 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     status,
     matchingItems,
     clearFilters,
+    exportItems,
     refresh,
     error: fetchError,
     loading: fetching
   } = useCollection({
-    ...(props.fetch ? { fetch: props.fetch } : { items }),
+    ...(props.fetch ? { fetch: props.fetch, exportAll: props.exportAll } : { items }),
     columns,
     filtering: { fields: ['name', 'id', 'domain', 'owner', 'status'] },
     propertyFiltering: {
@@ -431,7 +451,15 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   }
 
   const resourcesTableEl = ref<TableExposed<TableViewResource> | null>(null)
-  const exportCsv = () => resourcesTableEl.value?.exportCsv({ filename: 'resources.csv' })
+  const exportCsv = async () => {
+    const rows = props.fetch ? await exportItems('filtered') : undefined
+    await resourcesTableEl.value?.exportCsv({ filename: 'resources.csv', rows })
+  }
+  const downloadReason = computed(() =>
+    props.fetch && !props.exportAll
+      ? "This list loads one page at a time, so it can't download every matching resource."
+      : ''
+  )
 
   const pending = ref<TableViewResource | null>(null)
   const deleteOpen = ref(false)
@@ -511,6 +539,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
             :loading="loading || fetching"
             :disabled="blocked"
             :download-disabled="blocked || !matchingItems.length"
+            :download-disabled-reason="downloadReason"
+            :note="filterNote"
             @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />
@@ -634,33 +664,13 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
         </section>
       </section>
     </div>
-    <ConfirmDialog
+    <ResourceDeleteDialog
       v-model:open="deleteOpen"
-      title="Delete resource"
-      size="medium"
-      confirm-label="Delete resource"
-      :loading="deleting"
-      :confirmation-phrase="pending?.name ?? ''"
+      :name="pending?.name ?? ''"
+      :deleting="deleting"
+      :delete-error="deleteError"
       @confirm="confirmDelete"
-    >
-      <div class="flex flex-col gap-(--spacing-md)">
-        <Alert
-          v-if="deleteError"
-          key="delete-error"
-          severity="danger"
-          :label="deleteError"
-        />
-        <Alert
-          v-else
-          key="delete-warning"
-          severity="warning"
-          label="Once confirmed, this action can't be reversed."
-        />
-        <p class="m-0 text-body-sm text-(--text-muted)">
-          The selected resource will be deleted, along with its domains and settings.
-        </p>
-      </div>
-    </ConfirmDialog>
+    />
   </div>
 </template>
 ```
@@ -745,10 +755,41 @@ export const deploymentColumns: TableColumn[] = [
 ]
 ```
 
+## `lib/filter-note.ts`
+
+```ts
+import type { FilteringProperty } from '@aziontech/ui/use-collection'
+
+type FormatList = (items: string[], options?: Intl.ListFormatOptions) => string
+
+export function filterableProperties(
+  properties: FilteringProperty[],
+  keys: string[] | undefined
+): FilteringProperty[] {
+  return keys ? properties.filter((property) => keys.includes(property.key)) : properties
+}
+
+export function filterNote(
+  properties: FilteringProperty[],
+  keys: string[] | undefined,
+  formatList: FormatList
+): string {
+  if (!keys) return ''
+  const labels = (list: FilteringProperty[]) => list.map((property) => property.label)
+  const left = properties.filter((property) => !keys.includes(property.key))
+  if (!left.length) return ''
+  const kept = filterableProperties(properties, keys)
+  const missing = `${formatList(labels(left), { type: 'conjunction' })} can't be filtered on this list.`
+  if (!kept.length) return `${missing} Search by text instead.`
+  return `${missing} Filter by ${formatList(labels(kept), { type: 'disjunction' })}.`
+}
+```
+
 ## `lib/sample-fetch.ts`
 
 ```ts
 import {
+  type CollectionExportParams,
   type CollectionFetchParams,
   type CollectionFetchResult,
   matchesQuery,
@@ -767,22 +808,32 @@ function compare(a: TableViewResource, b: TableViewResource, id: string): number
   return String(left).localeCompare(String(right))
 }
 
+function matching(
+  records: TableViewResource[],
+  params: CollectionExportParams | CollectionFetchParams
+): TableViewResource[] {
+  const found = records.filter(
+    (record) =>
+      matchesText(record, params.filteringText, FIELDS) &&
+      matchesQuery(record, params.filter, PROPERTIES, FIELDS)
+  )
+  const [sort] = params.sort
+  return sort ? [...found].sort((a, b) => compare(a, b, sort.id) * (sort.desc ? -1 : 1)) : found
+}
+
 export function sampleFetch(records: TableViewResource[]) {
   return async (
     params: CollectionFetchParams
   ): Promise<CollectionFetchResult<TableViewResource>> => {
-    const matching = records.filter(
-      (record) =>
-        matchesText(record, params.filteringText, FIELDS) &&
-        matchesQuery(record, params.filter, PROPERTIES, FIELDS)
-    )
-    const [sort] = params.sort
-    const sorted = sort
-      ? [...matching].sort((a, b) => compare(a, b, sort.id) * (sort.desc ? -1 : 1))
-      : matching
+    const sorted = matching(records, params)
     const start = (params.page - 1) * params.pageSize
-    return { items: sorted.slice(start, start + params.pageSize), total: matching.length }
+    return { items: sorted.slice(start, start + params.pageSize), total: sorted.length }
   }
+}
+
+export function sampleExportAll(records: TableViewResource[]) {
+  return async (params: CollectionExportParams): Promise<TableViewResource[]> =>
+    matching(records, params)
 }
 ```
 
@@ -812,12 +863,18 @@ export function sampleFetch(records: TableViewResource[]) {
     disabled?: boolean
     /** Nothing matches, so there is nothing to download. */
     downloadDisabled?: boolean
+    /** Why Download CSV cannot run at all; set, the button stays focusable and its tooltip says why. */
+    downloadDisabledReason?: string
+    /** One line under the controls on what the filter cannot do, such as a column the server cannot filter by. */
+    note?: string
   }
 
   withDefaults(defineProps<ViewTableCollectionControlsProps>(), {
     loading: false,
     disabled: false,
-    downloadDisabled: false
+    downloadDisabled: false,
+    downloadDisabledReason: '',
+    note: ''
   })
 
   const emit = defineEmits<{
@@ -827,50 +884,64 @@ export function sampleFetch(records: TableViewResource[]) {
 </script>
 
 <template>
-  <header class="flex items-start gap-(--layout-group-gap)">
-    <div class="flex min-w-0 grow">
-      <PropertyFilter
-        v-bind="propertyFilterProps"
-        :show-clear="loading || propertyFilterProps.totalCount > 0"
-        :placeholder="label"
-        :aria-label="label"
-        :disabled="disabled"
-      />
-    </div>
-    <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-      <Tooltip
-        content="Refresh"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-refresh"
-          variant="outline"
-          size="medium"
-          :loading="loading"
-          aria-label="Refresh"
-          @click="(event: MouseEvent) => emit('refresh', event)"
+  <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
+    <header class="flex items-start gap-(--layout-group-gap)">
+      <div class="flex min-w-0 grow">
+        <PropertyFilter
+          v-bind="propertyFilterProps"
+          :show-clear="loading || propertyFilterProps.totalCount > 0"
+          :placeholder="label"
+          :aria-label="label"
+          :disabled="disabled"
         />
-      </Tooltip>
-      <Tooltip
-        content="Download CSV"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-download"
-          variant="outline"
-          size="medium"
-          :disabled="downloadDisabled"
-          aria-label="Download CSV"
-          @click="(event: MouseEvent) => emit('download', event)"
+      </div>
+      <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+        <Tooltip
+          content="Refresh"
+          class="shrink-0"
+        >
+          <IconButton
+            icon="az az-refresh"
+            variant="outline"
+            size="medium"
+            :loading="loading"
+            aria-label="Refresh"
+            @click="(event: MouseEvent) => emit('refresh', event)"
+          />
+        </Tooltip>
+        <Tooltip
+          :content="downloadDisabledReason || 'Download CSV'"
+          class="shrink-0"
+        >
+          <IconButton
+            icon="az az-download"
+            variant="outline"
+            size="medium"
+            :disabled="downloadDisabled || downloadDisabledReason !== ''"
+            :disabled-reason="downloadDisabledReason"
+            aria-label="Download CSV"
+            @click="(event: MouseEvent) => emit('download', event)"
+          />
+        </Tooltip>
+        <CollectionPreferences
+          v-bind="preferencesProps"
+          title="Table preferences"
+          :disabled="disabled"
         />
-      </Tooltip>
-      <CollectionPreferences
-        v-bind="preferencesProps"
-        title="Table preferences"
-        :disabled="disabled"
+      </div>
+    </header>
+    <p
+      v-if="note"
+      class="m-0 flex items-start gap-(--spacing-2xs) text-body-xs text-(--text-muted)"
+      data-testid="view-table__filter-note"
+    >
+      <i
+        class="az az-info mt-px shrink-0 text-body-xs leading-none"
+        aria-hidden="true"
       />
-    </div>
-  </header>
+      <span>{{ note }}</span>
+    </p>
+  </div>
 </template>
 ```
 
@@ -1256,6 +1327,62 @@ export function sampleFetch(records: TableViewResource[]) {
       />
     </template>
   </DataTable>
+</template>
+```
+
+## `parts/resource-delete-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+
+  export interface ResourceDeleteDialogProps {
+    /** The resource name the person types to confirm. */
+    name: string
+    /** The delete request is in flight: Delete spins. */
+    deleting: boolean
+    /** Why the delete was refused, shown in place of the warning. */
+    deleteError: string
+  }
+
+  defineProps<ResourceDeleteDialogProps>()
+
+  const emit = defineEmits<{
+    confirm: [event: MouseEvent]
+  }>()
+
+  const open = defineModel<boolean>('open', { default: false })
+</script>
+
+<template>
+  <ConfirmDialog
+    v-model:open="open"
+    title="Delete resource"
+    size="medium"
+    confirm-label="Delete resource"
+    :loading="deleting"
+    :confirmation-phrase="name"
+    @confirm="(event: MouseEvent) => emit('confirm', event)"
+  >
+    <div class="flex flex-col gap-(--spacing-md)">
+      <Alert
+        v-if="deleteError"
+        key="delete-error"
+        severity="danger"
+        :label="deleteError"
+      />
+      <Alert
+        v-else
+        key="delete-warning"
+        severity="warning"
+        label="Once confirmed, this action can't be reversed."
+      />
+      <p class="m-0 text-body-sm text-(--text-muted)">
+        The selected resource will be deleted, along with its domains and settings.
+      </p>
+    </div>
+  </ConfirmDialog>
 </template>
 ```
 

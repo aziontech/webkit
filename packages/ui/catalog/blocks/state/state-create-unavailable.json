@@ -1,0 +1,14 @@
+{
+ "variants": [
+  {
+   "name": "NoEndpoint",
+   "summary": "No create endpoint: Resources can't be created yet, no surface can add one, existing ones stay editable; no CLI row.",
+   "file": "blocks/state/state-create-unavailable/variants/no-endpoint.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-create-unavailable/state-create-unavailable.vue",
+ "guidelinesFile": "blocks/state/state-create-unavailable/guidelines.md",
+ "fileSources": [
+  "parts/create-unavailable-cli.vue"
+ ]
+}
