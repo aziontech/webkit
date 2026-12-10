@@ -1543,6 +1543,17 @@ A component joins when a model can draw it from JSON alone and the view only sho
 
 **Result (run R4, 2026-12-05).** 29 components (46 names) joined; the catalog holds 96 names (R4-GU-1). Three stayed out: `CardList` (its cards draw only through scoped slots), `PlanFeatureList` (renders nothing with no items, so it fails the required-props test) and the `ItemSeparator` part (an `li role="none"` axe reports inside `ItemGroup`) (R4-GU-2). Wave B changes stayed in the chat entry and `GenerativeView` (R4-GU-4), apart from two additive props, `MapChart` `valueFormat` and `IntegrationCard` `logoName` (R4-GU-5). A2UI `Row` maps to `BentoGrid` or `CardGrid` (R4-GU-7). "Show every component" draws all 46 names in the demos assistant; its end-to-end test is written, not yet run (R4-GU-8).
 
+## Fase 1-2 — Dependency upgrades before 6.0 (owner, 2026-12-09)
+
+The owner approved three upgrades before 6.0 closes, because they change what consumers install.
+
+| #   | Item                                                                                           | Status                                                                                                                                                                                                               |
+| --- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `@vueuse/core` 10.11 → 15 in `@aziontech/ui`; decide dependency or peer                        | Done (F12-DEPS-1): ^15.1.0, no call changed, stays a dependency                                                                                                                                                      |
+| 2   | `@tanstack/vue-table` 8.21 → 9 in DataTable; check whether TanStack types reach the public API | Done (F12-DEPS-2): they do (slot scopes, `useTableContext`, `v-model:columnVisibility`); ^9.3.1 with an explicit feature set, `TableEngineFeatures` exported, `MIGRATION_V6.md` and the DataTable spec (v23) updated |
+| 3   | `vue-router` 5 in the demos, the docs site and the `create` starter; check `vite-ssg`          | Done (F12-DEPS-3, F12-DEPS-4): ^5.6.1 everywhere; `vite-ssg` 28.3 already accepts it and stays                                                                                                                       |
+| 4   | `vite-ssg` 29 (`@unhead/vue` 3, `jsdom` 31) for the docs site                                  | Open: its own change, the docs head tags move to `@unhead/vue` 3                                                                                                                                                     |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
