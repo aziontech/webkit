@@ -9,10 +9,7 @@ type Rule = CodeEditorMonacoTheme['rules'][number]
 type BaseTheme = { rules: Rule[] }
 
 const loadBaseThemes = async (): Promise<Record<'vs' | 'vs-dark', BaseTheme>> => {
-  const themes = (await import('monaco-editor/editor/standalone/common/themes.js')) as {
-    vs: BaseTheme
-    vs_dark: BaseTheme
-  }
+  const themes = await import('monaco-editor/editor/standalone/common/themes.js')
   return { vs: themes.vs, 'vs-dark': themes.vs_dark }
 }
 
