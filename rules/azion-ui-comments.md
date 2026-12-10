@@ -10,6 +10,8 @@ ESLint rule reports every other comment (`prose-comment`) at its line.
   / `defineModel` declarations, `defineExpose` members, and exported types.
 - **Tool directives** — `eslint-*`, `@ts-*`, `prettier-ignore`, `@vite-ignore`, `#__PURE__`.
 - **`@deprecated`** JSDoc naming the replacement and the removal version.
+- **A file header** a project requires: one JSDoc block, the first comment of the file (or of the
+  SFC `<script>`), carrying a tag (`@file`, `@adr`, `@never`) and followed by a blank line.
 - **JSDoc type tags in `.js`** (`@type`, `@typedef`, `@param {T} name`, `@returns {T}`) —
   without description text.
 
