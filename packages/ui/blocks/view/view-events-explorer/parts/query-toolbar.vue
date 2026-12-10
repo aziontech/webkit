@@ -4,11 +4,13 @@
   import PropertyFilter from '@aziontech/ui/property-filter'
   import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { UseEventQueryReturn } from '../composables/use-event-query'
   import type { UseEventQueryRangeReturn } from '../composables/use-event-query-range'
   import type { UseSavedQueriesReturn } from '../composables/use-saved-queries'
-  import { queryProperties, timeZones, zoneLabel } from '../lib/event-query'
+  import { queryPropertiesOf, timeZones, zoneLabel } from '../lib/event-query'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import RecentQueries from './recent-queries.vue'
   import SavedQueries from './saved-queries.vue'
 
@@ -23,9 +25,13 @@
     loading?: boolean
     /** Nothing to export. */
     exportDisabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
   const props = withDefaults(defineProps<QueryToolbarProps>(), {
+    labels: () => ({}),
+
     loading: false,
     exportDisabled: false
   })
@@ -36,7 +42,11 @@
   }>()
 
   const timeZone = defineModel<string>('timeZone', { required: true })
+
   const refreshInterval = defineModel<number>('refreshInterval', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
+  const queryProperties = computed(() => queryPropertiesOf(copy.value))
 
   const { range, relativeOptions, rangeNow, rangeMin } = props.timeRange
   const { queryText, queryNotice, matchedCount, recentQueries, submitQuery } = props.eventQuery
@@ -76,7 +86,7 @@
           :min="rangeMin"
           :max="rangeNow"
           show-step
-          aria-label="Events time range"
+          :aria-label="copy.rangeAriaLabel"
           data-testid="events-range"
           @refresh="emit('refresh')"
         />
@@ -87,7 +97,7 @@
           :display-value="zoneLabel"
           size="medium"
           variant="ghost"
-          aria-label="Time zone"
+          :aria-label="copy.timeZoneAriaLabel"
           data-testid="events-time-zone"
           @update:model-value="setTimeZone"
         >
@@ -116,8 +126,8 @@
           mode="query"
           :properties="queryProperties"
           :total-count="matchedCount"
-          aria-label="Query events"
-          placeholder="Query events, for example status >= 500 AND host = example.com"
+          :aria-label="copy.queryAriaLabel"
+          :placeholder="copy.queryPlaceholder"
           data-testid="events-query"
           @submit="submitQuery"
         />
@@ -131,16 +141,18 @@
           :can-save="canSave"
           @apply="applySavedQuery"
           @delete="deleteSavedQuery"
+          :labels="labels"
           @save="saveQuery"
         />
         <RecentQueries
           v-model:open="recentOpen"
           :entries="recentQueries"
           @apply="applyRecentQuery"
+          :labels="labels"
           @clear="clearRecentQueries"
         />
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -148,13 +160,13 @@
             variant="outline"
             size="medium"
             :loading="loading"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             data-testid="refresh-button"
             @click="emit('refresh')"
           />
         </Tooltip>
         <Tooltip
-          content="Download CSV"
+          :content="copy.downloadCsv"
           class="shrink-0"
         >
           <IconButton
@@ -162,7 +174,7 @@
             variant="outline"
             size="medium"
             :disabled="exportDisabled"
-            aria-label="Download CSV"
+            :aria-label="copy.downloadCsv"
             data-testid="export-button"
             @click="emit('export')"
           />

@@ -3,15 +3,16 @@ import { computed, type ComputedRef, type Ref, watch } from 'vue'
 
 import {
   eventLevelOptions,
-  eventPeriods,
+  eventPeriodsOf,
   type EventRow,
-  eventSourceOptions,
-  eventSources,
+  eventSourceOptionsOf,
+  eventSourcesOf,
   fieldValueCounts,
   type FilterField,
   matchPeriod,
   searchEvents
 } from '../lib/event-log'
+import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
 import type {
   EventsExplorerEvent,
@@ -92,25 +93,26 @@ const fieldsOf = (props: EventsExplorerProps) => {
 
 const baseFilterFieldsOf = (
   nowDate: ComputedRef<Date>,
-  format: UseEventsExplorerFormatReturn
+  format: UseEventsExplorerFormatReturn,
+  copy: EventsExplorerCopy
 ): FilterField[] => [
   {
-    label: 'Period',
+    label: copy.periodField,
     id: 'period',
     kind: 'range',
-    options: eventPeriods,
+    options: eventPeriodsOf(copy),
     formatValue: format.formatPeriod,
     match: (event, values) => matchPeriod(event.at, values, nowDate.value)
   },
   {
-    label: 'Source',
+    label: copy.sourceField,
     id: 'source',
     kind: 'options',
-    options: eventSourceOptions,
+    options: eventSourceOptionsOf(copy),
     match: (event, values) => values.includes(event.source)
   },
   {
-    label: 'Level',
+    label: copy.levelField,
     id: 'level',
     kind: 'options',
     options: eventLevelOptions,
@@ -123,10 +125,11 @@ const filterFieldsOf = (
   eventRows: ComputedRef<EventRow[]>,
   eventField: (id: string) => EventsExplorerField | undefined,
   nowDate: ComputedRef<Date>,
-  format: UseEventsExplorerFormatReturn
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
 ) => {
-  const baseFilterFields = baseFilterFieldsOf(nowDate, format)
-  const baseFilterIds = new Set(baseFilterFields.map((field) => field.id))
+  const baseFilterFields = computed(() => baseFilterFieldsOf(nowDate, format, copy()))
+  const baseFilterIds = new Set(['period', 'source', 'level'])
 
   const activeFieldIds = computed(() =>
     Object.keys(filters.value).filter(
@@ -135,7 +138,7 @@ const filterFieldsOf = (
   )
 
   const filterFields = computed<FilterField[]>(() => [
-    ...baseFilterFields,
+    ...baseFilterFields.value,
     ...activeFieldIds.value.map((id): FilterField => {
       const field = eventField(id)
       return {
@@ -193,39 +196,46 @@ const exclusionsOf = (
   return { exclusionChips, removeExclusion }
 }
 
-const rowsOf = (props: EventsExplorerProps, format: UseEventsExplorerFormatReturn) => {
+const rowsOf = (
+  props: EventsExplorerProps,
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
+) => {
   const serverMode = computed(() => props.total !== undefined)
   const sourceEvents = computed<EventsExplorerEvent[]>(
     () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
   )
-  const eventRows = computed<EventRow[]>(() =>
-    sourceEvents.value.map((event) => ({
+  const eventRows = computed<EventRow[]>(() => {
+    const sources = eventSourcesOf(copy())
+    return sourceEvents.value.map((event) => ({
       ...event,
       time: format.formatEventTime(event.at),
-      sourceLabel: eventSources[event.source] ?? event.source
+      sourceLabel: sources[event.source] ?? event.source
     }))
-  )
+  })
   return { serverMode, sourceEvents, eventRows }
 }
 
 export function useEventsExplorerLog(
   props: EventsExplorerProps,
   models: EventsExplorerLogModels,
-  format: UseEventsExplorerFormatReturn
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
 ): UseEventsExplorerLogReturn {
   const { filters, exclusions, search, page } = models
   const nowDate = computed(() => props.now ?? sampleNow)
   const fields = fieldsOf(props)
   const { eventFields, eventField } = fields
 
-  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format)
+  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format, copy)
 
   const { filterFields, menuFields } = filterFieldsOf(
     filters,
     eventRows,
     eventField,
     nowDate,
-    format
+    format,
+    copy
   )
 
   const passesFilters = (event: EventRow) =>

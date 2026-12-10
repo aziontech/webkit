@@ -3,6 +3,7 @@ import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
 import { computed, type ComputedRef } from 'vue'
 
 import { canFilterField, type EventRow, hasEventValue } from '../lib/event-log'
+import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type { EventsExplorerDocumentField, EventsExplorerField } from '../view-events-explorer.vue'
 import type { UseEventsExplorerFormatReturn } from './use-events-explorer-format'
 
@@ -57,7 +58,8 @@ export function useEventsExplorerDocument(
   source: EventsExplorerDocumentSource,
   selectedEvent: ComputedRef<EventRow | null>,
   documentEvent: ComputedRef<EventRow | null>,
-  format: UseEventsExplorerFormatReturn
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
 ): UseEventsExplorerDocumentReturn {
   const { eventFields, optionalFields, eventField } = source
 
@@ -102,7 +104,7 @@ export function useEventsExplorerDocument(
     )
     return [
       {
-        label: 'Document',
+        label: copy().documentTab,
         value: 'document',
         language: 'json',
         code: JSON.stringify(payload, null, 2)

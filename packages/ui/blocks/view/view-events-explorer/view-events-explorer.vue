@@ -22,6 +22,7 @@
   import { useEventsExplorerLog } from './composables/use-events-explorer-log'
   import { useEventsExplorerSelection } from './composables/use-events-explorer-selection'
   import { useEventsExplorerVolume } from './composables/use-events-explorer-volume'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './lib/events-explorer-copy'
   import EventDocument from './parts/event-document.vue'
   import EventsTable from './parts/events-table.vue'
   import EventsToolbar from './parts/events-toolbar.vue'
@@ -124,6 +125,9 @@
     filterable: boolean
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type EventsExplorerLabels = Partial<EventsExplorerCopy>
+
   export interface EventsExplorerProps {
     /** The events. Left out, the sample renders. Filtered, searched and paged in the browser unless total is set. */
     events?: EventsExplorerEvent[]
@@ -151,6 +155,8 @@
     timeZone?: string
     /** An extra test every event must pass besides the filters, such as a typed query. */
     match?: (event: EventsExplorerEvent) => boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: EventsExplorerLabels
   }
 
   const props = withDefaults(defineProps<EventsExplorerProps>(), {
@@ -166,7 +172,8 @@
     loading: false,
     error: '',
     timeZone: 'UTC',
-    match: undefined
+    match: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -197,10 +204,13 @@
     }): unknown
   }>()
 
-  const format = useEventsExplorerFormat(() => props.timeZone)
-  const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format)
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
+  const readCopy = () => copy.value
+
+  const format = useEventsExplorerFormat(() => props.timeZone, readCopy)
+  const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format, readCopy)
   const { matchedEvents, eventFields, eventFieldCategories, menuFields, exclusionChips } = log
-  const volume = useEventsExplorerVolume(props, filters, matchedEvents, log.nowDate, format)
+  const volume = useEventsExplorerVolume(props, filters, log, format, readCopy)
 
   const fieldsOpen = ref(true)
   const fieldsWidth = ref(defaultFieldsWidth)
@@ -242,7 +252,8 @@
     log,
     selection.selectedEvent,
     documentEvent,
-    format
+    format,
+    readCopy
   )
   const traceView = ref<TraceView>('waterfall')
 
@@ -273,6 +284,7 @@
           :loading="loading"
           :export-disabled="!tableEl"
           :disabled="error !== ''"
+          :labels="labels"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
           @export="exportCsv"
         />
@@ -281,6 +293,7 @@
           v-model:filters="filters"
           :menu-fields="menuFields"
           :exclusion-chips="exclusionChips"
+          :labels="labels"
           @remove-exclusion="log.removeExclusion"
         />
       </slot>
@@ -292,10 +305,10 @@
     >
       <Resizable
         orientation="horizontal"
-        aria-label="Events explorer"
+        :aria-label="copy.explorerAriaLabel"
         class="min-h-0 min-w-0 flex-1"
       >
-        <Resizable.Pane aria-label="Events">
+        <Resizable.Pane :aria-label="copy.eventsPaneAriaLabel">
           <div class="flex h-full min-h-0 min-w-0 flex-1">
             <div
               v-if="showFieldsPanel"
@@ -311,6 +324,7 @@
                 :events="matchedEvents"
                 :shown-columns="shownColumns"
                 :count-state="loading ? 'loading' : error ? 'unknown' : 'ready'"
+                :labels="labels"
                 @toggle-column="toggleColumn"
               />
             </div>
@@ -322,7 +336,7 @@
               <Alert
                 severity="danger"
                 :label="error"
-                action-label="Retry"
+                :action-label="copy.retry"
                 @action="(event: MouseEvent) => emit('retry', event)"
               />
             </div>
@@ -335,7 +349,8 @@
                 :summary="volume.summary.value"
                 :error-share-label="volume.errorShareLabel.value"
                 :series="volume.volumeSeries.value"
-                :labels="volume.volumeLabels.value"
+                :periods="volume.volumeLabels.value"
+                :labels="labels"
                 :format-label="format.formatEventClock"
                 :chart-label="volume.chartLabel.value"
                 @select-range="volume.selectVolume"
@@ -358,6 +373,7 @@
                 :no-traffic="noTraffic"
                 :searching="Boolean(search.trim())"
                 :format-clock="format.formatEventClockSeconds"
+                :labels="labels"
                 @open="selection.openDocument"
                 @load-more="(event: Event) => emit('load-more', event)"
                 @clear-search="search = ''"
@@ -367,7 +383,7 @@
         </Resizable.Pane>
         <Resizable.Handle
           v-if="documentPaneExpanded"
-          aria-label="Resize the event panel"
+          :aria-label="copy.resizeDocumentAriaLabel"
         />
         <Resizable.Pane
           v-model:basis="documentWidth"
@@ -375,7 +391,7 @@
           collapsible
           :min="320"
           :max="512"
-          aria-label="Event document"
+          :aria-label="copy.documentPaneAriaLabel"
         >
           <aside
             :inert="!documentPaneExpanded"
@@ -389,14 +405,14 @@
                 id="event-document-title"
                 class="min-w-0 truncate text-title-sm text-(--text-default)"
               >
-                Event
+                {{ copy.documentTitle }}
               </h2>
-              <Tooltip content="Close">
+              <Tooltip :content="copy.close">
                 <IconButton
                   icon="az az-x"
                   variant="ghost"
                   size="small"
-                  aria-label="Close the event document"
+                  :aria-label="copy.closeDocumentAriaLabel"
                   @click="closeDocument"
                 />
               </Tooltip>
@@ -412,6 +428,7 @@
                   :fields="documentFields"
                   :rows="documentRows"
                   :tabs="documentTabs"
+                  :labels="labels"
                 >
                   <template
                     v-if="$slots['document-fields']"
@@ -437,7 +454,7 @@
     >
       <DrawerContent>
         <PanelHeader class="w-full">
-          <DrawerTitle>Event</DrawerTitle>
+          <DrawerTitle>{{ copy.documentTitle }}</DrawerTitle>
         </PanelHeader>
         <div
           class="min-h-0 flex-1 overflow-auto outline-none"
@@ -451,6 +468,7 @@
             :fields="documentFields"
             :rows="documentRows"
             :tabs="documentTabs"
+            :labels="labels"
           >
             <template
               v-if="$slots['document-fields']"

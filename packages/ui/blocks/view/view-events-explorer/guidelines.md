@@ -177,6 +177,7 @@ Then delete `sample.ts` and its import, and give `fields` its own list. A log th
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/events-explorer-copy.ts`; pass `labels` with any key (`{ searchAriaLabel: 'Buscar eventos' }`) to replace it.
 - **Search:** placeholder names what is searched, e.g. "Search events, hosts, paths or addresses"; `aria-label` "Search events".
 - **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
 - **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."

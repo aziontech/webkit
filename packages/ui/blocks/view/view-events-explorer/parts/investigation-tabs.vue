@@ -4,9 +4,10 @@
   import Input from '@aziontech/ui/input'
   import Tabs from '@aziontech/ui/tabs'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { nextTick, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import type { InvestigationSession } from '../composables/use-investigation-sessions'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 
   export interface InvestigationTabsProps {
     /** The open investigations, in order. */
@@ -15,9 +16,11 @@
     currentName: string
     /** Why the last action did nothing. */
     notice: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = defineProps<InvestigationTabsProps>()
+  const props = withDefaults(defineProps<InvestigationTabsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     create: []
@@ -27,6 +30,8 @@
   }>()
 
   const activeSession = defineModel<string>('active', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const sessionStripEl = ref<HTMLElement | null>(null)
 
@@ -105,7 +110,7 @@
 <template>
   <section
     ref="sessionStripEl"
-    aria-label="Investigations"
+    :aria-label="copy.investigations"
     class="relative flex shrink-0 flex-col gap-(--spacing-2xs) border-b border-(--border-default) px-(--spacing-lg) pt-(--spacing-xs)"
     data-testid="session-strip"
   >
@@ -130,12 +135,12 @@
           </Tabs.List>
         </Tabs>
       </div>
-      <Tooltip content="New investigation">
+      <Tooltip :content="copy.newInvestigation">
         <IconButton
           icon="az az-plus"
           variant="ghost"
           size="small"
-          aria-label="New investigation"
+          :aria-label="copy.newInvestigation"
           data-testid="session-new"
           @click="act(() => emit('create'))"
         />
@@ -146,12 +151,12 @@
         @select="onSessionAction"
       >
         <DropdownMenu.Trigger>
-          <Tooltip content="Investigation actions">
+          <Tooltip :content="copy.investigationActions">
             <IconButton
               icon="az az-ellipsis"
               variant="ghost"
               size="small"
-              :aria-label="`Actions for ${currentName}`"
+              :aria-label="copy.investigationActionsAriaLabel(currentName)"
               data-testid="session-actions"
             />
           </Tooltip>
@@ -159,16 +164,16 @@
         <DropdownMenu.Group>
           <DropdownMenu.Item
             value="rename"
-            label="Rename"
+            :label="copy.rename"
             command="F2"
           />
           <DropdownMenu.Item
             value="duplicate"
-            label="Duplicate"
+            :label="copy.duplicate"
           />
           <DropdownMenu.Item
             value="close"
-            label="Close investigation"
+            :label="copy.closeInvestigation"
             :disabled="sessions.length === 1"
           />
         </DropdownMenu.Group>
@@ -183,7 +188,7 @@
         ref="renameInputEl"
         v-model="renameDraft"
         size="small"
-        aria-label="Investigation name"
+        :aria-label="copy.investigationName"
         class="w-full"
         data-testid="session-rename"
         @keydown.enter.prevent="finishRename(true)"

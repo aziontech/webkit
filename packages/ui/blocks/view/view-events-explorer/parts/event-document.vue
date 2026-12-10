@@ -2,9 +2,11 @@
   import CodeBlock, { type CodeBlockTab } from '@aziontech/ui/code-block'
   import Tag from '@aziontech/ui/tag'
   import Trace, { type TraceView } from '@aziontech/ui/trace'
+  import { computed } from 'vue'
 
   import type { EventsExplorerDocumentRow } from '../composables/use-events-explorer-document'
   import { eventLevelSeverity, type EventRow } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
     EventsExplorerDocumentField,
     EventsExplorerEvent
@@ -19,11 +21,15 @@
     rows: EventsExplorerDocumentRow[]
     /** The JSON tab of the event. */
     tabs: CodeBlockTab[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<EventDocumentProps>()
+  const props = withDefaults(defineProps<EventDocumentProps>(), { labels: () => ({}) })
 
   const traceView = defineModel<TraceView>('traceView', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   defineSlots<{
     /** Replaces the fields of the event. */
@@ -81,7 +87,7 @@
       v-if="event.spans?.length"
       class="flex min-w-0 flex-col gap-(--spacing-xs) pb-(--spacing-lg)"
     >
-      <h3 class="px-(--spacing-md) text-label-sm text-(--text-default)">Trace</h3>
+      <h3 class="px-(--spacing-md) text-label-sm text-(--text-default)">{{ copy.trace }}</h3>
       <div class="border-y border-(--border-muted)">
         <Trace
           :key="event.id"
@@ -89,19 +95,21 @@
           :spans="event.spans"
           :bordered="false"
           highlight-critical-path
-          :aria-label="`Trace of request ${String(event.requestId ?? event.id)}`"
+          :aria-label="copy.traceAriaLabel(String(event.requestId ?? event.id))"
         />
       </div>
     </div>
 
     <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-      <h3 class="px-(--spacing-md) text-label-sm text-(--text-default)">Event document</h3>
+      <h3 class="px-(--spacing-md) text-label-sm text-(--text-default)">
+        {{ copy.eventDocument }}
+      </h3>
       <div class="min-w-0">
         <CodeBlock
           :tabs="tabs"
           :bordered="false"
           show-line-numbers
-          copy-aria-label="Copy the event document as JSON"
+          :copy-aria-label="copy.copyDocumentAriaLabel"
           class="w-full"
         />
       </div>

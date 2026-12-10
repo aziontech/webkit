@@ -1,8 +1,10 @@
 <script setup lang="ts">
   import Chip from '@aziontech/ui/chip'
   import FilterMenu, { type FilterMenuField, type FilterMenuValue } from '@aziontech/ui/filter-menu'
+  import { computed } from 'vue'
 
   import type { EventsExplorerExclusionChip } from '../composables/use-events-explorer-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
   export interface FilterChipsProps {
@@ -10,15 +12,19 @@
     menuFields: FilterMenuField[]
     /** One chip per exclusion. */
     exclusionChips: EventsExplorerExclusionChip[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<FilterChipsProps>()
+  const props = withDefaults(defineProps<FilterChipsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     'remove-exclusion': [id: string, value: FilterMenuValue]
   }>()
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -37,7 +43,7 @@
       class="inline-flex w-fit max-w-full"
     >
       <Chip
-        :label="`${chip.label} is not ${chip.text}`"
+        :label="copy.exclusionChip(chip.label, chip.text)"
         variant="filled"
         size="medium"
         removable
@@ -45,7 +51,7 @@
         @remove="emit('remove-exclusion', chip.id, chip.value)"
       >
         <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-          <span class="truncate text-(--text-muted)">{{ chip.label }} is not</span>
+          <span class="truncate text-(--text-muted)">{{ copy.exclusionPrefix(chip.label) }}</span>
           <span class="truncate">{{ chip.text }}</span>
         </span>
       </Chip>

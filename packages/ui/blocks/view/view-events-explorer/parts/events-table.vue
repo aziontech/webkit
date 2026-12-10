@@ -7,7 +7,7 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import {
     eventLevelSeverity,
@@ -15,6 +15,7 @@
     formatFieldValue,
     statusSeverity
   } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerEventLevel, EventsExplorerField } from '../view-events-explorer.vue'
 
   export interface EventsTableProps {
@@ -44,9 +45,15 @@
     searching: boolean
     /** Writes the clock time of the folded Event cell. */
     formatClock: (date: unknown) => string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  withDefaults(defineProps<EventsTableProps>(), { statusField: undefined, total: undefined })
+  const props = withDefaults(defineProps<EventsTableProps>(), {
+    labels: () => ({}),
+    statusField: undefined,
+    total: undefined
+  })
 
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: EventRow]
@@ -55,7 +62,10 @@
   }>()
 
   const page = defineModel<number>('page', { required: true })
+
   const pageSize = defineModel<number>('pageSize', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
 
@@ -91,7 +101,7 @@
         @row-click="(event: MouseEvent | KeyboardEvent, row: EventRow) => emit('open', event, row)"
       >
         <template #header-detail>
-          <span class="sr-only">Open the event document</span>
+          <span class="sr-only">{{ copy.openDocumentHeader }}</span>
         </template>
 
         <template #cell-detail="{ row }">
@@ -99,7 +109,7 @@
             :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
             variant="ghost"
             size="small"
-            :aria-label="`Open event: ${row.message}, ${row.time}`"
+            :aria-label="copy.openEventAriaLabel(row.message, row.time)"
             :aria-expanded="row.id === selectedKey"
             :data-open-event="row.id === selectedKey || undefined"
             @click.stop="emit('open', $event, row)"
@@ -177,20 +187,20 @@
             key="no-traffic"
             size="small"
             icon="az az-inbox"
-            title="No events yet"
-            description="Events appear here as soon as traffic reaches this workspace's resources."
+            :title="copy.noTrafficTitle"
+            :description="copy.noTrafficDescription"
           />
           <EmptyState
             v-else-if="searching"
             key="no-match"
             size="small"
             icon="az az-search"
-            title="No events match this search"
-            description="Clear the search, or widen the period to cover more of the log."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="(event: MouseEvent) => emit('clear-search', event)"
@@ -202,8 +212,8 @@
             key="no-events"
             size="small"
             icon="az az-filter-off"
-            title="No events in this window"
-            description="Widen the period or clear a filter to see more of the log."
+            :title="copy.noEventsTitle"
+            :description="copy.noEventsDescription"
           />
         </template>
         <template #load-more>

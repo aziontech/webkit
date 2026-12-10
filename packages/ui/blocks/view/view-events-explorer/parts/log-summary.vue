@@ -2,7 +2,9 @@
   import Chart, { type ChartRange, type ChartSeries } from '@aziontech/ui/chart'
   import Skeleton from '@aziontech/ui/skeleton'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerSummary } from '../view-events-explorer.vue'
 
   export interface LogSummaryProps {
@@ -15,18 +17,22 @@
     /** One stacked series per level. */
     series: ChartSeries[]
     /** Start of each bar. */
-    labels: Date[]
+    periods: Date[]
     /** Writes a bar start on the axis. */
     formatLabel: (value: unknown) => string
     /** Name of the chart. */
     chartLabel: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<LogSummaryProps>()
+  const props = withDefaults(defineProps<LogSummaryProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     'select-range': [span: ChartRange | null]
   }>()
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
 </script>
@@ -38,7 +44,7 @@
     <div class="flex flex-wrap items-end gap-(--spacing-md)">
       <dl class="flex flex-wrap items-end gap-(--spacing-xl)">
         <div class="flex flex-col">
-          <dt class="text-label-sm text-(--text-muted)">Events</dt>
+          <dt class="text-label-sm text-(--text-muted)">{{ copy.summaryEvents }}</dt>
           <dd class="m-0 text-heading-xs tabular-nums text-(--text-default)">
             <Skeleton
               v-if="loading"
@@ -49,11 +55,11 @@
           </dd>
         </div>
         <div class="flex flex-col">
-          <dt class="text-label-sm text-(--text-muted)">Errors</dt>
+          <dt class="text-label-sm text-(--text-muted)">{{ copy.summaryErrors }}</dt>
           <dd
             class="m-0 text-heading-xs tabular-nums text-(--text-default) data-raised:text-(--danger-foreground)"
             :data-raised="summary.errors ? true : null"
-            :aria-label="`${summary.errors} errors, ${errorShareLabel}`"
+            :aria-label="copy.errorsAriaLabel(summary.errors, errorShareLabel)"
           >
             <Skeleton
               v-if="loading"
@@ -64,7 +70,7 @@
           </dd>
         </div>
         <div class="flex flex-col">
-          <dt class="text-label-sm text-(--text-muted)">Avg request time</dt>
+          <dt class="text-label-sm text-(--text-muted)">{{ copy.avgRequestTime }}</dt>
           <dd class="m-0 text-heading-xs tabular-nums text-(--text-default)">
             <Skeleton
               v-if="loading"
@@ -98,7 +104,7 @@
       v-else
       :range="null"
       :series="series"
-      :labels="labels"
+      :labels="periods"
       :format-label="formatLabel"
       :height="80"
       :aria-label="chartLabel"
@@ -116,7 +122,7 @@
       <Chart.Crosshair />
       <Chart.Legend />
       <Chart.Tooltip total>
-        <template #footer>Click to filter to this bucket, or drag to select a span.</template>
+        <template #footer>{{ copy.chartTooltipFooter }}</template>
       </Chart.Tooltip>
     </Chart>
   </section>
