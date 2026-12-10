@@ -28,7 +28,7 @@
     "name": "Default",
     "file": "detail-domains-card.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "domains-card-copy.ts"],
   "variants": [
     {
       "name": "Loading",

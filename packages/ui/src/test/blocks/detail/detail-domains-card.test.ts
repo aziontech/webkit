@@ -62,4 +62,20 @@ describe('detail/detail-domains-card', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
+
+  it('rewords its columns, count and action through labels', () => {
+    const view = render(DetailDomainsCard, {
+      props: {
+        labels: {
+          columnDomain: 'Domínio',
+          addDomain: 'Adicionar domínio',
+          domainsCount: (count: number) => `${count} domínios`
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Domínio')
+    expect(view.container.textContent).toContain('Adicionar domínio')
+    expect(view.container.textContent).toContain('3 domínios')
+    expect(view.container.textContent).toContain('Environment')
+  })
 })
