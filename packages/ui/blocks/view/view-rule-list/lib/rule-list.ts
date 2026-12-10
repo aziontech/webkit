@@ -163,25 +163,35 @@ const modifiedColumn: TableColumn = { accessorKey: 'modified', header: 'Last mod
 const statusColumn: TableColumn = { id: 'status', header: 'Status' }
 const moveColumn: TableColumn = { id: 'move', header: 'Position', hideable: false }
 
-export const ruleColumns = (narrow: boolean): TableColumn[] =>
+const readonlyColumns = (narrow: boolean): TableColumn[] =>
   narrow
-    ? [
-        nameColumn,
-        { ...statusColumn, width: 64, frozen: 'end' },
-        { ...moveColumn, header: 'Move', width: 56, align: 'center', frozen: 'end' }
-      ]
-    : [
-        { ...moveColumn, width: 168 },
-        nameColumn,
-        descriptionColumn,
-        { ...statusColumn, width: 152 },
-        modifiedColumn
-      ]
+    ? [nameColumn, { ...statusColumn, width: 112, frozen: 'end' }]
+    : [nameColumn, descriptionColumn, { ...statusColumn, width: 152 }, modifiedColumn]
 
-export const pageDescription = (subject: string) =>
-  subject === 'firewall'
-    ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.'
-    : 'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.'
+export const ruleColumns = (narrow: boolean, readonly = false): TableColumn[] =>
+  readonly
+    ? readonlyColumns(narrow)
+    : narrow
+      ? [
+          nameColumn,
+          { ...statusColumn, width: 64, frozen: 'end' },
+          { ...moveColumn, header: 'Move', width: 56, align: 'center', frozen: 'end' }
+        ]
+      : [
+          { ...moveColumn, width: 168 },
+          nameColumn,
+          descriptionColumn,
+          { ...statusColumn, width: 152 },
+          modifiedColumn
+        ]
+
+export const pageDescription = (subject: string, readonly = false) => {
+  const order =
+    subject === 'firewall'
+      ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it.'
+      : 'Rules run top to bottom within each phase, so their order is their behavior.'
+  return readonly ? order : `${order} Turn a rule off to skip it without losing its place.`
+}
 
 export const phaseCount = (shown: number, total: number, searching: boolean) =>
   searching ? `${shown} of ${total}` : `${total} ${total === 1 ? 'rule' : 'rules'}`

@@ -1,14 +1,11 @@
 <script setup lang="ts">
-  import Accordion from '@aziontech/ui/accordion'
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
-  import Skeleton from '@aziontech/ui/skeleton'
+  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
@@ -22,11 +19,10 @@
     ALL_PHASES,
     matchesSearch,
     pageDescription,
-    phaseCount,
     ruleColumns,
     type RuleListDraft
   } from './lib/rule-list'
-  import RulePhaseTable from './parts/rule-phase-table.vue'
+  import RulePhasesCard from './parts/rule-phases-card.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
   import { sampleApplicationRules, sampleFirewallRules } from './sample'
 
@@ -86,6 +82,10 @@
     saving?: boolean
     /** Why the save failed, shown at the top of the review dialog; Save reads Save again. */
     saveError?: string
+    /** The rules belong to a version that cannot change: a Read-only tag and notice, no reorder, switch, edit or Add rule. */
+    readonly?: boolean
+    /** Why the rules cannot change, shown in the read-only notice. Empty uses a generic line. */
+    readonlyReason?: string
   }
 
   const props = withDefaults(defineProps<RuleListProps>(), {
@@ -97,7 +97,9 @@
     defaultSearch: '',
     defaultReviewOpen: false,
     saving: false,
-    saveError: ''
+    saveError: '',
+    readonly: false,
+    readonlyReason: ''
   })
 
   const emit = defineEmits<{
@@ -109,7 +111,7 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const SUBJECT = computed(() => props.subject)
-  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject))
+  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject, props.readonly))
   const PHASES = computed(() =>
     props.subject === 'firewall' ? ALL_PHASES.slice(0, 1) : ALL_PHASES
   )
@@ -132,7 +134,7 @@
     changeCount,
     markSaved,
     discard: discardDraft
-  } = useRuleListDraft(draft, source, PHASES, () => props.defaultEdits)
+  } = useRuleListDraft(draft, source, PHASES, () => (props.readonly ? [] : props.defaultEdits))
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
@@ -180,10 +182,10 @@
   const positioning = useRuleListPosition(draft, reorder)
 
   const narrow = useNarrowViewport('(width < 48rem)')
-  const columns = computed(() => ruleColumns(narrow.value))
+  const columns = computed(() => ruleColumns(narrow.value, props.readonly))
 
   const setActive = (item: RuleListRule, value: boolean) => {
-    item.active = value
+    if (!props.readonly) item.active = value
   }
 
   const discard = () => {
@@ -244,6 +246,17 @@
         :description="PAGE_DESCRIPTION"
         size="small"
       >
+        <template
+          v-if="readonly"
+          #meta
+        >
+          <Tag
+            label="Read-only"
+            icon="az az-lock"
+            severity="neutral"
+            size="small"
+          />
+        </template>
         <template #actions>
           <Button
             label="Documentation"
@@ -255,6 +268,7 @@
             target="_blank"
           />
           <Button
+            v-if="!readonly"
             label="Add rule"
             icon="az az-plus"
             variant="outline"
@@ -302,86 +316,41 @@
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <Alert
+          v-else-if="readonly"
+          key="readonly"
+          severity="info"
+          icon="az az-lock"
+          :label="
+            readonlyReason ||
+            'This version is read-only. Its rules keep this order and status, and none can be added or edited.'
+          "
+        />
+        <Alert
           v-else-if="searching"
           key="searching"
           severity="info"
           label="Reordering is off while a search narrows the list. Clear the search to change the order rules run in."
         />
 
-        <Card
+        <RulePhasesCard
           v-if="!loadFailed"
-          :padded="false"
-        >
-          <template #default>
-            <Accordion
-              v-model="openPhases"
-              type="multiple"
-              size="large"
-              icon-position="leading"
-            >
-              <Accordion.Item
-                v-for="group in groups"
-                :key="group.value"
-                :value="group.value"
-              >
-                <Accordion.Trigger :heading-level="2">
-                  <span class="flex min-w-0 items-center gap-(--spacing-sm)">
-                    <span class="truncate">{{ group.label }} phase</span>
-                    <span
-                      class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
-                      :data-loading="loading || null"
-                      :data-testid="`rule-list__count-${group.value}`"
-                    >
-                      <Skeleton
-                        v-if="loading"
-                        width="var(--size-12)"
-                        height="var(--size-3)"
-                      />
-                      <span class="in-data-[loading]:sr-only">{{
-                        loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
-                      }}</span>
-                    </span>
-                  </span>
-                </Accordion.Trigger>
-                <Accordion.Content :padded="false">
-                  <div>
-                    <RulePhaseTable
-                      v-if="loading || group.total"
-                      :group="group"
-                      :columns="columns"
-                      :loading="loading"
-                      :saving="saving"
-                      :narrow="narrow"
-                      :search="search"
-                      :reorder="reorder"
-                      :positioning="positioning"
-                      @edit="(event, rule) => emit('edit', event, rule)"
-                      @set-active="setActive"
-                      @clear-search="search = ''"
-                    />
-                    <EmptyState
-                      :heading-level="3"
-                      v-else
-                      size="small"
-                      :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="`Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`"
-                    >
-                      <template #actions>
-                        <Button
-                          label="Add rule"
-                          icon="az az-plus"
-                          variant="outline"
-                          size="medium"
-                          @click="(event: MouseEvent) => emit('create', event, group.value)"
-                        />
-                      </template>
-                    </EmptyState>
-                  </div>
-                </Accordion.Content>
-              </Accordion.Item>
-            </Accordion>
-          </template>
-        </Card>
+          v-model:open="openPhases"
+          :groups="groups"
+          :subject="SUBJECT"
+          :columns="columns"
+          :loading="loading"
+          :saving="saving"
+          :narrow="narrow"
+          :search="search"
+          :searching="searching"
+          :readonly="readonly"
+          :reorder="reorder"
+          :positioning="positioning"
+          @edit="(event, rule) => emit('edit', event, rule)"
+          @create="(event, phase) => emit('create', event, phase)"
+          @set-active="setActive"
+          @clear-search="search = ''"
+        />
 
         <p
           role="status"

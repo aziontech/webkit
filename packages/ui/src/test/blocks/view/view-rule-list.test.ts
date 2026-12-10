@@ -4,8 +4,10 @@ import { page } from 'vitest/browser'
 
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
+import Readonly from '../../../../blocks/view/view-rule-list/variants/readonly.vue'
 import Searching from '../../../../blocks/view/view-rule-list/variants/searching.vue'
 import RulesList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
+import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 const labelOf = (button: Element) => {
@@ -486,5 +488,38 @@ describe('view/view-rule-list block', () => {
         'API gateway'
       ])
     )
+  })
+
+  it('shows a version that cannot change as read-only, with no way to reorder, switch, edit or add', async () => {
+    const view = render(Readonly)
+    expect(view.getByText('Read-only')).toBeTruthy()
+    expect(view.getByText(/Version 4 serves production traffic/)).toBeTruthy()
+    expect(view.queryByRole('button', { name: 'Add rule' })).toBeNull()
+    expect(view.queryByRole('switch')).toBeNull()
+    expect(view.queryByRole('button', { name: /^Edit / })).toBeNull()
+    expect(view.queryByRole('button', { name: /^Move / })).toBeNull()
+    expect(view.container.querySelectorAll('[data-reorder-handle]')).toHaveLength(0)
+    expect(requestNames(view.container as HTMLElement)).toContain('Docs rewrite')
+    const [request] = view.getAllByRole('table')
+    expect(
+      within(request)
+        .getAllByRole('columnheader')
+        .map((cell) => cell.textContent?.trim())
+    ).toEqual(['Name', 'Description', 'Status', 'Last modified'])
+    expect(within(request).getAllByText('Inactive').length).toBeGreaterThan(0)
+    expect(view.container.textContent).not.toContain('Turn a rule off')
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('ignores unsaved edits and keeps an empty phase without Add rule when read-only', () => {
+    const edited = render(RulesList, {
+      props: { readonly: true, defaultEdits: [{ phase: 'request', id: 're-www', active: false }] }
+    })
+    expect(edited.queryByRole('button', { name: 'Review changes' })).toBeNull()
+    expect(edited.getByText(/This version is read-only/)).toBeTruthy()
+    edited.unmount()
+    const empty = render(RulesList, { props: { readonly: true, subject: 'firewall', rules: [] } })
+    expect(empty.getByText('No request rules in this version')).toBeTruthy()
+    expect(empty.queryByRole('button', { name: 'Add rule' })).toBeNull()
   })
 })
