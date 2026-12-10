@@ -6,8 +6,9 @@
   import DashboardGrid, { type DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { CONFIGURABLE_COPY, type ConfigurableCopy } from './configurable-copy'
   import DashboardCard from './parts/dashboard-card.vue'
   import LayoutControls from './parts/layout-controls.vue'
   import { useDashboardConfigurable } from './use-dashboard-configurable'
@@ -24,9 +25,12 @@
     Record<ConfigurableDashboardChartId, ChartSeries[]>
   >
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ConfigurableDashboardLabels = Partial<ConfigurableCopy>
+
   export interface ConfigurableDashboardProps {
-    /** The interval labels of the time charts. Left out, the sample renders. */
-    labels?: string[]
+    /** The interval names of the time charts, oldest first. Left out, the sample renders. */
+    periods?: string[]
     /** The series of each chart card. Left out, the sample renders. */
     series?: ConfigurableDashboardSeries
     /** The services ranked in Top sources. Left out, the sample renders. */
@@ -35,14 +39,17 @@
     loading?: boolean
     /** Why the period could not load, after the name of each card in its danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ConfigurableDashboardLabels
   }
 
   const props = withDefaults(defineProps<ConfigurableDashboardProps>(), {
-    labels: undefined,
+    periods: undefined,
     series: undefined,
     sources: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -52,9 +59,11 @@
   const layoutModel = defineModel<DashboardGridLayoutItem[]>('layout')
   const editing = defineModel<boolean>('editing', { default: false })
 
+  const copy = computed<ConfigurableCopy>(() => ({ ...CONFIGURABLE_COPY, ...props.labels }))
+
   const {
     layout,
-    labels,
+    periods,
     sources,
     nothing,
     customized,
@@ -64,7 +73,11 @@
     formatterOf,
     reset,
     moveCard
-  } = useDashboardConfigurable(() => props, layoutModel)
+  } = useDashboardConfigurable(
+    () => props,
+    layoutModel,
+    () => copy.value
+  )
 
   const activeIndex = ref<number | null>(null)
 </script>
@@ -73,14 +86,14 @@
   <div class="layout-boundary">
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Traffic overview"
-        description="Requests, regions, errors and response time for the period, in the layout you set."
+        :title="copy.title"
+        :description="copy.description"
       />
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the traffic overview. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-configurable__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -88,13 +101,13 @@
         v-if="nothing"
         bordered
         icon="az az-chart-bar"
-        title="No requests yet"
-        description="Requests, regions, errors and response time appear here once a service serves its first request."
+        :title="copy.emptyTitle"
+        :description="copy.emptyDescription"
         data-testid="dashboard-configurable__empty"
       >
         <template #actions>
           <Button
-            label="Create application"
+            :label="copy.createApplication"
             icon="az az-plus"
             size="medium"
             href="/applications/new"
@@ -106,6 +119,7 @@
         v-if="!nothing"
         v-model:editing="editing"
         :customized="customized"
+        :labels="labels"
         @reset="reset"
       />
 
@@ -113,7 +127,7 @@
         v-if="!nothing"
         v-model:layout="layout"
         :editing="editing"
-        aria-label="Traffic overview cards"
+        :aria-label="copy.gridLabel"
         :min-span="3"
         :max-span="12"
         :min-height="280"
@@ -134,6 +148,7 @@
             :editing="editing"
             :loading="loading"
             :error="error"
+            :periods="periods"
             :labels="labels"
             :series="seriesOf(card.id)"
             :sources="sources"

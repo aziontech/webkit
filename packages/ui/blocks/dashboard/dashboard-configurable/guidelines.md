@@ -96,12 +96,13 @@ The block takes its series through props and emits every change; it fetches noth
 
 | Prop              | Type                          | What it does                                                                                                                            |
 | ----------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `labels`          | `string[]`                    | The interval labels of the time charts.                                                                                                 |
+| `periods`         | `string[]`                    | The interval names of the time charts, oldest first.                                                                                    |
 | `series`          | `ConfigurableDashboardSeries` | The series of each chart card, by card (`requests`, `regions`, `transfer`, `errors`, `latency`). A card left out shows its empty state. |
 | `sources`         | `BarListItem[]`               | The services ranked in Top sources. `[]` shows its empty state.                                                                         |
 | `loading`         | `boolean`                     | The period is loading; every card shows its skeleton.                                                                                   |
 | `error`           | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band         |
 | `v-model:layout`  | `DashboardGridLayoutItem[]`   | The order, span and height of the cards; defaults to the built-in layout, which Reset layout restores.                                  |
+| `labels`          | `ConfigurableDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                    |
 | `v-model:editing` | `boolean`                     | Edit mode (handles, resize corners, span tags and the help line); default `false`.                                                      |
 
 | Event            | Payload   | When                                                               |
@@ -123,7 +124,7 @@ To go live, render the block from a page that owns the request and the saved lay
 <template>
   <DashboardConfigurable
     v-model:layout="layout"
-    :labels="data?.labels ?? []"
+    :periods="data?.periods ?? []"
     :series="data?.series ?? {}"
     :sources="data?.sources ?? []"
     :loading="pending"
@@ -154,6 +155,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `configurable-copy.ts`; pass `labels` with any key (`{ editLayout: 'Editar layout' }`) to replace it.
 - **Title:** `Traffic overview`. **Description:** `Requests, regions, errors and response time for the period, in the layout you set.`
 - **Mode button:** `Edit layout`, then `Done`. Never `Save`; changes apply as they happen.
 - **Reset:** `Reset layout`.

@@ -20,7 +20,6 @@
   "create/create-wizard",
   "dashboard/dashboard-alerts",
   "dashboard/dashboard-breakdown",
-  "dashboard/dashboard-configurable",
   "dashboard/dashboard-executive-summary",
   "detail/detail-customer",
   "detail/detail-deployment-logs",

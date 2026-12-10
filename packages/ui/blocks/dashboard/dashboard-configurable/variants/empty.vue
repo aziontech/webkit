@@ -4,7 +4,7 @@
 
 <template>
   <DashboardConfigurable
-    :labels="[]"
+    :periods="[]"
     :series="{}"
     :sources="[]"
   />
