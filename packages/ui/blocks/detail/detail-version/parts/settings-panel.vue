@@ -12,21 +12,26 @@
   import Switch from '@aziontech/ui/switch'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
-  import type { VersionDetailSettings } from '../detail-version.vue'
+  import type { VersionDetailSettings, VersionDetailState } from '../detail-version.vue'
+  import { readonlyNotice } from '../detail-version-states'
 
   export interface SettingsPanelProps {
     /** Resource name, read in the fieldset legend. */
     resourceName: string
     /** Version name, read in the fieldset legend. */
     versionName: string
-    /** Whether the version is an editable draft. */
-    isDraft: boolean
-    /** Why a version that is not a draft cannot change, shown in the read-only notice. */
-    notice?: string
+    /** Lifecycle state of the version; anything but a draft is read-only. */
+    state: VersionDetailState
+    /** Why the version cannot change, shown in the read-only notice; empty uses a line for its state. */
+    readonlyReason?: string
   }
 
-  withDefaults(defineProps<SettingsPanelProps>(), { notice: '' })
+  const props = withDefaults(defineProps<SettingsPanelProps>(), { readonlyReason: '' })
+
+  const isDraft = computed(() => props.state === 'draft')
+  const notice = computed(() => readonlyNotice(props.state, props.readonlyReason))
 
   const form = defineModel<VersionDetailSettings>('form', { required: true })
 

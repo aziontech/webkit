@@ -1,23 +1,17 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
-  import {
-    ADD_ENVIRONMENT,
-    ADD_VERSION,
-    readonlyNotice,
-    VERSION_TABS as tabs
-  } from './detail-version-states'
+  import { ADD_ENVIRONMENT, ADD_VERSION, VERSION_TABS as tabs } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
+  import ExternalTab from './parts/external-tab.vue'
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
@@ -207,7 +201,6 @@
       }
   )
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
-  const isDraft = computed(() => viewed.value.state === 'draft')
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
     viewed.value.state === 'ready' ? (deployed.value ?? viewed.value) : viewed.value
@@ -391,8 +384,8 @@
                     :form="form"
                     :resource-name="resource.name"
                     :version-name="viewed.name"
-                    :is-draft="isDraft"
-                    :notice="readonlyNotice(viewed.state, readonlyReason)"
+                    :state="viewed.state"
+                    :readonly-reason="readonlyReason"
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
@@ -408,31 +401,13 @@
                       :label="tabLabel"
                     />
                   </section>
-                  <section
+                  <ExternalTab
                     v-else
                     :key="`external-${activeTab}`"
                     :class="TAB_PANEL_CLASS"
-                  >
-                    <div class="layout-column layout-boundary flex min-w-0 flex-col">
-                      <div class="layout-section-start">
-                        <EmptyState
-                          size="medium"
-                          icon="az az-external-link"
-                          :title="tabLabel"
-                          :description="`${tabLabel} opens on its own page.`"
-                        >
-                          <template #actions>
-                            <Button
-                              :label="`Open ${tabLabel}`"
-                              variant="outline"
-                              size="small"
-                              :href="`/resources/${resource.name}/${activeTab}`"
-                            />
-                          </template>
-                        </EmptyState>
-                      </div>
-                    </div>
-                  </section>
+                    :label="tabLabel"
+                    :href="`/resources/${resource.name}/${activeTab}`"
+                  />
                 </Transition>
 
                 <VersionBar

@@ -6,9 +6,11 @@
   export interface SubmitButtonProps {
     /** The save is in flight: the button spins. */
     loading?: boolean
+    /** Why there is nothing to submit yet; set, the button is disabled and says why. */
+    disabledReason?: string
   }
 
-  withDefaults(defineProps<SubmitButtonProps>(), { loading: false })
+  withDefaults(defineProps<SubmitButtonProps>(), { loading: false, disabledReason: '' })
 
   defineSlots<{
     /** The button label. */
@@ -22,6 +24,8 @@
     variant="primary"
     size="medium"
     :loading="loading"
+    :disabled="!!disabledReason"
+    :disabled-reason="disabledReason"
     type="submit"
     :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
   >

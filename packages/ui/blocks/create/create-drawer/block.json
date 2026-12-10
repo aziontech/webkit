@@ -76,7 +76,10 @@
     "function arguments",
     "schema form in drawer",
     "criar ambiente",
-    "instância de função"
+    "instância de função",
+    "edit loading",
+    "load error in drawer",
+    "carregando instância"
   ],
   "skills": ["azion-ui-create-surface", "azion-ui-navigation", "azion-ui-form", "azion-ui-errors"],
   "primary": {
@@ -144,6 +147,16 @@
       "name": "FunctionInstance",
       "summary": "Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments.",
       "file": "variants/function-instance.vue"
+    },
+    {
+      "name": "InstanceLoading",
+      "summary": "Edit function instance while the instance's arguments load (`instance-loading` with `edit-key`): the title and footer stay, a busy `status` region of `Skeleton`s shaped like the General and Arguments groups holds the form, and Save is disabled with its reason, so nothing half-loaded can be sent.",
+      "file": "variants/instance-loading.vue"
+    },
+    {
+      "name": "InstanceError",
+      "summary": "Edit function instance after the instance failed to load (`instance-error`): a danger `Alert` titled Couldn't load resize-product-images with the reason and Retry replaces the form, Save stays disabled with its reason, and Retry emits `retry` with the instance; once the app clears the error and loading ends, the form fills from `instances`.",
+      "file": "variants/instance-error.vue"
     },
     {
       "name": "SaveError",
