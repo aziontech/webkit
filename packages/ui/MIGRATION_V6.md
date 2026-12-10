@@ -1139,6 +1139,12 @@ New pieces that came out of the old wrappers: `PhoneInput` (`@aziontech/ui/phone
 `PasswordRequirements` (`@aziontech/ui/password-requirements`) and `InputGroup.Input`
 (`@aziontech/ui/input-group-input`). `Hint` remains (`HelperText` is removed, see [Naming standard: renamed components](#naming-standard-renamed-components)); `Label` is removed (use `Field.Label`, or `FieldLabel` with `for` and `required` beside its control).
 
+### `SchemaForm` validates on submit by default
+
+`SchemaForm` now waits for the first submit before it marks a field wrong, then clears each error
+as the field is fixed (F12-CC-5). A form that relied on the old `blur` default passes
+`validate-on="blur"`.
+
 ### Preview-only names
 
 These shipped only in the 6.0 previews (`feat/webkit-ai-ready`), never in 5.x; they are gone in 6.0.
