@@ -1,6 +1,6 @@
 ---
 name: azion-ui-azion-resources
-description: The map from each Azion console screen to the @aziontech/ui block and variant that draws it — sign in, the shell, Home, a first-level list, a create page, the Workload, Application, Firewall, WAF, Function, Variables, Connectors, Custom Pages, Network Lists, Deployments, Object Storage, SQL Database, Data Stream, Certificates, DNS, Real-Time Purge and account screens, and the whole-page states — with the products no block draws yet, the tabs of a detail page as one block each, and how a console with many similar resources (one engine, many resources) stays on the blocks. Use before writing any Azion console screen, when a request names an Azion product or an API resource, or when a plan covers several resources at once.
+description: The map from each Azion console screen to the @aziontech/ui block and variant that draws it — sign in, the shell, Home, a first-level list, a create page, the Workload, Application, Firewall, WAF, Function, Variables, Connectors, Custom Pages, Network Lists, Deployments, Object Storage, SQL Database, Data Stream, Certificates, Certificate Revocation Lists, an environment, DNS, Real-Time Purge and account screens, and the whole-page states — with the products no block draws yet, the tabs of a detail page as one block each, and how a console with many similar resources (one engine, many resources) stays on the blocks. Use before writing any Azion console screen, when a request names an Azion product or an API resource, or when a plan covers several resources at once.
 status: active
 last_updated: 2026-12-10
 scope: general
@@ -97,21 +97,22 @@ Any first-level resource without a row of its own below takes these four.
 | Deployments list                             | `view/view-table` `Deployments`                                                                                       | yes               |
 | One deployment                               | `detail/detail-deployment-logs` `DeploymentDetail`, `DeploymentError`, `DeploymentQueued`                             | yes               |
 | Deployment Settings (the account defaults)   | `account/account-deployment-settings`; creating one: `create/create-drawer` `DeploymentSettings`                      | yes               |
-| An environment                               | `create/create-drawer` `CreateEnvironment`, `AddEnvironment` (the form only)                                          | yes               |
+| An environment                               | `detail/detail-environment` (Overview, `Settings`); create: `create/create-drawer` `CreateEnvironment`                | yes               |
 | A new project from a template or Git         | `create/create-hub`, `create/create-deploy-template`, `view/view-template-browser`                                    | yes               |
 
 ### Secure
 
-| Console screen              | Block and variant                                                                                                 | Names the product |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Firewall: page and Overview | `detail/detail-resource` `Policy`                                                                                 | by shape          |
-| Firewall: Settings tab      | `edit/edit-resource` `PolicySettings`                                                                             | by shape          |
-| Firewall: rules             | `view/view-rule-list` `Firewall`, with `edit/edit-rule-builder`                                                   | yes               |
-| WAF: Main settings          | `edit/edit-resource` `WafSettings`                                                                                | yes               |
-| WAF: Tuning                 | `view/view-waf-tuning`                                                                                            | yes               |
-| Network Lists               | `edit/edit-variables` `NetworkList` (the list and its drawer)                                                     | yes               |
-| A certificate               | `create/create-drawer` `Certificate`; the list is `view/view-table`                                               | yes               |
-| DNS zone                    | `detail/detail-dns-zone`; create: `create/create-page` `CreateZone`; a record: `create/create-drawer` `AddRecord` | yes               |
+| Console screen               | Block and variant                                                                                                 | Names the product |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Firewall: page and Overview  | `detail/detail-resource` `Policy`                                                                                 | by shape          |
+| Firewall: Settings tab       | `edit/edit-resource` `PolicySettings`                                                                             | by shape          |
+| Firewall: rules              | `view/view-rule-list` `Firewall`, with `edit/edit-rule-builder`                                                   | yes               |
+| WAF: Main settings           | `edit/edit-resource` `WafSettings`                                                                                | yes               |
+| WAF: Tuning                  | `view/view-waf-tuning`                                                                                            | yes               |
+| Network Lists                | `edit/edit-variables` `NetworkList` (the list and its drawer)                                                     | yes               |
+| A certificate                | `create/create-drawer` `Certificate`; the list is `view/view-table`                                               | yes               |
+| Certificate Revocation Lists | `view/view-revocation-lists`; one list: its `Detail` variant                                                      | yes               |
+| DNS zone                     | `detail/detail-dns-zone`; create: `create/create-page` `CreateZone`; a record: `create/create-drawer` `AddRecord` | yes               |
 
 ### Store and Observe
 
@@ -171,10 +172,6 @@ A resource page whose first tab is a settings form skipped the Overview: start a
 No block names these. Use the generic four above and tell the person the screen has no designed
 block, so they can accept the generic shape or ask Azion UI for one:
 
-- **Certificate revocation lists (CRLs)**: they appear only as a field of `edit/edit-resource`
-  `Protocols`.
-- **An environment's own page**: only its create form exists (`create/create-drawer`
-  `CreateEnvironment`).
 - **Data Stream templates and data sources as pages of their own**: the Data Stream block treats
   them as pickers inside the stream form.
 

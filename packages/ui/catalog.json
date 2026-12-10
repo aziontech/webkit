@@ -12996,6 +12996,12 @@
    "kind": "util",
    "treeShakeableImport": "@aziontech/ui/utils/resource-definition"
   },
+  "utils/pem": {
+   "import": "@aziontech/ui/utils/pem",
+   "target": "./src/utils/pem.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/pem"
+  },
   "utils/radio-list": {
    "import": "@aziontech/ui/utils/radio-list",
    "target": "./src/utils/radio-list.ts",
@@ -16193,7 +16199,8 @@
     "use-locale",
     "use-shortcuts",
     "use-unsaved-changes",
-    "utils/focus-invalid"
+    "utils/focus-invalid",
+    "utils/pem"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -16239,7 +16246,8 @@
     "@aziontech/ui/use-locale",
     "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/use-unsaved-changes",
-    "@aziontech/ui/utils/focus-invalid"
+    "@aziontech/ui/utils/focus-invalid",
+    "@aziontech/ui/utils/pem"
    ],
    "primary": "Default",
    "guidelinesSummary": "The right-side drawer that adds or edits something that only exists inside another resource: a domain, a DNS record, an environment, a variable, a rule. The user is working on the resource behind it and must keep it in view, so the form slides over the page instead of replacing it. They fill a few sections, press the one commit button and land back where they were, with the new item in the list. The drawer opens over a console page: ItemRows and NestedDrawer draw that page as a page body for `ConsoleLayout` (the layout owns the rail, the header and the `main`).",
@@ -18431,6 +18439,140 @@
     }
    ],
    "file": "catalog/blocks/detail/detail-domains-card.json"
+  },
+  "detail/detail-environment": {
+   "name": "DetailEnvironment",
+   "title": "Blocks/Detail/DetailEnvironment",
+   "source": "blocks/detail/detail-environment/detail-environment.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The page of one environment of a service, such as production or staging: a visually hidden page heading with its name over sticky `PageTabs` (Overview, Settings; Settings carries the unsaved-changes dot while the form holds edits, and the edits survive switching tabs). Overview opens on a summary `Card`: the name, its description and a `StatusIndicator` (Serving the current version, or No deployment, with a second Deploying indicator and a spinner while a run builds), then a three-column `KeyValueList` with the service as a link, the deployment policy and the robots policy each with its one-line meaning, Access (Public, or the IP allowlist with its entries), Branch tracking, the Deployment Setting as a link, the ID with copy and Created. Under it, Deployments (a `Subheader` with View all over a `DataTable` of the latest runs: version with a Current `Tag`, status with the duration, author and time) and Domains (a `Subheader` with Add domain over a `DataTable`: domain link, certificate, `TableCellStatus`), each with its own empty card and action. Settings edits the same fields in `SettingsGroup` bands of `SettingsRow`s: Name and Description; deployment policy and robots policy `Select`s with a warning `Alert` when the policy changes; an IP allowlist `Switch` that reveals a monospace `Textarea` checked for IPv4 addresses and CIDR ranges; a Branch tracking `Switch` that reveals the branch match and its pattern. A floating `SaveBar` with Discard and Save (⌘ S) appears while the form is dirty, a failed save keeps the edits with a danger Alert, and leaving with edits asks first through the exposed `confirmLeave()`. The Danger zone deletes the environment behind a `ConfirmDialog` with its name as the typed phrase and the domains that stop resolving, or explains with `disabledReason` why it cannot. Loading shows skeletons under the tabs, a failed load a danger Alert with Retry, and an unknown ID an Environment not found page. A page body for the default slot of ConsoleLayout.",
+   "intents": [
+    "environment page",
+    "environment overview",
+    "environment settings",
+    "environment detail",
+    "one environment",
+    "staging environment",
+    "production environment",
+    "deployment environment",
+    "edit environment",
+    "delete environment",
+    "ip allowlist",
+    "branch tracking",
+    "robots policy",
+    "página do ambiente",
+    "visão geral do ambiente",
+    "configurações do ambiente",
+    "excluir ambiente",
+    "página del entorno",
+    "resumen del entorno",
+    "configuración del entorno",
+    "eliminar entorno"
+   ],
+   "products": [
+    "Environments"
+   ],
+   "skills": [
+    "azion-ui-navigation",
+    "azion-ui-form",
+    "azion-ui-states",
+    "azion-ui-tables"
+   ],
+   "components": [
+    "Alert",
+    "Button",
+    "Card",
+    "ConfirmDialog",
+    "CopyText",
+    "DataTable",
+    "EmptyState",
+    "FieldError",
+    "Input",
+    "Item",
+    "Kbd",
+    "KeyValueList",
+    "Link",
+    "PageTabs",
+    "SaveBar",
+    "Select",
+    "SettingsGroup",
+    "SettingsRow",
+    "Skeleton",
+    "StatusIndicator",
+    "Subheader",
+    "Switch",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTime",
+    "Tabs",
+    "Tag",
+    "Textarea",
+    "use-locale",
+    "use-shortcuts",
+    "use-unsaved-changes",
+    "utils/focus-invalid"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/copy-text",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/field-error",
+    "@aziontech/ui/input",
+    "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
+    "@aziontech/ui/key-value-list",
+    "@aziontech/ui/link",
+    "@aziontech/ui/page-tabs",
+    "@aziontech/ui/save-bar",
+    "@aziontech/ui/select",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
+    "@aziontech/ui/status-indicator",
+    "@aziontech/ui/subheader",
+    "@aziontech/ui/switch",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/tabs",
+    "@aziontech/ui/tag",
+    "@aziontech/ui/textarea",
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts",
+    "@aziontech/ui/use-unsaved-changes",
+    "@aziontech/ui/utils/focus-invalid"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The page of one environment of a service (staging, production, a preview). The person lands here from the service's environment switch or a deployment to answer three questions: what is serving here now, who can reach it and how it gets new versions, and which addresses point at it. Overview answers them on one screen; Settings changes them; the Danger zone removes the environment. It is the page the create-drawer's Create environment leads to once the environment exists. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The service page (`detail/detail-resource`) links each environment here at `/workloads/:service/environments/:id`.",
+   "variants": [
+    {
+     "name": "Settings"
+    },
+    {
+     "name": "SaveError"
+    },
+    {
+     "name": "NoDeployments"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "NotFound"
+    },
+    {
+     "name": "Delete"
+    }
+   ],
+   "file": "catalog/blocks/detail/detail-environment.json"
   },
   "detail/detail-get-started": {
    "name": "DetailGetStarted",
@@ -22557,6 +22699,182 @@
     }
    ],
    "file": "catalog/blocks/view/view-query-editor.json"
+  },
+  "view/view-revocation-lists": {
+   "name": "ViewRevocationLists",
+   "title": "Blocks/View/ViewRevocationLists",
+   "source": "blocks/view/view-revocation-lists/view-revocation-lists.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The Certificate Revocation Lists page and its detail page. The list page is the console list shape: a medium `PageHeader` with Documentation and Create revocation list, then a controls row (a `PropertyFilter` over Name, Issuer and Status, Refresh, Download CSV and `CollectionPreferences`) over a `DataTable` run by `useCollection`: Name links to the list's page, Status is a `TableCellStatus` read from the next update (Current, Expiring soon within seven days, Expired), then Issuer, Revoked, Used by (the workloads whose mutual TLS checks it), Next update and a hidden ID; the row menu holds View details, Replace, Download and Delete. Create revocation list and Replace open one `Drawer`: paste the PEM or upload a PEM or DER file, and the browser reads the list before anything is sent, showing its issuer, last and next update, CRL number and revoked count, refusing a list that is not a CRL, already expired, from another issuer or older than the one it replaces, and keeping the values with a danger Alert when the save fails; ⌘ Enter submits and closing with changes asks first. Delete asks in a `ConfirmDialog` that names the workloads still using the list and takes the list's name as its confirmation phrase. The detail page (the revocation-list-detail part) shows the facts in a `KeyValueList` card, a warning or danger `Alert` with Replace list when the list is about to expire or has expired, the revoked certificates in their own filterable, sortable table (serial number with copy, revocation date, RFC 5280 reason), and a Danger zone with Delete. The parser is the shared `@aziontech/ui/utils/pem`. Laid out with the theme's `layout-boundary`, `layout-column` and `layout-section-start`; a page body for the default slot of ConsoleLayout.",
+   "intents": [
+    "certificate revocation lists",
+    "certificate revocation list",
+    "revocation list",
+    "revocation lists",
+    "crl",
+    "crls",
+    "upload crl",
+    "replace crl",
+    "revoked certificates",
+    "mutual tls revocation",
+    "mtls crl",
+    "client certificate revocation",
+    "lista de revogação de certificados",
+    "listas de revogação",
+    "certificados revogados",
+    "enviar crl",
+    "substituir crl",
+    "lista de revocación de certificados",
+    "listas de revocación",
+    "certificados revocados",
+    "subir crl",
+    "reemplazar crl"
+   ],
+   "products": [
+    "Certificate Revocation Lists"
+   ],
+   "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+   ],
+   "components": [
+    "Alert",
+    "Button",
+    "Card",
+    "CollectionPreferences",
+    "ConfirmDialog",
+    "CopyText",
+    "DataTable",
+    "DataTablePagination",
+    "DrawerContent",
+    "Drawer",
+    "DrawerTitle",
+    "DropdownMenuGroup",
+    "DropdownMenuItem",
+    "EmptyState",
+    "Field",
+    "IconButton",
+    "Input",
+    "Item",
+    "Kbd",
+    "KeyValueList",
+    "Link",
+    "PageHeader",
+    "PanelBody",
+    "PanelFooter",
+    "PanelHeader",
+    "PropertyFilter",
+    "SettingsGroup",
+    "SettingsRow",
+    "StatusIndicator",
+    "Subheader",
+    "TableCellActions",
+    "TableCellId",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTime",
+    "Textarea",
+    "Tooltip",
+    "use-announcer",
+    "use-collection",
+    "use-file-picker",
+    "use-locale",
+    "use-shortcuts",
+    "use-unsaved-changes",
+    "utils/focus-invalid",
+    "utils/pem"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/collection-preferences",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/copy-text",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/data-table-pagination",
+    "@aziontech/ui/drawer-content",
+    "@aziontech/ui/drawer-root",
+    "@aziontech/ui/drawer-title",
+    "@aziontech/ui/dropdown-menu-group",
+    "@aziontech/ui/dropdown-menu-item",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/field",
+    "@aziontech/ui/icon-button",
+    "@aziontech/ui/input",
+    "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
+    "@aziontech/ui/key-value-list",
+    "@aziontech/ui/link",
+    "@aziontech/ui/page-header",
+    "@aziontech/ui/panel-body",
+    "@aziontech/ui/panel-footer",
+    "@aziontech/ui/panel-header",
+    "@aziontech/ui/property-filter",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/status-indicator",
+    "@aziontech/ui/subheader",
+    "@aziontech/ui/table-cell-actions",
+    "@aziontech/ui/table-cell-id",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/textarea",
+    "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-announcer",
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-file-picker",
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts",
+    "@aziontech/ui/use-unsaved-changes",
+    "@aziontech/ui/utils/focus-invalid",
+    "@aziontech/ui/utils/pem"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The list of certificate revocation lists (CRLs) an account has uploaded, and the page of one list. A workload with mutual TLS rejects every client certificate a list names, so the person here has three jobs: keep each list current before its issuer's next update, see which workloads a list protects, and find out whether one certificate is revoked. The list page answers the first two at a glance (Status and Used by); the detail page answers the third with the revoked certificates in their own table. Create and Replace share one drawer that reads the list in the browser, so a wrong file, an expired list or a list from another issuer is refused before anything is sent. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The detail page is the part `parts/revocation-list-detail.vue`, rendered at `/certificate-revocation-lists/:id`.",
+   "variants": [
+    {
+     "name": "Empty"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "NoMatch"
+    },
+    {
+     "name": "Create"
+    },
+    {
+     "name": "CreateError"
+    },
+    {
+     "name": "Replace"
+    },
+    {
+     "name": "Detail"
+    },
+    {
+     "name": "DetailExpired"
+    },
+    {
+     "name": "DetailLoading"
+    },
+    {
+     "name": "DetailError"
+    },
+    {
+     "name": "DetailDelete"
+    }
+   ],
+   "file": "catalog/blocks/view/view-revocation-lists.json"
   },
   "view/view-rule-list": {
    "name": "ViewRuleList",

@@ -114,6 +114,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [DetailDeploymentLogs (detail/detail-deployment-logs)](blocks/detail/detail-deployment-logs.md): The user started a deployment and wants to know where it is, whether it went live and, when it did not, exactly which step failed and why.
 - [DetailDnsZone (detail/detail-dns-zone)](blocks/detail/detail-dns-zone.md): The detail page of a resource that owns a long list of records, here a DNS zone.
 - [DetailDomainsCard (detail/detail-domains-card)](blocks/detail/detail-domains-card.md): A short list of the things one resource is attached to, shown in place inside its Settings tab.
+- [DetailEnvironment (detail/detail-environment)](blocks/detail/detail-environment.md): Preview. The page of one environment of a service (staging, production, a preview).
 - [DetailGetStarted (detail/detail-get-started)](blocks/detail/detail-get-started.md): The first thing a user reads about a resource they created from the CLI and have not deployed yet.
 - [DetailInvocations (detail/detail-invocations)](blocks/detail/detail-invocations.md): The page a user opens to understand one run of a function: did it work, how long did it take, where did the time go, and what did the code print.
 - [DetailProductionChecklist (detail/detail-production-checklist)](blocks/detail/detail-production-checklist.md): A service that is live on its generated hostname is not yet ready for real traffic.
@@ -174,6 +175,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [ViewFileBrowser (view/view-file-browser)](blocks/view/view-file-browser.md): The contents of one storage resource.
 - [ViewMarketplace (view/view-marketplace)](blocks/view/view-marketplace.md): The page where people find something made by Azion or a partner and add it to what they run.
 - [ViewQueryEditor (view/view-query-editor)](blocks/view/view-query-editor.md): The workspace of one SQL database.
+- [ViewRevocationLists (view/view-revocation-lists)](blocks/view/view-revocation-lists.md): Preview. The list of certificate revocation lists (CRLs) an account has uploaded, and the page of one list.
 - [ViewRuleList (view/view-rule-list)](blocks/view/view-rule-list.md): An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only).
 - [ViewTable (view/view-table)](blocks/view/view-table.md): The first-level index of one resource type, in rows.
 - [ViewTemplateBrowser (view/view-template-browser)](blocks/view/view-template-browser.md): The catalog of templates a person starts a project from.

@@ -1,0 +1,109 @@
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import Subheader from '@aziontech/ui/subheader'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import TableCellStatus from '@aziontech/ui/table-cell-status'
+
+  import type { EnvironmentDomain, EnvironmentDomainStatus } from '../detail-environment.vue'
+  import { DOMAIN_STATUS } from '../lib/environment-vocabulary'
+
+  export interface EnvironmentDomainsProps {
+    /** The domains that route to this environment. */
+    domains: EnvironmentDomain[]
+    /** The environment name, in the copy. */
+    environmentName: string
+    /** The domains are loading. */
+    loading?: boolean
+  }
+
+  withDefaults(defineProps<EnvironmentDomainsProps>(), { loading: false })
+
+  const emit = defineEmits<{
+    'add-domain': [event: MouseEvent]
+  }>()
+
+  const columns: TableColumn[] = [
+    { accessorKey: 'name', header: 'Domain', principal: true, grow: 2 },
+    { accessorKey: 'certificate', header: 'Certificate', grow: 2, narrow: false },
+    { accessorKey: 'status', header: 'Status', minWidth: 160 }
+  ]
+</script>
+
+<template>
+  <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+    <Subheader
+      title="Domains"
+      :description="`The addresses that route to ${environmentName}.`"
+    >
+      <template #actions>
+        <Button
+          label="Add domain"
+          icon="az az-plus"
+          variant="outline"
+          size="medium"
+          :disabled="loading"
+          disabled-reason="The environment is still loading."
+          @click="(event: MouseEvent) => emit('add-domain', event)"
+        />
+      </template>
+    </Subheader>
+    <Card
+      v-if="!loading && !domains.length"
+      key="domains-empty"
+      :padded="false"
+    >
+      <template #default>
+        <EmptyState
+          size="medium"
+          icon="az az-globe"
+          :heading-level="3"
+          :title="`No domains route to ${environmentName}`"
+          description="Add a domain so people reach this environment at your own address."
+        >
+          <template #actions>
+            <Button
+              label="Add domain"
+              icon="az az-plus"
+              variant="primary"
+              size="medium"
+              @click="(event: MouseEvent) => emit('add-domain', event)"
+            />
+          </template>
+        </EmptyState>
+      </template>
+    </Card>
+    <Card
+      v-else
+      key="domains-table"
+      :padded="false"
+    >
+      <template #default>
+        <DataTable
+          :data="domains"
+          :columns="columns"
+          row-key="id"
+          :loading="loading"
+          :bordered="false"
+          aria-label="Domains"
+        >
+          <template #cell-name="{ value }">
+            <TableCellLink
+              :label="value"
+              :href="`https://${value}`"
+              copyable
+            />
+          </template>
+          <template #cell-status="{ value }">
+            <TableCellStatus
+              :label="value"
+              :severity="DOMAIN_STATUS[value as EnvironmentDomainStatus]"
+            />
+          </template>
+        </DataTable>
+      </template>
+    </Card>
+  </section>
+</template>
