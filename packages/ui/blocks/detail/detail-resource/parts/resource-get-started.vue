@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import CodeBlock from '@aziontech/ui/code-block'
+  import CodeBlock, { type CodeBlockTab } from '@aziontech/ui/code-block'
   import Link from '@aziontech/ui/link'
   import Subheader from '@aziontech/ui/subheader'
   import ToggleGroup from '@aziontech/ui/toggle-group'
@@ -33,7 +33,9 @@
 
   const WORKFLOW_FILE = '.github/workflows/deploy.yml'
 
-  const cliSteps = computed(() => [
+  type GetStartedStep = { title: string; description: string; tabs: CodeBlockTab[] }
+
+  const cliSteps = computed<GetStartedStep[]>(() => [
     {
       title: copy.value.installTitle,
       description: copy.value.installDescription,
@@ -59,7 +61,7 @@ platform link \\
       ]
     },
     {
-      title: copy.value.deployTitle,
+      title: copy.value.deployStepTitle,
       description: copy.value.deployDescription,
       tabs: [
         {
@@ -73,7 +75,7 @@ platform sync`
     }
   ])
 
-  const actionsSteps = computed(() => [
+  const actionsSteps = computed<GetStartedStep[]>(() => [
     {
       title: copy.value.tokenTitle,
       description: copy.value.tokenDescription,

@@ -108,6 +108,7 @@ export const RESOURCE_COPY = {
     'Authenticate, then link the local project to this resource so every deploy lands on it.',
   linkTab: 'Link',
   deployTitle: (name: string) => `Deploy ${name}`,
+  deployStepTitle: 'Deploy and visit your site',
   deployDescription:
     'Build and ship. The CLI prints the domain when it finishes, and sync reconciles platform.json with what the console shows.',
   deployTab: 'Deploy',
