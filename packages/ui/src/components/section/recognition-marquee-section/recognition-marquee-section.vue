@@ -1,9 +1,13 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import Button from '../../action/button/button.vue'
+  import Tag from '../../content/tag/tag.vue'
+  import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import MarqueeLoop from '../../marketing/marquee/marquee-loop.vue'
   import Quote from '../../marketing/quote/quote.vue'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -25,6 +29,10 @@
     logo: string
     /** Firm mark shown on the light theme. */
     logoLight?: string
+    /** Short label over the card that says what kind of proof it is. */
+    tag?: string
+    /** Link under the attribution to the coverage of the report. */
+    action?: ModuleHeaderAction
   }
 
   export interface RecognitionMarqueeSectionProps {
@@ -36,7 +44,7 @@
     ariaLabel?: string
     /** Seconds one loop of the strip takes; `0` paces it at twelve seconds per item. */
     duration?: number
-    /** The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme. */
+    /** The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight?, tag?, action? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme, `tag` a short label over the card and `action` `{ label, href, trailing?, target? }` a link under the attribution. */
     items?: RecognitionMarqueeSectionItem[]
     /** In-page id set on the band so a `#hash` link can scroll to it. */
     anchor?: string
@@ -56,6 +64,8 @@
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'recognition-marquee-section'
   )
+
+  const newTabName = useNewTabName()
 
   const loopDuration = computed(() =>
     props.duration > 0 ? props.duration : props.items.length * 12
@@ -93,37 +103,63 @@
             marks="all"
             class="w-full bg-(--bg-surface)"
           >
-            <Quote
-              variant="signed"
-              :text="item.text"
-              :name="item.reportName"
-              :job-title="item.date"
-              class="p-(--spacing-xl)"
-            >
-              <template #mark>
-                <template v-if="item.logoLight">
+            <div class="flex w-full flex-col items-start gap-(--spacing-md) p-(--spacing-xl)">
+              <Tag
+                v-if="item.tag"
+                :label="item.tag"
+                variant="accent"
+                size="small"
+                icon="az az-star-fill"
+              />
+              <Quote
+                variant="signed"
+                :text="item.text"
+                :name="item.reportName"
+                :job-title="item.date"
+                class="w-full"
+              >
+                <template #mark>
+                  <template v-if="item.logoLight">
+                    <img
+                      :src="item.logo"
+                      :alt="item.firmName"
+                      decoding="async"
+                      class="h-8 w-auto max-w-40 object-contain hidden dark:block"
+                    />
+                    <img
+                      :src="item.logoLight"
+                      :alt="item.firmName"
+                      decoding="async"
+                      class="h-8 w-auto max-w-40 object-contain block dark:hidden"
+                    />
+                  </template>
                   <img
+                    v-else
                     :src="item.logo"
                     :alt="item.firmName"
                     decoding="async"
-                    class="h-8 w-auto max-w-40 object-contain hidden dark:block"
-                  />
-                  <img
-                    :src="item.logoLight"
-                    :alt="item.firmName"
-                    decoding="async"
-                    class="h-8 w-auto max-w-40 object-contain block dark:hidden"
+                    class="h-8 w-auto max-w-40 object-contain"
                   />
                 </template>
-                <img
-                  v-else
-                  :src="item.logo"
-                  :alt="item.firmName"
-                  decoding="async"
-                  class="h-8 w-auto max-w-40 object-contain"
-                />
-              </template>
-            </Quote>
+                <template
+                  v-if="item.action"
+                  #actions
+                >
+                  <Button
+                    :label="item.action.label"
+                    :href="item.action.href"
+                    :target="item.action.target"
+                    :aria-label="newTabName(item.action)"
+                    :tabindex="duplicate ? -1 : undefined"
+                    variant="ghost"
+                    size="medium"
+                    :icon="item.action.trailing ? 'az az-chevron-right' : ''"
+                    icon-position="trailing"
+                    :animated="Boolean(item.action.trailing)"
+                  />
+                </template>
+              </Quote>
+            </div>
           </RegistrationFrame>
         </li>
       </ul>

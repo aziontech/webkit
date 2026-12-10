@@ -695,7 +695,7 @@
   {
     "name": "recognition-marquee-section",
     "path": "src/components/section/recognition-marquee-section/recognition-marquee-section.vue",
-    "limit": "21.5 KB",
+    "limit": "23.5 KB",
     "entryOnly": true
   },
   {

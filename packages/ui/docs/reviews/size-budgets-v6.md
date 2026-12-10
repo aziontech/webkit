@@ -5885,3 +5885,7 @@ Budget-raise: config-provider 16.45 KB → 16.5 KB (measured 16.46 KB): the prov
 ## Run phase 1-2, integration of lanes 7 to 12 (2026-12-10)
 
 Budget-raise: unpacked package 38,460,000 → 38,610,000 bytes (measured 38,609,440): console-p0 (block products, `resource-definition`, the route checks and five lint rules, its own raise 38,380,000 → 38,410,000), new-parts (`useReferenceLabels`, `TableCellCategory`), cli-leftovers (`init/nuxt-config.js`), file-size (`FileSize`) and console-shell, with the `llms/` pages that repeat their specs and guidelines (F12-INT-4). The raise is above the 120 KB a lane may take without review (R4-OD-3), because it adds five lanes together (R4-INT-2).
+
+## Run phase 1-2, lane site-parity (2026-12-10)
+
+Budget-raise: recognition-marquee-section 21.5 KB → 23.5 KB (measured 23.43 KB): a recognition item takes a `tag` and an `action` (decision F12-SP-2, from the site parity capture), so the section now bundles `Tag` and `Button`.

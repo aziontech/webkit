@@ -3,10 +3,10 @@ name: recognition-marquee-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 created: 2026-11-04
-last_updated: 2026-12-04
-checksum: 45fdb802c05cc2bc6c8bd1f6de6ee5423d088b40c2659eb4c8a9385ac19231fb
+last_updated: 2026-12-10
+checksum: 33420ec8daa5a0936761f8c84bd12e849cc95c0a84779ff25e5b0964a92e6a04
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame` and `quote`.
+The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `quote`, `tag` and `button`.
 
 ## When to use
 
@@ -34,6 +34,7 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 ## Best practices
 
 - Five to eight items; the loop needs enough width to read as continuous.
+- Give an item a `tag` only to say what kind of proof it is (a ranking, an award), and an `action` only when the report has a page to read.
 - Leave `duration` at `0` to let the strip pace itself (twelve seconds per item).
 
 ## Usage
@@ -62,7 +63,9 @@ The analyst-recognition band: a section title over a framed strip of signed quot
         reportName: 'G2 Reports',
         date: 'March 2026',
         firmName: 'G2',
-        logo: '/logos/g2.svg'
+        logo: '/logos/g2.svg',
+        tag: 'Recognition',
+        action: { label: 'Read the report', href: 'https://example.com/g2-reports', trailing: true }
       }
     ]"
   />
@@ -77,7 +80,7 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 | `title`     | `string`                          | `''`    | false    | Headline of the band, rendered by the section title as its `h2`; the band renders no header when empty.                                                                                     |
 | `ariaLabel` | `string`                          | `''`    | false    | Accessible name of the scrolling region.                                                                                                                                                    |
 | `duration`  | `number`                          | `0`     | false    | Seconds one loop of the strip takes; `0` paces it at twelve seconds per item.                                                                                                               |
-| `items`     | `RecognitionMarqueeSectionItem[]` | `[]`    | false    | The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme. |
+| `items`     | `RecognitionMarqueeSectionItem[]` | `[]`    | false    | The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight?, tag?, action? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme, `tag` a short label over the card and `action` `{ label, href, trailing?, target? }` a link under the attribution. |
 | `anchor`    | `string`                          | `''`    | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                              |
 
 ## Events
@@ -92,6 +95,7 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 
 - Visual states: `default`, paused while the strip is hovered or holds focus, or while its pause control is pressed (the track carries `data-paused`)
 - Empty: when `items` is empty the band renders nothing
+- An item with a `tag` draws an accent `Tag` over its quote; an item with an `action` draws a ghost link button under the attribution (a trailing chevron when `trailing`)
 - The list is rendered twice for a seamless loop; the duplicate is `aria-hidden` and hidden under reduced motion, where the region scrolls by hand instead
 
 ## Motion & Animations
@@ -106,6 +110,7 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 | --------------------- | ----------------------- |
 | card fill             | `var(--bg-surface)`     |
 | card inset            | `var(--spacing-xl)`     |
+| tag to quote gap      | `var(--spacing-md)`     |
 | card width            | `var(--container-md)`   |
 | focus ring            | `var(--ring-color)`     |
 | frame rules and marks | `var(--border-default)` |
@@ -120,8 +125,8 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the quote cards and the edge fade never cover it.
-- Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
-- ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `aria-hidden`; each firm mark carries `firmName` as `alt`; each recognition is a `blockquote` signed by its report and date.
+- Keyboard map: `Tab` reaches the region, which pauses the loop, then each item's action link (focus inside the strip keeps it paused), then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
+- ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `aria-hidden`, and its action links take `tabindex="-1"` so nothing hidden is focusable; an action with `target: '_blank'` says it opens a new tab in its accessible name; each firm mark carries `firmName` as `alt`; each recognition is a `blockquote` signed by its report and date.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `quote` on `var(--bg-surface)`.
 - `motion-reduce:animate-none` on the strip; the duplicate list is hidden so nothing moves and nothing repeats.
 - Touch target ≥40×40 px — not applicable beyond the focusable region.
@@ -148,7 +153,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Performance
 
-- Bundle budget: 21.5 KB gzip, the `.size-limit.json` entry `recognition-marquee-section` (the shared marquee loop with its pause control and its locale strings).
+- Bundle budget: 23.5 KB gzip, the `.size-limit.json` entry `recognition-marquee-section` (the shared marquee loop with its pause control and its locale strings, and the `Tag` and `Button` of an item's tag and action).
 - Runtime budget: one CSS animation on the compositor; no script runs per frame.
 - Heavy parts: none; images decode asynchronously.
 
