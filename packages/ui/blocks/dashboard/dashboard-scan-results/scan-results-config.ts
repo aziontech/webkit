@@ -77,11 +77,11 @@ export const scanSourceOptions = (copy: ScanResultsCopy): ScanFilterOption[] => 
   }))
 ]
 
-export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
+const scanColumnShapes: (Omit<TableColumn, 'header'> & { headerKey: keyof ScanResultsCopy })[] = [
   {
     accessorKey: 'name',
     id: 'name',
-    header: copy.columnName,
+    headerKey: 'columnName',
     align: 'start',
     sortable: true,
     principal: true,
@@ -90,7 +90,7 @@ export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'verdict',
     id: 'verdict',
-    header: copy.columnVerdict,
+    headerKey: 'columnVerdict',
     align: 'start',
     sortable: true,
     minWidth: 112
@@ -98,7 +98,7 @@ export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'category',
     id: 'category',
-    header: copy.columnCategory,
+    headerKey: 'columnCategory',
     align: 'start',
     sortable: true,
     minWidth: 112
@@ -106,7 +106,7 @@ export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'score',
     id: 'score',
-    header: copy.columnScore,
+    headerKey: 'columnScore',
     align: 'end',
     sortable: true,
     minWidth: 80
@@ -114,7 +114,7 @@ export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'type',
     id: 'type',
-    header: copy.columnType,
+    headerKey: 'columnType',
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -123,7 +123,7 @@ export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'size',
     id: 'size',
-    header: copy.columnSize,
+    headerKey: 'columnSize',
     align: 'end',
     sortable: true,
     minWidth: 88,
@@ -132,7 +132,7 @@ export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'source',
     id: 'source',
-    header: copy.columnSource,
+    headerKey: 'columnSource',
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -141,7 +141,7 @@ export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'submitter',
     id: 'submitter',
-    header: copy.columnSubmitter,
+    headerKey: 'columnSubmitter',
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -150,12 +150,15 @@ export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'lastSeen',
     id: 'lastSeen',
-    header: copy.columnLastSeen,
+    headerKey: 'columnLastSeen',
     align: 'start',
     sortable: true,
     minWidth: 136
   }
 ]
+
+export const scanColumns = (copy: ScanResultsCopy): TableColumn[] =>
+  scanColumnShapes.map(({ headerKey, ...column }) => ({ ...column, header: copy[headerKey] }))
 
 const sizeUnits = ['B', 'KB', 'MB', 'GB']
 
