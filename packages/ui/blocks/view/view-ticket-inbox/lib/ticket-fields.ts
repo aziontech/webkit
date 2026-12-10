@@ -2,6 +2,7 @@ import type { PriorityTagPriority } from '@aziontech/ui/priority-tag'
 import type { TagSeverity } from '@aziontech/ui/tag'
 
 import type { TicketInboxStatus, TicketInboxTicket } from '../view-ticket-inbox.vue'
+import type { TicketInboxCopy } from './ticket-inbox-copy'
 
 export const TICKET_STATUSES: TicketInboxStatus[] = ['New', 'Open', 'Pending', 'On hold', 'Solved']
 
@@ -21,12 +22,12 @@ const PRIORITY_RANK: Record<PriorityTagPriority, number> = {
   none: 4
 }
 
-export const priorityOptions = [
-  { value: 'urgent', label: 'Urgent' },
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
-  { value: 'none', label: 'No priority' }
+export const priorityOptionsOf = (copy: TicketInboxCopy) => [
+  { value: 'urgent', label: copy.priorityUrgent },
+  { value: 'high', label: copy.priorityHigh },
+  { value: 'medium', label: copy.priorityMedium },
+  { value: 'low', label: copy.priorityLow },
+  { value: 'none', label: copy.priorityNone }
 ]
 
 export const optionsOf = (values: string[]) =>

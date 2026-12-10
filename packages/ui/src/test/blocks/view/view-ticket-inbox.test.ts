@@ -32,6 +32,22 @@ const subjects = (root: Element) =>
   Array.from(root.querySelectorAll('tr a')).map((a) => a.textContent?.trim() ?? '')
 
 describe('view/view-ticket-inbox block', () => {
+  it('renames its heading, filter and columns through labels', () => {
+    const view = render(ViewTicketInbox, {
+      props: {
+        labels: {
+          createTicket: 'Criar ticket',
+          filterAriaLabel: 'Filtrar tickets',
+          columnSubject: 'Assunto'
+        }
+      }
+    })
+    expect(view.getByRole('button', { name: 'Criar ticket' })).toBeTruthy()
+    expect(view.getByRole('combobox', { name: 'Filtrar tickets' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Assunto')
+    expect(view.container.textContent).toContain('Next SLA')
+  })
+
   it('lists the sample view, most urgent SLA first, without axe violations', async () => {
     const view = render(ViewTicketInbox)
     await waitFor(() => expect(subjects(view.container).length).toBe(4))
