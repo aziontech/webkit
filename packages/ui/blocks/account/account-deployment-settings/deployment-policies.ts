@@ -136,3 +136,34 @@ export const savedDefaultsDescription = (
         bindingLabel(copy, bindingPolicy)
       )
     : copy.defaultsSavedDescription
+
+export const withEnvironmentBound = (
+  services: DeploymentSettingsService[],
+  serviceId: string,
+  environmentName: string,
+  settingId: string
+): DeploymentSettingsService[] =>
+  services.map((item) =>
+    item.id !== serviceId
+      ? item
+      : {
+          ...item,
+          environments: item.environments.map((env) =>
+            env.name === environmentName ? { ...env, settingId, auto: false } : env
+          )
+        }
+  )
+
+export const withSettingUnbound = (
+  services: DeploymentSettingsService[],
+  removedId: string,
+  fallbackId: string
+): DeploymentSettingsService[] =>
+  services.map((service) => ({
+    ...service,
+    environments: service.environments.map((environment) =>
+      environment.settingId === removedId
+        ? { ...environment, settingId: fallbackId, auto: true }
+        : environment
+    )
+  }))

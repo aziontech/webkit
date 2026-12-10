@@ -14,7 +14,9 @@
     servicesBoundTo,
     settingNameIn,
     type SettingsRowData,
-    withBindingPolicy
+    withBindingPolicy,
+    withEnvironmentBound,
+    withSettingUnbound
   } from './deployment-policies'
   import { DEPLOYMENT_SETTINGS_COPY, type DeploymentSettingsCopy } from './deployment-settings-copy'
   import DeploymentDefaultsGroup from './parts/deployment-defaults-group.vue'
@@ -269,16 +271,7 @@
   ) => {
     const id = String(value)
     if (!id || id === environment.settingId) return
-    serviceList.value = serviceList.value.map((item) =>
-      item.id !== service.id
-        ? item
-        : {
-            ...item,
-            environments: item.environments.map((env) =>
-              env.name === environment.name ? { ...env, settingId: id, auto: false } : env
-            )
-          }
-    )
+    serviceList.value = withEnvironmentBound(serviceList.value, service.id, environment.name, id)
     emit('bind', { serviceId: service.id, environment: environment.name, settingId: id })
     const reach = boundTo(id).length
     const title = copy.value.rebound(service.name, environment.name, settingName(id))
@@ -333,15 +326,7 @@
   const remove = (event: Event) => {
     const row = pending.value
     if (!row) return
-    const fallback = systemId.value
-    serviceList.value = serviceList.value.map((service) => ({
-      ...service,
-      environments: service.environments.map((environment) =>
-        environment.settingId === row.id
-          ? { ...environment, settingId: fallback, auto: true }
-          : environment
-      )
-    }))
+    serviceList.value = withSettingUnbound(serviceList.value, row.id, systemId.value)
     const setting = settingById(row.id)
     settingList.value = settingList.value.filter((item) => item.id !== row.id)
     deleteOpen.value = false
