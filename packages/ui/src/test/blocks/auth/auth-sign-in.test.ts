@@ -38,6 +38,12 @@ const typeCode = async (input: HTMLElement, code: string) => {
   await userEvent.keyboard(code)
 }
 describe('auth/auth-sign-in#ProvidersLoading', () => {
+  it('lets labels reword the card over the locale copy', () => {
+    const view = render(Login, { props: { labels: { title: 'Welcome to Acme' } } })
+    expect(view.getByRole('heading', { name: 'Welcome to Acme' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Continue with email' })).toBeTruthy()
+  })
+
   it('holds the provider buttons place with a named status region', async () => {
     const view = render(ProvidersLoading)
     const status = view.getByRole('status', { name: 'Preparing sign-in providers' })
@@ -493,6 +499,15 @@ describe('auth/auth-sign-in#PersonalToken', () => {
     expect(view.getByText('Paste your personal token.')).toBeTruthy()
     expect(view.getByLabelText(/^Personal token/).getAttribute('aria-invalid')).toBe('true')
     expect(view.emitted()['sign-in']).toBeUndefined()
+  })
+
+  it('takes its copy from labels, key by key, over the English defaults', async () => {
+    const view = render(TokenSignIn, {
+      props: { labels: { signIn: 'Entrar', tokenRequired: 'Cole seu token pessoal.' } }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Entrar' }))
+    expect(view.getByText('Cole seu token pessoal.')).toBeTruthy()
+    expect(view.getByText('Remember for this tab')).toBeTruthy()
   })
 
   it('emits any well-formed token, short or all nines, and fakes no answer', async () => {

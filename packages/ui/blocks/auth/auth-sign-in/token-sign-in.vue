@@ -9,10 +9,14 @@
   import PasswordInput from '@aziontech/ui/password-input'
   import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+  import { TOKEN_SIGN_IN_COPY, type TokenSignInCopy } from './lib/token-sign-in-copy'
   import SignInFrame from './parts/sign-in-frame.vue'
 
   /** Why the API did not let the token in, each with its own copy, severity and Retry rule. */
   export type TokenSignInFailure = 'rejected' | 'no-access' | 'rate-limited' | 'unreachable'
+
+  /** The screen's copy; pass any key to translate or reword it. */
+  export type TokenSignInLabels = Partial<TokenSignInCopy>
 
   export interface TokenSignInProps {
     /** The token is being checked against the API: the field locks and Sign in spins. */
@@ -23,6 +27,8 @@
     homeHref?: string
     /** Where the Documentation button leads. */
     docsHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TokenSignInLabels
   }
 
   interface CardNotice {
@@ -35,7 +41,8 @@
     loading: false,
     error: '',
     homeHref: '/home',
-    docsHref: '/docs'
+    docsHref: '/docs',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ 'sign-in': [event: Event, token: string] }>()
@@ -44,44 +51,28 @@
 
   const TOKEN_DOCS = 'https://www.azion.com/en/documentation/products/accounts/personal-tokens/'
 
-  const failures: Record<TokenSignInFailure, CardNotice> = {
-    rejected: {
-      severity: 'danger',
-      label:
-        'Azion did not accept this token. Check that you copied all of it and that it has not expired or been revoked.',
-      retry: false
-    },
-    'no-access': {
-      severity: 'danger',
-      label:
-        'This token is valid but cannot read what this app needs. Create a token with access to the account and paste it here.',
-      retry: false
-    },
-    'rate-limited': {
-      severity: 'warning',
-      label: 'Azion is limiting requests from this token. Wait a moment and retry.',
-      retry: true
-    },
-    unreachable: {
-      severity: 'warning',
-      label: 'We could not reach Azion to check the token. Your entry is kept.',
-      retry: true
-    }
-  }
+  const copy = computed<TokenSignInCopy>(() => ({ ...TOKEN_SIGN_IN_COPY, ...props.labels }))
+
+  const failures = computed<Record<TokenSignInFailure, CardNotice>>(() => ({
+    rejected: { severity: 'danger', label: copy.value.rejected, retry: false },
+    'no-access': { severity: 'danger', label: copy.value.noAccess, retry: false },
+    'rate-limited': { severity: 'warning', label: copy.value.rateLimited, retry: true },
+    unreachable: { severity: 'warning', label: copy.value.unreachable, retry: true }
+  }))
 
   const token = ref('')
   const clearsEntry = (error: string) => error === 'rejected' || error === 'no-access'
 
   const tokenError = ref(
     !props.loading && clearsEntry(props.error)
-      ? failures[props.error as TokenSignInFailure].label
+      ? failures.value[props.error as TokenSignInFailure].label
       : ''
   )
 
   const notice = computed<CardNotice | null>(() => {
     if (!props.error || props.loading || clearsEntry(props.error)) return null
     return (
-      failures[props.error as TokenSignInFailure] ?? {
+      failures.value[props.error as TokenSignInFailure] ?? {
         severity: 'danger',
         label: props.error,
         retry: true
@@ -98,7 +89,7 @@
     ([error, loading]) => {
       if (loading || !clearsEntry(error)) return
       token.value = ''
-      tokenError.value = failures[error as TokenSignInFailure].label
+      tokenError.value = failures.value[error as TokenSignInFailure].label
       focusToken()
     }
   )
@@ -106,9 +97,8 @@
   const signIn = (event: Event) => {
     if (props.loading) return
     const candidate = token.value.trim()
-    if (!candidate) tokenError.value = 'Paste your personal token.'
-    else if (/\s/.test(candidate))
-      tokenError.value = 'A token has no spaces. Copy it again from Personal tokens.'
+    if (!candidate) tokenError.value = copy.value.tokenRequired
+    else if (/\s/.test(candidate)) tokenError.value = copy.value.tokenSpaces
     else tokenError.value = ''
     if (tokenError.value) {
       focusToken()
@@ -131,14 +121,14 @@
         <div class="p-(--spacing-lg)">
           <form
             class="flex flex-col gap-(--spacing-lg)"
-            aria-label="Sign in with a personal token"
+            :aria-label="copy.form"
             :aria-busy="loading || undefined"
             novalidate
             @submit.prevent="signIn"
           >
             <PageHeader
-              title="Sign in with a personal token"
-              description="Paste a personal token from your Azion account. It is sent only to the Azion API."
+              :title="copy.title"
+              :description="copy.description"
               size="large"
             />
 
@@ -154,7 +144,7 @@
                 #actions
               >
                 <Button
-                  label="Retry"
+                  :label="copy.retry"
                   variant="secondary"
                   size="small"
                   @click="signIn"
@@ -166,12 +156,12 @@
               class="m-0 flex min-w-0 flex-col gap-(--spacing-md) border-0 p-0"
               :disabled="loading"
             >
-              <legend class="sr-only">Personal token</legend>
+              <legend class="sr-only">{{ copy.legend }}</legend>
               <Field
                 required
                 :invalid="!!tokenError"
               >
-                <Field.Label for="personal-token">Personal token</Field.Label>
+                <Field.Label for="personal-token">{{ copy.tokenLabel }}</Field.Label>
                 <PasswordInput
                   id="personal-token"
                   v-model="token"
@@ -179,16 +169,16 @@
                   autocomplete="off"
                   spellcheck="false"
                   monospace
-                  placeholder="Paste your token"
+                  :placeholder="copy.tokenPlaceholder"
                   @update:model-value="tokenError = ''"
                 />
                 <Field.Description>
-                  Create one in Account settings, Personal tokens.
+                  {{ copy.tokenHelp }}
                   <Link
                     inline
                     :href="TOKEN_DOCS"
                     target="_blank"
-                    >How to create a personal token</Link
+                    >{{ copy.tokenDocs }}</Link
                   >
                 </Field.Description>
                 <Field.Error v-if="tokenError">{{ tokenError }}</Field.Error>
@@ -199,15 +189,15 @@
                   name="remember"
                 />
                 <Field.Content>
-                  <Field.Label>Remember for this tab</Field.Label>
-                  <Field.Description>Closing the tab signs you out.</Field.Description>
+                  <Field.Label>{{ copy.remember }}</Field.Label>
+                  <Field.Description>{{ copy.rememberHelp }}</Field.Description>
                 </Field.Content>
               </Field>
             </fieldset>
 
             <Button
               type="submit"
-              label="Sign in"
+              :label="copy.signIn"
               variant="primary"
               size="large"
               class="w-full"
@@ -219,8 +209,7 @@
     </Card>
 
     <p class="max-w-(--container-sm) text-center text-body-xs text-(--text-muted)">
-      Use a token with only the permissions this app needs, and revoke it in Personal tokens when
-      you are done.
+      {{ copy.footnote }}
     </p>
   </SignInFrame>
 </template>

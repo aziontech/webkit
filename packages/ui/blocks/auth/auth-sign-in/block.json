@@ -107,6 +107,7 @@
     "sample.ts",
     "token-sign-in.vue",
     "lib/sign-in-copy.ts",
+    "lib/token-sign-in-copy.ts",
     "lib/sign-in-rules.ts",
     "composables/use-card-height.ts",
     "composables/use-code-check.ts",

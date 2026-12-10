@@ -34,6 +34,9 @@
   /** A neutral or success outcome with its own copy. */
   export type SignInNoticeKind = 'session-expired' | 'signed-in' | 'password-updated'
 
+  /** The card's copy; pass any key to translate or reword it over the locale default. */
+  export type SignInLabels = Partial<SignInCopy>
+
   /** The credentials the form sends. */
   export interface SignInValues {
     /** The account email. */
@@ -67,6 +70,8 @@
     privacyHref?: string
     /** Focus the step's field when the screen mounts; turn off when the screen is embedded in a longer page. */
     autofocus?: boolean
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: SignInLabels
   }
 
   const props = withDefaults(defineProps<SignInProps>(), {
@@ -81,7 +86,8 @@
     signUpHref: '/signup',
     termsHref: 'https://example.com/terms',
     privacyHref: 'https://example.com/privacy',
-    autofocus: true
+    autofocus: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -96,7 +102,10 @@
   const step = defineModel<SignInStep>('step', { default: 'email' })
 
   const { locale } = useLocale()
-  const copy = computed<SignInCopy>(() => resolveSignInCopy(locale.value))
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const badCredentials = () => props.error === 'bad-credentials'
   const noticeFromProps = () =>

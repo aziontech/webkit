@@ -1,4 +1,5 @@
 import type { HomeDashboardMetricId } from './dashboard-home.vue'
+import { HOME_COPY, metricCopy } from './home-copy'
 
 /** The fixed part of one usage tile. */
 export interface HomeMetricDefinition {
@@ -13,28 +14,8 @@ export interface HomeMetricDefinition {
 }
 
 export const homeMetricDefinitions: HomeMetricDefinition[] = [
-  {
-    label: 'Data transferred',
-    id: 'data-transferred',
-    unit: 'GB',
-    hint: 'Total bytes delivered across all your resources.'
-  },
-  {
-    label: 'Requests per second',
-    id: 'requests-per-second',
-    unit: '/s',
-    hint: 'Average requests handled per second in the selected window.'
-  },
-  {
-    label: 'Bandwidth saving',
-    id: 'bandwidth-saving',
-    unit: 'GB',
-    hint: 'Bytes served from cache instead of your origin.'
-  },
-  {
-    label: 'Data offload',
-    id: 'data-offload',
-    unit: '%',
-    hint: 'Share of traffic served from cache instead of your origin.'
-  }
+  { id: 'data-transferred', unit: 'GB', ...metricCopy(HOME_COPY, 'data-transferred') },
+  { id: 'requests-per-second', unit: '/s', ...metricCopy(HOME_COPY, 'requests-per-second') },
+  { id: 'bandwidth-saving', unit: 'GB', ...metricCopy(HOME_COPY, 'bandwidth-saving') },
+  { id: 'data-offload', unit: '%', ...metricCopy(HOME_COPY, 'data-offload') }
 ]
