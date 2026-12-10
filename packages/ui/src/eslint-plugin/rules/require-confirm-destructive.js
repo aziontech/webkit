@@ -15,18 +15,24 @@ function declaredName(node) {
   return ''
 }
 
+function isListenerIdentifier(attribute) {
+  return (
+    attribute.directive &&
+    attribute.key.name?.name === 'on' &&
+    attribute.value?.expression?.type === 'Identifier'
+  )
+}
+
+function listenerNames(element) {
+  return element.startTag.attributes
+    .filter(isListenerIdentifier)
+    .map((attribute) => attribute.value.expression.name)
+}
+
 function boundHandlers(element, confirming, out = new Set()) {
   if (element?.type !== 'VElement') return out
   if (confirming.has(tagName(element.rawName)))
-    for (const attribute of element.startTag.attributes) {
-      const expression = attribute.value?.expression
-      if (
-        attribute.directive &&
-        attribute.key.name?.name === 'on' &&
-        expression?.type === 'Identifier'
-      )
-        out.add(expression.name)
-    }
+    for (const name of listenerNames(element)) out.add(name)
   for (const child of element.children ?? []) boundHandlers(child, confirming, out)
   return out
 }

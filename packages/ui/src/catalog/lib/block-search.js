@@ -61,9 +61,11 @@ function variantTerms(v) {
 }
 
 function matchedVariant(p, q) {
-  const hits = (p.variants || []).filter((v) => variantTerms(v).some((t) => hasPhrase(q, t)))
+  const own = new Set(productTerms(p.products))
+  const terms = (v) => variantTerms(v).filter((t) => !own.has(t) && hasPhrase(q, t))
+  const hits = (p.variants || []).filter((v) => terms(v).length)
   if (!hits.length) return null
-  const words = (v) => variantTerms(v).filter((t) => hasPhrase(q, t)).length
+  const words = (v) => terms(v).length
   const rest = (v) => contentWords(normalize(v.name)).filter((w) => hasPhrase(q, w)).length
   return hits.sort((a, b) => words(b) + rest(b) - (words(a) + rest(a)))[0].name
 }
