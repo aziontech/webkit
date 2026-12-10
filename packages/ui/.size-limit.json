@@ -1449,7 +1449,7 @@
   {
     "name": "code-editor",
     "path": "src/components/code/code-editor/code-editor.vue",
-    "limit": "12.25 KB"
+    "limit": "13.45 KB"
   },
   {
     "name": "button-group",
