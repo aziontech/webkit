@@ -293,6 +293,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-resource/use-settings-draft.ts`
 - `blocks/edit/edit-resource/use-deploy-on-save.ts`
 - `blocks/edit/edit-resource/parts/settings-save-bar.vue`
+- `blocks/edit/edit-resource/parts/subscription-modules-group.vue`
 - `blocks/edit/edit-resource/parts/settings-tab-page.vue`
 - `blocks/edit/edit-resource/parts/policy-groups.vue`
 - `blocks/edit/edit-resource/parts/policy-settings-page.vue`

@@ -85,7 +85,6 @@
   const { t, locale } = useTranslate({ trace: en.trace })
   const uid = useId()
   const detailId = `${uid}-detail`
-  const LOADING_ROWS = 7
 
   const testId = computed<string>(() => (attrs['data-testid'] as string | undefined) ?? 'trace')
   const rootAttrs = computed(() =>
@@ -353,7 +352,7 @@
         class="flex min-h-68 flex-col"
       >
         <div
-          v-for="n in LOADING_ROWS"
+          v-for="n in 7"
           :key="n"
           :data-testid="`${testId}__skeleton`"
           :class="SKELETON_CLASS"

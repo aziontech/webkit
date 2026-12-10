@@ -137,28 +137,32 @@ function stylelintVersion(projectDir, pkg) {
   return { version, advise }
 }
 
-export function depActions(projectDir, pkg, { icons, gitHooks }) {
-  const actions = []
-  const runtimeDeps = icons ? [...RUNTIME_DEPS, ICONS_DEP] : RUNTIME_DEPS
-  for (const dep of runtimeDeps) {
-    actions.push(depAction(pkg, dep, DEP_VERSION(dep), false))
-  }
-  const stylelint = stylelintVersion(projectDir, pkg)
-  for (const dep of DEV_DEPS) {
-    if (dep === 'husky' && !gitHooks) continue
+function devDepActions(pkg, gitHooks, stylelint) {
+  return DEV_DEPS.filter((dep) => dep !== 'husky' || gitHooks).map((dep) => {
     const version = dep === 'stylelint' ? stylelint.version : DEP_VERSION(dep)
-    actions.push(depAction(pkg, dep, version, true))
-  }
-  if (stylelint.advise) actions.push(stylelint.advise)
+    return depAction(pkg, dep, version, true)
+  })
+}
+
+function styleDepActions(projectDir, pkg) {
   const nuxt = appLayout(projectDir).framework === 'nuxt'
   const tailwindVite = nuxt || usesTailwindVitePlugin(projectDir)
-  for (const { dep, version } of STYLE_DEV_DEPS) {
-    if (tailwindVite && dep === '@tailwindcss/postcss') continue
-    actions.push(depAction(pkg, dep, version, true))
-  }
+  const actions = STYLE_DEV_DEPS.filter(
+    ({ dep }) => !(tailwindVite && dep === '@tailwindcss/postcss')
+  ).map(({ dep, version }) => depAction(pkg, dep, version, true))
   if (nuxt) {
     actions.push(depAction(pkg, TAILWIND_VITE_DEP.dep, TAILWIND_VITE_DEP.version, true))
   }
+  return actions
+}
+
+export function depActions(projectDir, pkg, { icons, gitHooks }) {
+  const runtimeDeps = icons ? [...RUNTIME_DEPS, ICONS_DEP] : RUNTIME_DEPS
+  const actions = runtimeDeps.map((dep) => depAction(pkg, dep, DEP_VERSION(dep), false))
+  const stylelint = stylelintVersion(projectDir, pkg)
+  actions.push(...devDepActions(pkg, gitHooks, stylelint))
+  if (stylelint.advise) actions.push(stylelint.advise)
+  actions.push(...styleDepActions(projectDir, pkg))
   if (!declaredField(pkg, 'typescript')) {
     actions.push({ type: 'add-dep', dep: 'typescript', version: TYPESCRIPT_RANGE, dev: true })
   }

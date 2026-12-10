@@ -96,6 +96,7 @@
   "use-settings-draft.ts",
   "use-deploy-on-save.ts",
   "parts/settings-save-bar.vue",
+  "parts/subscription-modules-group.vue",
   "parts/settings-tab-page.vue",
   "parts/policy-groups.vue",
   "parts/policy-settings-page.vue",

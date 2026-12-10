@@ -6,7 +6,6 @@
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SettingsGroup from '@aziontech/ui/settings-group'
@@ -14,16 +13,11 @@
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import SettingsSaveBar from './parts/settings-save-bar.vue'
-  import {
-    sampleProject,
-    sampleProjectModules,
-    sampleProjectTabs,
-    sampleSubscriptionModules
-  } from './sample'
+  import SubscriptionModulesGroup from './parts/subscription-modules-group.vue'
+  import { sampleProject, sampleProjectModules, sampleProjectTabs } from './sample'
 
   /** The saved project settings, and the values a save sends. */
   export interface EditResourceProject {
@@ -349,57 +343,7 @@
                   </Card>
                 </SettingsGroup>
 
-                <SettingsGroup
-                  label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
-                  anchor="subscription-modules"
-                >
-                  <Card :padded="false">
-                    <template #default>
-                      <Item.List>
-                        <SettingsRow
-                          v-for="mod in sampleSubscriptionModules"
-                          :key="mod.key"
-                          :title="mod.title"
-                          variant="compact"
-                        >
-                          <template #description>
-                            <span class="flex flex-col items-start gap-(--spacing-2xs)">
-                              <span>{{ mod.description }}</span>
-                              <span class="sm:hidden">
-                                <Link
-                                  label="Contact sales"
-                                  href="https://example.com/contact-sales"
-                                  target="_blank"
-                                  size="small"
-                                  :aria-label="`Contact sales about ${mod.title}`"
-                                />
-                              </span>
-                            </span>
-                          </template>
-                          <div class="flex items-center gap-(--spacing-sm)">
-                            <span class="max-sm:hidden">
-                              <Link
-                                label="Contact sales"
-                                href="https://example.com/contact-sales"
-                                target="_blank"
-                                size="small"
-                                :aria-label="`Contact sales about ${mod.title}`"
-                              />
-                            </span>
-                            <Tooltip content="Contact sales to activate this module.">
-                              <Switch
-                                v-model="form.modules[mod.key]"
-                                readonly
-                                :aria-label="mod.title"
-                              />
-                            </Tooltip>
-                          </div>
-                        </SettingsRow>
-                      </Item.List>
-                    </template>
-                  </Card>
-                </SettingsGroup>
+                <SubscriptionModulesGroup :modules="form.modules" />
 
                 <slot name="sections" />
               </fieldset>
