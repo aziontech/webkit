@@ -30,7 +30,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - People on the account: use `account/account-users`. Teams and their permissions: use `account/account-team-permissions`. API tokens: use `account/account-personal-tokens`. The audit log: use `account/account-activity-history`.
 - Files and folders of a storage resource: use `view/view-file-browser`.
 - Events or logs explored over time with a chart and a document pane: use `view/view-events-explorer`.
-- An account that has never created the resource: use `state/state-first-use`, which teaches the module before any list exists.
+- A first-level module list whose source is empty (`status` is `empty`) and that has ways to start: use `state/state-first-use` in the table's place, whether the account never created one or deleted them all.
 - Choosing one existing resource inside a form: use `create/create-resource-picker`.
 
 ## Building blocks
@@ -75,7 +75,7 @@ When `status` is `no-match`, the table's `#empty` slot holds a medium `EmptyStat
 
 When `status` is `error`, a danger `Alert` ("Couldn't load the resources. Check your connection and retry.") with a Retry action bound to the collection's `refresh` takes the table's place; the heading and the controls row stay.
 
-When `status` is `empty`, the table and its header and footer give way to a flush `Card :padded="false"` holding only a medium `EmptyState`: the resource glyph, one sentence, then the primary medium `Create <object>` with the heading's label. The empty state owns the call to action, so the heading hides its own Create while the list is empty and keeps only Documentation: one Create and one Documentation on the page, never two of each.
+When `status` is `empty` on a list that renders no `state/state-first-use` (a list tab inside a resource, a settings list, a module with one way to create), the table and its header and footer give way to a flush `Card :padded="false"` holding only a medium `EmptyState`: the resource glyph, one sentence, then the primary medium `Create <object>` with the heading's label. The empty state owns the call to action, so the heading hides its own Create while the list is empty and keeps only Documentation: one Create and one Documentation on the page, never two of each.
 
 ## Data
 
@@ -189,7 +189,7 @@ Reduced states the page handles:
 - Don't build a columns popover of `Switch`es; column visibility and order belong to `CollectionPreferences`.
 - Don't wrap a bordered table in a padded card, or let the page scroll sideways for a wide table.
 - Don't add a second create button to the controls row.
-- Don't show the state-first-use empty state when filters hide every row, or Clear filters when the account has none.
+- Don't show the state-first-use screen when filters hide every row, or Clear filters when the source has none.
 - Don't replace the heading and controls with a full-page empty state when the rows run out; only the table area changes.
 
 ## Copy
@@ -221,7 +221,7 @@ Reduced states the page handles:
 ## States
 
 - Default: resources exist; the table shows them with the property filter, refresh, export, preferences, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
-- Empty: every resource was deleted on an account that is not new (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resource and Documentation replaces the table.
+- Empty: a list with no first-use screen, such as a list tab or a module with one way to create (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resource and Documentation replaces the table.
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.

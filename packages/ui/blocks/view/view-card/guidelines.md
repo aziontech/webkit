@@ -18,7 +18,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - Templates to start from: use `view/view-template-browser`.
 - Choosing a starting point to create from (products): use `create/create-hub` or `create/create-deploy-template`.
 - Files and folders of a storage resource: use `view/view-file-browser`.
-- An account that has never created the resource: use `state/state-first-use`.
+- A first-level module list whose source is empty and that has ways to start: use `state/state-first-use`, whether the account never created one or deleted them all.
 
 ## Building blocks
 
@@ -117,7 +117,7 @@ Then delete `sample.ts` and its import.
 - Don't vary a card's height or field order from one card to the next; every card shows the same fields in the same order, with a dash for a missing value.
 - Don't truncate the name in the header to fit a badge; the status lives in the fields.
 - Don't hide Delete when nothing is selected; disable it so its place in the row stays put.
-- Don't show the state-first-use empty state when filters hide every card, or Clear filters when the account has none.
+- Don't show the state-first-use screen when filters hide every card, or Clear filters when the source has none.
 
 ## Copy
 

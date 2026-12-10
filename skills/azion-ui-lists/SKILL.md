@@ -120,7 +120,7 @@ the band is one `useCollection` call:
                   @row-click="open"
                 >
                   <template #empty>
-                    <!-- status === 'no-match' here; 'empty' renders the first-use state instead -->
+                    <!-- status === 'no-match' here; 'empty' renders state-first-use instead (section 4) -->
                   </template>
                 </DataTable>
               </template>
@@ -241,7 +241,8 @@ what the server applies.
   takes the table's place; with rows on screen, the `Alert` sits above the table and the rows stay
   (Tables, Refresh, rule 6).
 - **Empty and no-match come from `total` and the filter.** `total: 0` with no token and no text is
-  `'empty'` (the first-use state); `total: 0` with a filter is `'no-match'` (Clear filters). An
+  `'empty'` (first use or the empty card, section 4); `total: 0` with a filter is `'no-match'`
+  (Clear filters). An
   answer the API gives as `204` or without a results array is `{ items: [], total: 0 }`, not an
   error.
 - **The composable debounces the text** (`filtering.debounce`, 300 ms), aborts the previous request
@@ -308,11 +309,20 @@ Bind `totalCount` (it comes in `propertyFilterProps`) so the count is announced 
 `status` is `loading`, `error`, `empty` (the source has no items), `no-match` (filters hide every item) or
 `ready`. They need different screens, and only the composable knows which one it is:
 
-- **`empty`** — the account has none: the first-use state. Keep the heading and the controls, and show a
-  flush `Card` with a medium `EmptyState` and the create action instead of the table.
-- **`no-match`** — the filters hide everything: the table's `#empty` slot with an `EmptyState` that says
-  so ("No applications match these filters") and a **Clear filters** button bound to `clearFilters`.
-- **`error`** — an `Alert` above the table with a retry bound to `refresh` ([Loading, empty and error states](../azion-ui-states/SKILL.md)).
+- **`empty`** — the unfiltered source has no items. Which screen depends on the list, never on whether
+  the account ever had one (the app cannot tell a first visit from a list emptied by deletion):
+  - **A first-level module list** (the rail routes to it) with ways to start: `state/state-first-use`
+    in the table's place. The heading stays with Documentation only (the create actions are the
+    block's methods), and the controls row goes, since there is nothing to narrow.
+  - **Any other list** (a list tab inside a resource, a settings list, a module with one way to
+    create): keep the heading and the controls, and show a flush `Card` with a medium `EmptyState`
+    and the create action instead of the table; the heading hides its own Create meanwhile.
+- **`no-match`** — the filters hide everything: the table's `#empty` slot with an `EmptyState` titled
+  "No matching applications", one sentence, and a **Clear filters** button bound to `clearFilters`;
+  the heading, the filter tokens and the table header stay.
+- **`error`** — with no rows, a danger `Alert` with Retry bound to `refresh` in the table's place,
+  the heading and the controls kept; with rows on screen, the `Alert` above the table and the rows
+  kept ([Loading, empty and error states](../azion-ui-states/SKILL.md)).
 
 ---
 
