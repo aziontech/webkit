@@ -1,6 +1,4 @@
 [
-  "ai/ai-action-approval",
-  "state/state-form-validation",
   "view/view-card",
   "view/view-events-explorer",
   "view/view-file-browser",

@@ -43,6 +43,7 @@
     "name": "Default",
     "file": "state-form-validation.vue"
   },
+  "files": ["form-validation-copy.ts"],
   "variants": [
     {
       "name": "ValidationErrors",

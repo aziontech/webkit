@@ -140,6 +140,7 @@ Then delete `sample.ts` and its imports in the variants.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `form-validation-copy.ts`; pass `labels` with any key (`{ title: 'Criar variável' }`) to replace it.
 - **Page heading:** `Create` plus the entity, matching the page it lists: `Create variable`. Lead: one sentence on what it is for: `Add a key-value pair your services read at runtime.`
 - **Field labels:** one to three words, no colon, no parentheses: `Key`, `Value`, `Environment`, `Description`.
 - **Field descriptions:** a constraint or purpose, one sentence with a period: `Uppercase letters, digits and underscores, for example API_TOKEN.`, `Optional. Up to 200 characters.`

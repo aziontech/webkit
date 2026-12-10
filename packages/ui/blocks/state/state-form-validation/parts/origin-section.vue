@@ -8,7 +8,9 @@
   import Select from '@aziontech/ui/select'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
+  import { FORM_VALIDATION_COPY, type FormValidationCopy } from '../form-validation-copy'
   import type { FormValidationOrigin, FormValidationService } from '../types'
 
   export interface OriginSectionProps {
@@ -20,12 +22,16 @@
     reloading?: boolean
     /** The save is in flight: the fields are disabled. */
     submitting?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormValidationCopy>
   }
 
   const props = withDefaults(defineProps<OriginSectionProps>(), {
     reloading: false,
-    submitting: false
+    submitting: false,
+    labels: () => ({})
   })
+  const copy = computed<FormValidationCopy>(() => ({ ...FORM_VALIDATION_COPY, ...props.labels }))
 
   const emit = defineEmits<{
     reload: [event: MouseEvent]
@@ -52,7 +58,7 @@
               id="ev-origin-heading"
               class="scroll-mt-(--spacing-xl) text-balance text-title-sm text-(--text-default)"
             >
-              Origin
+              {{ copy.origin }}
             </h2>
           </div>
         </div>
@@ -77,7 +83,7 @@
                 >
                   <template #actions>
                     <Button
-                      label="Reload origins"
+                      :label="copy.reloadOrigins"
                       variant="secondary"
                       size="medium"
                       :loading="reloading"
@@ -95,9 +101,9 @@
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Origin"
+            :title="copy.origin"
             required
-            description="The origin that serves this service’s content. Origins are shared across the account, so anyone on it can change one."
+            :description="copy.originDescription"
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -106,7 +112,7 @@
                   variant="rectangle"
                   width="100%"
                   height="var(--size-10)"
-                  aria-label="Loading origins"
+                  :aria-label="copy.loadingOrigins"
                 />
                 <template v-else>
                   <Select
@@ -114,7 +120,7 @@
                     v-model="form.originId"
                     size="large"
                     class="w-full"
-                    placeholder="Select an origin"
+                    :placeholder="copy.originPlaceholder"
                     :display-value="originLabel"
                     required
                     :invalid="!!errors.originId"
@@ -123,7 +129,7 @@
                   >
                     <Select.Trigger
                       id="ev-origin"
-                      aria-label="Origin"
+                      :aria-label="copy.origin"
                       :aria-describedby="errors.originId ? 'ev-origin-error' : undefined"
                     />
                     <Select.Content />
@@ -138,9 +144,9 @@
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Host header"
+            :title="copy.hostHeader"
             required
-            description="Identify a virtualhost sent in the Host header to the origin."
+            :description="copy.hostHeaderDescription"
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -148,7 +154,7 @@
                   v-model="form.hostHeader"
                   size="large"
                   class="w-full"
-                  aria-label="Host header"
+                  :aria-label="copy.hostHeader"
                   required
                   :invalid="!!errors.hostHeader"
                   :aria-describedby="errors.hostHeader ? 'ev-hostHeader-error' : undefined"
