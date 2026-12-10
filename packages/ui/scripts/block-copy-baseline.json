@@ -6,7 +6,6 @@
   "account/account-hierarchy",
   "account/account-mfa-settings",
   "account/account-onboarding-form",
-  "account/account-payment-method-card",
   "account/account-personal-tokens",
   "account/account-team-permissions",
   "account/account-user-profile",

@@ -4,6 +4,7 @@
 
   import CardOnFile from './parts/card-on-file.vue'
   import PaymentMethodForm from './parts/payment-method-form.vue'
+  import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from './payment-method-card-copy'
   import { sampleCard } from './sample'
   import { useAccountPaymentMethodCard } from './use-account-payment-method-card'
 
@@ -29,6 +30,9 @@
     code: string
   }
 
+  /** The card's own copy; any key replaces the English default. */
+  export type PaymentMethodCardLabels = Partial<PaymentMethodCardCopy>
+
   export interface PaymentMethodCardProps {
     /** The card on file. Left out, the sample renders. */
     card?: PaymentMethodCardCard
@@ -38,13 +42,16 @@
     loading?: boolean
     /** Why the card was not changed (a decline), shown in a danger alert at the top of the form. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: PaymentMethodCardLabels
   }
 
   const props = withDefaults(defineProps<PaymentMethodCardProps>(), {
     card: undefined,
     disabled: false,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -52,6 +59,11 @@
   }>()
 
   const editingCard = defineModel<boolean>('editing', { default: false })
+
+  const copy = computed<PaymentMethodCardCopy>(() => ({
+    ...PAYMENT_METHOD_CARD_COPY,
+    ...props.labels
+  }))
 
   const cardOnFile = computed<PaymentMethodCardCard>(() => props.card ?? sampleCard)
 
@@ -61,7 +73,7 @@
     startEditing,
     cancelEditing,
     submitValues
-  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading)
+  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading, copy)
 
   const updateCard = (event: Event) => {
     const values = submitValues()
@@ -71,7 +83,7 @@
 
 <template>
   <Card
-    title="Payment method"
+    :title="copy.title"
     :padded="false"
     class="w-full max-w-(--layout-measure-form)"
   >
@@ -81,6 +93,7 @@
           v-if="!editingCard"
           :card="cardOnFile"
           :disabled="disabled"
+          :labels="labels"
           @change="startEditing"
         />
         <PaymentMethodForm
@@ -90,6 +103,7 @@
           :disabled="disabled"
           :loading="loading"
           :error="error"
+          :labels="labels"
           @submit="updateCard"
           @cancel="cancelEditing"
         />

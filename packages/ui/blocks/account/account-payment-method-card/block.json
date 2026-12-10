@@ -30,6 +30,7 @@
   },
   "files": [
     "sample.ts",
+    "payment-method-card-copy.ts",
     "use-account-payment-method-card.ts",
     "parts/card-on-file.vue",
     "parts/payment-method-form.vue"

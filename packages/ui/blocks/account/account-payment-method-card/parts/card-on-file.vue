@@ -1,36 +1,48 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import PaymentBrand from '@aziontech/ui/payment-brand'
+  import { computed } from 'vue'
 
   import type { PaymentMethodCardCard } from '../account-payment-method-card.vue'
+  import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from '../payment-method-card-copy'
 
   export interface CardOnFileProps {
     /** The card on file. */
     card: PaymentMethodCardCard
     /** Disables Change. */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PaymentMethodCardCopy>
   }
 
-  withDefaults(defineProps<CardOnFileProps>(), {
-    disabled: false
+  const props = withDefaults(defineProps<CardOnFileProps>(), {
+    disabled: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     change: [event: MouseEvent]
   }>()
+
+  const copy = computed<PaymentMethodCardCopy>(() => ({
+    ...PAYMENT_METHOD_CARD_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <div class="flex min-h-14 flex-wrap items-center gap-(--spacing-md)">
     <PaymentBrand :brand="card.brand" />
-    <p class="min-w-0 flex-1 text-label-md text-(--text-default)">Ending in {{ card.last4 }}</p>
+    <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
+      {{ copy.endingIn(card.last4) }}
+    </p>
     <Button
       id="card-change"
-      label="Change"
+      :label="copy.change"
       variant="outline"
       size="small"
       :disabled="disabled"
-      disabled-reason="You can change the card once the current request finishes."
+      :disabled-reason="copy.changeDisabledReason"
       @click="(event: MouseEvent) => emit('change', event)"
     />
   </div>

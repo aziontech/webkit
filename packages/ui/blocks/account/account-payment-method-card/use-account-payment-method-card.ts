@@ -1,7 +1,8 @@
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-import { nextTick, reactive, type Ref, watch } from 'vue'
+import { type MaybeRefOrGetter, nextTick, reactive, type Ref, toValue, watch } from 'vue'
 
 import type { PaymentMethodCardValues } from './account-payment-method-card.vue'
+import type { PaymentMethodCardCopy } from './payment-method-card-copy'
 
 /** A card field that is checked before Update. */
 export type PaymentMethodCardField = 'holder' | 'number' | 'expiry' | 'code'
@@ -24,26 +25,25 @@ const blankCard = (): PaymentMethodCardValues => ({
   code: ''
 })
 
-const cardErrorsOf = (form: PaymentMethodCardValues): PaymentMethodCardErrors => {
+const cardErrorsOf = (
+  form: PaymentMethodCardValues,
+  copy: PaymentMethodCardCopy
+): PaymentMethodCardErrors => {
   const digits = form.number.replace(/\D/g, '')
   const code = form.code.trim()
   return {
-    holder: form.holder.trim() ? '' : 'This field is required.',
+    holder: form.holder.trim() ? '' : copy.required,
     number: !digits
-      ? 'This field is required.'
+      ? copy.required
       : digits.length >= 12 && digits.length <= 19
         ? ''
-        : 'Enter the 12 to 19 digits on the front of the card.',
+        : copy.numberInvalid,
     expiry: !form.expiry.trim()
-      ? 'This field is required.'
+      ? copy.required
       : /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(form.expiry.trim())
         ? ''
-        : 'Enter the month and year as MM/YY.',
-    code: !code
-      ? 'This field is required.'
-      : /^\d{3,4}$/.test(code)
-        ? ''
-        : 'Enter the 3 or 4 digits on the back of the card.'
+        : copy.expiryInvalid,
+    code: !code ? copy.required : /^\d{3,4}$/.test(code) ? '' : copy.codeInvalid
   }
 }
 
@@ -62,7 +62,8 @@ export interface UseAccountPaymentMethodCardReturn {
 
 export function useAccountPaymentMethodCard(
   editing: Ref<boolean>,
-  locked: () => boolean
+  locked: () => boolean,
+  copy: MaybeRefOrGetter<PaymentMethodCardCopy>
 ): UseAccountPaymentMethodCardReturn {
   const form = reactive(blankCard())
   const errors = reactive<PaymentMethodCardErrors>({
@@ -79,7 +80,7 @@ export function useAccountPaymentMethodCard(
   }
 
   const validate = () => {
-    Object.assign(errors, cardErrorsOf(form))
+    Object.assign(errors, cardErrorsOf(form, toValue(copy)))
     const first = (Object.keys(paymentCardFieldIds) as PaymentMethodCardField[]).find(
       (field) => errors[field]
     )
