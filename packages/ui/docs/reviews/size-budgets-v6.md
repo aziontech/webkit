@@ -5820,3 +5820,21 @@ Budget-raise: agent-setup-card 45.75 KB → 47.35 KB (measured 47.31 KB), config
 ## Run Fase 1-2, lane perf-slots (2026-12-10)
 
 Budget-raise: navigation-menu 27.6 KB → 27.65 KB (measured 27.62 KB): the root `NavigationMenu.List` writes its sliding highlight's position from a watcher instead of its render, so hovering a link or moving the active link re-renders only the highlight, never the list and its 200 items (601 → 1 component updates, 477 → 2 ms for 20 hovers; F12-PF-1).
+
+## The English catalog, one module per component (2026-12-10, ROADMAP row 54)
+
+The English strings moved out of the single `src/locales/en.ts` module into one module per component namespace, `src/locales/en/<component>.ts`; `en.ts` re-exports every group and still builds the whole `en` catalog for `ConfigProvider` (decision F12-EN-1). The bundler places a module in one chunk, so the single module put the strings of every lazy widget into the chunk each ConsoleMockup host loads first. Now each component's strings go where that component goes. The seven entries ASSET-10 raised on 2026-12-06 drop below the budgets they had before it, and the budgets follow:
+
+| Entry                   | Before ASSET-10 | ASSET-10 budget | Measured now | New budget |
+| ----------------------- | --------------- | --------------- | ------------ | ---------- |
+| doc-markdown            | 45 KB           | 47.05 KB        | 39.04 KB     | 39.15 KB   |
+| media-split-section     | 22.3 KB         | 24.45 KB        | 16.90 KB     | 17 KB      |
+| feature-scroll-section  | 25.75 KB        | 28 KB           | 22.99 KB     | 23.1 KB    |
+| feature-widgets-section | 21.55 KB        | 23.65 KB        | 16.29 KB     | 16.4 KB    |
+| cli-terminal-section    | 45.6 KB         | 48.2 KB         | 43.99 KB     | 44.1 KB    |
+| feature-tabs-section    | 57.65 KB        | 59.9 KB         | 55.13 KB     | 55.25 KB   |
+| generative-view         | 20 KB           | 22.05 KB        | 12.63 KB     | 12.75 KB   |
+
+The other two budgets ASSET-10 raised, `locales-console-mockup-pt-BR` and `locales-console-mockup-es` (2.75 KB, measured 2.71 KB), hold the 38 strings the rebuilt visuals added; those are opt-in catalogs a page loads whole, so the split does not shrink them. `config-provider` carries the whole English catalog and stays within its budget (16.45 KB, measured 16.45 KB; 16.40 KB before, the import list now sorted for lint).
+
+Budget-raise: console-trace-scene 78.8 KB → 78.95 KB (measured 78.90 KB): with one module per component namespace, the `copyButton` and `common` strings that the scene shares with its lazy chunks land in chunks of their own instead of the one shared `en` chunk, and each chunk adds its own gzip overhead (F12-EN-1); the seven ConsoleMockup hosts above lose 2.5 to 9.4 KB each from the same change.
