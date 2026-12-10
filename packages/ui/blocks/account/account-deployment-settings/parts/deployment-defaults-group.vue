@@ -6,87 +6,101 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import type { DeploymentSettingsDefaultsValues } from '../account-deployment-settings.vue'
   import {
-    BINDING_POLICIES,
     bindingLabel,
-    DEPLOYMENT_POLICIES,
-    deploymentLabel
+    bindingPolicies,
+    deploymentLabel,
+    deploymentPolicies
   } from '../deployment-policies'
+  import {
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
 
   export interface DeploymentDefaultsGroupProps {
     /** The first load is in flight: skeletons replace the controls. */
     firstLoad: boolean
     /** The defaults save is in flight. */
     saving: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  defineProps<DeploymentDefaultsGroupProps>()
+  const props = withDefaults(defineProps<DeploymentDefaultsGroupProps>(), {
+    labels: () => ({})
+  })
 
   const form = defineModel<DeploymentSettingsDefaultsValues>('form', { required: true })
+
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <SettingsGroup
-    label="New service defaults"
+    :label="copy.defaultsLabel"
     anchor="new-service-defaults"
-    hint="What the Deployment Setting created with the next service starts with."
+    :hint="copy.defaultsHint"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Binding policy"
-            description="Whether a version locks the resource IDs it shipped with. Changing it does not touch the settings that already exist."
+            :title="copy.bindingPolicy"
+            :description="copy.bindingPolicyDescription"
           >
             <Skeleton
               v-if="firstLoad"
               height="2.5rem"
             />
             <Select
-              :options="BINDING_POLICIES"
+              :options="bindingPolicies(copy)"
               v-else
               v-model="form.bindingPolicy"
               size="large"
               class="w-full"
               :disabled="saving"
-              :display-value="bindingLabel"
+              :display-value="(value: unknown) => bindingLabel(copy, value)"
             >
-              <Select.Trigger aria-label="Binding policy" />
+              <Select.Trigger :aria-label="copy.bindingPolicy" />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
-            title="Deployment policy"
-            description="Single serves one version and a deploy replaces it; Versioned gives each version its own URL. An environment can only use a setting that matches its own."
+            :title="copy.deploymentPolicy"
+            :description="copy.deploymentPolicyDescription"
           >
             <Skeleton
               v-if="firstLoad"
               height="2.5rem"
             />
             <Select
-              :options="DEPLOYMENT_POLICIES"
+              :options="deploymentPolicies(copy)"
               v-else
               v-model="form.deploymentPolicy"
               size="large"
               class="w-full"
               :disabled="saving"
-              :display-value="deploymentLabel"
+              :display-value="(value: unknown) => deploymentLabel(copy, value)"
             >
-              <Select.Trigger aria-label="Deployment policy" />
+              <Select.Trigger :aria-label="copy.deploymentPolicy" />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
-            title="Apply to existing Deployment Settings"
-            description="Give every setting this account already holds the binding policy above when you save. Default is never changed."
+            :title="copy.applyToExisting"
+            :description="copy.applyToExistingDescription"
             variant="compact"
           >
             <Switch
               v-model="form.applyToExisting"
               :disabled="saving || firstLoad"
-              aria-label="Apply to existing Deployment Settings"
+              :aria-label="copy.applyToExisting"
             />
           </SettingsRow>
         </Item.List>

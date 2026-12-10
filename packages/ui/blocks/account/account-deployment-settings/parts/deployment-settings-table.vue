@@ -24,13 +24,19 @@
     DeploymentSettingsSetting
   } from '../account-deployment-settings.vue'
   import {
-    BINDING_POLICIES,
     bindingLabel,
+    bindingPolicies,
     deploymentLabel,
-    reachLabel,
+    reachOptions,
     settingRows,
-    type SettingsRowData
+    type SettingsRowData,
+    statusLabel,
+    statusOptions
   } from '../deployment-policies'
+  import {
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
 
   export interface DeploymentSettingsTableProps {
     /** Every Deployment Setting of the account. */
@@ -41,47 +47,65 @@
     loading: boolean
     /** The first load is in flight. */
     firstLoad: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = defineProps<DeploymentSettingsTableProps>()
+  const props = withDefaults(defineProps<DeploymentSettingsTableProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     action: [event: Event, value: DropdownMenuItemValue, row: SettingsRowData]
   }>()
 
-  const rows = computed<SettingsRowData[]>(() => settingRows(props.settingList, props.serviceList))
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'services', header: 'Services', minWidth: 170 },
-    { accessorKey: 'type', header: 'Type', sortable: true, minWidth: 110 },
-    { accessorKey: 'bindingPolicy', header: 'Binding policy', sortable: true, minWidth: 140 },
+  const rows = computed<SettingsRowData[]>(() =>
+    settingRows(props.settingList, props.serviceList, copy.value)
+  )
+
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.columnName,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'services', header: copy.value.columnServices, minWidth: 170 },
+    { accessorKey: 'type', header: copy.value.columnType, sortable: true, minWidth: 110 },
+    {
+      accessorKey: 'bindingPolicy',
+      header: copy.value.columnBindingPolicy,
+      sortable: true,
+      minWidth: 140
+    },
     {
       accessorKey: 'deploymentPolicy',
-      header: 'Deployment policy',
+      header: copy.value.columnDeploymentPolicy,
       sortable: true,
       minWidth: 160
     },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 110 },
-    { accessorKey: 'updatedAt', header: 'Last modified', sortable: true, minWidth: 170 },
+    { accessorKey: 'status', header: copy.value.columnStatus, sortable: true, minWidth: 110 },
+    { accessorKey: 'updatedAt', header: copy.value.columnUpdatedAt, sortable: true, minWidth: 170 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
-  const properties: FilteringProperty[] = [
-    { key: 'name', label: 'Name' },
-    {
-      key: 'reach',
-      label: 'Reach',
-      options: [{ value: 'Shared' }, { value: 'Dedicated' }, { value: 'Unused' }]
-    },
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: copy.value.columnName },
+    { key: 'reach', label: copy.value.filterReach, options: reachOptions(copy.value) },
     {
       key: 'bindingPolicy',
-      label: 'Binding policy',
-      options: BINDING_POLICIES.map((policy) => ({ value: policy.value, label: policy.label }))
+      label: copy.value.columnBindingPolicy,
+      options: bindingPolicies(copy.value).map(({ value, label }) => ({ value, label }))
     },
-    { key: 'status', label: 'Status', options: [{ value: 'Active' }, { value: 'Inactive' }] }
-  ]
+    { key: 'status', label: copy.value.columnStatus, options: statusOptions(copy.value) }
+  ])
 
   const {
     paginationProps,
@@ -112,22 +136,22 @@
 
 <template>
   <SettingsGroup
-    label="Deployment Settings"
+    :label="copy.tableLabel"
     anchor="deployment-settings"
-    hint="Every setting this account holds, and the services each one publishes to."
+    :hint="copy.tableHint"
   >
     <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
         <div class="flex min-w-0 grow basis-(--container-2xs)">
           <PropertyFilter
             v-bind="propertyFilterProps"
-            placeholder="Filter deployment settings"
-            aria-label="Filter deployment settings"
+            :placeholder="copy.filterPlaceholder"
+            :aria-label="copy.filterPlaceholder"
           />
         </div>
         <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
           <Tooltip
-            content="Refresh"
+            :content="copy.refresh"
             class="shrink-0"
           >
             <IconButton
@@ -135,12 +159,12 @@
               variant="outline"
               size="medium"
               :loading="loading && !firstLoad"
-              aria-label="Refresh"
+              :aria-label="copy.refresh"
               @click="emit('refresh', $event)"
             />
           </Tooltip>
           <Tooltip
-            content="Download CSV"
+            :content="copy.downloadCsv"
             class="shrink-0"
           >
             <IconButton
@@ -148,13 +172,13 @@
               variant="outline"
               size="medium"
               :disabled="!matchingItems.length"
-              aria-label="Download CSV"
+              :aria-label="copy.downloadCsv"
               @click="exportCsv"
             />
           </Tooltip>
           <CollectionPreferences
             v-bind="preferencesProps"
-            title="Table preferences"
+            :title="copy.tablePreferences"
           />
         </div>
       </header>
@@ -167,14 +191,14 @@
             :loading="loading"
             sortable
             :bordered="false"
-            aria-label="Deployment Settings"
+            :aria-label="copy.tableLabel"
           >
             <template #cell-name="{ row }">
               <span class="flex min-w-0 items-center gap-(--spacing-xs)">
                 <span class="truncate">{{ row.name }}</span>
                 <Tag
                   v-if="row.system"
-                  label="System"
+                  :label="copy.typeSystem"
                   severity="neutral"
                   size="small"
                   class="shrink-0"
@@ -183,11 +207,7 @@
             </template>
             <template #cell-services="{ row }">
               <Tooltip
-                :content="
-                  row.services.length
-                    ? row.services.join(' · ')
-                    : 'No environment publishes with this setting yet.'
-                "
+                :content="row.services.length ? row.services.join(' · ') : copy.noEnvironment"
               >
                 <span
                   class="flex min-w-0 items-center gap-(--spacing-xs)"
@@ -195,7 +215,7 @@
                 >
                   <Tag
                     v-if="row.reach === 'Shared'"
-                    label="Shared"
+                    :label="copy.reachShared"
                     severity="warning"
                     size="small"
                     class="shrink-0"
@@ -204,7 +224,7 @@
                     class="truncate"
                     dir="auto"
                     :data-unused="row.reach === 'Unused' || null"
-                    >{{ reachLabel(row.services.length) }}</span
+                    >{{ copy.servicesCount(row.services.length) }}</span
                   >
                 </span>
               </Tooltip>
@@ -213,14 +233,14 @@
               <TableCellCategory :label="value" />
             </template>
             <template #cell-bindingPolicy="{ value }">
-              <span class="truncate">{{ bindingLabel(value) }}</span>
+              <span class="truncate">{{ bindingLabel(copy, value) }}</span>
             </template>
             <template #cell-deploymentPolicy="{ value }">
-              <span class="truncate">{{ deploymentLabel(value) }}</span>
+              <span class="truncate">{{ deploymentLabel(copy, value) }}</span>
             </template>
             <template #cell-status="{ value }">
               <TableCellStatus
-                :label="value"
+                :label="statusLabel(copy, value)"
                 :severity="value === 'Active' ? 'success' : 'neutral'"
               />
             </template>
@@ -231,7 +251,7 @@
               />
             </template>
             <template #header-actions>
-              <span class="sr-only">Actions</span>
+              <span class="sr-only">{{ copy.actions }}</span>
             </template>
             <template #cell-actions="{ row }">
               <TableCellActions
@@ -242,17 +262,17 @@
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="edit"
-                    label="Edit"
+                    :label="copy.edit"
                   />
                   <DropdownMenu.Item
                     value="clone"
-                    label="Clone"
+                    :label="copy.clone"
                   />
                 </DropdownMenu.Group>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="delete"
-                    label="Delete"
+                    :label="copy.delete"
                     severity="danger"
                   />
                 </DropdownMenu.Group>
@@ -262,12 +282,12 @@
               <EmptyState
                 size="small"
                 icon="az az-search"
-                title="No matching Deployment Settings"
-                description="No setting matches these filters."
+                :title="copy.noMatchingSettings"
+                :description="copy.noMatchingSettingsDescription"
               >
                 <template #actions>
                   <Button
-                    label="Clear filters"
+                    :label="copy.clearFilters"
                     variant="outline"
                     size="small"
                     @click="clearFilters"

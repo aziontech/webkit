@@ -25,7 +25,11 @@
     DeploymentSettingsSetting,
     DeploymentSettingsStatus
   } from '../account-deployment-settings.vue'
-  import { BINDING_POLICIES, DEPLOYMENT_POLICIES } from '../deployment-policies'
+  import { bindingPolicies, deploymentPolicies } from '../deployment-policies'
+  import {
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
 
   /** What a valid submit of the drawer sends. */
   export type DeploymentSettingDraftValues = Pick<
@@ -38,13 +42,22 @@
     settingList: DeploymentSettingsSetting[]
     /** The policies a new setting starts with. */
     defaults: DeploymentSettingsDefaults
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = defineProps<DeploymentSettingDrawerProps>()
+  const props = withDefaults(defineProps<DeploymentSettingDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     submit: [event: Event, editingId: string, values: DeploymentSettingDraftValues]
   }>()
+
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
@@ -61,10 +74,10 @@
   const nameError = ref('')
   const formEl = ref<HTMLFormElement | null>(null)
   const drawerTitle = computed(() =>
-    editingId.value ? 'Edit deployment setting' : 'Create deployment setting'
+    editingId.value ? copy.value.editTitle : copy.value.createSetting
   )
   const submitLabel = computed(() =>
-    editingId.value ? 'Save changes' : 'Create deployment setting'
+    editingId.value ? copy.value.saveChanges : copy.value.createSetting
   )
 
   const openCreate = () => {
@@ -89,9 +102,9 @@
   const submit = (event: Event) => {
     const name = draft.name.trim()
     nameError.value = !name
-      ? 'This field is required.'
+      ? copy.value.nameRequired
       : props.settingList.some((setting) => setting.name === name && setting.id !== editingId.value)
-        ? 'A Deployment Setting with this name already exists.'
+        ? copy.value.nameTaken
         : ''
     if (nameError.value) {
       nextTick(() => formEl.value?.querySelector<HTMLElement>('#deployment-settings-name')?.focus())
@@ -110,7 +123,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: () => submitLabel.value,
-    group: 'Drawer',
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => drawerOpen.value,
     handler: () => formEl.value?.requestSubmit()
@@ -144,9 +157,7 @@
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <DrawerTitle>{{ drawerTitle }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              A Deployment Setting says how a deploy routes: whether versions lock the resource IDs
-              they shipped with, and how many of them take traffic. An environment publishes with
-              exactly one.
+              {{ copy.drawerDescription }}
             </p>
           </div>
         </PanelHeader>
@@ -155,35 +166,35 @@
           <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
             <legend class="sr-only">{{ drawerTitle }}</legend>
             <SettingsGroup
-              label="General"
-              hint="How this setting reads in this list and in the field that applies it."
+              :label="copy.general"
+              :hint="copy.generalHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <Field
                   required
                   :invalid="Boolean(nameError)"
                 >
-                  <Field.Label for="deployment-settings-name">Name</Field.Label>
+                  <Field.Label for="deployment-settings-name">{{ copy.name }}</Field.Label>
                   <Input
                     id="deployment-settings-name"
                     v-model="draft.name"
                     size="large"
-                    placeholder="production-hardened"
+                    :placeholder="copy.namePlaceholder"
                     autocomplete="off"
                     @update:model-value="nameError = ''"
                   />
-                  <Field.Description>{{
-                    nameError || 'Name it after the services or the traffic it serves.'
-                  }}</Field.Description>
+                  <Field.Description>{{ nameError || copy.nameHint }}</Field.Description>
                 </Field>
                 <Field>
-                  <Field.Label for="deployment-settings-description">Description</Field.Label>
+                  <Field.Label for="deployment-settings-description">{{
+                    copy.descriptionLabel
+                  }}</Field.Label>
                   <Textarea
                     id="deployment-settings-description"
                     v-model="draft.description"
                     :rows="3"
                   />
-                  <Field.Description>Optional. Used for internal identification.</Field.Description>
+                  <Field.Description>{{ copy.descriptionHint }}</Field.Description>
                 </Field>
                 <Field orientation="horizontal">
                   <Switch
@@ -191,30 +202,27 @@
                     v-model="draft.active"
                   />
                   <Field.Content>
-                    <Field.Label for="deployment-settings-active">Active</Field.Label>
-                    <Field.Description
-                      >When off, the setting stays in the list but no environment can choose
-                      it.</Field.Description
-                    >
+                    <Field.Label for="deployment-settings-active">{{ copy.active }}</Field.Label>
+                    <Field.Description>{{ copy.activeHint }}</Field.Description>
                   </Field.Content>
                 </Field>
               </div>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Routing and policy"
-              hint="How versions bind to the resources they ship with, and how traffic reaches them."
+              :label="copy.routing"
+              :hint="copy.routingHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-                  <Field.Legend type="label">Binding policy</Field.Legend>
+                  <Field.Legend type="label">{{ copy.bindingPolicy }}</Field.Legend>
                   <RadioGroup
                     v-model="draft.bindingPolicy"
                     name="deployment-settings-binding"
-                    aria-label="Binding policy"
+                    :aria-label="copy.bindingPolicy"
                   >
                     <RadioGroup.Item
-                      v-for="policy in BINDING_POLICIES"
+                      v-for="policy in bindingPolicies(copy)"
                       :key="policy.value"
                       :value="policy.value"
                       :description="policy.description"
@@ -223,24 +231,22 @@
                   </RadioGroup>
                 </fieldset>
                 <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-                  <Field.Legend type="label">Deployment policy</Field.Legend>
+                  <Field.Legend type="label">{{ copy.deploymentPolicy }}</Field.Legend>
                   <RadioGroup
                     v-model="draft.deploymentPolicy"
                     name="deployment-settings-policy"
-                    aria-label="Deployment policy"
+                    :aria-label="copy.deploymentPolicy"
                     :disabled="Boolean(editingId)"
                   >
                     <RadioGroup.Item
-                      v-for="policy in DEPLOYMENT_POLICIES"
+                      v-for="policy in deploymentPolicies(copy)"
                       :key="policy.value"
                       :value="policy.value"
                       :description="policy.description"
                       >{{ policy.label }}</RadioGroup.Item
                     >
                   </RadioGroup>
-                  <Field.Description
-                    >Cannot be changed after the setting is created.</Field.Description
-                  >
+                  <Field.Description>{{ copy.deploymentPolicyLocked }}</Field.Description>
                 </fieldset>
               </div>
             </SettingsGroup>
@@ -251,7 +257,7 @@
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               @click="drawerOpen = false"

@@ -9,7 +9,6 @@
 
   import {
     bindingLabel,
-    reachLabel,
     rewrittenNames,
     savedDefaultsDescription,
     servicesBoundTo,
@@ -17,6 +16,7 @@
     type SettingsRowData,
     withBindingPolicy
   } from './deployment-policies'
+  import { DEPLOYMENT_SETTINGS_COPY, type DeploymentSettingsCopy } from './deployment-settings-copy'
   import DeploymentDefaultsGroup from './parts/deployment-defaults-group.vue'
   import DeploymentSaveBar from './parts/deployment-save-bar.vue'
   import DeploymentServicesGroup from './parts/deployment-services-group.vue'
@@ -101,6 +101,9 @@
     settingId: string
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type DeploymentSettingsLabels = Partial<DeploymentSettingsCopy>
+
   export interface DeploymentSettingsProps {
     /** Every Deployment Setting of the account. Left out, the sample renders. */
     settings?: DeploymentSettingsSetting[]
@@ -118,6 +121,8 @@
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeploymentSettingsLabels
   }
 
   const props = withDefaults(defineProps<DeploymentSettingsProps>(), {
@@ -128,7 +133,8 @@
     currentUser: undefined,
     loading: false,
     saving: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -146,6 +152,11 @@
   }>()
 
   const SAVE_TOAST = 'deployment-defaults-save'
+
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 
   const settingsSource = computed<DeploymentSettingsSetting[]>(
     () => props.settings ?? (props.loading ? [] : sampleSettings)
@@ -206,9 +217,9 @@
     save(event)
   }
   const showFailure = () => {
-    toast.error("The deployment defaults weren't saved.", {
+    toast.error(copy.value.saveFailed, {
       description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => save(event) },
+      action: { label: copy.value.retry, onClick: (event: MouseEvent) => save(event) },
       id: SAVE_TOAST
     })
   }
@@ -234,8 +245,13 @@
         settingList.value = withBindingPolicy(settingList.value, form.bindingPolicy, author.value)
       Object.assign(saved, { ...form, applyToExisting: false })
       form.applyToExisting = false
-      toast.success('Deployment defaults saved.', {
-        description: savedDefaultsDescription(settingList.value, form.bindingPolicy, apply),
+      toast.success(copy.value.defaultsSaved, {
+        description: savedDefaultsDescription(
+          copy.value,
+          settingList.value,
+          form.bindingPolicy,
+          apply
+        ),
         id: SAVE_TOAST
       })
     }
@@ -265,14 +281,14 @@
     )
     emit('bind', { serviceId: service.id, environment: environment.name, settingId: id })
     const reach = boundTo(id).length
-    const title = `${service.name} · ${environment.name} now publishes with ${settingName(id)}.`
+    const title = copy.value.rebound(service.name, environment.name, settingName(id))
     if (reach > 1) {
       toast.warning(title, {
-        description: `A deploy into ${settingName(id)} reaches ${reachLabel(reach)}.`
+        description: copy.value.reboundSharedDescription(settingName(id), reach)
       })
       return
     }
-    toast.success(title, { description: 'It reaches this service only.' })
+    toast.success(title, { description: copy.value.reboundDescription })
   }
 
   const drawerEl = ref<InstanceType<typeof DeploymentSettingDrawer> | null>(null)
@@ -288,8 +304,8 @@
         setting.id === current.id ? next : setting
       )
       emit('update', event, next)
-      toast.success(`${name} saved.`, {
-        description: 'Environments that publish with it use the change on their next deploy.'
+      toast.success(copy.value.settingSaved(name), {
+        description: copy.value.settingSavedDescription
       })
     } else {
       const created: DeploymentSettingsSetting = {
@@ -299,8 +315,8 @@
       }
       settingList.value = [...settingList.value, created]
       emit('create', event, created)
-      toast.success(`${name} created.`, {
-        description: 'Point an environment at it under All services to start publishing with it.'
+      toast.success(copy.value.settingCreated(name), {
+        description: copy.value.settingCreatedDescription
       })
     }
   }
@@ -311,8 +327,8 @@
     const count = pending.value?.services.length ?? 0
     const name = pending.value?.name ?? ''
     return count === 0
-      ? `${name} is deleted. No environment publishes with it.`
-      : `${name} is deleted, and ${reachLabel(count)} fall back to Default on their next deploy.`
+      ? copy.value.deleteUnusedDescription(name)
+      : copy.value.deleteBoundDescription(name, count)
   })
   const remove = (event: Event) => {
     const row = pending.value
@@ -330,7 +346,7 @@
     settingList.value = settingList.value.filter((item) => item.id !== row.id)
     deleteOpen.value = false
     if (setting) emit('delete', event, setting)
-    toast.success(`${row.name} deleted.`)
+    toast.success(copy.value.settingDeleted(row.name))
   }
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: SettingsRowData) => {
@@ -341,7 +357,7 @@
       return
     }
     if (value === 'clone') {
-      const copy: DeploymentSettingsSetting = {
+      const cloned: DeploymentSettingsSetting = {
         ...source,
         id: `ds-${settingList.value.length + 1}-${row.id}-copy`,
         name: `${row.name}-copy`,
@@ -349,10 +365,10 @@
         updatedAt: new Date(),
         updatedBy: author.value
       }
-      settingList.value = [...settingList.value, copy]
-      emit('clone', event, { source, copy })
-      toast.success(`${copy.name} created from ${row.name}.`, {
-        description: 'The copy has the same policies and no environment yet.'
+      settingList.value = [...settingList.value, cloned]
+      emit('clone', event, { source, copy: cloned })
+      toast.success(copy.value.settingCloned(cloned.name, row.name), {
+        description: copy.value.settingClonedDescription
       })
       return
     }
@@ -361,22 +377,19 @@
       deleteOpen.value = true
     }
   }
-
-  const INFO_ALERT_LABEL =
-    'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults. Only a setting with the same deployment policy as an environment can be chosen for it.'
 </script>
 
 <template>
   <div class="layout-boundary">
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Build and deployment"
-        description="Every environment is linked to a Deployment Setting automatically, matching its deployment policy. Point two environments at the same setting when they should publish together."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -384,7 +397,7 @@
             target="_blank"
           />
           <Button
-            label="Create deployment setting"
+            :label="copy.createSetting"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -399,7 +412,7 @@
           severity="info"
           size="small"
           closable
-          :label="INFO_ALERT_LABEL"
+          :label="copy.infoAlert"
           @close="infoOpen = false"
         />
 
@@ -408,12 +421,14 @@
             :form="form"
             :first-load="firstLoad"
             :saving="saving"
+            :labels="labels"
           />
 
           <DeploymentServicesGroup
             :service-list="serviceList"
             :setting-list="settingList"
             :first-load="firstLoad"
+            :labels="labels"
             @rebind="rebind"
           />
 
@@ -422,6 +437,7 @@
             :service-list="serviceList"
             :loading="loading"
             :first-load="firstLoad"
+            :labels="labels"
             @refresh="(event) => emit('refresh', event)"
             @action="onAction"
           />
@@ -432,7 +448,8 @@
         :dirty="dirty"
         :saving="saving"
         :rewritten="form.applyToExisting ? rewrittenNames(settingList, form.bindingPolicy) : []"
-        :binding-label="bindingLabel(form.bindingPolicy)"
+        :binding-label="bindingLabel(copy, form.bindingPolicy)"
+        :labels="labels"
         @save-shortcut="onSaveShortcut"
         @discard="discard"
         @save="save"
@@ -443,14 +460,15 @@
       ref="drawerEl"
       :setting-list="settingList"
       :defaults="saved"
+      :labels="labels"
       @submit="commitDraft"
     />
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete deployment setting"
+      :title="copy.deleteTitle"
       :description="deleteDescription"
-      confirm-label="Delete"
+      :confirm-label="copy.delete"
       size="small"
       @confirm="remove"
     />
