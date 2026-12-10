@@ -324,7 +324,8 @@ export const RESOURCE_COPY = {
     'Which shared configuration each of this resource’s environments publishes with, linked automatically by deployment policy.',
   manageDeploymentSettings: 'Manage deployment settings',
   deploymentSettingsInfo:
-    'Deployment Settings centralize the services, policies and error pages that environments share. Every environment a domain answers in is linked to one automatically, matching that environment’s deployment policy.',
+    'Deployment Settings centralize the services, policies and error pages that environments share. ' +
+    'Every environment a domain answers in is linked to one automatically, matching that environment’s deployment policy.',
   linkedAutomatically: 'Linked automatically',
   deploymentSettingsPolicyOnly: (policy: string) =>
     `Only ${policy} Deployment Settings can be linked to this environment.`,
