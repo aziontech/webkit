@@ -1,224 +1,254 @@
-import type { SelectOptionItem } from '@aziontech/ui/select'
+import type { RuleBuilderTextKey } from './rule-builder-copy'
 
-type ArgumentInput = { field: string; placeholder: string; label: string }
+type ArgumentInput = {
+  field: string
+  placeholderKey: RuleBuilderTextKey
+  labelKey: RuleBuilderTextKey
+}
 export type BehaviorArgument =
   | ({ kind: 'text' } & ArgumentInput)
-  | { kind: 'select'; field: string; source: string; label: string }
+  | { kind: 'select'; field: string; source: string; labelKey: RuleBuilderTextKey }
   | { kind: 'group'; fields: ArgumentInput[] }
 type BehaviorDefinition = {
   value: string
-  label: string
+  labelKey: RuleBuilderTextKey
   phases: string[]
   argument: BehaviorArgument | null
 }
 export type Condition = { variable: string; id: string; operator: string; argument: string }
 export type RuleBehavior = { type: string; id: string; [field: string]: string }
 
-export const PHASES = [
-  {
-    value: 'request',
-    label: 'Request phase',
-    description: 'Configure the requests the service receives.'
-  },
-  {
-    value: 'response',
-    label: 'Response phase',
-    description: 'Configure the responses sent back to clients.'
-  }
+export const PHASES: {
+  value: string
+  labelKey: RuleBuilderTextKey
+  descriptionKey: RuleBuilderTextKey
+}[] = [
+  { value: 'request', labelKey: 'phaseRequest', descriptionKey: 'phaseRequestDescription' },
+  { value: 'response', labelKey: 'phaseResponse', descriptionKey: 'phaseResponseDescription' }
 ]
-export const OPERATORS = [
-  { value: 'is-equal', label: 'is equal' },
-  { value: 'is-not-equal', label: 'is not equal' },
-  { value: 'starts-with', label: 'starts with' },
-  { value: 'does-not-start-with', label: 'does not start with' },
-  { value: 'matches', label: 'matches' },
-  { value: 'does-not-match', label: 'does not match' },
-  { value: 'exists', label: 'exists' },
-  { value: 'does-not-exist', label: 'does not exist' }
+export const OPERATORS: { value: string; labelKey: RuleBuilderTextKey }[] = [
+  { value: 'is-equal', labelKey: 'operatorIsEqual' },
+  { value: 'is-not-equal', labelKey: 'operatorIsNotEqual' },
+  { value: 'starts-with', labelKey: 'operatorStartsWith' },
+  { value: 'does-not-start-with', labelKey: 'operatorDoesNotStartWith' },
+  { value: 'matches', labelKey: 'operatorMatches' },
+  { value: 'does-not-match', labelKey: 'operatorDoesNotMatch' },
+  { value: 'exists', labelKey: 'operatorExists' },
+  { value: 'does-not-exist', labelKey: 'operatorDoesNotExist' }
 ]
 export const catalog: BehaviorDefinition[] = [
   {
     value: 'add-request-cookie',
-    label: 'Add Request Cookie',
-    phases: ['request'],
-    argument: { kind: 'text', field: 'target', placeholder: 'cookie-name=value', label: 'Cookie' }
-  },
-  {
-    value: 'add-request-header',
-    label: 'Add Request Header',
+    labelKey: 'behaviorAddRequestCookie',
     phases: ['request'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'header-name: value',
-      label: 'Header'
+      placeholderKey: 'placeholderCookie',
+      labelKey: 'argumentCookie'
+    }
+  },
+  {
+    value: 'add-request-header',
+    labelKey: 'behaviorAddRequestHeader',
+    phases: ['request'],
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderHeader',
+      labelKey: 'argumentHeader'
     }
   },
   {
     value: 'add-response-cookie',
-    label: 'Add Response Cookie',
-    phases: ['response'],
-    argument: { kind: 'text', field: 'target', placeholder: 'cookie-name=value', label: 'Cookie' }
-  },
-  {
-    value: 'add-response-header',
-    label: 'Add Response Header',
+    labelKey: 'behaviorAddResponseCookie',
     phases: ['response'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'header-name: value',
-      label: 'Header'
+      placeholderKey: 'placeholderCookie',
+      labelKey: 'argumentCookie'
+    }
+  },
+  {
+    value: 'add-response-header',
+    labelKey: 'behaviorAddResponseHeader',
+    phases: ['response'],
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderHeader',
+      labelKey: 'argumentHeader'
     }
   },
   {
     value: 'apply-policy',
-    label: 'Apply Policy',
+    labelKey: 'behaviorApplyPolicy',
     phases: ['request', 'response'],
-    argument: { kind: 'select', field: 'policyId', source: 'policies', label: 'Policy' }
+    argument: { kind: 'select', field: 'policyId', source: 'policies', labelKey: 'argumentPolicy' }
   },
   {
     value: 'bypass-cache',
-    label: 'Bypass Cache',
+    labelKey: 'behaviorBypassCache',
     phases: ['request'],
     argument: null
   },
   {
     value: 'capture-match-groups',
-    label: 'Capture Match Groups',
+    labelKey: 'behaviorCaptureMatchGroups',
     phases: ['request', 'response'],
     argument: {
       kind: 'group',
       fields: [
         {
           field: 'capturedArray',
-          placeholder: 'Captured array name',
-          label: 'Captured array'
+          placeholderKey: 'placeholderCapturedArray',
+          labelKey: 'argumentCapturedArray'
         },
-        { field: 'subject', placeholder: 'Subject', label: 'Subject' },
-        { field: 'regex', placeholder: 'Regex', label: 'Regex' }
+        { field: 'subject', placeholderKey: 'placeholderSubject', labelKey: 'argumentSubject' },
+        { field: 'regex', placeholderKey: 'placeholderRegex', labelKey: 'argumentRegex' }
       ]
     }
   },
   {
     value: 'deliver',
-    label: 'Deliver',
+    labelKey: 'behaviorDeliver',
     phases: ['request', 'response'],
     argument: null
   },
   {
     value: 'deny',
-    label: 'Deny (403 Forbidden)',
+    labelKey: 'behaviorDeny',
     phases: ['request'],
     argument: null
   },
   {
     value: 'enable-gzip',
-    label: 'Enable Gzip',
+    labelKey: 'behaviorEnableGzip',
     phases: ['request', 'response'],
     argument: null
   },
   {
     value: 'filter-request-cookie',
-    label: 'Filter Request Cookie',
+    labelKey: 'behaviorFilterRequestCookie',
     phases: ['request'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'cookie-name or cookie-name=cookie-value',
-      label: 'Cookie'
+      placeholderKey: 'placeholderCookieFilter',
+      labelKey: 'argumentCookie'
     }
   },
   {
     value: 'filter-request-header',
-    label: 'Filter Request Header',
+    labelKey: 'behaviorFilterRequestHeader',
     phases: ['request'],
-    argument: { kind: 'text', field: 'target', placeholder: 'header-name', label: 'Header' }
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderHeaderFilter',
+      labelKey: 'argumentHeader'
+    }
   },
   {
     value: 'filter-response-cookie',
-    label: 'Filter Response Cookie',
+    labelKey: 'behaviorFilterResponseCookie',
     phases: ['response'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'cookie-name or cookie-name=cookie-value',
-      label: 'Cookie'
+      placeholderKey: 'placeholderCookieFilter',
+      labelKey: 'argumentCookie'
     }
   },
   {
     value: 'filter-response-header',
-    label: 'Filter Response Header',
+    labelKey: 'behaviorFilterResponseHeader',
     phases: ['response'],
-    argument: { kind: 'text', field: 'target', placeholder: 'header-name', label: 'Header' }
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderHeaderFilter',
+      labelKey: 'argumentHeader'
+    }
   },
   {
     value: 'forward-cookies',
-    label: 'Forward Cookies',
+    labelKey: 'behaviorForwardCookies',
     phases: ['request'],
     argument: null
   },
   {
     value: 'no-content',
-    label: 'No Content (204)',
+    labelKey: 'behaviorNoContent',
     phases: ['request'],
     argument: null
   },
   {
     value: 'optimize-images',
-    label: 'Optimize Images',
+    labelKey: 'behaviorOptimizeImages',
     phases: ['request'],
     argument: null
   },
   {
     value: 'redirect-http-to-https',
-    label: 'Redirect HTTP to HTTPS',
+    labelKey: 'behaviorRedirectHttpToHttps',
     phases: ['request'],
     argument: null
   },
   {
     value: 'redirect-301',
-    label: 'Redirect To (301 Moved Permanently)',
+    labelKey: 'behaviorRedirect301',
     phases: ['request', 'response'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'https://example.com${uri}',
-      label: 'Location'
+      placeholderKey: 'placeholderLocation',
+      labelKey: 'argumentLocation'
     }
   },
   {
     value: 'redirect-302',
-    label: 'Redirect To (302 Found)',
+    labelKey: 'behaviorRedirect302',
     phases: ['request', 'response'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'https://example.com${uri}',
-      label: 'Location'
+      placeholderKey: 'placeholderLocation',
+      labelKey: 'argumentLocation'
     }
   },
   {
     value: 'rewrite-request',
-    label: 'Rewrite Request',
+    labelKey: 'behaviorRewriteRequest',
     phases: ['request'],
-    argument: { kind: 'text', field: 'target', placeholder: 'URL-path', label: 'Path' }
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderPath',
+      labelKey: 'argumentPath'
+    }
   },
   {
     value: 'route-to-service',
-    label: 'Route to Service',
+    labelKey: 'behaviorRouteToService',
     phases: ['request'],
-    argument: { kind: 'select', field: 'serviceId', source: 'services', label: 'Service' }
+    argument: {
+      kind: 'select',
+      field: 'serviceId',
+      source: 'services',
+      labelKey: 'argumentService'
+    }
   },
   {
     value: 'set-cache-policy',
-    label: 'Set Cache Policy',
+    labelKey: 'behaviorSetCachePolicy',
     phases: ['request'],
     argument: {
       kind: 'select',
       field: 'cacheId',
       source: 'cache-settings',
-      label: 'Cache policy'
+      labelKey: 'argumentCachePolicy'
     }
   }
 ]
@@ -258,27 +288,5 @@ export const phaseVariables: Record<string, string[]> = {
     '${upstream_cookie_}',
     '${upstream_http_}',
     '${upstream_status}'
-  ]
-}
-export const policies = [
-  { value: '4021884', label: 'auth-check', scope: 'request' },
-  { value: '4021885', label: 'rate-limit', scope: 'request' },
-  { value: '4021886', label: 'geo-routing', scope: 'request' },
-  { value: '4021887', label: 'ab-test-split', scope: 'request' },
-  { value: '4021890', label: 'security-headers', scope: 'any' }
-]
-export const sources: Record<string, SelectOptionItem[]> = {
-  'cache-settings': [
-    { value: 'cs-default', label: 'Default Cache' },
-    { value: 'cs-static', label: 'Static Assets' }
-  ],
-  services: [
-    { value: '7710021', label: 'api-primary' },
-    { value: '7710022', label: 'static-assets' },
-    { value: '7710023', label: 'api-failover' },
-    { value: '7710024', label: 'uploads' },
-    { value: '7710025', label: 'live-events' },
-    { value: '7710026', label: 'legacy-cms' },
-    { value: '7710027', label: 'docs-static' }
   ]
 }

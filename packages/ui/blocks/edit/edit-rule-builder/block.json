@@ -26,6 +26,7 @@
     "file": "edit-rule-builder.vue"
   },
   "files": [
+    "lib/rule-builder-copy.ts",
     "sample.ts",
     "lib/rule-behavior-data.ts",
     "lib/rule-catalog.ts",

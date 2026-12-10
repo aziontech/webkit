@@ -173,4 +173,22 @@ describe('edit-rule-builder data contract', () => {
     await rerender({ rule: given, loading: false })
     await waitFor(() => expect(dialog()).toBeNull(), wait)
   })
+
+  it('rewords the drawer, its groups and behaviors through labels', async () => {
+    render(EditRuleBuilder, {
+      props: {
+        labels: {
+          addRule: 'Adicionar regra',
+          behaviorsLabel: 'Comportamentos',
+          behaviorDeliver: 'Entregar'
+        }
+      }
+    })
+    const panel = await openRuleDrawer('Adicionar regra')
+    expect(panel.querySelector('[aria-label="Comportamentos"]')).not.toBeNull()
+    expect(panel.textContent).toContain('Entregar')
+    expect(panel.textContent).toContain('Criteria')
+    await userEvent.click(buttonIn(panel, 'Cancel'))
+    await waitFor(() => expect(dialog()).toBeNull(), wait)
+  })
 })
