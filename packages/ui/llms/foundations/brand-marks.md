@@ -2,9 +2,9 @@
 
 > Client, analyst and framework marks drawn as theme-aware SVG.
 
-Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, Zoop, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.
+Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.
 
-69 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
+68 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
 
 Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](../components/hero.md), [HeroFormSection](../components/hero-form-section.md), [HeroSection](../components/hero-section.md), [Marquee](../components/marquee.md), [QuoteTabs](../components/quote-tabs.md), [SitePage](../components/site-page.md), [TemplateGallerySection](../components/template-gallery-section.md).
 
@@ -92,4 +92,3 @@ Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](.
 | `vite` | Vite | Mark |
 | `vitepress` | VitePress | Mark |
 | `vue` | Vue | Mark |
-| `zoop` | Zoop | Text wordmark (client, Azion team only) |

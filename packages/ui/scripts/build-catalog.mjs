@@ -578,7 +578,7 @@ const ASSET_KINDS = {
   brandMarks: {
     title: 'Brand marks',
     summary:
-      'Client, analyst and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, Zoop, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.',
+      'Client, analyst and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.',
     markers: ['assets/logos/marks/registry.ts'],
     registry: 'src/assets/logos/marks/registry.ts',
     unknown:

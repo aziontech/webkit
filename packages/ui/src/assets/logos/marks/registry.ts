@@ -139,8 +139,7 @@ export const brandWordmarks = {
   'g2-high-performer': 'G2 High Performer',
   'g2-leader': 'G2 Leader',
   rust: 'Rust',
-  splunk: 'Splunk',
-  zoop: 'Zoop'
+  splunk: 'Splunk'
 } satisfies Record<string, string>
 
 /** A brand whose terms do not let Azion UI ship its logo; it renders as its name in plain text. */

@@ -176,7 +176,6 @@ describe('Marquee', () => {
     ['bigquery', 'Google BigQuery'],
     ['amazon-s3', 'Amazon S3'],
     ['amazon-kinesis', 'Amazon Kinesis'],
-    ['zoop', 'Zoop'],
     ['g2-leader', 'G2 Leader'],
     ['rust', 'Rust'],
     ['datadog', 'Datadog']

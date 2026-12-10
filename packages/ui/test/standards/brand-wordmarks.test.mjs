@@ -28,7 +28,6 @@ test('every brand refused by its terms ships as a text wordmark', () => {
     'Google BigQuery',
     'Amazon S3',
     'Amazon Kinesis',
-    'Zoop',
     'G2 Leader',
     'G2 High Performer',
     'Rust',

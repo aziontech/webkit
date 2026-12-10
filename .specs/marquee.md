@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: d637045789798cde9aa74e01b470c3f4bdbe0d2a51056bbbf1e1fcd14a3de299
+checksum: e61d888020fa097af09f0cc00b6638ab669902b55e34f8d8f4ca46a74a16e839
 created: 2026-09-23
-last_updated: 2026-12-04
+last_updated: 2026-12-10
 ---
 
 # Marquee — Component Spec
@@ -39,7 +39,7 @@ An endlessly looping row of brand marks — the trust strip that names the compa
 
 ## Best practices
 
-- Name marks from the registry rather than passing artwork: the registry is what keeps one company's mark identical on every surface, and a name with no entry still renders as its own wordmark so a strip is never incomplete. A brand whose terms refuse its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, Zoop, G2 badges, Rust, Datadog in one ink) is a registered text wordmark: name it like any mark (`splunk`, `amazon-s3`) and the row writes its proper name in the same fallback type, never the raw id.
+- Name marks from the registry rather than passing artwork: the registry is what keeps one company's mark identical on every surface, and a name with no entry still renders as its own wordmark so a strip is never incomplete. A brand whose terms refuse its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, G2 badges, Rust, Datadog in one ink) is a registered text wordmark: name it like any mark (`splunk`, `amazon-s3`) and the row writes its proper name in the same fallback type, never the raw id.
 - Let `duration` derive itself. The component holds speed constant rather than duration (two seconds per mark, six per item, since a claim is read and a mark is not), so an eleven-mark strip and a thirty-mark strip advance at the same rate; pass a number only to slow one deliberately.
 - Keep `label` to the claim the row makes, not to a heading — the strip sits under a hero, and a second heading competes with the one above it.
 - The strip has one scale, the scale of the Azion site's logo row: marks are 24 px tall at their own width, one fixed gap apart. It is proof under a claim, never the loudest thing on the page, so there is no larger size.
