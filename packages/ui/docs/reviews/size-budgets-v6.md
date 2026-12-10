@@ -5834,3 +5834,5 @@ The English strings moved out of the single `src/locales/en.ts` module into one 
 The other two budgets ASSET-10 raised, `locales-console-mockup-pt-BR` and `locales-console-mockup-es` (2.75 KB, measured 2.71 KB), hold the 38 strings the rebuilt visuals added; those are opt-in catalogs a page loads whole, so the split does not shrink them. `config-provider` carries the whole English catalog and stays within its budget (16.45 KB, measured 16.45 KB; 16.40 KB before, the import list now sorted for lint).
 
 Budget-raise: console-trace-scene 78.8 KB → 78.95 KB (measured 78.90 KB): with one module per component namespace, the `copyButton` and `common` strings that the scene shares with its lazy chunks land in chunks of their own instead of the one shared `en` chunk, and each chunk adds its own gzip overhead (F12-EN-1); the seven ConsoleMockup hosts above lose 2.5 to 9.4 KB each from the same change.
+
+Budget-raise: config-provider 16.45 KB → 16.5 KB (measured 16.46 KB): the provider's English catalog gains the `fileSize` group (one string, the unknown-size placeholder of the new FileSize component, F12-FS-1); the entry had no headroom after the English split.
