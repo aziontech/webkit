@@ -3,8 +3,10 @@
   import Chart from '@aziontech/ui/chart'
   import ChartCard from '@aziontech/ui/chart-card'
   import Hint from '@aziontech/ui/hint'
+  import { computed } from 'vue'
 
   import type { DashboardSwitcherData, DashboardSwitcherView } from '../dashboard-switcher.vue'
+  import { SWITCHER_COPY, type SwitcherCopy } from '../switcher-copy'
   import type { DashboardSwitcherFormatters } from '../use-dashboard-switcher'
 
   export interface SwitcherChartsProps {
@@ -22,11 +24,17 @@
     loading: boolean
     /** A refresh is in flight over data already shown. */
     refetching: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SwitcherCopy>
   }
 
-  defineProps<SwitcherChartsProps>()
+  const props = withDefaults(defineProps<SwitcherChartsProps>(), {
+    labels: () => ({})
+  })
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
+
+  const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -56,8 +64,8 @@
           time-zone="UTC"
           :loading="loading"
           :refetching="refetching"
-          empty-title="No data in this period"
-          empty-description="Widen the period to see more."
+          :empty-title="copy.chartEmptyTitle"
+          :empty-description="copy.chartEmptyDescription"
         >
           <Chart.Grid />
           <Chart.Axis type="y" />
@@ -94,7 +102,7 @@
           :items="data?.breakdown ?? []"
           :format-value="formatters[breakdown.format]"
           :loading="loading"
-          empty-title="No data in this period"
+          :empty-title="copy.chartEmptyTitle"
           :aria-label="breakdown.title"
         />
       </ChartCard.Content>

@@ -30,6 +30,7 @@
   },
   "files": [
     "sample.ts",
+    "switcher-copy.ts",
     "use-dashboard-switcher.ts",
     "parts/switcher-charts.vue",
     "parts/switcher-controls.vue",

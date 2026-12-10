@@ -4,6 +4,7 @@ import { useLocale } from '@aziontech/ui/use-locale'
 import { computed, type ComputedRef, type Ref, watch } from 'vue'
 
 import type { DashboardSwitcherFormat, DashboardSwitcherPeriod } from './dashboard-switcher.vue'
+import type { SwitcherCopy } from './switcher-copy'
 
 /** One formatter per figure format. */
 export type DashboardSwitcherFormatters = Record<DashboardSwitcherFormat, (value: number) => string>
@@ -23,52 +24,70 @@ export interface UseDashboardSwitcherOptions {
   period: Ref<DashboardSwitcherPeriod>
   /** The filter menu model, kept in step with the period. */
   filters: Ref<FilterMenuModel>
+  /** The block copy the period, quarter and filter labels read. */
+  copy: () => SwitcherCopy
 }
 
 export interface UseDashboardSwitcherReturn {
   /** The quarters a view with its own period offers. */
-  quarters: ToggleGroupOption[]
+  quarters: ComputedRef<ToggleGroupOption[]>
   /** The fields of the period filter. */
-  filterFields: FilterMenuField[]
+  filterFields: ComputedRef<FilterMenuField[]>
   /** The selected period. */
   periodInfo: ComputedRef<DashboardSwitcherPeriodInfo>
   /** One formatter per figure format. */
   formatters: DashboardSwitcherFormatters
 }
 
-const periods: DashboardSwitcherPeriodInfo[] = [
-  { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
-  { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
-  { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
-  { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
-]
+const PERIOD_LABEL_KEYS = {
+  '1h': 'period1h',
+  '24h': 'period24h',
+  '7d': 'period7d',
+  '30d': 'period30d'
+} as const satisfies Record<DashboardSwitcherPeriod, keyof SwitcherCopy>
+
+const COMPARISON_KEYS = {
+  '1h': 'comparison1h',
+  '24h': 'comparison24h',
+  '7d': 'comparison7d',
+  '30d': 'comparison30d'
+} as const satisfies Record<DashboardSwitcherPeriod, keyof SwitcherCopy>
+
+const periodValues = Object.keys(PERIOD_LABEL_KEYS) as DashboardSwitcherPeriod[]
 
 const defaultPeriod: DashboardSwitcherPeriod = '24h'
 
-const quarters: ToggleGroupOption[] = [
-  { label: 'Q2 2026', value: 'q2' },
-  { label: 'Q3 2026', value: 'q3' },
-  { label: 'Q4 2026', value: 'q4' }
+const periodsOf = (copy: SwitcherCopy): DashboardSwitcherPeriodInfo[] =>
+  periodValues.map((value) => ({
+    value,
+    label: copy[PERIOD_LABEL_KEYS[value]],
+    comparison: copy[COMPARISON_KEYS[value]]
+  }))
+
+const quartersOf = (copy: SwitcherCopy): ToggleGroupOption[] => [
+  { label: copy.quarterQ2, value: 'q2' },
+  { label: copy.quarterQ3, value: 'q3' },
+  { label: copy.quarterQ4, value: 'q4' }
 ]
 
-const filterFields: FilterMenuField[] = [
+const filterFieldsOf = (copy: SwitcherCopy): FilterMenuField[] => [
   {
     id: 'period',
-    label: 'Period',
+    label: copy.period,
     type: 'single',
-    options: periods.map((entry) => ({ value: entry.value, label: entry.label }))
+    options: periodsOf(copy).map((entry) => ({ value: entry.value, label: entry.label }))
   }
 ]
 
 const pickedPeriod = (model: FilterMenuModel): DashboardSwitcherPeriod => {
   const picked = model['period']?.[0]
-  return periods.find((entry) => entry.value === picked)?.value ?? defaultPeriod
+  return periodValues.find((value) => value === picked) ?? defaultPeriod
 }
 
 export function useDashboardSwitcher(
   options: UseDashboardSwitcherOptions
 ): UseDashboardSwitcherReturn {
-  const { period, filters } = options
+  const { period, filters, copy } = options
 
   watch(filters, (next) => {
     const picked = pickedPeriod(next)
@@ -78,9 +97,12 @@ export function useDashboardSwitcher(
   watch(period, (next) => {
     if (pickedPeriod(filters.value) !== next) filters.value = { ...filters.value, period: [next] }
   })
+  const periods = computed(() => periodsOf(copy()))
   const periodInfo = computed(
-    () => periods.find((entry) => entry.value === period.value) ?? periods[1]
+    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]
   )
+  const quarters = computed(() => quartersOf(copy()))
+  const filterFields = computed(() => filterFieldsOf(copy()))
 
   const { formatNumber } = useLocale()
   const fixed = (value: number, digits: number) =>
