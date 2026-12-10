@@ -53,6 +53,7 @@ export interface UseCodeEditorMonacoOptions {
     describedBy: Reading<string>
     invalid: Reading<boolean>
     disabled: Reading<boolean>
+    keyShortcuts: Reading<string>
   }
   ready: (editor: unknown) => void
   failed: (error: unknown) => void
@@ -63,7 +64,8 @@ const a11yOf = (options: UseCodeEditorMonacoOptions): MonacoA11y => ({
   id: options.a11y.id.value,
   describedBy: options.a11y.describedBy.value,
   invalid: options.a11y.invalid.value,
-  disabled: options.a11y.disabled.value
+  disabled: options.a11y.disabled.value,
+  keyShortcuts: options.a11y.keyShortcuts.value
 })
 
 async function load(loader: () => Promise<CodeEditorMonacoModule>): Promise<CodeEditorMonaco> {

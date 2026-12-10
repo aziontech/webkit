@@ -6,6 +6,7 @@ export interface MonacoA11y {
   describedBy: string
   invalid: boolean
   disabled: boolean
+  keyShortcuts: string
 }
 
 /** Where the caret and the scroll stood, and whether the editor held focus. */
@@ -30,6 +31,7 @@ export function applyMonacoA11y(editor: CodeEditorMonacoEditor | null, a11y: Mon
   if (a11y.id) input.id = a11y.id
   setOrRemove(input, 'aria-describedby', a11y.describedBy)
   setOrRemove(input, 'aria-invalid', a11y.invalid ? 'true' : null)
+  setOrRemove(input, 'aria-keyshortcuts', a11y.keyShortcuts)
   input.tabIndex = a11y.disabled ? -1 : 0
 }
 
