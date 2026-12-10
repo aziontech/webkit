@@ -115,6 +115,7 @@ Then delete `sample.ts`; the variants are the only files that import it.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `async-submit-copy.ts`; pass `labels` with any key (`{ redeploy: 'Reimplantar' }`) to replace it.
 - **Page heading:** names the action and the resource, sentence case: `Deploy web-app`. Lead: the static purpose only, `Builds acme/web-app and publishes it to production.`; the timing and that the user may leave are said once, in the empty state, and the running and outcome states carry their own lines.
 - **Status tag:** one or two words: `Idle`, `Deploying`, `Failed`, `Deployed`.
 - **Empty state:** title states the fact, description says what to do: `No deployment running` / `Start one above. It takes about half a minute.`

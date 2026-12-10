@@ -25,7 +25,12 @@
     "name": "Idle",
     "file": "state-async-submit.vue"
   },
-  "files": ["sample.ts", "parts/deployment-logs-card.vue", "use-state-async-submit.ts"],
+  "files": [
+    "sample.ts",
+    "parts/deployment-logs-card.vue",
+    "use-state-async-submit.ts",
+    "async-submit-copy.ts"
+  ],
   "variants": [
     {
       "name": "Running",

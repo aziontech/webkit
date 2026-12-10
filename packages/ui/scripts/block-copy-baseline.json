@@ -3,7 +3,6 @@
   "ai/ai-chat",
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
-  "state/state-async-submit",
   "state/state-form-validation",
   "view/view-card",
   "view/view-events-explorer",

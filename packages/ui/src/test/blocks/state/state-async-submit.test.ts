@@ -4,6 +4,7 @@ import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import AsyncSubmit from '../../../../blocks/state/state-async-submit/state-async-submit.vue'
 import AsyncSubmitFailed from '../../../../blocks/state/state-async-submit/variants/error.vue'
 import AsyncSubmitSucceeded from '../../../../blocks/state/state-async-submit/variants/success.vue'
 import { useToastRegion } from '../../toast-region'
@@ -67,5 +68,19 @@ describe('state/state-async-submit outcome', () => {
     setVisibility('hidden')
     render(AsyncSubmitFailed)
     await waitFor(() => expect(toastsSaying("wasn't deployed").length).toBe(1))
+  })
+})
+
+describe('state/state-async-submit labels', () => {
+  it('rewords its page through labels', () => {
+    const view = render(AsyncSubmit, {
+      props: {
+        error: 'The build failed.',
+        labels: { redeploy: 'Reimplantar', statusFailed: 'Falhou' }
+      }
+    })
+    expect(view.getByRole('button', { name: 'Reimplantar' })).toBeTruthy()
+    expect(view.getByTestId('state-async-submit__status').textContent).toContain('Falhou')
+    expect(view.getByRole('button', { name: 'Edit' })).toBeTruthy()
   })
 })
