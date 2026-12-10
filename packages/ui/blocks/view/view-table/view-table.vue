@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
@@ -23,7 +24,6 @@
   } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
-  import CollectionControls from './parts/collection-controls.vue'
   import ResourceRowActions from './parts/resource-row-actions.vue'
   import { sampleResources } from './sample'
 
@@ -132,7 +132,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     refresh,
     error: fetchError,
@@ -155,6 +154,8 @@
     },
     url: true
   })
+
+  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
 
   const failure = computed(() =>
     props.error || fetchError.value ? props.error || 'The resources could not load.' : ''
@@ -252,7 +253,7 @@
             label="Filter resources"
             :loading="loading || fetching"
             :disabled="blocked"
-            :download-disabled="blocked || !matchingItems.length"
+            :download-scope="downloadScope"
             @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />

@@ -1,0 +1,19 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "The controls row bound to `useCollection` in client mode: the property filter, Refresh, Download CSV (writes every match through the table's `exportCsv`) and the preferences cog.",
+   "file": "examples/collection-controls/default.vue"
+  },
+  {
+   "name": "Server",
+   "summary": "`useCollection` in server mode: `download-scope=\"page\"` labels Download \"Download this page as CSV\", and `filterable-keys` keeps Owner out of the suggestions and names it in a note under the row.",
+   "file": "examples/collection-controls/server.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "`loading` spins Refresh while a request runs; Download stays enabled.",
+   "file": "examples/collection-controls/loading.vue"
+  }
+ ]
+}

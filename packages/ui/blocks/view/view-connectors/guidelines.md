@@ -19,9 +19,9 @@ The Connectors screens of the console: the list of connectors and the page that 
 
 Medium `PageHeader` with the definition's plural noun (Connectors) and description, the outlined medium Documentation (opens in a new tab) and the primary medium Create connector at the same height. While the list is empty the heading hides its own Create; the empty card holds the only one.
 
-### B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
+### B. Controls row — `CollectionControls` (required)
 
-`parts/connector-list-controls.vue`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter connectors over Name, Type, Status and Target (Type and Status suggest their values by label: HTTP, Object Storage, Live Ingest; Active, Inactive), then Refresh, Download CSV and `CollectionPreferences`, every control medium.
+`CollectionControls`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter connectors over Name, Type, Status and Target (Type and Status suggest their values by label: HTTP, Object Storage, Live Ingest; Active, Inactive), then Refresh, Download CSV and `CollectionPreferences`, every control medium.
 
 ### C. Connectors table — `Card`, `DataTable`, `DataTablePagination` (required)
 

@@ -225,7 +225,6 @@ test('add copies the block data files beside the SFC and points every local impo
       primary,
       shipped('view-table.vue')
         .replace("'./sample'", "'./view-table.sample'")
-        .replace("'./parts/collection-controls.vue'", "'./view-table-collection-controls.vue'")
         .replace("'./parts/resource-row-actions.vue'", "'./view-table-resource-row-actions.vue'")
     )
     assert.equal(
@@ -239,14 +238,12 @@ test('add copies the block data files beside the SFC and points every local impo
     assert.deepEqual(
       files.map((f) => [f.path, f.variant, f.imports]),
       [
-        ['src/views/view-table-collection-controls.vue', 'Data', undefined],
         [
           'src/views/view-table-deployments-page.vue',
           'Data',
           {
             '../lib/deployments': './view-table.deployments',
             '../sample': './view-table.sample',
-            './collection-controls.vue': './view-table-collection-controls.vue',
             './deployments-table.vue': './view-table-deployments-table.vue'
           }
         ],
@@ -272,7 +269,6 @@ test('add copies the block data files beside the SFC and points every local impo
           'src/views/view-table.vue',
           'Default',
           {
-            './parts/collection-controls.vue': './view-table-collection-controls.vue',
             './parts/resource-row-actions.vue': './view-table-resource-row-actions.vue',
             './sample': './view-table.sample'
           }
@@ -305,7 +301,6 @@ test('add renames the data files after a --dest name', () => {
         'src/screens/Resources.vue',
         'src/screens/Resources.deployments.ts',
         'src/screens/Resources.sample-fetch.ts',
-        'src/screens/ResourcesCollectionControls.vue',
         'src/screens/ResourcesDeploymentsPage.vue',
         'src/screens/ResourcesDeploymentsTable.vue',
         'src/screens/ResourcesResourceRowActions.vue',
@@ -313,7 +308,6 @@ test('add renames the data files after a --dest name', () => {
       ]
     )
     assert.deepEqual(r.json.files[0].imports, {
-      './parts/collection-controls.vue': './ResourcesCollectionControls.vue',
       './parts/resource-row-actions.vue': './ResourcesResourceRowActions.vue',
       './sample': './Resources.sample'
     })

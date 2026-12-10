@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -11,7 +12,6 @@
 
   import { type Deployment, deploymentColumns, deploymentProperties } from '../lib/deployments'
   import { deploymentsReferenceTime, sampleDeployments } from '../sample'
-  import CollectionControls from './collection-controls.vue'
   import DeploymentsTable from './deployments-table.vue'
 
   const items = ref<Deployment[]>(sampleDeployments)
@@ -22,7 +22,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     loading: fetching
   } = useCollection({
@@ -130,8 +129,7 @@
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
             label="Filter deployments"
-            :loading="loading"
-            :download-disabled="!matchingItems.length"
+            :loading="loading || fetching"
             @refresh="refresh"
             @download="exportCsv"
           />

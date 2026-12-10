@@ -1,12 +1,12 @@
 # ViewCustomPages (`view/view-custom-pages`)
 
-> The Custom Pages screens of the console, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with its own columns: a medium `PageHeader` (Custom Pages, its one-line description, the outlined medium Documentation and the primary medium Create custom page), the controls row (`PropertyFilter` over Name, Status and Connector, Refresh, Download CSV and `CollectionPreferences`), and a flush `Card` holding a borderless `DataTable` on `useCollection`: Name as a `TableCellLink`, Status as `TableCellStatus`, the status codes each set replaces as `TableCellTags` with `+N`, the connector that serves them as a `TableCellLink` to Connectors, a hidden ID and Last modified as `TableCellTime`; the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` with the definition's sentence of consequence. Loading, failed load with Retry, no match with Clear filters and the empty card with the only Create custom page follow `view/view-table`. The form (`parts/custom-page-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create custom page, Escape cancels through the unsaved-changes guard), and settings, titled with the set's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Two `SettingsGroup` bands: General (Name and Active) and Pages, an `AttributeEditor` with one row per status code: the code (a `Select` of the error codes plus Any other error), the connector that serves the file (a `Select` of the account's connectors), the path, the edge cache TTL and an optional response code that replaces the one the visitor receives. A repeated code, a relative path or a missing connector turn the row invalid after a save press, with a `FieldError` under the band and focus on the first; the block emits `submit` with the typed values.
+> The Custom Pages screens of the console, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with its own columns: a medium `PageHeader` (Custom Pages, its one-line description, the outlined medium Documentation and the primary medium Create custom page), the `CollectionControls` row (its filter over Name, Status and Connector, Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection`: Name as a `TableCellLink`, Status as `TableCellStatus`, the status codes each set replaces as `TableCellTags` with `+N`, the connector that serves them as a `TableCellLink` to Connectors, a hidden ID and Last modified as `TableCellTime`; the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` with the definition's sentence of consequence. Loading, failed load with Retry, no match with Clear filters and the empty card with the only Create custom page follow `view/view-table`. The form (`parts/custom-page-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create custom page, Escape cancels through the unsaved-changes guard), and settings, titled with the set's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Two `SettingsGroup` bands: General (Name and Active) and Pages, an `AttributeEditor` with one row per status code: the code (a `Select` of the error codes plus Any other error), the connector that serves the file (a `Select` of the account's connectors), the path, the edge cache TTL and an optional response code that replaces the one the visitor receives. A repeated code, a relative path or a missing connector turn the row invalid after a save press, with a `FieldError` under the band and focus on the first; the block emits `submit` with the typed values.
 
 - Surface: app
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, [Tag](../../components/tag.md), `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-azion-resources`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -32,9 +32,9 @@ The Custom Pages screens of the console: the list of custom pages and the page t
 
 Medium `PageHeader` with the definition's plural noun (Custom Pages) and description, the outlined medium Documentation (opens in a new tab) and the primary medium Create custom page. While the list is empty the heading hides its own Create; the empty card holds the only one.
 
-### B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
+### B. Controls row — `CollectionControls` (required)
 
-`parts/custom-page-list-controls.vue`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter custom pages over Name, Status and Connector, then Refresh, Download CSV and `CollectionPreferences`.
+`CollectionControls`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter custom pages over Name, Status and Connector, then Refresh, Download CSV and `CollectionPreferences`.
 
 ### C. Custom pages table — `Card`, `DataTable`, `DataTablePagination` (required)
 
@@ -203,6 +203,7 @@ Each variant is the same screen in another state: `get_block("view/view-custom-p
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
@@ -230,7 +231,6 @@ Each variant is the same screen in another state: `get_block("view/view-custom-p
     customPageResource as definition,
     customPageStatusLabel
   } from './lib/custom-page-resource'
-  import CustomPageListControls from './parts/custom-page-list-controls.vue'
   import CustomPageRowActions from './parts/custom-page-row-actions.vue'
   import { sampleCustomPages } from './sample'
 
@@ -331,7 +331,6 @@ Each variant is the same screen in another state: `get_block("view/view-custom-p
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     refresh,
     error: fetchError,
@@ -358,6 +357,8 @@ Each variant is the same screen in another state: `get_block("view/view-custom-p
     },
     url: true
   })
+
+  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
 
   const failure = computed(() =>
     props.error || fetchError.value
@@ -448,13 +449,13 @@ Each variant is the same screen in another state: `get_block("view/view-custom-p
         </template>
       </PageHeader>
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <CustomPageListControls
+        <CollectionControls
           :property-filter-props="propertyFilterProps"
           :preferences-props="preferencesProps"
           :label="`Filter ${noun.pluralLower}`"
           :loading="loading || fetching"
           :disabled="blocked"
-          :download-disabled="blocked || !matchingItems.length"
+          :download-scope="downloadScope"
           @refresh="(event: MouseEvent) => reload(event, 'refresh')"
           @download="exportCsv"
         />
@@ -827,94 +828,6 @@ export const copyCustomPage = (values: ViewCustomPagesFormValues) => ({
   ...values,
   pages: values.pages.map((entry) => ({ ...entry }))
 })
-```
-
-## `parts/custom-page-list-controls.vue`
-
-```ts
-<script setup lang="ts">
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
-  import IconButton from '@aziontech/ui/icon-button'
-  import PropertyFilter from '@aziontech/ui/property-filter'
-  import Tooltip from '@aziontech/ui/tooltip'
-  import type {
-    CollectionPreferencesProps,
-    CollectionPropertyFilterProps
-  } from '@aziontech/ui/use-collection'
-
-  export interface ViewCustomPagesListControlsProps {
-    /** The `propertyFilterProps` of `useCollection`, bound to the filter. */
-    propertyFilterProps: CollectionPropertyFilterProps
-    /** The `preferencesProps` of `useCollection`, bound to the preferences dialog. */
-    preferencesProps: CollectionPreferencesProps
-    /** The filter's placeholder and accessible name: Filter custom pages. */
-    label: string
-    /** A request is in flight: Refresh spins. */
-    loading?: boolean
-    /** The list cannot be filtered yet (first load, failed load). */
-    disabled?: boolean
-    /** Nothing matches, so there is nothing to download. */
-    downloadDisabled?: boolean
-  }
-
-  withDefaults(defineProps<ViewCustomPagesListControlsProps>(), {
-    loading: false,
-    disabled: false,
-    downloadDisabled: false
-  })
-
-  const emit = defineEmits<{
-    refresh: [event: MouseEvent]
-    download: [event: MouseEvent]
-  }>()
-</script>
-
-<template>
-  <header class="flex items-start gap-(--layout-group-gap)">
-    <div class="flex min-w-0 grow">
-      <PropertyFilter
-        v-bind="propertyFilterProps"
-        :show-clear="loading || propertyFilterProps.totalCount > 0"
-        :placeholder="label"
-        :aria-label="label"
-        :disabled="disabled"
-      />
-    </div>
-    <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-      <Tooltip
-        content="Refresh"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-refresh"
-          variant="outline"
-          size="medium"
-          :loading="loading"
-          aria-label="Refresh"
-          @click="(event: MouseEvent) => emit('refresh', event)"
-        />
-      </Tooltip>
-      <Tooltip
-        content="Download CSV"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-download"
-          variant="outline"
-          size="medium"
-          :disabled="downloadDisabled"
-          aria-label="Download CSV"
-          @click="(event: MouseEvent) => emit('download', event)"
-        />
-      </Tooltip>
-      <CollectionPreferences
-        v-bind="preferencesProps"
-        title="Table preferences"
-        :disabled="disabled"
-      />
-    </div>
-  </header>
-</template>
 ```
 
 ## `parts/custom-page-row-actions.vue`

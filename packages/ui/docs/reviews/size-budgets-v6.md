@@ -5967,3 +5967,12 @@ Budget-raise: recognition-marquee-section 21.5 KB → 23.5 KB (measured 23.43 KB
 The package shrinks by 10.1%: the block and component pages under `llms/` name the shipped `blocks/` and `examples/` files instead of repeating their code (F12-PS-1); the docs site still serves them with the code inline. Measured with `npm pack --dry-run --ignore-scripts`: unpacked 38,609,670 → 34,721,343 bytes, packed 9,762,206 → 8,874,003 bytes.
 
 Package unpacked size 38,610,000 → 35,420,000 bytes and packed 9,815,000 → 9,050,000 bytes (measured 34,721,343 and 8,874,003): a lowered budget with about 2% of room, so a few new blocks fit without a raise (F12-PS-2).
+Budget-raise: unpacked package 38,410,000 → 38,750,000 bytes (measured 38,730,628): lane blocks-net (F12-BN-1) adds two blocks, `view/view-connectors` (about 186 KB: 83 KB of block source, its 82 KB llms page, its catalog entry and its share of `catalog.json` and `llms-full.txt`) and `view/view-custom-pages` (about 148 KB: 64 KB of source, its 64 KB llms page and the same shares). Each is above the 120 KB a new block may take without review (R4-OD-3), so this raise needs review: both blocks hold the list and the full create and settings page of a console product, as `edit/edit-resource` (237 KB of source) does.
+
+## Phase 1-2, lane collection-controls (2026-12-10)
+
+Budget-raise: new entry collection-controls 54 KB (measured 53.59 KB, entry and its static imports: PropertyFilter, CollectionPreferences with its dialog and drawer, IconButton; the tooltip is a lazy chunk): the controls row four blocks copied becomes one public part (DECISIONS F12-CO-1).
+
+Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.49 KB), locales-pt-BR 14.85 KB → 14.95 KB (measured 14.90 KB), locales-es 15 KB → 15.1 KB (measured 15.03 KB): the six `collectionControls` strings (Download CSV, its page-only and unavailable reasons, and the note naming the properties a server cannot filter) in the three catalogs (DECISIONS F12-CO-3).
+
+Budget-raise: unpacked package 38,750,000 → 38,775,000 bytes (measured 38,762,005): the CollectionControls component, its four examples, its catalog and llms pages and the six strings in three catalogs, net of the three block parts it replaces. Under the 120 KB a new part may take without review (R4-OD-3).

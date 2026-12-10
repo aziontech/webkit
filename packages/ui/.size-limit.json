@@ -137,6 +137,12 @@
     "entryOnly": true
   },
   {
+    "name": "collection-controls",
+    "path": "src/components/data/collection-controls/collection-controls.vue",
+    "limit": "54 KB",
+    "entryOnly": true
+  },
+  {
     "name": "collection-preferences",
     "path": "src/components/data/collection-preferences/collection-preferences.vue",
     "limit": "35.25 KB"
@@ -1191,7 +1197,7 @@
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "15 KB"
+    "limit": "15.1 KB"
   },
   {
     "name": "locales-console-mockup-pt-BR",

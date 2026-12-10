@@ -59,7 +59,6 @@
  "fileSources": [
   "sample.ts",
   "lib/connector-resource.ts",
-  "parts/connector-list-controls.vue",
   "parts/connector-row-actions.vue",
   "parts/connector-form.vue",
   "parts/connector-general-group.vue",

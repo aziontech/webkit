@@ -26,6 +26,7 @@ import { citation } from './en/citation'
 import { clientStoryColumnsSection } from './en/client-story-columns-section'
 import { codeBlock } from './en/code-block'
 import { codeEditor } from './en/code-editor'
+import { collectionControls } from './en/collection-controls'
 import { collectionPreferences } from './en/collection-preferences'
 import { combobox } from './en/combobox'
 import { command } from './en/command'
@@ -200,6 +201,7 @@ export {
   clientStoryColumnsSection,
   codeBlock,
   codeEditor,
+  collectionControls,
   collectionPreferences,
   combobox,
   command,
@@ -375,6 +377,7 @@ export const en = {
   clientStoryColumnsSection,
   codeBlock,
   codeEditor,
+  collectionControls,
   collectionPreferences,
   combobox,
   command,
