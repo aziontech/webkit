@@ -51,7 +51,7 @@ Each layer catches what the previous one missed: hooks stop AI-generated drift a
 
 ## 2. ESLint — correctness linting
 
-**Config:** single **flat config** (ESLint 9) at the repo root, [`eslint.config.js`](../../eslint.config.js). `packages/ui/eslint.config.js` just re-exports it — one ruleset, no per-package drift.
+**Config:** single **flat config** (ESLint 10) at the repo root, [`eslint.config.js`](../../eslint.config.js). `packages/ui/eslint.config.js` just re-exports it — one ruleset, no per-package drift.
 
 ### 2.1 Parser chain
 
@@ -66,15 +66,15 @@ flowchart LR
 
 ### 2.2 The plugins, and what each one is for
 
-| Plugin                              | Job                                                                                       |
-| ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| `@eslint/js` (recommended)          | the ESLint core baseline — syntax errors, unreachable code, `no-undef`, etc.              |
-| `eslint-plugin-vue`                 | Vue 3 SFC correctness: template mistakes, props/emits contracts, computed purity          |
-| `@typescript-eslint`                | TypeScript-aware rules replacing the JS equivalents (`no-unused-vars`, `no-explicit-any`) |
-| `eslint-plugin-vuejs-accessibility` | WCAG checks inside Vue templates (the static complement to axe-core in the test suite)    |
-| `eslint-plugin-import`              | import hygiene — position, duplicates; resolves paths through `tsconfig.json`             |
-| `eslint-plugin-simple-import-sort`  | deterministic, auto-fixable import/export ordering — kills "import shuffle" diff noise    |
-| `eslint-plugin-unused-imports`      | registered in the config, **no rule currently enabled** (see §10 Observations)            |
+| Plugin                              | Job                                                                                                                                                                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@eslint/js` (recommended)          | the ESLint core baseline — syntax errors, unreachable code, `no-undef`, etc.                                                                                                                                     |
+| `eslint-plugin-vue`                 | Vue 3 SFC correctness: template mistakes, props/emits contracts, computed purity                                                                                                                                 |
+| `@typescript-eslint`                | TypeScript-aware rules replacing the JS equivalents (`no-unused-vars`, `no-explicit-any`)                                                                                                                        |
+| `eslint-plugin-vuejs-accessibility` | WCAG checks inside Vue templates (the static complement to axe-core in the test suite)                                                                                                                           |
+| `eslint-plugin-import-x`            | import hygiene — position, duplicates; resolves paths through `tsconfig.json`; registered under the `import/` prefix, so the rule ids stay `import/first`, `import/no-duplicates`, `import/newline-after-import` |
+| `eslint-plugin-simple-import-sort`  | deterministic, auto-fixable import/export ordering — kills "import shuffle" diff noise                                                                                                                           |
+| `eslint-plugin-unused-imports`      | registered in the config, **no rule currently enabled** (see §10 Observations)                                                                                                                                   |
 
 ### 2.3 The rules that shape the codebase
 
@@ -83,7 +83,7 @@ flowchart LR
 | Rule                                                                                                                                                                                                                    | Effect                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `vue/component-definition-name-casing: PascalCase` · `vue/component-name-in-template-casing: PascalCase`                                                                                                                | one naming convention on both sides — matches the repo-wide "one name, everywhere" rule (`<Skeleton>`, never `<skeleton>`) |
-| `vue/component-tags-order: script[setup] → template → style`                                                                                                                                                            | every SFC reads in the same order                                                                                          |
+| `vue/block-order: script[setup] → template → style`                                                                                                                                                                     | every SFC reads in the same order                                                                                          |
 | `vue/require-default-prop`                                                                                                                                                                                              | every optional prop declares its default — the spec's Props table made executable                                          |
 | `vue/require-explicit-emits`                                                                                                                                                                                            | no undeclared events; the emit surface is always visible in the component's contract                                       |
 | `vue/no-mutating-props` (`shallowOnly: false`)                                                                                                                                                                          | props are read-only all the way down — state flows via `v-model` / events                                                  |
@@ -304,20 +304,20 @@ Honest footnotes worth a slide (all low-risk, none affect CI):
 
 ## 11. Tooling versions
 
-| Tool                                                       | Version                    | Role                       |
-| ---------------------------------------------------------- | -------------------------- | -------------------------- |
-| eslint / @eslint/js                                        | ^9.39.3                    | core linter, flat config   |
-| eslint-plugin-vue                                          | ^9                         | Vue SFC rules              |
-| @typescript-eslint (plugin + parser)                       | ^8.58.2                    | TS rules & parsing         |
-| vue-eslint-parser                                          | ^10.4.0                    | SFC/template parsing       |
-| eslint-plugin-vuejs-accessibility                          | ^2.5.0                     | static a11y                |
-| eslint-plugin-import / simple-import-sort / unused-imports | ^2.32.0 / ^13.0.0 / ^4.4.1 | import hygiene             |
-| prettier                                                   | ^3.8.1                     | formatting                 |
-| stylelint (+ standard-scss, recommended-vue, order)        | ^17.7.0                    | CSS/SCSS linting           |
-| @commitlint/cli                                            | ^21.0.2                    | commit contract            |
-| husky / lint-staged                                        | ^9.1.7 / ^16.4.0           | git-hook orchestration     |
-| vue-tsc                                                    | ^3.2.5                     | Vue-aware type checking    |
-| type-coverage                                              | ^2.29.7                    | ≥95% typed-expression gate |
+| Tool                                                         | Version                    | Role                       |
+| ------------------------------------------------------------ | -------------------------- | -------------------------- |
+| eslint / @eslint/js                                          | ^10.16.0 / ^10.0.1         | core linter, flat config   |
+| eslint-plugin-vue                                            | ^10.13.0                   | Vue SFC rules              |
+| @typescript-eslint (plugin + parser)                         | ^8.75.0                    | TS rules & parsing         |
+| vue-eslint-parser                                            | ^10.5.1                    | SFC/template parsing       |
+| eslint-plugin-vuejs-accessibility                            | ^2.6.3                     | static a11y                |
+| eslint-plugin-import-x / simple-import-sort / unused-imports | ^4.19.0 / ^13.0.0 / ^4.4.1 | import hygiene             |
+| prettier                                                     | ^3.8.1                     | formatting                 |
+| stylelint (+ standard-scss, recommended-vue, order)          | ^17.7.0                    | CSS/SCSS linting           |
+| @commitlint/cli                                              | ^21.0.2                    | commit contract            |
+| husky / lint-staged                                          | ^9.1.7 / ^16.4.0           | git-hook orchestration     |
+| vue-tsc                                                      | ^3.2.5                     | Vue-aware type checking    |
+| type-coverage                                                | ^2.29.7                    | ≥95% typed-expression gate |
 
 ---
 

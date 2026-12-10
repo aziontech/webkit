@@ -172,7 +172,7 @@ const RAW_COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/
 export function rawColourStylesheets(projectDir) {
   const found = []
   const walk = (rel) => {
-    let entries = []
+    let entries
     try {
       entries = readdirSync(join(projectDir, rel), { withFileTypes: true })
     } catch {

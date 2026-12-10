@@ -16,17 +16,22 @@ export const DEP_VERSIONS = {
   '@aziontech/ui': `^${OWN.version}`,
   '@aziontech/theme': OWN.peerDependencies['@aziontech/theme'],
   '@aziontech/icons': OWN.peerDependencies['@aziontech/icons'],
-  eslint: '^9.39.3',
+  eslint: '^10.16.0',
   stylelint: '^17.7.0',
-  'vue-eslint-parser': '^10.4.0',
-  'eslint-plugin-vuejs-accessibility': '^2.5.0',
-  '@typescript-eslint/parser': '^8.58.2',
+  'vue-eslint-parser': '^10.5.1',
+  'eslint-plugin-vuejs-accessibility': '^2.6.3',
+  '@typescript-eslint/parser': '^8.75.0',
   'postcss-html': '^1.8.1',
   'postcss-scss': '^4.0.9',
   husky: '^9.1.7'
 }
 
 export const DEP_VERSION = (dep) => DEP_VERSIONS[dep]
+
+export const DEP_FLOORS = {
+  eslint: '^9.0.0',
+  'vue-eslint-parser': '^9.0.0'
+}
 
 export const RUNTIME_DEPS = ['@aziontech/ui', '@aziontech/theme']
 export const ICONS_DEP = '@aziontech/icons'
@@ -64,8 +69,9 @@ function depAction(pkg, dep, version, dev) {
   const field = declaredField(pkg, dep)
   const declared = field ? pkg[field][dep] : null
   const action = { type: 'add-dep', dep, version, dev: field ? field === 'devDependencies' : dev }
-  const decision = depDecision(declared, version)
-  if (decision === 'keep') action.keep = declared
+  const floor = DEP_FLOORS[dep] ?? version
+  const decision = depDecision(declared, floor)
+  if (decision === 'keep') Object.assign(action, { keep: declared, needs: floor })
   if (decision === 'upgrade') action.replace = declared
   return action
 }

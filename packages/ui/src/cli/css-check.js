@@ -114,7 +114,7 @@ export function stylelintFindings(projectDir) {
 }
 
 function styleFiles(dir, out = []) {
-  let names = []
+  let names
   try {
     names = readdirSync(dir)
   } catch {

@@ -4,7 +4,8 @@ import globals from 'globals'
 import typescript from '@typescript-eslint/eslint-plugin'
 import typescriptParser from '@typescript-eslint/parser'
 import vueParser from 'vue-eslint-parser'
-import importPlugin from 'eslint-plugin-import'
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
+import importPlugin from 'eslint-plugin-import-x'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import unusedImports from 'eslint-plugin-unused-imports'
 import vuejsAccessibility from 'eslint-plugin-vuejs-accessibility'
@@ -46,7 +47,7 @@ export default [
       // https://eslint.vuejs.org/rules/no-dupe-v-else-if.html
       'vue/component-definition-name-casing': ['error', 'PascalCase'],
       'vue/component-name-in-template-casing': ['error', 'PascalCase'],
-      'vue/component-tags-order': ['error', { order: ['script[setup]', 'template', 'style'] }],
+      'vue/block-order': ['error', { order: ['script[setup]', 'template', 'style'] }],
       'vue/multi-word-component-names': 'off',
       'vue/no-arrow-functions-in-watch': 'error',
       'vue/no-async-in-computed-properties': 'error',
@@ -135,11 +136,7 @@ export default [
       'prefer-const': 'error'
     },
     settings: {
-      'import/resolver': {
-        typescript: {
-          project: './tsconfig.json'
-        }
-      }
+      'import-x/resolver-next': [createTypeScriptImportResolver({ project: './tsconfig.json' })]
     }
   },
   {

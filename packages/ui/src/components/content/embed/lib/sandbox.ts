@@ -26,7 +26,7 @@ export function embedSource(src: string): string | null {
 }
 
 export function embedSandbox(src: string, pageOrigin: string): string {
-  let frameOrigin: string | null = null
+  let frameOrigin: string | null
   try {
     frameOrigin = new URL(src).origin
   } catch {

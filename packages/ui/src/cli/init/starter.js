@@ -38,7 +38,7 @@ function referencedElsewhere(projectDir, needle, skip) {
     !skip.includes(child) &&
     (read(join(projectDir, child)) || '').includes(needle)
   const walk = (rel) => {
-    let entries = []
+    let entries
     try {
       entries = readdirSync(join(projectDir, rel || '.'), { withFileTypes: true })
     } catch {

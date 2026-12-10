@@ -31,7 +31,7 @@ const PALETTE =
 const toPosix = (p) => p.split(sep).join('/')
 
 function sourceFiles(dir, out = []) {
-  let names = []
+  let names
   try {
     names = readdirSync(dir)
   } catch {
