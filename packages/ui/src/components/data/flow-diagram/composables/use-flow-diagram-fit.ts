@@ -81,9 +81,7 @@ export const useFlowDiagramFit = (
   }
 
   onMounted(fit)
-  onScopeDispose(() => {
-    if (frame) globalThis.cancelAnimationFrame(frame)
-  })
+  onScopeDispose(() => frame && globalThis.cancelAnimationFrame(frame))
   watch(() => toValue(orientation), probe, { flush: 'post' })
   useResizeObserver(() => scrollEl.value, schedule)
   useResizeObserver(() => listEl.value, schedule)
