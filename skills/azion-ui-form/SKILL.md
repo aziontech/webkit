@@ -1157,14 +1157,14 @@ Rules:
 - **A validated control sits in a `Field` inside the row, and its message is a `Field.Error`** under
   the control, shown only after a failed submit. The `Field` (no `Field.Label`: the row title is the
   label) gives the message its id and points the control's `aria-describedby` and `aria-invalid` at it,
-  so nothing is wired by hand. A control that does not read the `Field` (`Select`, `MultiSelect`) keeps
-  its own `:invalid` and a `FieldError` with an `id` its `aria-describedby` names. This is still the field saying what it needs, on the field — **not** a summary
+  so nothing is wired by hand. `Select` and `MultiSelect` read the `Field` like `Input` does: put
+  the trigger's `aria-label` on the trigger and nothing else. This is still the field saying what it needs, on the field — **not** a summary
   block or a `Alert` callout. `description` stays as the always-on guidance on the left.
 - **`required` is static; `invalid` is the only error state.** Set `required` on the control from the
   first render (it sets `aria-required` and draws no colour). A failed submit sets `:invalid` for any
   blocking problem — an empty required value or a malformed one — and the `<FieldError>` says what to
   enter (`Enter a name.`, `This field is required.`). Only then does the field turn red. The same holds
-  for `Select` / `MultiSelect`: static `required`, `:invalid` bound to the error.
+  for `Select` / `MultiSelect`: static `required`, the `Field`'s `invalid` bound to the error.
 - **Richer controls that don't fit a one-line row** (a radio group, a block of `Field` choice cards,
   a list editor) use `variant="stacked"`, not a squeezed right column.
 
