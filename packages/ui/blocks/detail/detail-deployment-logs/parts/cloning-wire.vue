@@ -1,12 +1,20 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
+  import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
+
   export interface CloningWireProps {
     /** The repository being cloned, as owner and name. */
     repository: string
     /** The account the repository is cloned into. */
     destination: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentLogsCopy>
   }
 
-  defineProps<CloningWireProps>()
+  const props = withDefaults(defineProps<CloningWireProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -17,7 +25,7 @@
       class="sr-only"
       aria-live="polite"
     >
-      Cloning {{ repository }} to {{ destination }}
+      {{ copy.cloning(repository, destination) }}
     </p>
     <div
       class="flex items-center"

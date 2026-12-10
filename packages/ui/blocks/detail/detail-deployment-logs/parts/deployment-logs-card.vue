@@ -11,6 +11,8 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref } from 'vue'
 
+  import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
+
   export interface DeploymentLogsCardProps {
     /** The status of the deployment, beside an unfinished log. */
     status: { severity: StatusIndicatorSeverity; label: string }
@@ -18,20 +20,25 @@
     duration: string
     /** The steps of the run; left empty, the card reads not started. */
     steps: LogViewerStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentLogsCopy>
   }
 
-  const props = defineProps<DeploymentLogsCardProps>()
+  const props = withDefaults(defineProps<DeploymentLogsCardProps>(), { labels: () => ({}) })
 
-  const STEP_TAGS: Partial<Record<LogViewerStepStatus, { label: string; severity: TagSeverity }>> =
-    {
-      error: { label: 'Failed', severity: 'danger' },
-      skipped: { label: 'Skipped', severity: 'neutral' }
-    }
+  const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 
-  const logViews = [
-    { label: 'Phased', value: 'phased' },
-    { label: 'Complete', value: 'complete' }
-  ]
+  const stepTags = computed<
+    Partial<Record<LogViewerStepStatus, { label: string; severity: TagSeverity }>>
+  >(() => ({
+    error: { label: copy.value.stepFailed, severity: 'danger' },
+    skipped: { label: copy.value.stepSkipped, severity: 'neutral' }
+  }))
+
+  const logViews = computed(() => [
+    { label: copy.value.viewPhased, value: 'phased' },
+    { label: copy.value.viewComplete, value: 'complete' }
+  ])
 
   const failedStep = computed(() => props.steps.find((step) => step.status === 'error'))
 
@@ -48,7 +55,7 @@
       <div
         class="flex min-w-0 flex-1 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-xs)"
       >
-        <p class="shrink-0 text-title-sm text-(--text-default)">Deployment logs</p>
+        <p class="shrink-0 text-title-sm text-(--text-default)">{{ copy.title }}</p>
 
         <StatusIndicator
           v-if="!steps.length"
@@ -72,7 +79,7 @@
             v-model="logViewer"
             :options="logViews"
             size="medium"
-            aria-label="Log view"
+            :aria-label="copy.logView"
           />
         </div>
       </div>
@@ -85,8 +92,8 @@
       >
         <EmptyState
           icon="az az-clock"
-          title="Queued, not started"
-          description="The steps appear here as soon as the deployment starts running."
+          :title="copy.queuedTitle"
+          :description="copy.queuedDescription"
         />
       </div>
       <LogViewer.Steps
@@ -101,8 +108,8 @@
           #step-meta="{ step }"
         >
           <Tag
-            v-if="STEP_TAGS[step.status]"
-            v-bind="STEP_TAGS[step.status]"
+            v-if="stepTags[step.status]"
+            v-bind="stepTags[step.status]"
             size="small"
           />
         </template>
@@ -110,11 +117,7 @@
           v-if="failedStep"
           #step-empty="{ step }"
         >
-          {{
-            step.status === 'skipped'
-              ? `Never ran. The deployment stopped at ${failedStep.title}.`
-              : 'No log lines yet.'
-          }}
+          {{ step.status === 'skipped' ? copy.neverRan(failedStep.title) : copy.noLines }}
         </template>
       </LogViewer.Steps>
     </template>

@@ -173,4 +173,18 @@ describe('detail/detail-deployment-logs', () => {
     expect(title.classList.contains('truncate')).toBe(false)
     expect(title.parentElement?.classList.contains('flex-wrap')).toBe(true)
   })
+
+  it('rewords its heading and progress through labels', () => {
+    const view = render(DetailDeploymentLogs, {
+      props: {
+        labels: {
+          title: 'Logs da implantação',
+          stepsProgress: (done: number, total: number) => `${done} de ${total} etapas`
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Logs da implantação')
+    expect(view.container.textContent).toMatch(/\d+ de \d+ etapas/)
+    expect(view.container.textContent).not.toContain('Deployment logs')
+  })
 })

@@ -3,7 +3,6 @@
   "ai/ai-chat",
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
-  "detail/detail-deployment-logs",
   "detail/detail-resource",
   "detail/detail-ticket",
   "detail/detail-version",
